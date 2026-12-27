@@ -1,10 +1,10 @@
 import { createMemory } from './memoria.js';
-import { topicForPhrase } from './argomenti.js';
+import { isMeaningfulPassPhrase, topicForPhrase } from './argomenti.js';
 import { creaCompositore } from './composizioni.js';
 import { eligiblePhrase, resolvePhrase, selectPhrase } from './selettore.js';
 import { EVENTO_STORICO, finestraStoricaValida, preferenzaStorica, schedaStoricaAmmessa } from './storico.js';
 import { createScheduler } from './scheduler.js';
-import { COMPOSITION_GAP_MS, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
+import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
 
 // Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
 // Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
@@ -135,7 +135,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     const event = base.sourceEvent;
     if (!settings.composeCalls || !compose || event.type === EVENTO_STORICO) return base;
     const window = availableWindow(event, time, base.speaker === 'analyst'), duration = durationMs(base);
-    if (!(duration > 0) || duration + COMPOSITION_GAP_MS >= window) return base;
+    if (!(duration > 0) || duration >= window) return base;
     const history = memory.getHistory(), parts = new Map([[phrase, recordedPart(phrase, base.text)]]);
     function tonoDisponibile(candidate) {
       const key = `${candidate.event}:${candidate.subject.id}`;
@@ -148,7 +148,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       const eligible = eligiblePhrase(candidate, event, memory, time, selectionSettings, history, true);
       if (!eligible.ok) return false;
       const part = recordedPart(candidate, eligible.text), length = durationMs(part);
-      if (!(length > 0) || duration + COMPOSITION_GAP_MS + length > window) return false;
+      if (!(length > 0) || duration + pausaFraIncisioni(base, part) + length > window) return false;
       const reason = scheduler.availability(part);
       if (reason && reason !== 'clip-not-ready') return false;
       parts.set(candidate, part);
@@ -161,6 +161,46 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     if (pair?.length !== 2 || !pair.includes(phrase) || !pair.every(accetta)) return base;
     const recordings = Object.freeze(pair.map(p => parts.get(p)));
     return Object.freeze({ ...base, parts: recordings, text: recordings.map(p => p.text).join(' ') });
+  }
+  function preparaChiamata(event, selected, pool, config, time) {
+    const base = candidateUtterance(event, selected);
+    const utterance = composedUtterance(base, selected.phrase, config, time);
+    let scelta = { selected, base, utterance };
+    if (!config.naturalEditorial || !config.rotatePassCalls || event.type !== 'pass' || event.highlight || base.speaker !== 'play_by_play') return scelta;
+    const usi = u => memory.chiamateAscoltate(u.speaker, (u.parts || [u]).map(p => p.text));
+    // Un secondo passaggio può far decadere la coda: conta anche se l'attacco
+    // della frase, da solo, ha già suonato più volte.
+    const attacco = u => u.parts ? memory.chiamateAscoltate(u.speaker, [u.parts[0].text]) : 0;
+    let sentita = usi(utterance), apertura = attacco(utterance);
+    if (!sentita && apertura < 2) return scelta;
+    // Un secondo dettaglio realmente ricevuto o un nome legato all'azione può
+    // dare una lettura nuova anche se le singole incisioni sono già passate.
+    // Le chiamate di centro/scarico restano sullo stesso sviluppo pericoloso.
+    const vicino = selected.phrase.requiredFacts?.some(f => f === 'pass.centerReception' || f === 'pass.returnedOutside');
+    const tecnico = isMeaningfulPassPhrase(selected.phrase);
+    const quotaNomi = config.passNameShare ?? config.nameShare ?? .4;
+    const alternative = pool.filter(p => (quotaNomi > 0 || p.kind !== 'player_name') && p !== selected.phrase && p.event === 'pass' && p.speaker === base.speaker
+      && (!tecnico || isMeaningfulPassPhrase(p))
+      && (!vicino || p.requiredFacts?.some(f => f === 'pass.centerReception' || f === 'pass.returnedOutside')));
+    const ordine = alternative.map(p => ({ p, daSola: memory.chiamateAscoltate(p.speaker, [p.text]),
+      usi: memory.timesHeard(p.speaker, [p.text]) }));
+    ordine.sort((a, b) => a.daSola - b.daSola || a.usi - b.usi || (b.p.editorialValue || 0) - (a.p.editorialValue || 0));
+    // Guardie, identità e cooldown sono già stati verificati nel selettore.
+    // La ricerca è limitata anche quando la cache del dispositivo è fredda.
+    for (const { p: phrase } of ordine.slice(0, 4)) {
+      const resolved = resolvePhrase(phrase, event);
+      if (!resolved.ok) continue;
+      const proposta = { phrase, text: resolved.text };
+      const altraBase = candidateUtterance(event, proposta);
+      if (scheduler.availability(altraBase)) continue;
+      const altra = composedUtterance(altraBase, phrase, config, time);
+      const n = usi(altra), avvio = attacco(altra);
+      if (n > sentita || n === sentita && avvio >= apertura) continue;
+      scelta = { selected: proposta, base: altraBase, utterance: altra };
+      sentita = n; apertura = avvio;
+      if (!n && avvio < 2) break;
+    }
+    return scelta;
   }
   function pump() {
     if (disposed || !enabled || paused || pumping || context.phase === 'menu') return null;
@@ -239,7 +279,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           const rejected = new Set();
           if (item.pending && (!pool.includes(item.pending.selected.phrase)
               || !memory.canUse(item.pending.selected.phrase, time, selectionSettings).ok)) item.pending = null;
-          const selected = item.pending?.selected || selectPhrase({ phrases: pool, event, memory, now: time, config: selectionSettings,
+          let selected = item.pending?.selected || selectPhrase({ phrases: pool, event, memory, now: time, config: selectionSettings,
             speaker: analysis ? 'analyst' : undefined,
             relevance: historical ? phrase => preferenzaStorica(phrase, context, heardHistoryNotes, settings.recentHistoryEpisodes) : undefined,
             onReject: (phrase, reason) => { rejected.add(phrase.id); report({ reason, eventId: event.id, phraseId: phrase.id }); } });
@@ -251,12 +291,14 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             ? ritmo : { ...ritmo, urgentGapMs: undefined };
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), cadence, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) { delayed = true; report({ reason: wait, eventId: event.id }); break; }
-          const base = item.pending?.base ?? candidateUtterance(event, selected);
-          let utterance = item.pending?.utterance ?? composedUtterance(base, selected.phrase, selectionSettings, time);
+          const proposta = item.pending || preparaChiamata(event, selected, pool, selectionSettings, time);
+          selected = proposta.selected;
+          const base = proposta.base;
+          let utterance = proposta.utterance;
           // Una coppia in attesa può non entrare più nel replay dopo il decode.
           if (utterance.parts) {
             const partnerCooling = item.pending && utterance.parts.some(part => part.phraseId !== selected.phrase.id
-              && !memory.canUse(byId.get(part.phraseId), time, selectionSettings).ok);
+              && !memory.canUse(byId.get(part.phraseId), time, selectionSettings, true).ok);
             if (partnerCooling || durationMs(utterance) > availableWindow(event, time, analysis)) utterance = base;
           }
           // Una frase più lunga del tempo che manca all'esito coprirebbe il momento da commentare.

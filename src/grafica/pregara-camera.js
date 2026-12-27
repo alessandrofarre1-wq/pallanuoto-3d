@@ -12,10 +12,9 @@ const posizioni={
 };
 const acqua=[
   [[1.0,7.8,13.0],[.4,7,10.6],[-4.8,-.25,1.2],[-5.1,-.20,.9],57],
-  [[-1.6,1.7,-8.7],[-3.4,1.26,-9.6],[-5.6,.09,-5.7],[-7,.13,-5.6],49],
   [[-3.1,1.95,2.9],[-3.8,1.68,2.55],[-9.4,.15,-.15],[-10.0,.22,-.2],41],
 ];
-export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore){
+export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,direzioneCasa=1){
   let quadro=posizioni[fase],u=progresso;
   if(fase==='tuffo'){
     // La lente segue lo stacco da tre quarti. Durante l’ingresso arretra
@@ -40,13 +39,22 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore){
     u = locale;
     if(tipo==='alto'){
       quadro=[[x-1.42,2.31,z+3.03],[x-1.24,2.30,z+2.99],[x-.06,1.67,z],[x+.08,1.73,z],32];
-    }else{
+    }else if(tipo==='basso'){
       quadro=[[x-2.37,2.07,z+2.55],[x-2.22,2.10,z+2.50],[x+.05,1.48,z],[x-.06,1.50,z],32];
+    }else{
+      quadro=[[x-2.05,2.26,z+5.25],[x-1.75,2.22,z+5.38],[x-.15,1.39,z],[x+.28,1.36,z],39];
     }
   }
   if(fase==='acqua'){
-    const taglio=progresso<.32?0:progresso<.57?1:2,limiti=[0,.32,.57,1];
+    const taglio=progresso<.52?0:1,limiti=[0,.52,1];
     quadro=acqua[taglio];u=(progresso-limiti[taglio])/(limiti[taglio+1]-limiti[taglio]);
+  }
+  const sulCerchioAperto=fase==='cerchio'&&progresso<.45;
+  if(fase==='cerchio'){
+    if(sulCerchioAperto){
+      u=progresso/.45;
+      quadro=[[-4.2,4.35,6.65],[-4.9,4.07,6.35],[-8.75,.20,0],[-8.80,.21,0],46];
+    }else u=(progresso-.45)/.55;
   }
   if(fase==='linea'){
     quadro=[posizioni.cerchio[1],posizioni.linea[1],posizioni.cerchio[3],posizioni.linea[3],45+20*dolce(u)];
@@ -55,8 +63,11 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore){
   if(!quadro)return;
   const [inizio,fine,guarda,arrivo,fov]=quadro,k=dolce(u);
   const tra=(a,b,i)=>a[i]+(b[i]-a[i])*k;
-  camera.position.set(tra(inizio,fine,0),tra(inizio,fine,1),tra(inizio,fine,2));
-  camera.lookAt(tra(guarda,arrivo,0),tra(guarda,arrivo,1),tra(guarda,arrivo,2));
+  const gruppo=fase==='cerchio'||fase==='linea';
+  const lato=gruppo?direzioneCasa*(sulCerchioAperto?-1:1):1;
+  const centroZ=gruppo?2.3*lato*(fase==='linea'?1-k:1):0;
+  camera.position.set(lato*tra(inizio,fine,0),tra(inizio,fine,1),tra(inizio,fine,2)+centroZ);
+  camera.lookAt(lato*tra(guarda,arrivo,0),tra(guarda,arrivo,1),tra(guarda,arrivo,2)+centroZ);
   const focale=fase==='tuffo'||fase==='rientro'?fov-10*k:fov;
   camera.fov=Math.max(focale,2*Math.atan(Math.tan(focale*Math.PI/360)*1.48/camera.aspect)*180/Math.PI);
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);

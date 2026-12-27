@@ -7,17 +7,16 @@ const squadrePresenti = (scheda, codici) => scheda.squadre.every(c => codici.inc
 const dataISO = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const FATTO = 'history.card:';
 export const EVENTO_STORICO = 'historical_note';
-export function selezionaSchede({ schedeStoriche, audioStorico, teams, nazionali, club = [], leggende = [], al = new Date().toISOString().slice(0, 10) }) {
-  const storiche = [], clips = [];
-  if (!schedeStoriche?.schede?.length || !audioStorico?.clips?.length || !dataISO(al)) return { storiche, clips };
+export function storieDellaGara({ schedeStoriche, teams, nazionali, club = [], leggende = [], al = new Date().toISOString().slice(0, 10) }) {
+  const storiche = [];
+  if (!schedeStoriche?.schede?.length || !dataISO(al)) return storiche;
   const codici = (teams || []).map(codice), naz = new Set(nazionali), societa = new Set(club);
   const stagioni = new Map(leggende.map(t => [t.codice, t.stagione]));
   const ambitoCodice = c => naz.has(c) ? 'nazionale' : societa.has(c) ? 'club' : stagioni.has(c) ? 'leggenda' : null;
-  if (codici.length !== 2 || !codici.every(c => ambitoCodice(c))) return { storiche, clips };
+  if (codici.length !== 2 || !codici.every(c => ambitoCodice(c))) return storiche;
   const ambito = ambitoCodice(codici[0]);
-  if (ambito !== ambitoCodice(codici[1])) return { storiche, clips };
+  if (ambito !== ambitoCodice(codici[1])) return storiche;
   const rosa = new Set(convocatiNomi(teams).map(p => p.identity));
-  const registrazioni = new Map(audioStorico.clips.map(c => [c.phraseId, c]));
   for (const scheda of schedeStoriche.schede) {
     const { id, squadre, giocatore, data, fonti, testo } = scheda;
     if ((scheda.ambito || 'nazionale') !== ambito || !Array.isArray(squadre) || squadre.length < 1 || squadre.length > 2 || new Set(squadre).size !== squadre.length
@@ -28,14 +27,26 @@ export function selezionaSchede({ schedeStoriche, audioStorico, teams, nazionali
       const stagione = stagioni.get(c), inizio = Number(stagione?.slice(0, 4));
       return !inizio || (scheda.stagione && scheda.stagione !== stagione) || data > (inizio + 1) + '-06-30';
     })) continue;
-    const clip = registrazioni.get(id);
-    if (!clip || clip.id !== id || clip.speaker !== 'analyst' || clip.event !== EVENTO_STORICO || clip.text !== testo
-        || !clip.url || !(clip.duration > 0) || !(clip.bytes > 0)) continue;
-    storiche.push({ id, text: testo, speaker: 'analyst', event: EVENTO_STORICO, kind: EVENTO_STORICO,
+    storiche.push({ id, text: testo, speaker: 'analyst', event: EVENTO_STORICO, kind: EVENTO_STORICO, fonti,
       mode: 'guarded', family: 'storia:' + (scheda.episodio || id), semanticGroup: id, editorialValue: 5, editorialTier: 'preferred',
       relevance: squadre.length === 2 ? 3 : giocatore ? 2 : 1,
       matchEligible: true, requiredFacts: [FATTO + id], storia: { squadre, giocatore: giocatore || null, data, ambito, competizione: scheda.competizione || null },
       ...(giocatore ? { subject: { role: 'protagonista', id: giocatore } } : {}) });
+  }
+  return storiche;
+}
+
+// Il cartello usa la stessa scheda verificata anche senza canale audio. In
+// voce entra soltanto se esiste una registrazione esatta del medesimo testo.
+export function selezionaSchede(dati) {
+  const storiche = [], clips = [];
+  if (!dati.audioStorico?.clips?.length) return { storiche, clips };
+  const perId = new Map(dati.audioStorico.clips.map(c => [c.phraseId, c]));
+  for (const storia of storieDellaGara(dati)) {
+    const clip = perId.get(storia.id);
+    if (!clip || clip.id !== storia.id || clip.speaker !== storia.speaker || clip.event !== storia.event
+        || clip.text !== storia.text || !clip.url || !(clip.duration > 0) || !(clip.bytes > 0)) continue;
+    storiche.push(storia);
     clips.push(clip);
   }
   return { storiche, clips };

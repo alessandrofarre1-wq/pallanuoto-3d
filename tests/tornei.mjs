@@ -8,8 +8,21 @@ const hook=registerHooks({load(url,context,next){
     return {format:'module',source:`export default ${readFileSync(new URL(url),'utf8')}`,shortCircuit:true};
   return next(url,context);
 }});
-const { COMPETIZIONI,creaTorneo,prossimaPartita,registraPartita,classificaGirone,simulaBronzo }=await import('../src/tornei.js');
+const { COMPETIZIONI,creaTorneo,prossimaPartita,registraPartita,classificaGirone,classificaPregara,simulaBronzo }=await import('../src/tornei.js');
 hook.deregister();
+
+{
+  const risultato = {golCasa:7,golOspite:6,turno:1,girone:'B',casa:'ESP',ospite:'HUN'};
+  const oggi = {...risultato,id:'finale-girone',turno:3,golCasa:null,golOspite:null};
+  const torneo = {gruppi:{B:['ESP','HUN']},partite:[
+    {...risultato,id:'andata'}, {...risultato,id:'futuro',turno:4}, oggi, {...risultato,id:'ritorno',turno:5},
+  ]};
+  assert.deepEqual(classificaPregara(torneo,oggi.id,['HUN','ESP']).map(r=>[r.codice,r.posizione,r.giocate,r.punti]),
+    [['HUN',2,1,0],['ESP',1,1,3]],'ordine della gara, esclusi i referti futuri');
+  assert.equal(classificaPregara(torneo,'andata',['ESP','HUN']),null,'nessuna posizione prima della prima partita');
+  assert.equal(classificaPregara(torneo,oggi.id,['CRO','HUN']),null,'avversarie diverse da quelle del referto');
+}
+
 const squadre=JSON.parse(readFileSync(new URL('../src/dati/squadre.json',import.meta.url),'utf8')).squadre;
 
 let controlli=0;

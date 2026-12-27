@@ -34,9 +34,29 @@ assert.ok(piano.cues.every(c => momentoPregara(c.da)?.fase === c.scena && c.entr
 // Nessuno stacco di camera può fermare una frase o invertire l'apertura.
 const [saluto, risposta, nomiClub] = piano.cues.slice(0, 3);
 assert.notEqual(saluto.speaker, risposta.speaker);
-assert.deepEqual(nomiClub.parti.map(p => p.teamCode), ['PRO', 'BRE']);
+assert.equal(nomiClub.parti.length, 1);
+assert.deepEqual(nomiClub.parti[0].teamCodes, ['PRO', 'BRE']);
 const nazionali = creaScalettaPregara({ teams: [{ short: 'ITA' }, { short: 'HUN' }] }, manifest);
-assert.deepEqual(nazionali.cues.find(c => c.id === 'ingresso').parti.map(p => p.teamCode), ['ITA', 'HUN']);
+assert.deepEqual(nazionali.cues.find(c => c.id === 'ingresso').parti[0].teamCodes, ['ITA', 'HUN']);
+const senzaCoppia = creaScalettaPregara({ teams: [{ short: 'ITA' }, { short: 'ESP' }] }, manifest);
+const nomi = senzaCoppia.cues.find(c => c.id === 'ingresso').parti;
+assert.deepEqual(nomi.map(c => c.teamCode), ['ITA', 'ESP']);
+assert.equal(nomi[0].voice, nomi[1].voice);
+// La classifica è quella prima della contesa. Lo scarto si legge solamente
+// se le due righe si riferiscono a squadre che hanno già giocato.
+const classifica = [{ codice: 'PRO', posizione: 1, punti: 10, giocate: 4 }, { codice: 'BRE', posizione: 3, punti: 9, giocate: 4 }];
+for (const [punti, variante] of [[10, 'pari'], [9, 'unPunto'], [5, 'primato']]) {
+  const righe = [classifica[0], { ...classifica[1], punti }];
+  const info = { ...dati, classifica: righe };
+  const letto = creaScalettaPregara(info, manifest).cues.find(c => c.id === 'classifica');
+  assert.deepEqual(letto.parti.map(c => c.variant), [variante]);
+  assert.equal(letto.scena, 'rientro');
+  assert.deepEqual(letto.fatto.righe, righe);
+  assert.deepEqual(creaScalettaPregara(info).fatti.find(f => f.tipo === 'classifica').righe, righe);
+}
+for (const righe of [[{ ...classifica[0], giocate: 0 }, classifica[1]], classifica.slice().reverse(), null]) {
+  assert.ok(!creaScalettaPregara({ ...dati, classifica: righe }, manifest).fatti.some(f => f.tipo === 'classifica'));
+}
 const apertura = [], riscalda = [];
 let ora = 0, pronto = false, termina, stop = 0;
 const regia = creaVociPregara({
@@ -67,13 +87,18 @@ assert.deepEqual(piano.fatti.find(f => f.id === 'c1').reti, [4, 5]);
 assert.equal(piano.fatti.find(f => f.id === 'c1').esito, 'sconfitta');
 const recente = piano.cues.find(c => c.id === 'risultato');
 assert.equal(recente.fatto.id, 'a2');
-assert.deepEqual(recente.parti.filter(p => p.phase === 'punteggio').map(p => p.value), [11, 3]);
+assert.equal(recente.parti[0].variant, 'altro');
+assert.deepEqual(recente.parti.slice(1).map(p => [p.voice, p.value]), [['Orus', 11], ['Orus', 3]]);
+assert.deepEqual([recente.fatto.golCasa, recente.fatto.golOspite], [11, 3]);
+assert.deepEqual(piano.cues.find(c => c.id === 'incrocio').parti.map(c => c.variant), ['stretto']);
+assert.deepEqual(creaScalettaPregara(dati).cartelli, piano.cartelli);
 assert.equal(trova('calendario').id, 'a4');
 const ritorno = creaScalettaPregara({ ...dati, carriera: { ...carriera, storico: [] } }, manifest);
 const serie = ritorno.cues.find(c => c.id === 'altraCompetizione');
 assert.equal(serie.fatto.id, 'c1');
-assert.ok(serie.parti.some(p => p.variant === 'rigoriSconfitta'));
-assert.deepEqual(serie.parti.filter(p => p.phase === 'punteggio').map(p => p.value), [4, 5]);
+assert.equal(serie.parti[0].variant, 'rigori');
+assert.deepEqual(serie.parti.slice(1).map(c => [c.voice, c.value]), [['Orus', 5], ['Orus', 4]]);
+assert.deepEqual([serie.fatto.golCasa, serie.fatto.golOspite, serie.fatto.rigoriCasa, serie.fatto.rigoriOspite], [10, 10, 5, 4]);
 assert.equal(creaScalettaPregara({ ...dati, valutazioni: [76, 75] }).fatti.find(f => f.tipo === 'pronostico').favorita, null);
 assert.ok(!creaScalettaPregara({ teams }).fatti.some(f => f.tipo === 'risultato'));
 for (const cambi of [{ stato: 'confermato' }, { fonti: [] }, { identity: 'PRO:altro' }, { data: '2028-01-01' }, { scadenza: '2026-12-30' }]) {
@@ -94,6 +119,9 @@ try {
     const club = { codice: notizia.teamCode, rosa: [atleta], players: [] };
     const notiziaCon = extra => creaScalettaPregara({ teams: [club, ospiti], al: '2026-10-01', ...extra }, manifest).cues.some(c => c.parti.includes(notizia));
     assert.ok(notiziaCon({}));
+    const muto = creaScalettaPregara({ teams: [club, ospiti], al: '2026-10-01' });
+    assert.ok(muto.fatti.some(f => f.tipo === 'trasferimento'));
+    assert.equal(muto.cues.length, 0);
     assert.ok(!notiziaCon({ stagione: '2027-28' }));
     assert.ok(!notiziaCon({ al: '2027-07-01' }));
     assert.ok(!notiziaCon({ teams: [{ ...club, rosa: [] }, ospiti] }));

@@ -202,7 +202,7 @@ await prova('dispose annulla un pre-caricamento e impedisce risurrezioni tardive
   assert.equal(audio.getMetrics().decodedBytes,0);assert.equal(audio.getMetrics().activeSources,0);nonPronta(audio);
 });
 
-const campioniEffetti=['fischio-corto','fischio','fischio-lungo','tabellone','acqua','rimbalzo','montante','parata','presa','presa-2','bracciata-1','bracciata-2','pubblico-fondo','gol','esultanza','applauso','tensione','incitamento'];
+const campioniEffetti=['fischio-corto','fischio','fischio-lungo','tabellone','acqua','rimbalzo','tuffo','montante','parata','presa','presa-2','bracciata-1','bracciata-2','bracciata-3','bracciata-4','bracciata-5','pubblico-fondo','gol','esultanza','applauso','tensione','incitamento'];
 await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti decorativi attenuabili',async()=>{
   const precedente=globalThis.window, fetchVero=globalThis.fetch, gains=[], suoni=[], richieste=[], destination={kind:'destination'};
   let contexts=0;
@@ -291,18 +291,31 @@ await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti de
     const scena=(stato,id='bianchi')=>mixer.aggiornaScenaSonora(stato,id,palla,camera);
     const [fondo]=suono(()=>{scena('play');scena('play');});assert.equal(file(fondo),'pubblico-fondo');
     assert.equal(fondo.loop,true);assert.equal(fondo.da,0);assert.equal(fondo.gainNode.connections[0],ambiente);
-    const colpi=suono(()=>{mixer.bracciataInAcqua(8,0,1);mixer.bracciataInAcqua(1,0,.7);mixer.bracciataInAcqua(1,0,.8);});
-    assert.deepEqual(colpi.map(file),['bracciata-1'],'solo il contatto vicino e distanziato nel tempo');
+    const colpi=suono(()=>{
+      mixer.bracciataInAcqua(8,0,1);mixer.bracciataInAcqua(1,0,.7);mixer.bracciataInAcqua(1,0,.8);
+      scena('play');
+    });
+    assert.deepEqual(colpi.map(file),['bracciata-1'],'un solo contatto vicino per fotogramma');
     mixer.getAudioContext().currentTime=.4;
-    const [laterale]=suono(()=>mixer.bracciataInAcqua(2,0,.8));
-    assert.equal(file(laterale),'bracciata-2');
+    const [laterale]=suono(()=>{
+      mixer.bracciataInAcqua(-1,0,.5);mixer.bracciataInAcqua(2,0,1);
+      scena('play');
+    });
+    assert.equal(file(laterale),'bracciata-4','la mano più vicina e forte arriva al microfono');
     const pan=laterale.gainNode.connections[0];assert.ok(pan.pan.value>0);assert.equal(pan.output,ambiente);
     laterale.onended();assert.equal(pan.output,null);
+    mixer.getAudioContext().currentTime=.75;
+    mixer.bracciataInAcqua(1,0,1);
     assert.equal(suono(()=>scena('stop')).length,0);
     mixer.getAudioContext().currentTime=1;
     assert.equal(suono(()=>mixer.bracciataInAcqua(1,0,1)).length,0,'il nuoto tace durante le interruzioni');
     assert.equal(suono(()=>scena('play','sella')).length,0,'in mare resta il brusio di tribuna');
     scena(false);assert.ok(fondo.stopTime<=1.1);assert.equal(suono(()=>mixer.bracciataInAcqua(1,0,1)).length,0);
+    scena('pregara');
+    const [tuffo]=suono(()=>mixer.acquaInquadrata('tuffo',.74,0));
+    assert.equal(file(tuffo),'tuffo');assert.equal(tuffo.gainNode.connections[0],ambiente);
+    mixer.acquaInquadrata('nuoto',.22,.15);
+    assert.deepEqual(suono(()=>scena('play')).map(file),[],'la prima bracciata del gioco non eredita contatti del prepartita');
     const [bis]=suono(()=>mixer.applauso(.75));
     const [finale]=suono(()=>mixer.ondataTribuna(1,true));
     assert.equal(file(finale),'incitamento');assert.ok(finale.quando>mixer.getAudioContext().currentTime+.5);

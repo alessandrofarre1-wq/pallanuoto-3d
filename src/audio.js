@@ -4,12 +4,12 @@ let effettiAttivi=true;
 const puoSuonare=()=>effettiAttivi&&actx?.state==='running'&&!globalThis.document?.hidden;
 const VOLUME={
   'fischio-corto':.43, fischio:.40, 'fischio-lungo':.37, tabellone:.43,
-  acqua:.48, rimbalzo:.47, montante:.53, parata:.59, presa:.31, 'presa-2':.31,
-  'bracciata-1':.39, 'bracciata-2':.39, 'pubblico-fondo':.26,
+  acqua:.48, rimbalzo:.47, tuffo:.48, montante:.53, parata:.59, presa:.31, 'presa-2':.31,
+  'bracciata-1':.32, 'bracciata-2':.32, 'bracciata-3':.32, 'bracciata-4':.36, 'bracciata-5':.37, 'pubblico-fondo':.26,
   gol:.69, esultanza:.58, applauso:.74, tensione:.48, incitamento:.89,
 };
 const registrazioni=new Map(), attive=new Set();
-const SUONI_DI_FONDO=new Set(['pubblico-fondo','tensione','incitamento','applauso','esultanza','gol','bracciata-1','bracciata-2']);
+const SUONI_DI_FONDO=new Set(['pubblico-fondo','tensione','incitamento','applauso','esultanza','gol','tuffo','bracciata-1','bracciata-2','bracciata-3','bracciata-4','bracciata-5']);
 let caricamento=null, busAmbiente=null, busPalla=null, voceAttiva=false;
 export const getAudioContext=()=>actx;
 function inizioDelSuono(buffer){
@@ -119,18 +119,26 @@ export function presaPalla(velocita){
   if(f>0&&puoSuonare())suona(numeroPresa++%2?'presa-2':'presa',{volume:.27+.65*f});
 }
 
-// Il fondo segue l'impianto. Un rientro della mano vicino alla palla emerge dal fondo
-// solo quando il precedente ha avuto spazio. Le coordinate della camera seguono anche il cambio campo.
-let fondo=null,livelloFondo=0,bracciate=false,ultimaBracciata=-Infinity,numeroBracciata=0;
-let palla=null,destra=null;
+// Il microfono segue l'azione inquadrata. Fra più mani che entrano nello
+// stesso fotogramma, conserva il contatto più udibile per il fotogramma seguente.
+const colpiLeggeri = ['bracciata-1','bracciata-3','bracciata-2'];
+const colpiForti = ['bracciata-4','bracciata-5'];
+let fondo = null, livelloFondo = 0, bracciate = false, inPregara = false;
+let palla = null, destra = null, ampiezzaQuadro = 1;
+let contatto = null, prossimoColpo = 0, indiceLeggero = 0, indiceForte = 0;
 const APERTI=new Set(['mare','sella','su-siccu','stadio','stadio-roma','sciorba']);
 export function sospendiScenaSonora(){
   for(const voce of attive)sfuma(voce,.09);
-  fondo=null;livelloFondo=0;bracciate=false;ultimaBracciata=-Infinity;
+  fondo=null;livelloFondo=0;bracciate=false;inPregara=false;contatto=null;prossimoColpo=0;
 }
 export function aggiornaScenaSonora(stato,impianto,posizionePalla,matriceCamera){
   if(!puoSuonare()||!stato){if(fondo||bracciate||attive.size)sospendiScenaSonora();return;}
-  bracciate=stato==='play';palla=posizionePalla;destra=matriceCamera;
+  const cambiaScena = inPregara !== (stato==='pregara');
+  inPregara=stato==='pregara';bracciate=stato==='play';palla=posizionePalla;destra=matriceCamera;
+  const altezza=matriceCamera?.[13] ?? 6;
+  ampiezzaQuadro=1/(1+.075*Math.max(0,altezza-5));
+  if(!cambiaScena && (bracciate || inPregara) && contatto) riproduciBracciata(contatto);
+  contatto=null;
   if(stato==='over'){sfuma(fondo,.65);fondo=null;livelloFondo=0;return;}
   const volume=APERTI.has(impianto) ? .68 : 1;
   if(!fondo)fondo=suona('pubblico-fondo',{volume,loop:true,salita:.75});
@@ -140,13 +148,30 @@ export function aggiornaScenaSonora(stato,impianto,posizionePalla,matriceCamera)
   livelloFondo=volume;
 }
 export function bracciataInAcqua(x,z,intensita){
-  if(!bracciate||!palla||!puoSuonare()||actx.currentTime-ultimaBracciata<.31)return;
-  const dx=x-palla.x,dz=z-palla.z,distanza=Math.hypot(dx,dz);
-  if(distanza>=5||intensita<.28)return;
-  const pan=destra?Math.max(-.55,Math.min(.55,(dx*destra[0]+dz*destra[8])*.14)):0;
-  if(suona(numeroBracciata%2?'bracciata-2':'bracciata-1',{
-    volume:(.24+.65*intensita)*(1-distanza/5),pan
-  })){ultimaBracciata=actx.currentTime;numeroBracciata++;}
+  if(!bracciate || !palla || !puoSuonare() || actx.currentTime < prossimoColpo || intensita < .28) return;
+  const dx=x-palla.x, dz=z-palla.z, distanza=Math.hypot(dx,dz);
+  if(distanza>=5.5) return;
+  const forzaMano = Math.min(1,intensita);
+  const volume = (.18 + .82*forzaMano*forzaMano) * (1-distanza/5.5) * ampiezzaQuadro;
+  if(volume < .09 || volume <= (contatto?.volume ?? 0)) return;
+  const pan = destra ? Math.max(-.55,Math.min(.55,(dx*destra[0]+dz*destra[2])*.14)) : 0;
+  contatto = {volume,pan,forte:forzaMano >= .82};
+}
+export function acquaInquadrata(tipo, volume, pan){
+  if(!inPregara || !puoSuonare()) return;
+  if(tipo==='tuffo') {
+    suona('tuffo',{volume,pan});
+  } else if(actx.currentTime >= prossimoColpo && volume > (contatto?.volume ?? 0)) {
+    contatto = {volume,pan,forte:false};
+  }
+}
+function riproduciBracciata({volume,pan,forte}){
+  const varianti = forte ? colpiForti : colpiLeggeri;
+  const indice = forte ? indiceForte : indiceLeggero;
+  if(!suona(varianti[indice % varianti.length], {volume,pan})) return;
+  if(forte) indiceForte++; else indiceLeggero++;
+  // La nuotata decisa ha recuperi più corti. I rientri restano legati alle mani.
+  prossimoColpo=actx.currentTime+(forte ? .27 : .39);
 }
 
 // Il crescendo al centro lascia spazio alla voce delle gradinate nel finale.

@@ -1,4 +1,6 @@
 import { emettiSegnale } from './telecronaca/segnali.js';
+import schedeStoriche from './telecronaca/dati/schede-storiche.json';
+import { storieDellaGara } from './telecronaca/storico.js';
 import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
 import { highlightsInCorso, richiediHighlights, saltaHighlights } from './highlights.js';
 // ================= MENU (esperienza pre-partita di WATERPOLO 7) =================
@@ -12,7 +14,7 @@ import { PERIOD_LEN, SHOT_CLOCK, setArbitro, setDiff, setPeriodLen } from './cos
 import { preferenzeCamera } from './grafica/visuali-partita.js';
 import { impostaQualita, preferenzaQualita } from './grafica/qualita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
-import { candidati, club, convocati, eClub, leggenda, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
+import { RUOLI, candidati, club, convocati, eClub, leggenda, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
 import { LOGO } from './logo.js';
 import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
@@ -24,7 +26,7 @@ import { kickoff, menuTempiAttivo } from './regole.js';
 import { azzeraGara } from './azzera-gara.js';
 import { game, teams } from './stato.js';
 import { chiamaUomo, passaAZona } from './ia.js';
-import { COMPETIZIONI, classificaGirone, creaTorneo, nomeFase, prossimaPartita, registraPartita, simulaBronzo } from './tornei.js';
+import { COMPETIZIONI, classificaGirone, classificaPregara, creaTorneo, nomeFase, prossimaPartita, registraPartita, simulaBronzo } from './tornei.js';
 import { applicaSchema, caricaPersonale } from './schemi.js';
 import { inizializzaEditor } from './tattiche-menu.js';
 import { inizializzaUomo } from './uomo-editor.js';
@@ -34,7 +36,7 @@ import { apriProvaTocco } from './prova-tocco.js';
 import { apriComandi } from './comandi-vista.js';
 import { avviaPregara, chiudiPregara } from './pregara.js';
 import { settimana } from './carriera.js';
-import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
+import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarriera, etichettaGara, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
 import { pagelle } from './pagelle.js';
 import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
 import { disegnaRecord, recordAttuali, registraRecord, rigaNovita } from './record-vista.js';
@@ -651,9 +653,17 @@ export function newMatch(conPregara=false){
   azzeraStatistiche(); aggiornaTabellone(); chiudiMenu(); kickoff();
   if(conPregara){
     game.state='pregara';
+    const gara = partitaTorneo || garaCarriera();
+    const carriera = garaCarriera() ? carrieraSalvata() : null;
+    const competizione = game.torneoMatch?.tipo;
+    const calendario = carriera?.competizioni?.[competizione] || torneoAttivo;
     avviaPregara({teams, impianto, nomeImpianto:nomeImpianto(impianto), torneo:torneoAttivo,
-      partita:partitaTorneo||garaCarriera(), carriera:garaCarriera()?carrieraSalvata():null,
-      competizione:game.torneoMatch?.tipo||null, valutazioni:teams.map(valutazione),
+      partita:gara, carriera, classifica:classificaPregara(calendario,gara?.id,teams.map(t=>t.codice)),
+      etichetta:partitaTorneo && torneoAttivo ? etichettaGara(torneoAttivo.tipo,partitaTorneo) : gara?.etichetta || 'Partita singola',
+      stemma:bandiera, ruoli:RUOLI, allenatore:codice=>leggenda(codice)?.allenatore,
+      competizione, valutazioni:teams.map(valutazione),
+      storieLocali: al => storieDellaGara({ teams, al, schedeStoriche,
+        nazionali: squadre.map(s => s.codice), club: club.map(s => s.codice), leggende: LEGGENDE }),
       nomeSquadra:codice=>sq(codice)?.nome||codice, settimana}, ()=>{
       game.state='countdown';
     });

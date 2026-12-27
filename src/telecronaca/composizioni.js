@@ -71,13 +71,12 @@ elenco('dopoParata', azione + 'save_respinta_', '03 05 15');
 elenco('dopoParata', azione + 'save_presa_', '04 08');
 elenco('vantaggioSalvo', contesto + 'parata_finale_avanti_un_gol_', '02 03 07');
 
-// Nei tempi morti cambia la seconda informazione: destinazione del sanzionato,
+// Nei tempi morti cambia la seconda informazione: margine con l’uomo in meno,
 // scarto alla pausa, squadra che ha chiesto il minuto. I vincoli restano quelli
 // di entrambe le registrazioni, anche quando si entra dall'ultima frase.
 elenco('espulsione', 'w7v122_espulsione_', '01 03 04 05 06');
 elenco('espulsione', contesto + 'espulsione_', '03 06');
-elenco('pozzetto', contesto + 'espulsione_', '02 04 07');
-elenco('pozzetto', contesto + 'espulsione_avanti_due_', '02 05');
+elenco('scartoEspulsione', contesto + 'espulsione_avanti_due_', '02 05');
 elenco('controfallo', '', 'offensive_foul_556');
 elenco('controfallo', contesto + 'fallo_offensivo_', '05 10');
 elenco('controfallo', 'w7v122_fallo_attacco_', '03 04 06');
@@ -163,7 +162,7 @@ function ruoli(p) {
 const sequenze = [
   ['percorso', 'zona'], ['percorso', 'controllo'], ['lunghezza', 'altraSponda'], ['ricevitore', 'riceve'], ['destinazione', 'ricevitore'],
   ['origine', 'gestoBreve'], ['tiratore', 'tiro'], ['intervento', 'dopoParata'], ['tecnicaParata', 'vantaggioSalvo'], ['rete', 'tabellone'], ['annuncioGol', 'marcatore'],
-  ['espulsione', 'pozzetto'], ['controfallo', 'possessoPerso'], ['controfalloBreve', 'perditaAlFischio'], ['fischioFinale', 'ripresaFallo'],
+  ['espulsione', 'scartoEspulsione'], ['controfallo', 'possessoPerso'], ['controfalloBreve', 'perditaAlFischio'], ['fischioFinale', 'ripresaFallo'],
   ['rigore', 'scartoAlRigore'], ['cinqueMetri', 'margineRigore'], ['tempoFinito', 'scartoAllaPausa'], ['panchina', 'scartoAlTimeout'],
   ['soloGestoReplay', 'distanzaReplay'], ['gestoReplay', 'posizioneReplay'],
   ['gestoReplay', 'voloReplay'], ['gestoReplay', 'punteggioReplay'], ['voloReplay', 'punteggioReplay'],
