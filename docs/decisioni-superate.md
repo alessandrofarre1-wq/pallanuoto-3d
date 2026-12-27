@@ -12,6 +12,10 @@ Finito il giro palla entrate, blocchi, schemi, smarcamenti e stacco del centrobo
 - `finte-motivo` gioca 24 tempi invece di 6: le finte del computer passano da 6,3 a 5,0 a partita (38 e 30 in 24 tempi; chi tira al volo dopo lo scivolamento non finta) e con sei tempi il conto, 3, finiva sotto la soglia per caso. Le soglie per tempo restano quelle: almeno una finta per tempo, almeno 8 tiri su 100 dopo una finta (ora 12).
 - `marca-video`: se nei 110 s di partita i fotogrammi con il braccio alzato a murare non sono ancora più di 300, la prova continua fino a 170 s al massimo (nella partita di adesso erano 268, tutti con il braccio su). Le soglie restano quelle.
 
+## v2.12 — Dal riscaldamento alla partenza
+
+Nella v2.09 il riscaldamento in acqua durava dodici secondi su tre piani. Ora dura sei secondi su due piani. Il saluto prosegue dopo il contatto e il capitano può incitare i compagni dalla circonferenza. I cartelli di contesto sono leggibili anche con le voci spente. Prima la rotazione dei passaggi pesava gli usi delle singole registrazioni. La diretta tiene ora conto anche delle parole della chiamata che il giocatore ha effettivamente ascoltato.
+
 ## v2.11 — Palla protetta solo da fermi; tre difetti noti del disegno
 
 Con un avversario a un braccio il computer aveva due scelte, proteggere la palla o passare (v2.07). Dalla v2.11 sono tre: può anche scivolare all’indietro di 1 m con la palla protetta e poi passare (`INDIETRO`). Lo fa solo il computer: il movimento sposta il giocatore e cambia chi ruba la palla, quindi non è solo disegno e per il giocatore comandato da chi gioca servirebbe un comando.

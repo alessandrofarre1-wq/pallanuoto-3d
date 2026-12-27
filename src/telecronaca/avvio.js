@@ -2,6 +2,7 @@
 // quando la voce viene attivata nelle Opzioni, visibili anche senza parametri URL.
 import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
 import { isUrgentEvent } from './regia.js';
+import { memoriaEpisodi } from './storico.js';
 import { creaScalettaPregara, dataPregara } from './pregara.js';
 
 export const FREQUENZE = Object.freeze({
@@ -115,9 +116,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const generation = ++token;
     show('Caricamento delle voci…');
     loading = (async () => {
-      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, diretta, names, nomiInterpretati, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche, memoriaEpisodi }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }] = await Promise.all([
+      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, diretta, bordovasca, names, nomiInterpretati, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/diretta207.json'), import('./dati/nomi-audio-v121.json'), import('./dati/nomi-interpretati.json'), import('./catalogo-partita.js'),
+        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/diretta207.json'), import('./dati/bordovasca.json'), import('./dati/nomi-audio-v121.json'), import('./dati/nomi-interpretati.json'), import('./catalogo-partita.js'),
         import('./editoriale.js'), import('./storico.js'), import('./dati/schede-storiche.json'),
         import('./dati/audio-storico.json'), import('../dati/squadre.json'), import('../dati/club.json'), import('../dati/leggende.js'),
       ]);
@@ -125,7 +126,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
       memoriaStorica ??= memoriaEpisodi(storage);
       function bundle() {
-        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, diretta: diretta.default, nomi: names.default, nomiInterpretati: nomiInterpretati.default, teams: readState()?.teams,
+        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, diretta: diretta.default, bordovasca: bordovasca.default, nomi: names.default, nomiInterpretati: nomiInterpretati.default, teams: readState()?.teams,
           schedeStoriche: schedeStoriche.default, audioStorico: audioStorico.default, nazionali: nazionali.default.squadre.map(s => s.codice),
           club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
         const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
@@ -184,9 +185,8 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
             nomi.set(p.subject.id, byId.get(p.clipId));
           }
         }
-        const byScheda = new Map(schedeStoriche.default.schede.map(s => [s.id, s]));
         const recenti = memoriaStorica.recenti;
-        const storiche = selected.storiche.map(s => ({ ...s, clip: byId.get(s.id), fonti: byScheda.get(s.id)?.fonti }))
+        const storiche = selected.storiche.map(s => ({ ...s, clip: byId.get(s.id) }))
           .sort((a, b) => recenti.lastIndexOf(a.family) - recenti.lastIndexOf(b.family));
         return { nomi, storiche, clips: intro.clips.map(c => ({ ...c, audioId: c.id })) };
       }
@@ -223,7 +223,8 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   }
   function apriVociPregara(dati, { onCue } = {}) {
     chiudiVociPregara();
-    const progetto = { ...dati, variante: numeroPregara++ };
+    memoriaStorica ??= memoriaEpisodi(storage);
+    const progetto = { ...dati, variante: numeroPregara++, episodiRecenti: memoriaStorica.recenti.slice() };
     if (preferences.enabled) {
       try { storage?.setItem('waterpolo7-pregara-rotazione', String(numeroPregara)); } catch { /* rotazione in memoria */ }
     }

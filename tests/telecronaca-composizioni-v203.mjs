@@ -10,7 +10,7 @@ import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { creaCompositore, indiceComposizioni } from '../src/telecronaca/composizioni.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
-import { COMPOSITION_GAP_MS, compositionWindowMs } from '../src/telecronaca/regia.js';
+import { pausaFraIncisioni, compositionWindowMs } from '../src/telecronaca/regia.js';
 import { eligiblePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
 
 const json = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
@@ -36,6 +36,9 @@ try {
 const esempi = new Map();
 const globale = new Set(), senzaNomi = new Set(), perTipo = new Map(), incontri = [];
 const memoria = createMemory();
+const voce = { speaker: 'play_by_play' }, analista = { speaker: 'analyst' };
+assert.ok(pausaFraIncisioni(voce, { ...voce, kind: 'player_name' }) < pausaFraIncisioni(voce, voce));
+assert.ok(pausaFraIncisioni(analista, analista) > pausaFraIncisioni(voce, voce));
 const campione = (codice, id) => `${codice}:${id}`;
 function verificaIncontro(teams, completo) {
   const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, nomi, teams }).phrases);
@@ -72,7 +75,7 @@ function verificaIncontro(teams, completo) {
     }
     for (const p of possibili) {
       const accetta = q => Boolean(eligiblePhrase(q, e, memoria, 0, regia, [], true).ok
-        && durata(p) + durata(q) + COMPOSITION_GAP_MS <= compositionWindowMs(e));
+        && durata(p) + durata(q) + pausaFraIncisioni(p, q) <= compositionWindowMs(e));
       for (const coppia of alternative(p)) {
         const altra = coppia[0] === p ? coppia[1] : coppia[0];
         if (!accetta(altra)) continue;

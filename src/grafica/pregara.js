@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { VIS } from '../scala-grafica.js';
+import { acquaInquadrata } from '../audio.js';
 import { aggiornaColori, attaccaCorpo } from './corpo.js';
 import { preparaTribunaPregara } from './ambiente-animato.js';
 import { stimacostoScena } from './limiti-disegno.js';
@@ -8,10 +9,11 @@ import { gocceMesh } from './acqua-eventi.js';
 import { quotaSuperficie, tempoAcqua } from './sottacqua.js';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
 import { animaFigurante } from './pregara-animazioni.js';
-import { posizionaPregara, preparaFiguranti, preparaScambi } from './pregara-coreografia.js';
+import { dolce, posizionaPregara, preparaFiguranti, preparaScambi } from './pregara-coreografia.js';
 import { preparaAccappatoi, vestiFigurante } from './pregara-accappatoio.js';
 export { preparaAccappatoi };
 import { inquadraPregara } from './pregara-camera.js';
+import { raccordaCameraContesa } from './render.js';
 
 let regia=null;
 // I cloni del modello condividono geometria, atlante e clip con la partita. Il
@@ -89,6 +91,10 @@ function spruzzoTuffo(p,tempo){
     const fra=frame.h/(frame.h-h);
     frame.impatto=frame.ultimo.clone().lerp(manoTuffo,fra);
     frame.inizio=frame.tempo+(tempo-frame.tempo)*fra;
+    if(p.i===0 && p.team.idx===0){
+      punto.copy(frame.impatto).project(camera);
+      acquaInquadrata('tuffo',.74,THREE.MathUtils.clamp(punto.x,-.55,.55));
+    }
   }
   frame.k=k;frame.tempo=tempo;frame.h=h;frame.ultimo.copy(manoTuffo);
   if(!frame.impatto)return k<.85;
@@ -106,6 +112,25 @@ function spruzzoTuffo(p,tempo){
     lotto.setMatrixAt(lotto.count++,trasformazione.matrix);
   }
   return true;
+}
+// Segui una coppia di nuotatori in quadro e la quota delle loro vere mani.
+function ascoltaNuoto(p, cambio) {
+  const prese = p.mesh.corpo?.prese;
+  if(!prese?.D || !prese.S) return;
+  for(const lato of ['D','S']){
+    prese[lato].getWorldPosition(punto);
+    const quota = punto.y-quotaSuperficie(punto.x,punto.z);
+    const precedente = p.altezzaMani?.[lato];
+    p.altezzaMani ??= {};
+    p.altezzaMani[lato] = quota;
+    if(!cambio && precedente>0 && quota<=0){
+      const distanza = camera.position.distanceTo(punto);
+      punto.project(camera);
+      if(Math.abs(punto.x)<1 && Math.abs(punto.y)<1){
+        acquaInquadrata('nuoto',.40/(1+.08*distanza),THREE.MathUtils.clamp(punto.x,-.55,.55));
+      }
+    }
+  }
 }
 function centroMano(p,mano,destinazione){
   const C=p.mesh.corpo,osso=C?.prese[mano];
@@ -132,9 +157,10 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   if(!regia)return;
   const cambio=fase!==regia.ultimaFase,{persone,squadre}=regia;
   for(const p of persone){p.riceve=0;p.direzioneRicezione=0;posizionaPregara(p,fase,progresso,secondi);}
-  const scambi=fase==='acqua'?preparaScambi(squadre,progresso*12):[];
+  const scambi=fase==='acqua'?preparaScambi(squadre,progresso*6):[];
   for(const m of Object.values(attrezzatura))m.count=0;
-  inquadraPregara(camera,fase,progresso,scene.userData.campoInMare,fase==='rientro'||fase==='tuffo'?squadre[0]?.[0]?.x:undefined);
+  inquadraPregara(camera,fase,progresso,scene.userData.campoInMare,fase==='rientro'||fase==='tuffo'?squadre[0]?.[0]?.x:undefined,squadre[0][0].team.dir);
+  if(fase==='linea')raccordaCameraContesa(dolce((progresso-.54)/.43),dt);
   animateWater(regia.acqua+secondi);
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   for(const p of persone){
@@ -144,6 +170,8 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
     if(!g.visible&&!animaPalla)continue;
     vestiFigurante(p,fase,sfera.center.distanceTo(camera.position));
     animaFigurante(p,secondi,Math.min(.1,Math.max(0,dt)));
+    if(fase==='acqua' && g.visible && p.gesto==='scatto' && (p.i===4 || p.i===5)) ascoltaNuoto(p,cambio);
+    else if(p.altezzaMani) p.altezzaMani=null;
     const contattoInCorso=g.visible&&p.tuffo!==null&&spruzzoTuffo(p,secondi);
     if(p.secco){istanza(attrezzatura.ombre,p.x+.11,.327,p.z-.10,.66,.92,-Math.atan2(p.fz,p.fx));}
     else if(p.visibile&&!contattoInCorso&&fase!=='linea'&&(p.tuffo===null||p.primaBracciata>.70)){
@@ -164,7 +192,7 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   }
   for(const m of Object.values(attrezzatura)){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;}
   const h=renderer.domElement.clientHeight||innerHeight;
-  const seduti=fase==='linea'&&progresso>=.72;
+  const seduti=fase==='linea'&&persone.every(p=>p.titolare||!p.visibile);
   if(!regia.panca){regia.panca=scene.getObjectByName('Panchine delle nazionali');nascondi(regia.panca);}
   if(regia.panca)regia.panca.visible=seduti;
   preparaTribunaPregara(camera,h,stimacostoScena(scene,camera),dt,cambio&&(fase==='tribuna'||fase==='presentazione'),seduti);

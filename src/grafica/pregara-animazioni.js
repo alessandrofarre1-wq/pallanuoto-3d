@@ -66,17 +66,25 @@ export function animaFigurante(p,t,dt){
     p.phase=t*(p.gesto==='scatto'?6.5:4.7)+p.i*1.83;p.orizPrec=p.oriz;
     J=computePose(p,0,t);
     if(p.gesto==='capitano'||p.gesto==='cerchio'){
-      const parla=p.gesto==='capitano', accento=(1+Math.sin(t*3.1))*.5;
-      if(parla){braccio(J,1,.29,.12+.23*accento,.13,[.6,-.65,.18]);J.testaGiro=.24*Math.sin(t*1.4);}
-      else{
-        const ritmo=t*(1.9+(p.i%3)*.14)+p.i*2.39+p.team.idx;
-        const ampiezza=.036+.060*(p.spintaCerchio||0);
-        for(const lato of [-1,1]){
+      const parla=p.gesto==='capitano', accento=p.accentoCapitano, risposta=p.rispostaCerchio;
+      const ritmo=t*(1.9+(p.i%3)*.14)+p.i*2.39+p.team.idx;
+      const ampiezza=.035+.060*p.spintaCerchio;
+      for(const lato of [-1,1]){
+        const nome=lato===1?'R':'L',e='e'+nome,h='h'+nome,n='n'+nome;
+        const primaE=J[e],primaH=J[h],primaN=J[n];
+        if(parla&&lato===(p.mano==='S'?-1:1)){
+          braccio(J,lato,.28+.13*accento,-.14+.57*accento,.15,[.55,-.65,.18]);
+        }else{
           const fase=ritmo+lato*.8;
-          braccio(J,lato,.14+ampiezza*Math.sin(fase),.018+.018*Math.cos(fase),.43+.06*Math.cos(fase));
+          braccio(J,lato,.20+ampiezza*Math.sin(fase)+.10*risposta,-.12+.05*Math.cos(fase)+.08*risposta,.30+.06*Math.cos(fase));
         }
-        J.testaGiro=.065*Math.sin(ritmo*.45);
+        // La mano che sostiene in acqua si distende nella prima bracciata.
+        // Mescoliamo anche il gomito e il palmo mentre il busto gira.
+        for(const [k,prima] of [[e,primaE],[h,primaH],[n,primaN]])if(prima)
+          for(let i=0;i<3;i++)J[k][i]=prima[i]+(J[k][i]-prima[i])*p.pesoCerchio;
       }
+      J.testaGiro=p.pesoCerchio*(p.sguardoCerchio+(parla?.27*Math.sin(t*.95):.09*Math.sin(ritmo*.45)));
+      J.head[0]+=(parla?.034*accento:.045*risposta)*p.pesoCerchio;
     }
     if(p.tiene&&!p.act){braccio(J,p.mano==='S'?-1:1,.20,.32,.16,[.20,.95,.15]);}
     if(p.riceve>0){
@@ -91,7 +99,10 @@ export function animaFigurante(p,t,dt){
   }
   J.manoS=p.mano==='S';J.ballHand=p.tiene;
   const alPubblico=p.gesto==='saluto'?.22*p.saluto:0;
-  aggiornaViso(R.corpo.viso,'celebrate',alPubblico,dt);
+  if(p.gesto==='capitano'||p.gesto==='cerchio'){
+    const chiama=p.gesto==='capitano'?p.accentoCapitano:p.rispostaCerchio;
+    aggiornaViso(R.corpo.viso,chiama>.05?'effort':'focus',(.22+.39*chiama)*p.pesoCerchio,dt);
+  }else aggiornaViso(R.corpo.viso,'celebrate',alPubblico,dt);
   aggiornaMani(R.corpo.mani,p,J,dt);
   R.g.updateWorldMatrix(true,true);
 }

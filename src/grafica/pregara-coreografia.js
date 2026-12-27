@@ -5,7 +5,7 @@ import { HL } from '../costanti.js';
 import { posizioneBordo } from './pregara-bordo.js';
 import { camminaSulBordo, passoDelSaluto } from './pregara-cinque.js';
 
-const tau = Math.PI * 2;
+import { preparaCerchio, raccogliESchiera } from './pregara-cerchio.js';
 const bordo = SEMILARGHEZZA_VASCA;
 export const limita = v => Math.max(0, Math.min(1, v));
 export const dolce = v => { const k = limita(v); return k * k * (3 - 2 * k); };
@@ -15,28 +15,13 @@ export function preparaFiguranti(t) {
   const titolari=t.players.filter(p=>p.scheda);
   const schede=[...titolari.map(p=>p.scheda),...(t.rosa||[]).filter(g=>!titolari.some(p=>p.scheda===g))];
   const capitano=schede.find(g=>g.capitano)||schede.reduce((a,b)=>a.ovr>=b.ovr?a:b,schede[0]);
-  let giro=0;
-  return schede.map((g,i)=>({scheda:g,titolare:titolari[i]||null,team:t,i,n:schede.length,
-    capitano:g===capitano,postoCerchio:g===capitano?-1:giro++,uid:100+t.idx*32+i,isGK:g.ruolo===0,
+  const atleti=schede.map((g,i)=>({scheda:g,titolare:titolari[i]||null,team:t,i,n:schede.length,
+    capitano:g===capitano,uid:100+t.idx*32+i,isGK:g.ruolo===0,
     mano:g.mano||'D',st:{sht:.85},stamina:1,comparsa:true,phase:i*2.39+t.idx,fx:t.dir,fz:0,z:0,x:0}));
+  preparaCerchio(atleti,titolari.length,t.dir);
+  return atleti;
 }
 function fila(p) { return -p.team.dir*(.8+p.i*.90); }
-function cerchio(p, secondi) {
-  const x = -p.team.dir*(HL-2.7);
-  if (p.capitano) return [x, 0];
-  const posto = p.postoCerchio, passo = tau/(p.n-1);
-  const seme = p.i*2.39+p.team.idx;
-  const angolo = passo*(posto+.11*Math.sin(seme)) + p.team.idx*.24;
-  const raggio = Math.max(1.65, (p.n-1)*.86/tau) + .21*Math.sin(seme*1.41+.6);
-  // Due o tre compagni chiudono il gruppo con gli ultimi colpi di gambe.
-  const arriva = posto%5 === (p.team.idx+1);
-  const u = limita((secondi-.18*(posto%4))/(1.65+.19*(posto%4)));
-  const residuo = arriva ? (.75+.18*Math.cos(seme))*(1-dolce(u)) : 0;
-  p.spintaCerchio = arriva ? 4*u*(1-u) : 0;
-  const deriva = .033*Math.sin(secondi*1.1+seme);
-  return [x+(raggio+residuo+deriva)*Math.cos(angolo),
-    (raggio*.94+residuo+deriva)*Math.sin(angolo)];
-}
 // Stazioni distinte. Portiere e tiratore lavorano sulla propria porta; la fascia
 // vicina è riservata ai passaggi e le corsie lontane agli scatti paralleli.
 export function stazione(p,tempo) {
@@ -79,7 +64,6 @@ export function posizionaPregara(p,fase,u,t){
   const [xFila,zFila]=postoPresentazione(p);
   p.tiene=false;p.conduce=false;p.gesto='fermo';p.secco=true;p.registrazione=null;p.rotazioneIncontro=0;p.tuffo=null;p.act=null;p.oriz=0;
   p.x=xFila;p.z=zFila;p.quota=.31;p.visibile=true;p.vx=p.vz=0;p.fx=0;p.fz=-1;
-  const ritardo=(p.i%5)*.069+p.team.idx*.035;
   if(fase==='tribuna'){p.visibile=false;return;}
   if(fase==='ingresso'){
     camminaSulBordo(p,xFila,bordo+.85+.07*Math.sin(p.i),verso,(u-1)*5);
@@ -91,7 +75,7 @@ export function posizionaPregara(p,fase,u,t){
     const passo=Math.min(.90,(HL-1.10-.80)/Math.max(1,p.n-1));
     posizioneBordo(p,fase,u,verso*(.80+(p.n-1-p.i)*passo));
   }else if(fase==='acqua'){
-    const sec=u*12,[x,z,ruolo]=stazione(p,sec);p.x=x;p.z=z;p.quota=onda;p.secco=false;p.gesto=ruolo;
+    const sec=u*6,[x,z,ruolo]=stazione(p,sec);p.x=x;p.z=z;p.quota=onda;p.secco=false;p.gesto=ruolo;
     if(ruolo==='scatto'){
       const a=sec*.60+[4,5,8,9].indexOf(p.i)*.84;orienta(p,lato*2.07*Math.cos(a),-.222*Math.sin(a));
       p.oriz=.88;p.conduce=p.i===4;p.vx=2*p.fx;p.vz=2*p.fz;
@@ -106,22 +90,7 @@ export function posizionaPregara(p,fase,u,t){
   }else if(fase==='cinque'){
     passoDelSaluto(p,u);
   }else if(fase==='cerchio'||fase==='linea'){
-    const [cx,cz]=cerchio(p,fase==='cerchio'?7*u:7);p.x=cx;p.z=cz;p.quota=onda;p.secco=false;p.oriz=.24*(p.spintaCerchio||0);
-    const versoCentro=p.capitano?[verso,.38*Math.sin(t*.8)]:[-verso*(HL-2.7)-cx,-cz];
-    orienta(p,...versoCentro);p.gesto=p.capitano?'capitano':'cerchio';
-    if(fase==='linea'){
-      const k=dolce((u-ritardo*.28)/.76), meta=p.titolare||{x:lato*(HL+1.55),z:-bordo+.50};
-      p.x=k===1?meta.x:mix(cx,meta.x,k);p.z=k===1?meta.z:mix(cz,meta.z,k);p.oriz=.92*Math.sin(Math.PI*k);p.gesto='nuoto';
-      const dx=meta.x-cx,dz=meta.z-cz, punta=dolce((u-.65)/.29);
-      const partenza=Math.atan2(p.fz,p.fx), arrivo=Math.atan2(dz,dx);
-      const giro=Math.atan2(Math.sin(arrivo-partenza),Math.cos(arrivo-partenza));
-      const rotta=partenza+giro*dolce((u-ritardo*.28)/.24);
-      const ritorno=Math.atan2(Math.sin(Math.atan2(0,verso)-rotta),Math.cos(Math.atan2(0,verso)-rotta));
-      orienta(p,Math.cos(rotta+punta*ritorno),Math.sin(rotta+punta*ritorno));
-      // Il secondo campo totale mostra i sette già schierati. Le riserve
-      // hanno lasciato il cerchio verso le panchine sul lato negativo di z.
-      if(!p.titolare&&u>=.72)p.visibile=false;
-    }
+    raccogliESchiera(p,fase==='cerchio'?9*u:9+6*u,t);
   }
 }
 

@@ -6,9 +6,10 @@ import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 import { resolvePhrase } from '../src/telecronaca/selettore.js';
 
 const diretta = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/diretta207.json', import.meta.url), 'utf8'));
-const {phrases, manifest} = catalogoPartita({diretta});
+const bordovasca = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/bordovasca.json', import.meta.url), 'utf8'));
+const {phrases, manifest} = catalogoPartita({diretta,bordovasca});
 const abilitate = applicaCurazione(phrases);
-assert.equal(abilitate.length, diretta.clips.length);
+assert.equal(abilitate.length, diretta.clips.length + bordovasca.clips.length);
 assert.equal(new Set(abilitate.map(p=>p.id)).size, abilitate.length);
 assert.equal(new Set(abilitate.map(p=>p.text.toLocaleLowerCase('it'))).size, abilitate.length);
 for(const p of abilitate) {

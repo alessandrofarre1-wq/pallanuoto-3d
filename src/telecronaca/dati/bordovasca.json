@@ -1,0 +1,1000 @@
+{
+  "model": "google/gemini-3.8-flash-tts",
+  "phrases": [
+    {
+      "id": "bordovasca_espulsione",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fuori! Deve andare al pozzetto.",
+      "variables": [],
+      "family": "v015:exclusion:fc55aaaedf",
+      "requiredFacts": [
+        "sanction.exclusionConfirmed",
+        "sanction.playerIdentityConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "espulsione",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_pareggio",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "L'hanno ripresa! È gol, di nuovo in parità!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:pareggio",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_presa",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Ce l'ha! Stavolta il pallone resta nelle mani del portiere.",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:presa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_rientro",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La rimette fuori, si torna a giocare sul perimetro.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.perimeterReception"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:scarico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_cambio",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Ed eccola dall'altra parte: cambia lato l'attacco.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:cambio:lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_fallo",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fallo in attacco, si torna indietro!",
+      "variables": [],
+      "family": "v015:offensive_foul:f7ce49f509",
+      "requiredFacts": [
+        "foul.offensiveConfirmed",
+        "possession.awardedToOpponent"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "fallo:attacco",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_sponda",
+      "event": "pass",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Qui la difesa deve girare la testa. La palla è già dall'altra parte.",
+      "variables": [],
+      "family": "v104:analysis-pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 90000,
+      "semanticGroup": "pass:cambio:lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_centro",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Lo hanno trovato dentro! Il centro ha il pallone.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception",
+        "pass.centerForwardReceived"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:centro",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_appoggio",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Ecco l'appoggio.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:generico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_consegna",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Gli mette la palla in mano.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:generico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 6,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_riceve_fuori",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fuori, ce l'ha lui.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:perimetro",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_giro_largo",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Gira e arriva fuori.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:perimetro",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_di_mano",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Da una mano all'altra.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.circulationEstablished"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:circolazione",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_traversa_vasca",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La manda sull'altro lato.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:cambio:lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_boa_breve",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Dentro, alla boa!",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centerReception",
+        "pass.centerForwardReceived"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:centro",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_palla_da_sotto",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "low",
+      "text": "Da sotto, di nuovo fuori.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.returnedFromCenter"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:scarico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_lungo_ricevuto",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Parte lungo. Ci arriva!",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.longConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:lungo",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_scivola_difesa",
+      "event": "pass",
+      "speaker": "analyst",
+      "intensity": "medium",
+      "text": "Su questo cambio deve scivolare anche la difesa.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:cambio:lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_dentro_e_fuori",
+      "event": "pass",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Prima sotto porta, adesso si ricomincia da fuori.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedOutside",
+        "pass.returnedFromCenter"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:scarico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "mechanism",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_semplice_batte",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Fallo semplice, può battere.",
+      "variables": [],
+      "family": "v102:ordinary-foul",
+      "requiredFacts": [
+        "foul.ordinaryConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "fallo:semplice",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_taglia_linea",
+      "event": "interception",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Intercettato!",
+      "variables": [],
+      "family": "v123:interception",
+      "requiredFacts": [
+        "possession.defensiveRecoveryConfirmed",
+        "recovery.playerAndTeamVerified",
+        "recovery.interceptionConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "interception",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 8,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    },
+    {
+      "id": "bordovasca_tiro_breve",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Parte il tiro!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "shot:generico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 7,
+        "editorialKind": "action",
+        "editorialReason": "incisione-diretta"
+      }
+    }
+  ],
+  "clips": [
+    {
+      "id": "bordovasca_espulsione",
+      "phraseId": "bordovasca_espulsione",
+      "event": "exclusion",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fuori! Deve andare al pozzetto.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_espulsione.mp3",
+      "duration": 2.088,
+      "bytes": 25388,
+      "sha256": "48d24fda5e786ee1902b88558ff62f58d56cd37d5f5a0d92dbf2e11853fdf341",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cc7a-7ef1-ae48-ccdbf6424ac7",
+        "sha256": "3ae471354edc630fb101fb8045ed570fce50b78685468757dba22ea7cda5e9be"
+      }
+    },
+    {
+      "id": "bordovasca_pareggio",
+      "phraseId": "bordovasca_pareggio",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "L'hanno ripresa! È gol, di nuovo in parità!",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_pareggio.mp3",
+      "duration": 2.808,
+      "bytes": 34028,
+      "sha256": "aaf128541dfc5c0b3c327a88e0a75c55e111e7708dde4f68bbbe8af3fe432ac6",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cc94-7943-9324-ed295566b272",
+        "sha256": "07d25c5122fb003978cf1d5f9fff421ae0c505d4dae6a0975e1e4597c8bfcfe4"
+      }
+    },
+    {
+      "id": "bordovasca_presa",
+      "phraseId": "bordovasca_presa",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ce l'ha! Stavolta il pallone resta nelle mani del portiere.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_presa.mp3",
+      "duration": 2.928,
+      "bytes": 35468,
+      "sha256": "b880b22382ed38d1ee12a4f85f3ae065c38ab5c6f95a4d9a32fc2f6e759cc86a",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cca1-7953-aafb-5c84945a85d3",
+        "sha256": "3cd247cec795ae2dd79138659910f8697624ddf320944749c5d982e25afc768b"
+      }
+    },
+    {
+      "id": "bordovasca_rientro",
+      "phraseId": "bordovasca_rientro",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La rimette fuori, si torna a giocare sul perimetro.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_rientro.mp3",
+      "duration": 2.424,
+      "bytes": 29420,
+      "sha256": "84b3cb45f689815f499862984269bdb51cfd9428f13e8e03f2f3f3b471fa995e",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-ccb8-72c2-80a9-a164ed2eb4a2",
+        "sha256": "b0db0c8ab8e791f046ea3dbed62b431407c56d1993913037203eb25d858f556d"
+      }
+    },
+    {
+      "id": "bordovasca_cambio",
+      "phraseId": "bordovasca_cambio",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ed eccola dall'altra parte: cambia lato l'attacco.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_cambio.mp3",
+      "duration": 2.856,
+      "bytes": 34604,
+      "sha256": "31300379b19ef5a7ae7f7f53a7befc3668d8fe947e00d4329d2b039856908c10",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-ccb8-7a21-8833-2f85989d4dbc",
+        "sha256": "a63538f740cb6ff3c824d0a3198d70ccd54fbbfeaf71f367dbe59259c6c96f5a"
+      }
+    },
+    {
+      "id": "bordovasca_fallo",
+      "phraseId": "bordovasca_fallo",
+      "event": "offensive_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fallo in attacco, si torna indietro!",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_fallo.mp3",
+      "duration": 2.28,
+      "bytes": 27692,
+      "sha256": "40993303002c309eeb367e38358daf6201821dac569954fe1cf66db51421956a",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-ccd0-74d2-b4e3-e0ce162d84ea",
+        "sha256": "6f619e015f137cfff19d9b8df9b60cfe348dacdf7ec3a4e44d5c9aa44f9e7137"
+      }
+    },
+    {
+      "id": "bordovasca_sponda",
+      "phraseId": "bordovasca_sponda",
+      "event": "pass",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Qui la difesa deve girare la testa. La palla è già dall'altra parte.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_sponda.mp3",
+      "duration": 3.528,
+      "bytes": 42668,
+      "sha256": "170d2542be128810ab37dc425957404fa145bc961374b8ebc27c2a760822c249",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-ccd3-7110-b44f-e2d806f3e5d7",
+        "sha256": "4408ed069f60f0169fa702d0cc8f654f96e97ffaa53749601865385df6e7f977"
+      }
+    },
+    {
+      "id": "bordovasca_centro",
+      "phraseId": "bordovasca_centro",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Lo hanno trovato dentro! Il centro ha il pallone.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_centro.mp3",
+      "duration": 2.64,
+      "bytes": 32012,
+      "sha256": "4183208cb2fd9e67c6ae773863c3d7fd98a4a56dfadf948052796bb5c836af9b",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cce2-76b1-9624-24cbcbac3d11",
+        "sha256": "a21ce97ac74ca8bad02fe3f88b869b74b1687725aedc48de314c07d3536393fb"
+      }
+    },
+    {
+      "id": "bordovasca_appoggio",
+      "phraseId": "bordovasca_appoggio",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ecco l'appoggio.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_appoggio.mp3",
+      "duration": 0.792,
+      "bytes": 9836,
+      "sha256": "2779792fdd8d87e51fa03c8dd9459d50b432df1842606da09c670239dccf00c9",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-060c-7b81-bad8-69d19bce9068",
+        "sha256": "44d5c9d38f693648e800e7f118e7f639a6bb66d5c4d65854c55bb7317ffc3df2"
+      }
+    },
+    {
+      "id": "bordovasca_consegna",
+      "phraseId": "bordovasca_consegna",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Gli mette la palla in mano.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_consegna.mp3",
+      "duration": 1.272,
+      "bytes": 15596,
+      "sha256": "9c99cb924e585c5687f19e4620b55c08f16a69f1ccf866e989735704ccf2f741",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-060e-7f71-9e85-457e2c508a5b",
+        "sha256": "181e0e33e6d953e5d71108efc29a6885c9f95682fe0ebda1a64a93102c5441ea"
+      }
+    },
+    {
+      "id": "bordovasca_riceve_fuori",
+      "phraseId": "bordovasca_riceve_fuori",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fuori, ce l'ha lui.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_riceve_fuori.mp3",
+      "duration": 1.296,
+      "bytes": 15884,
+      "sha256": "131cfbb41fcb11b59a79f7f9d07e3b10dfc34214fc05e3c15ff03ad0a0fb3e3c",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b664-7841-7c71-9cd6-343896f69214",
+        "sha256": "c748851c812894edea2d9f65fb132b7645a151b5f4d8634f598b83cad0c4a10a"
+      }
+    },
+    {
+      "id": "bordovasca_giro_largo",
+      "phraseId": "bordovasca_giro_largo",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Gira e arriva fuori.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_giro_largo.mp3",
+      "duration": 1.392,
+      "bytes": 17036,
+      "sha256": "f913e5282bc74c4b7494181a2261c51b228a33f7bbda5037ad1875caab7ae5aa",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-06b0-7b50-862f-6d7659d730f5",
+        "sha256": "08c26d597008bed5138fd495c8cfe9c0fb1d96a99d75f401755ff029cfd51b6a"
+      }
+    },
+    {
+      "id": "bordovasca_di_mano",
+      "phraseId": "bordovasca_di_mano",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Da una mano all'altra.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_di_mano.mp3",
+      "duration": 1.104,
+      "bytes": 13580,
+      "sha256": "a78f5b0fcbf212072694bf4cd555906b3e4a73de830e36fd838d029b645cc2c7",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-06b9-7363-be13-43dd379c4dfb",
+        "sha256": "fdd7d18043c70b9c06d3cd24a04cc78f5de25375d20172524eeea693d89a3bb6"
+      }
+    },
+    {
+      "id": "bordovasca_traversa_vasca",
+      "phraseId": "bordovasca_traversa_vasca",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La manda sull'altro lato.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_traversa_vasca.mp3",
+      "duration": 1.08,
+      "bytes": 13292,
+      "sha256": "c2597a1f0ec7b445c7e968e3ec6ed2f98f6f7a3c3eb0e3af2153aec95ffa0af4",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-0689-7c50-930a-060c7d705c02",
+        "sha256": "afea2f35bfc3b77c1e77f08d47e0c041776226bbaba68557898017254da89273"
+      }
+    },
+    {
+      "id": "bordovasca_boa_breve",
+      "phraseId": "bordovasca_boa_breve",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Dentro, alla boa!",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_boa_breve.mp3",
+      "duration": 1.08,
+      "bytes": 13292,
+      "sha256": "4bda8baa82ed7b452f378b2fe0a7f667f984bb8dce7c731eb2986c0cf062efb2",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-0686-7033-a87b-543457531fe3",
+        "sha256": "08148f487b786690cfc02d9581bc51d1d4d2830694139a767706fa32fb183bd0"
+      }
+    },
+    {
+      "id": "bordovasca_palla_da_sotto",
+      "phraseId": "bordovasca_palla_da_sotto",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Da sotto, di nuovo fuori.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_palla_da_sotto.mp3",
+      "duration": 1.56,
+      "bytes": 19052,
+      "sha256": "a883df89b10625e3e78a1ac099cc54ba623db6a5944fbab4afeea8f78fdb897e",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-06c3-7aa3-bf16-95cdceef99f7",
+        "sha256": "f116aecd8b033e9c962ae9c85afbc0e86b9e9d5b08ad36fe605a4294c55d3eb0"
+      }
+    },
+    {
+      "id": "bordovasca_lungo_ricevuto",
+      "phraseId": "bordovasca_lungo_ricevuto",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Parte lungo. Ci arriva!",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_lungo_ricevuto.mp3",
+      "duration": 1.608,
+      "bytes": 19628,
+      "sha256": "916fbe9e8b22b73a8e68adc9b69a8b4f138d1db35530d967306ffa1d5ccf9621",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-081c-73c3-b743-2b2a30b36c6c",
+        "sha256": "d006e178d7fd6aeb14f4ca2fee205aafc02aba2baa92d3facb62bbf02f28a768"
+      }
+    },
+    {
+      "id": "bordovasca_scivola_difesa",
+      "phraseId": "bordovasca_scivola_difesa",
+      "event": "pass",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Su questo cambio deve scivolare anche la difesa.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_scivola_difesa.mp3",
+      "duration": 2.52,
+      "bytes": 30572,
+      "sha256": "a329f0f00aac64fa461ed252c1749113e85496f4fe2a7412192f8c00d971de55",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-081c-79b0-bcc9-0b972ef53be0",
+        "sha256": "90963bbb7aa646652b8bedb69fa5d2d9a31a784754d0190ba801ac2412973ef2"
+      }
+    },
+    {
+      "id": "bordovasca_dentro_e_fuori",
+      "phraseId": "bordovasca_dentro_e_fuori",
+      "event": "pass",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Prima sotto porta, adesso si ricomincia da fuori.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_dentro_e_fuori.mp3",
+      "duration": 2.16,
+      "bytes": 26252,
+      "sha256": "67be8df038d90f2676dca687ff9bbadca99acc75288d9ec80747e6615b767ed2",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-090b-7252-bc2c-c6019bcc7dc4",
+        "sha256": "f485a045aca526faafc1b6499d27c650a0e9675037e9459e3c86e5a6ad1dc851"
+      }
+    },
+    {
+      "id": "bordovasca_semplice_batte",
+      "phraseId": "bordovasca_semplice_batte",
+      "event": "ordinary_foul",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fallo semplice, può battere.",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_semplice_batte.mp3",
+      "duration": 1.392,
+      "bytes": 17036,
+      "sha256": "0a0f4950cfdde740f7e9f32b5be0be65bc2f03ae86c14d432e69fe71f4759290",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-090c-7e81-be83-dbae04f49c43",
+        "sha256": "a538085b76743947e6865744e41e95dbae1598cf125b16da24fb2cdabf7929ee"
+      }
+    },
+    {
+      "id": "bordovasca_taglia_linea",
+      "phraseId": "bordovasca_taglia_linea",
+      "event": "interception",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Intercettato!",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_taglia_linea.mp3",
+      "duration": 0.84,
+      "bytes": 10412,
+      "sha256": "4c763124d60a4c8f55b99b020f1ed384d1921c0d5ebbdeb455d79496899ba489",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b664-f5dc-7020-beff-1d01a1740619",
+        "sha256": "6d5335b006cfa63c9315f09934b8e7ac5b8aa642987a6c2523c13e2179b5d4f5",
+        "excerptStartSeconds": 0.858,
+        "excerptEndSeconds": 1.64
+      }
+    },
+    {
+      "id": "bordovasca_tiro_breve",
+      "phraseId": "bordovasca_tiro_breve",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Parte il tiro!",
+      "url": "./audio/telecronaca/bordovasca/bordovasca_tiro_breve.mp3",
+      "duration": 1.08,
+      "bytes": 13292,
+      "sha256": "a029814d044a8a4cc69a5d4094c60c7aefd2e9059fbc8bc050e0372f3b650102",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b662-0922-7c41-9b90-62b7a7b18569",
+        "sha256": "8dbe70796d5e71ac40d33dd8d469114aabd143cfc6abf0ccffa92d7f8620b459"
+      }
+    }
+  ]
+}

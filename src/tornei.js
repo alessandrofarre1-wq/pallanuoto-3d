@@ -240,6 +240,24 @@ export function classificaGirone(t,codice){
     .map((r,i)=>({...r,posizione:i+1}));
 }
 
+// Il cartello di apertura usa soltanto i referti già disponibili prima della
+// gara scelta, anche nei salvataggi che contengono risultati simulati in avanti.
+export function classificaPregara(torneo, id, codici) {
+  const indice = torneo?.partite?.findIndex(p => p.id === id) ?? -1;
+  if (indice < 0) return null;
+  const gara = torneo.partite[indice];
+  if (!torneo.gruppi?.[gara.girone] || codici.length !== 2 ||
+      ![gara.casa,gara.ospite].every(c => codici.includes(c))) return null;
+  const precedenti = torneo.partite.slice(0,indice).filter(p =>
+    (p.girone !== gara.girone || p.turno <= gara.turno) &&
+    Number.isInteger(p.golCasa) && p.golCasa >= 0 && Number.isInteger(p.golOspite) && p.golOspite >= 0 &&
+    (p.golCasa !== p.golOspite || Number.isInteger(p.rigoriCasa) && Number.isInteger(p.rigoriOspite) && p.rigoriCasa !== p.rigoriOspite)
+  );
+  const tabella = classificaGirone({...torneo,partite:precedenti},gara.girone);
+  const squadre = codici.map(c => tabella.find(r => r.codice === c));
+  return squadre.every(r => r?.giocate > 0) ? squadre : null;
+}
+
 function poisson(t,media){
   const limite=Math.exp(-media); let k=0,p=1;
   do{ k++; p*=casuale(t); }while(p>limite);

@@ -74,6 +74,30 @@ function conservaContatto(R,p,s,yaw){
   O.manoD.parent.getWorldQuaternion(qp);
   O.manoD.quaternion.copy(qp.invert().multiply(qmano));
 }
+const qPasso=q(), qVerso=q();
+const colloRegistrato=ossa.indexOf('neck_01'), testaRegistrata=ossa.indexOf('head');
+const braccioDestro=new Set(['clavicle_r','upperarm_r','lowerarm_r','hand_r']);
+
+function rotazioneCampione(s,indice,out) {
+  const passo=ossa.length*4, o=s.indice*passo+indice*4;
+  out.fromArray(s.a.rot,o).normalize();
+  return out.slerp(qb.fromArray(s.a.rot,o+passo).normalize(),s.u);
+}
+
+function guardaCompagno(collo,testa,sguardo) {
+  testa.getWorldQuaternion(qa);
+  prima.set(0,0,1).applyQuaternion(qa);
+  const angolo=Math.atan2(prima.z*sguardo.x-prima.x*sguardo.z,prima.x*sguardo.x+prima.z*sguardo.z);
+  const correzione=Math.max(-.60,Math.min(.60,angolo))*sguardo.peso;
+  // La torsione segue il compagno senza trascinare il busto o la mano.
+  for(const osso of [collo,testa]){
+    osso.getWorldQuaternion(qa);
+    qa.premultiply(qVerso.setFromAxisAngle(su,correzione*(osso===collo?.45:.55)));
+    osso.parent.getWorldQuaternion(qp);
+    osso.quaternion.copy(qp.invert().multiply(qa));
+    osso.updateWorldMatrix(false,false);
+  }
+}
 export function applicaIncontro(R,p,s) {
   const C=R.corpo;if(!C)return false;
   let scheletro=preparati.get(C);
@@ -81,16 +105,21 @@ export function applicaIncontro(R,p,s) {
   const yaw=p.rotazioneIncontro||0, rapporto=R.g.scale.x*C.radice.scale.x/dati.scalaGioco;
   R.g.position.set(p.x,(p.quota??.31)+s.y*rapporto,p.z);R.g.rotation.set(0,yaw,0);
   C.ossa.bacino.position.set(0,0,0);
-  const stride=ossa.length*4,base=s.indice*stride,rot=s.a.rot;
   for(let i=0;i<scheletro.length;i++){
-    const o=base+4*i;
-    qa.fromArray(rot,o).normalize();qb.fromArray(rot,o+stride).normalize();
-    scheletro[i].quaternion.copy(qa.slerp(qb,s.u));
+    const posa=scheletro[i].quaternion;
+    const presa=s.braccioPronto&&braccioDestro.has(ossa[i]) ? s.braccioPronto : s;
+    rotazioneCampione(presa,i,posa);
+    if(s.cammino){
+      rotazioneCampione(s.cammino,i,qPasso);
+      if(i===0&&s.yawCammino)qPasso.premultiply(qVerso.setFromAxisAngle(su,s.yawCammino));
+      posa.slerp(qPasso,s.pesoCammino);
+    }
   }
   // Il sistema ottico non ha misurato trenta falangi individuali. Si usa
   // la forma della mano del modello insieme alla rotazione acquisita del polso.
   for(const mano of C.mani||[])for(const dito of mano.dita)for(let i=0;i<3;i++)dito.ossa[i].quaternion.copy(dito.riposo[i]);
   R.g.updateWorldMatrix(true,true);
+  if(s.sguardo)guardaCompagno(scheletro[colloRegistrato],scheletro[testaRegistrata],s.sguardo);
   if(s.mano){conservaContatto(R,p,s,yaw);R.g.updateWorldMatrix(true,true);}
   return true;
 }

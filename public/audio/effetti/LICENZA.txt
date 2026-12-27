@@ -16,10 +16,7 @@ fischio-lungo.mp3           01a2b310-9a43-7a50-9a0a-0f3c9458a2a1
 pubblico-fondo.mp3          01a2b323-4cbb-7c40-9a78-2612612a996d
 presa.mp3                   01a2b308-67a3-7982-bbf2-192c3934f6e2
 presa-2.mp3                 01a2b308-67a3-7982-bbf2-192c3934f6e2
-bracciata-1.mp3             01a2b308-67d8-7841-9a82-7d3c65062792
-bracciata-2.mp3             01a2b309-ea45-7182-bc8a-f6f044f211b3, 01a2b308-67d8-7841-9a82-7d3c65062792
 parata.mp3                  01a2b308-67e8-7142-b7f3-ccab217cef96
-rimbalzo.mp3                01a2b309-2346-7621-8d2b-bdceb417cdd4
 montante.mp3                01a2b309-22b3-7111-970d-4e841e737c13
 tabellone.mp3               01a2b309-22a1-71f3-8e4c-bbcaa75085d6
 tensione.mp3                01a2b308-67e3-7083-a1de-14a08e63fb5f
@@ -27,15 +24,20 @@ gol.mp3                     01a2b308-6792-73e1-bb66-346770954d1e
 applauso.mp3                01a2b312-6711-79d2-bdc7-e9af390f5c10, 01a2b311-0e26-7373-9275-a367856eee50
 incitamento.mp3             01a2b311-0e1d-7e70-8891-67ac6b417f58, 01a2b311-e341-7de3-95d2-73322e1027bc, 01a2b312-6711-79d2-bdc7-e9af390f5c10
 
+Campioni originali generati con Sound per la v2.12
+bracciata-1.mp3, bracciata-2.mp3, bracciata-3.mp3, bracciata-4.mp3, bracciata-5.mp3
+  Ingressi della mano nel crawl di pallanuoto, ripresi da sopra la superficie.
+tuffo.mp3
+  Ingresso in piscina di un atleta dal bordo, ripreso da sopra la superficie.
+acqua.mp3, rimbalzo.mp3
+  Contatto diretto del pallone e contatto radente con ricaduta di gocce.
+  Tagli mono a 44,1 kHz, filtrati e sfumati individualmente per la regia di vasca.
+
 Registrazioni della raccolta earshot
 
 Suoni ricavati da registrazioni vere, tutte di pubblico dominio (CC0 1.0), nella rielaborazione della raccolta
 «earshot» di Leon Lin (licenza MIT, https://github.com/Leonxlnx/earshot; pacchetto npm @storytype/sounds-earshot 1.6.1).
 Per il gioco sono state tagliate, portate allo stesso volume e, dove indicato, cambiate di durata o di tono.
-
-acqua.mp3
-  "Tiny Splash (by dslrguide)" by dslrguide (CC0 1.0), https://freesound.org/people/dslrguide/sounds/321490
-  "Splash-eau-goudron1.wav (by rombart)" by rombart (CC0 1.0), https://freesound.org/people/rombart/sounds/186748
 
 esultanza.mp3
   "Crowd Cheering" by SoundsExciting (CC0 1.0), https://freesound.org/people/SoundsExciting/sounds/365132/
