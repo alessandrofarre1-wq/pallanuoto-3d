@@ -195,7 +195,8 @@ jobs:
           git config user.name "Codex"
           git config user.email "noreply@github.com"
           git switch -c codex/telecronaca-10000-in-partita
-          git add -- CLAUDE.md eslint.config.js docs/decisioni-superate.md docs/regole/telecronaca.md docs/storia.md docs/versioni/v225-telecronaca-in-diretta.md docs/verifiche/v225 package.json package-lock.json public/audio/telecronaca src/crediti-catalogo.js src/telecronaca strumenti tests
+          git add -- CLAUDE.md eslint.config.js docs/decisioni-superate.md docs/regole/telecronaca.md docs/storia.md docs/versioni/v225-telecronaca-in-diretta.md docs/verifiche/v225 package.json package-lock.json public/audio/telecronaca src/crediti-catalogo.js src/telecronaca ':(glob)strumenti/*.mjs' ':(glob)strumenti/confronto-telecronaca/*.mjs' ':(glob)tests/*.mjs'
+          node ../studio/lavorazione/v225/operazioni/verifica-indice.mjs
           git diff --cached --check
           git commit -m "v2.25: diecimila battute italiane registrate per la diretta"
           git bundle create "$RUNNER_TEMP/telecronaca-verificata.bundle" codex/telecronaca-10000-in-partita ^32fd825bcae2255dd6b912d0966ce69bad0c585d
