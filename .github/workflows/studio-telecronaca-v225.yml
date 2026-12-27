@@ -94,6 +94,7 @@ jobs:
           npm run lint
           npm run telecronaca-eventi
           npm run telecronaca-selezione
+          node tests/telecronaca-archivi-nominali-v225.mjs
           npm run telecronaca-flusso
           npm run telecronaca-audio
           npm run finale
@@ -108,6 +109,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/partite"
           node strumenti/sonda-regia-telecronaca.mjs --archivio-freddo --casa=ITA --ospite=HUN --secondi=155 --senza-gpu --salva="$RUNNER_TEMP/partite/ita.json"
           node strumenti/sonda-regia-telecronaca.mjs --casa=PRO --ospite=BRE --secondi=155 --seme=23 --senza-gpu --salva="$RUNNER_TEMP/partite/pro.json"
+          node strumenti/confronto-telecronaca/acquisisci.mjs ITA HUN "$RUNNER_TEMP/partite/ita.jsonl.gz" --replay
+          node strumenti/confronto-telecronaca/rigioca.mjs "$RUNNER_TEMP/partite/ita.jsonl.gz" . "$RUNNER_TEMP/partite/gara-ita.json" 41
+          node strumenti/confronto-telecronaca/acquisisci.mjs PRO BRE "$RUNNER_TEMP/partite/pro.jsonl.gz" --replay
+          node strumenti/confronto-telecronaca/rigioca.mjs "$RUNNER_TEMP/partite/pro.jsonl.gz" . "$RUNNER_TEMP/partite/gara-pro.json" 23
           /usr/bin/python3 ../studio/lavorazione/v225/operazioni/verifica-audio.py "$RUNNER_TEMP/partite"
       - name: Conserva il commit verificato in un bundle Git
         working-directory: gioco
