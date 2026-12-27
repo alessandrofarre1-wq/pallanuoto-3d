@@ -1,0 +1,27 @@
+name: Conta le battute italiane pubblicate
+on:
+  push:
+    branches: [codex/archivio-incisioni-v223]
+    paths: ['.github/workflows/conta-incisioni-pubblicate.yml']
+permissions:
+  contents: read
+jobs:
+  misura:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Confronta MP3 effettivi e battute autonome del gioco
+        run: |
+          node strumenti/conta-mp3-telecronaca.mjs --v222 --rapporto=inventario-v222.json
+          cat inventario-v222.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Inventario-telecronaca-pubblicata
+          path: inventario-v222.json

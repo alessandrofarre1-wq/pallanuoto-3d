@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "scope": "Misure intermedie effettuate prima dei lotti nominativi successivi e prima dell'interruzione del workspace Cloud.",
+  "versions": [
+    "v2.22 pubblicata",
+    "v2.23 intermedia"
+  ],
+  "method": {
+    "mode": "partita CPU contro CPU, quattro periodi da tre minuti, replay, frequenza Il giusto",
+    "simulationSeed": 41,
+    "voiceSeeds": [
+      41,
+      7,
+      23,
+      89
+    ],
+    "archive": "Intero archivio audio locale disponibile per la regia",
+    "metric": "Formulazioni distinte effettivamente avviate in diretta, sull'unione degli otto ascolti per versione. Esclusi cognomi isolati, mere sostituzioni di cognome, punteggi letti, punteggiatura, replay e note storiche.",
+    "overlap": "La superiorità può comprendere un tiro o gol incluso anche in un'altra categoria.",
+    "newRecordings": "149 incisioni distinte dei quattro nuovi lotti in diretta. Il banco ha rilevato 374 avvii con nuovo audio.",
+    "baseline": "docs/verifiche/v222/diretta/partite-dopo.json.gz",
+    "finality": "I registri grezzi della versione intermedia erano nel workspace. Il prospetto recupera le misure già comunicate, senza inventare la ripartizione delle formulazioni per singolo seme."
+  },
+  "pairs": [
+    {
+      "home": "ITA",
+      "away": "HUN",
+      "score": [
+        4,
+        9
+      ],
+      "nativeEventsShared": 570,
+      "newShotWideEvents": 4,
+      "uniqueSnapshotTimes": 4857,
+      "snapshotRecordsWithSameTimeDuplications": 4977
+    },
+    {
+      "home": "PRO",
+      "away": "BRE",
+      "score": [
+        11,
+        4
+      ],
+      "nativeEventsShared": 590,
+      "newShotWideEvents": 6,
+      "uniqueSnapshotTimes": 4935,
+      "snapshotRecordsWithSameTimeDuplications": 5083
+    }
+  ],
+  "listeningRuns": [
+    {
+      "home": "ITA",
+      "away": "HUN",
+      "score": [
+        4,
+        9
+      ],
+      "simulationSeed": 41,
+      "voiceSeed": 41,
+      "versions": [
+        "v2.22 pubblicata",
+        "v2.23 intermedia"
+      ]
+    },
+    {
+      "home": "ITA",
+      "away": "HUN",
+      "score": [
+        4,
+        9
+      ],
+      "simulationSeed": 41,
+      "voiceSeed": 7,
+      "versions": [
+        "v2.22 pubblicata",
+        "v2.23 intermedia"
+      ]
+    },
+    {
+      "home": "ITA",
+      "away": "HUN",
+      "score": [
+        4,
+        9
+      ],
+      "simulationSeed": 41,
+      "voiceSeed": 23,
+      "versions": [
+        "v2.22 pubblicata",
+        "v2.23 intermedia"
+      ]
+    },
+    {
+      "home": "ITA",
+      "away": "HUN",
+      "score": [
+        4,
+        9
+      ],
+      "simulationSeed": 41,
+      "voiceSeed": 89,
+      "versions": [
+        "v2.22 pubblicata",
+        "v2.23 intermedia"
+      ]
+    },
+    {
+      "home": "PRO",
+      "away": "BRE",
+      "score": [
+        11,
+        4
+      ],
+      "simulationSeed": 41,
+      "voiceSeed": 41,
+      "versions": [
+        "v2.22 pubblicata",
+        "v2.23 intermedia"
+      ]
+    },
+    {
+      "home": "PRO",
+      "away": "BRE",
+      "score": [
+        11,
+        4
+      ],
+      "simulationSeed": 41,
+      "voiceSeed": 7,
+      "versions": [
+        "v2.22 pubblicata",
+        "v2.23 intermedia"
+      ]
+    },
+    {
+      "home": "PRO",
+      "away": "BRE",
+      "score": [
+        11,
+        4
+      ],
+      "simulationSeed": 41,
+      "voiceSeed": 23,
+      "versions": [
+        "v2.22 pubblicata",
+        "v2.23 intermedia"
+      ]
+    },
+    {
+      "home": "PRO",
+      "away": "BRE",
+      "score": [
+        11,
+        4
+      ],
+      "simulationSeed": 41,
+      "voiceSeed": 89,
+      "versions": [
+        "v2.22 pubblicata",
+        "v2.23 intermedia"
+      ]
+    }
+  ],
+  "distinctAudibleForms": [
+    {
+      "category": "tiriPaliTraverseMuri",
+      "before": 46,
+      "after": 64,
+      "delta": 18
+    },
+    {
+      "category": "parate",
+      "before": 53,
+      "after": 50,
+      "delta": -3
+    },
+    {
+      "category": "gol",
+      "before": 105,
+      "after": 107,
+      "delta": 2
+    },
+    {
+      "category": "falli",
+      "before": 91,
+      "after": 98,
+      "delta": 7
+    },
+    {
+      "category": "superiorita",
+      "before": 19,
+      "after": 34,
+      "delta": 15
+    },
+    {
+      "category": "tiriFuoriRegolamentari",
+      "before": 0,
+      "after": 12,
+      "delta": 12
+    }
+  ],
+  "newDistinctPlayedRecordings": 149,
+  "heardWithNewRecordings": 374
+}
