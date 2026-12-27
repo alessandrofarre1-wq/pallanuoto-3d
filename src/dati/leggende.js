@@ -110,7 +110,7 @@ const cagliari=squadra({
 },[
   atleta(1,'Dimitri','Dugin',[porta],76,{notaStorica:'Portiere titolare.'}),
   atleta(2,'Andrea','Diana',[uno,due],74,{nome:'A. Diana',mano:'S',notaStorica:'Mancino titolare nelle posizioni 1 e 2. Fratello di Luca.'}),
-  atleta(3,'Luca','Terrosu',[centro],77,{notaStorica:'Capitano e titolare. Marcatore del centroboa.'}),
+  atleta(3,'Luca','Terrosu',[centro],77,{capitano:true,notaStorica:'Capitano e titolare. Marcatore del centroboa.'}),
   atleta(4,'Andrea','Rinaldi',[centro,boa],75,{altezza:205,correzioni:{frz:4},notaStorica:'Titolare, 2,05 m. Marcatore del centroboa e viceboa.'}),
   atleta(5,'Luca','Diana',[cinque,quattro],74,{nome:'L. Diana',notaStorica:'Titolare nelle posizioni 4 e 5. Fratello di Andrea.'}),
   atleta(6,'Roberto','Angius',[boa],76,{notaStorica:'Centroboa titolare.'}),

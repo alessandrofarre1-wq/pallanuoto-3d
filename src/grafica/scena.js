@@ -1,3 +1,4 @@
+import { SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
 // Scena 3D: piscina, acqua, schiuma, corde, porte, palla, telecamera
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -44,7 +45,7 @@ export function box(w,h,d,mat,x,y,z){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof mat==='number'?new THREE.MeshLambertMaterial({color:mat}):mat);
   m.position.set(x,y,z); scene.add(m); return m;
 }
-export const PX=15, PZ=12.5, DEPTH=2.2;
+export const PX=15, PZ=SEMILARGHEZZA_VASCA, DEPTH=2.2;
 export const aggiornaOmbreAcqua=creaOmbreAcqua(scene,-DEPTH+.05);
 // Ceramica a moduli da 25 cm. Le linee e le T sono smaltate nello stesso materiale.
 const fondo = canvasTex(256,256,tileDraw('#62b1d0','#4f91a9'),PX,PZ);

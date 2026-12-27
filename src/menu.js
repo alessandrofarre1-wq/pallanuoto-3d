@@ -32,13 +32,15 @@ import { haUomoInPiu, mostraScheda, pianoScelto, renderTattichePausa } from './t
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
 import { apriProvaTocco } from './prova-tocco.js';
 import { apriComandi } from './comandi-vista.js';
+import { avviaPregara, chiudiPregara } from './pregara.js';
+import { settimana } from './carriera.js';
 import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarriera, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
 import { pagelle } from './pagelle.js';
 import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
 import { disegnaRecord, recordAttuali, registraRecord, rigaNovita } from './record-vista.js';
 import { disegnaAllenamento, disegnaEsitoSfida, registraProva, ricordaSfida, ultimaSfida } from './allenamento-vista.js';
 import { avviaSfida, lasciaSfida, quandoFinisce, statoSfida } from './sfide.js';
-import { IMPIANTI, IMPIANTO_CLUB, IMPIANTO_PREDEFINITO, impiantoPartita } from './dati/impianti.js';
+import { IMPIANTI, IMPIANTO_CLUB, IMPIANTO_PREDEFINITO, impiantoPartita, nomeImpianto } from './dati/impianti.js';
 import { LEGGENDE } from './dati/leggende.js';
 import { impostaImpianto } from './grafica/impianti.js';
 
@@ -465,16 +467,27 @@ function chiudiMenu(){ $('menu').style.display='none'; storia.length=0; chiudiPr
 function apriMenu(v){ $('menu').style.display='flex'; storia.length=0; vai(v,true); }
 function annullaSchermateFinali(){ clearTimeout(fineTimer); clearInterval(cerimoniaTimer); fineTimer=null; cerimoniaTimer=null; }
 function orizzontale(){ try{ const o=screen.orientation; if(o&&o.lock) o.lock('landscape').catch(()=>{}); }catch(e){ /* non supportato */ } }
-$('goBtn').onclick=()=>{
+function gioca(conPregara){
   initAudio();
   orizzontale();
   if(game.state==='paused'){ game.state=game.prevState; chiudiMenu(); return; }
-  newMatch();
-};
+  if(game.state==='pregara') return;
+  newMatch(conPregara);
+}
+$('goBtn').onclick=()=>gioca(false);
+$('giocaConPregara').onclick=()=>gioca(true);
+$('pregaraSalta').onclick=chiudiPregara;
+window.addEventListener('keydown',e=>{
+  if(game.state!=='pregara') return;
+  if(e.code==='Escape'&&!e.repeat){ e.preventDefault(); chiudiPregara(); }
+  // Invio e spazio sul pulsante mantengono il comportamento nativo.
+  e.stopImmediatePropagation();
+},true);
 $('riprendi').onclick=()=>$('goBtn').click();
 $('riprendiTattiche').onclick=()=>$('goBtn').click();
-$('rigioca').onclick=()=>{ if(ultimaCarriera){ apriMenu('carriera'); return; } if(torneoAttivo){ partitaTorneo=null; apriMenu('torneo'); }else $('goBtn').click(); };
+$('rigioca').onclick=()=>{ if(ultimaCarriera){ apriMenu('carriera'); return; } if(torneoAttivo){ partitaTorneo=null; apriMenu('torneo'); }else gioca(false); };
 export function togglePause(){
+  if(chiudiPregara()) return;
   if(saltaHighlights()) return;      // v1.59: Pausa durante gli highlights porta avanti, come Salta
   if(game.state==='menu'||game.state==='over') return;
   if(game.state==='paused'){ game.state=game.prevState; chiudiMenu(); return; }
@@ -591,7 +604,8 @@ function chiudiAllenamento(){
 function allenati(id){
   ricordaSfida(id); initAudio(); orizzontale(); preparaSingola(); annullaSchermateFinali(); azzeraReplay();
   const mia=scelta[0], [prima,seconda]=AVVERSARIE[eClub(mia)?'club':'nazionali'];
-  impostaImpianto(impiantoDellaGara());
+  const impianto=impiantoDellaGara();
+  impostaImpianto(impianto);
   for(const t of teams) annullaCambio(t);
   applicaSquadre(mia,mia===prima?seconda:prima); azzeraStatistiche(); setDiff(1); setArbitro(1);
   avviaSfida(id); document.body.dataset.sfida=id; aggiornaTabellone(); chiudiMenu();
@@ -616,8 +630,8 @@ function aggiornaPiscina(){
   sel.disabled=automatica;
   mostraNotaPiscina(sel.value,automatica);
 }
-export function newMatch(){
-  chiudiAllenamento(); azzeraReplay();
+export function newMatch(conPregara=false){
+  chiudiPregara(); chiudiAllenamento(); azzeraReplay();
   annullaSchermateFinali();
   if(partitaTorneo&&torneoAttivo){
     game.torneoMatch={id:partitaTorneo.id,tipo:torneoAttivo.tipo,nazionale:torneoAttivo.nazionale};
@@ -627,13 +641,23 @@ export function newMatch(){
     const g=garaCarriera(); game.torneoMatch={id:g.id,tipo:g.tipo,nazionale:g.squadra,carriera:true};
   }else game.torneoMatch=null;
   game.torneo=!!game.torneoMatch;
-  impostaImpianto(impiantoDellaGara());
+  const impianto=impiantoDellaGara();
+  impostaImpianto(impianto);
   for(const t of teams) annullaCambio(t);
   applicaSquadre(teams[0].codice,teams[1].codice);
   teams[0].score=teams[1].score=0;
   Object.assign(game,{period:1,clock:PERIOD_LEN,time:0,shot:SHOT_CLOCK,possT:0,possTeam:null,prevState:null,after:null,menuTempi:null,motivoPausa:null,arcade:null,penalty:null,penT:0,rigoriFinali:null,cambiLiberi:false,contoVisto:0});
   azzeraGara();
   azzeraStatistiche(); aggiornaTabellone(); chiudiMenu(); kickoff();
+  if(conPregara){
+    game.state='pregara';
+    avviaPregara({teams, impianto, nomeImpianto:nomeImpianto(impianto), torneo:torneoAttivo,
+      partita:partitaTorneo||garaCarriera(), carriera:garaCarriera()?carrieraSalvata():null,
+      competizione:game.torneoMatch?.tipo||null, valutazioni:teams.map(valutazione),
+      nomeSquadra:codice=>sq(codice)?.nome||codice, settimana}, ()=>{
+      game.state='countdown';
+    });
+  }
 }
 export function endMatch(){
   if(game.state==='over') return;

@@ -181,6 +181,14 @@ export function createCommentaryAudio({
       return storeCall(()=>store.get(identity(clip)));
     },()=>{localKeys.add(key);},localKeys.has(key));
   }
+  async function writeLocal(key,clip,bytes,check){
+    if(!storeWritable)return;
+    try{
+      const saved=await storeCall(()=>store.put(identity(clip),bytes));check();
+      if(saved){localKeys.add(key);persistentBytes+=bytes.byteLength;persistentStoredClips++;}
+      else{storeWritable=false;storeStatus='capacity';debug('persistent-capacity',{clipId:clip.id});}
+    }catch(error){check();storeWritable=false;storeError(error);}
+  }
   async function decodeWarm(job){
     const check=()=>!disposed&&job.epoch===cacheEpoch&&!job.closed;
     if(!check())return false;
@@ -402,6 +410,37 @@ export function createCommentaryAudio({
     }
     if(gainLevel===0) stop('muted');
   }
+  // L’introduzione può chiedere alcune registrazioni locali aggiuntive, nella
+  // stessa coda di decodifica della diretta e dentro lo stesso limite di 24 MiB.
+  async function preparaClip(clip,{signal}={}){
+    if(disposed||signal?.aborted)return false;
+    if(!rotatingCache||!clip?.id||!clip?.speaker||!clip?.text||!(clip.duration>0)||!(clip.bytes>0))return false;
+    const url=localAsset(clip.url,baseURL),key=keyOf(clip),known=clips.get(key);
+    if(known&&identity(known)!==identity(clip))return false;
+    if(!known)clips.set(key,Object.freeze({...clip}));
+    if(!decoder){void prepare().catch(()=>{});}
+    const controller=new AbortController(),abort=()=>controller.abort();
+    const check=()=>{if(disposed||controller.signal.aborted)throw audioError('prepare-aborted','AbortError');};
+    signal?.addEventListener('abort',abort,{once:true});
+    const timer=setTimeout(abort,Math.min(timeout,3500));
+    try{
+      if(!available(key)){
+        let present=false;
+        try{present=await readLocal(key,clip,check);}catch(error){check();storeError(error);}
+        check();
+        if(!present){
+          counts.downloads++;
+          const response=await fetcher(url.href,{signal:controller.signal,credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'force-cache'});
+          check();
+          if(!response?.ok||response.redirected||(response.url&&new URL(response.url,url).origin!==url.origin))return false;
+          await encodedInput(clip,check,()=>response.arrayBuffer(),bytes=>writeLocal(key,clip,bytes,check),true);
+        }
+      }
+      check();failures.delete(key);
+      return warmOne({...clip,priority:110});
+    }catch(error){if(!signal?.aborted&&!disposed)debug('prepare-clip-error',{clipId:clip.id,reason:error.message});return false;}
+    finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+  }
   function prepare({signal}={}){
     if(disposed) return Promise.reject(audioError('disposed'));
     if(signal?.aborted) return Promise.reject(audioError('prepare-aborted','AbortError'));
@@ -447,14 +486,7 @@ export function createCommentaryAudio({
           if(!response?.ok) throw audioError('http-error');
           if(response.redirected||(response.url&&new URL(response.url,url).origin!==url.origin)) throw audioError('unsafe-redirect');
           if(rotatingCache){
-            await encodedInput(clip,check,()=>response.arrayBuffer(),async bytes=>{
-              if(!storeWritable)return;
-              try{
-                const saved=await storeCall(()=>store.put(identity(clip),bytes));check();
-                if(saved){localKeys.add(key);persistentBytes+=bytes.byteLength;persistentStoredClips++;}
-                else{storeWritable=false;storeStatus='capacity';debug('persistent-capacity',{clipId:clip.id});}
-              }catch(error){check();storeWritable=false;storeError(error);}
-            });
+            await encodedInput(clip,check,()=>response.arrayBuffer(),bytes=>writeLocal(key,clip,bytes,check));
             failures.delete(key);
             return;
           }
@@ -539,5 +571,5 @@ export function createCommentaryAudio({
     const key=keyOf(utterance),seconds=cache.get(key)?.duration??clips.get(key)?.duration;
     return Number.isFinite(seconds)&&seconds>0?seconds*1000:null;
   }
-  return {supportsCompositions:true,canPlay,play,prepare,warm,setVolume,stop,dispose,getMetrics,durationMs};
+  return {supportsCompositions:true,canPlay,play,prepare,preparaClip,warm,setVolume,stop,dispose,getMetrics,durationMs};
 }

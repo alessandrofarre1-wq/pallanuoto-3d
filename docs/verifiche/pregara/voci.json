@@ -1,0 +1,246 @@
+{
+  "metodo": "Regia di gioco eseguita in Chromium per l’amichevole Italia–Ungheria con i sette titolari e le valutazioni della formazione predefinita. Il benvenuto è la prima chiamata di un profilo nuovo con telecronaca attiva a frequenza normale. Un AudioWorklet cattura il solo canale delle due voci in tempo reale. Ciascun avvio e fine sono rilevati sul clock di Web Audio. Il provino MP3 contiene 59 s di PCM codificati senza normalizzazione.",
+  "volumeTelecronaca": 0.8,
+  "campioniPCM": 2601900,
+  "durataPCM": 59.0,
+  "piccoPCM_dBFS": -4.25,
+  "rmsPCM_dBFS": -23.11,
+  "interventiAvviati": 9,
+  "registrazioniRiprodotte": 12,
+  "durataDelleRegistrazioniSecondi": 33.37,
+  "intervalloMinimoFraRegistrazioniSecondi": 0.139,
+  "frequenza": 44100,
+  "durata": 59.33859410430839,
+  "voti": [
+    76,
+    84
+  ],
+  "scaletta": [
+    [
+      "saluto",
+      3.89
+    ],
+    [
+      "risposta",
+      4.82
+    ],
+    [
+      "ingresso",
+      2.85
+    ],
+    [
+      "precedente",
+      3.648
+    ],
+    [
+      "atletaArchivio",
+      3.672
+    ],
+    [
+      "acqua",
+      3.36
+    ],
+    [
+      "presentazione",
+      5.51
+    ],
+    [
+      "cinque",
+      3.41
+    ],
+    [
+      "pronostico",
+      3.41
+    ],
+    [
+      "cerchio",
+      4.49
+    ],
+    [
+      "sprint",
+      3.06
+    ]
+  ],
+  "eventi": [
+    {
+      "id": "saluto",
+      "da": 0.131,
+      "scena": "tribuna",
+      "testo": "Un saluto da bordo vasca, ben ritrovati. Le squadre stanno per entrare.",
+      "clip": [
+        "pregara_saluto_standard_01"
+      ],
+      "battute": [
+        "Un saluto da bordo vasca, ben ritrovati. Le squadre stanno per entrare."
+      ]
+    },
+    {
+      "id": "risposta",
+      "da": 4.299,
+      "scena": "tribuna",
+      "testo": "Un saluto anche da parte mia. Sono curioso di vedere chi comincerà a pressare alto.",
+      "clip": [
+        "pregara_risposta_standard_01"
+      ],
+      "battute": [
+        "Un saluto anche da parte mia. Sono curioso di vedere chi comincerà a pressare alto."
+      ]
+    },
+    {
+      "id": "ingresso",
+      "da": 9.329,
+      "scena": "ingresso",
+      "testo": "Da una parte, l’Italia. Ed ecco l’Ungheria.",
+      "clip": [
+        "pregara_squadra_ita_prima",
+        "pregara_squadra_hun_seconda"
+      ],
+      "battute": [
+        "Da una parte, l’Italia.",
+        "Ed ecco l’Ungheria."
+      ]
+    },
+    {
+      "id": "precedente",
+      "da": 12.428,
+      "scena": "secco",
+      "testo": "A Parigi, Italia e Ungheria chiusero sul nove pari. Ai rigori passò l’Ungheria.",
+      "clip": [
+        "storico_ita_hun_parigi"
+      ],
+      "battute": [
+        "A Parigi, Italia e Ungheria chiusero sul nove pari. Ai rigori passò l’Ungheria."
+      ]
+    },
+    {
+      "id": "acqua",
+      "da": 19.008,
+      "scena": "acqua",
+      "testo": "Qualche bracciata per sciogliersi. È il primo contatto con l’acqua.",
+      "clip": [
+        "pregara_riscaldamento_standard_01"
+      ],
+      "battute": [
+        "Qualche bracciata per sciogliersi. È il primo contatto con l’acqua."
+      ]
+    },
+    {
+      "id": "presentazione",
+      "da": 31.031,
+      "scena": "presentazione",
+      "testo": "Lorenzo Bruni (80) · Benedek Batizi (86)",
+      "clip": [
+        "pregara_presentazione_standard_01",
+        "w7v121_name_c17068149010",
+        "w7v121_name_f90deb4e461d"
+      ],
+      "battute": [
+        "È il momento delle presentazioni. Uno sguardo ai giocatori che vedremo in vasca.",
+        "Bruni.",
+        "Batizi."
+      ]
+    },
+    {
+      "id": "cinque",
+      "da": 40.049,
+      "scena": "cinque",
+      "testo": "Le mani si incontrano a bordo vasca. Un cinque e si va.",
+      "clip": [
+        "pregara_cinque_standard_01"
+      ],
+      "battute": [
+        "Le mani si incontrano a bordo vasca. Un cinque e si va."
+      ]
+    },
+    {
+      "id": "pronostico",
+      "da": 47.029,
+      "scena": "cerchio",
+      "testo": "Ungheria favorita · 76–84",
+      "clip": [
+        "pregara_pronostico_hun"
+      ],
+      "battute": [
+        "Per qualità della rosa, la mia scelta è questa. Ungheria."
+      ]
+    },
+    {
+      "id": "sprint",
+      "da": 54.001,
+      "scena": "linea",
+      "testo": "E ora occhi a centrovasca. Sta per partire lo sprint.",
+      "clip": [
+        "pregara_sprint_standard_01"
+      ],
+      "battute": [
+        "E ora occhi a centrovasca. Sta per partire lo sprint."
+      ]
+    }
+  ],
+  "native": [
+    {
+      "da": 0.131,
+      "durata": 3.89,
+      "fine": 4.029
+    },
+    {
+      "da": 4.299,
+      "durata": 4.82,
+      "fine": 9.12
+    },
+    {
+      "da": 9.329,
+      "durata": 1.6,
+      "fine": 10.931
+    },
+    {
+      "da": 11.07,
+      "durata": 1.11,
+      "fine": 12.19
+    },
+    {
+      "da": 12.428,
+      "durata": 3.6,
+      "fine": 16.03
+    },
+    {
+      "da": 19.008,
+      "durata": 3.36,
+      "fine": 22.37
+    },
+    {
+      "da": 31.031,
+      "durata": 3.91,
+      "fine": 34.949
+    },
+    {
+      "da": 35.1,
+      "durata": 0.49,
+      "fine": 35.59
+    },
+    {
+      "da": 35.73,
+      "durata": 0.71,
+      "fine": 36.441
+    },
+    {
+      "da": 40.04,
+      "durata": 3.41,
+      "fine": 43.459
+    },
+    {
+      "da": 47.029,
+      "durata": 3.41,
+      "fine": 50.44
+    },
+    {
+      "da": 54.001,
+      "durata": 3.06,
+      "fine": 57.069
+    }
+  ],
+  "errori": [],
+  "attiveAllaFine": 0,
+  "pcm": 21226560,
+  "compresso": 12567244
+}

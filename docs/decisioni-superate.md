@@ -1,3 +1,9 @@
+## v2.09 — Il passaggio dal menu alla contesa
+
+In precedenza Gioca portava direttamente al conto alla rovescia. Ora apre il prepartita. Chi vuole disputare subito la contesa può scegliere **Al fischio d’inizio** dal menu o **Salta il prepartita** durante la presentazione.
+
+La prima prova mostrava la presentazione in costume e le due file che si incrociavano guardando avanti. Le squadre ora si presentano in accappatoio e i giocatori seguono l’avversario con lo sguardo mentre si incrociano. Le due coppie usano le traiettorie registrate di due interpreti. Nel tuffo il busto punta già verso l’acqua allo stacco. Il montaggio passa direttamente dal riscaldamento in acqua alla presentazione. Il gruppo si stringe davanti al capitano con distanze e tempi di arrivo individuali.
+
 ## v2.08 — Scelta delle battute sui passaggi
 
 La vecchia selezione tornava alle stesse formule sul perimetro mentre altre letture, compatibili con la ricezione osservata, rimanevano fuori dalla rotazione. La regia tiene conto di quello che gli spettatori hanno già sentito durante l’intera partita.

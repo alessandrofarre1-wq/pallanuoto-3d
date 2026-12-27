@@ -5,6 +5,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 Nell’ultimo minuto punto a punto si accorciano insieme le attese del passaggio e delle frasi della stessa famiglia. Le registrazioni già partite possono terminare prima della prossima chiamata.
 
+## Presentazione della partita
+
+Le due voci usano il calendario della modalità, le rose schierate e precedenti documentati per quella coppia di squadre. Il pronostico confronta le valutazioni delle due formazioni, nelle quali i titolari pesano il doppio delle riserve. Per un trasferimento servono identità, squadra e data coerenti con la partita. Una voce di mercato in carriera richiede un evento esplicito del gioco. Il salto della presentazione chiude le voci e restituisce il canale alla diretta.
+
 ## Composizione delle chiamate italiane
 
 La regia può unire due registrazioni intere della stessa voce quando i due dettagli appartengono alla stessa azione. Sul passaggio il cognome deve corrispondere al ricevitore, sul tiro al tiratore. Le due parti attraversano separatamente i controlli su fatti, identità, disponibilità e durata. Se nel frattempo cambia l’azione, la regia può fermarsi alla prima parte. Una pausa o un gol possono interrompere la sequenza. La memoria conta le parti effettivamente iniziate. Dopo aver usato le formulazioni preferite, la regia può scegliere una riserva inedita con lo stesso tema, gli stessi fatti richiesti e lo stesso valore informativo. Il repertorio usa i file vocali già installati e il sistema di ascolto offline della partita.
@@ -155,6 +159,10 @@ Su un cambio di possesso la parte già iniziata può chiudersi. Prima della seco
 ## Letture dei nomi
 
 L’identità del convocato determina il nome e il fatto di gioco determina la lettura. Il passaggio arrivato sul perimetro, il servizio pericoloso al centro, il rilascio del tiro e il gol confermato dispongono di interpretazioni diverse. Dopo un gol viene annunciato prima l’esito. I due Diana del Cagliari si distinguono con il nome di battesimo. Club e nazionali possono condividere il file quando l’identità e la lettura coincidono. Le posizioni prive di un nome documentato restano affidate alla cronaca dell’azione. Ogni nuova lettura associa il file locale a uno o più `subjectIds` e a una sola situazione (`ricezione`, `pericolo`, `tiro` o `gol`). Le due esclamazioni di tiro e gol possono avere lo stesso testo. Conservano identificativi audio diversi, così la cache riproduce la presa giusta.
+
+## Apertura della diretta
+
+La prima voce dà il benvenuto. La seconda risponde e la coppia presenta le squadre. Una battuta iniziata attraversa il cambio di camera. Salta e i comandi audio liberano le sorgenti. I riferimenti a calendario, precedenti e giocatori dipendono dalla partita aperta.
 
 ## Varietà durante il possesso
 

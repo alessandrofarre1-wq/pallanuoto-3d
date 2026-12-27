@@ -1,0 +1,1428 @@
+{
+  "metodo": "Partita singola aperta dal menu. Tredici istanti delle dieci fasi del prepartita per impianto, tra cui entrata e presentazione con accappatoio e i contatti del cinque alto e di quello basso sincronizzati con le due registrazioni ottiche della Carnegie Mellon University, invii WebGL con rasterizzazione dei pixel disattivata per contare la geometria a parità di vista e qualità. Il contatore di Three.js viene letto subito dopo ogni render. I massimi si riferiscono agli istanti campionati.",
+  "ambiente": "Chromium con WebGL software, vista mobile orizzontale emulata",
+  "profilo": "fluida",
+  "squadre": [
+    "ITA",
+    "HUN"
+  ],
+  "rosa": [
+    14,
+    14
+  ],
+  "width": 844,
+  "height": 390,
+  "dpr": 1,
+  "moduloDiProduzione": "pregara-DsUisier.js",
+  "numeroImpianti": 14,
+  "numeroFotogrammi": 182,
+  "limiti": {
+    "chiamateEsclusive": 100,
+    "triangoli": 150000,
+    "obiettivoPubblico": 149500
+  },
+  "massimoChiamate": {
+    "impianto": "scandone",
+    "fase": "presentazione",
+    "secondi": 34.2,
+    "chiamate": 73,
+    "triangoli": 145734,
+    "spettatori": 217
+  },
+  "massimoTriangoli": {
+    "impianto": "scandone",
+    "fase": "ingresso",
+    "secondi": 8.5,
+    "chiamate": 68,
+    "triangoli": 148316,
+    "spettatori": 195
+  },
+  "impianti": [
+    {
+      "id": "mare",
+      "nome": "Sul mare",
+      "massimoChiamate": 67,
+      "massimoTriangoli": 134887,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 126049,
+          "spettatori": 274
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 57,
+          "triangoli": 110686,
+          "spettatori": 295
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 42,
+          "triangoli": 109031,
+          "spettatori": 307
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110659,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110673,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125533,
+          "spettatori": 181
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 48,
+          "triangoli": 110639,
+          "spettatori": 295
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 61,
+          "triangoli": 109141,
+          "spettatori": 307
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 97030,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 54,
+          "triangoli": 107691,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 99029,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 67,
+          "triangoli": 134887,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 51,
+          "triangoli": 112707,
+          "spettatori": 280
+        }
+      ]
+    },
+    {
+      "id": "sera",
+      "nome": "Di sera",
+      "massimoChiamate": 67,
+      "massimoTriangoli": 134887,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 130249,
+          "spettatori": 273
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 57,
+          "triangoli": 110686,
+          "spettatori": 295
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 42,
+          "triangoli": 109031,
+          "spettatori": 307
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110659,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110665,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125543,
+          "spettatori": 181
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 48,
+          "triangoli": 110641,
+          "spettatori": 295
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 61,
+          "triangoli": 109141,
+          "spettatori": 307
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 97036,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 54,
+          "triangoli": 107691,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 99029,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 67,
+          "triangoli": 134887,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 51,
+          "triangoli": 112709,
+          "spettatori": 280
+        }
+      ]
+    },
+    {
+      "id": "palazzetto",
+      "nome": "Palazzetto",
+      "massimoChiamate": 68,
+      "massimoTriangoli": 136802,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 130564,
+          "spettatori": 274
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 57,
+          "triangoli": 110341,
+          "spettatori": 298
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 42,
+          "triangoli": 108688,
+          "spettatori": 310
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110256,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110390,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125186,
+          "spettatori": 184
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110172,
+          "spettatori": 298
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 61,
+          "triangoli": 108796,
+          "spettatori": 310
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96633,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 53,
+          "triangoli": 107286,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98144,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 68,
+          "triangoli": 136802,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 52,
+          "triangoli": 112304,
+          "spettatori": 282
+        }
+      ]
+    },
+    {
+      "id": "arena",
+      "nome": "Grande arena",
+      "massimoChiamate": 68,
+      "massimoTriangoli": 136924,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 126186,
+          "spettatori": 274
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 58,
+          "triangoli": 110403,
+          "spettatori": 297
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 41,
+          "triangoli": 108686,
+          "spettatori": 310
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110258,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110392,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 64,
+          "triangoli": 125252,
+          "spettatori": 183
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110294,
+          "spettatori": 298
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 61,
+          "triangoli": 108738,
+          "spettatori": 309
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96753,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 54,
+          "triangoli": 107288,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98266,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 68,
+          "triangoli": 136924,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 51,
+          "triangoli": 112304,
+          "spettatori": 282
+        }
+      ]
+    },
+    {
+      "id": "stadio",
+      "nome": "Stadio del nuoto",
+      "massimoChiamate": 68,
+      "massimoTriangoli": 136859,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 130321,
+          "spettatori": 273
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 58,
+          "triangoli": 110340,
+          "spettatori": 297
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 41,
+          "triangoli": 108621,
+          "spettatori": 310
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110193,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110321,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125253,
+          "spettatori": 184
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110231,
+          "spettatori": 298
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 62,
+          "triangoli": 108795,
+          "spettatori": 309
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96692,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 54,
+          "triangoli": 107343,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98201,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 68,
+          "triangoli": 136859,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 51,
+          "triangoli": 112251,
+          "spettatori": 282
+        }
+      ]
+    },
+    {
+      "id": "storica",
+      "nome": "Piscina storica",
+      "massimoChiamate": 68,
+      "massimoTriangoli": 136954,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 130716,
+          "spettatori": 274
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 57,
+          "triangoli": 110313,
+          "spettatori": 297
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 41,
+          "triangoli": 108718,
+          "spettatori": 310
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110288,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110420,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 64,
+          "triangoli": 125280,
+          "spettatori": 183
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110324,
+          "spettatori": 298
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 61,
+          "triangoli": 108768,
+          "spettatori": 309
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96663,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 54,
+          "triangoli": 107318,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98296,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 68,
+          "triangoli": 136954,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 51,
+          "triangoli": 112334,
+          "spettatori": 282
+        }
+      ]
+    },
+    {
+      "id": "foro-italico",
+      "nome": "Foro Italico · piscina coperta",
+      "massimoChiamate": 64,
+      "massimoTriangoli": 126369,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 126369,
+          "spettatori": 274
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 57,
+          "triangoli": 110406,
+          "spettatori": 297
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 41,
+          "triangoli": 108789,
+          "spettatori": 310
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 51,
+          "triangoli": 110023,
+          "spettatori": 154
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 51,
+          "triangoli": 110433,
+          "spettatori": 191
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 64,
+          "triangoli": 125321,
+          "spettatori": 183
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 50,
+          "triangoli": 110311,
+          "spettatori": 263
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 61,
+          "triangoli": 108871,
+          "spettatori": 309
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96762,
+          "spettatori": 311
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 55,
+          "triangoli": 107255,
+          "spettatori": 150
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98953,
+          "spettatori": 150
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 48,
+          "triangoli": 60045,
+          "spettatori": 30
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 51,
+          "triangoli": 112449,
+          "spettatori": 281
+        }
+      ]
+    },
+    {
+      "id": "stadio-roma",
+      "nome": "Stadio del Nuoto · Roma",
+      "massimoChiamate": 68,
+      "massimoTriangoli": 137065,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 130527,
+          "spettatori": 273
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 57,
+          "triangoli": 110424,
+          "spettatori": 297
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 42,
+          "triangoli": 108769,
+          "spettatori": 309
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110279,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110407,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125281,
+          "spettatori": 183
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 48,
+          "triangoli": 110379,
+          "spettatori": 297
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 61,
+          "triangoli": 108879,
+          "spettatori": 309
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96778,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 54,
+          "triangoli": 107429,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98407,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 68,
+          "triangoli": 137065,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 52,
+          "triangoli": 112399,
+          "spettatori": 281
+        }
+      ]
+    },
+    {
+      "id": "bianchi",
+      "nome": "Bruno Bianchi · Trieste",
+      "massimoChiamate": 63,
+      "massimoTriangoli": 129831,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 129831,
+          "spettatori": 274
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 58,
+          "triangoli": 110390,
+          "spettatori": 297
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 42,
+          "triangoli": 108773,
+          "spettatori": 310
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 51,
+          "triangoli": 109885,
+          "spettatori": 154
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 51,
+          "triangoli": 110415,
+          "spettatori": 191
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125237,
+          "spettatori": 184
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 50,
+          "triangoli": 110295,
+          "spettatori": 263
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 62,
+          "triangoli": 108853,
+          "spettatori": 309
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96740,
+          "spettatori": 311
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 55,
+          "triangoli": 107117,
+          "spettatori": 150
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98815,
+          "spettatori": 150
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 48,
+          "triangoli": 59907,
+          "spettatori": 30
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 50,
+          "triangoli": 112369,
+          "spettatori": 282
+        }
+      ]
+    },
+    {
+      "id": "monumentale",
+      "nome": "Stadio Monumentale · Torino",
+      "massimoChiamate": 71,
+      "massimoTriangoli": 147908,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 133121,
+          "spettatori": 157
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 67,
+          "triangoli": 146742,
+          "spettatori": 195
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 42,
+          "triangoli": 108177,
+          "spettatori": 182
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110211,
+          "spettatori": 101
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 52,
+          "triangoli": 109625,
+          "spettatori": 122
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125215,
+          "spettatori": 184
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 49,
+          "triangoli": 109709,
+          "spettatori": 162
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 71,
+          "triangoli": 147908,
+          "spettatori": 217
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 29,
+          "triangoli": 96144,
+          "spettatori": 180
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 55,
+          "triangoli": 106951,
+          "spettatori": 87
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98649,
+          "spettatori": 87
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 48,
+          "triangoli": 57627,
+          "spettatori": 19
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 54,
+          "triangoli": 112307,
+          "spettatori": 265
+        }
+      ]
+    },
+    {
+      "id": "scandone",
+      "nome": "Felice Scandone · Napoli",
+      "massimoChiamate": 73,
+      "massimoTriangoli": 148316,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 132615,
+          "spettatori": 156
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 68,
+          "triangoli": 148316,
+          "spettatori": 195
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 42,
+          "triangoli": 107971,
+          "spettatori": 182
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110005,
+          "spettatori": 101
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 52,
+          "triangoli": 110319,
+          "spettatori": 122
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125189,
+          "spettatori": 185
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 50,
+          "triangoli": 109503,
+          "spettatori": 162
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 73,
+          "triangoli": 145734,
+          "spettatori": 217
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 29,
+          "triangoli": 95938,
+          "spettatori": 180
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 55,
+          "triangoli": 106745,
+          "spettatori": 87
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98443,
+          "spettatori": 87
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 48,
+          "triangoli": 57421,
+          "spettatori": 19
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 54,
+          "triangoli": 112223,
+          "spettatori": 265
+        }
+      ]
+    },
+    {
+      "id": "sciorba",
+      "nome": "Sciorba · Genova",
+      "massimoChiamate": 67,
+      "massimoTriangoli": 134657,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 130319,
+          "spettatori": 274
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 58,
+          "triangoli": 110578,
+          "spettatori": 295
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 41,
+          "triangoli": 108861,
+          "spettatori": 308
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110551,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110679,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125481,
+          "spettatori": 182
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 110467,
+          "spettatori": 296
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 62,
+          "triangoli": 109031,
+          "spettatori": 307
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96924,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 54,
+          "triangoli": 107581,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98799,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 67,
+          "triangoli": 134657,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 52,
+          "triangoli": 112601,
+          "spettatori": 280
+        }
+      ]
+    },
+    {
+      "id": "sella",
+      "nome": "Sella del Diavolo · Cagliari",
+      "massimoChiamate": 69,
+      "massimoTriangoli": 148121,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 45,
+          "triangoli": 148121,
+          "spettatori": 46
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 60,
+          "triangoli": 89454,
+          "spettatori": 46
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 44,
+          "triangoli": 108113,
+          "spettatori": 46
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 48,
+          "triangoli": 109071,
+          "spettatori": 46
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 49,
+          "triangoli": 109349,
+          "spettatori": 46
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 66,
+          "triangoli": 124851,
+          "spettatori": 46
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 47,
+          "triangoli": 109961,
+          "spettatori": 46
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 69,
+          "triangoli": 107837,
+          "spettatori": 46
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 35,
+          "triangoli": 96556,
+          "spettatori": 37
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 51,
+          "triangoli": 104707,
+          "spettatori": 46
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 33,
+          "triangoli": 98705,
+          "spettatori": 46
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 68,
+          "triangoli": 136259,
+          "spettatori": 37
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 54,
+          "triangoli": 111939,
+          "spettatori": 81
+        }
+      ]
+    },
+    {
+      "id": "su-siccu",
+      "nome": "Su Siccu · Cagliari",
+      "massimoChiamate": 68,
+      "massimoTriangoli": 137087,
+      "scatti": [
+        {
+          "fase": "tribuna",
+          "secondi": 2.4,
+          "chiamate": 19,
+          "triangoli": 130549,
+          "spettatori": 273
+        },
+        {
+          "fase": "ingresso",
+          "secondi": 8.5,
+          "chiamate": 57,
+          "triangoli": 110446,
+          "spettatori": 297
+        },
+        {
+          "fase": "secco",
+          "secondi": 13.2,
+          "chiamate": 42,
+          "triangoli": 108791,
+          "spettatori": 309
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.1,
+          "chiamate": 52,
+          "triangoli": 110301,
+          "spettatori": 200
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 17.37,
+          "chiamate": 53,
+          "triangoli": 110429,
+          "spettatori": 237
+        },
+        {
+          "fase": "acqua",
+          "secondi": 20.8,
+          "chiamate": 63,
+          "triangoli": 125303,
+          "spettatori": 183
+        },
+        {
+          "fase": "tuffo",
+          "secondi": 18.4,
+          "chiamate": 48,
+          "triangoli": 110401,
+          "spettatori": 297
+        },
+        {
+          "fase": "presentazione",
+          "secondi": 34.2,
+          "chiamate": 61,
+          "triangoli": 108901,
+          "spettatori": 309
+        },
+        {
+          "fase": "cinque",
+          "secondi": 41.083333333333336,
+          "chiamate": 30,
+          "triangoli": 96800,
+          "spettatori": 348
+        },
+        {
+          "fase": "cinque",
+          "secondi": 42.75833333333333,
+          "chiamate": 54,
+          "triangoli": 107451,
+          "spettatori": 196
+        },
+        {
+          "fase": "rientro",
+          "secondi": 45.5,
+          "chiamate": 32,
+          "triangoli": 98429,
+          "spettatori": 196
+        },
+        {
+          "fase": "cerchio",
+          "secondi": 49.8,
+          "chiamate": 68,
+          "triangoli": 137087,
+          "spettatori": 67
+        },
+        {
+          "fase": "linea",
+          "secondi": 57.93,
+          "chiamate": 52,
+          "triangoli": 112421,
+          "spettatori": 281
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# v2.09 · Prima del fischio
+**Gioca** apre 59 secondi di prepartita nell’impianto scelto. **Salta il prepartita**, **Al fischio d’inizio** e **Rivincita** portano al conto alla rovescia.
+Dal pubblico si passa all’ingresso, poi al riscaldamento sul bordo e in acqua. Una breve dissolvenza al buio porta direttamente alla presentazione delle squadre in accappatoio. [Filmato dal gioco](../verifiche/pregara/prepartita.mp4)
+Il tuffo parte dalle gambe. Le mani entrano prima della testa, poi il corpo scivola sotto la corsia prima della prima bracciata. Nel tuffo e nel rientro la camera tiene i galleggianti fuori dal profilo del volto durante l’ingresso. [Ripresa di riferimento](../verifiche/pregara/bordo-fonti.md) · [Misure sul modello](../verifiche/pregara/bordo.json)
+Sul bordo le squadre si incrociano per il cinque alto e quello basso. Davanti alla porta alcuni compagni sono già raccolti attorno al capitano mentre gli ultimi si avvicinano. La camera si alza quando il gruppo si scioglie. [I due saluti](../verifiche/pregara/mocap.md)
+Le due voci danno il benvenuto, annunciano le squadre e proseguono attraverso i cambi di camera. Nell’amichevole Italia–Ungheria si sentono nove interventi con dodici registrazioni complete. Le formazioni rispecchiano i sette scelti nella partita. [Ascolta il commento](../verifiche/pregara/telecronaca.mp3) · [Tempi delle battute](../verifiche/pregara/voci.json)
+La verifica dal menu controlla le dieci fasi, le transizioni, il salto e la partenza immediata. [Misure dal menu](../verifiche/pregara/dal-menu.json) · [Dieci fotogrammi](../verifiche/pregara/scene.jpg)
+Su 182 fotogrammi in 14 impianti, il massimo è di 73 chiamate di disegno nella presentazione alla Scandone e di 148.316 triangoli nell’ingresso nello stesso impianto. [Conteggi di disegno nelle piscine](../verifiche/pregara/impianti.json)
+Su schermi stretti con un controller collegato, il suggerimento della palombella lascia spazio ai comandi rapidi degli schemi.

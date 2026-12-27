@@ -2,6 +2,7 @@
 // quando la voce viene attivata nelle Opzioni, visibili anche senza parametri URL.
 import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
 import { isUrgentEvent } from './regia.js';
+import { creaScalettaPregara, dataPregara } from './pregara.js';
 
 export const FREQUENZE = Object.freeze({
   discreta: { historyFrequency: 'discreta', passCooldownMs: 6500, meaningfulPassCooldownMs: 3500, passFamilyCooldownMs: 5000, nameCooldownMs: 12000, minGapMs: 1700, analystGapMs: 2800, maxPerMinute: 12 },
@@ -47,7 +48,8 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   let runtime = null, loading = null, disposed = false, timer = null, wakeTimer = null, token = 0;
   let status = 'Spenta', events = [], errors = [], polls = 0, cpuMs = 0, maxCpuMs = 0;
   const perf = [];
-  let memoriaStorica;
+  let memoriaStorica, pregara = null, numeroPregara = 0;
+  try { numeroPregara = Math.max(0, parseInt(storage?.getItem('waterpolo7-pregara-rotazione'), 10) || 0); } catch { /* rotazione in memoria */ }
   const panel = document.createElement('section');
   panel.id = 'telecronacaOpzioni'; panel.className = 'tc-opzioni op-blocco';
   panel.innerHTML = `<label class="op-riga"><span><b>Telecronaca</b></span><input class="op-si" id="tcAttiva" type="checkbox" role="switch"></label>
@@ -88,7 +90,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const start = performance.now();
     try {
       runtime.adapter.poll();
-      if (!runtime.updating) {
+      if (!runtime.updating && !pregara) {
         const proposta = runtime.proponiStoria(runtime.adapter.getSnapshot(), clock());
         if (proposta) runtime.engine.push(proposta);
         runtime.engine.pump();
@@ -139,6 +141,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       const adapter = createCommentaryAdapter({ onReplaySkipped: () => runtime?.engine.clear('replay-skipped'), now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
         onContext(context) {
           if (!runtime) return;
+          if (pregara) return;
           if (runtime.rosterKey !== chiaveRosa(readState()?.teams)) {
             runtime.engine.setPaused(true);
             if (!runtime.updating) {
@@ -159,16 +162,35 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
           const engine = runtime.engine;
           if (context.matchId !== runtime.matchId) { runtime.matchId = context.matchId; engine.reset(context.matchId); }
           engine.setContext(context);
-          const stopped = document.hidden || innerHeight > innerWidth || context.phase === 'menu' || context.state === 'paused';
+          const stopped = document.hidden || innerHeight > innerWidth || context.phase === 'menu' || context.state === 'pregara' || context.state === 'paused';
           engine.setPaused(stopped);
         },
         onEvent(event) {
+          if (pregara || event.context?.state === 'pregara') return;
           events.push({ id: event.id, type: event.type, priority: event.priority, facts: event.facts, variables: event.variables, context: event.context });
           events = events.slice(-64); if (runtime && !runtime.updating) runtime.engine.push(event);
           if (isUrgentEvent(event) || event.highlight) requestPump();
         },
       });
-      runtime = { ...bundle(), adapter }; poll();
+      function archivioPregara(dati, intro) {
+        const selected = catalogoPartita({ teams: dati.teams, al: dataPregara(dati),
+          nomi: names.default, nomiInterpretati: nomiInterpretati.default, schedeStoriche: schedeStoriche.default,
+          audioStorico: audioStorico.default, nazionali: nazionali.default.squadre.map(s => s.codice),
+          club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
+        const byId = new Map(selected.manifest.clips.map(c => [c.id, c]));
+        const nomi = new Map();
+        for (const p of selected.phrases) {
+          if (p.kind === 'player_name' && p.event === 'pass' && (!p.delivery || p.delivery === 'ricezione')) {
+            nomi.set(p.subject.id, byId.get(p.clipId));
+          }
+        }
+        const byScheda = new Map(schedeStoriche.default.schede.map(s => [s.id, s]));
+        const recenti = memoriaStorica.recenti;
+        const storiche = selected.storiche.map(s => ({ ...s, clip: byId.get(s.id), fonti: byScheda.get(s.id)?.fonti }))
+          .sort((a, b) => recenti.lastIndexOf(a.family) - recenti.lastIndexOf(b.family));
+        return { nomi, storiche, clips: intro.clips.map(c => ({ ...c, audioId: c.id })) };
+      }
+      runtime = { ...bundle(), adapter, archivioPregara }; poll();
       timer = setInterval(poll, 250);
       show('Le voci sono pronte.');
       prepare();
@@ -187,10 +209,46 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         : 'Le voci non si sono caricate.', !metrics.cachedClips);
     }).catch(error => { if (runtime?.audio === audio) { report(error); show('Le voci non si sono caricate.', true); } });
   }
+  function preparaVociPregara() {
+    const sessione = pregara;
+    if (!sessione || sessione.caricamento || sessione.voci || !preferences.enabled || !preferences.volume || !getAudioContext()) return;
+    sessione.caricamento = true;
+    Promise.all([activate(), import('./voci-pregara.js'), import('./dati/audio-pregara.json')]).then(([, mod, intro]) => {
+      if (pregara !== sessione || !runtime || !preferences.enabled || !preferences.volume || disposed) return;
+      const archivio = runtime.archivioPregara(sessione.dati, intro.default);
+      Object.assign(sessione.piano, creaScalettaPregara(sessione.dati, archivio));
+      sessione.voci = mod.creaVociPregara({ piano: sessione.piano, audio: runtime.audio,
+        frequenza: preferences.frequency, clock, onCue: sessione.onCue, onEpisodio: memoriaStorica.ascoltata });
+    }).catch(report).finally(() => { sessione.caricamento = false; });
+  }
+  function apriVociPregara(dati, { onCue } = {}) {
+    chiudiVociPregara();
+    const progetto = { ...dati, variante: numeroPregara++ };
+    if (preferences.enabled) {
+      try { storage?.setItem('waterpolo7-pregara-rotazione', String(numeroPregara)); } catch { /* rotazione in memoria */ }
+    }
+    const piano = creaScalettaPregara(progetto);
+    pregara = { dati: progetto, piano, onCue, voci: null, caricamento: false };
+    runtime?.engine.setPaused(true);
+    preparaVociPregara();
+    return piano;
+  }
+  function pausaVociPregara() { pregara?.voci?.pausa(); }
+  function chiudiVociPregara() {
+    if (!pregara) return;
+    const sessione = pregara; pregara = null;
+    sessione.voci?.chiudi();
+    requestPump();
+  }
+  function aggiornaVociPregara(istante) {
+    if (!pregara || !preferences.enabled || !preferences.volume || document.hidden || innerHeight > innerWidth) return;
+    pregara.voci?.aggiorna(istante);
+  }
   function changeEnabled() {
     preferences.enabled = toggle.checked; scelte.hidden = !toggle.checked; save();
-    if (preferences.enabled) { initAudio(); activate(); }
+    if (preferences.enabled) { initAudio(); activate(); preparaVociPregara(); }
     else {
+      pregara?.voci?.chiudi(); if (pregara) pregara.voci = null;
       token++; clearInterval(timer); timer = null;
       clearTimeout(wakeTimer); wakeTimer = null;
       runtime?.adapter.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
@@ -198,15 +256,15 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     }
   }
   toggle.addEventListener('change', changeEnabled);
-  volume.addEventListener('input', () => { preferences.volume = Number(volume.value) / 100; save(); runtime?.audio.setVolume(preferences.volume); });
+  volume.addEventListener('input', () => { preferences.volume = Number(volume.value) / 100; save(); runtime?.audio.setVolume(preferences.volume); if (preferences.volume) preparaVociPregara(); else pausaVociPregara(); });
   frequency.addEventListener('change', () => { preferences.frequency = frequency.value; save(); runtime?.engine.configure(FREQUENZE[preferences.frequency]); });
   // Capture mantiene l'unlock dentro il gesto umano, prima di ogni await/import.
   function unlock(event) {
     if (!preferences.enabled || !(event.target instanceof Element) || !event.target.closest('button,input,select,a')) return;
-    initAudio(); prepare();
+    initAudio(); prepare(); preparaVociPregara();
   }
-  function suspend() { if (document.hidden || innerHeight > innerWidth) { runtime?.engine.setPaused(true); runtime?.audio.stop(); } }
-  function pagehide() { runtime?.engine.setPaused(true); runtime?.audio.stop(); }
+  function suspend() { if (document.hidden || innerHeight > innerWidth) { pausaVociPregara(); runtime?.engine.setPaused(true); runtime?.audio.stop(); } }
+  function pagehide() { pausaVociPregara(); runtime?.engine.setPaused(true); runtime?.audio.stop(); }
   document.addEventListener('click', unlock, true);
   document.addEventListener('visibilitychange', suspend);
   window.addEventListener('resize', suspend);
@@ -214,13 +272,14 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   if (preferences.enabled) activate(); else show('Spenta');
   return Object.freeze({
     ready: () => loading || Promise.resolve(), poll,
+    apriVociPregara, aggiornaVociPregara, pausaVociPregara, chiudiVociPregara,
     setEnabled(enabled) { toggle.checked = !!enabled; changeEnabled(); return loading || Promise.resolve(); },
     getDebug() { return { available: true, preferences: { ...preferences }, status, events: events.slice(), errors: errors.slice(),
       engine: runtime?.engine.getDebug(), memory: runtime?.engine.getMemory(), audio: runtime?.audio.getMetrics(), rosterKey: runtime?.rosterKey,
-      nameSubjectIds: runtime?.nameSubjectIds.slice(),
+      pregara: pregara?.voci?.getDebug() || null, nameSubjectIds: runtime?.nameSubjectIds.slice(),
       performance: { polls, cpuMs, maxCpuMs, samples: perf.slice() } }; },
     dispose() {
-      if (disposed) return; disposed = true; token++; clearInterval(timer);
+      if (disposed) return; disposed = true; chiudiVociPregara(); token++; clearInterval(timer);
       clearTimeout(wakeTimer); wakeTimer = null;
       runtime?.adapter.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
       document.removeEventListener('click', unlock, true); document.removeEventListener('visibilitychange', suspend);

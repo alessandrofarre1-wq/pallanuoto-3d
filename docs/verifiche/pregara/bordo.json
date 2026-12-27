@@ -1,0 +1,144 @@
+{
+  "metodo": "Campionamento dei vertici deformati del GLB di partita e delle sue articolazioni, dalla preparazione del tuffo alla prima bracciata. Entrambe le squadre percorrono la zona libera compresa fra le corde di fondo. Per i margini, i rulli reali e i tratti di cavo tra loro sono racchiusi in un volume continuo della stessa sezione rettangolare massima.",
+  "comando": "node tests/pregara-bordo.mjs",
+  "superficiM": {
+    "peloAcqua": 0,
+    "cimasa": 0.365,
+    "griglia": 0.37,
+    "pianoVasca": 0.3
+  },
+  "campionamentoHz": 60,
+  "numeroPose": 1076,
+  "atleti": [
+    {
+      "profilo": "Nicosia",
+      "scalaStaturaDiProva": 0.95,
+      "scene": [
+        {
+          "scena": "tuffo",
+          "pose": 256,
+          "voloS": 0.167,
+          "secondiDallaPrimaMano": {
+            "testa": 0.083,
+            "torace": 0.117,
+            "ultimoPiede": 0.35
+          },
+          "margineMinimoDalVolumeDeiRulliM": {
+            "laterale": 0.241,
+            "fondo": 9.88
+          },
+          "calottaSottoIlRulloM": 0.611,
+          "penetrazioneMassimaNelBordoMm": 0,
+          "passoMassimoPerFotogrammaM": {
+            "testa": 0.066,
+            "bacino": 0.063,
+            "palmoD": 0.097,
+            "palmoS": 0.097,
+            "ginocchioD": 0.08,
+            "ginocchioS": 0.076,
+            "puntaD": 0.078,
+            "puntaS": 0.077
+          }
+        },
+        {
+          "scena": "rientro",
+          "pose": 256,
+          "voloS": 0.167,
+          "secondiDallaPrimaMano": {
+            "testa": 0.083,
+            "torace": 0.117,
+            "ultimoPiede": 0.35
+          },
+          "margineMinimoDalVolumeDeiRulliM": {
+            "laterale": 0.241,
+            "fondo": 0.434
+          },
+          "calottaSottoIlRulloM": 0.628,
+          "penetrazioneMassimaNelBordoMm": 0,
+          "passoMassimoPerFotogrammaM": {
+            "testa": 0.066,
+            "bacino": 0.063,
+            "palmoD": 0.097,
+            "palmoS": 0.097,
+            "ginocchioD": 0.078,
+            "ginocchioS": 0.071,
+            "puntaD": 0.078,
+            "puntaS": 0.077
+          }
+        }
+      ]
+    },
+    {
+      "profilo": "Bruni",
+      "scalaStaturaDiProva": 1.05,
+      "scene": [
+        {
+          "scena": "tuffo",
+          "pose": 282,
+          "voloS": 0.15,
+          "secondiDallaPrimaMano": {
+            "testa": 0.083,
+            "torace": 0.15,
+            "ultimoPiede": 0.45
+          },
+          "margineMinimoDalVolumeDeiRulliM": {
+            "laterale": 0.155,
+            "fondo": 7.073
+          },
+          "calottaSottoIlRulloM": 0.447,
+          "penetrazioneMassimaNelBordoMm": 0,
+          "passoMassimoPerFotogrammaM": {
+            "testa": 0.054,
+            "bacino": 0.054,
+            "palmoD": 0.087,
+            "palmoS": 0.082,
+            "ginocchioD": 0.072,
+            "ginocchioS": 0.065,
+            "puntaD": 0.069,
+            "puntaS": 0.069
+          }
+        },
+        {
+          "scena": "rientro",
+          "pose": 282,
+          "voloS": 0.15,
+          "secondiDallaPrimaMano": {
+            "testa": 0.083,
+            "torace": 0.15,
+            "ultimoPiede": 0.467
+          },
+          "margineMinimoDalVolumeDeiRulliM": {
+            "laterale": 0.154,
+            "fondo": 1.375
+          },
+          "calottaSottoIlRulloM": 0.438,
+          "penetrazioneMassimaNelBordoMm": 0,
+          "passoMassimoPerFotogrammaM": {
+            "testa": 0.054,
+            "bacino": 0.054,
+            "palmoD": 0.086,
+            "palmoS": 0.082,
+            "ginocchioD": 0.082,
+            "ginocchioS": 0.072,
+            "puntaD": 0.069,
+            "puntaS": 0.069
+          }
+        }
+      ]
+    }
+  ],
+  "verificaInquadrature": {
+    "metodo": "Per ogni vertice legato alla testa, compresi naso e paraorecchie, si controllano la proiezione nel fotogramma e la distanza dal fascio di raggi tra la lente e le corde davanti al soggetto. Il volume continuo che racchiude i rulli include sia gli intervalli di cavo sia le estremità. I margini sono misurati sul piano del volto.",
+    "latiDiCampo": 2,
+    "formati": [
+      "4:3",
+      "16:10",
+      "19,5:9"
+    ],
+    "fotogrammiPerScena": 181,
+    "distanzaMinimaProiezioneM": {
+      "tuffo": 0.044,
+      "rientro": 0.071
+    }
+  }
+}
