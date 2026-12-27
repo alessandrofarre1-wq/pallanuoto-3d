@@ -13,7 +13,7 @@ export const FREQUENZE = Object.freeze({
 export const FAMIGLIE = Object.freeze({ default: 10000, 'v104:pass': 5000, 'v104:shot': 3000, 'v104:frame': 4000, 'v104:analysis-pass': 15000,
   'v121:nome:pass': 5000, 'v121:nome:shot': 3000, 'v121:nome:save': 4000 });
 export const REGIA = Object.freeze({
-  composeCalls: true, rotateEquivalentCalls: true, rotatePassCalls: true, naturalEndings: true,
+  composeCalls: true, rotateEquivalentCalls: true, rotatePassCalls: true, rotateDecisiveCalls: true, naturalEndings: true,
   protectCriticalEvents: true, preferReplayAnalysis: true, preferTechnicalReplay: true, maxAnalysesPerChain: 1,
   fitReplayWindow: true, replayMarginMs: 220,
   topicCooldownMs: Object.freeze({ analyst: 45000, play_by_play: 8000, default: 0 }),
@@ -59,7 +59,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       <label class="op-riga" for="tcFrequenza"><span><b>Quanto parlano</b></span><span class="tendina"><select id="tcFrequenza"><option value="discreta">Poco</option><option value="normale">Il giusto</option><option value="vivace">Molto</option></select></span></label>
       <p id="tcStato" role="status" aria-live="polite"></p>
     </div>
-    <a class="azione-secondaria" href="./telecronaca-demo-v123.html">Ascolta le due voci</a>`;
+    <a class="azione-secondaria" href="./audio/telecronaca/diretta-in-partita.mp3">Ascolta la telecronaca in partita</a>`;
   document.querySelector('#opAudio')?.append(panel);
   const scelte = panel.querySelector('#tcScelte');
   const toggle = panel.querySelector('#tcAttiva'), volume = panel.querySelector('#tcVolume');
@@ -116,9 +116,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const generation = ++token;
     show('Caricamento delle voci…');
     loading = (async () => {
-      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, names, nomiInterpretati, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }] = await Promise.all([
+      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, names, nomiInterpretati, nomiConAzione, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/diretta207.json'), import('./dati/bordovasca.json'), import('./dati/azioni-live218.json'), import('./dati/diretta-estesa218.json'), import('./dati/raccordi218.json'), import('./dati/nomi-audio-v121.json'), import('./dati/nomi-interpretati.json'), import('./catalogo-partita.js'),
+        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/diretta207.json'), import('./dati/bordovasca.json'), import('./dati/azioni-live218.json'), import('./dati/diretta-estesa218.json'), import('./dati/raccordi218.json'), import('./dati/azioni-decisive.json'), import('./dati/nomi-audio-v121.json'), import('./dati/nomi-interpretati.json'), import('./dati/nomi-e-azioni.json'), import('./catalogo-partita.js'),
         import('./editoriale.js'), import('./storico.js'), import('./dati/schede-storiche.json'),
         import('./dati/audio-storico.json'), import('../dati/squadre.json'), import('../dati/club.json'), import('../dati/leggende.js'),
       ]);
@@ -126,7 +126,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
       memoriaStorica ??= memoriaEpisodi(storage);
       function bundle() {
-        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, diretta: diretta.default, bordovasca: bordovasca.default, azioni: azioni.default, bordocampo: bordocampo.default, raccordi: raccordi.default, nomi: names.default, nomiInterpretati: nomiInterpretati.default, teams: readState()?.teams,
+        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, diretta: diretta.default, bordovasca: bordovasca.default, azioni: azioni.default, bordocampo: bordocampo.default, raccordi: raccordi.default, azioniDecisive: azioniDecisive.default, nomi: names.default, nomiInterpretati: nomiInterpretati.default, nomiConAzione: nomiConAzione.default, teams: readState()?.teams,
           schedeStoriche: schedeStoriche.default, audioStorico: audioStorico.default, nazionali: nazionali.default.squadre.map(s => s.codice),
           club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
         const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,

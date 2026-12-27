@@ -184,7 +184,12 @@ assert.ok(analysis[0].requiredFacts.some(fact => fact === 'power_play_goal' || f
 assert.ok(!analysis[0].requiredFacts.includes('shot.rightHandedAtRelease'), 'B non si limita alla mano destra');
 const named = after.calls.filter(call => call.kind === 'player_name');
 assert.ok(named.length > 0, 'i nomi registrati restano disponibili');
-for (let index = 1; index < named.length; index++) assert.ok(named[index].time - named[index - 1].time >= FREQUENZE.normale.nameCooldownMs, 'pausa nominale globale');
+for (let index = 1; index < named.length; index++) {
+  const adesso = named[index], prima = named[index - 1];
+  const cambiaRicevitore = adesso.eventType === 'pass' && prima.eventType === 'pass' && adesso.subjectId !== prima.subjectId;
+  assert.ok(adesso.time - prima.time >= (cambiaRicevitore ? FREQUENZE.normale.passCooldownMs : FREQUENZE.normale.nameCooldownMs),
+    'cadenza tra due ricezioni distinte e pausa più lunga sullo stesso cognome');
+}
 const result = { method: 'Fixture pubblica controllata, stessi eventi e seme41, catalogo/nomi v123, Normale e REGIA di produzione; baseline naturalEditorial:false, senza curazione/urgentGap. Pump250ms in entrambe; risveglio immediato urgente solo v124. Clock finto, durate dai frame MP3 reali con SHA256/byte verificati. Tutte le clip pronte: non verifica cache, browser, partita, resa acustica o iPhone.',
   durationMs: endTime, fixture, measuredMp3: measured.size, before, after };
 const save = process.argv.find(argument => argument.startsWith('--salva='))?.slice(8);

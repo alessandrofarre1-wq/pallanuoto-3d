@@ -114,17 +114,20 @@ assert.equal(piano.fatti.find(f => f.id === 'c1').esito, 'sconfitta');
 const recente = piano.cues.find(c => c.id === 'risultato');
 assert.equal(recente.fatto.id, 'a2');
 assert.deepEqual(recente.parti.slice(0,2).map(p=>p.teamCode),['PRO','SAV']);
-assert.equal(recente.parti[2].variant, 'altro');
+assert.equal(recente.parti[2].variant, 'recente');
 assert.deepEqual(recente.parti.slice(3).map(p => [p.voice, p.value]), [['Orus', 11], ['Orus', 3]]);
 assert.deepEqual([recente.fatto.golCasa, recente.fatto.golOspite], [11, 3]);
-assert.deepEqual(piano.cues.find(c => c.id === 'incrocio').parti.map(c => c.variant), ['stretto']);
+const scontro = piano.cues.find(c => c.id === 'incrocio');
+assert.equal(scontro.parti[2].variant, 'incrocio');
+assert.deepEqual(scontro.parti.slice(0, 2).map(p => p.teamCode), [scontro.fatto.casa, scontro.fatto.ospite]);
+assert.deepEqual(scontro.parti.slice(3).map(p => p.value), [scontro.fatto.golCasa, scontro.fatto.golOspite]);
 assert.deepEqual(creaScalettaPregara(dati).cartelli, piano.cartelli);
 assert.equal(trova('calendario').id, 'a4');
 assert.deepEqual(piano.cues.find(c=>c.id==='calendario').parti.slice(1).map(c=>c.teamCode || c.variant), ['PRO','SAV','a1']);
 const ritorno = creaScalettaPregara({ ...dati, carriera: { ...carriera, storico: [] } }, manifest);
 const serie = ritorno.cues.find(c => c.id === 'altraCompetizione');
 assert.equal(serie.fatto.id, 'c1');
-assert.equal(serie.parti[2].variant, 'rigori');
+assert.equal(serie.parti[2].variant, 'serie');
 assert.deepEqual(serie.parti.slice(3).map(c => [c.voice, c.value]), [['Orus', 5], ['Orus', 4]]);
 assert.deepEqual([serie.fatto.golCasa, serie.fatto.golOspite, serie.fatto.rigoriCasa, serie.fatto.rigoriOspite], [10, 10, 5, 4]);
 assert.equal(creaScalettaPregara({ ...dati, valutazioni: [76, 75] }).fatti.find(f => f.tipo === 'pronostico').favorita, null);
@@ -176,20 +179,19 @@ try {
     assert.deepEqual(new Set(prima.flatMap(c=>c.fatto.squadre)),new Set([a,b]));
     assert.equal(new Set(prima.map(c=>c.episodio.family)).size,prima.length,'Ogni risposta propone un episodio distinto');
     assert.ok(prima.every(c=>ok.has(c.fatto.id) && c.parti.at(-1).id===c.fatto.id && c.parti.at(-1).text===c.fatto.testo));
-    assert.ok(prima.every(c=>!c.parti[0].scheda || c.parti[0].scheda===c.episodio.id),'Domanda e risposta trattano lo stesso fatto');
+    assert.ok(prima.every(c => c.parti.length === 1 && c.parti[0].id === c.fatto.id),
+      'Il cronista apre direttamente con la registrazione del fatto verificato');
     const scena = /riscaldamento|si tuffano|si stringe il cerchio|prima dello sprint|si danno il cinque|le mani si incontrano/i;
     assert.ok(prima.every(c=>c.parti.every(a=>!scena.test(a.text))));
-    const domanda = prima.find(c=>c.parti.length===2);
-    if (domanda) {
-      const emesse=[];
-      const regiaFredda=creaVociPregara({piano:{cues:[domanda]},audio:{
-        canPlay:p=>p.id===domanda.fatto.id?'clip-not-ready':true,preparaClip:async()=>{},warm:async()=>{},
-        play:p=>{emesse.push(p.id);},stop:()=>{},
-      }});
-      regiaFredda.aggiorna(momentoPregara(domanda.da+.01));
-      regiaFredda.aggiorna(momentoPregara(domanda.entro+.01));regiaFredda.chiudi();
-      assert.deepEqual(emesse,[],'Se la risposta manca il cronista non apre la domanda e non ripiega sulla scena');
-    }
+    const storia = prima[0], emesse = [];
+    const regiaFredda = creaVociPregara({ piano: { cues: [storia] }, audio: {
+      canPlay: () => 'clip-not-ready', preparaClip: async () => {}, warm: async () => {},
+      play: p => { emesse.push(p.id); }, stop: () => {},
+    } });
+    regiaFredda.aggiorna(momentoPregara(storia.da + .01));
+    regiaFredda.aggiorna(momentoPregara(storia.entro + .01));
+    regiaFredda.chiudi();
+    assert.deepEqual(emesse, [], 'Finché il fatto non è pronto il cronista lascia libero il canale');
     const nuova = scelte(creaScalettaPregara({...d,variante:1,episodiRecenti:prima.map(c=>c.episodio.family)},archivio));
     assert.ok(nuova.some(c=>!prima.some(p=>p.episodio.family===c.episodio.family)));
     const ritornata = creaScalettaPregara({...d,storieLocali:()=>storiche.filter(s=>s.storia.giocatore),
