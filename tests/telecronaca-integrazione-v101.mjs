@@ -24,6 +24,8 @@ const diretta = leggiJSON('../src/telecronaca/dati/diretta207.json');
 const bordovasca = leggiJSON('../src/telecronaca/dati/bordovasca.json');
 const azioni = leggiJSON('../src/telecronaca/dati/azioni-live218.json');
 const bordocampo = leggiJSON('../src/telecronaca/dati/diretta-estesa218.json');
+const nomiConAzione = leggiJSON('../src/telecronaca/dati/nomi-e-azioni.json');
+const azioniDecisive = leggiJSON('../src/telecronaca/dati/azioni-decisive.json');
 const raccordi = leggiJSON('../src/telecronaca/dati/raccordi218.json');
 const nomiInterpretati = leggiJSON('../src/telecronaca/dati/nomi-interpretati.json');
 const storico = { schedeStoriche: leggiJSON('../src/telecronaca/dati/schede-storiche.json'),
@@ -36,7 +38,7 @@ assert.ok(recorded.every(p => manifest.clips.some(c => c.phraseId === p.id && c.
 const audioKey = c => JSON.stringify([c.speaker, c.text, c.audioId ?? null]);
 const packFor = teams => {
   assert.equal(convocatiNomi(teams).length, 28, 'i convocati delle due nazionali comprendono i28 tra acqua e panchina');
-  const selected = catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, nomi: names, nomiInterpretati, teams, ...storico });
+  const selected = catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, nomi: names, nomiInterpretati, nomiConAzione, teams, ...storico });
   const clips = [...new Map(selected.manifest.clips.map(c => [audioKey(c), c])).values()];
   // Anche con una rete lenta i primi download devono coprire lo scatto e
   // gli esiti, i convocati delle due squadre e i diversi racconti sul passaggio.
@@ -56,7 +58,7 @@ const packFor = teams => {
     nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))].sort() };
 };
 const clipCount = new Set(manifest.clips.map(audioKey)).size;
-const commonMatchClips = clipCount + diretta.clips.length + bordovasca.clips.length + azioni.clips.length + bordocampo.clips.length + raccordi.clips.length;
+const commonMatchClips = clipCount + diretta.clips.length + bordovasca.clips.length + azioni.clips.length + bordocampo.clips.length + raccordi.clips.length + azioniDecisive.clips.length;
 assert.equal(clipCount, 2300, 'edizione completa: 390 frasi conservate e 1910 nuove registrazioni');
 assert.equal(manifest.clips.length, clipCount, 'ogni enunciato ha una sola registrazione');
 assert.equal(catalog.phrases.length, clipCount, 'tutti i 2300 testi entrano nel catalogo registrato');

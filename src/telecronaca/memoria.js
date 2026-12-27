@@ -119,7 +119,7 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
         const pericoloDopoAppoggio = phrase.delivery === 'pericolo' && previous.eventType === 'pass' && part.kind === 'player_name'
           && (!part.delivery || part.delivery === 'ricezione');
         const intervallo = config.nameCooldownMs ?? 12000;
-        const altroRicevitore = inComposition && pass && previous.eventType === 'pass'
+        const altroRicevitore = pass && previous.eventType === 'pass'
           && part.subjectId && phrase.subject?.id && part.subjectId !== phrase.subject.id;
         // Al tiro nominato può rispondere il portiere avversario. La normale
         // pausa sui cognomi continua a valere per lui e per i suoi compagni.

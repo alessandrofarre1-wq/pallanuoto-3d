@@ -1,0 +1,54 @@
+{
+  "metodo": "Partita CPU contro CPU con RAF nativo e clock WebAudio reale; nessun __step accelerato, nessun comando di salto replay. Renderer.render e preparazione del disegno disabilitati; corpi/fisica/IA/scelte restano attivi. Il runtime interrompe il replay cinematico privo di archivio: questa modalità verifica solo la telecronaca live e le esultanze. Non è benchmark grafico.",
+  "periodo": 1,
+  "risultato": [
+    0,
+    0
+  ],
+  "tempoReale": 95.66659999999403,
+  "tempoGioco": 9.140999999999975,
+  "inizio": {
+    "availableClips": 0,
+    "manifestClips": 3850,
+    "complete": false,
+    "errors": 0,
+    "persistentBytes": 0
+  },
+  "fine": {
+    "availableClips": 297,
+    "manifestClips": 3850,
+    "complete": false,
+    "errors": 0,
+    "persistentBytes": 7811052
+  },
+  "errori": [],
+  "vociSenzaBattuta": [],
+  "registrazioni": [
+    {
+      "s": 45.548,
+      "evento": "period_start",
+      "voce": "play_by_play",
+      "testo": "Comincia il periodo.",
+      "file": "w7v104_period_start_play_by_play_001",
+      "tipo": null,
+      "identita": null,
+      "ricevitore": null,
+      "completa": true,
+      "taglio": false,
+      "durataUdita": 1.07
+    },
+    {
+      "s": 67.483,
+      "evento": "sprint_won",
+      "voce": "play_by_play",
+      "testo": "Il primo pallone è conquistato!",
+      "file": "v218_contesto_132",
+      "tipo": null,
+      "identita": null,
+      "ricevitore": null,
+      "completa": true,
+      "taglio": false,
+      "durataUdita": 1.7
+    }
+  ]
+}

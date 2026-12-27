@@ -1,11 +1,11 @@
 import { aspettiGiaRaccontati } from './dialogo.js';
 import { createMemory } from './memoria.js';
-import { isMeaningfulPassPhrase, topicForPhrase } from './argomenti.js';
+import { apertureDiTiroRapide, isMeaningfulPassPhrase, topicForPhrase } from './argomenti.js';
 import { creaCompositore, golDiSoloPunteggio } from './composizioni.js';
 import { eligiblePhrase, resolvePhrase, selectPhrase } from './selettore.js';
 import { EVENTO_STORICO, finestraStoricaValida, preferenzaStorica, schedaStoricaAmmessa } from './storico.js';
 import { createScheduler } from './scheduler.js';
-import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isShotOutcome, isShotRelease, isUrgentEvent, keeperAnalysisWindow, prepareEvent, regiaDelMomento, sanzioneConPocoTempo, speechDelay, staleReason } from './regia.js';
+import { codaDiRilascioIntera, rilascioInDiretta, pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isShotOutcome, isShotRelease, isUrgentEvent, keeperAnalysisWindow, prepareEvent, regiaDelMomento, sanzioneConPocoTempo, speechDelay, staleReason } from './regia.js';
 
 // Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
 // Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
@@ -17,9 +17,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   const compose = output?.supportsCompositions ? creaCompositore(catalog) : null;
   const haTabellone = catalog.some(p => p.semanticGroup === 'gol:tabellone');
   const byId = new Map(catalog.map(p => [p.id, p]));
+  const ricevitoriConVoce = new Set(catalog.filter(p => p.kind === 'player_name' && p.event === 'pass'
+    && p.subject?.role === 'receiver').map(p => p.subject.id));
   const letture = new Map();
   for (const p of catalog) {
-    if (!p.delivery || !p.subject) continue;
+    if (!p.delivery || !p.subject || p.kind !== 'player_name') continue;
     const key = `${p.event}:${p.subject.id}`;
     if (!letture.has(key)) letture.set(key, []);
     letture.get(key).push(p);
@@ -94,7 +96,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     let duration;
     try { duration = output?.durationMs?.(active.utterance); } catch { return false; }
     const remaining = duration - (time - active.startedAt);
-    return Number.isFinite(duration) && duration > 0 && duration <= 1400 && remaining > 0 && remaining <= 220;
+    return Number.isFinite(duration) && remaining > 0 && (duration <= 1400 && remaining <= 220
+      || rilascioInDiretta(active.utterance.sourceEvent, settings) && !active.utterance.parts
+      && codaDiRilascioIntera(duration, time - active.startedAt));
   }
   function prune(time) {
     queue = queue.filter(item => {
@@ -112,10 +116,10 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         return;
       }
       const reason = staleReason(active.utterance.sourceEvent, context, time, settings, { playing: true, analysis: active.utterance.speaker === 'analyst' });
-      // Finisce la sillaba della chiamata breve «Tira!», massimo220ms. Il gol
-      // resta primo in coda e parte alla fine reale, senza tagliare una parola.
+      // Il gol resta primo in coda. Sul solo rilascio rapido si può finire
+      // l’incisione breve già in voce, anche se il portiere ha preso palla.
       if (reason === 'stale-match') scheduler.stop(reason);
-      else if (reason && !(reason === 'stale-score' && shortShotTail(active, time))) {
+      else if (reason && !((reason === 'stale-score' || reason === 'stale-possession') && shortShotTail(active, time))) {
         yieldVoice(reason, reason === 'stale-score' || reason === 'stale-shootout-score' ? 'gol' : 'fine');
       }
     }
@@ -161,7 +165,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   }
   function composedUtterance(base, phrase, selectionSettings, time) {
     const event = base.sourceEvent;
-    if (!settings.composeCalls || !compose || event.type === EVENTO_STORICO) return base;
+    if (!settings.composeCalls || !compose || event.type === EVENTO_STORICO || rilascioInDiretta(event, settings)) return base;
     const window = availableWindow(event, time, base.speaker === 'analyst'), duration = durationMs(base);
     if (!(duration > 0) || duration >= window) return base;
     const history = memory.getHistory(), parts = new Map([[phrase, recordedPart(phrase, base.text)]]);
@@ -171,7 +175,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     }
     function accetta(candidate) {
       if (parts.has(candidate)) return true;
-      if (candidate.speaker !== base.speaker) return false;
+      if (candidate.speaker !== base.speaker || phrase.subject && candidate.subject?.id === phrase.subject.id) return false;
       if (candidate.kind === 'player_name' && candidate.subject && tonoDisponibile(candidate)) return false;
       const eligible = eligiblePhrase(candidate, event, memory, time, selectionSettings, history, true);
       if (!eligible.ok) return false;
@@ -317,10 +321,13 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         const sanzioneInAcqua = sanzioneConPocoTempo(event, context);
         if (settings.naturalEditorial && !analysis && !item.pending && !event.highlight
             && (alCentro || sanzioneInAcqua || event.alternativeTypes.concat(event.type).includes('shot'))) {
+          const storia = memory.getHistory();
           const ready = pool.filter(phrase => {
-            if (phrase.matchEligible === false || alCentro && !phrase.requiredFacts?.includes('pass.centerReception')) return false;
-            const resolved = resolvePhrase(phrase, event);
-            if (!resolved.ok || !memory.canUse(phrase, time, selectionSettings).ok) return false;
+            if (alCentro && !phrase.requiredFacts?.includes('pass.centerReception')) return false;
+            // Una coda di 600 ms già decodificata non è un annuncio del tiro.
+            // Se è l’unica clip breve, la vera apertura va comunque cercata.
+            const resolved = eligiblePhrase(phrase, event, memory, time, selectionSettings, storia);
+            if (!resolved.ok) return false;
             const utterance = recordedPart(phrase, resolved.text);
             const availability = scheduler.availability(utterance);
             // Anche il nome recitato breve può entrare dalla cache locale.
@@ -329,7 +336,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             const duration = output?.durationMs?.(utterance);
             return Number.isFinite(duration) && duration > 0 && duration <= 1400;
           });
-          if (ready.length) pool = ready;
+          if (ready.length) pool = rilascioInDiretta(event, settings)
+            ? apertureDiTiroRapide(ready, p => durationMs(recordedPart(p, p.text))) : ready;
         }
         const dettiDaA = analysis && !historical && settings.naturalEditorial
           ? aspettiGiaRaccontati(event, memory.getHistory(), byId) : null;
@@ -474,7 +482,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     }
     const time = now();
     if (seen.has(String(event.id))) { report({ reason: 'duplicate-event', eventId: String(event.id) }); return false; }
-    const prepared = prepareEvent(event, context, time, settings, ++sequence);
+    const segnale = event.type === 'pass'
+      ? { ...event, ricevitoreConVoce: ricevitoriConVoce.has(event.subjectIds?.receiver) } : event;
+    const prepared = prepareEvent(segnale, context, time, settings, ++sequence);
     const reason = staleReason(prepared, context, time, settings);
     if (reason) { report({ reason, eventId: prepared.id }); return false; }
     if (!prepared.highlight && prepared.type === 'pass' && prepared.facts.includes('pass.receptionConfirmed')) {

@@ -15,11 +15,12 @@ const bordovasca = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/bord
 const azioni = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/azioni-live218.json', import.meta.url), 'utf8'));
 const bordocampo = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/diretta-estesa218.json', import.meta.url), 'utf8'));
 const raccordi = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/raccordi218.json', import.meta.url), 'utf8'));
-const {phrases, manifest} = catalogoPartita({diretta,bordovasca,azioni,bordocampo,raccordi});
-const abilitate = applicaCurazione(phrases);
-assert.equal(abilitate.length, diretta.clips.length + bordovasca.clips.length + azioni.clips.length + bordocampo.clips.length + raccordi.clips.length);
+const azioniDecisive = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/azioni-decisive.json', import.meta.url), 'utf8'));
+const {phrases, manifest} = catalogoPartita({diretta,bordovasca,azioni,bordocampo,raccordi,azioniDecisive});
+const abilitate = applicaCurazione(phrases).filter(p => !p.clipId || p.clipId === p.id);
+assert.equal(abilitate.length, diretta.clips.length + bordovasca.clips.length + azioni.clips.length + bordocampo.clips.length + raccordi.clips.length + azioniDecisive.clips.length);
 assert.ok(azioni.clips.length >= 40);
-const nuove = [...azioni.clips,...bordocampo.clips,...raccordi.clips];
+const nuove = [...azioni.clips,...bordocampo.clips,...raccordi.clips,...azioniDecisive.clips];
 const azioniIds = new Set(nuove.map(c=>c.id));
 assert.equal(new Set(nuove.map(c=>c.sha256)).size,nuove.length);
 assert.equal(new Set(nuove.map(c=>c.source.requestId)).size,nuove.length);

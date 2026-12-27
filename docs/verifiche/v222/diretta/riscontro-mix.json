@@ -1,0 +1,51 @@
+{
+  "inizioEstrattoNelMix": 73.7,
+  "durataEstratto": 18.1,
+  "registrazioni": [
+    {
+      "testo": "Parata di Vogel!",
+      "file": "vasca221_parata_nominale_7b1724943499",
+      "s": 77.171,
+      "completa": true,
+      "inizioNelMix": 75.235,
+      "correlazione": 0.53,
+      "voceStimataDbFS": -23.5
+    },
+    {
+      "testo": "La ricaccia indietro!",
+      "file": "v218_save_save_respinta_a_01",
+      "s": 79.07,
+      "completa": true,
+      "inizioNelMix": 77.394,
+      "correlazione": 0.396,
+      "voceStimataDbFS": -27.5
+    },
+    {
+      "testo": "Batizi.",
+      "file": "w7v121_name_f90deb4e461d",
+      "s": 84.906,
+      "completa": true,
+      "inizioNelMix": 82.795,
+      "correlazione": 0.939,
+      "voceStimataDbFS": -19.5
+    },
+    {
+      "testo": "Adesso c’è l’uomo in più!",
+      "file": "vasca221_exclusion_07",
+      "s": 86.694,
+      "completa": true,
+      "inizioNelMix": 84.997,
+      "correlazione": 0.373,
+      "voceStimataDbFS": -26.5
+    },
+    {
+      "testo": "Burian.",
+      "file": "w7v121_name_85c71495f955",
+      "s": 89.914,
+      "completa": true,
+      "inizioNelMix": 87.906,
+      "correlazione": 0.709,
+      "voceStimataDbFS": -22.7
+    }
+  ]
+}

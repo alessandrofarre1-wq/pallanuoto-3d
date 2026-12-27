@@ -1,0 +1,94 @@
+{
+  "prima": {
+    "riproduzioni": 8,
+    "passaggiPrimaVoce": 1139,
+    "riceventiNominati": 218,
+    "compagnoPrimaVoce": 171,
+    "compagnoSecondaVoce": 6,
+    "chiamateConNuoveIncisioni": 0,
+    "nuoveIncisioniDistinte": 0,
+    "diretta": {
+      "tiri": {
+        "chiamate": 182,
+        "formulazioni": 44,
+        "composte": 1,
+        "conNome": 49,
+        "massimoStessoTestoInUnaGara": 2
+      },
+      "parate": {
+        "chiamate": 78,
+        "formulazioni": 36,
+        "composte": 50,
+        "conNome": 31,
+        "massimoStessoTestoInUnaGara": 1
+      },
+      "gol": {
+        "chiamate": 122,
+        "formulazioni": 86,
+        "composte": 100,
+        "conNome": 25,
+        "massimoStessoTestoInUnaGara": 1
+      },
+      "falli": {
+        "chiamate": 194,
+        "formulazioni": 42,
+        "composte": 3,
+        "conNome": 0,
+        "massimoStessoTestoInUnaGara": 2
+      },
+      "superiorita": {
+        "chiamate": 37,
+        "formulazioni": 19,
+        "composte": 14,
+        "conNome": 1,
+        "massimoStessoTestoInUnaGara": 2
+      }
+    }
+  },
+  "dopo": {
+    "riproduzioni": 8,
+    "passaggiPrimaVoce": 1097,
+    "riceventiNominati": 429,
+    "compagnoPrimaVoce": 0,
+    "compagnoSecondaVoce": 5,
+    "chiamateConNuoveIncisioni": 278,
+    "nuoveIncisioniDistinte": 74,
+    "diretta": {
+      "tiri": {
+        "chiamate": 190,
+        "formulazioni": 46,
+        "composte": 0,
+        "conNome": 31,
+        "massimoStessoTestoInUnaGara": 2
+      },
+      "parate": {
+        "chiamate": 78,
+        "formulazioni": 53,
+        "composte": 57,
+        "conNome": 39,
+        "massimoStessoTestoInUnaGara": 1
+      },
+      "gol": {
+        "chiamate": 131,
+        "formulazioni": 105,
+        "composte": 108,
+        "conNome": 48,
+        "massimoStessoTestoInUnaGara": 2
+      },
+      "falli": {
+        "chiamate": 189,
+        "formulazioni": 91,
+        "composte": 82,
+        "conNome": 0,
+        "massimoStessoTestoInUnaGara": 1
+      },
+      "superiorita": {
+        "chiamate": 48,
+        "formulazioni": 19,
+        "composte": 14,
+        "conNome": 3,
+        "massimoStessoTestoInUnaGara": 1
+      }
+    }
+  }
+}

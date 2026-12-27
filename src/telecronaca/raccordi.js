@@ -32,6 +32,7 @@ associa('mano', 'shot.leftHandedAtRelease shot.rightHandedAtRelease');
 associa('portiere', 'shot.goalkeeperOutOfPositionAtRelease shot.intoSideKeeperIsLeavingAtRelease');
 associa('traiettoria', 'shot.lobFlagAtRelease shot.bounceObserved shot.defenderTouchObserved shot.goalkeeperTouchObserved trajectory.ballPassedBelowActualGoalkeeperArm');
 associa('presa portiere', 'save.heldConfirmed save.actualReboundNotHeld');
+associa('gesto ritmo', 'shot.firstTimeAtRelease');
 associa('origine zona ritmo', 'shot.immediateAfterCenterFeed');
 associa('origine traiettoria ritmo', 'shot.immediateAfterCrossPoolPass');
 associa('origine portiere', 'shot.secondChanceAfterSave');
@@ -40,6 +41,15 @@ associa('organico', 'shot.onePlayerAdvantageAtRelease shot.attackingNumericalAdv
 associa('ritmo margine', 'late_game score.closeFinalMinute');
 associa('margine', 'one_goal_gap two_goal_gap team_leading team_trailing three_goal_run lead_extended');
 associa('persona', 'player_hat_trick player_four_goals player_five_goals');
+
+associa('zona', 'shot.insideSix shot.outsideSix shot.atTwoMetres foul.insideSix foul.outsideSix foul.atTwoMetres');
+associa('posizioneLaterale', 'shot.centralLane shot.wideLane foul.centralLane foul.wideLane');
+associa('organico', 'sanction.sixAgainstFive sanction.twoExtraPlayers');
+associa('origine', 'sanction.atCenter sanction.onFastBreak');
+associa('occasione organico', 'sanction.firstPowerPlay sanction.secondPowerPlay sanction.thirdPowerPlay');
+associa('organico', 'reentry.backToEven reentry.backToFullStrength');
+associa('esito', 'reentry.powerPlayExpiredScoreless reentry.powerPlayLostPossession');
+associa('motivo', 'foul.attackPush foul.illegalScreen foul.insideTwoMetres foul.swamIntoDefender foul.stoppedArm');
 
 const famiglieTiro = new Set(['shot', 'shot_lob', 'shot_beduina', 'shot_timing_disruption']);
 const famiglieGol = new Set(['goal', 'equalizer', 'late_equalizer', 'lead_change', 'deficit_reduced', 'maximum_lead',
@@ -110,21 +120,28 @@ dettagli('mano', 'v218_shot_shot_', 'mancino_a_01 destro_a_02');
 dettagli('gesto', 'v218_shot_shot_', 'polso_a_03 beduina_a_02');
 dettagli('zona', 'live218_', 'centro_tiro');
 dettagli('organico', 'v218_shot_shot_superiorita_a_', '01 02');
+dettagli('organico', 'vasca221_exclusion_', '07 08');
+dettagli('occasione', 'vasca221_exclusion_', '09 10 11');
+dettagli('organico', 'vasca221_player_returned_', '04 05');
+dettagli('esito', 'vasca221_player_returned_', '07');
 
 const classiAzione = new Set(['pass', 'shot', 'goal', 'save', 'block', 'post', 'crossbar', 'ordinary_foul', 'offensive_foul',
-  'penalty_saved', 'penalty_awarded', 'exclusion', 'interception', 'steal', 'center_steal', 'goalkeeper_restart',
+  'penalty_saved', 'penalty_awarded', 'exclusion', 'second_personal_foul', 'third_personal_foul', 'player_returned', 'interception', 'steal', 'center_steal', 'goalkeeper_restart',
   'shot_clock_low', 'period_start', 'period_end', 'timeout', 'match_end', 'match_end_draw', 'replay']);
 
 // La voce pronuncia il ricevitore del passaggio e il tiratore della conclusione.
 // Per una coda ellittica («È marcato stretto») serve il suo antecedente.
 // Sulla parata il protagonista cambia: dopo «il portiere...» resta il portiere.
 const ellissiRicevitore = new Set(('002 004 005 006 007 010 013 015 016 017 018 019 022 023 025 027 '
-  + '032 033 034 035 038 040 073 083 085 129').split(' ').map(n => 'raccordo218_' + n));
+  + '032 033 034 035 038 073 085 129').split(' ').map(n => 'raccordo218_' + n));
 // «Chi riceve ha spazio» presenta il proprio referente. «Non gli lasciano
 // respiro» lo presuppone. «In profondità» descrive il percorso della palla.
 function richiedeAntecedente(p) {
   if (p.raccordo?.posizione !== 'dettaglio' || p.raccordo.antecedente === false) return null;
   if (p.event === 'pass' && /^raccordo218_\d{3}$/.test(p.id) && Number(p.id.slice(-3)) <= 143) {
+    // «Lo trova in fascia», «lo serve più avanti»: il ricevitore è l’oggetto.
+    // Messe dopo il suo cognome, queste code gli attribuirebbero il passaggio.
+    if (p.id === 'raccordo218_040' || p.id === 'raccordo218_083') return 'passatore';
     return ellissiRicevitore.has(p.id) ? 'ricevitore' : null;
   }
   return p.raccordo.riferitoA;

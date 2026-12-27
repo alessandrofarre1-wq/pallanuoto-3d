@@ -8,10 +8,55 @@ const teamOf=(s,i)=>s.teams.find(t=>t.idx===i);
 const nameOf=p=>p?.name||undefined;
 const scoreText=score=>score.join(' a ');
 const allPlayers=s=>s.teams.flatMap(t=>t.players);
-const GESTURES=new Set(['shot','polso','torsione','beduina','sciarpa','colonnello','schizzo','rovesciata']);
+const GESTURES=new Set(['shot','tapin','polso','torsione','beduina','sciarpa','colonnello','schizzo','rovesciata']);
 const SHOT_WINDOW=15,REPLAY_WINDOW_MS=20000;
 // Dalla presa al rilascio, misurati sul tempo di gioco.
 const TIRO_IMMEDIATO=1.5;
+
+// Il motivo breve arriva dalla regola che ha fischiato. Una notifica vecchia
+// o incompleta conserva il controfallo senza attribuirgli una causa.
+const motiviControfallo = new Map([
+  ['spinta', 'foul.attackPush'], ['blocco irregolare', 'foul.illegalScreen'],
+  ['dentro i 2 metri', 'foul.insideTwoMetres'], ['addosso al difensore', 'foul.swamIntoDefender'],
+  ['braccio fermo', 'foul.stoppedArm'],
+]);
+
+function situazioneDopoEspulsione(stato, autore, extra, occasioni) {
+  if (extra?.simultanea || !autore.excluded) return [];
+  const fatti = [];
+  if (extra?.origine === 'centro') fatti.push('sanction.atCenter');
+  if (extra?.origine === 'centro' && extra.aiDueMetri) fatti.push('sanction.atTwoMetres');
+  if (extra?.origine === 'fuga') fatti.push('sanction.onFastBreak');
+  if (stato.possession !== 1 - autore.team) return fatti;
+  const att = teamOf(stato, 1 - autore.team), dif = teamOf(stato, autore.team);
+  if (att?.players.length !== 7 || dif?.players.length !== 7) return fatti;
+  const {propri, avversari, scarto} = situazioneNumerica(att, dif);
+  if (propri === 6 && avversari === 5) fatti.push('sanction.sixAgainstFive');
+  if (scarto === 2) fatti.push('sanction.twoExtraPlayers');
+  // Il referto conta anche le espulsioni simultanee; il cronista può dare
+  // l’ordinale solo quando ha visto iniziare altrettante superiorità vere.
+  if (scarto === 1 && !autore.isGK && occasioni) {
+    occasioni[att.idx]++;
+    const ordinali = ['sanction.firstPowerPlay', 'sanction.secondPowerPlay', 'sanction.thirdPowerPlay'];
+    const numero = occasioni[att.idx];
+    if (numero <= ordinali.length && numero === stato.stats?.[att.idx]?.powerPlayAttempts) fatti.push(ordinali[numero - 1]);
+  }
+  return fatti;
+}
+
+// La linea dei 6 m è parallela alla linea di fondo. L’asse e la fascia
+// descrivono invece la coordinata laterale rilevata nell’istante del gesto.
+function zonaAzione(p, stato, famiglia) {
+  if (!p?.positionKnown || (p.team !== 0 && p.team !== 1)) return [];
+  const porta = teamOf(stato, p.team)?.goalX;
+  if (!Number.isFinite(porta) || !porta) return [];
+  const dentro = Math.abs(porta - p.x) < 6;
+  const fatti = [famiglia + (dentro ? '.insideSix' : '.outsideSix')];
+  if (Math.abs(p.z) <= 1.8) fatti.push(famiglia + '.centralLane');
+  if (stato.halfWidth > 0 && Math.abs(p.z) >= stato.halfWidth * .62) fatti.push(famiglia + '.wideLane');
+  if (Math.abs(porta - p.x) <= 2 && inZonaCentrale(p, porta)) fatti.push(famiglia + '.atTwoMetres');
+  return fatti;
+}
 
 // Dettagli osservati nell’istante della presa. Distanza dal marcatore,
 // direzione del corpo e percorso del pallone sono informazioni indipendenti.
@@ -93,8 +138,9 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
   let lastReplay=null,ended=false,shotWarningPossession=null;
   let observedPossession=null,confirmedPasses=0,observedPeriod=null;
   let ultimaPresa=null,secondaPalla=null,ultimoPassaggio=null;
-  let ultimaSquadraAvanti=null,massimoScartoDalPari=0;
+  let ultimaSquadraAvanti=null,massimoScartoDalPari=0,superioritaViste=[0,0];
   let observedAnnouncements=new WeakSet(),lastShootoutMiss=null;
+  const superioritaAperte=new Map();
   const report=(reason,detail={})=>{try{onDebug({reason,...detail});}catch(e){ /* observer isolation */ }};
   const safe=f=>(...args)=>{if(disposed)return;try{return f(...args);}catch(e){report('adapter-error',{message:String(e)});}};
   function read(){
@@ -102,6 +148,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     if(!snapshot)return null;
     if(state?.matchId!==snapshot.matchId){
       fullHistory=snapshot.period===1&&snapshot.gameTime<=0.01&&snapshot.score.length===2&&snapshot.score.every(n=>n===0);
+      superioritaViste=[0,0];superioritaAperte.clear();
       previousScore=snapshot.score.slice();lastShot=null;lastPass=null;lastGoal=null;pendingSave=null;
       runTeam=null;run=0;maxMargins=[0,0];lastReplay=null;ended=false;shotWarningPossession=null;sequence=0;
       observedPossession=null;confirmedPasses=0;observedPeriod=null;
@@ -109,6 +156,10 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       observedAnnouncements=new WeakSet();lastShootoutMiss=null;
     }
     if(snapshot.regulationScoreKnown===false)fullHistory=false;
+    for (const [id, occasione] of superioritaAperte) {
+      if (occasione.periodo !== snapshot.period || !same(occasione.punteggio,snapshot.score)) superioritaAperte.delete(id);
+      else if (snapshot.possession === occasione.difesa) occasione.recuperata = true;
+    }
     if(snapshot.period!==observedPeriod||(snapshot.possession!=null&&snapshot.possession!==observedPossession)){
       confirmedPasses=0;ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;
       if(observedPossession!=null||observedPeriod!=null&&snapshot.period!==observedPeriod)lastPass=null;
@@ -191,8 +242,9 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     if(!state)return;
     if(pendingSave)resolveSave();
     const p=payload.shooter,shot=payload.shot;
-    const costruzione=[];
+    const costruzione=zonaAzione(p,state,'shot');
     if(!shot.penalty&&!state.shootout){
+      if(payload.alVolo===true)costruzione.push('shot.firstTimeAtRelease');
       // tipoDiTiro fotografa gli effettivi al rilascio, prima degli eventuali rientri.
       if(shot.actionType==='superiorita'){
         costruzione.push('shot.attackingNumericalAdvantage');
@@ -404,6 +456,27 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
   // These are exact native announcements, not keywords in player hints. The
   // announcement is the evidence; no outcome, clock reset or tactical motive
   // is inferred from a title. In particular a block can still become a goal.
+  function rientro(actor, causa) {
+    if (!actor?.identity || actor.excluded || !['tempo','recupero'].includes(causa)) return;
+    const squadra=teamOf(state,actor.team), avversaria=teamOf(state,1-actor.team);
+    if (!squadra?.players.some(p=>p.identity===actor.identity && !p.excluded)) return;
+    const fatti=['reentry.playerReturnedConfirmed','reentry.playerIdentityConfirmed',
+      causa==='tempo'?'reentry.exclusionTimeEnded':'reentry.possessionRegained'];
+    const occasione=superioritaAperte.get(actor.identity);
+    superioritaAperte.delete(actor.identity);
+    if (!actor.isGK && squadra.players.length===7 && avversaria?.players.length===7) {
+      const numeri=situazioneNumerica(squadra,avversaria);
+      if (numeri.scarto===0) {
+        fatti.push('reentry.backToEven');
+        if (numeri.paritaPiena) fatti.push('reentry.backToFullStrength');
+        if (occasione && causa==='tempo' && !occasione.recuperata && state.possession===avversaria.idx)
+          fatti.push('reentry.powerPlayExpiredScoreless');
+        if (occasione && causa==='recupero' && state.possession===squadra.idx)
+          fatti.push('reentry.powerPlayLostPossession');
+      }
+    }
+    emit('player_returned',{actor,team:actor.team,ttl:2500,priority:30,facts:fatti});
+  }
   function observedNative(tipo,n,actor,team){
     const verifiedTeam=teamOf(state,team),verifiedActor=actor?.identity&&actor.team===team&&verifiedTeam;
     const observed=(type,options)=>{
@@ -444,10 +517,16 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
         facts:['substitution.actualChangeConfirmed','substitution.teamVerified']});
     }
     if(tipo==='info'&&n.titolo==='Rientro'&&verifiedActor&&!actor.excluded){
-      return observed('player_returned',{actor,team,ttl:2500,priority:30,
-        facts:['reentry.playerReturnedConfirmed','reentry.playerIdentityConfirmed',
-          ...(n.dettaglio==='fine espulsione'?['reentry.exclusionTimeEnded']:[]),
-          ...(n.dettaglio==='palla riconquistata'?['reentry.possessionRegained']:[])]});
+      if (n.extra?.sostitutoDiEspulso) return true;
+      if (n.dettaglio!=='fine espulsione' && n.dettaglio!=='palla riconquistata') {
+        return observed('player_returned',{actor,team,ttl:2500,priority:30,
+          facts:['reentry.playerReturnedConfirmed','reentry.playerIdentityConfirmed']});
+      }
+      if (!observedAnnouncements.has(n)) {
+        observedAnnouncements.add(n);
+        rientro(actor,n.dettaglio==='fine espulsione'?'tempo':'recupero');
+      }
+      return true;
     }
     if(tipo==='info'&&n.titolo==='Espulsioni simultanee'&&verifiedTeam){
       return observed('simultaneous_exclusions',{team,ttl:3500,priority:75,
@@ -485,17 +564,31 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       emit(n.titolo==='Palo!'?'post':'crossbar',{actor:lastShot?.shooter,team:lastShot?.shooter.team,ttl:1800,chainId:lastShot?.chainId,
         facts:['shot.actualGoalFrameContact','contact.correctGoalFramePart']});
     }else if(tipo==='espulsione'&&actor){
+      if (observedAnnouncements.has(n)) return;
+      observedAnnouncements.add(n);
+      const situazione=situazioneDopoEspulsione(state,actor,n.extra,fullHistory?superioritaViste:null);
+      if (actor.identity) {
+        superioritaAperte.delete(actor.identity);
+        if (state.regulationScoreKnown && situazione.some(f=>f==='sanction.sixAgainstFive'||f==='sanction.twoExtraPlayers')) {
+          superioritaAperte.set(actor.identity,{difesa:actor.team,periodo:state.period,punteggio:state.score,recuperata:false});
+        }
+      }
       emit(actor.pf>=3?'third_personal_foul':actor.pf===2?'second_personal_foul':'exclusion',{
         actor,team,priority:75,facts:['sanction.exclusionConfirmed','sanction.playerIdentityConfirmed',
-          ...(actor.pf<3?['sanction.personalFoulCountBelowThree','sanction.notPermanentExit']:[])]});
+          ...(actor.pf<3?['sanction.personalFoulCountBelowThree','sanction.notPermanentExit']:[]),
+          ...situazione]});
     }else if(tipo==='rigore'&&n.titolo.startsWith('Rigore per ')){
       emit('penalty_awarded',{actor,team,priority:85,facts:['penalty.officiallyAwarded','penalty.attackingTeamAndVictimVerified']});
     }else if(tipo==='timeout'){
       emit('timeout',{team,ttl:7000,facts:['timeout.officiallyStarted','timeout.requestingTeamVerified']});
     }else if(tipo==='fallo'&&!state.shootout&&['Controfallo','Fallo in attacco'].includes(n.titolo)){
-      emit('offensive_foul',{actor,team,facts:['foul.offensiveConfirmed','possession.awardedToOpponent']});
+      const motivo=motiviControfallo.get(n.extra?.breve);
+      emit('offensive_foul',{actor,team,facts:['foul.offensiveConfirmed','possession.awardedToOpponent',...zonaAzione(actor,state,'foul'),...(motivo?[motivo]:[])]});
     }else if(tipo==='fallo'&&!state.shootout&&n.titolo==='Fallo'){
-      emit('ordinary_foul',{actor,team,facts:['foul.ordinaryConfirmed']});
+      const battitore=state.ball.holder;
+      const zona=battitore?.team===1-team && battitore.bodyId!=null && battitore.bodyId===n.extra?.battitoreUid && state.ball.freeThrow
+        ? zonaAzione(battitore,state,'foul') : [];
+      emit('ordinary_foul',{actor,team,facts:['foul.ordinaryConfirmed',...zona]});
     }else if(tipo==='ripresa'&&n.titolo==='Via!'){
       emit('period_start',{facts:['period.newPeriodStarted','period.actualNumber'],ttl:5000});
     }else if(tipo==='fine'){
@@ -530,6 +623,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     else if(type==='pass_released')passReleased(payload);
     else if(type==='ball_received')ballReceived(payload);
     else if(type==='highlight')highlightMoment(payload);
+    else if(type==='reentry_after_recovery' && read())rientro(payload.player,'recupero');
   }));
   const poll=safe(()=>{
     const previous=state;

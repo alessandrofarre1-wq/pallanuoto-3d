@@ -305,17 +305,17 @@ check('il ricevitore sentito da solo non copre una frase ascoltata soltanto in c
     remember(m, ricevitore, 15000);
     assert.equal(m.chiamateAscoltate(ricevitore.speaker, ['MANHERCZ!']), 1);
     assert.equal(choose([ricevitore, name('due'), ordinary], evento, m, 150000, { config: REGIA }).phrase.id, ordinary.id);
-    // In composizione il secondo nome può seguire prima solo se è un altro
+    // Sia da solo sia in composizione il nome può seguire prima solo se è un altro
     // ricevitore. Rimangono tanto la cadenza dei passaggi quanto quella del singolo nome.
     const frequenza = { ...REGIA, ...FREQUENZE.normale, familyCooldownMs: 0 };
     assert.equal(m.canUse(name('due'), 19500, frequenza, true).ok, true);
-    assert.equal(m.canUse(name('due'), 19500, frequenza).ok, false);
+    assert.equal(m.canUse(name('due'), 19500, frequenza).ok, true);
     assert.equal(m.canUse(ricevitore, 19500, frequenza, true).ok, false);
     m.reset(seed); assert.equal(m.chiamateAscoltate(ordinary.speaker, [ordinary.text, ricevitore.text]), 0);
   }
 });
 check('dopo due chiamate isolate la diretta collega il nome del ricevitore al gesto verificato', () => {
-  const frase = { ...curated.find(p => p.id === 'w7v123_v123_azione_pass_ricezione_01'), cooldownMs: 0 };
+  const frase = { ...curated.find(p => p.id === 'w7v123_v123_azione_pass_ricezione_06'), cooldownMs: 0 };
   const singola = { ...frase, id: 'singola', text: 'Fa girare la palla.', editorialValue: 99 };
   const ricevitore = name('uno');
   for (const seed of [1, 17, 41, 73]) {

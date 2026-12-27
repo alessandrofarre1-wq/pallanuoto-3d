@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { createCommentaryAdapter } from '../src/telecronaca/adapter.js';
 import { emettiSegnale } from '../src/telecronaca/segnali.js';
@@ -11,10 +13,12 @@ import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { creaCompositore, indiceComposizioni } from '../src/telecronaca/composizioni.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
-import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG } from '../src/telecronaca/regia.js';
+import { rilascioInDiretta, isShotOutcome, isGoalEvent, pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG } from '../src/telecronaca/regia.js';
+import { apertureDiTiroRapide } from '../src/telecronaca/argomenti.js';
 import { eligiblePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
 import { measureMp3Frames } from '../strumenti/assembla-telecronaca-v123.mjs';
 import { verificaRepertorio, esercitaRicezioni } from './repertorio-senza-nomi.mjs';
+import { esercitaAzioniDecisive } from './repertorio-azioni-decisive.mjs';
 
 const json = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
 const manifest = json('src/telecronaca/dati/audio-v123.json');
@@ -22,9 +26,11 @@ const nomi = json('src/telecronaca/dati/nomi-audio-v121.json'), nomiInterpretati
 const catalog = json('src/telecronaca/dati/frasi-audio-v123.json');
 const diretta = json('src/telecronaca/dati/diretta207.json'), bordovasca = json('src/telecronaca/dati/bordovasca.json');
 const azioni = json('src/telecronaca/dati/azioni-live218.json'), bordocampo = json('src/telecronaca/dati/diretta-estesa218.json');
+const nomiConAzione = json('src/telecronaca/dati/nomi-e-azioni.json');
+const azioniDecisive = json('src/telecronaca/dati/azioni-decisive.json');
 const raccordi = existsSync(new URL('../src/telecronaca/dati/raccordi218.json',import.meta.url)) ? json('src/telecronaca/dati/raccordi218.json') : undefined;
 const perId = new Map();
-for (const c of [...manifest.clips, ...nomi.clips, ...nomiInterpretati.clips, ...diretta.clips, ...bordovasca.clips, ...azioni.clips, ...bordocampo.clips, ...raccordi?.clips || []]) {
+for (const c of [...manifest.clips, ...nomi.clips, ...nomiInterpretati.clips, ...nomiConAzione.clips, ...diretta.clips, ...bordovasca.clips, ...azioni.clips, ...bordocampo.clips, ...raccordi?.clips || [], ...azioniDecisive.clips]) {
   const bytes=readFileSync(new URL('../public/' + c.url.replace(/^\//, ''), import.meta.url));
   assert.equal(bytes.length,c.bytes,c.id);
   perId.set(c.phraseId,Math.round(measureMp3Frames(bytes,c.id).duration*1000));
@@ -50,7 +56,7 @@ assert.ok(pausaFraIncisioni(voce, { ...voce, kind: 'player_name' }) < pausaFraIn
 assert.ok(pausaFraIncisioni(analista, analista) > pausaFraIncisioni(voce, voce));
 const campione = (codice, id) => `${codice}:${id}`;
 function verificaIncontro(teams, completo) {
-  const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, nomi, nomiInterpretati, teams }).phrases);
+  const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, nomi, nomiInterpretati, nomiConAzione, teams }).phrases);
   if(completo)certificatore=verificaRepertorio(frasi,durata,regia);
   const alternative = indiceComposizioni(frasi), componi = creaCompositore(frasi);
   const partita = new Set(), controlli = new Set();
@@ -76,7 +82,7 @@ function verificaIncontro(teams, completo) {
     if (centro || tipi.includes('shot')) {
       const brevi = pool.filter(p => durata(p) <= 1400 && (!centro || p.requiredFacts.includes('pass.centerReception'))
         && eligiblePhrase(p, e, memoria, 0, regia, []).ok);
-      if (brevi.length) pool = brevi;
+      if (brevi.length) pool = rilascioInDiretta(e,regia) ? apertureDiTiroRapide(brevi,durata) : brevi;
     }
     const possibili = new Set();
     // Scelte possibili a memoria vuota, compreso il ramo che sceglie il nome.
@@ -86,6 +92,10 @@ function verificaIncontro(teams, completo) {
       if (p && (!soloNome || p.kind === 'player_name')) possibili.add(p);
     }
     for (const p of possibili) {
+      if (rilascioInDiretta(e,regia)) {
+        controlli.add(tipo); // un rilascio in diretta non monta due incisioni
+        continue;
+      }
       const accetta = q => Boolean(eligiblePhrase(q, e, memoria, 0, regia, [], true).ok
         && durata(p) + durata(q) + pausaFraIncisioni(p, q) <= compositionWindowMs(e));
       for (const coppia of alternative(p)) {
@@ -204,9 +214,25 @@ function verificaIncontro(teams, completo) {
   assert.deepEqual(errori, []);
   if (completo) {
     esercitaRicezioni(teams, certificatore.registra);
+    esercitaAzioniDecisive(teams, certificatore.registra);
+    const fisica = fileURLToPath(new URL('./repertorio-voli-reali.mjs', import.meta.url));
+    for (const {evento,finestra,limite} of JSON.parse(execFileSync(process.execPath,[fisica],{encoding:'utf8',maxBuffer:4000000}))) {
+      certificatore.registra(evento,null,finestra,false,limite);
+    }
     const acquisita = JSON.parse(gunzipSync(readFileSync(new URL('./riferimenti/repertorio-ita-hun.json.gz', import.meta.url))));
     assert.deepEqual(acquisita.squadre, teams.map(t=>t.codice));
-    for (const { evento, finestraMs } of acquisita.eventi) certificatore.registra(evento, null, finestraMs, true);
+    for (const [i,{evento,finestraMs}] of acquisita.eventi.entries()) {
+      // La coda breve è dimostrabile solo quando il prossimo evento è
+      // proprio l’esito di quel volo e l’azione seguente lascia il tempo.
+      const esito=acquisita.eventi[i+1]?.evento;
+      // Le sostituzioni automatiche subito dopo la rete lasciano accesa
+      // la voce A. Si misura fino al primo successivo evento di gioco.
+      const successivo=acquisita.eventi.slice(i+2).find(r=>r.evento.type!=='substitution_completed')?.evento;
+      const stessoTiro = esito && esito.chainId===evento.chainId && (isGoalEvent(esito)||isShotOutcome(esito))
+        && Math.abs(esito.time-evento.time-finestraMs)<=2;
+      const limite = stessoTiro && successivo ? successivo.time-evento.time : 0;
+      certificatore.registra(evento,null,finestraMs,true,limite);
+    }
   }
   incontri.push({ squadra: state.matchId, coppie: partita.size });
 }
@@ -258,6 +284,14 @@ console.log('Repertorio di partita senza nomi o tabelloni', JSON.stringify({
 if (!soloRepertorio) console.log(JSON.stringify({ distinte: globale.size, senzaCognomi: senzaNomi.size, italiaUngheria: incontri[0].coppie,
   eventi: Object.fromEntries([...perTipo].map(([tipo, testi]) => [tipo, testi.size])) }));
 assert.ok(rapporto.distinte >= 10000, `Solo ${rapporto.distinte} battute con testi distinti su Italia–Ungheria`);
+// Il totale dei passaggi non può mascherare una regressione sull’azione.
+assert.ok(rapporto.distinte - rapporto.perEvento.pass >= 2000, 'Repertorio fuori dai passaggi');
+for (const [evento,minimo] of Object.entries({save:70,ordinary_foul:30,offensive_foul:45,exclusion:20,player_returned:6})) {
+  assert.ok(rapporto.perEvento[evento] >= minimo, 'Poche alternative realmente selezionabili per ' + evento);
+}
+assert.ok(rapporto.perTema['goal:superiorita'] >= 50, 'Reti in superiorità troppo ripetitive');
+assert.ok(rapporto.perMomento.rilasci >= 18, 'Poche aperture interamente pronunciabili prima dell’esito e della sua breve coda');
+assert.ok(rapporto.perMomentoDallaPartita.rilasci >= 12, 'La sola partita spontanea deve offrire più rilasci distinti');
 for (const fatto of ['receiverCloselyMarked','receiverDoubleMarked','receiverInSpace','receiverFacingGoal','wideReception',
   'centralLane','gainsDepth','goesBack','shortConfirmed','latePossession','receiverLeftHanded','returnedToKeeper',
   'fromWing','diagonal','attackingHalf','defensiveHalf','attackingExtraMan','shortHanded','doubleCenter','fiveAgainstFive']) {

@@ -5,12 +5,45 @@ const EVENTI = Object.freeze({
   shot: { role: 'shooter', facts: ['shot.actualRelease', 'shot.shooterSnapshot'] },
   save: { role: 'goalkeeper', facts: ['shot.goalkeeperContactConfirmed', 'contact.playerIsGoalkeeper', 'shot.finalOutcomeResolved', 'shot.finalOutcomeNoGoal'] },
 });
+const gol = { event: 'goal', role: 'shooter', facts: ['goal.confirmed', 'goal.correctScoringTeamAndScorer'] };
 const LETTURE = {
   ricezione: { event: 'pass', ...EVENTI.pass },
   pericolo: { event: 'pass', role: 'receiver', facts: [...EVENTI.pass.facts, 'pass.centerReception'] },
   tiro: { event: 'shot', ...EVENTI.shot },
-  gol: { event: 'goal', role: 'shooter', facts: ['goal.confirmed', 'goal.correctScoringTeamAndScorer'] },
+  gol,
+  rete_nominale: { ...gol, semanticGroup: 'goal:marcatore' },
+  parata_nominale: { event: 'save', ...EVENTI.save, semanticGroup: 'save:portiere' },
 };
+// Incisioni della diretta in cui si sente «compagno/compagni». Restano
+// disponibili per le ricezioni anonime. Vale anche per il secondo frammento.
+const passaggiAnonimi = new Set();
+for (const [prefisso, numeri] of [
+  ['w7v104_pass_play_by_play_', '002'],
+  ['w7v122_pass_', 'generico_01 generico_03 generico_04 generico_05 lungo_01 lungo_03 scarico_03'],
+  ['w7v123_v123_azione_pass_ricezione_', '01 03 05 07 08 09 12 13 14 15 16 20'],
+  ['w7v123_v123_azione_pass_circolazione_', '02 04 08 10 11'],
+  ['w7v123_v123_azione_pass_cambio_lato_', '01 05 12 15 20'],
+  ['w7v123_v123_azione_pass_lungo_', '03 05 10 11 12 13 14 17'],
+  ['w7v123_v123_azione_pass_centro_', '04 06 12 16 19'],
+  ['w7v123_v123_azione_pass_lungo_centro_', '02 04 09'],
+  ['w7v123_v123_azione_pass_perimetro_', '01 05 07 10'],
+  ['w7v123_v123_azione_pass_circolazione_perimetro_', '01 03 10'],
+  ['w7v123_v123_azione_pass_ritorno_esterno_', '02 05 07 10'],
+  ['w7v123_v123_azione_pass_ritorno_esterno_lungo_', '02 08'],
+  ['diretta207_', '01_1 06_3'],
+  ['live218_', 'rilancio_due'],
+  ['v218_ps_', '002_circolazione 029_cambio_lato 048_lancio 083_uscita 091_ritorno 095_ritorno 097_ritorno'],
+  ['v218_ps_', '105_rilancio 106_rilancio 107_rilancio 109_rilancio 114_rilancio_lungo 118_rilancio_lungo 175_rilancio_lungo'],
+  ['apertura218_', '001 003 004 011 016 023 032 033 044 045 073 092 095 104 109'],
+  ['raccordo218_', '003 045 124 125 134'],
+]) {
+  for (const n of numeri.split(' ')) passaggiAnonimi.add(prefisso + n);
+}
+
+export function usaCompagno(frase) {
+  return frase.event === 'pass' && passaggiAnonimi.has(frase.id);
+}
+
 const STESSA_PERSONA = new Map([
   ['PB11:PB11-dusan-mandic', 'SRB:p_faddb620ba708f7f'],
   ['PB11:PB11-milos-cuk', 'SRB:p_4a7322a90c290702'],
@@ -74,7 +107,14 @@ export function creaFrasiNomi({ manifest, teams = [] } = {}) {
         seen.add(id);
         phrases.push(Object.freeze({
           id, event, speaker: clip.speaker, text: clip.text, mode: 'guarded',
-          kind: 'player_name', clipId, ...(lettura ? { audioId: clipId, delivery, relevance: delivery === 'ricezione' ? 1 : 2 } : {}), family: `v121:nome:${event}`, cooldownMs: 12000,
+          kind: lettura?.semanticGroup ? 'azione_con_nome' : 'player_name', clipId,
+          ...(lettura ? { audioId: clipId, delivery, relevance: delivery === 'ricezione' ? 1 : 2 } : {}),
+          ...(lettura?.semanticGroup ? {
+            semanticGroup: lettura.semanticGroup,
+            curazione: { matchEligible: true, editorialTier: 'preferred', editorialKind: 'outcome', editorialValue: 9,
+              editorialReason: 'esito-e-protagonista', semanticGroup: lettura.semanticGroup },
+          } : {}),
+          family: lettura?.semanticGroup || `v121:nome:${event}`, cooldownMs: 12000,
           subject: Object.freeze({ role: config.role, id: identity }),
           requiredFacts: Object.freeze([...config.facts]),
         }));

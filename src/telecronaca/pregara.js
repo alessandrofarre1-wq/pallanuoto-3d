@@ -216,17 +216,16 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   const incrocio = recenti.find(r => r.diretto), risultato = ultime.find(r => r !== incrocio);
   const altra = ultime.find(r => risultato && r !== incrocio && r.competizione !== risultato.competizione);
   function aggiungiRisultato(r, id, da, entro) {
-    const lettura = prendi('referto', r.rigori ? 'rigori' : 'altro');
+    const fase = id === 'incrocio' ? (r.rigori ? 'incrocioRigori' : 'incrocio')
+      : r.rigori ? 'serie' : id === 'risultato' ? 'recente' : 'altraGara';
+    const lettura = prendi('referto', fase);
     const valori = r.rigori ? [r.rigoriCasa, r.rigoriOspite] : [r.golCasa, r.golOspite];
     const cifre = valori.map((value, i) => prendi('punteggio', i ? 'secondo' : 'primo', { value }));
     // Chi ascolta deve poter attribuire il punteggio senza guardare il cartello.
     // Senza i nomi delle due squadre o le due cifre il referto resta in grafica.
-    registra(id, da, entro, [nomeAudio(r.casa), nomeAudio(r.ospite), lettura, ...cifre], r, { priorita: 84 });
+    registra(id, da, entro, [nomeAudio(r.casa), nomeAudio(r.ospite), lettura, ...cifre], r, { priorita: id === 'incrocio' ? 91 : 84 });
   }
-  if (incrocio) {
-    const margine = Math.abs(incrocio.golCasa - incrocio.golOspite);
-    registra('incrocio', 6, 25, [prendi('precedente', margine === 0 ? 'pari' : margine === 1 ? 'stretto' : 'altro')], incrocio, { priorita: 91 });
-  }
+  if (incrocio) aggiungiRisultato(incrocio, 'incrocio', 6, 25);
   if (risultato) aggiungiRisultato(risultato, 'risultato', 17, 40);
   const esterna = (Array.isArray(dati.rumors) ? dati.rumors : []).find(n => n?.stato === 'indiscrezione' && n.da !== n.a && n.da && n.a && n.identity?.startsWith(n.da + ':') && [n.da, n.a].some(c => codici.includes(c))
     && dataISO(n.data) && dataISO(n.scadenza) && n.data <= al && al <= n.scadenza && fontiWeb(n.fonti)
@@ -252,26 +251,10 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
       prossima, { priorita: 60, facoltativo: true });
   }
   const registrazioni = episodi.filter(e => e.registrazione);
-  const domande = clip.filter(c => c.phase === 'dossier' && c.variant === 'domanda');
-  let domandeUsate = 0;
   for (const [i, e] of registrazioni.slice(0, 5).entries()) {
     const da = [5, 15, 25, 37, 47][i];
     const entro = Math.min(DURATA_PREGARA - .6, da + (i === 0 ? 21 : 24));
-    const mirata = domande.find(c => c.scheda === e.storia.id);
-    // Due scambi tra cronisti bastano. Negli altri intervalli si entra
-    // direttamente nel racconto, anche se la partita ha molti precedenti.
-    let gancio;
-    if (domandeUsate < 2) {
-      if (mirata) gancio = mirata;
-      else if (!i && e.storia.storia.squadre.length === 2) {
-        gancio = varianteDi(clip.filter(c => ['pregara_risultati_precedente_01', 'pregara_risultati_precedente_03'].includes(c.id)));
-      }
-      else if (e.fatto.identity) gancio = prendi('dossier', 'persona');
-      else if (!i && ['club', 'leggenda'].includes(e.storia.storia.ambito)) gancio = prendi('dossier', 'club');
-    }
-    const conDomanda = gancio && durataParti([gancio, e.registrazione]) < entro - da - .12;
-    if (conDomanda) domandeUsate++;
-    registra('storia' + (i + 1), da, entro, conDomanda ? [gancio, e.registrazione] : [e.registrazione], e.fatto,
+    registra('storia' + (i + 1), da, entro, [e.registrazione], e.fatto,
       { episodio: e.storia, priorita: 81 - i * 2, facoltativo: i === 4 });
   }
   if (classifica) {
