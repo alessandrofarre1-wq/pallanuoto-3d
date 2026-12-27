@@ -82,7 +82,19 @@ jobs:
       - name: Associa i file alle azioni e conta i testi autonomi fuori replay
         working-directory: gioco
         run: bash ../studio/lavorazione/v225/operazioni/prepara.sh ../studio ../incisioni
-      - name: Costruisci il gioco per le partite con audio reale
+      - name: Verifica quota, atomicita, memoria e ritenti di rete
+        working-directory: gioco
+        run: |
+          node tests/telecronaca-store-v123.mjs
+          node tests/telecronaca-archivio-v123.mjs
+          node tests/telecronaca-cache-v122.mjs
+          node tests/telecronaca-cache-regia-v122.mjs
+          node tests/telecronaca-attesa-punteggi-v225.mjs
+      - name: Verifica cambio rosa in IndexedDB con Chromium
+        working-directory: gioco
+        run: node tests/telecronaca-archivio-browser-v123.mjs
+      - name: Verifica integrazione WebAudio in partita offline
         working-directory: gioco
         run: |
           npm run build
+          npm run telecronaca-integrazione -- --no-build
