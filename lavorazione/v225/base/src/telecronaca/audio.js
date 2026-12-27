@@ -67,8 +67,7 @@ export function createCommentaryAudio({
       for(const key of cache.keys())if(!localKeys.has(key)&&!encoded.has(key))availableClips++;
     }
     const scheduledClips=clips.size-differiti.size+richiesti.size;
-    const mancanti=prepared && scheduledClips!==availableClips ? [...clips].filter(([key])=>(!differiti.has(key) || richiesti.has(key))&&!available(key)).slice(0,10).map(([key,c])=>({id:c.id,differita:differiti.has(key),errore:failures.get(key)||null})) : [];
-    return {...counts,mancanti,scheduledClips,deferredClips:differiti.size,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,
+    return {...counts,scheduledClips,deferredClips:differiti.size,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,
       peakDecodedBytes,peakReservedDecodedBytes,reservedDecodedBytes,
       rotatingCache:!!rotatingCache,encodedBytes,maxEncodedBytes:encodedBudget,decodeInputBytes,encodedInputBytes,peakEncodedBytes,
       availableClips,warming:warming.size,persistentClips:localKeys.size,persistentBytes,persistentStoredClips,
@@ -193,9 +192,20 @@ export function createCommentaryAudio({
   async function writeLocal(key,clip,bytes,check){
     if(!storeWritable)return;
     try{
-      const saved=await storeCall(()=>store.put(identity(clip),bytes));check();
+      let riordino=false;
+      const conserva=()=>{
+        riordino=true;
+        const protette=new Set();
+        for(const [id,file] of clips)if(!differiti.has(id)||richiesti.has(id)||localKeys.has(id))protette.add(identity(file));
+        return protette;
+      };
+      const saved=await storeCall(()=>store.put(identity(clip),bytes,conserva));check();
       if(saved){localKeys.add(key);persistentBytes+=bytes.byteLength;persistentStoredClips++;}
       else{storeWritable=false;storeStatus='capacity';debug('persistent-capacity',{clipId:clip.id});}
+      if(riordino){
+        const info=await storeCall(()=>store.stats());check();
+        persistentBytes=info.bytes;persistentStoredClips=info.clips;
+      }
     }catch(error){check();storeWritable=false;storeError(error);}
   }
   async function decodeWarm(job){

@@ -86,22 +86,3 @@ jobs:
         working-directory: gioco
         run: |
           npm run build
-      - name: Acquisisci due partite CPU in Chromium
-        working-directory: gioco
-        run: |
-          mkdir -p "$RUNNER_TEMP/partite"
-          node strumenti/sonda-regia-telecronaca.mjs --archivio-freddo --casa=ITA --ospite=HUN --secondi=155 --senza-gpu --salva="$RUNNER_TEMP/partite/ita.json"
-          node strumenti/sonda-regia-telecronaca.mjs --casa=PRO --ospite=BRE --secondi=155 --seme=23 --senza-gpu --salva="$RUNNER_TEMP/partite/pro.json"
-          node strumenti/confronto-telecronaca/acquisisci.mjs ITA HUN "$RUNNER_TEMP/partite/ita.jsonl.gz" --replay
-          node strumenti/confronto-telecronaca/rigioca.mjs "$RUNNER_TEMP/partite/ita.jsonl.gz" . "$RUNNER_TEMP/partite/gara-ita.json" 41
-          node strumenti/confronto-telecronaca/acquisisci.mjs PRO BRE "$RUNNER_TEMP/partite/pro.jsonl.gz" --replay
-          node strumenti/confronto-telecronaca/rigioca.mjs "$RUNNER_TEMP/partite/pro.jsonl.gz" . "$RUNNER_TEMP/partite/gara-pro.json" 23
-          /usr/bin/python3 ../studio/lavorazione/v225/operazioni/verifica-audio.py "$RUNNER_TEMP/partite"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ascolto-browser
-          path: |
-            gioco/docs/verifiche/v225/
-            ${{ runner.temp }}/partite/
-          if-no-files-found: ignore

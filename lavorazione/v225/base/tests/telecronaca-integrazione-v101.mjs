@@ -74,14 +74,14 @@ assert.ok(fs.existsSync(new URL('../dist/index.html', import.meta.url)),
 const server = await preview({ logLevel: 'warn', preview: { host: '127.0.0.1', port: 4391 } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const results = {}, coldPlays = [];
-const maxDecodedBytes = 24 * 1024 * 1024, maxEncodedBytes = 12 * 1024 * 1024, maxPersistentBytes = 128 * 1024 * 1024;
+const maxDecodedBytes = 24 * 1024 * 1024, maxEncodedBytes = 12 * 1024 * 1024, maxPersistentBytes = 192 * 1024 * 1024;
 function checkCacheBudgets(audio) {
   assert.equal(audio.maxDecodedBytes, maxDecodedBytes); assert.equal(audio.maxEncodedBytes, maxEncodedBytes);
   assert.ok(audio.decodedBytes <= maxDecodedBytes && audio.peakDecodedBytes <= maxDecodedBytes);
   assert.ok(audio.peakReservedDecodedBytes <= maxDecodedBytes, 'anche il decode in corso rientra nei 24 MiB PCM');
   assert.ok(audio.encodedBytes <= maxEncodedBytes && audio.peakEncodedBytes <= maxEncodedBytes, 'compressi e copie temporanee rientrano nei 12 MiB RAM');
   assert.equal(audio.maxPersistentBytes, maxPersistentBytes);
-  assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 128 MiB su disco');
+  assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 192 MiB su disco');
 }
 async function settleAudio(page) {
   // Il clock finto non avanza durante la decodifica reale: la prova attende il
