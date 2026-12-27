@@ -25,7 +25,7 @@ for name in ['ita','pro']:
         if not (r.get('completa') and r.get('correlazione',0)>=0.65 and r.get('voceStimataDbFS',-100)>-50):continue
         row=min((c for c in data['clips'] if c['clipId']==r['file']), key=lambda c: abs((c['startedAt']-origin)/1000-r['s']))
         e=row.get('sourceEvent') or {}
-        if r['file'] in audio:
+        if r['file'] in audio and e.get('type') and e['type']!='replay' and (e.get('context') or {}).get('phase')!='replay':
             heard.add(r['file'])
             verified.append(dict(id=r['file'],gruppo=audio[r['file']],testo=r['testo'],evento=e.get('type'),
                 secondo=r['inizioNelMix'],correlazione=r['correlazione'],livelloDbFS=r['voceStimataDbFS']))
@@ -64,7 +64,7 @@ text=f"""# Telecronaca italiana in partita
 
 La regia può riprodurre **{inventory['testiAutonomiFuoriReplay']:,} testi autonomi differenti** fuori dai replay. Sono inclusi i racconti su squadre e giocatori che il gioco può proporre durante una pausa dell’azione. Gli annunci di un solo nome, le code di frase e i file esclusivi dei replay hanno conteggi separati. [Inventario](inventario.json).
 
-Sono state registrate due partite CPU in Chromium, Italia–Ungheria a cache fredda e Pro Recco–Brescia dopo il caricamento. Nel mix con acqua e pubblico il confronto con le onde sonore originali ha riconosciuto {len(heard)} nuovi file distinti riprodotti per intero. Il rapporto riporta l’istante, l’evento e il livello della voce per ciascun riscontro. [Riscontri nel mix](mix-in-partita.json) · [Ascolta un estratto reale]({filename}).
+Sono state registrate due partite CPU in Chromium, Italia–Ungheria a cache fredda e Pro Recco–Brescia dopo il caricamento. Nel mix con acqua e pubblico il confronto con le onde sonore originali ha riconosciuto {len(heard)} nuovi file distinti riprodotti per intero. Per ogni riscontro in diretta trovi il secondo di inizio, l’evento e il livello della voce. [Riscontri nel mix](mix-in-partita.json) · [Ascolta un estratto reale]({filename}).
 
 Il banco ha anche rigiocato tutti e quattro i tempi dei due incontri con le registrazioni in cache. Il prospetto conta per ciascun lotto gli interventi effettivamente avviati. [Cronaca delle due gare complete](gare-intere.json).\n\nI riferimenti italiani provengono dalle partite e dagli highlights forniti da Ale. Ogni registrazione aggiunta ha un file locale e una ricevuta di produzione. Le chiamate di squadra seguono le due rose, quelle con il nome del portiere distinguono la presa dalla respinta e le chiamate sul punteggio verificano chi ha segnato. I 65 originali rivisti sui fischi sono conservati in archivio insieme alle nuove letture attive. [Partite e riferimenti](../v222/fonti-telecronaca.md).
 """
