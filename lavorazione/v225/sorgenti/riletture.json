@@ -1,0 +1,1028 @@
+[
+ {
+  "id": "vasca225_rilettura_001",
+  "supersedes": "01a2b901-a2d5-75a1-b672-10afbfa3d07f",
+  "text": "Fallo semplice. Il possesso resta all'attacco.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed"
+  ],
+  "semanticGroup": "ordinary_foul.general",
+  "requestId": "01a2b940-5c40-7b90-96cd-b276c7719ab6",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/El25B9O-q_pFLJ6L1Xzvp_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_002",
+  "supersedes": "01a2b901-a32d-7c71-a300-789b890d743a",
+  "text": "Fischio dell'arbitro per un fallo semplice.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed"
+  ],
+  "semanticGroup": "ordinary_foul.general",
+  "requestId": "01a2b940-5c41-7792-ab50-01065d4e7362",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/7YtfDxTINs0Z979Bt_k0S_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_003",
+  "supersedes": "01a2b901-a38a-72d3-8828-d395bb4edae0",
+  "text": "È fallo ordinario, palla a chi attacca.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed"
+  ],
+  "semanticGroup": "ordinary_foul.general",
+  "requestId": "01a2b940-5c39-7720-914c-fcc031a18408",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/JfvL5v6p1kYTt7yi-BCIC_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_004",
+  "supersedes": "01a2b901-a5c1-7053-a5ea-4a943ecc6f86",
+  "text": "L'arbitro concede un tiro libero all'attacco.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed"
+  ],
+  "semanticGroup": "ordinary_foul.general",
+  "requestId": "01a2b940-5c7c-72b2-b7cc-2d4c506384bc",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/Cdj2yaKksO4IKkQhAgwiI_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_005",
+  "supersedes": "01a2b901-a5c2-7521-9aab-c1a87fd14be2",
+  "text": "Fallo semplice oltre i sei metri.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed",
+   "foul.outsideSix"
+  ],
+  "semanticGroup": "ordinary_foul.outsideSix",
+  "requestId": "01a2b940-5c3d-7c21-ab45-c58b68191b36",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/2dfVswqg6qtva1yQBHYgp_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_006",
+  "supersedes": "01a2b901-afd7-78d1-9cf8-bc39c2019b72",
+  "text": "Il fallo arriva sulla fascia. Tiro libero.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed",
+   "foul.wideLane"
+  ],
+  "semanticGroup": "ordinary_foul.wideLane",
+  "requestId": "01a2b940-5c5c-7ab2-a82a-9543164b1a4e",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/JEGG5VCj2CIyb3Uzx4L6u_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_007",
+  "supersedes": "01a2b901-b00e-7932-92c1-01521fc5aadc",
+  "text": "Fischio in posizione centrale, è fallo semplice.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed",
+   "foul.centralLane"
+  ],
+  "semanticGroup": "ordinary_foul.centralLane",
+  "requestId": "01a2b940-5c40-7e82-b8b7-c636b7152e5b",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/oWRakkW-Hc4wG2eYzagT4_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_008",
+  "supersedes": "01a2b901-b01c-78e2-bbd9-3c97b202e3f5",
+  "text": "Tiro libero per l'attacco nel corridoio centrale.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed",
+   "foul.centralLane"
+  ],
+  "semanticGroup": "ordinary_foul.centralLane",
+  "requestId": "01a2b940-5c80-7162-9a31-d234f8f5d50b",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/U1zh0dMoJldKk-3Tbq69k_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_009",
+  "supersedes": "01a2b901-b9fb-7080-ba58-fe9ea945def3",
+  "text": "Fallo semplice nella zona dei due metri.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "ordinary_foul",
+  "requiredFacts": [
+   "foul.ordinaryConfirmed",
+   "foul.atTwoMetres"
+  ],
+  "semanticGroup": "ordinary_foul.atTwoMetres",
+  "requestId": "01a2b940-5ee3-7f70-8677-8716f3ccedbf",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/3jXM-siveuWSIxP5YLeEH_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_010",
+  "supersedes": "01a2b901-bb24-76b3-8b9b-121371168c3d",
+  "text": "È un controfallo! Si inverte il possesso.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent"
+  ],
+  "semanticGroup": "offensive_foul.general",
+  "requestId": "01a2b940-5f8d-7922-8b21-ae1361945fb2",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/Rm2lYifeBrTA76gQw9RtX_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_011",
+  "supersedes": "01a2b901-bb5b-7f50-8e84-41027c0fe2c4",
+  "text": "L'arbitro fischia contro chi attacca. Pallone agli avversari.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent"
+  ],
+  "semanticGroup": "offensive_foul.general",
+  "requestId": "01a2b940-60b6-7ac2-9223-57fd57d3b276",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/u1-cCGkdHhleJWRq5mPcs_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_012",
+  "supersedes": "01a2b901-c40e-7cb3-a684-b939db01fe7f",
+  "text": "L'attaccante spinge. L'arbitro gli fischia fallo.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.attackPush"
+  ],
+  "semanticGroup": "offensive_foul.attackPush",
+  "requestId": "01a2b940-5f86-7103-b45f-194ef262055f",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/U-T-ubt8MSkNqBivxcuYx_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_013",
+  "supersedes": "01a2b901-c414-7e83-97fb-f75d3e3e7e1c",
+  "text": "Spinta in attacco, la decisione è contro chi ha il pallone.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.attackPush"
+  ],
+  "semanticGroup": "offensive_foul.attackPush",
+  "requestId": "01a2b940-5f9b-7382-b9bc-53e834e64d13",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/TcGXx86bqNIxPHO00nJGb_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_014",
+  "supersedes": "01a2b901-ce66-7c11-935e-cd8065304f58",
+  "text": "Nuota addosso al difensore. Fallo in attacco.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.swamIntoDefender"
+  ],
+  "semanticGroup": "offensive_foul.swamIntoDefender",
+  "requestId": "01a2b940-5f9c-7882-8b53-ef12957ea91a",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/U-cCXtedBCMCERTrA3qbx_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_015",
+  "supersedes": "01a2b901-ce98-71e0-895c-4020265654cb",
+  "text": "Controfallo, l'attaccante è andato sul corpo del difensore.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.swamIntoDefender"
+  ],
+  "semanticGroup": "offensive_foul.swamIntoDefender",
+  "requestId": "01a2b940-5faa-7aa2-b488-2500cca761ed",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/wi0UBDl8BHtvuTpeLzVfd_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_016",
+  "supersedes": "01a2b901-d095-7ae0-9664-71ff5cba278a",
+  "text": "Ha fermato il braccio durante l'esecuzione. Controfallo.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.stoppedArm"
+  ],
+  "semanticGroup": "offensive_foul.stoppedArm",
+  "requestId": "01a2b940-5fbe-77a2-be0e-dea0e65b7d7e",
+  "url": "https://v3b.fal.media/files/b/0ab825b3/6FSxYTC-gN3yDjTzHseOO_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_017",
+  "supersedes": "01a2b901-d768-7643-a167-71271292dcc8",
+  "text": "Il braccio si arresta, l'arbitro interrompe il tiro.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.stoppedArm"
+  ],
+  "semanticGroup": "offensive_foul.stoppedArm",
+  "requestId": "01a2b940-8639-7f53-a980-6523e1144aae",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/J_7Ak-UC8x9aOtEntgzXn_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_018",
+  "supersedes": "01a2b901-d769-77a1-9c94-916f8af9624a",
+  "text": "Manca continuità nel movimento, fischio contro il tiratore.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.stoppedArm"
+  ],
+  "semanticGroup": "offensive_foul.stoppedArm",
+  "requestId": "01a2b940-8625-7322-846e-8d1a8e1c8adf",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/xxdndvpM2xD1wHRfOfvAk_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_019",
+  "supersedes": "01a2b901-d80f-7cd0-a22c-6845758ea047",
+  "text": "Il tiratore ha interrotto il gesto. Palla agli avversari.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.stoppedArm"
+  ],
+  "semanticGroup": "offensive_foul.stoppedArm",
+  "requestId": "01a2b940-8633-73b2-9466-f61ce54aeca4",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/fe9_gm10cK7ZJQQnVy1-I_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_020",
+  "supersedes": "01a2b901-d814-75e0-b2ba-d2e6e8afa1a2",
+  "text": "Non finisce il movimento del braccio. Arriva il controfallo.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.stoppedArm"
+  ],
+  "semanticGroup": "offensive_foul.stoppedArm",
+  "requestId": "01a2b940-8623-7a23-a002-b83896f88075",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/f6pQIyjC_4OTUxneMMVrP_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_021",
+  "supersedes": "01a2b901-d81a-7602-b198-bb047839bffa",
+  "text": "L'arbitro ha visto l'arresto del braccio e cambia il possesso.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "offensive_foul",
+  "requiredFacts": [
+   "foul.offensiveConfirmed",
+   "possession.awardedToOpponent",
+   "foul.stoppedArm"
+  ],
+  "semanticGroup": "offensive_foul.stoppedArm",
+  "requestId": "01a2b940-862e-7c72-b138-bbaf0d3fbc6a",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/CWddz96QlesOSbytepZ9C_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_022",
+  "supersedes": "01a2b901-e1c2-7cf3-8c7a-4d07e50ac3c6",
+  "text": "Esclusione per il fallo nella zona della boa.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "exclusion",
+  "requiredFacts": [
+   "sanction.exclusionConfirmed",
+   "sanction.playerIdentityConfirmed",
+   "sanction.atCenter"
+  ],
+  "semanticGroup": "exclusion.atCenter",
+  "requestId": "01a2b940-8642-76c1-81c1-afecf6e3b04a",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/VBD49LNjAQJuyHYwhbTVr_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_023",
+  "supersedes": "01a2b901-ee04-7751-b741-c634c73954df",
+  "text": "C'è un'espulsione temporanea. Sei attaccanti contro cinque.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "exclusion",
+  "requiredFacts": [
+   "sanction.exclusionConfirmed",
+   "sanction.playerIdentityConfirmed",
+   "sanction.sixAgainstFive"
+  ],
+  "semanticGroup": "exclusion.sixAgainstFive",
+  "requestId": "01a2b940-8631-72d0-a689-57cd09e9a21b",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/q7qY0TphRMfV8V3lOLFAs_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_024",
+  "supersedes": "01a2b902-01e5-7a73-9aa0-80b4449c69eb",
+  "text": "È il secondo personale per il giocatore escluso.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "second_personal_foul",
+  "requiredFacts": [
+   "sanction.exclusionConfirmed",
+   "sanction.playerIdentityConfirmed",
+   "sanction.personalFoulCountBelowThree"
+  ],
+  "semanticGroup": "second_personal_foul.general",
+  "requestId": "01a2b940-865a-7dd1-8810-943081a84622",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/-mf3OJ3Jwxe2KNJL1FK-G_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_025",
+  "supersedes": "01a2b902-01f8-7551-b2cc-67a71b1bb201",
+  "text": "L'arbitro lo manda fuori. Sono due falli personali.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "second_personal_foul",
+  "requiredFacts": [
+   "sanction.exclusionConfirmed",
+   "sanction.playerIdentityConfirmed",
+   "sanction.personalFoulCountBelowThree"
+  ],
+  "semanticGroup": "second_personal_foul.general",
+  "requestId": "01a2b940-88dd-7762-a363-7af707b27f28",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/HORDrcTYIk6EVTr4bZMr9_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_026",
+  "supersedes": "01a2b902-0926-7522-b9ce-e1303ae9611e",
+  "text": "È il terzo personale, non può più rientrare.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "third_personal_foul",
+  "requiredFacts": [
+   "sanction.exclusionConfirmed",
+   "sanction.playerIdentityConfirmed"
+  ],
+  "semanticGroup": "third_personal_foul.general",
+  "requestId": "01a2b940-8913-76d0-a7c3-65f5fef9db13",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/vIOBj3RYvk02gQjKMUgAB_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_027",
+  "supersedes": "01a2b902-0ab1-7df0-bf45-acf09b5e35e5",
+  "text": "Secondo fallo personale. Questa volta può ancora rientrare.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "second_personal_foul",
+  "requiredFacts": [
+   "sanction.exclusionConfirmed",
+   "sanction.playerIdentityConfirmed",
+   "sanction.personalFoulCountBelowThree"
+  ],
+  "semanticGroup": "second_personal_foul.general",
+  "requestId": "01a2b940-8914-7d03-974e-108967e933a8",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/kRaw30pO59Oe_dabDo3A3_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_028",
+  "supersedes": "01a2b902-0ba6-75f2-9763-93aaf6104f44",
+  "text": "Finisce qui la sua partita per tre falli personali.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "third_personal_foul",
+  "requiredFacts": [
+   "sanction.exclusionConfirmed",
+   "sanction.playerIdentityConfirmed"
+  ],
+  "semanticGroup": "third_personal_foul.general",
+  "requestId": "01a2b940-88eb-7330-8129-5b9e9a6aa780",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/mnYTHTFaGwsRLxEsGJdNI_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_029",
+  "supersedes": "01a2b902-167f-73f2-b355-87d53dc8d969",
+  "text": "Rientra l'escluso. Sei uomini di movimento per parte.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "player_returned",
+  "requiredFacts": [
+   "reentry.playerReturnedConfirmed",
+   "reentry.playerIdentityConfirmed",
+   "reentry.backToEven",
+   "reentry.backToFullStrength"
+  ],
+  "semanticGroup": "player_returned.backToFullStrength",
+  "requestId": "01a2b940-89a2-76c1-8f37-6c10e2987ee7",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/LgF11aofBQ-UKomoExuGx_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_030",
+  "supersedes": "01a2b902-168a-7693-9ed0-94722a4159ed",
+  "text": "Scaduta l'inferiorità, si rigioca alla pari.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "player_returned",
+  "requiredFacts": [
+   "reentry.playerReturnedConfirmed",
+   "reentry.playerIdentityConfirmed",
+   "reentry.backToEven",
+   "reentry.backToFullStrength"
+  ],
+  "semanticGroup": "player_returned.backToFullStrength",
+  "requestId": "01a2b940-89b6-7651-983e-feaf4e70fb23",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/SLL2kecoju_TF885nB2Bh_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_031",
+  "supersedes": "01a2b902-16c3-7793-8bbe-511f2851d1b5",
+  "text": "La difesa ritrova il sesto uomo di movimento.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "player_returned",
+  "requiredFacts": [
+   "reentry.playerReturnedConfirmed",
+   "reentry.playerIdentityConfirmed",
+   "reentry.backToEven",
+   "reentry.backToFullStrength"
+  ],
+  "semanticGroup": "player_returned.backToFullStrength",
+  "requestId": "01a2b940-89ce-73c1-a472-17361b1ccba0",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/kF1FN9jWAvgmdPI0GgHZq_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_032",
+  "supersedes": "01a2b902-16ca-7b53-b793-2c87a4693f74",
+  "text": "Con il rientro si torna al sei contro sei.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "player_returned",
+  "requiredFacts": [
+   "reentry.playerReturnedConfirmed",
+   "reentry.playerIdentityConfirmed",
+   "reentry.backToEven",
+   "reentry.backToFullStrength"
+  ],
+  "semanticGroup": "player_returned.backToFullStrength",
+  "requestId": "01a2b940-8a64-7ff1-a2d1-315063c3ab2e",
+  "url": "https://v3b.fal.media/files/b/0ab825b5/-FqM7jMQc78W0j4ij1XiL_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_033",
+  "supersedes": "01a2b902-1fe1-7601-8947-f53d876af67d",
+  "text": "È rientrato. In acqua le due squadre sono di nuovo in parità numerica.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "player_returned",
+  "requiredFacts": [
+   "reentry.playerReturnedConfirmed",
+   "reentry.playerIdentityConfirmed",
+   "reentry.backToEven",
+   "reentry.backToFullStrength"
+  ],
+  "semanticGroup": "player_returned.backToFullStrength",
+  "requestId": "01a2b940-a150-75c1-9f06-aa44a9e58990",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/bVN9RVhjO1rVXHnUrUgTj_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_034",
+  "supersedes": "01a2b902-2021-7581-a938-0bc839e37d09",
+  "text": "Finisce l'uomo in più senza una rete.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "player_returned",
+  "requiredFacts": [
+   "reentry.playerReturnedConfirmed",
+   "reentry.playerIdentityConfirmed",
+   "reentry.exclusionTimeEnded",
+   "reentry.backToEven",
+   "reentry.powerPlayExpiredScoreless"
+  ],
+  "semanticGroup": "player_returned.powerPlayExpiredScoreless",
+  "requestId": "01a2b940-a10e-7b53-9137-9d4250e0984f",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/V2rOvJR0hgqk-MwPfZ9KY_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_035",
+  "supersedes": "01a2b902-2f08-75b1-980e-183f84f99557",
+  "text": "L'arbitro assegna il tiro di rigore! Occasione dai cinque metri.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "penalty_awarded",
+  "requiredFacts": [
+   "penalty.officiallyAwarded",
+   "penalty.attackingTeamAndVictimVerified"
+  ],
+  "semanticGroup": "penalty_awarded.general",
+  "requestId": "01a2b940-a121-7be2-8c01-b0db3a5481d6",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/qk-tKfTm3WCWlr4_WATCN_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_036",
+  "supersedes": "01a2b902-3740-7b10-92e4-0b84d8027847",
+  "text": "Sul fallo l'arbitro concede il vantaggio.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "advantage_played",
+  "requiredFacts": [
+   "foul.advantageAppliedConfirmed"
+  ],
+  "semanticGroup": "advantage_played.general",
+  "requestId": "01a2b940-a0fa-7520-b39a-2dec72319075",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/am7MzfuGoU40mWU4xNgAr_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_037",
+  "supersedes": "01a2b90a-8bc4-7483-bc06-6ab7746d502b",
+  "text": "Intercetto! Il passaggio cambia proprietario.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "interception",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.interceptionConfirmed"
+  ],
+  "semanticGroup": "interception.general",
+  "requestId": "01a2b940-a0b1-7a23-9742-ff0b966d692b",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/I2o7TqCSYJLX_a5pg9mV5_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_038",
+  "supersedes": "01a2b90a-8bc5-7503-bc41-30972f8fc0da",
+  "text": "Taglia la linea di passaggio e intercetta il pallone.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "interception",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.interceptionConfirmed"
+  ],
+  "semanticGroup": "interception.general",
+  "requestId": "01a2b940-a14d-7383-974e-8860de7f7e37",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/LugWWiPlNjf5dpkqYqVPo_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_039",
+  "supersedes": "01a2b90a-8c50-7980-9d49-ca3cc293d4ff",
+  "text": "Si mette in mezzo sulla trasmissione. Palla intercettata!",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "interception",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.interceptionConfirmed"
+  ],
+  "semanticGroup": "interception.general",
+  "requestId": "01a2b940-a1e4-7472-99f9-8713b2b0388b",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/6TC3SKMx1aVRBq97MqzHI_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_040",
+  "supersedes": "01a2b90a-992d-77b0-bfb3-ad70a97862e4",
+  "text": "Il passaggio viene intercettato dalla difesa.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "interception",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.interceptionConfirmed"
+  ],
+  "semanticGroup": "interception.general",
+  "requestId": "01a2b940-a151-7c62-a475-1e24a7a74a20",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/JHb_oYIMyMiXK14-H9A3G_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_041",
+  "supersedes": "01a2b90a-997a-78f1-b1cd-6948e0772234",
+  "text": "Passaggio intercettato proprio nell'ultimo minuto.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "interception",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.interceptionConfirmed",
+   "score.closeFinalMinute"
+  ],
+  "semanticGroup": "interception.closeFinalMinute",
+  "requestId": "01a2b940-a3d2-76a2-b859-6ac112455d4c",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/rHH1fvUsb0jiVHo7ebNHV_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_042",
+  "supersedes": "01a2b90a-9aeb-7600-ae76-ffc4310c9325",
+  "text": "Recupero in difesa, il possesso cambia.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-a3d3-7170-a478-696299165722",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/m00RjNgALcMeyZgTTfADF_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_043",
+  "supersedes": "01a2b90a-9aec-70e0-89ec-1ec2fbfb9eed",
+  "text": "Palla rubata! Adesso riparte l'altra squadra.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-a3fe-7533-a298-3a2b00b17361",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/FQExJXXh2wg4agp1Pi8pl_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_044",
+  "supersedes": "01a2b90a-9b0a-7720-b2db-558cf5a3270e",
+  "text": "La difesa recupera il pallone su quest'azione.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-a4bd-7d71-a5fb-63a21b6759c8",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/GZq8ILeMdrvPggPkIWWot_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_045",
+  "supersedes": "01a2b90a-9b0b-77d3-bfd7-6df3c8c00750",
+  "text": "È della difesa il pallone recuperato.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-a4be-7002-82c7-eb75c30d055d",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/R0xAc7VaOykgoBqG0QmGD_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_046",
+  "supersedes": "01a2b90a-9b0c-7830-ac58-d71754f12925",
+  "text": "Rubata, si invertono i ruoli.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-a4b7-7d83-9bc5-e661493df45c",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/y90u6yLEO-A7L-noi6JRN_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_047",
+  "supersedes": "01a2b90a-a36e-7c70-8a75-f3ba1d4fa330",
+  "text": "Finisce lì l'attacco. Recupero degli avversari.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-a4cb-7ed3-87e6-bb5b254271c7",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/0OElfMPZPK2mfwUjVHNPG_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_048",
+  "supersedes": "01a2b90a-a390-7551-8cab-1171c850a2c6",
+  "text": "Pallone recuperato da chi stava difendendo.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-a4ef-77a2-af9d-54e2e44fc6bc",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/98KAiHUV1ShzSGNFWCy-F_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_049",
+  "supersedes": "01a2b90a-a390-79f3-9a8f-e93cce36a528",
+  "text": "Una rubata chiude il possesso avversario.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-b45a-7150-b52f-6fbab52c014c",
+  "url": "https://v3b.fal.media/files/b/0ab825b7/koigS9Oll0YRrF32AfS6-_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_050",
+  "supersedes": "01a2b90a-a3a1-7b41-9579-4dfa8893e346",
+  "text": "Che recupero in questo finale punto a punto!",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed",
+   "score.closeFinalMinute"
+  ],
+  "semanticGroup": "steal.closeFinalMinute",
+  "requestId": "01a2b940-b4b3-7982-93ff-9b8e40cb1d5d",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/d3ub1XYs_W7sjM-z9U5VE_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_051",
+  "supersedes": "01a2b90a-a42c-7103-abad-dffbac80adab",
+  "text": "La difesa ha preso palla. È una rubata.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed"
+  ],
+  "semanticGroup": "steal.general",
+  "requestId": "01a2b940-b466-7813-93c9-2c57c01f6ed8",
+  "url": "https://v3b.fal.media/files/b/0ab825b7/rGp1Nf7hGQBoikOdC_Ru8_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_052",
+  "supersedes": "01a2b90a-a488-7542-a17d-5f5c7b765e62",
+  "text": "Ultimo minuto, una palla recuperata che conta.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed",
+   "score.closeFinalMinute"
+  ],
+  "semanticGroup": "steal.closeFinalMinute",
+  "requestId": "01a2b940-b4ab-7673-9676-cd33d19e7871",
+  "url": "https://v3b.fal.media/files/b/0ab825b7/zK1Sd_D5sZXTMXriHTAfa_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_053",
+  "supersedes": "01a2b90a-ad24-7542-89fd-cf28280829a2",
+  "text": "Palla persa nel duello sulla boa.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "center_steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed",
+   "recovery.centerDuelStealConfirmed"
+  ],
+  "semanticGroup": "center_steal.general",
+  "requestId": "01a2b940-b497-7790-b974-e14ebca2c987",
+  "url": "https://v3b.fal.media/files/b/0ab825b7/M2OxjWO8aemLWTTq-PD49_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_054",
+  "supersedes": "01a2b90a-add2-7bd3-ae52-162b12cca122",
+  "text": "La difesa vince la lotta per il pallone al centro.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "center_steal",
+  "requiredFacts": [
+   "possession.defensiveRecoveryConfirmed",
+   "recovery.playerAndTeamVerified",
+   "recovery.stealConfirmed",
+   "recovery.centerDuelStealConfirmed"
+  ],
+  "semanticGroup": "center_steal.general",
+  "requestId": "01a2b940-b441-7622-83c9-c0f51e49bcd5",
+  "url": "https://v3b.fal.media/files/b/0ab825b7/_r0ckCNxxBUv9IddEYeWo_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_055",
+  "supersedes": "01a2b90a-b866-7f61-865b-bba675bc5249",
+  "text": "Tempo esaurito per l'attacco. Possesso agli avversari.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "shot_clock_violation",
+  "requiredFacts": [
+   "possession.shotClockExpiredConfirmed",
+   "possession.awardedTeamVerified"
+  ],
+  "semanticGroup": "shot_clock_violation.general",
+  "requestId": "01a2b940-b495-7cd1-90f7-fbcc98b0fef5",
+  "url": "https://v3b.fal.media/files/b/0ab825b7/Y21aPFdnsbBZvVVFPXPJ-_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_056",
+  "supersedes": "01a2b90a-b999-73d1-b172-599d146a38f7",
+  "text": "Scade il possesso, proprio nel finale punto a punto.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "shot_clock_violation",
+  "requiredFacts": [
+   "possession.shotClockExpiredConfirmed",
+   "possession.awardedTeamVerified",
+   "score.closeFinalMinute"
+  ],
+  "semanticGroup": "shot_clock_violation.closeFinalMinute",
+  "requestId": "01a2b940-b436-7d93-bf33-5737f598462c",
+  "url": "https://v3b.fal.media/files/b/0ab825b7/DV4odIakJDeZxqUfM_5KO_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_057",
+  "supersedes": "01a2b90a-c551-7cd3-b62d-a892295ec0d8",
+  "text": "Rimessa laterale nell'ultimo minuto di gioco.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "throw_in",
+  "requiredFacts": [
+   "restart.ballOutConfirmed",
+   "restart.teamVerified",
+   "score.closeFinalMinute"
+  ],
+  "semanticGroup": "throw_in.closeFinalMinute",
+  "requestId": "01a2b940-b6b9-7ea0-91a7-70f971524f39",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/hXT_s4TacIcEMrH8dIu8p_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_058",
+  "supersedes": "01a2b90a-c56e-76f2-8681-7d92fa529dda",
+  "text": "Il primo pallone del periodo va a chi vince lo scatto.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "sprint_won",
+  "requiredFacts": [
+   "sprint.possessionWinnerConfirmed",
+   "period.openingSprint"
+  ],
+  "semanticGroup": "sprint_won.general",
+  "requestId": "01a2b940-b6fe-7351-bc62-4ebd22b65585",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/05ZI38JSrx3pYcNIYA1qo_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_059",
+  "supersedes": "01a2b90a-cf71-7ef3-bd64-b76cd3edd95d",
+  "text": "Si aggiudica lo scatto e il primo possesso.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "sprint_won",
+  "requiredFacts": [
+   "sprint.possessionWinnerConfirmed",
+   "period.openingSprint"
+  ],
+  "semanticGroup": "sprint_won.general",
+  "requestId": "01a2b940-b76d-7103-9314-a380bb3f060e",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/GTjdYocfydra0AoYKl5uF_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_060",
+  "supersedes": "01a2b90a-d0cf-78f3-ab51-f13354cc0426",
+  "text": "L'arbitro accorda il time-out richiesto dalla panchina.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "timeout",
+  "requiredFacts": [
+   "timeout.officiallyStarted",
+   "timeout.requestingTeamVerified"
+  ],
+  "semanticGroup": "timeout.general",
+  "requestId": "01a2b940-b786-72a3-b930-06304d812fe4",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/dp6i3yKC_108lfaaToQa7_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_061",
+  "supersedes": "01a2b90a-d123-7a40-8e9e-babbe90ff4a1",
+  "text": "Pausa richiesta dalla squadra, è time-out.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "timeout",
+  "requiredFacts": [
+   "timeout.officiallyStarted",
+   "timeout.requestingTeamVerified"
+  ],
+  "semanticGroup": "timeout.general",
+  "requestId": "01a2b940-b748-79f1-9e23-fb52859b37d1",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/AEok95OadWKSOeP75_70G_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_062",
+  "supersedes": "01a2b90a-dbab-7c00-8526-1fdec9e97a0d",
+  "text": "Negli ultimi due minuti arriva la richiesta di time-out.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "timeout",
+  "requiredFacts": [
+   "timeout.officiallyStarted",
+   "timeout.requestingTeamVerified",
+   "late_game"
+  ],
+  "semanticGroup": "timeout.late",
+  "requestId": "01a2b940-b776-7930-8549-5bd7d24d3304",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/CQXFMTPIBOeTcEsbCeeuW_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_063",
+  "supersedes": "01a2b90a-dbd4-7672-b1dc-e8e772ccf897",
+  "text": "Si ferma la partita per un time-out nel finale.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "timeout",
+  "requiredFacts": [
+   "timeout.officiallyStarted",
+   "timeout.requestingTeamVerified",
+   "late_game"
+  ],
+  "semanticGroup": "timeout.late",
+  "requestId": "01a2b940-b785-7d42-b97d-777f826506ac",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/qFdH9-0sXzgKjXU9ECnPx_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_064",
+  "supersedes": "01a2b90a-dbd5-7682-994d-b523f0bd2cdb",
+  "text": "Partita in equilibrio nell'ultimo minuto. C'è un time-out.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "timeout",
+  "requiredFacts": [
+   "timeout.officiallyStarted",
+   "timeout.requestingTeamVerified",
+   "score.closeFinalMinute"
+  ],
+  "semanticGroup": "timeout.closeFinalMinute",
+  "requestId": "01a2b940-b856-7393-b6e4-422c791e2618",
+  "url": "https://v3b.fal.media/files/b/0ab825b8/JrHz9qFBhszfIv6mjoo9x_gemini_tts_output.wav"
+ },
+ {
+  "id": "vasca225_rilettura_065",
+  "supersedes": "01a2b90a-e6a0-7f82-b0cc-fafa7f25779b",
+  "text": "Sostituzione completata. Un nuovo giocatore in acqua.",
+  "speaker": "play_by_play",
+  "voice": "Algieba",
+  "event": "substitution_completed",
+  "requiredFacts": [
+   "substitution.actualChangeConfirmed",
+   "substitution.teamVerified"
+  ],
+  "semanticGroup": "substitution_completed.general",
+  "requestId": "01a2b940-9423-7780-a237-fc1a5c9527b9",
+  "url": "https://v3b.fal.media/files/b/0ab825b6/2gvEkQiyg2bHQDKuOB6kc_gemini_tts_output.wav"
+ }
+]
