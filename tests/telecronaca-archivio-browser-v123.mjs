@@ -51,7 +51,7 @@ try{
   assert.ok(preparation.encodedSourceBytes>12*1024*1024);
   assert.equal(preparation.metrics.maxEncodedBytes,12*1024*1024);
   assert.equal(preparation.metrics.maxDecodedBytes,24*1024*1024);
-  assert.equal(preparation.metrics.maxPersistentBytes,128*1024*1024);
+  assert.equal(preparation.metrics.maxPersistentBytes,192*1024*1024);
   assert.equal(preparation.metrics.complete,true);assert.equal(preparation.metrics.availableClips,preparation.clipCount);
   assert.equal(preparation.metrics.persistentClips,preparation.clipCount);
   assert.equal(preparation.metrics.persistentBytes,preparation.encodedSourceBytes);
@@ -72,7 +72,7 @@ try{
       ensure(metrics.peakReservedDecodedBytes<=24*1024*1024,'picco PCM con riserva oltre 24 MiB');
       ensure(metrics.encodedBytes+metrics.decodeInputBytes+metrics.encodedInputBytes<=12*1024*1024,'compressi e input oltre 12 MiB');
       ensure(metrics.peakEncodedBytes<=12*1024*1024,'picco compressi oltre 12 MiB');
-      ensure(metrics.maxPersistentBytes===128*1024*1024&&metrics.persistentBytes<=128*1024*1024,'archivio persistente oltre 128 MiB');
+      ensure(metrics.maxPersistentBytes===192*1024*1024&&metrics.persistentBytes<=192*1024*1024,'archivio persistente oltre 192 MiB');
     };
     const report={method:`${clipCount} MP3 originali, IndexedDB e WebAudio reali; seconda istanza offline, nessuna partita/FPS iPhone.`,
       reused:null,firstPass:null,activePass:null,error:null,final:null};

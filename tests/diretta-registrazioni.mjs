@@ -15,7 +15,7 @@ const bordovasca = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/bord
 const azioni = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/azioni-live218.json', import.meta.url), 'utf8'));
 const bordocampo = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/diretta-estesa218.json', import.meta.url), 'utf8'));
 const raccordi = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/raccordi218.json', import.meta.url), 'utf8'));
-const azioniDecisive = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/azioni-decisive.json', import.meta.url), 'utf8'));
+import { azioniDecisive } from '../src/telecronaca/dati/voci-di-gara.js';
 const {phrases, manifest} = catalogoPartita({diretta,bordovasca,azioni,bordocampo,raccordi,azioniDecisive});
 const abilitate = applicaCurazione(phrases).filter(p => !p.clipId || p.clipId === p.id);
 assert.equal(abilitate.length, diretta.clips.length + bordovasca.clips.length + azioni.clips.length + bordocampo.clips.length + raccordi.clips.length + azioniDecisive.clips.length);

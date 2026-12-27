@@ -11,6 +11,16 @@ const LETTURE = {
   pericolo: { event: 'pass', role: 'receiver', facts: [...EVENTI.pass.facts, 'pass.centerReception'] },
   tiro: { event: 'shot', ...EVENTI.shot },
   gol,
+  legno_nominale: { events: ['post', 'crossbar'], role: 'shooter', semanticGroup: 'tiro:legno:tiratore',
+    facts: ['shot.actualGoalFrameContact', 'contact.correctGoalFramePart'] },
+  fuori_nominale: { event: 'shot_wide', role: 'shooter', semanticGroup: 'tiro:fuori:tiratore',
+    facts: ['shot.finalOutcomeResolved', 'shot.finalOutcomeOutsideGoalFrame'] },
+  serie_parata_nominale: { event: 'shootout_save', role: 'goalkeeper', semanticGroup: 'serie:parata:portiere', facts: ['shootout.currentAttemptResolvedAsNoGoal', 'shootout.goalkeeperSaveConfirmed'] },
+  rigore_parato_nominale: { event: 'penalty_saved', ...EVENTI.save, semanticGroup: 'rigore:parata:portiere', facts: [...EVENTI.save.facts, 'shot.wasRegulationPenalty'] },
+  respinta_nominale: { event: 'save', ...EVENTI.save, semanticGroup: 'save:respinta:portiere', facts: [...EVENTI.save.facts, 'save.actualReboundNotHeld'] },
+  presa_nominale: { event: 'save', ...EVENTI.save, semanticGroup: 'save:presa:portiere', facts: [...EVENTI.save.facts, 'save.heldConfirmed'] },
+  esclusione_nominale: { events: ['exclusion', 'second_personal_foul'], role: 'actor', semanticGroup: 'sanzione:espulso',
+    facts: ['sanction.exclusionConfirmed', 'sanction.playerIdentityConfirmed', 'sanction.personalFoulCountBelowThree', 'sanction.notPermanentExit'] },
   rete_nominale: { ...gol, semanticGroup: 'goal:marcatore' },
   parata_nominale: { event: 'save', ...EVENTI.save, semanticGroup: 'save:portiere' },
 };
@@ -95,7 +105,7 @@ export function creaFrasiNomi({ manifest, teams = [] } = {}) {
     const delivery = clip.delivery;
     const lettura = delivery && Object.hasOwn(LETTURE, delivery) ? LETTURE[delivery] : null;
     if (delivery && !lettura) continue;
-    const events = lettura ? [lettura.event] : clip.event == null || clip.event === 'player_name' ? Object.keys(EVENTI) : [clip.event];
+    const events = lettura ? (lettura.events || [lettura.event]) : clip.event == null || clip.event === 'player_name' ? Object.keys(EVENTI) : [clip.event];
     const subjects = Array.isArray(clip.subjectIds) ? clip.subjectIds : [clip.subjectId];
     for (const event of events) {
       if (typeof event !== 'string' || !lettura && !Object.hasOwn(EVENTI, event)) continue;

@@ -1,0 +1,208 @@
+{
+  "gare": [
+    {
+      "incontro": "ita",
+      "secondiDiGioco": 146.40372999998496,
+      "punteggio": [
+        0,
+        1
+      ],
+      "vociAvviate": 53,
+      "vociComplete": 53,
+      "tagli": 0,
+      "nuoveNelMix": [
+        {
+          "id": "squadra223_hun_scatto",
+          "gruppo": "squadre-in-diretta",
+          "testo": "Sprint dell’Ungheria! Da qui comincia il primo possesso.",
+          "evento": "sprint_won",
+          "secondo": 7.176,
+          "correlazione": 0.996,
+          "livelloDbFS": -17.0
+        },
+        {
+          "id": "fischio-01a2b90a-8c42-7551-9ef8-e92c41ac643c",
+          "gruppo": "falli-e-superiorita",
+          "testo": "L’anticipo cambia il possesso.",
+          "evento": "interception",
+          "secondo": 12.746,
+          "correlazione": 0.986,
+          "livelloDbFS": -17.9
+        },
+        {
+          "id": "vasca222tp_block_018",
+          "gruppo": "tiri-e-parate",
+          "testo": "Una mano del difensore a sporcare la conclusione!",
+          "evento": "block",
+          "secondo": 32.747,
+          "correlazione": 0.994,
+          "livelloDbFS": -16.9
+        },
+        {
+          "id": "fischio-01a2b901-aee1-7c91-b575-882b3909cbd2",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Dentro i sei, serve la battuta.",
+          "evento": "ordinary_foul",
+          "secondo": 54.127,
+          "correlazione": 0.994,
+          "livelloDbFS": -17.5
+        },
+        {
+          "id": "vasca225_rilettura_040",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Il passaggio viene intercettato dalla difesa.",
+          "evento": "interception",
+          "secondo": 66.878,
+          "correlazione": 0.982,
+          "livelloDbFS": -17.0
+        },
+        {
+          "id": "fischio-01a2b90a-dcf0-7de0-8083-60bbfcdb2dd0",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Cambio completato in acqua.",
+          "evento": "substitution_completed",
+          "secondo": 82.627,
+          "correlazione": 0.993,
+          "livelloDbFS": -16.9
+        },
+        {
+          "id": "vasca223_legno_ea2a3e7d0cb6",
+          "gruppo": "esiti-del-tiratore",
+          "testo": "Prende il legno Carnesecchi!",
+          "evento": "post",
+          "secondo": 119.956,
+          "correlazione": 0.948,
+          "livelloDbFS": -19.1
+        },
+        {
+          "id": "fischio-01a2b901-a5c2-7b13-ae09-4632e34f7859",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Fallo oltre i sei, occhio al tiro.",
+          "evento": "ordinary_foul",
+          "secondo": 145.886,
+          "correlazione": 0.995,
+          "livelloDbFS": -16.9
+        }
+      ]
+    },
+    {
+      "incontro": "pro",
+      "secondiDiGioco": 115.00016000000234,
+      "punteggio": [
+        2,
+        2
+      ],
+      "vociAvviate": 50,
+      "vociComplete": 48,
+      "tagli": 1,
+      "nuoveNelMix": [
+        {
+          "id": "squadra223_bre_scatto",
+          "gruppo": "squadre-in-diretta",
+          "testo": "Lo scatto al centro consegna il primo possesso al Brescia.",
+          "evento": "sprint_won",
+          "secondo": 7.205,
+          "correlazione": 0.977,
+          "livelloDbFS": -18.1
+        },
+        {
+          "id": "vasca225_rilettura_006",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Il fallo arriva sulla fascia. Tiro libero.",
+          "evento": "ordinary_foul",
+          "secondo": 15.417,
+          "correlazione": 0.951,
+          "livelloDbFS": -17.3
+        },
+        {
+          "id": "fischio-01a2b902-2eac-7063-9f5e-5eb0f414cd2d",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Cinque metri, occasione per segnare.",
+          "evento": "penalty_awarded",
+          "secondo": 17.768,
+          "correlazione": 0.92,
+          "livelloDbFS": -17.7
+        },
+        {
+          "id": "vasca223_portiere_rigore_parato_nominale_9a8c05bc",
+          "gruppo": "portieri-in-diretta",
+          "testo": "Bijac salva sul rigore!",
+          "evento": "penalty_saved",
+          "secondo": 23.285,
+          "correlazione": 0.988,
+          "livelloDbFS": -18.1
+        },
+        {
+          "id": "vasca222tp_shot_029",
+          "gruppo": "tiri-e-parate",
+          "testo": "Parte dal polso!",
+          "evento": "shot_timing_disruption",
+          "secondo": 25.186,
+          "correlazione": 0.9,
+          "livelloDbFS": -17.6
+        },
+        {
+          "id": "vasca223_esclusione_0a62f7b1efbd",
+          "gruppo": "esclusioni-con-nome",
+          "testo": "Fuori per fallo Guerrato!",
+          "evento": "exclusion",
+          "secondo": 55.107,
+          "correlazione": 0.92,
+          "livelloDbFS": -17.0
+        },
+        {
+          "id": "fischio-01a2b901-a5c3-7012-a768-7882aeb700ff",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Può battere anche verso la porta.",
+          "evento": "ordinary_foul",
+          "secondo": 81.655,
+          "correlazione": 0.99,
+          "livelloDbFS": -18.0
+        },
+        {
+          "id": "fischio-01a2b901-d001-71e1-850d-654605cfd02e",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Infrazione dei due metri.",
+          "evento": "offensive_foul",
+          "secondo": 106.155,
+          "correlazione": 0.921,
+          "livelloDbFS": -17.5
+        },
+        {
+          "id": "fischio-01a2b901-ce96-7933-a3f2-1285b08e1a4a",
+          "gruppo": "falli-e-superiorita",
+          "testo": "È andato incontro al marcatore, il fallo è suo.",
+          "evento": "offensive_foul",
+          "secondo": 120.656,
+          "correlazione": 0.983,
+          "livelloDbFS": -17.2
+        },
+        {
+          "id": "fischio-01a2b902-002d-71b3-91a3-504bd645584e",
+          "gruppo": "falli-e-superiorita",
+          "testo": "Torna l’uomo in più, è la seconda volta.",
+          "evento": "exclusion",
+          "secondo": 140.776,
+          "correlazione": 0.931,
+          "livelloDbFS": -16.8
+        },
+        {
+          "id": "rete223_rec_goal_boa_e66563aa6d27",
+          "gruppo": "gol-in-diretta",
+          "testo": "Trovano il centro e da lì non c'è scampo!",
+          "evento": "equalizer",
+          "secondo": 142.837,
+          "correlazione": 0.91,
+          "livelloDbFS": -17.7
+        }
+      ]
+    }
+  ],
+  "nuoveVociDistinteRiconosciute": 19,
+  "estratto": {
+    "incontro": "pro",
+    "inizioSecondi": 5.205,
+    "file": "telecronaca-in-partita.mp3"
+  },
+  "metodo": "Mix WebAudio registrato in una partita CPU in Chromium. Il confronto usa i campioni decodificati di ciascun MP3 e misura la correlazione con voce, acqua e pubblico udibili insieme."
+}

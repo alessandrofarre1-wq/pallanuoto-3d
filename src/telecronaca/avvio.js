@@ -1,3 +1,4 @@
+import { creaAttesaPunteggi } from './attesa-punteggi.js';
 // L'ingresso resta piccolo: catalogo, osservatori e audio si caricano soltanto
 // quando la voce viene attivata nelle Opzioni, visibili anche senza parametri URL.
 import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
@@ -116,9 +117,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const generation = ++token;
     show('Caricamento delle voci…');
     loading = (async () => {
-      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, names, nomiInterpretati, nomiConAzione, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }] = await Promise.all([
+      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, { azioniDecisive, nomiConAzione, vociSquadre }, names, nomiInterpretati, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
-        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/diretta207.json'), import('./dati/bordovasca.json'), import('./dati/azioni-live218.json'), import('./dati/diretta-estesa218.json'), import('./dati/raccordi218.json'), import('./dati/azioni-decisive.json'), import('./dati/nomi-audio-v121.json'), import('./dati/nomi-interpretati.json'), import('./dati/nomi-e-azioni.json'), import('./catalogo-partita.js'),
+        import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/diretta207.json'), import('./dati/bordovasca.json'), import('./dati/azioni-live218.json'), import('./dati/diretta-estesa218.json'), import('./dati/raccordi218.json'), import('./dati/voci-di-gara.js'), import('./dati/nomi-audio-v121.json'), import('./dati/nomi-interpretati.json'), import('./catalogo-partita.js'),
         import('./editoriale.js'), import('./storico.js'), import('./dati/schede-storiche.json'),
         import('./dati/audio-storico.json'), import('../dati/squadre.json'), import('../dati/club.json'), import('../dati/leggende.js'),
       ]);
@@ -126,17 +127,18 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
       memoriaStorica ??= memoriaEpisodi(storage);
       function bundle() {
-        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, diretta: diretta.default, bordovasca: bordovasca.default, azioni: azioni.default, bordocampo: bordocampo.default, raccordi: raccordi.default, azioniDecisive: azioniDecisive.default, nomi: names.default, nomiInterpretati: nomiInterpretati.default, nomiConAzione: nomiConAzione.default, teams: readState()?.teams,
+        const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, diretta: diretta.default, bordovasca: bordovasca.default, azioni: azioni.default, bordocampo: bordocampo.default, raccordi: raccordi.default, azioniDecisive, vociSquadre, nomi: names.default, nomiInterpretati: nomiInterpretati.default, nomiConAzione, teams: readState()?.teams,
           schedeStoriche: schedeStoriche.default, audioStorico: audioStorico.default, nazionali: nazionali.default.squadre.map(s => s.codice),
           club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
-        const audio = createCommentaryAudio({ getContext: getAudioContext, duck: duckDecorative,
+        const punteggi = creaAttesaPunteggi(selected.manifest, selected.phrases);
+        const audio = createCommentaryAudio({ differitiPerPunteggio:punteggi.ids, getContext: getAudioContext, duck: duckDecorative,
           manifest: selected.manifest, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
         const engine = createCommentaryEngine({ phrases: [...applicaCurazione(selected.phrases), ...selected.storiche], clock, output: audio, onWake: requestPump,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nei timer indipendenti.
           config: { autoPump: false, recentHistoryEpisodes: memoriaStorica.recenti, onHistoricalNote: memoriaStorica.ascoltata, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true, ...REGIA,
             replayAnalystChance: 0.85, nameShare: 0.4, ...FREQUENZE[preferences.frequency] } });
-        return { engine, audio, proponiStoria: creaProposteStoriche(selected.storiche), rosterKey: selected.rosterKey, matchId: null,
+        return { engine, audio, punteggi, proponiStoria: creaProposteStoriche(selected.storiche), rosterKey: selected.rosterKey, matchId: null,
           nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))] };
       }
       const adapter = createCommentaryAdapter({ onReplaySkipped: () => runtime?.engine.skipReplay(), now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
@@ -152,7 +154,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
               queueMicrotask(() => {
                 if (disposed || generation !== token || runtime !== changing) return;
                 try {
-                  changing.engine.dispose(); changing.audio.dispose();
+                  changing.punteggi.dispose(); changing.engine.dispose(); changing.audio.dispose();
                   Object.assign(changing, bundle(), { updating: false });
                   changing.adapter.poll(); prepare();
                 } catch (error) { changing.updating = false; report(error); show('Le voci non si sono caricate.', true); }
@@ -163,6 +165,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
           const engine = runtime.engine;
           if (context.matchId !== runtime.matchId) { runtime.matchId = context.matchId; engine.reset(context.matchId); }
           engine.setContext(context);
+          if (!document.hidden && preferences.volume && getAudioContext()) runtime.punteggi.aggiorna(context,runtime.audio);
           const stopped = document.hidden || innerHeight > innerWidth || context.phase === 'menu' || context.state === 'pregara' || context.state === 'paused';
           engine.setPaused(stopped);
         },
@@ -252,7 +255,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       pregara?.voci?.chiudi(); if (pregara) pregara.voci = null;
       token++; clearInterval(timer); timer = null;
       clearTimeout(wakeTimer); wakeTimer = null;
-      runtime?.adapter.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
+      runtime?.adapter.dispose(); runtime?.punteggi.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
       show('Spenta');
     }
   }
@@ -276,13 +279,13 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     apriVociPregara, aggiornaVociPregara, pausaVociPregara, chiudiVociPregara,
     setEnabled(enabled) { toggle.checked = !!enabled; changeEnabled(); return loading || Promise.resolve(); },
     getDebug() { return { available: true, preferences: { ...preferences }, status, events: events.slice(), errors: errors.slice(),
-      engine: runtime?.engine.getDebug(), memory: runtime?.engine.getMemory(), audio: runtime?.audio.getMetrics(), rosterKey: runtime?.rosterKey,
+      engine: runtime?.engine.getDebug(), memory: runtime?.engine.getMemory(), audio: runtime?.audio.getMetrics(), punteggiInAttesa:runtime?.punteggi.inAttesa(), rosterKey: runtime?.rosterKey,
       pregara: pregara?.voci?.getDebug() || null, nameSubjectIds: runtime?.nameSubjectIds.slice(),
       performance: { polls, cpuMs, maxCpuMs, samples: perf.slice() } }; },
     dispose() {
       if (disposed) return; disposed = true; chiudiVociPregara(); token++; clearInterval(timer);
       clearTimeout(wakeTimer); wakeTimer = null;
-      runtime?.adapter.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
+      runtime?.adapter.dispose(); runtime?.punteggi.dispose(); runtime?.engine.dispose(); runtime?.audio.dispose(); runtime = null;
       document.removeEventListener('click', unlock, true); document.removeEventListener('visibilitychange', suspend);
       window.removeEventListener('resize', suspend); window.removeEventListener('pagehide', pagehide); panel.remove();
     },

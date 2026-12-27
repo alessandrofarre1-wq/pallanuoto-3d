@@ -109,7 +109,7 @@ await check('2300 frasi e 28 nomi: 54,56 MiB riusati da una nuova istanza senza 
   try{
     await first.audio.prepare();const m=bounded(first.audio);
     assert.equal(m.availableClips,2328);assert.equal(m.persistentBytes,number*sourceBytes);
-    assert.equal(m.persistentBytes,57212928);assert.equal(m.maxPersistentBytes,128*MiB);
+    assert.equal(m.persistentBytes,57212928);assert.equal(m.maxPersistentBytes,192*MiB);
     assert.equal(first.log.fetches,number);assert.equal(m.complete,true);
   }finally{first.audio.dispose();}
   const next=fixture({store,number,sourceBytes});next.setOffline();

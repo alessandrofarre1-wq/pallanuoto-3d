@@ -1,3 +1,7 @@
+## v2.25 — Conteggio delle battute pronunciate in partita
+
+La v2.22 pubblicava sia la disponibilità degli MP3 sia il numero di frasi componibili. Per verificare la quantità di battute richieste da Ale ora si contano i testi autonomi diversi che la regia può selezionare fuori dai replay. Le misure conservano anche i conteggi delle singole registrazioni e delle chiamate effettivamente ascoltate. [Verifica](verifiche/v225/README.md).
+
 ## v2.24 — Il braccio del difensore saliva tardi e ricadeva subito; il portiere aspettava la palla alla quota dell’attesa
 
 Ale, sulle azioni di partite vere: «puoi vedere oltre all'attaccante e al tiro: 1) come si comporta il portiere 2) come si comporta il difensore».

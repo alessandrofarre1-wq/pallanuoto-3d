@@ -205,4 +205,32 @@ check('un titolo incoerente o un tentativo non ufficialmente fallito non crea un
   assert.equal(f.events.length,0);
 });
 
+function rilascia(f) {
+  const shooter=f.teams[0].players[1];
+  Object.assign(f.ball,{state:'flight',kind:'shot',daTiro:true,shooter,
+    tiroReplay:{uid:shooter.uid,nome:shooter.name,numero:shooter.num,squadra:'ITA',tipo:'shot',distanza:8}});
+  emettiSegnale('shot_released',{shooter:snapshotPlayer(shooter),shot:snapshotShot(f.ball)});
+}
+check('il tiro fuori chiama il tiratore, la rimessa chiama la squadra che difende', f=>{
+  rilascia(f);
+  const n=f.native('ripresa','Fuori! Rimessa dal portiere',{squadra:f.teams[1]});
+  const [fuori,rimessa]=f.events.slice(-2);
+  assert.equal(fuori.type,'shot_wide'); assert.equal(fuori.subjectIds.shooter,'ITA:profile:1');
+  has(fuori,'shot.finalOutcomeOutsideGoalFrame'); assert.equal(rimessa.type,'goalkeeper_restart');
+  assert.equal(fuori.subjectIds.attackingTeam,'team:ITA'); assert.equal(rimessa.subjectIds.restartTeam,'team:HUN');
+  const quanti=f.events.length; f.repeat(n); assert.equal(f.events.length,quanti);
+});
+for (const caso of ['passaggio','portiere','difensore','legno','altra squadra','altra azione']) {
+  check('esclude il tiro fuori non confermato: '+caso, f=>{
+    rilascia(f);
+    if(caso==='passaggio') f.ball.daTiro=false;
+    if(caso==='portiere') f.ball.toccoPortiere=true;
+    if(caso==='difensore') {f.ball.toccoDifesa=f.teams[1];f.ball.toccoPortiere=false;}
+    if(caso==='legno') f.native('legno','Palo!',{p:f.teams[0].players[1]});
+    if(caso==='altra azione') f.ball.tiroReplay.uid='altro';
+    f.native('ripresa','Fuori! Rimessa dal portiere',{squadra:f.teams[caso==='altra squadra'?0:1]});
+    assert.ok(!f.events.some(e=>e.type==='shot_wide')); assert.equal(f.events.at(-1).type,'goalkeeper_restart');
+  });
+}
+
 console.log(`PASS eventi telecronaca v123: ${cases} scenari`);

@@ -1,0 +1,48 @@
+[
+  {
+    "squadre": [
+      "ITA",
+      "HUN"
+    ],
+    "risultato": [
+      4,
+      9
+    ],
+    "chiamate": 264,
+    "nomiPortieri": 6,
+    "tabelloni": 0,
+    "nuoveIncisioniDistintePerLotto": {
+      "gol-in-diretta": 8,
+      "tiri-e-parate": 9,
+      "falli-e-superiorita": 32,
+      "punteggi-di-gara": 0,
+      "esclusioni-con-nome": 2,
+      "esiti-del-tiratore": 4,
+      "portieri-in-diretta": 2,
+      "squadre-in-diretta": 4
+    }
+  },
+  {
+    "squadre": [
+      "PRO",
+      "BRE"
+    ],
+    "risultato": [
+      11,
+      4
+    ],
+    "chiamate": 263,
+    "nomiPortieri": 4,
+    "tabelloni": 3,
+    "nuoveIncisioniDistintePerLotto": {
+      "gol-in-diretta": 7,
+      "tiri-e-parate": 8,
+      "falli-e-superiorita": 33,
+      "punteggi-di-gara": 2,
+      "esclusioni-con-nome": 1,
+      "esiti-del-tiratore": 2,
+      "portieri-in-diretta": 2,
+      "squadre-in-diretta": 4
+    }
+  }
+]

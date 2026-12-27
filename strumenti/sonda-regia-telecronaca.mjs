@@ -180,8 +180,9 @@ try {
   if (!fromCold) {
     await attendiArchivio(page);
     const archivio = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
-    if (!archivio.complete || !archivio.manifestClips || archivio.availableClips !== archivio.manifestClips) {
-      throw new Error(`Archivio vocale incompleto: ${archivio.availableClips}/${archivio.manifestClips}`);
+    const previsti = archivio.scheduledClips ?? archivio.manifestClips;
+    if (!archivio.complete || !previsti || archivio.availableClips !== previsti) {
+      throw new Error(`Archivio vocale incompleto: ${archivio.availableClips}/${previsti} richiesti per la partita`);
     }
   }
   const initial = await page.evaluate(({ noDrawing, noGpu }) => {

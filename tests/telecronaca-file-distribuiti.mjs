@@ -5,7 +5,9 @@ import { measureMp3Frames } from '../strumenti/assembla-telecronaca-v123.mjs';
 
 const dati = nome => JSON.parse(readFileSync(new URL('../src/telecronaca/dati/' + nome + '.json', import.meta.url)));
 const pacchetti = ['audio-v123', 'diretta207', 'bordovasca', 'azioni-live218', 'diretta-estesa218',
-  'raccordi218', 'azioni-decisive', 'nomi-audio-v121', 'nomi-interpretati', 'nomi-e-azioni', 'audio-storico', 'audio-pregara'];
+  'raccordi218', 'azioni-decisive', 'nomi-audio-v121', 'nomi-interpretati', 'nomi-e-azioni',
+  'gol-in-diretta', 'tiri-e-parate', 'falli-e-superiorita', 'fischi-archiviati', 'punteggi-di-gara',
+  'esclusioni-con-nome', 'esiti-del-tiratore', 'portieri-in-diretta', 'squadre-in-diretta', 'audio-storico', 'audio-pregara'];
 const fileDistinti = new Set();
 
 for (const pacchetto of pacchetti) {

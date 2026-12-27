@@ -58,7 +58,7 @@ export function codaDiRilascioIntera(durata, trascorso) {
   return trascorso >= 180 && rimanente <= 700 || durata <= 650 && trascorso >= 60 && rimanente <= 500;
 }
 
-const SHOT_OUTCOMES = new Set(['save', 'penalty_saved', 'shootout_save', 'post', 'crossbar', 'block']);
+const SHOT_OUTCOMES = new Set(['save', 'penalty_saved', 'shootout_save', 'post', 'crossbar', 'block', 'shot_wide']);
 export const isShotOutcome = event => SHOT_OUTCOMES.has(event.type);
 
 // Il rilancio appartiene già alla nuova azione. Una respinta in acqua
