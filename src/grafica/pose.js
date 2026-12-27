@@ -28,6 +28,7 @@ import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { applicaPortiereVideo } from './portiere-video.js';
 import { giroPresaVista, restoGiroAllArrivo, testaGiroPresa } from './giro-vista.js';
+import { applicaIndietro } from './indietro-vista.js';
 import { lisciaArti, ARTI_LISCI } from './arti-lisci.js';
 import { MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, accompagnaPalla, applicaPallaVideo, giroProtezione } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
@@ -437,6 +438,8 @@ function dorsoVista(p,T,dt,t){
 }
 export const JK=['hip','chest','head','sL','sR','eL','eR','hL','hR','kL','kR','fL','fR'];
 const _mano=new THREE.Vector3(),_palmo=new THREE.Vector3();
+// v2.11: distanza minima (m) fra il centro della palla che non è nella mano (sull'acqua davanti a chi nuota, o pescata) e il centro della testa disegnata
+const PALLA_VISO=0.28, _testaPalla=new THREE.Vector3();
 function colpisciAcqua(es,k,dt){
   es.noccheMedio[k].getWorldPosition(_palmo).lerp(_mano,.4);
   const {x,y,z}=_palmo, altezza=y-quotaSuperficie(x,z);
@@ -791,7 +794,9 @@ function azioneVideo(p,T,J,atto,altro,dt){
     prende:arriva?{manca,verso:restoGiro??versoLocale(p,ball.x,ball.z),quota:quota/VIS,frontale:restoGiro!==null}:null,
     raccoglie:bassa||libero&&raccolta?{manca:bassa?Math.max(.001,manca):0,verso:raccolta&&rp?versoLocale(p,rp.x,rp.z):versoLocale(p,ball.x+ball.vx*manca,ball.z+ball.vz*manca)}:null,
     palla:arriva||bassa?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
-    aspetta:pronto&&fermo&&(attacco?libero:marca?.lontano),marca:marca?.lontano?null:marca,rema:Math.abs(T.scivoloVista||0),
+    // v2.11: chi difende lontano da tutti e arretra piano (segue la palla che si sposta) aspetta anche lui: prima a ogni fotogramma passava dal movimento di chi
+    // marca a nessun movimento e viceversa, perché «fermo» guarda il movimento del fotogramma prima
+    aspetta:fermo&&(attacco?pronto&&libero:!!marca?.lontano),marca:marca?.lontano?null:marca,rema:Math.abs(T.scivoloVista||0),
     alza:!altro&&(!atto||atto.kind==='pass'&&!atto.catena&&!atto.rovesciato)&&!p.charging&&!p.excluded&&!p.uscendo&&game.penalty!==p&&!T.gestoRigore&&!(p.lottaVivaW>0)&&!pesoSulDorso(p)};      // v1.93: anche chi passa appena smette di nuotare
 }
 // v2.00: le pose delle braccia che valgono solo fin quasi a 0,7 di assetto (mani larghe «a polpo», palla tenuta alta) finivano di colpo a 0,7 con ancora un
@@ -1425,7 +1430,8 @@ export function updateRig(p,dt,t){
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria});
     else { applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
       applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0});      // v1.98: il centroboa seduto e il marcatore di fianco
-      gambeRanaVista(R,T); }      // v2.10: gambata a rana nella finta fatta con l'addome
+      gambeRanaVista(R,T);      // v2.10: gambata a rana nella finta fatta con l'addome
+      if(p.scivoloDietro||p.scivoloV)applicaIndietro(R,p,T,Jv,dt,nuovaVista); }      // v2.11: scivolamento all'indietro con la palla protetta (indietro-vista.js)
     // v2.00: ultimo passo, braccia e gambe libere seguono come una molla (arti-lisci.js). Braccia esatte per chi ha la palla o sta per riceverla, fa un gesto,
     // para o esulta; gambe esatte quando sono per intero quelle di un movimento copiato dai video. Vale anche a gioco fermo: al fischio niente scatto
     { const esatto=!!cinque||tuffo||!!reazioneEsultanza(p), C=R.corpo, video=p.isGK?C.portiereVideo?.peso>=1:C.pallaVideo?.pesoGambe>=ARTI_LISCI.video;
@@ -1450,7 +1456,7 @@ export function updateRig(p,dt,t){
   if(l){ const c=p.fx, sn=-p.fz; p.ballW=[p.x+VIS*(l[0]*c+l[2]*sn), VIS*l[1], p.z+VIS*(-l[0]*sn+l[2]*c)]; } else p.ballW=null;
   // La palla disegnata tocca il palmo reale del modello, non un offset verticale
   // dal polso. La posizione fisica p.ballW usata dal lancio resta identica.
-  p.ballVistaW=null; if(!l) p.davantiPalla=undefined;
+  p.ballVistaW=null; if(!l) p.davantiPalla=p.guardiaPalla=undefined;
   if(!l||!T.sostegnoRigore)p.acquaRigore=null;
   if(l && R.corpo && R.corpo.ossa.manoD && !(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
     const C=R.corpo, lato=T.manoS?'S':'D', presa=C.prese?.[lato]||(T.manoS?C.ossa.manoS:C.ossa.manoD);
@@ -1475,6 +1481,14 @@ export function updateRig(p,dt,t){
     // pesca (v0.63): finché la mano non l'ha raccolta la palla resta dov'era, in acqua davanti alla testa
     if(T.pescaPalla>0&&T.pescaPl){ const P=T.pescaPl, a=p.ballVistaW, w=[p.x+VIS*(P[0]*c+P[2]*sn),VIS*P[1],p.z+VIS*(-P[0]*sn+P[2]*c)];
       for(let i=0;i<3;i++) a[i]+=(w[i]-a[i])*T.pescaPalla; }
+    // v2.11: la palla che sta sull'acqua davanti a chi nuota, o che la mano sta ancora pescando, non è nella mano: se la testa disegnata le arriva addosso (chi
+    // si sta alzando dal nuoto ha la testa bassa e in avanti, chi riparte la raggiunge) la palla si scosta in pianta e resta a PALLA_VISO dal centro della
+    // testa; proprio sotto la testa va davanti. Prima gli passava a 15-25 cm per tre o quattro fotogrammi. Chi nuota con la palla la tiene già a 33-41 cm
+    // Durante un gesto (tiro, passaggio, carica) la palla va alla mano per la sua strada: lì la guardia si spegne, in 0,12 s e non di colpo
+    { const libero=!p.act&&!p.charging?1:0, era=p.guardiaPalla??libero, g=p.guardiaPalla=era+clamp(libero-era,-dtG/0.12,dtG/0.12), w=clamp(Math.max(dv,T.pescaPalla||0)*2,0,1)*g;
+      if(w>0&&!p.isGK){ const a=p.ballVistaW, t0=C.ossa.testa.getWorldPosition(_testaPalla), dy=a[1]-t0.y, serve=Math.sqrt(Math.max(0,PALLA_VISO*PALLA_VISO-dy*dy));
+        let hx=a[0]-t0.x, hz=a[2]-t0.z; const h=Math.hypot(hx,hz);
+        if(h<serve){ const spinta=0.05*(1-h/serve); hx+=spinta*c; hz-=spinta*sn; const n=serve/(Math.hypot(hx,hz)||1); a[0]+=(t0.x+hx*n-a[0])*w; a[2]+=(t0.z+hz*n-a[2])*w; } } }
   }
   // LA PALLA NON ENTRA NEGLI ALTRI CORPI (v0.55): se la palla disegnata finisce dentro la testa o il busto di un altro giocatore
   // vicino viene spinta fuori, in orizzontale, fino a toccarlo appena (raggio PALLA_FUORI dal suo asse). Solo disegno.

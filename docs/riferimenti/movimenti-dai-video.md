@@ -21,7 +21,7 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 | Difesa: affondo per rubare palla | gesti disegnati (v1.76) | dal video |
 | Marcatore del centroboa: disteso di fianco, davanti, da un lato all’altro a nuoto | duello al centro (v1.98) | con la girata; con il salto (video non ancora arrivato) |
 | Attacco: nuota, riceve da dietro e gira per proteggere la palla | giro con la palla (v2.03), presa alta (v1.96), parte a nuoto (v1.97) | |
-| Attacco: scivola indietro per staccarsi da chi marca e protegge la palla | palla protetta ferma (v1.90) | lo scivolamento all’indietro (letto il 26/12) |
+| Attacco: scivola indietro per staccarsi da chi marca e protegge la palla | scivolamento all’indietro (v2.11, solo il computer), palla protetta ferma (v1.90) | |
 
 ## Marcatore del centroboa, primo video (25/12)
 Che cosa si legge. Chi difende sta disteso di fianco, con il bacino lontano dal centroboa, e spinge con le gambe a bicicletta. La mano interna sta
@@ -57,7 +57,7 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
 - **Scivolamento di fianco** (ci si sposta distesi di lato guardando la palla, poi ginocchia sotto le anche e ci si alza a ricevere): «viene usato per effettuare
   il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira». Da fare (v2.03).
 - **Scivolamento all’indietro con la palla protetta**: «viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell’avversario, in modo da
-  avere più visuale». Da fare (v2.04).
+  avere più visuale». Nel gioco dalla v2.11: lo fa il computer quando è marcato davanti a un braccio.
 - **Finte**: da prendere dai video, di tipi diversi, per avere variabilità. Nel gioco dalla v2.10 le quattro del video delle finte varie (di lato, larga e bassa,
   corta, con l’addome); restano la finta mentre si scivola e «finta e passa al centro».
 
@@ -71,8 +71,9 @@ sopra i movimenti che c’erano già (alzata, presa alta, ripartenza); le gambe 
 ## Scivolamento all’indietro per proteggere la palla (26/12)
 Attaccante e difensore uno di fronte all’altro. L’attaccante ha la palla sott’acqua nella mano, il braccio libero disteso a pelo d’acqua verso il difensore, il busto
 a circa 45 gradi. Poi alza la palla in alto e indietro, lontano dal difensore, con il braccio disteso; il braccio libero resta avanti a tenerlo a distanza; le gambe
-lavorano larghe, una avanti e una indietro. Il difensore tiene un braccio alzato. Nel gioco c’è la palla protetta da fermi (v1.90); manca lo scivolare all’indietro,
-che è un movimento del gioco e non solo del disegno. Non ancora usato.
+lavorano larghe, una avanti e una indietro. Il difensore tiene un braccio alzato. Nel gioco dalla v2.11 (`scivola-indietro.js`, `grafica/indietro-vista.js`):
+1 m in circa 1 s, poi dritto in 0,5 s e passaggio. Differenze dal video: tornando dritto la palla non va sott’acqua (sarebbe fallo) e il busto è meno disteso (37°
+contro 50-60°).
 
 ## Video piccoli (26/12)
 Otto dei quattordici video arrivati il 25/12 (anche «riceve, scivola, gira e passa al centro», guardato il 26/12) hanno gli atleti alti circa 110 punti: mani e polsi non si leggono con sicurezza. Servono i fotogrammi segnati da Ale

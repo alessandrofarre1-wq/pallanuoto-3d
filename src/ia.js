@@ -11,7 +11,7 @@ import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.j
 import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { bersaglioAiuto, coordinaDifesa, presidiaPortatore, puoRecuperareUomo } from './difesa-coordinata.js';
 import { giroCompiuto, pianoAttacco } from './ritmo-attacco.js';
-import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, GIRO_RICEZIONE, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA, STACCO } from './taratura.js';
+import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, GIRO_RICEZIONE, INDIETRO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SOTTO_PORTA, STACCO } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema, posizioneLetta } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { fintaHaMotivo } from './finta-motivo.js';
@@ -29,6 +29,7 @@ import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPro
 import { aggiornaSmarcamento, targetSmarcamento } from './smarcamento.js';
 import { aggiornaStacco, daStacco, scartoComputer, staccoServibile, targetStacco } from './gesti-acqua.js';
 import { giroDopo } from './giro-ricezione.js';
+import { bersaglioScivolo, faseScivolo, guardaScivolo, provaScivolo } from './scivola-indietro.js';
 import { avanzaControZona, dentroDoppio, doppio, postoDoppio, schemaControDifesa } from './lettura-difesa.js';
 import { CIRCOLAZIONE, CONTROFUGA, LETTURA_DIFESA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
@@ -1786,6 +1787,19 @@ function appoggioChiesto(p){
   const x=h.x+dx/l*SBLOCCO.appoggio, z=clamp(h.z+dz/l*SBLOCCO.appoggio,-HW+0.5,HW-0.5);
   return (goalX(t)-x)*t.dir>2.3?{x,z,sprint:true,deciso:true}:null;
 }
+// v2.11 (scivola-indietro.js; nota del video: staccato da chi lo marca «può passare al centroboa»): tornato dritto dopo lo scivolamento all'indietro passa.
+// Al centroboa se la linea è libera e lui può ricevere (la stessa lettura del servizio di sempre, occasioneBoa), se no il passaggio migliore.
+function passaDopoScivolo(p){
+  const t=p.team, boa=centroAttacco(t);
+  if(boa&&boa!==p&&occasioneBoa(p,boa,true)&&aiPass(p,boa,INDIETRO.rischio,()=>occasioneBoa(p,boa,true))) return true;
+  const m=bestPassTarget(p,false);
+  return !!m&&!aspettaVicolo(p,m)&&aiPass(p,m);
+}
+// A chi pensa di passare mentre torna dritto (lo stesso ordine): lo guarda già, così il passaggio parte a corpo girato
+function sceltaDopoScivolo(p){
+  const boa=centroAttacco(p.team); if(boa&&boa!==p&&occasioneBoa(p,boa,true)) return boa;
+  const m=bestPassTarget(p,false); return m&&!aspettaVicolo(p,m)?m:null;
+}
 export function aiCarrier(p,dt){
   const t=p.team, gx=goalX(t), piano=pianoAttacco(t), tempo=piano.tempo;
   if((!p.act||p.act.done)&&provaTimeoutFinale(p))return;
@@ -1802,6 +1816,11 @@ export function aiCarrier(p,dt){
     if(ball.holdTime>1.0+rnd()*0.05){ const m=bestPassTarget(p); if(m) aiPass(p,m); }
     return;
   }
+  // v2.11 (scivola-indietro.js): chi sta scivolando all'indietro finisce la sua strada e torna dritto sopra le anche; poi passa, al centroboa se la linea è
+  // libera, se no il passaggio migliore. Intanto non lascia la palla per prendersi il fallo: se ne sta andando. Se un passaggio non c'è decide come sempre
+  // (tira solo con le regole di sempre), restando dov'è finché lo cerca
+  const scivolo=!p.isGK&&(!p.act||p.act.done)?faseScivolo(p):null;
+  if(scivolo){ p.target=bersaglioScivolo(p); if(scivolo==='torna') guardaScivolo(p,sceltaDopoScivolo(p)); if(scivolo!=='passa'||passaDopoScivolo(p)) return; }
   if(cercaFallo(p,piano)) return;      // v1.20 (SBLOCCO.fallo): trattenuto di continuo, lascia la palla e si prende il fallo
   // v1.34 (RESPINTA): la respinta ripresa sotto porta si tira subito, anche dal centroboa in lotta
   if((!p.act||p.act.done)&&sullaRespinta(p,Math.hypot(gx-p.x,p.z))){ p.target={x:p.x,z:p.z}; return; }
@@ -1817,6 +1836,7 @@ export function aiCarrier(p,dt){
   p.target={x:slot.x+t.dir*0.8, z:slot.z, sprint: Math.abs(p.x-slot.x)>6};
   if(manUp(t)&&dGoal<9&&!p.freeThrow){ const s=puntoConPalla(p,p.target); p.target={x:s.x,z:s.z,sprint:false,slancio:true}; }      // v1.77: con l'uomo in più si muove subito con la palla
   { const a=avanzaControZona(p,dGoal); if(a) p.target=a; }      // v1.83: contro la zona si avanza finché non gli escono
+  if(scivolo) p.target=bersaglioScivolo(p)||p.target;      // v2.11: appena tornato dritto cerca il passaggio da lì
   // v0.90 (FINTA_RITMO.scivolo): durante la finta e fino al gesto dopo si resta dritti, al massimo uno scivolamento con la bicicletta
   if(p.act?.kind==='fake'||game.time<(p.fintaPronto||0)){ const dx=p.target.x-p.x, dz=p.target.z-p.z, d=Math.hypot(dx,dz), m=FINTA_RITMO.scivolo;
     if(d>m) p.target={x:p.x+dx/d*m, z:p.z+dz/d*m, sprint:false}; }
@@ -2015,6 +2035,8 @@ export function aiCarrier(p,dt){
       if((ft||sottoPressione||press<1.25&&!dopoFintaRiuscita&&!soloInseguito(p)||vantaggio)&&scarico&&avanti&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }
     }
   }
+  // v2.11 (INDIETRO): pressato da chi lo marca davanti e senza un passaggio da fare subito, invece di restare a proteggere la palla può scivolare via da lui
+  if(provaScivolo(p)){ p.target=bersaglioScivolo(p); p.sblocco=null; return; }
   if(sbloccaPortatore(p,dt,dGoal,piano,slot)) return;      // v1.20 (SBLOCCO): marcato stretto senza passaggi, non resta fermo
   p.decideT-=dt;
   if(p.decideT>0) return;

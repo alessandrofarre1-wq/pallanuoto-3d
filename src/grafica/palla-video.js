@@ -218,7 +218,13 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
     }
     campiona('raccoglie',s.f,s.pose,s.orma,lato<0);
   }else if(mov==='passa'){
-    if(passa&&passa.t<passa.lascia)s.f=K.lascia-Math.min(K.lascia,(passa.lascia-passa.t)*dati.fps*K.ritmo);
+    if(passa&&passa.t<passa.lascia){
+      const f=K.lascia-Math.min(K.lascia,(passa.lascia-passa.t)*dati.fps*K.ritmo);
+      // v2.11: un passaggio annullato al rilascio e rifatto subito da capo torna indietro nel movimento: si mescola dalla posa di adesso, come a ogni cambio di
+      // movimento (prima il corpo tornava all'inizio del gesto in un fotogramma: il bacino cadeva di 17 cm, 10 m/s)
+      if(f<s.f-1.5){for(let i=0;i<s.pose.length;i++)s.da[i].copy(s.pose[i]);s.daOrma.set(s.orma);s.mix=0;s.durata=K.mescola.passa;}
+      s.f=f;
+    }
     else s.f=Math.min(CLIP.passa.frames-1,Math.max(s.f,K.lascia)+passo);
     campiona('passa',s.f,s.pose,s.orma,lato<0);
   }else{

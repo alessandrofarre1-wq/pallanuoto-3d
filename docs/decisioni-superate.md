@@ -1,3 +1,12 @@
+## v2.11 — Palla protetta solo da fermi; tre difetti noti del disegno
+
+Con un avversario a un braccio il computer aveva due scelte, proteggere la palla o passare (v2.07). Dalla v2.11 sono tre: può anche scivolare all’indietro di 1 m con la palla protetta e poi passare (`INDIETRO`). Lo fa solo il computer: il movimento sposta il giocatore e cambia chi ruba la palla, quindi non è solo disegno e per il giocatore comandato da chi gioca servirebbe un comando.
+
+- `telecronaca-integrazione`: le estrazioni fissate passano da 1261 a 1018. Chi ha la palla ed è pressato davanti tira a sorte se scivolare: dalla prima palla tenuta sotto pressing la partita di prova va in un altro modo.
+- `raccoglie-video`: per la distanza dal viso contano di nuovo anche le prese di chi si sta alzando dal nuoto, che la v2.07 lasciava fuori come difetto noto: la palla che non è nella mano ora resta a 28 cm dal centro della testa (`PALLA_VISO`; prima gli passava a 15-25 cm per tre o quattro fotogrammi). Resta fuori solo la palla presa proprio sotto la testa e poi alzata.
+- Un passaggio annullato al rilascio e rifatto subito ripartiva dall’inizio del gesto in un fotogramma (bacino giù di 17 cm, 10 m/s; nel codice di prima 3 volte in 6 partite): ora si mescola dalla posa di adesso.
+- Chi difende lontano da tutti e arretrava piano passava a ogni fotogramma dal movimento di chi marca a nessun movimento (131-276 fotogrammi a partita): ora aspetta come gli altri.
+
 ## v2.10 — Finte tutte uguali dentro lo stesso stile
 
 Ogni stile di finta aveva un solo disegno: due atleti con lo stesso stile fintavano allo stesso modo (v0.85, v1.29). Dalla v2.10 gli stili larga, bomba, mezza, raffica e mista alternano al disegno di sempre due o tre varianti prese dai video di Ale (di lato, larga e bassa, corta, con l’addome). Solo nelle varianti: il braccio disegnato può girare a 6-7,5 rad/s (le finte di sempre 3,3-3,9); la ricaduta del corpo del computer al culmine, prima tutta in un fotogramma (8,4-9,7 cm), si distende sul ritorno (2,9-3,6 cm); a fine finta il braccio torna in carica alla velocità del gesto invece di saltarci (0,33 → 0,07 m in un fotogramma). Tempi ed effetto delle finte non cambiano.

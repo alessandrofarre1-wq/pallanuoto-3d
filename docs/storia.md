@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.11 — Scivolamento all’indietro con la palla protetta](versioni/v211-scivola-indietro.md).
 - [v2.10 — Finte prese dai video](versioni/v210-finte-video.md).
 - [v2.09 — Il prepartita televisivo dal bordo vasca alla linea di fondo](versioni/v209-pregara.md).
 - [v2.08 — Varietà della telecronaca durante la partita](versioni/v208-telecronaca-diretta.md).

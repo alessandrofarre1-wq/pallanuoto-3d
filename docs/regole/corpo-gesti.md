@@ -116,6 +116,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   all’acqua in 0,36 s girando attorno alla testa e la lascia aprendo il braccio, non tirandolo in linea retta. Se intanto comincia un gesto la palla torna alla mano in 0,08 s.
 - Niente salti in un fotogramma v1.96: il giro di chi protegge la palla si scioglie fra 0,4 e 0,7 di inclinazione; chi ha passato e si gira tiene il busto dalla parte in cui era; le
   gambe disegnate seguono la velocità con 0,1 s di ritardo; la mano senza un gesto si sposta al massimo a 8 m/s (`BRACCIA_SMUSSO.svelta`, 9 fino alla v1.98). Prova: `npm run presa-alta`.
+- Scivolamento all’indietro v2.11 (`INDIETRO_VISTA` in `grafica/indietro-vista.js`, solo disegno; quando lo decide il gioco: `docs/regole/attacco.md`): di fianco a chi
+  marca, busto inclinato dalla parte della palla, palla a braccio teso sulla mano appena sopra l’acqua, testa dritta verso l’avversario (girata al massimo di 1,3 rad
+  rispetto al petto), mano libera sull’acqua verso di lui, gambe sotto con una sforbiciata (lo stinco piega solo nel verso del ginocchio, la gamba lontana scende con la
+  vicina); al ritorno ginocchia sotto il corpo e palla di nuovo alta, già girato verso il compagno. La palla non va mai sott’acqua. Prova: `npm run scivola-indietro`.
+- Tre regole del disegno dalla v2.11: un passaggio annullato al rilascio e rifatto subito si mescola dalla posa di adesso, come a ogni cambio di movimento
+  (`palla-video.js`); chi difende lontano da tutti e arretra piano aspetta come gli altri, senza cambiare movimento a ogni fotogramma (`azioneVideo`); la palla che non è
+  nella mano (sull’acqua davanti a chi nuota, o pescata) resta a 28 cm dal centro della testa disegnata, e durante un gesto questa guardia si spegne in 0,12 s
+  (`PALLA_VISO` in `grafica/pose.js`). Prove: `alza-video`, `marca-video`, `raccoglie-video`.
 - Giro con la palla v2.03 (`GIRO_PRESA_VISTA` in `grafica/giro-vista.js`, agganci in `updateRig`, `versoLocale` e `azioneVideo` di `grafica/pose.js`): chi nuota verso
   la porta e riceve alla mano da dietro (quando lo decide il gioco: `docs/regole/attacco.md`) gira tutto il corpo verso la palla mentre vola, la prende in alto di
   fronte, continua dalla stessa parte fino a un giro intero e riparte a nuoto; se alla presa ha girato meno di 1,6 rad torna indietro per la strada corta. Il giro è

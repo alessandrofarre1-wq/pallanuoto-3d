@@ -123,3 +123,7 @@ In pressing guidato, la sola possibilità di un passaggio alla boa non fa partir
 La prova `npm run pressing-giocatore` ripete lo scatto del secondo periodo Serbia–Croazia e verifica consegne, aiuti e ricezione dopo un passaggio nei due versi del campo.
 
 Quando il difensore umano spinge la levetta verso la propria porta e ha un attaccante addosso sulla traiettoria, il comando segue la spalla percorribile. Questo vale sia lontano dalla palla sia sul portatore. Il giocatore tiene la scelta del lato, l’intensità e lo sprint. Contatti, velocità e recupero dipendono dalla partita.
+
+## Chi scivola all’indietro con la palla (v2.11)
+
+Chi marca un avversario che scivola all’indietro con la palla protetta lo segue subito e non viene mai fermato. Finché l’altro scivola la palla è dalla parte lontana e rubarla riesce 0,12 volte il solito (`INDIETRO.ruba`, lo stesso numero di chi contrasta da dietro); falli ed espulsioni invariati. Quando e come si scivola: [attacco](attacco.md).

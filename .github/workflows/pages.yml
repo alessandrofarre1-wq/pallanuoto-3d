@@ -312,6 +312,7 @@ jobs:
       - run: npm run rose -- --no-build
       - run: npm run attacco -- --no-build
       - run: npm run uomo-movimento -- --no-build
+      - run: npm run scivola-indietro
       - uses: actions/upload-artifact@v4
         if: always()
         with:
