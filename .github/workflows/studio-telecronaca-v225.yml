@@ -1,0 +1,140 @@
+name: Registra e verifica la diretta v2.25
+on:
+  push:
+    branches: [codex/archivio-incisioni-v223]
+    paths: ['lavorazione/v225/ESEGUI']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  master:
+    name: MP3 ${{ matrix.pack }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {pack: riletture, count: 65}
+          - {pack: esiti-del-tiratore, count: 1596}
+          - {pack: portieri-in-diretta, count: 452}
+          - {pack: punteggi-di-gara, count: 1210}
+          - {pack: squadre-in-diretta, count: 912}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            produzione/v223
+            lavorazione/v225/sorgenti
+          persist-credentials: false
+      - uses: actions/cache@v4
+        id: archivio
+        with:
+          path: incisioni
+          key: wp225-mp3-${{ matrix.pack }}-${{ hashFiles(format('lavorazione/v225/sorgenti/{0}.json',matrix.pack),'produzione/v223/recupera.py') }}
+      - if: steps.archivio.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-scipy
+          mkdir -p incisioni/cataloghi
+          /usr/bin/python3 produzione/v223/recupera.py "lavorazione/v225/sorgenti/$PACK.json" incisioni "$PACK" "incisioni/cataloghi/$PACK.json" "$NUM"
+        env:
+          PACK: ${{ matrix.pack }}
+          NUM: ${{ matrix.count }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuovi-${{ matrix.pack }}
+          path: incisioni/
+          compression-level: 0
+          if-no-files-found: error
+  partita:
+    needs: master
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 32fd825bcae2255dd6b912d0966ce69bad0c585d
+          persist-credentials: false
+          path: gioco
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            produzione/v223
+            lavorazione/v223
+            lavorazione/v225
+          persist-credentials: false
+          path: studio
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gioco/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: Waterpolo7-1839-incisioni-italiane
+          run-id: 52163667122
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nuovi-*
+          merge-multiple: true
+          path: incisioni
+      - name: Prepara il banco di prova
+        working-directory: gioco
+        run: |
+          npm ci --no-audit --no-fund
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy
+          npx playwright install chromium
+      - name: Associa i file alle azioni e conta i testi autonomi fuori replay
+        working-directory: gioco
+        run: bash ../studio/lavorazione/v225/operazioni/prepara.sh ../studio ../incisioni
+      - name: Verifica le selezioni, le identità e le registrazioni
+        working-directory: gioco
+        run: |
+          npm run lint
+          npm run telecronaca-eventi
+          npm run telecronaca-selezione
+          npm run telecronaca-flusso
+          npm run telecronaca-audio
+          npm run finale
+      - name: Costruisci il gioco e prova la preparazione offline
+        working-directory: gioco
+        run: |
+          npm run build
+          npm run telecronaca-integrazione -- --no-build
+      - name: Acquisisci due partite CPU in Chromium
+        working-directory: gioco
+        run: |
+          mkdir -p "$RUNNER_TEMP/partite"
+          node strumenti/sonda-regia-telecronaca.mjs --archivio-freddo --casa=ITA --ospite=HUN --secondi=155 --senza-gpu --salva="$RUNNER_TEMP/partite/ita.json"
+          node strumenti/sonda-regia-telecronaca.mjs --casa=PRO --ospite=BRE --secondi=155 --seme=23 --senza-gpu --salva="$RUNNER_TEMP/partite/pro.json"
+          /usr/bin/python3 ../studio/lavorazione/v225/operazioni/verifica-audio.py "$RUNNER_TEMP/partite"
+      - name: Conserva il commit verificato in un bundle Git
+        working-directory: gioco
+        run: |
+          git config user.name "Codex"
+          git config user.email "noreply@github.com"
+          git switch -c codex/telecronaca-diecimila-verificata
+          git add -- CLAUDE.md docs/decisioni-superate.md docs/regole/telecronaca.md docs/storia.md docs/versioni/v225-telecronaca-in-diretta.md docs/verifiche/v225 package.json package-lock.json public/audio/telecronaca src/crediti-catalogo.js src/telecronaca strumenti tests
+          git diff --cached --check
+          git commit -m "v2.25: diecimila battute italiane registrate per la diretta"
+          git bundle create "$RUNNER_TEMP/telecronaca-verificata.bundle" codex/telecronaca-diecimila-verificata ^32fd825bcae2255dd6b912d0966ce69bad0c585d
+          git bundle verify "$RUNNER_TEMP/telecronaca-verificata.bundle"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: commit-verificato-v225
+          path: ${{ runner.temp }}/telecronaca-verificata.bundle
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prove-in-partita-v225
+          path: |
+            gioco/docs/verifiche/v225/
+            ${{ runner.temp }}/partite/
+          if-no-files-found: ignore
