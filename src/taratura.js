@@ -625,13 +625,13 @@ export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, 
 // 1,5 m, porta in vista, portiere o muro da spostare). Prima, in 4 partite, 105 finte su 164 (26 a partita) nascevano qui, 25 da oltre
 // 8 m e 62 con un difensore a meno di 1,5 m, e 76 su 100 finivano in un passaggio.
 export const FINTA_SCARICO=0.15;
-// v2.20 (Ale: «Si fallo per favore»): nell'alza e tira la palla parte davvero dalla mano disegnata, non dal punto di tutti i tiri. Nel gesto
-// preso dalle partite vere il corpo si inclina molto dalla parte del braccio e la palla si stacca fuori di lato e più bassa: misurata sul
-// modello a 0,45 m avanti, 0,85 di lato e 0,67 sull'acqua (0,57 da stanco; 0,31, 0,90 e 0,71 tenendo TIRO), contro 0,53, 0,16 e 0,88 del
+// v2.21 (Ale: «Si fallo per favore»): nell'alza e tira la palla parte davvero dalla mano disegnata, non dal punto di tutti i tiri. Nel gesto
+// preso dalle partite vere tutto il corpo si inclina dalla parte del braccio e la palla si stacca fuori di lato e più bassa: misurata sul
+// modello a 0,51 m avanti, 0,75 di lato e 0,59 sull'acqua (0,50 da stanco; 0,51, 0,72 e 0,61 tenendo TIRO), contro 0,54, 0,11 e 0,88 del
 // punto di sempre. `stacco`: avanti e fuori = metri in più rispetto a quel punto, lungo il tiro e dalla parte del braccio; su = metri
 // sull'acqua da stanco + quelli che aggiunge il fiato (fiato = come TIRO_COSTUME). Chi tocca soltanto TIRO tira di polso, dal punto di sempre.
 export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.15*SPEED,
-  stacco:Object.freeze({ avanti:-0.10, fuori:0.71, su:[0.57,0.12], fiato:[0.3,0.55] }) });
+  stacco:Object.freeze({ avanti:-0.125, fuori:0.63, su:[0.50,0.10], fiato:[0.3,0.55] }) });
 
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate
