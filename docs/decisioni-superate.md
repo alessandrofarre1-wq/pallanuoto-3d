@@ -2,6 +2,15 @@
 
 Nella v2.12 anche le riserve partecipavano al cerchio, poi la scena le faceva scomparire vicino al lato delle panchine. Ora dal rientro i cambi sono già seduti. Nel riscaldamento i tre gruppi lavorano su compiti distinti. I primi piani sostituiscono il corpo ridotto con i dettagli del replay. Nel prepartita i cronisti dedicano il tempo ai fatti sulle squadre e sui giocatori. Le notizie d’archivio passano solo in voce. I cartelli confrontano gol segnati e subiti o reti dei convocati in una stessa competizione.
 
+## v2.14 — Con TIRO tenuto le gambe restavano ferme
+
+Chi teneva TIRO per caricare o fintare aveva le gambe ferme nella posa registrata del tiro (la registrazione si ferma a fine carica): 2 cm di movimento in 1,3 s, da fermo e spostandosi. Dalla v2.14 continua il giro di gambe di chi tiene la palla (`carica` in `azioneVideo`, sole gambe in `applicaPallaVideo`); braccia, busto e bacino restano quelli della carica.
+
+- Ginocchia e piedi di quel giro stanno sotto −0,33 e −0,53 m (`GAMBE_CARICA`), con il limite ripetuto in fondo al disegno, dopo la molla delle gambe libere (`gambeSotto` in `pose.js`): senza, nel tiro fino al costume il ginocchio saliva a −0,27 m e il piede a −0,44 m. I limiti di `tiro-costume` e `finte-video` (−0,30 e −0,50) restano quelli.
+- Finché braccia e busto si sciolgono nella carica il corpo non gira: senza, da palla protetta a TIRO tenuto le spalle giravano a 320°/s (limite di `naturalezza`: 250, invariato).
+- Nella finta con l’addome la gambata a rana resta con la molla delle gambe libere anche se sotto le gambe sono quelle del video: senza, 0,40 rad per fotogramma (limite di `finte-video`: 0,30, invariato); ora 0,28 (prima 0,27).
+- Scivolamento lungo dopo la ricezione, provato per il video «riceve, scivola, si gira e passa al centro» e tolto prima di una PR: 23,5 a partita, tiri da 44,0 a 34,8. Ale (27/12): sono movimenti comuni della preparazione dell’attacco, «al massimo passaggi tra posizione 2, 3 e 4», non un modo di liberarsi di chi marca.
+
 ## v2.13 — Dopo il giro palla i movimenti partivano subito
 
 Finito il giro palla entrate, blocchi, schemi, smarcamenti e stacco del centroboa partivano subito. Dalla v2.13 aspettano fino a 0,9 s (`SCIVOLO_FIANCO.precede`) se fuori qualcuno è marcato stretto, e finché un compagno scivola di fianco (`scivoloPrecede`). Chi ha la palla non scivola all’indietro (v2.11) mentre un compagno scivola di fianco.

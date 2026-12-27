@@ -12,6 +12,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 ## Versioni dopo il riordino
 
 - [v2.15 — Il ritorno in acqua e le storie del prepartita](versioni/v215-ritorno-in-acqua.md).
+- [v2.14 — Le gambe lavorano mentre si finta](versioni/v214-gambe-carica.md).
 - [v2.13 — Scivolamento di fianco per il tiro al volo](versioni/v213-scivolo-fianco.md).
 - [v2.12 — I saluti, il cerchio e la voce da bordo vasca](versioni/v212-pregara-vasca.md).
 - [v2.11 — Scivolamento all’indietro con la palla protetta](versioni/v211-scivola-indietro.md).

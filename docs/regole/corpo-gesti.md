@@ -151,6 +151,13 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Gomito mai più piegato della posa v2.05 (`grafica/arti-lisci.js`, `ARTI_LISCI.gomito` 130°, `apre`): braccio e avambraccio seguono la posa ognuno con la sua molla; quando
   la piega del gomito cambia verso l’avambraccio rimasto indietro passava per una piega più stretta (152° nel cambio di lato con le anche). La molla non piega
   più di quanto chiede la posa, o di 130° se la posa chiede meno, e un gomito troppo piegato si riapre senza scatti.
+- Gambe nella carica v2.14 (video delle finte fatte spostandosi nelle quattro direzioni; `GAMBE_CARICA` e `gambeSotto` in `grafica/palla-video.js`, `carica` in
+  `azioneVideo`, `npm run gambe-carica`). Chi tiene TIRO per caricare o fintare continua il giro di gambe di chi tiene la palla, a forbice se va avanti (`AVANZA_VIDEO`);
+  prima le gambe restavano ferme nella posa registrata del tiro. Braccia, busto e bacino restano quelli della carica e delle finte; il corpo non gira finché
+  braccia e busto si sciolgono nella carica. Ginocchia sotto −0,33 m e piedi sotto −0,53 m: il limite entra in 0,2 s, vale anche dopo la molla delle gambe
+  libere (`arti-lisci.js`) e resta finché, al rilascio, le gambe non sono tornate alla gambata del tiro. Nella finta con l’addome la gambata a rana resta
+  con la molla. Solo disegno. Non ancora: gambe diverse secondo la
+  direzione e braccio libero in appoggio andando avanti.
 - Varianti delle finte dai video v2.10 (Ale, 26/12: «prendile da questi video: ce ne sono di diversi tipi quindi si può creare la giusta variabilità»;
   `grafica/finta-varianti-vista.js`, `VARIANTI_FINTA`, `PER_STILE`, `npm run finte-video`). Dentro gli stili larga, bomba, mezza, raffica e mista la finta si
   disegna in quattro modi in più, letti sul pallanuotista in primo piano del video delle finte varie: di lato (il braccio si apre di fianco a circa 40° sopra
