@@ -17289,6 +17289,103 @@
         "https://it.wikipedia.org/wiki/Serie_A1_2024-2025_(pallanuoto_maschile)"
       ],
       "episodio": "a1_serie_2025_semifinali_1o_4o_posto_pro_recco_savona"
+    },
+    {
+      "squadre": [
+        "ITA"
+      ],
+      "data": "2023-07-29",
+      "fonti": [
+        "https://www.worldaquatics.com/news/3609578/hungary-overcomes-greece-in-sudden-death-shootout"
+      ],
+      "episodio": "italia_fukuoka_2023_piazzamento",
+      "id": "storico_dossier_italia_fukuoka",
+      "testo": "A Fukuoka l’Italia arrivò quinta senza perdere nemmeno una partita nei quattro tempi. Bastò la sconfitta ai rigori contro la Serbia per tenerla fuori dalle semifinali."
+    },
+    {
+      "squadre": [
+        "HUN"
+      ],
+      "data": "2023-07-29",
+      "fonti": [
+        "https://www.worldaquatics.com/news/3609578/hungary-overcomes-greece-in-sudden-death-shootout"
+      ],
+      "episodio": "finale_fukuoka_2023",
+      "id": "storico_dossier_ungheria_vogel",
+      "testo": "Nella finale mondiale di Fukuoka, Soma Vogel aveva già fatto otto parate. Poi, nella serie che diede l’oro all’Ungheria, respinse altri tre rigori.",
+      "giocatore": "HUN:p_1c48dcab7b49b51a"
+    },
+    {
+      "squadre": [
+        "ITA",
+        "CRO"
+      ],
+      "data": "2024-02-17",
+      "fonti": [
+        "https://www.worldaquatics.com/news/3897989/croatia-clinches-third-world-crown-in-penalty-shootout-thriller"
+      ],
+      "episodio": "finale_doha_2024",
+      "id": "storico_dossier_croazia_buric",
+      "testo": "Cinque secondi. Tanto mancava alla sirena quando Burić pareggiò contro l’Italia a Doha. La Croazia sarebbe diventata campione del mondo ai rigori."
+    },
+    {
+      "ambito": "club",
+      "competizione": "a1",
+      "squadre": [
+        "SAV"
+      ],
+      "data": "1954-12-31",
+      "fonti": [
+        "https://web.archive.org/web/20140711134650/http://www.rarinantes.sv.it/index.php/societa/storia.html",
+        "https://it.wikipedia.org/wiki/Rari_Nantes_Savona"
+      ],
+      "episodio": "savona_primo_campionato",
+      "id": "storico_dossier_savona_mare",
+      "testo": "I primi pallanotisti del Savona si allenavano in mare. Per il primo campionato dovettero aspettare il millenovecentocinquantaquattro e la piscina di Albissola Marina."
+    },
+    {
+      "ambito": "leggenda",
+      "squadre": [
+        "PS05"
+      ],
+      "stagione": "2004–05",
+      "data": "2005-06-30",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/news-pallanuoto/70-news-pallanuoto-precedenti/27044-eurolega-al-posillipo%20successo-storico.html"
+      ],
+      "episodio": "ps05_finale",
+      "id": "storico_dossier_posillipo_silipo",
+      "testo": "Sei secondi separarono il Posillipo dalla sconfitta alla Scandone. Carlo Silipo segnò il sette pari, poi ai supplementari arrivò la coppa.",
+      "giocatore": "PS05:PS05-carlo-silipo"
+    },
+    {
+      "ambito": "leggenda",
+      "squadre": [
+        "PR07"
+      ],
+      "stagione": "2006–07",
+      "data": "2007-06-30",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/news-pallanuoto/70-news-pallanuoto-precedenti/26085-eurolega-2007%20recco-campione-d-europa.html"
+      ],
+      "episodio": "pr07_felugo",
+      "id": "storico_dossier_recco_superiorita",
+      "testo": "Nella finale europea di Milano il Recco sfruttò appena tre superiorità su dodici. Lo Jug ne trasformò sette. Eppure la coppa andò ai liguri, nove a otto."
+    },
+    {
+      "ambito": "leggenda",
+      "squadre": [
+        "RN09"
+      ],
+      "stagione": "2009–10",
+      "data": "2009-12-31",
+      "fonti": [
+        "https://www.repubblica.it/2008/12/calendari/bellezze/rari-nantes/rari-nantes/1.html",
+        "https://it.wikipedia.org/wiki/Rari_Nantes_Cagliari"
+      ],
+      "episodio": "rn_centenario",
+      "id": "storico_dossier_cagliari_centesimo",
+      "testo": "La Rari Nantes Cagliari festeggiò il centenario con un calendario tutto suo. Pensate che nel millenovecentonove erano stati sei appassionati di mare a fondare la società."
     }
   ]
 }

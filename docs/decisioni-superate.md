@@ -7,6 +7,10 @@ Il portiere passava come un giocatore fermo: bacino a 42 cm sotto il pelo dell�
 - Il braccio libero torna giù nell’accompagnamento: lasciato alto fino alla fine si sommava alla posa d’attesa del portiere, con tutte e due le mani in alto.
 - Nella lista delle proposte la frase «i prossimi sono ricevere passando con le anche, girare il difensore e tirare» era superata dalla v2.14 (movimenti comuni della preparazione dell’attacco, già nel gioco): tolta.
 
+## v2.15 — I sette titolari tornano in acqua
+
+Nella v2.12 anche le riserve partecipavano al cerchio, poi la scena le faceva scomparire vicino al lato delle panchine. Ora dal rientro i cambi sono già seduti. Nel riscaldamento i tre gruppi lavorano su compiti distinti. I primi piani sostituiscono il corpo ridotto con i dettagli del replay. Nel prepartita i cronisti dedicano il tempo ai fatti sulle squadre e sui giocatori. Le notizie d’archivio passano solo in voce. I cartelli confrontano gol segnati e subiti o reti dei convocati in una stessa competizione.
+
 ## v2.14 — Con TIRO tenuto le gambe restavano ferme
 
 Chi teneva TIRO per caricare o fintare aveva le gambe ferme nella posa registrata del tiro (la registrazione si ferma a fine carica): 2 cm di movimento in 1,3 s, da fermo e spostandosi. Dalla v2.14 continua il giro di gambe di chi tiene la palla (`carica` in `azioneVideo`, sole gambe in `applicaPallaVideo`); braccia, busto e bacino restano quelli della carica.

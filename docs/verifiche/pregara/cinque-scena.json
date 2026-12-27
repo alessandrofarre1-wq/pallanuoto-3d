@@ -1,7 +1,7 @@
 {
   "metodo": "Due file campionate a 60 Hz per tutto il saluto. I contatti e le distanze si riferiscono ai bersagli delle mani nella cattura adattata alla scena. Per le superfici dei palmi sul modello renderizzato si vedano le verifiche articolari.",
   "scena": "cinque",
-  "inizioSecondi": 34,
+  "inizioSecondi": 39,
   "durataSecondi": 7,
   "frequenzaHz": 60,
   "campioniDiScena": 421,
@@ -22,35 +22,35 @@
     {
       "saluto": "basso",
       "postoInRosa": 2,
-      "secondoDelContatto": 34.215,
+      "secondoDelContatto": 39.215,
       "altezzaMetri": 1,
       "distanzaAppoggiCm": 0.1
     },
     {
       "saluto": "alto",
       "postoInRosa": 3,
-      "secondoDelContatto": 35.7,
+      "secondoDelContatto": 40.7,
       "altezzaMetri": 1.861,
       "distanzaAppoggiCm": 0.1
     },
     {
       "saluto": "basso",
       "postoInRosa": 4,
-      "secondoDelContatto": 37.185,
+      "secondoDelContatto": 42.185,
       "altezzaMetri": 1,
       "distanzaAppoggiCm": 0.1
     },
     {
       "saluto": "alto",
       "postoInRosa": 5,
-      "secondoDelContatto": 38.5,
+      "secondoDelContatto": 43.5,
       "altezzaMetri": 1.861,
       "distanzaAppoggiCm": 0.1
     },
     {
       "saluto": "basso",
       "postoInRosa": 6,
-      "secondoDelContatto": 39.815,
+      "secondoDelContatto": 44.815,
       "altezzaMetri": 1,
       "distanzaAppoggiCm": 0.1
     }

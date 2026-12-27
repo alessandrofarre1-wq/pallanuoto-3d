@@ -63,7 +63,7 @@ export function animaFigurante(p,t,dt){
   }else if(p.secco){J=posaSulBordo(p,t);muoviCorpo(R,J,J,dt);appoggiaPiedi(R,p.quota);}
   else{
     // La bracciata, la bicicletta e la catena del tiro sono quelle della partita.
-    p.phase=t*(p.gesto==='scatto'?6.5:4.7)+p.i*1.83;p.orizPrec=p.oriz;
+    p.phase=p.faseNuotoCerchio??(t*(p.gesto==='scatto'?6.5:4.7)+p.i*1.83);
     J=computePose(p,0,t);
     if(p.gesto==='capitano'||p.gesto==='cerchio'){
       const parla=p.gesto==='capitano', accento=p.accentoCapitano, risposta=p.rispostaCerchio;
@@ -95,7 +95,7 @@ export function animaFigurante(p,t,dt){
       R.g.position.y+=altezza;
     }
     muoviCorpo(R,J,J,dt);
-    if(p.gesto==='tiro')applicaTiroRegistrato(R,p,J,J,{hold:!p.act?.done,gesto:p.act,gameTime:t,protezioneGesto:0},dt);
+    if(p.gesto==='tiro')applicaTiroRegistrato(R,p,J,J,{hold:p.tiene,gesto:p.act,gameTime:t,protezioneGesto:0},dt);
   }
   J.manoS=p.mano==='S';J.ballHand=p.tiene;
   const alPubblico=p.gesto==='saluto'?.22*p.saluto:0;
