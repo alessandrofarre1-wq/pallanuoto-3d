@@ -116,6 +116,7 @@ jobs:
         working-directory: gioco
         run: |
           npm run lint
+          npm run telecronaca-adapter
           npm run telecronaca-eventi
           npm run telecronaca-selezione
           npm run telecronaca-flusso
