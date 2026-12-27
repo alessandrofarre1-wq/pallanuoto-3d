@@ -11,8 +11,8 @@ const posizioni={
   linea:[[.55,7.3,13.75],[.40,9.65,15.75],[0,0,.4],[0,-.10,.65],65],
 };
 const acqua=[
-  [[1.0,7.8,13.0],[.4,7,10.6],[-4.8,-.25,1.2],[-5.1,-.20,.9],57],
-  [[-3.1,1.95,2.9],[-3.8,1.68,2.55],[-9.4,.15,-.15],[-10.0,.22,-.2],41],
+  [[2.2,7.9,14.4],[2.5,7.7,14.7],[-6.25,0,.7],[-6.5,0,.6],65],
+  [[-4.9,2.8,6.6],[-5.2,2.65,6.55],[-9.1,.22,1.0],[-10.1,.22,.40],42],
 ];
 export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,direzioneCasa=1){
   let quadro=posizioni[fase],u=progresso;
@@ -46,7 +46,7 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,di
     }
   }
   if(fase==='acqua'){
-    const taglio=progresso<.52?0:1,limiti=[0,.52,1];
+    const taglio=progresso<5/11?0:1,limiti=[0,5/11,1];
     quadro=acqua[taglio];u=(progresso-limiti[taglio])/(limiti[taglio+1]-limiti[taglio]);
   }
   const sulCerchioAperto=fase==='cerchio'&&progresso<.45;
@@ -64,7 +64,7 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,di
   const [inizio,fine,guarda,arrivo,fov]=quadro,k=dolce(u);
   const tra=(a,b,i)=>a[i]+(b[i]-a[i])*k;
   const gruppo=fase==='cerchio'||fase==='linea';
-  const lato=gruppo?direzioneCasa*(sulCerchioAperto?-1:1):1;
+  const lato=gruppo?direzioneCasa*(sulCerchioAperto?-1:1):fase==='acqua'?direzioneCasa:1;
   const centroZ=gruppo?2.3*lato*(fase==='linea'?1-k:1):0;
   camera.position.set(lato*tra(inizio,fine,0),tra(inizio,fine,1),tra(inizio,fine,2)+centroZ);
   camera.lookAt(lato*tra(guarda,arrivo,0),tra(guarda,arrivo,1),tra(guarda,arrivo,2)+centroZ);

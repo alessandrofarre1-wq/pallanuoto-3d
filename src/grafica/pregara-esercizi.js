@@ -1,0 +1,167 @@
+import { HL, HW } from '../costanti.js';
+import { FASI_PREGARA } from '../pregara-tempi.js';
+
+export const DURATA_RISCALDAMENTO = FASI_PREGARA.find(f => f.fase === 'acqua').durata;
+
+const limita = v => Math.max(0, Math.min(1, v));
+const dolce = v => { const u = limita(v); return u*u*(3-2*u); };
+const giro = 2*Math.PI;
+const cicloTiro = 4.60;
+
+// L'asse x segue le porte, z la larghezza della vasca. La corsia più esterna
+// degli scatti rimane fra la metà campo e le due stazioni con il pallone.
+export function preparaEsercizi(rosa) {
+  const portieri = rosa.filter(p => p.isGK);
+  const portiere = portieri[0] || rosa[0];
+  const campo = rosa.filter(p => p !== portiere && !p.isGK);
+  const nPassaggi = Math.min(4, Math.max(2, Math.floor(campo.length/3)));
+  const nScatti = Math.max(1, Math.min(4, Math.floor(campo.length/3), campo.length-nPassaggi-3));
+  const passaggi = campo.slice(0,nPassaggi);
+  const scatti = campo.slice(nPassaggi,nPassaggi+nScatti);
+  const arco = campo.slice(nPassaggi+nScatti);
+  for (const [gruppo,gesto] of [[passaggi,'passaggio'],[scatti,'scatto'],[arco,'tiro'],[portieri.length?portieri:[portiere],'portiere']]) {
+    gruppo.forEach((p,i) => {
+      p.stazioneAcqua = gesto;
+      p.postoEsercizio = i;
+      p.postiEsercizio = gruppo.length;
+    });
+  }
+  rosa.eserciziAcqua = { portiere, passaggi, arco };
+}
+
+// Accelerazione e frenata sono integrate nella distanza: il corpo si distende
+// con le prime battute e si rimette in verticale dopo l'ultima bracciata.
+function scatto(p, sec) {
+  const posto = p.postoEsercizio;
+  const durata = 9.84, spinta = .70, freno = .84;
+  const t = Math.max(0, Math.min(durata, sec-.09-.21*posto-.13*p.team.idx));
+  const bordo = HW-.86;
+  const maxVel = 2*bordo/(durata-(spinta+freno)/2);
+  const verso = (posto+p.team.idx)%2 ? -1 : 1;
+  let metri, velocita;
+  if (t < spinta) {
+    velocita = maxVel*t/spinta;
+    metri = velocita*t/2;
+  } else if (t <= durata-freno) {
+    velocita = maxVel;
+    metri = maxVel*(t-spinta/2);
+  } else {
+    const rimane = durata-t;
+    velocita = maxVel*rimane/freno;
+    metri = 2*bordo-velocita*rimane/2;
+  }
+  p.x = -p.team.dir*(.95+1.12*posto);
+  p.z = verso*(metri-bordo);
+  p.fx = 0; p.fz = verso;
+  p.vz = verso*velocita;
+  p.oriz = .93*dolce(velocita/maxVel);
+}
+
+export function stazioneAcqua(p, sec) {
+  const lato = -p.team.dir, posto = p.postoEsercizio;
+  p.secco = false;
+  p.gesto = p.stazioneAcqua;
+  if (p.gesto === 'scatto') {
+    scatto(p,sec);
+    return;
+  }
+  if (p.gesto === 'portiere') {
+    // Il secondo portiere può seguire le conclusioni accanto alla porta.
+    p.x = lato*(HL-(posto ? .78 : .49));
+    p.z = posto ? -3.12-.25*posto : .19*Math.sin(sec*1.1+p.team.idx);
+    p.fx = -lato; p.fz = 0;
+  } else if (p.gesto === 'tiro') {
+    const angolo = p.postiEsercizio<2 ? 0 : (posto/(p.postiEsercizio-1)-.5)*2.12;
+    const raggio = 4.70+.08*Math.sin(2.2*posto);
+    p.x = lato*(HL-raggio*Math.cos(angolo));
+    p.z = raggio*Math.sin(angolo);
+    p.fx = lato*Math.cos(angolo); p.fz = -Math.sin(angolo);
+  } else {
+    const angolo = giro*posto/p.postiEsercizio+.31;
+    const centroX = lato*8.46, centroZ = 7.55;
+    const dx = lato*2.35*Math.cos(angolo), dz = 1.30*Math.sin(angolo);
+    p.x = centroX+dx; p.z = centroZ+dz;
+    const d = Math.hypot(dx,dz);
+    p.fx = -dx/d; p.fz = -dz/d;
+  }
+  // Piccole correzioni di appoggio sulla bicicletta, diverse per ciascuna calotta.
+  p.x += .048*Math.sin(sec*1.1+p.uid);
+  p.z += .052*Math.sin(sec*.73+p.i*1.2);
+}
+
+function fronteFra(p, da, verso, peso) {
+  const a = Math.atan2(da.z-p.z, da.x-p.x);
+  const b = Math.atan2(verso.z-p.z, verso.x-p.x);
+  const angolo = a + Math.atan2(Math.sin(b-a), Math.cos(b-a))*peso;
+  p.fx = Math.cos(angolo); p.fz = Math.sin(angolo);
+}
+
+// Per ogni pallone c'è sempre un solo percorso: resta sulla mano del ricevente
+// fino al prossimo caricamento. Il volo comincia alla fine della frustata.
+function lancio(da, aChi, numero, t, rilascio, volo, inPorta=false) {
+  const frusta = inPorta ? .17 : .12;
+  const carica = inPorta ? .53 : .31;
+  const eta = t-rilascio+frusta+carica;
+  if (eta>=0 && t<=rilascio+.27) {
+    if (da.esecuzione?.numero!==numero || da.esecuzione?.bersaglio!==aChi.uid) {
+      da.esecuzione = { numero, bersaglio:aChi.uid, kind:inPorta?'shot':'pass',
+        wind:carica, frusta, power:inPorta?.87:.60, aim:[aChi.x,aChi.z] };
+      // Gesto in continuità con la ricezione appena disegnata sulla mano.
+      if (inPorta) da.esecuzione.primaIntenzione = 'sopraSpalla';
+    }
+    da.act = da.esecuzione;
+    da.act.t = eta; da.act.done = t>=rilascio;
+  }
+  const arrivo = rilascio+volo;
+  da.tiene = t<=rilascio;
+  aChi.tiene = t>=arrivo;
+  aChi.riceve = dolce((t-rilascio+.10)/Math.min(.38,volo))*(1-dolce((t-arrivo-.12)/.36));
+  aChi.direzioneRicezione = aChi.isGK ? (aChi.mano==='S'?-1:1) : 0;
+  return {da,aChi,numero,volo:limita((t-rilascio)/volo),inPorta};
+}
+
+function palleggio(passaggi, t) {
+  const passo = 1.60, n = passaggi.length;
+  const numero = Math.floor(t/passo), locale = t-numero*passo;
+  for (let i=0;i<n;i++) {
+    const eta = (t+(n-i)*passo+.34)%(n*passo)-.34;
+    // Alla presa si guarda ancora il mittente. Spalle e viso si girano
+    // verso il compagno seguente durante la preparazione, poi tornano aperti.
+    const guardaUscita = dolce((eta+.30)/.65)*(1-dolce((eta-.90)/.78));
+    fronteFra(passaggi[i],passaggi[(i+n-1)%n],passaggi[(i+1)%n],guardaUscita);
+  }
+  return lancio(passaggi[numero%n],passaggi[(numero+1)%n],numero,locale,.60,.59);
+}
+
+function tiroInPorta(portiere, arco, sec) {
+  const turno = Math.floor(sec/cicloTiro), t = sec-turno*cicloTiro, n = arco.length;
+  // Nel secondo giro inquadrato tira il giocatore sul mezzo destro dell'arco.
+  const posto = (turno+Math.round(.64*(n-1))-1+n)%n;
+  const tiratore = arco[posto], sponda = arco[(posto+1)%n];
+  const giraSponda = dolce((t-.97)/.58)*(1-dolce((t-2.27)/.64));
+  fronteFra(sponda,portiere,tiratore,giraSponda);
+  const vedeSponda = dolce((t-.98)/.55)*(1-dolce((t-2.40)/.55));
+  fronteFra(tiratore,portiere,sponda,vedeSponda);
+  const cornice = {x:portiere.x+portiere.team.dir*4,z:0};
+  const segueServizio = dolce((t-.05)/.40)*(1-dolce((t-.95)/.70));
+  const segueTiro = dolce((t-1.75)/.60)*(1-dolce((t-3.85)/.65));
+  // Il portiere guarda il servizio, poi si sposta verso la linea di tiro
+  // prima del rilascio. La mano nella scena intercetta davvero il pallone.
+  portiere.z += .26*(tiratore.z/4.7)*segueTiro;
+  fronteFra(portiere,cornice,sponda,segueServizio);
+  if (segueTiro>0) fronteFra(portiere,cornice,tiratore,segueTiro);
+  if (t<1.35) return lancio(portiere,sponda,3*turno,t,.47,.54);
+  if (t<2.64) return lancio(sponda,tiratore,3*turno+1,t,1.86,.54);
+  return lancio(tiratore,portiere,3*turno+2,t,3.34,.26,true);
+}
+
+export function preparaScambi(squadre, secondi) {
+  const scambi = [];
+  for (const gruppo of squadre) {
+    const { portiere, passaggi, arco } = gruppo.eserciziAcqua;
+    const sec = secondi+.94*portiere.team.idx;
+    if (passaggi.length>=2) scambi.push(palleggio(passaggi,sec+.27));
+    if (arco.length>=2) scambi.push(tiroInPorta(portiere,arco,sec));
+  }
+  return scambi;
+}

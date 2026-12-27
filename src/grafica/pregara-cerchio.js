@@ -1,39 +1,51 @@
 import { HL } from '../costanti.js';
-import { SEMILARGHEZZA_VASCA as bordo } from './profilo-bordo.js';
+import { FASI_PREGARA } from '../pregara-tempi.js';
 
 const tau=Math.PI*2;
-const limita = v=>Math.max(0,Math.min(1,v));
-const dolce = v=>{const u=limita(v);return u*u*(3-2*u);};
+const limita=v=>Math.max(0,Math.min(1,v));
+const dolce=v=>{const u=limita(v);return u*u*(3-2*u);};
 const mix=(a,b,u)=>a+(b-a)*u;
-const campioniAlSecondo=24, inizioRotte=8, fineRotte=15;
-export function preparaCerchio(atleti,numeroTitolari,dir){
-  if(!atleti.length)return;
-  const serrato=atleti[0].team.idx===0;
-  // Il gruppo più largo si raduna un metro più avanti per lasciare libera la porta.
-  const centroX=-dir*(HL-(serrato?2.75:3.75)), centroZ=2.3*dir;
-  const capitano=atleti.find(p=>p.capitano);
-  const anello=serrato?[...atleti]:atleti.filter(p=>p!==capitano);
-  for(const p of atleti){
-    const riserva=p.i-numeroTitolari;
-    p.arrivo=p.titolare||{x:-dir*(9.6+(riserva-2.5)*.81),z:-bordo+.36};
+const gira=(da,a,peso)=>da+Math.atan2(Math.sin(a-da),Math.cos(a-da))*peso;
+const frequenza=30, inizioRotte=7;
+const fineRotte=FASI_PREGARA.filter(f=>f.fase==='cerchio'||f.fase==='linea').reduce((s,f)=>s+f.durata,0);
+const ultimo=Math.round((fineRotte-inizioRotte)*frequenza);
+
+// Accelerazione e frenata con mezzo coseno: la distanza è l'integrale della
+// velocità. Fra le due il nuotatore procede al passo della propria bracciata.
+function avanzamento(t,durata){
+  const u=limita(t/durata),rampa=.17;
+  const spinta=v=>(v-rampa/Math.PI*Math.sin(v*Math.PI/rampa))/(2*(1-rampa));
+  if(u<rampa)return spinta(u);
+  if(u>1-rampa)return 1-spinta(1-u);
+  return (u-rampa/2)/(1-rampa);
+}
+
+export function preparaCerchio(atleti,dir){
+  const sette=atleti.filter(p=>p.titolare);
+  if(!sette.length)return;
+  // Se il capitano ufficiale comincia in panchina, in acqua guida un titolare.
+  const guida=sette.find(p=>p.capitano)||sette.reduce((a,b)=>a.scheda.ovr>=b.scheda.ovr?a:b);
+  const serrato=sette[0].team.idx===0;
+  const centroX=-dir*(HL-(serrato?2.75:3.75)),centroZ=2.3*dir;
+  const anello=serrato?[...sette]:sette.filter(p=>p!==guida);
+  for(const p of sette){
+    p.guidaInAcqua=p===guida;
+    p.arrivo=p.titolare;
     p.rottaCerchio=Math.atan2(p.arrivo.z-centroZ,p.arrivo.x-centroX);
     p.centroCerchioX=centroX;p.centroCerchioZ=centroZ;
   }
 
-  // Vicini nel giro e vicini nelle corsie. I due riti conservano la stessa
-  // possibilità di aprirsi, anche quando il capitano è uno dei nuotatori esterni.
   anello.sort((a,b)=>a.rottaCerchio-b.rottaCerchio);
   let mx=0,mz=0;
   anello.forEach((p,i)=>{
     const scarto=p.rottaCerchio-tau*i/anello.length;
     mx+=Math.cos(scarto);mz+=Math.sin(scarto);
   });
-  const partenza=Math.atan2(mz,mx);
-  const raggio=serrato?Math.max(1.34,anello.length*.90/tau):Math.max(2.44,anello.length*1.30/tau);
+  const partenza=Math.atan2(mz,mx),raggio=serrato?1.39:2.08;
   if(!serrato){
-    capitano.radialeX=capitano.radialeZ=0;
-    capitano.postoX=centroX+.31*dir;
-    capitano.postoZ=centroZ-.24*dir;
+    guida.radialeX=guida.radialeZ=0;
+    guida.postoX=centroX+.31*dir;
+    guida.postoZ=centroZ-.24*dir;
   }
   anello.forEach((p,i)=>{
     const seme=p.i*2.39+p.team.idx;
@@ -45,102 +57,81 @@ export function preparaCerchio(atleti,numeroTitolari,dir){
     p.postoX=centroX+distanza*p.radialeX;
     p.postoZ=centroZ+distanza*p.radialeZ;
   });
-  for(const p of atleti){
-    p.guidaCerchioX=capitano.postoX;
-    p.guidaCerchioZ=capitano.postoZ;
-  }
 
-  // Le traiettorie si preparano una volta per convocazione. Nel punto dove
-  // due spalle si incontrerebbero, entrambi allargano il percorso. La correzione
-  // del campione precedente dà continuità al lato su cui ciascuno sfila.
-  const campioni=(fineRotte-inizioRotte)*campioniAlSecondo+1;
-  for(const p of atleti)p.scarti=new Float32Array(2*campioni);
-  for(let n=0;n<campioni;n++){
-    const sec=inizioRotte+n/campioniAlSecondo;
-    for(const p of atleti){
-      posaCerchio(p,sec,sec);
-      p.rottaX=p.x+.87*(p.scarti[2*n-2]||0);
-      p.rottaZ=p.z+.87*(p.scarti[2*n-1]||0);
+  for(const p of sette){
+    p.guidaCerchioX=guida.postoX;p.guidaCerchioZ=guida.postoZ;
+    const metri=Math.hypot(p.arrivo.x-p.postoX,p.arrivo.z-p.postoZ);
+    p.stacco=7.85+(p.guidaInAcqua?1.12:.17+.71*(.5+.5*Math.sin(p.i*2.91+p.team.idx)));
+    p.tempoNuoto=Math.min(fineRotte-.85-p.stacco,Math.max(1.70,.96+metri/(1.42+.04*(p.i%3))));
+    p.percorso=new Float32Array((ultimo+1)*3);
+  }
+  // Traiettorie delle sette calottine in metri. Le spalle si lasciano spazio
+  // all'apertura; l'ultimo punto di ogni percorso è il suo vero posto di partenza.
+  const punti=sette.map(()=>({x:0,z:0,nominaleX:0,nominaleZ:0}));
+  for(let n=0;n<=ultimo;n++){
+    const sec=inizioRotte+n/frequenza,j=n*3;
+    sette.forEach((p,i)=>{
+      const k=avanzamento(sec-p.stacco,p.tempoNuoto);
+      const pt=punti[i],dx=pt.x-pt.nominaleX,dz=pt.z-pt.nominaleZ;
+      pt.nominaleX=mix(p.postoX,p.arrivo.x,k);pt.nominaleZ=mix(p.postoZ,p.arrivo.z,k);
+      pt.x=pt.nominaleX+.95*dx;pt.z=pt.nominaleZ+.95*dz;
+    });
+    for(let iter=0;iter<5;iter++)for(let i=0;i<sette.length;i++)for(let h=i+1;h<sette.length;h++){
+      const a=punti[i],b=punti[h],dx=b.x-a.x,dz=b.z-a.z,dist=Math.hypot(dx,dz);
+      if(dist>=.96||!dist)continue;
+      const peso=(.96-dist)*.5/dist;
+      a.x-=dx*peso;a.z-=dz*peso;b.x+=dx*peso;b.z+=dz*peso;
     }
-    for(let iter=0;iter<4;iter++)for(let i=0;i<atleti.length;i++){
-      const a=atleti[i];
-      for(let j=i+1;j<atleti.length;j++){
-        const b=atleti[j];
-        const dx=b.rottaX-a.rottaX,dz=b.rottaZ-a.rottaZ,d=Math.hypot(dx,dz);
-        if(d>=.72||!a.visibile||!b.visibile)continue;
-        const sposta=(.72-d)*.5/Math.max(.0001,d);
-        a.rottaX-=dx*sposta;a.rottaZ-=dz*sposta;
-        b.rottaX+=dx*sposta;b.rottaZ+=dz*sposta;
-      }
-    }
-    for(const p of atleti){
-      p.scarti[n*2]=p.rottaX-p.x;p.scarti[n*2+1]=p.rottaZ-p.z;
-    }
+    sette.forEach((p,i)=>{
+      const r=p.percorso,pt=punti[i];
+      r[j]=pt.x;r[j+1]=pt.z;
+      r[j+2]=n?r[j-1]+Math.hypot(pt.x-r[j-3],pt.z-r[j-2]):0;
+    });
   }
 }
 
-function gira(da,a,peso){return da+Math.atan2(Math.sin(a-da),Math.cos(a-da))*peso;}
-
-// Nove secondi prima del campo largo, sei per raggiungere la linea. Il tempo
-// continua al cambio di camera: un atleta può avere già cominciato la virata.
-function posaCerchio(p,sec,t){
-  const dir=p.team.dir, seme=p.i*2.39+p.team.idx, serrato=p.team.idx===0;
-  const attesa=p.capitano?1.19:.28+.69*(.5+.5*Math.sin(seme*1.72));
-  const uscita=sec-(p.titolare?8.15:7.45)-attesa;
-  const ruota=dolce((uscita+.36)/1.20);
+export function raccogliESchiera(p,sec,t){
+  if(!p.titolare){p.visibile=false;return;}
+  const dir=p.team.dir,seme=p.i*2.39+p.team.idx,serrato=p.team.idx===0;
   const posto=p.postoCerchio??0;
-  const arriva=!p.capitano&&posto%5===p.team.idx+1;
+  const arriva=!p.guidaInAcqua&&posto%5===p.team.idx+1;
   const avvicina=limita((sec-.16*(posto%4))/(1.65+.19*(posto%4)));
   const spinta=arriva?4*avvicina*(1-avvicina):0;
   const risposta=dolce((sec-6.15-.17*Math.sin(seme))/.62)*(1-dolce((sec-7.15-.17*Math.sin(seme))/.85));
   const residuo=arriva?(.72+.13*Math.cos(seme))*(1-dolce(avvicina)):0;
   const passo=residuo-(serrato?.09:.18)*risposta;
-  const cx=p.postoX+passo*p.radialeX, cz=p.postoZ+passo*p.radialeZ;
-  const tempo=p.titolare?4.4:6.42;
-  const u=limita(uscita/tempo);
-  // Due battute per accelerare, poi andatura stabile e frenata a destinazione.
-  const k=u<.20?u*u/.32:u>.80?1-(1-u)*(1-u)/.32:(u-.10)/.80;
-  const velocita=Math.min(1,u/.20,(1-u)/.20)/(.80*tempo);
-  p.x=k===1?p.arrivo.x:mix(cx,p.arrivo.x,k);
-  p.z=k===1?p.arrivo.z:mix(cz,p.arrivo.z,k);
+  const cx=p.postoX+passo*p.radialeX,cz=p.postoZ+passo*p.radialeZ;
   const versoCapitano=Math.atan2(p.guidaCerchioZ-cz,p.guidaCerchioX-cx);
   let fronte=versoCapitano;
   p.sguardoCerchio=0;
   if(serrato){
     fronte=Math.atan2(p.centroCerchioZ-cz,p.centroCerchioX-cx);
-    if(!p.capitano){
-      // Il busto resta con il gruppo. Alla voce del capitano i compagni girano
-      // soltanto la testa, a tempi diversi e senza voltare le spalle al vicino.
+    if(!p.guidaInAcqua){
       const versoVoce=Math.atan2(Math.sin(versoCapitano-fronte),Math.cos(versoCapitano-fronte));
       const ascolta=.25+.75*dolce((sec-2.45-.18*Math.sin(seme))/.95)*(1-dolce((sec-6.75)/1.1));
       p.sguardoCerchio=-Math.max(-.55,Math.min(.55,versoVoce))*ascolta;
     }
-  }else if(p.capitano)fronte=Math.atan2(.45*Math.sin(sec*.93),dir);
-  const rotta=Math.atan2(p.arrivo.z-cz,p.arrivo.x-cx);
-  const ritorno=dolce((u-.61)/.39);
+  }else if(p.guidaInAcqua)fronte=Math.atan2(.45*Math.sin(sec*.93),dir);
+
+  const uscita=sec-p.stacco,r=p.percorso;
+  const frame=Math.max(0,Math.min(ultimo,(sec-inizioRotte)*frequenza));
+  const n=Math.min(ultimo-1,Math.floor(frame)),j=3*n,w=frame-n;
+  p.x=mix(r[j],r[j+3],w)+passo*p.radialeX;p.z=mix(r[j+1],r[j+4],w)+passo*p.radialeZ;
+  p.vx=(r[j+3]-r[j])*frequenza;p.vz=(r[j+4]-r[j+1])*frequenza;
+  const metri=mix(r[j+2],r[j+5],w),vel=Math.hypot(p.vx,p.vz);
+  // Ci si gira prima di spingere e si torna fronte campo quando la velocità
+  // è ormai bassa. Durante la nuotata il petto segue la tangente reale.
+  const rotta=vel>.07?Math.atan2(p.vz,p.vx):Math.atan2(p.arrivo.z-p.postoZ,p.arrivo.x-p.postoX);
+  const ruota=dolce((uscita+.76)/.92);
+  const ritorno=dolce((uscita-p.tempoNuoto+.18)/.85);
   const angolo=gira(gira(fronte,rotta,ruota),Math.atan2(0,dir),ritorno);
   p.fx=Math.cos(angolo);p.fz=Math.sin(angolo);
   p.secco=false;p.spintaCerchio=spinta;p.rispostaCerchio=risposta;
   p.accentoCapitano=dolce((sec-3.10)/.68)*(1-dolce((sec-4.12)/.96))+.85*dolce((sec-5.73)/.42)*(1-dolce((sec-6.34)/.75));
-  p.pesoCerchio=1-dolce((uscita+.04)/1.05);
-  // Il portiere raggiunge la propria posizione laterale a busto alto. Gli
-  // altri rallentano la bracciata prima di prepararsi sulla linea reale.
-  const bracciata=dolce(u/.24)*(1-dolce((u-.72)/.28));
-  const portiere=p.titolare&&p.isGK;
-  const scattista=p.titolare&&p.titolare===p.team.scattoInizio?.nuotatore;
-  const pronto=p.titolare&&!portiere?dolce((u-.80)/.20)*(1-dolce((sec-14.25)/.72)):0;
-  p.oriz=.24*spinta+(portiere?.14:.90)*bracciata+(scattista?.47:.19)*pronto;
-  p.vx=(p.arrivo.x-cx)*velocita;p.vz=(p.arrivo.z-cz)*velocita;
+  p.pesoCerchio=1-dolce((uscita+.56)/.74);
+  p.oriz=.24*spinta+.95*dolce(vel/.99);
+  p.faseNuotoCerchio=seme+sec*3.2+metri*1.9;
   p.quota=Math.sin(t*2.6+p.uid)*.025+.055*risposta;
-  p.gesto=p.pesoCerchio>0?(p.capitano?'capitano':'cerchio'):'nuoto';
-  p.visibile=!!p.titolare||u<1;
-}
-
-export function raccogliESchiera(p,sec,t){
-  posaCerchio(p,sec,t);
-  if(sec<=inizioRotte||sec>=fineRotte)return;
-  const f=(sec-inizioRotte)*campioniAlSecondo,i=Math.floor(f),u=f-i;
-  const c=p.scarti;
-  p.x+=mix(c[i*2],c[(i+1)*2],u);
-  p.z+=mix(c[i*2+1],c[(i+1)*2+1],u);
+  p.gesto=p.pesoCerchio>0?(p.guidaInAcqua?'capitano':'cerchio'):'nuoto';
+  if(sec>=fineRotte-.01){p.x=p.arrivo.x;p.z=p.arrivo.z;}
 }

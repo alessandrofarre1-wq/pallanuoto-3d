@@ -185,7 +185,13 @@ function attaccaFumetto(R,colori,num,seme){
     for(const [k,n] of nomi) if(o.name===n){ K.ossa[k]=o; K.riposo[k]=o.quaternion.clone(); }
     if(FUMETTO.daAzzerare.includes(o.name)) K.azzera.push([o,o.quaternion.clone()]);
     if(/^spine_0[123]$/.test(o.name)) K.schiena.push(o);
-    if(o.isSkinnedMesh){ if(R.riserva) o.geometry=baseF.geometriaRiserva; o.material=mat; o.frustumCulled=false; K.viso=preparaViso(o); }      // espressioni, se il modello le ha
+    if(o.isSkinnedMesh){
+      K.maglia=o;
+      K.geometriaCompleta=o.geometry;
+      K.geometriaLeggera=baseF.geometriaRiserva;
+      if(R.riserva) o.geometry=K.geometriaLeggera;
+      o.material=mat; o.frustumCulled=false; K.viso=preparaViso(o);
+    }      // espressioni, se il modello le ha
   });
   const tex=new THREE.CanvasTexture(Object.assign(document.createElement('canvas'),{width:128,height:128})); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   K.texNum=tex;

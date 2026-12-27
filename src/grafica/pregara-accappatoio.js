@@ -1,12 +1,24 @@
 import { BufferGeometry, SkinnedMesh, Vector4 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { caricaAtletaPanchina } from './divise-panchina.js';
+import { geometriaAltaDefinizione } from './corpo-hd.js';
 import { atlanteCostumi } from './costumi.js';
 
 let modelli, caricamento;
 const materiali = new Map(), corpiVestiti = new WeakMap();
 export function preparaAccappatoi() {
-  caricamento ??= new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/accappatoio-pregara.glb').then(({scene}) => {
-    modelli = ['lontana','media','vicina'].map(lod => scene.getObjectByName('veste_'+lod));
+  caricamento ??= Promise.all([
+    new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/accappatoio-pregara.glb'),
+    caricaAtletaPanchina(),
+  ]).then(([{scene}, panchina]) => {
+    modelli = ['lontana','media','vicina'].map(lod => {
+      const veste = scene.getObjectByName('veste_'+lod);
+      // Il modello cammina sul rig del giocatore. Trama, rilievo e ruvidità
+      // vengono dallo stesso materiale della riserva ripresa dopo il gol.
+      const abito = panchina?.scene.getObjectByName(lod==='lontana'?'veste_lontana':'veste_vicina');
+      if(abito) veste.material=abito.material;
+      return veste;
+    });
   }).catch(errore => {
     caricamento = null;
     console.warn('Accappatoi del prepartita', errore);
@@ -64,36 +76,58 @@ function corpoSottoAccappatoio(geo) {
   for (const [nome,a] of Object.entries(geo.attributes)) resa.setAttribute(nome,a);
   resa.morphAttributes=geo.morphAttributes; resa.morphTargetsRelative=geo.morphTargetsRelative;
   resa.setIndex(scoperti);
+  resa.name=geo.name;resa.userData={...geo.userData};
   corpiVestiti.set(geo,resa);
   return resa;
 }
 
-export function vestiFigurante(p, fase, distanza) {
+function corpoDiScena(p, livello) {
+  const {geometriaCompleta,geometriaLeggera}=p.mesh.corpo;
+  if(livello===0) return geometriaLeggera;
+  if(livello===1) return geometriaCompleta;
+  return geometriaAltaDefinizione(geometriaCompleta) || geometriaCompleta;
+}
+
+function scegliCorpo(p, livello) {
+  const geo=corpoDiScena(p,livello);
+  return p.mesh.veste?.mesh.visible ? corpoSottoAccappatoio(geo) : geo;
+}
+
+// Ogni inquadratura parte con i corpi da campo lungo. La regia promuove i
+// soggetti più leggibili dopo aver misurato la scena, prima di disegnare.
+export function vestiFigurante(p, fase) {
   const rig=p.mesh;
   if (!rig.corpo) return;
-  const indossa=modelli && indossaAccappatoio(p,fase);
-  if (!indossa) {
-    if (rig.veste?.mesh.visible) {
-      rig.veste.mesh.visible=false;
-      rig.veste.atleta.geometry=rig.veste.costume;
+  const atleta=rig.corpo.maglia;
+  if (!modelli || !indossaAccappatoio(p,fase)) {
+    if(rig.veste)rig.veste.mesh.visible=false;
+  } else {
+    if (!rig.veste) {
+      const mesh=new SkinnedMesh(modelli[0].geometry,modelli[0].material);
+      mesh.name='Accappatoio di rappresentanza';
+      mesh.position.copy(atleta.position);mesh.quaternion.copy(atleta.quaternion);mesh.scale.copy(atleta.scale);
+      mesh.frustumCulled=false;
+      mesh.bind(atleta.skeleton,atleta.bindMatrix);
+      atleta.parent.add(mesh);
+      rig.veste={mesh};
     }
-    return;
+    const mesh=rig.veste.mesh;
+    mesh.visible=true;mesh.geometry=modelli[0].geometry;mesh.material=materialeSquadra(p.team,modelli[0]);
   }
-  const livello=distanza<4.4 ? 2 : distanza<9 ? 1 : 0;
-  const modello=modelli[livello], materiale=materialeSquadra(p.team,modello);
-  if (!rig.veste) {
-    let atleta;
-    rig.corpo.radice.traverse(o=>{ if(o.isSkinnedMesh) atleta=o; });
-    const mesh=new SkinnedMesh(modello.geometry,materiale);
-    mesh.name='Accappatoio di rappresentanza';
-    mesh.position.copy(atleta.position); mesh.quaternion.copy(atleta.quaternion); mesh.scale.copy(atleta.scale);
-    mesh.frustumCulled=false;
-    mesh.bind(atleta.skeleton,atleta.bindMatrix);
-    atleta.parent.add(mesh);
-    rig.veste={mesh,atleta,costume:atleta.geometry,vestito:corpoSottoAccappatoio(atleta.geometry)};
+  atleta.geometry=scegliCorpo(p,0);
+}
+
+export function dettaglioInquadratura(p, livello, margine) {
+  const rig=p.mesh, atleta=rig.corpo.maglia, abito=rig.veste?.mesh;
+  const corpo=scegliCorpo(p,livello);
+  const modello=abito?.visible ? modelli[livello] : null;
+  const extra=(corpo.index.count-atleta.geometry.index.count+
+    (modello ? modello.geometry.index.count-abito.geometry.index.count : 0))/3;
+  if(extra>margine) return 0;
+  atleta.geometry=corpo;
+  if(modello){
+    abito.geometry=modello.geometry;
+    abito.material=materialeSquadra(p.team,modello);
   }
-  const v=rig.veste;
-  v.atleta.geometry=v.vestito;
-  v.mesh.material=materiale; v.mesh.geometry=modello.geometry;
-  v.mesh.visible=true;
+  return extra;
 }

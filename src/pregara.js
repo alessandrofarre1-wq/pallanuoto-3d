@@ -27,12 +27,7 @@ export function avviaPregara(dati, alFischio) {
     stato.scena = scena;
     scena.apriScenaPregara(dati);
     stato.pronto = true;
-    stato.piano = voci?.apriVociPregara(dati, { onCue(cue) {
-      if (corrente !== stato) return;
-      stato.notizia = cue.fatto?.tipo && cue.fatto.testo
-        ? { fatto: cue.fatto, entro: stato.secondi + Math.max(3, cue.durata) }
-        : null;
-    } }) ?? creaScalettaPregara(dati);
+    stato.piano = voci?.apriVociPregara(dati) ?? creaScalettaPregara(dati);
   }).catch(errore => {
     if (corrente !== stato) return;
     console.error('Apertura prepartita', errore);
