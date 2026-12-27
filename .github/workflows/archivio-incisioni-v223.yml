@@ -1,0 +1,40 @@
+name: Archivio incisioni v2.23
+on:
+  push:
+    branches: [codex/archivio-incisioni-v223]
+    paths: ['produzione/v223/**', '.github/workflows/archivio-incisioni-v223.yml']
+permissions:
+  contents: read
+jobs:
+  incisioni:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: produzione/v223
+          persist-credentials: false
+      - name: Prepara la conversione audio
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-scipy
+      - name: Scarica le prese, normalizza e controlla ogni MP3
+        run: |
+          mkdir -p archivio/cataloghi
+          while read -r pack quanti; do
+            /usr/bin/python3 produzione/v223/recupera.py "produzione/v223/$pack.json" archivio "$pack" "archivio/cataloghi/$pack.json" "$quanti"
+          done <<'ELENCO'
+          gol-in-diretta 256
+          tiri-e-parate 240
+          falli-e-superiorita 377
+          esclusioni-con-nome 854
+          tiri-fuori-con-nome 112
+          ELENCO
+          test "$(find archivio/public -name '*.mp3' | wc -l)" -eq 1839
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Waterpolo7-1839-incisioni-italiane
+          path: archivio/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90

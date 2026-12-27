@@ -1,0 +1,3801 @@
+[
+  {
+    "id": "vasca222tp_shot_001",
+    "text": "E tira lui!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot"
+    ],
+    "semanticGroup": "shot:rilascio",
+    "requestId": "01a2b902-7bcc-75d1-a0c4-4366791494b2",
+    "url": "https://v3b.fal.media/files/b/0ab82420/SifH6o-WIEe7Z9y15rbIm_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_002",
+    "text": "L’ha scagliata!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot"
+    ],
+    "semanticGroup": "shot:rilascio",
+    "requestId": "01a2b902-7bcf-7e20-aa84-e97bf7c79357",
+    "url": "https://v3b.fal.media/files/b/0ab82420/GYx7JI-5RbA9sjJfUlp29_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_003",
+    "text": "Ci va adesso!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot"
+    ],
+    "semanticGroup": "shot:rilascio",
+    "requestId": "01a2b902-7bcd-7db2-abe2-64981e449555",
+    "url": "https://v3b.fal.media/files/b/0ab82420/rOEuOJMac-HyfqLJPbwQV_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_004",
+    "text": "Fa partire il tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot"
+    ],
+    "semanticGroup": "shot:rilascio",
+    "requestId": "01a2b902-7c0a-75b3-9b32-159c96ef5a57",
+    "url": "https://v3b.fal.media/files/b/0ab82420/WgQx2F4gLBmJ3XGoaOf8g_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_005",
+    "text": "Più di otto metri!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "shot:distanza",
+    "requestId": "01a2b902-7c08-70c3-a58c-9605258b02fa",
+    "url": "https://v3b.fal.media/files/b/0ab82420/GXK4i5N-FL9tTDqIaVhbj_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_006",
+    "text": "Carica da fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "shot:distanza",
+    "requestId": "01a2b902-7c04-7d00-8c5c-8b5ec8be60af",
+    "url": "https://v3b.fal.media/files/b/0ab82420/WrNRCrxd1CC5EgoosHZOL_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_007",
+    "text": "Dalla lunga!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "shot:distanza",
+    "requestId": "01a2b902-7c0c-7e13-b785-a4cbf235c1e8",
+    "url": "https://v3b.fal.media/files/b/0ab82420/h6h4jKnyfh5mcHR56W6dx_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_008",
+    "text": "Dal centro, da fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.outsideSix",
+      "shot.centralLane"
+    ],
+    "semanticGroup": "shot:distanza",
+    "requestId": "01a2b902-7c07-7fe1-8b3a-1d6bf5326315",
+    "url": "https://v3b.fal.media/files/b/0ab82420/7J6PQgLuf9QkHdPOtpxuL_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_009",
+    "text": "Due metri, tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.atTwoMetres"
+    ],
+    "semanticGroup": "shot:zona",
+    "requestId": "01a2b902-7ccf-7440-abe2-996b563970f9",
+    "url": "https://v3b.fal.media/files/b/0ab82420/Yyw2iLJJutgKITE7ADuBP_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_010",
+    "text": "Da lì sotto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.atTwoMetres"
+    ],
+    "semanticGroup": "shot:zona",
+    "requestId": "01a2b902-7cdd-7600-b265-0f4e3eb8cf9f",
+    "url": "https://v3b.fal.media/files/b/0ab82420/0M8c4xiJKjZvqIRfoYZjK_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_011",
+    "text": "Dall’esterno, tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.wideLane"
+    ],
+    "semanticGroup": "shot:zona",
+    "requestId": "01a2b902-7cf5-78f0-8721-e27bd4a704c8",
+    "url": "https://v3b.fal.media/files/b/0ab82420/S0B8ds-0mzhMdFmATN8oM_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_012",
+    "text": "L’ala ci va!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.wideLane"
+    ],
+    "semanticGroup": "shot:zona",
+    "requestId": "01a2b902-7d63-7cf1-b592-1ee2b2b1e438",
+    "url": "https://v3b.fal.media/files/b/0ab82420/dr5BV6AkGO-50_BW9vUrq_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_013",
+    "text": "Mancino dall’ala!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.wideLane",
+      "shot.leftHandedAtRelease"
+    ],
+    "semanticGroup": "shot:zona",
+    "requestId": "01a2b902-7d6e-7a43-aee3-829a0845be64",
+    "url": "https://v3b.fal.media/files/b/0ab82420/l4ylNTVSbh-vSxGI2H0v4_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_014",
+    "text": "In asse, tira!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.centralLane"
+    ],
+    "semanticGroup": "shot:zona",
+    "requestId": "01a2b902-7d75-7fc1-9fe3-d37c12d71d3f",
+    "url": "https://v3b.fal.media/files/b/0ab82420/QRyklUe3Yr0ohAmCIGMss_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_015",
+    "text": "Ci prova in asse!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.centralLane"
+    ],
+    "semanticGroup": "shot:zona",
+    "requestId": "01a2b902-7da0-74c0-9fd6-01f052fdc018",
+    "url": "https://v3b.fal.media/files/b/0ab82420/NTlIwkzFT558HEeXeP7dZ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_016",
+    "text": "Non la ferma!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.firstTimeAtRelease"
+    ],
+    "semanticGroup": "shot:ricezione",
+    "requestId": "01a2b902-7dae-78b0-b477-245d63c383f8",
+    "url": "https://v3b.fal.media/files/b/0ab82420/Bt_P6xznbPxGMfk09Di_e_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_017",
+    "text": "Una toccata!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.firstTimeAtRelease"
+    ],
+    "semanticGroup": "shot:ricezione",
+    "requestId": "01a2b902-9c12-7340-82a3-dcbf521ec42c",
+    "url": "https://v3b.fal.media/files/b/0ab82421/0kPm7Gj3MGXiHZ4rX_dmf_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_018",
+    "text": "La gioca la boa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "shot:ricezione",
+    "requestId": "01a2b902-9c11-77e3-89fd-7293c857b53c",
+    "url": "https://v3b.fal.media/files/b/0ab82421/OBPz_73g6vIL0VUqXpMEy_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_019",
+    "text": "Palla dentro, tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "shot:ricezione",
+    "requestId": "01a2b902-9c13-74d3-a5f3-0d1201d119e2",
+    "url": "https://v3b.fal.media/files/b/0ab82421/Vp0yiFgJai12_1_yGanb5_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_020",
+    "text": "Cambia fronte e tira!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "shot:ricezione",
+    "requestId": "01a2b902-9c13-7660-9b8a-1d650426c378",
+    "url": "https://v3b.fal.media/files/b/0ab82421/NBfd_LxGN8Vp0OkQJ9jC__gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_021",
+    "text": "Cambia sponda, tira!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "shot:ricezione",
+    "requestId": "01a2b902-9c13-7710-9204-ec2422e4f275",
+    "url": "https://v3b.fal.media/files/b/0ab82421/kzE-MEpTHUmiXD-hbOnm9_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_022",
+    "text": "Di nuovo in porta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.secondChanceAfterSave"
+    ],
+    "semanticGroup": "shot:ripetizione",
+    "requestId": "01a2b902-9c12-7f01-8f3f-0e2dcbf9aa85",
+    "url": "https://v3b.fal.media/files/b/0ab82421/3dU3wGoCvA_Ce4_Gh8gPe_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_023",
+    "text": "Dopo la respinta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.secondChanceAfterSave"
+    ],
+    "semanticGroup": "shot:ripetizione",
+    "requestId": "01a2b902-9c12-7f03-a7c2-c62363d49986",
+    "url": "https://v3b.fal.media/files/b/0ab82421/a2ZLVdsAZwnfe5jV_fxe3_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_024",
+    "text": "Dopo il montante!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.secondChanceAfterPost"
+    ],
+    "semanticGroup": "shot:ripetizione",
+    "requestId": "01a2b902-9c13-7c01-97ff-ae56b185ddad",
+    "url": "https://v3b.fal.media/files/b/0ab82421/kSaBUhlMlSAEQUuy7eVFp_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_025",
+    "text": "Sul ritorno del palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.secondChanceAfterPost"
+    ],
+    "semanticGroup": "shot:ripetizione",
+    "requestId": "01a2b902-9d00-7db0-8faa-3c3377c9c86d",
+    "url": "https://v3b.fal.media/files/b/0ab82421/5_d2SrqQCZA8TDRQuyjRh_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_026",
+    "text": "Ritira dopo il legno!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.secondChanceAfterCrossbar"
+    ],
+    "semanticGroup": "shot:ripetizione",
+    "requestId": "01a2b902-9d09-79d2-ba71-1ea4350f1798",
+    "url": "https://v3b.fal.media/files/b/0ab82421/kHl-xNHtxU__IQvONlcQS_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_027",
+    "text": "Tira sull’uomo in più!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.onePlayerAdvantageAtRelease"
+    ],
+    "semanticGroup": "shot:vantaggio",
+    "requestId": "01a2b902-9d1f-75e0-904e-98b140b2091f",
+    "url": "https://v3b.fal.media/files/b/0ab82421/2Xbro8ARTBCrj64twEvgd_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_028",
+    "text": "Una frustata!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.polso"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-9d27-7e40-8d95-b2173cf6d3f8",
+    "url": "https://v3b.fal.media/files/b/0ab82421/iH0BT4A1VTxBXD2GfduM0_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_029",
+    "text": "Parte dal polso!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.polso"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-9d4b-7172-bb0d-4780a5341309",
+    "url": "https://v3b.fal.media/files/b/0ab82421/WdvX_6_bOiFz127m0syXD_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_030",
+    "text": "Tira rovesciando!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.rovesciata"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-9d4b-7232-b2b0-a20915e8da5f",
+    "url": "https://v3b.fal.media/files/b/0ab82421/HSm5e-kUHCO1iRutuZg0z_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_031",
+    "text": "Ruota e spara!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.torsione"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-9d4c-7d00-bb5d-1cf249d3e78f",
+    "url": "https://v3b.fal.media/files/b/0ab82421/efnkGD1Cz9yL3kvx_J6CL_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_032",
+    "text": "Con la torsione!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.torsione"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-9d56-7080-b049-bb8c431e7691",
+    "url": "https://v3b.fal.media/files/b/0ab82421/deJAVUg69JXVbD8sUWMfj_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_033",
+    "text": "Va di sciarpa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.sciarpa"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-a9af-7501-ba16-6e2bab4e170c",
+    "url": "https://v3b.fal.media/files/b/0ab82421/j3ba71F4x-oD2aEpC5uLy_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_034",
+    "text": "Uno schizzo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.schizzo"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-a9af-73f1-a2cd-5e08d5345682",
+    "url": "https://v3b.fal.media/files/b/0ab82421/W06WBcwsx-Wd5n-BPFNZD_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_035",
+    "text": "Una zampata!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.tapin"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-a9af-7d22-ad38-8152a5b278eb",
+    "url": "https://v3b.fal.media/files/b/0ab82421/wjilVXVdfnfVHL0R1oZQA_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_036",
+    "text": "Cerca il colonnello!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gesture.colonnello"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-a9af-7cf2-a07e-d99223555768",
+    "url": "https://v3b.fal.media/files/b/0ab82421/lBRzu_cytgo9xOMSQA9wE_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_037",
+    "text": "Finta, ricaduta, tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.duringKeeperDescentAfterFeint"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-a9af-74f0-922e-4fbc05d9a979",
+    "url": "https://v3b.fal.media/files/b/0ab82421/wecuuSVg4P81g7n6lqv2a_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_038",
+    "text": "Aspetta e scocca!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "gesture.actualPauseThenRestartMeasured"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-a9af-7d22-ad38-814ee32304a7",
+    "url": "https://v3b.fal.media/files/b/0ab82421/gXTiOQnglKo84_j2_pfPy_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_039",
+    "text": "Lo prende in controtempo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.intoSideKeeperIsLeavingAtRelease"
+    ],
+    "semanticGroup": "shot:gesto",
+    "requestId": "01a2b902-a9af-7cf2-a07e-d98f94f0fe66",
+    "url": "https://v3b.fal.media/files/b/0ab82421/BKw0tdvMv5E76z3sfbeXH_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_beduina_001",
+    "text": "La gioca di schiena!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_beduina",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gestureIsBeduina",
+      "shot.gesture.beduina"
+    ],
+    "semanticGroup": "shot_beduina:gesto",
+    "requestId": "01a2b902-a9b1-7280-a917-f62ad622037b",
+    "url": "https://v3b.fal.media/files/b/0ab82421/EJgnZf-WvBwZQVHoKLM-f_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_beduina_002",
+    "text": "La gira da dietro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_beduina",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.gestureIsBeduina",
+      "shot.gesture.beduina"
+    ],
+    "semanticGroup": "shot_beduina:gesto",
+    "requestId": "01a2b902-aaf9-7f70-a954-c2bde4c04e63",
+    "url": "https://v3b.fal.media/files/b/0ab82421/rO9cybKfHw8_18RlblO0R_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_lob_001",
+    "text": "Che parabola!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_lob",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "shot_lob:gesto",
+    "requestId": "01a2b902-ab04-7463-833d-f6fad5143a3c",
+    "url": "https://v3b.fal.media/files/b/0ab82421/MXXNUlw5921lEmXiOUem-_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_lob_002",
+    "text": "Prova a sorvolarlo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_lob",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "shot_lob:gesto",
+    "requestId": "01a2b902-ab17-7021-8b4c-c7f8cdfabfb5",
+    "url": "https://v3b.fal.media/files/b/0ab82421/b8TqFYXDb2aC_sYuKxWmI_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_lob_003",
+    "text": "La mette a campana!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_lob",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "shot_lob:gesto",
+    "requestId": "01a2b902-ab27-7e81-b269-aef8ae8005a4",
+    "url": "https://v3b.fal.media/files/b/0ab82421/OK_Ll591h9KRKiiYhAAb7_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_lob_004",
+    "text": "Pallonetto da sotto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_lob",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.lobFlagAtRelease",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "shot_lob:distanza",
+    "requestId": "01a2b902-ab3a-7e11-80de-ae14b8873638",
+    "url": "https://v3b.fal.media/files/b/0ab82421/pV8opr4ltNxaFbsrwRIQ6_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_lob_005",
+    "text": "La alza da fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_lob",
+    "requiredFacts": [
+      "shot.actualRelease",
+      "shot.shooterSnapshot",
+      "shot.lobFlagAtRelease",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "shot_lob:distanza",
+    "requestId": "01a2b902-ab46-79c1-b61b-e25c8c0f27e9",
+    "url": "https://v3b.fal.media/files/b/0ab82422/kWNKO0wVGfg0karNNNoW4_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_001",
+    "text": "Fra le mani del portiere. È sua.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-ab7c-71b3-bf62-3d5e97db4af8",
+    "url": "https://v3b.fal.media/files/b/0ab82422/mXASbDCDBDvEdWZ0w9L6n_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_002",
+    "text": "Niente ribattuta, l’ha fermata lì.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-ac0e-79a1-8826-adef61685229",
+    "url": "https://v3b.fal.media/files/b/0ab82422/VnX6ws_FNRrFEJya6IJWp_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_003",
+    "text": "Prima la parata, poi il controllo.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-b830-7370-b415-370e92d64674",
+    "url": "https://v3b.fal.media/files/b/0ab82422/Q4wTlpKRr1hiZLwWQ7kOF_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_004",
+    "text": "Il portiere può ripartire, ha la palla con sé.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-b830-7cf3-95ce-85a4f019d54c",
+    "url": "https://v3b.fal.media/files/b/0ab82422/g4o20zp3h1cF0r0CHzAux_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_005",
+    "text": "La tira a sé, finisce l’assalto.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-b830-7370-b415-37244bd44ce1",
+    "url": "https://v3b.fal.media/files/b/0ab82422/dUfeg0Ey2pmLbhcTwTBjJ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_006",
+    "text": "La chiude in presa. Ora guarda avanti.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-b831-7a81-84bd-ac55ea23aeca",
+    "url": "https://v3b.fal.media/files/b/0ab82422/YHxQb-N2SMP4kwP2Yvh7g_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_007",
+    "text": "La tiene fuori, ma gli sfugge!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:respinta",
+    "requestId": "01a2b902-b831-7a81-84bd-ac6287b31a3c",
+    "url": "https://v3b.fal.media/files/b/0ab82422/Rf6odRLDDIn99CTKMEBqe_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_008",
+    "text": "C’è la mano del portiere. Pallone respinto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:respinta",
+    "requestId": "01a2b902-b897-7ce1-ade8-d2773911324e",
+    "url": "https://v3b.fal.media/files/b/0ab82422/aIE9G4K3kdN426g4g8_no_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_009",
+    "text": "Il portiere c’è! La palla rimbalza via.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:respinta",
+    "requestId": "01a2b902-b899-7051-940e-a26ad5c7c07d",
+    "url": "https://v3b.fal.media/files/b/0ab82422/kgCcGDcBpUMW65-OoO-Ku_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_010",
+    "text": "La ribatte, manca la presa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:respinta",
+    "requestId": "01a2b902-b89c-7781-9799-d959cc6ddbc0",
+    "url": "https://v3b.fal.media/files/b/0ab82422/nJBNSbPPqhQvnCY6e0TBJ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_011",
+    "text": "Intervento in respinta. Dov’è il pallone?",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:respinta",
+    "requestId": "01a2b902-b932-7850-b9ad-a40c0259640e",
+    "url": "https://v3b.fal.media/files/b/0ab82422/0q3w2RAvKu8JcxI_A15iH_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_012",
+    "text": "Niente gol, c’è ancora da vedere chi la prende!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:respinta",
+    "requestId": "01a2b902-b944-7b03-a894-65af06596970",
+    "url": "https://v3b.fal.media/files/b/0ab82422/GE23qz8fxL-dgdfFISuRu_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_013",
+    "text": "Da pochi metri, parato!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b902-b944-7af3-b69c-2999fd1ef119",
+    "url": "https://v3b.fal.media/files/b/0ab82422/ZAfbtd_M4Bb9WFMuEv1rE_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_014",
+    "text": "Da due passi, parata!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b902-b955-72f2-9baa-d9d6a56d9dab",
+    "url": "https://v3b.fal.media/files/b/0ab82422/bQkW57FUoSyTktnqEo9pe_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_015",
+    "text": "Ravvicinato! Para il portiere.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b902-b955-7053-aa86-df39db85d872",
+    "url": "https://v3b.fal.media/files/b/0ab82422/1l-M48H42TsJLiS6a234Y_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_016",
+    "text": "Da così vicino riesce anche a trattenerla!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b902-b9a8-77e0-9b8a-d04ace900662",
+    "url": "https://v3b.fal.media/files/b/0ab82422/HFXxlC2aXl5ZXNPBzED7N_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_017",
+    "text": "Tiro ravvicinato, palla in presa.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b902-b9c1-7531-94bb-f6347cab32bb",
+    "url": "https://v3b.fal.media/files/b/0ab82422/iXlKWNu_1LXS0Oq1yEbsj_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_018",
+    "text": "Da un soffio la tocca via!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b902-ba21-78a3-8c36-346f3f2c2f46",
+    "url": "https://v3b.fal.media/files/b/0ab82422/pyacNCU566H6rwbb_EG_I_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_019",
+    "text": "Gli tirano da vicino, arriva la respinta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b902-c31c-7f13-8153-e4f7c8f53b59",
+    "url": "https://v3b.fal.media/files/b/0ab82423/fKBGMu0DLjh-t2ql_WMnw_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_020",
+    "text": "Da lontano, il portiere risponde presente!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "save:lontano",
+    "requestId": "01a2b902-c31b-7e20-accc-6231b921a6ae",
+    "url": "https://v3b.fal.media/files/b/0ab82423/Wmbeej-ddcgwTnI8FqB0h_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_021",
+    "text": "Non passa il tentativo dalla distanza!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "save:lontano",
+    "requestId": "01a2b902-c31a-7582-9a41-b4882da0fdcd",
+    "url": "https://v3b.fal.media/files/b/0ab82423/a36aq3fOl2phpUNw2c0fo_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_022",
+    "text": "Da fuori, direttamente fra le mani del portiere.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:lontano",
+    "requestId": "01a2b902-c31b-7593-8968-88ff32f91355",
+    "url": "https://v3b.fal.media/files/b/0ab82423/pD5mT1u9O1eh3EsI_6KUh_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_023",
+    "text": "La conclusione da oltre otto metri finisce in presa.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:lontano",
+    "requestId": "01a2b902-c31b-7e20-accc-62422e470710",
+    "url": "https://v3b.fal.media/files/b/0ab82423/hRxUy4tajM8EiomiFkH6m_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_024",
+    "text": "Gran risposta sul tiro da lontano, palla respinta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:lontano",
+    "requestId": "01a2b902-c31b-7593-8968-88e9cfbc0c6e",
+    "url": "https://v3b.fal.media/files/b/0ab82423/uHJ0c1Qn7myfj16ORLz5B_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_025",
+    "text": "Il tiro parte da fuori. Il portiere lo ribatte!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:lontano",
+    "requestId": "01a2b902-c31d-7ef0-aa66-bc673a98dba7",
+    "url": "https://v3b.fal.media/files/b/0ab82423/P5EQ-aUn6S2JoDhlbp4e8_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_026",
+    "text": "La boa conclude, il portiere ci mette una pezza!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "save:boa",
+    "requestId": "01a2b902-c31c-7d92-a757-827ed1275ef4",
+    "url": "https://v3b.fal.media/files/b/0ab82423/jIiNxCmtqwhiZtbgPByXx_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_027",
+    "text": "Il servizio arriva al centro. La risposta è del portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "save:boa",
+    "requestId": "01a2b902-c432-7151-927a-f268139d4af9",
+    "url": "https://v3b.fal.media/files/b/0ab82423/Ao265cUPYBS2Qj7OSGBrS_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_028",
+    "text": "Palla alla boa, tiro e presa del portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCenterFeed",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:boa",
+    "requestId": "01a2b902-c43c-7663-8590-3ff8af09dd0e",
+    "url": "https://v3b.fal.media/files/b/0ab82423/cQqSFKooSMXxKrf7Aqyv7_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_029",
+    "text": "La boa si vede respingere il tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCenterFeed",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:boa",
+    "requestId": "01a2b902-c44f-7131-a1a5-2548cc7b6f3d",
+    "url": "https://v3b.fal.media/files/b/0ab82423/sPo0lyqKkPluoTalhrtnw_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_030",
+    "text": "La palla cambia lato, il portiere arriva sul tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "save:lato",
+    "requestId": "01a2b902-c451-7ce2-9745-4400b91e976b",
+    "url": "https://v3b.fal.media/files/b/0ab82423/RBHBsjI9rZeqmnhERf5Bw_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_031",
+    "text": "Legge il cambio di fronte e para!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "save:lato",
+    "requestId": "01a2b902-c459-79f2-a989-5784bf378e2b",
+    "url": "https://v3b.fal.media/files/b/0ab82423/eTHzhuZa-3xm1h1LchF7Y_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_032",
+    "text": "Dopo il cambio di lato, la presa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCrossPoolPass",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:lato",
+    "requestId": "01a2b902-c46a-7841-8599-fdc247b09464",
+    "url": "https://v3b.fal.media/files/b/0ab82423/fMWNimHoo4ut6Usi4IB6V_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_033",
+    "text": "Da un lato all’altro. La risposta è una respinta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCrossPoolPass",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:lato",
+    "requestId": "01a2b902-c469-78f0-b30e-39a2a18c2164",
+    "url": "https://v3b.fal.media/files/b/0ab82423/9cRWDFWtJlEnfRwrKiFZK_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_034",
+    "text": "Rimbalza sull’acqua, il portiere la trova!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.bounceObserved"
+    ],
+    "semanticGroup": "save:rimbalzo",
+    "requestId": "01a2b902-c50d-7950-a2d6-47ef8b08b7a1",
+    "url": "https://v3b.fal.media/files/b/0ab82423/m0JwEI9wbCOeA2YSNVmHy_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_035",
+    "text": "La vasca alza il pallone. C’è il portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.bounceObserved"
+    ],
+    "semanticGroup": "save:rimbalzo",
+    "requestId": "01a2b902-d055-7d33-bf1d-662fb2bcd2e2",
+    "url": "https://v3b.fal.media/files/b/0ab82424/vcb1_9PWCIDLCgemki4TW_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_036",
+    "text": "Addomestica anche il rimbalzo e se la tiene!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.bounceObserved",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:rimbalzo",
+    "requestId": "01a2b902-d054-7132-9a56-528f7813a319",
+    "url": "https://v3b.fal.media/files/b/0ab82423/jfuewVRdnsOK1yNqZsi66_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_037",
+    "text": "Dopo lo schizzo sull’acqua, il portiere la spinge via!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.bounceObserved",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:rimbalzo",
+    "requestId": "01a2b902-d055-72c3-86a2-902e228f5cd4",
+    "url": "https://v3b.fal.media/files/b/0ab82424/Y-eMrIosW15aSlyjHLVn0_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_038",
+    "text": "Il sinistro trova chiusa la porta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.leftHandedAtRelease"
+    ],
+    "semanticGroup": "save:mano",
+    "requestId": "01a2b902-d054-76e3-b5dd-c56c0650f557",
+    "url": "https://v3b.fal.media/files/b/0ab82424/HlqXrk5biS2xH8ApCbxBy_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_039",
+    "text": "Prova il mancino, gliela para!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.leftHandedAtRelease"
+    ],
+    "semanticGroup": "save:mano",
+    "requestId": "01a2b902-d054-7700-a443-d7b275e2068f",
+    "url": "https://v3b.fal.media/files/b/0ab82424/rzQUyfNsUyvyhLsUAaLMo_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_040",
+    "text": "Il destro finisce nelle mani del portiere.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.rightHandedAtRelease",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:mano",
+    "requestId": "01a2b902-d0b5-7002-877e-67362c2a7400",
+    "url": "https://v3b.fal.media/files/b/0ab82424/HcXhLyY7jmpEDHwc8CeEW_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_041",
+    "text": "Sinistro respinto, dove finisce la palla?",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.leftHandedAtRelease",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:mano",
+    "requestId": "01a2b902-d0b5-7b71-a79b-e3a745a856ab",
+    "url": "https://v3b.fal.media/files/b/0ab82424/iTJMgU4pJu25-7YnHbfqU_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_042",
+    "text": "Il pallonetto resta fuori, c’è il portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "save:palombella",
+    "requestId": "01a2b902-d0b2-7973-ad1b-8cd5c2d9712e",
+    "url": "https://v3b.fal.media/files/b/0ab82424/HUM-ACD4yNnhvsAHIC0_j_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_043",
+    "text": "Il portiere legge l’arco della palombella!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "save:palombella",
+    "requestId": "01a2b902-d17f-7fc2-bbf9-d0673983ddd0",
+    "url": "https://v3b.fal.media/files/b/0ab82424/zLq1_lOHF8Wq_5LpjhBSO_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_044",
+    "text": "Aggancia la palombella e la tiene!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.lobFlagAtRelease",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:palombella",
+    "requestId": "01a2b902-d187-7fa3-ab49-d3815626e546",
+    "url": "https://v3b.fal.media/files/b/0ab82424/y3jrVBjgD6igJvsk2vSx0_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_045",
+    "text": "Scende la palombella, il portiere la respinge!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.lobFlagAtRelease",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:palombella",
+    "requestId": "01a2b902-d1d2-75b2-9c80-fa4676823f25",
+    "url": "https://v3b.fal.media/files/b/0ab82424/iLBkcnLu7mFpNr4Hw3H1v_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_046",
+    "text": "Sul colpo di polso, risposta del portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.gesture.polso"
+    ],
+    "semanticGroup": "save:polso",
+    "requestId": "01a2b902-d1d1-71b2-a7df-39dfe1b5fd7e",
+    "url": "https://v3b.fal.media/files/b/0ab82424/kDDiQ63jB_llzxUvJXFEa_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_047",
+    "text": "Di spalle al portiere, ma la beduina viene parata!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.gesture.beduina"
+    ],
+    "semanticGroup": "save:beduina",
+    "requestId": "01a2b902-d1e6-76d1-aac3-b5bc3553839b",
+    "url": "https://v3b.fal.media/files/b/0ab82424/w67hn-w1HP5HGkN2mjeuv_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_048",
+    "text": "Si salva sulla sciarpa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.gesture.sciarpa"
+    ],
+    "semanticGroup": "save:sciarpa",
+    "requestId": "01a2b902-d1f1-7d93-8faa-933c383857b6",
+    "url": "https://v3b.fal.media/files/b/0ab82424/cHgDArxK0oHt3R3AGRbKS_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_049",
+    "text": "Un’altra conclusione, un’altra parata!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.secondChanceAfterSave"
+    ],
+    "semanticGroup": "save:ripetizione",
+    "requestId": "01a2b902-d1f8-7282-aeac-c38e12e1252d",
+    "url": "https://v3b.fal.media/files/b/0ab82424/66Qrsiqdcd-WvD8jCh_ob_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_050",
+    "text": "Ci riprovano, ma anche stavolta c’è il portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.secondChanceAfterSave"
+    ],
+    "semanticGroup": "save:ripetizione",
+    "requestId": "01a2b902-d203-7972-a716-d13d7d184320",
+    "url": "https://v3b.fal.media/files/b/0ab82424/GsB3X7UHbJUnpd2vfIfY4_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_051",
+    "text": "Alla seconda conclusione il portiere la blocca!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.secondChanceAfterSave",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:ripetizione",
+    "requestId": "01a2b902-d989-7191-89a2-4f3bded30f41",
+    "url": "https://v3b.fal.media/files/b/0ab82424/LwXYM-jfGK__Yjg7pO9vP_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_052",
+    "text": "Prima respinta, altro tiro, ancora una respinta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.secondChanceAfterSave",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:ripetizione",
+    "requestId": "01a2b902-d989-7191-89a2-4f48353b6f72",
+    "url": "https://v3b.fal.media/files/b/0ab82424/CLCy48o0VSCt_6LcGTUNR_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_053",
+    "text": "Anche con l’uomo in più, il tiro si ferma sul portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.onePlayerAdvantageAtRelease"
+    ],
+    "semanticGroup": "save:organico",
+    "requestId": "01a2b902-d989-7a22-8eb3-289a09bc7b57",
+    "url": "https://v3b.fal.media/files/b/0ab82424/goiKenywkzFN3xqPPYcfZ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_054",
+    "text": "Presa pesante mentre difendono con uno in meno!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.onePlayerAdvantageAtRelease",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:organico",
+    "requestId": "01a2b902-d989-72f0-bcf4-6b2f35c05d61",
+    "url": "https://v3b.fal.media/files/b/0ab82424/htP494M-fwF-_6CgCekOi_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_055",
+    "text": "Tiene fuori il tiro della superiorità. Palla respinta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.onePlayerAdvantageAtRelease",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:organico",
+    "requestId": "01a2b902-d98a-7240-b58c-c59380f1057d",
+    "url": "https://v3b.fal.media/files/b/0ab82424/bOmPoZ2zeRzFWptcwwXh1_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_056",
+    "text": "Stava ricadendo, trova lo stesso il pallone!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.duringKeeperDescentAfterFeint"
+    ],
+    "semanticGroup": "save:finta",
+    "requestId": "01a2b902-d98a-71d3-8d47-9d3f6d03a2b5",
+    "url": "https://v3b.fal.media/files/b/0ab82424/it0C0F07dKvvG1rJNH3Nv_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_057",
+    "text": "Al tiro era spostato, eppure ci è arrivato!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.goalkeeperOutOfPositionAtRelease"
+    ],
+    "semanticGroup": "save:lettura",
+    "requestId": "01a2b902-d98e-73a3-b70f-1a1a64921ef6",
+    "url": "https://v3b.fal.media/files/b/0ab82424/nQVIDbgtg657MSMxcPif7_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_058",
+    "text": "Con la presa il portiere toglie alla boa la possibilità di una ribattuta.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-d98f-7dc3-853a-088f19ad09b2",
+    "url": "https://v3b.fal.media/files/b/0ab82424/LDBkPp32SJ8NnAHXx7D-V_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_059",
+    "text": "Adesso il primo passaggio d’attacco lo può scegliere il portiere.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-da77-7412-8836-812677735b6c",
+    "url": "https://v3b.fal.media/files/b/0ab82424/nuLWENLRU4wXylFCaBfnz_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_060",
+    "text": "Il vantaggio di bloccarla è questo. Gli avversari devono cominciare il rientro.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:presa",
+    "requestId": "01a2b902-da8d-7dc3-abc9-91fe92123e63",
+    "url": "https://v3b.fal.media/files/b/0ab82424/WhAiynYGOIBEeEEneCmv-_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_061",
+    "text": "Tra mano del tiratore e porta c’era pochissimo spazio. La presa vale quanto la parata.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b902-da95-7f93-8c79-56f7ec94eb19",
+    "url": "https://v3b.fal.media/files/b/0ab82424/WvxaXVnVfEC3RCpZZ9-E4_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_062",
+    "text": "Da vicino la toglie dalla porta. Palla ancora da contendere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.actualCloseRangeOrigin",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:vicino",
+    "requestId": "01a2b908-2a78-7962-871a-8b60c8dec28b",
+    "url": "https://v3b.fal.media/files/b/0ab82441/8zD-VdxEpdBpXW5oLeesy_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_063",
+    "text": "Da quella distanza ha il tempo di leggere la palla. Qui ha scelto la presa.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:lontano",
+    "requestId": "01a2b902-daa6-7f12-85ff-fc800be34225",
+    "url": "https://v3b.fal.media/files/b/0ab82424/bh8GbQAhe9XZvWZqaTc6S_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_064",
+    "text": "Quel passaggio cambia il riferimento al portiere. Doveva seguire la palla prima ancora del tiro.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.immediateAfterCrossPoolPass",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:lato",
+    "requestId": "01a2b902-dace-7330-a401-7298ddb7384c",
+    "url": "https://v3b.fal.media/files/b/0ab82425/N6zqFf6eWkIPlS5cJIjX0_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_065",
+    "text": "Il punto difficile era dove il pallone ha toccato l’acqua. Da lì cambia l’altezza della parata.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.bounceObserved",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:rimbalzo",
+    "requestId": "01a2b902-dacf-7063-be2d-f0f00dd3d87d",
+    "url": "https://v3b.fal.media/files/b/0ab82425/TmlM8hEZVNswseOEFfA___gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_066",
+    "text": "Su quella parabola il portiere deve scegliere quando salire. Questa volta ci è arrivato.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.lobFlagAtRelease",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:palombella",
+    "requestId": "01a2b902-dccc-7a61-99eb-932de13221bd",
+    "url": "https://v3b.fal.media/files/b/0ab82425/H6h7PXAA-R_bTniQ9MtO0_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_067",
+    "text": "La prima era tornata buona per l’attacco. Sulla seconda il portiere ha chiuso anche il rimbalzo.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.secondChanceAfterSave",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:ripetizione",
+    "requestId": "01a2b902-e437-7132-91db-8be1deb31bb7",
+    "url": "https://v3b.fal.media/files/b/0ab82425/dVCwnEwhg51EbYJdS7B9F_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_068",
+    "text": "Una parata con l’uomo in meno! Non riesce a tenerla.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.onePlayerAdvantageAtRelease",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "save:org",
+    "requestId": "01a2b908-2a79-7ea2-b18e-c6f0e6820a41",
+    "url": "https://v3b.fal.media/files/b/0ab82441/vsd0JpEFcoaf_Ju90SbuA_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_save_069",
+    "text": "Il tiratore ha aspettato la discesa del portiere. Di solito è quello il momento che fa la differenza.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "save",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.duringKeeperDescentAfterFeint",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "save:finta",
+    "requestId": "01a2b902-e436-7aa0-956f-6d964bb2a0ed",
+    "url": "https://v3b.fal.media/files/b/0ab82425/uH9kXpsfkaMrU6wa3ulB-_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_001",
+    "text": "I cinque metri sono del portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty"
+    ],
+    "semanticGroup": "penalty_saved:rigore",
+    "requestId": "01a2b902-e437-78f2-9c59-2f0f85b35dd6",
+    "url": "https://v3b.fal.media/files/b/0ab82425/zvwrt3wady7Vlxaa1gTSL_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_002",
+    "text": "Il rigore non passa, che risposta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty"
+    ],
+    "semanticGroup": "penalty_saved:rigore",
+    "requestId": "01a2b902-e439-7510-95f1-ccf819b9c502",
+    "url": "https://v3b.fal.media/files/b/0ab82425/Sr-x2nYGnz7LDo8aSnSF2_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_003",
+    "text": "Rigore neutralizzato! Ci è arrivato davvero.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty"
+    ],
+    "semanticGroup": "penalty_saved:rigore",
+    "requestId": "01a2b902-e438-7910-b979-9600fa1c63bd",
+    "url": "https://v3b.fal.media/files/b/0ab82425/ykRgv8jtRaXKmxprXoxUZ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_004",
+    "text": "Nel duello dai cinque metri la spunta il portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty"
+    ],
+    "semanticGroup": "penalty_saved:rigore",
+    "requestId": "01a2b902-e474-7bf2-bf54-38be275ed866",
+    "url": "https://v3b.fal.media/files/b/0ab82425/-ITt9uFKcXWiCtNIfZFLD_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_005",
+    "text": "Il duello è suo! Rigore parato.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty"
+    ],
+    "semanticGroup": "penalty_saved:rigore",
+    "requestId": "01a2b902-e477-73f1-958c-062f5b355878",
+    "url": "https://v3b.fal.media/files/b/0ab82425/kjpA4lwkDOxsrm5o89y5b_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_006",
+    "text": "Tiene perfino il rigore!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "penalty_saved:presa",
+    "requestId": "01a2b902-e526-73c0-ae50-819c63965cab",
+    "url": "https://v3b.fal.media/files/b/0ab82425/zXaCzTXt5O5Tjt1E5Rey7_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_007",
+    "text": "Presa sul tiro dai cinque metri!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "penalty_saved:presa",
+    "requestId": "01a2b902-e52e-7823-a479-eba6de4546c4",
+    "url": "https://v3b.fal.media/files/b/0ab82425/hK6omiBKLs6XWAyXrhaT4_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_008",
+    "text": "Rigore fra le mani del portiere. Non c’è ribattuta.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "penalty_saved:presa",
+    "requestId": "01a2b902-e537-7170-ba0d-ea950d0a708f",
+    "url": "https://v3b.fal.media/files/b/0ab82425/5lDyCNwTvpwxy47Bt66AP_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_009",
+    "text": "Il rigore è respinto, attenzione al seguito!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "penalty_saved:respinta",
+    "requestId": "01a2b902-e53f-7382-994b-036747b095ab",
+    "url": "https://v3b.fal.media/files/b/0ab82426/Fsiqa3YTeXHNrvNbf55Nq_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_010",
+    "text": "Il rigore lo respinge senza trattenerlo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "penalty_saved:respinta",
+    "requestId": "01a2b902-e546-7ba2-a84c-db9c93032208",
+    "url": "https://v3b.fal.media/files/b/0ab82426/2-FFjl9hR_FMuNKVAQfgI_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_011",
+    "text": "Dai cinque metri arriva la respinta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "penalty_saved:respinta",
+    "requestId": "01a2b902-e557-72d2-a32e-9790e98b0c24",
+    "url": "https://v3b.fal.media/files/b/0ab82426/T0Jc4pmJhriIO7ecf9tzp_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_012",
+    "text": "Il rigore mancino si ferma sul portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "shot.leftHandedAtRelease"
+    ],
+    "semanticGroup": "penalty_saved:tiro",
+    "requestId": "01a2b902-e571-7582-8743-3de49ad99c9a",
+    "url": "https://v3b.fal.media/files/b/0ab82426/6Rz8r6BGS-9LwAB-8Ctlt_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_013",
+    "text": "Il rigore di destro finisce in presa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "shot.rightHandedAtRelease",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "penalty_saved:tiro",
+    "requestId": "01a2b902-e58c-7a31-acf3-51d7b2b140c7",
+    "url": "https://v3b.fal.media/files/b/0ab82426/NuzzMiLdKY39BulEA40bR_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_014",
+    "text": "Preso il rigore. Ora il pallone è suo.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "save.heldConfirmed"
+    ],
+    "semanticGroup": "penalty_saved:rigore",
+    "requestId": "01a2b908-2ab6-7963-a148-f32460e632e3",
+    "url": "https://v3b.fal.media/files/b/0ab82441/ibCJx9FqL_HtZk14WtNGd_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_penalty_saved_015",
+    "text": "Sul rigore la tocca via. Occhio a chi ci arriva!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "penalty_saved",
+    "requiredFacts": [
+      "shot.goalkeeperContactConfirmed",
+      "contact.playerIsGoalkeeper",
+      "shot.finalOutcomeResolved",
+      "shot.finalOutcomeNoGoal",
+      "shot.wasRegulationPenalty",
+      "save.actualReboundNotHeld"
+    ],
+    "semanticGroup": "penalty_saved:rigore",
+    "requestId": "01a2b908-2ab8-70e2-b65f-cf81c117ca57",
+    "url": "https://v3b.fal.media/files/b/0ab82441/5GsaSifEuL8NaXnsHFc_H_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shootout_save_001",
+    "text": "Questa volta la vince il portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shootout_save",
+    "requiredFacts": [
+      "shootout.currentAttemptResolvedAsNoGoal",
+      "shootout.goalkeeperSaveConfirmed"
+    ],
+    "semanticGroup": "shootout_save:serie",
+    "requestId": "01a2b902-eb9e-74e3-b02e-541819a83f45",
+    "url": "https://v3b.fal.media/files/b/0ab82426/xcE9WERXuaZu7v0xpXw-A_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shootout_save_002",
+    "text": "Nella serie dei rigori, una parata!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shootout_save",
+    "requiredFacts": [
+      "shootout.currentAttemptResolvedAsNoGoal",
+      "shootout.goalkeeperSaveConfirmed"
+    ],
+    "semanticGroup": "shootout_save:serie",
+    "requestId": "01a2b902-eb9f-7760-afa7-46be98e4c2bc",
+    "url": "https://v3b.fal.media/files/b/0ab82426/d6X2IjNUqQNqrQh4tpCHB_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shootout_save_003",
+    "text": "Para! Il tiratore torna indietro senza il gol.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shootout_save",
+    "requiredFacts": [
+      "shootout.currentAttemptResolvedAsNoGoal",
+      "shootout.goalkeeperSaveConfirmed"
+    ],
+    "semanticGroup": "shootout_save:serie",
+    "requestId": "01a2b902-eb9e-74e3-b02e-5420cbbed7a8",
+    "url": "https://v3b.fal.media/files/b/0ab82426/s70FHXctYEP-cVTQOPoYT_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shootout_save_004",
+    "text": "Dal duello ai cinque metri esce vincitore il portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shootout_save",
+    "requiredFacts": [
+      "shootout.currentAttemptResolvedAsNoGoal",
+      "shootout.goalkeeperSaveConfirmed"
+    ],
+    "semanticGroup": "shootout_save:serie",
+    "requestId": "01a2b902-ebf3-74c2-9cb5-4a7e3f9a055a",
+    "url": "https://v3b.fal.media/files/b/0ab82426/tEBF7MqGsQuwssfeWmA-o_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shootout_save_005",
+    "text": "Tiro della serie, parata secca!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shootout_save",
+    "requiredFacts": [
+      "shootout.currentAttemptResolvedAsNoGoal",
+      "shootout.goalkeeperSaveConfirmed"
+    ],
+    "semanticGroup": "shootout_save:serie",
+    "requestId": "01a2b908-2ab4-7e32-b8cd-8bcf2603e9af",
+    "url": "https://v3b.fal.media/files/b/0ab82441/BCV4GGU2Zdvcx2kCobnCN_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shootout_missed_001",
+    "text": "Nella serie arriva un tiro fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shootout_missed",
+    "requiredFacts": [
+      "shootout.currentAttemptResolvedAsNoGoal",
+      "shootout.attemptOutOfPlayConfirmed"
+    ],
+    "semanticGroup": "shootout_missed:fuori",
+    "requestId": "01a2b902-ebf4-7a93-b111-42646afc3657",
+    "url": "https://v3b.fal.media/files/b/0ab82426/_R149jaflh0DEVvhCDReo_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shootout_missed_002",
+    "text": "Gli sfugge il bersaglio dai cinque metri!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shootout_missed",
+    "requiredFacts": [
+      "shootout.currentAttemptResolvedAsNoGoal",
+      "shootout.attemptOutOfPlayConfirmed"
+    ],
+    "semanticGroup": "shootout_missed:fuori",
+    "requestId": "01a2b902-edb5-7f12-8195-754914353cf4",
+    "url": "https://v3b.fal.media/files/b/0ab82426/sOswmMZX-7cWMVYKP4CUz_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shootout_missed_003",
+    "text": "Era il suo rigore. Lo manda fuori.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shootout_missed",
+    "requiredFacts": [
+      "shootout.currentAttemptResolvedAsNoGoal",
+      "shootout.attemptOutOfPlayConfirmed"
+    ],
+    "semanticGroup": "shootout_missed:fuori",
+    "requestId": "01a2b902-edbf-7173-b724-b0b9ad5c9e7c",
+    "url": "https://v3b.fal.media/files/b/0ab82426/g_rT-YVM8YI54tb7cenEb_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_001",
+    "text": "È il montante a suonare!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "post:contatto",
+    "requestId": "01a2b902-edc2-7a33-bf78-6aa5827ec766",
+    "url": "https://v3b.fal.media/files/b/0ab82426/cvRyFhKZf253tpfKtH29Z_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_002",
+    "text": "La palla incoccia il palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "post:contatto",
+    "requestId": "01a2b902-edbb-7d32-9d55-a2074af989fc",
+    "url": "https://v3b.fal.media/files/b/0ab82426/6MSZNVo7oDYF1fe6uSD7y_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_003",
+    "text": "Quel rumore è il palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "post:contatto",
+    "requestId": "01a2b902-edbd-7182-ac95-d14b3f192e9b",
+    "url": "https://v3b.fal.media/files/b/0ab82426/9NDvsqoqCE0aoXg2dYU9B_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_004",
+    "text": "Palo pieno, che botta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "post:contatto",
+    "requestId": "01a2b902-ed92-7be2-8234-1ba267fb0036",
+    "url": "https://v3b.fal.media/files/b/0ab82426/bQmbaU4Gwy-BkvgjK943w_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_005",
+    "text": "Non è la traversa, è il palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "post:contatto",
+    "requestId": "01a2b902-ed9a-7191-9eb4-985e1f7d9021",
+    "url": "https://v3b.fal.media/files/b/0ab82426/6YqxJYpgTs5JP_wTItOQm_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_006",
+    "text": "Contro il legno verticale!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "post:contatto",
+    "requestId": "01a2b902-eddc-7b03-8fbe-57be90e0c387",
+    "url": "https://v3b.fal.media/files/b/0ab82426/Zm_ls_pclUWwdaJOOdGsK_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_007",
+    "text": "Da sottomisura, palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "post:vicino",
+    "requestId": "01a2b902-fa79-7b30-b10a-120f48922e1a",
+    "url": "https://v3b.fal.media/files/b/0ab82427/6wvifRLuTuwiYVeSTWAsJ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_008",
+    "text": "Da vicino trova il montante!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "post:vicino",
+    "requestId": "01a2b902-fa79-7f60-ae5a-54d2e69dabc9",
+    "url": "https://v3b.fal.media/files/b/0ab82427/ybhzfuIKJZmGOu06Z_b4z_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_009",
+    "text": "Parte da lontano, finisce sul palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "post:lontano",
+    "requestId": "01a2b902-fa79-76e1-842a-3c2db84dfcd2",
+    "url": "https://v3b.fal.media/files/b/0ab82427/-tm2uVS72ZJV-3UiX3f0a_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_010",
+    "text": "Da oltre otto metri scuote il montante!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "post:lontano",
+    "requestId": "01a2b902-fa7a-7e60-9b71-0dd82171b4d2",
+    "url": "https://v3b.fal.media/files/b/0ab82427/HXpC7hxYqVrzA2CCRRkd-_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_011",
+    "text": "La beduina sbatte contro il palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.gesture.beduina"
+    ],
+    "semanticGroup": "post:gesto",
+    "requestId": "01a2b902-fa7a-7f93-b932-6f621c545c6d",
+    "url": "https://v3b.fal.media/files/b/0ab82427/gL8iPyOXIpL6Sj6VSC4QD_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_012",
+    "text": "La sciarpa finisce contro il montante!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.gesture.sciarpa"
+    ],
+    "semanticGroup": "post:gesto",
+    "requestId": "01a2b902-faf2-7aa0-a44c-28ad746db025",
+    "url": "https://v3b.fal.media/files/b/0ab82427/qXZIi_GY_hWFG5O6Ue5we_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_013",
+    "text": "Una frustata di polso, sul palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.gesture.polso"
+    ],
+    "semanticGroup": "post:gesto",
+    "requestId": "01a2b902-fafb-7ec1-8e8f-09e3ba1073d9",
+    "url": "https://v3b.fal.media/files/b/0ab82427/gibgF2T_MzXItqe51NseR_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_014",
+    "text": "La palombella bacia il palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "post:gesto",
+    "requestId": "01a2b902-faf9-7dc3-8f35-ae7f23dea812",
+    "url": "https://v3b.fal.media/files/b/0ab82427/fFxAPhBqCjBH4RU6G0Uh1_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_015",
+    "text": "Il sinistro centra il montante!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.leftHandedAtRelease"
+    ],
+    "semanticGroup": "post:mano",
+    "requestId": "01a2b902-fba6-7720-a3a2-698338c15b2f",
+    "url": "https://v3b.fal.media/files/b/0ab82427/dQoO3NzkWpj0tKnCBHn1U_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_016",
+    "text": "Il destro incoccia il palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.rightHandedAtRelease"
+    ],
+    "semanticGroup": "post:mano",
+    "requestId": "01a2b902-fbb9-7cc2-92cf-5c710209d38d",
+    "url": "https://v3b.fal.media/files/b/0ab82427/HzFKoox-J49M339XBfsYU_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_017",
+    "text": "Palla alla boa, conclusione sul palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "post:centro",
+    "requestId": "01a2b902-fbf2-7cb2-ad0d-e5c96d2444f4",
+    "url": "https://v3b.fal.media/files/b/0ab82427/EJCODeFWwoExqhMd6mFLw_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_018",
+    "text": "Tocco di prima, e c’è il palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.firstTimeAtRelease"
+    ],
+    "semanticGroup": "post:ricezione",
+    "requestId": "01a2b902-fc05-7402-89c9-24d038b82155",
+    "url": "https://v3b.fal.media/files/b/0ab82427/rDQDMLz0O26ViUwTodvaL_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_019",
+    "text": "Dopo il cambio di lato, il montante!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "post:lato",
+    "requestId": "01a2b902-fc05-7512-853f-191e6394470c",
+    "url": "https://v3b.fal.media/files/b/0ab82427/VJEfEXbNylawQyDXuzRpF_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_020",
+    "text": "Tiro con l’uomo in più, palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.onePlayerAdvantageAtRelease"
+    ],
+    "semanticGroup": "post:organico",
+    "requestId": "01a2b902-fc10-7411-beb6-5f1d76bfec30",
+    "url": "https://v3b.fal.media/files/b/0ab82427/NQlEiQWYtLdRaqWh9WeQn_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_post_021",
+    "text": "Tiro dalla lunga, risponde il palo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "post",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "post:distanza",
+    "requestId": "01a2b908-2ab2-7491-a2cd-fd7176cca0ad",
+    "url": "https://v3b.fal.media/files/b/0ab82441/fpHq8HSeiSXYVXJU6sVrv_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_001",
+    "text": "Suona il legno in alto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "crossbar:contatto",
+    "requestId": "01a2b902-fc21-75e2-b7c8-835e9782ff76",
+    "url": "https://v3b.fal.media/files/b/0ab82427/RW1HktHwZ4gBVk7Th5ywP_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_002",
+    "text": "Centra il legno sopra il portiere!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "crossbar:contatto",
+    "requestId": "01a2b903-0531-70c3-a3f8-949695246cf2",
+    "url": "https://v3b.fal.media/files/b/0ab82428/UwYPLoYgmsXKSAnBjTWFH_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_003",
+    "text": "La palla va a bussare sulla traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "crossbar:contatto",
+    "requestId": "01a2b903-0531-70e2-8336-2953d2eceba4",
+    "url": "https://v3b.fal.media/files/b/0ab82428/Nuu8oofPTSUc-gB2SNiL7_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_004",
+    "text": "E qui trema la traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "crossbar:contatto",
+    "requestId": "01a2b903-0531-72b1-992d-4c01f87a5d41",
+    "url": "https://v3b.fal.media/files/b/0ab82428/OBJhhjvYhAMpR8Pq2izdv_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_005",
+    "text": "Tiro contro il legno orizzontale!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart"
+    ],
+    "semanticGroup": "crossbar:contatto",
+    "requestId": "01a2b903-0531-70c3-a3f8-948bf135fcb9",
+    "url": "https://v3b.fal.media/files/b/0ab82428/Q9qif5RPnmfhAiab7_IGS_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_006",
+    "text": "La traversa da un passo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "crossbar:vicino",
+    "requestId": "01a2b903-0531-7e11-bf4b-05eb41d4097c",
+    "url": "https://v3b.fal.media/files/b/0ab82428/RSxhzfDdptN6L6EXHvyYH_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_007",
+    "text": "A pochi metri dal portiere centra il legno alto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "crossbar:vicino",
+    "requestId": "01a2b903-0531-7123-9949-22691ffa850b",
+    "url": "https://v3b.fal.media/files/b/0ab82428/D5ErRJere9Vs26OxVOPAw_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_008",
+    "text": "Da fuori, centra la traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "crossbar:lontano",
+    "requestId": "01a2b903-056b-7b01-aace-1e18351a130d",
+    "url": "https://v3b.fal.media/files/b/0ab82428/Ny8kS_J_784wrd9YmX26L_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_009",
+    "text": "Dalla lunga distanza arriva fino al legno alto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "crossbar:lontano",
+    "requestId": "01a2b903-056a-7b62-afa4-f412f453485e",
+    "url": "https://v3b.fal.media/files/b/0ab82428/py3UeF0MnuXfKWvNp7Ys__gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_010",
+    "text": "La palombella si appoggia sulla traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "crossbar:gesto",
+    "requestId": "01a2b903-0639-7061-b692-028fe09d405a",
+    "url": "https://v3b.fal.media/files/b/0ab82428/FKMsCZVcma0pKocnikxKE_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_011",
+    "text": "Arco morbido, legno alto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "crossbar:gesto",
+    "requestId": "01a2b903-0650-7922-8942-e13022b96c25",
+    "url": "https://v3b.fal.media/files/b/0ab82428/cGMUGnY3uG9I2Ll3Vv0gT_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_012",
+    "text": "Sinistro contro la traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.leftHandedAtRelease"
+    ],
+    "semanticGroup": "crossbar:mano",
+    "requestId": "01a2b903-0651-7550-b6da-714850810034",
+    "url": "https://v3b.fal.media/files/b/0ab82428/VPYAJb7OxoshV5lPotlqR_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_013",
+    "text": "Scarica il destro sul legno alto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.rightHandedAtRelease"
+    ],
+    "semanticGroup": "crossbar:mano",
+    "requestId": "01a2b903-0652-7f72-aeab-4cf2e7c1c69c",
+    "url": "https://v3b.fal.media/files/b/0ab82428/w-8FO3wm4UJcfgkwXyVit_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_014",
+    "text": "La gira di schiena, traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.gesture.beduina"
+    ],
+    "semanticGroup": "crossbar:gesto",
+    "requestId": "01a2b903-0658-7d71-81d5-598911db0190",
+    "url": "https://v3b.fal.media/files/b/0ab82428/HxfkleQpwu0M4VQ6_d1TJ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_015",
+    "text": "Di solo polso, centra la traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.gesture.polso"
+    ],
+    "semanticGroup": "crossbar:gesto",
+    "requestId": "01a2b903-0672-70a0-ad6a-ada37ce3cd24",
+    "url": "https://v3b.fal.media/files/b/0ab82428/TNhXqgu4SLPGuia4CD9Vf_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_016",
+    "text": "Servizio alla boa, conclusione sulla traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "crossbar:centro",
+    "requestId": "01a2b903-0697-7153-8fe1-f30ede28e061",
+    "url": "https://v3b.fal.media/files/b/0ab82428/TzpQS119rYuSmD9aDVRVy_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_017",
+    "text": "Dopo la parata, il secondo tiro centra la traversa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.secondChanceAfterSave"
+    ],
+    "semanticGroup": "crossbar:ripetizione",
+    "requestId": "01a2b903-06aa-7ed2-9a4e-0d86c99bda78",
+    "url": "https://v3b.fal.media/files/b/0ab82428/B-Vnj4s42GGAErcJyDfo__gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_018",
+    "text": "Cambio d’ala e tiro sul legno alto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "crossbar:lato",
+    "requestId": "01a2b903-0cc2-7161-a784-70eeb3a3fcaa",
+    "url": "https://v3b.fal.media/files/b/0ab82428/oum1uIGfUoRfsDwKo0chZ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_019",
+    "text": "Traversa sulla conclusione della superiorità!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.onePlayerAdvantageAtRelease"
+    ],
+    "semanticGroup": "crossbar:organico",
+    "requestId": "01a2b903-0cc2-7f23-8699-473110435ce0",
+    "url": "https://v3b.fal.media/files/b/0ab82428/DSNwXS1hI45yQsI4darHf_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_crossbar_020",
+    "text": "La palombella cala sul legno alto!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "crossbar",
+    "requiredFacts": [
+      "shot.actualGoalFrameContact",
+      "contact.correctGoalFramePart",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "crossbar:gesto",
+    "requestId": "01a2b908-2aba-7a93-8767-f29c4bbb1b80",
+    "url": "https://v3b.fal.media/files/b/0ab82441/SqnHLkASS25Qv-p1Fbw4F_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_001",
+    "text": "La difesa ci mette un braccio!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b903-0cc3-7373-aae5-c3ef406e4a78",
+    "url": "https://v3b.fal.media/files/b/0ab82428/gRyNvydFKkPXQaAHrm9eP_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_002",
+    "text": "Ci arriva il difensore, tiro sporcato!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b903-0cc2-7f23-8699-47470476d798",
+    "url": "https://v3b.fal.media/files/b/0ab82428/XXOTZS-XH6W8jo506Tlos_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_003",
+    "text": "Ribatte il giocatore di movimento!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b903-0cc3-7373-aae5-c3f247ad2e77",
+    "url": "https://v3b.fal.media/files/b/0ab82428/w5o64KR2Lb90xiV71V1mE_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_004",
+    "text": "È la difesa a toccare il pallone!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b903-0cc2-7150-80ab-a619b13ae8da",
+    "url": "https://v3b.fal.media/files/b/0ab82428/zI9Uh5k2TJWbR-Ok3B_l6_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_005",
+    "text": "Il tiro incontra il blocco!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b903-0cc3-7e02-8721-5df756b12313",
+    "url": "https://v3b.fal.media/files/b/0ab82428/LTa1KloRc7go5eP_pKrgB_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_006",
+    "text": "La conclusione trova una mano in difesa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b903-0dbf-7c13-90e3-3eb10f806263",
+    "url": "https://v3b.fal.media/files/b/0ab82429/G3FIlGqJy7xS-QwC86mSs_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_007",
+    "text": "Il difensore rompe la traiettoria!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b903-0e0c-73b3-978c-c9e409634584",
+    "url": "https://v3b.fal.media/files/b/0ab82429/03HE1gBpcUOrTVS7w45nL_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_008",
+    "text": "Un braccio sulla linea del tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b903-0e0e-7290-b81e-56f15e8fdbd2",
+    "url": "https://v3b.fal.media/files/b/0ab82429/WcQnvUtOBXMujKyDp52Zc_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_009",
+    "text": "Da sotto, il muro della difesa!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "block:vicino",
+    "requestId": "01a2b903-0e21-71b0-81c9-be8ccae96a27",
+    "url": "https://v3b.fal.media/files/b/0ab82429/8kUcrpux0PMSs9On4dHUu_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_010",
+    "text": "La difesa intercetta la conclusione dalla distanza!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "block:lontano",
+    "requestId": "01a2b903-0e20-7012-9f1e-2748fe16c9d9",
+    "url": "https://v3b.fal.media/files/b/0ab82429/w_AMitq_ssJbZEU6HlDGt_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_011",
+    "text": "Sul mancino si fa sentire il muro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.leftHandedAtRelease"
+    ],
+    "semanticGroup": "block:mano",
+    "requestId": "01a2b903-0e29-79b1-bf52-5b6829e144e8",
+    "url": "https://v3b.fal.media/files/b/0ab82429/6nhkHsbqfWZzlqcvo7GRs_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_012",
+    "text": "Il destro viene toccato dal difensore!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.rightHandedAtRelease"
+    ],
+    "semanticGroup": "block:mano",
+    "requestId": "01a2b903-0e37-7083-94f0-fc4669963042",
+    "url": "https://v3b.fal.media/files/b/0ab82429/bVsD3VS9NrALPPHFpsCf9_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_013",
+    "text": "Dopo il cambio d’ala arriva il braccio del difensore!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "block:lato",
+    "requestId": "01a2b903-0e36-7fb2-8323-cab7710c0e16",
+    "url": "https://v3b.fal.media/files/b/0ab82429/ec7ppHjYvN68ImUxzYo9e_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_014",
+    "text": "La boa va alla conclusione. Muro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "block:boa",
+    "requestId": "01a2b903-2021-7b33-a45d-e362eaad2d0f",
+    "url": "https://v3b.fal.media/files/b/0ab82429/fnn3chadyI3RJjhS40UdA_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_015",
+    "text": "Il tiro di polso trova il blocco!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.gesture.polso"
+    ],
+    "semanticGroup": "block:gesto",
+    "requestId": "01a2b903-2065-7323-b56f-6ba5858bd4c4",
+    "url": "https://v3b.fal.media/files/b/0ab82429/Ut6Ce_6fSxfGXrOOdBTu5_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_016",
+    "text": "Si alza il muro della squadra con l’uomo in meno!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.onePlayerAdvantageAtRelease"
+    ],
+    "semanticGroup": "block:organico",
+    "requestId": "01a2b903-205f-7e92-8332-2de6cdad3042",
+    "url": "https://v3b.fal.media/files/b/0ab82429/hi-DweBSYuoKpfvNkewXr_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_017",
+    "text": "Sul secondo tentativo risponde il difensore!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.secondChanceAfterSave"
+    ],
+    "semanticGroup": "block:ripetizione",
+    "requestId": "01a2b903-205b-7c11-8443-2370defb3df9",
+    "url": "https://v3b.fal.media/files/b/0ab82429/cNpJv0eEQCd_-yn5OplSa_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_018",
+    "text": "Una mano del difensore a sporcare la conclusione!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact"
+    ],
+    "semanticGroup": "block:contatto",
+    "requestId": "01a2b908-2ab6-7062-a871-66f67bc9f4c0",
+    "url": "https://v3b.fal.media/files/b/0ab82441/bv1bKwLnAGc2jz_Zqx-jd_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_019",
+    "text": "La palla attraversa il campo, poi il tiro viene murato!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "block:lato",
+    "requestId": "01a2b908-2bff-7fe1-b588-6a988889ea6d",
+    "url": "https://v3b.fal.media/files/b/0ab82441/QarrDx1Q_otUflLEbS83R_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_block_020",
+    "text": "Con uno in meno la difesa mette il braccio sul tiro!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "block",
+    "requiredFacts": [
+      "shot.defenderContactConfirmed",
+      "contact.playerIsOutfieldDefender",
+      "contact.actualDefenderHandOrArmContact",
+      "shot.onePlayerAdvantageAtRelease"
+    ],
+    "semanticGroup": "block:organico",
+    "requestId": "01a2b908-2c1d-7551-ae1c-05924c1950f7",
+    "url": "https://v3b.fal.media/files/b/0ab82441/Tf-z9sHderNPp7LKiFDj4_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_001",
+    "text": "La conclusione prende la via del fondo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved"
+    ],
+    "semanticGroup": "shot_wide:fuori",
+    "requestId": "01a2b903-2067-7352-bece-b9e6a491a6ac",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/g2jRL6pm-MZPpiTHNCZzt_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_002",
+    "text": "Questo tiro esce dallo specchio!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved"
+    ],
+    "semanticGroup": "shot_wide:fuori",
+    "requestId": "01a2b903-2142-7000-9c8d-2fac79b3d12f",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/OG4OR-rYtauA6F09KtEyk_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_003",
+    "text": "Il bersaglio gli sfugge!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved"
+    ],
+    "semanticGroup": "shot_wide:fuori",
+    "requestId": "01a2b903-2153-7672-a083-fab9b7327832",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/UTR8UjlKkHelZb_qoymBL_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_004",
+    "text": "La mira lo tradisce!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved"
+    ],
+    "semanticGroup": "shot_wide:fuori",
+    "requestId": "01a2b903-2189-7113-8aa5-573a366123a2",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/JEQtPxTikGN0WawBuhVSQ_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_005",
+    "text": "Non riesce a metterla in porta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved"
+    ],
+    "semanticGroup": "shot_wide:fuori",
+    "requestId": "01a2b903-218a-7e11-bac2-794d9bdfcf7a",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/e7mT7cc7cpoT3VIeBYVR7_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_006",
+    "text": "Palla oltre la porta, tiro fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved"
+    ],
+    "semanticGroup": "shot_wide:fuori",
+    "requestId": "01a2b903-219c-7943-860c-fbc4bced407a",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/A6PD5gMR4YneqYT2MZ2D3_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_007",
+    "text": "Esce! Finisce qui il tentativo.",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved"
+    ],
+    "semanticGroup": "shot_wide:fuori",
+    "requestId": "01a2b903-21b5-7811-884c-b98ec1b486b0",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/_CdZNpKdhp-oOz7jpJU2Z_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_008",
+    "text": "Da così vicino non trova la porta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "shot_wide:vicino",
+    "requestId": "01a2b903-21bf-7d60-b580-f9c559f0e368",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/JS2ufM_myi3Bt95UPLWXj_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_009",
+    "text": "Tiro da pochi metri, fuori bersaglio!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "shot_wide:vicino",
+    "requestId": "01a2b903-21c8-7622-b1c8-5dcf40f37446",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/ypAcAqpZjV9L08WmcRLtB_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_010",
+    "text": "Ci ha provato dalla lunga, conclusione fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "shot_wide:lontano",
+    "requestId": "01a2b903-2b52-7301-be15-1e2f3c157348",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/Lfjf2r9Pf8USHQyze-WBo_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_011",
+    "text": "Da lontano non inquadra la porta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "shot_wide:lontano",
+    "requestId": "01a2b903-2b52-7ab0-a540-6c61d56a3cfb",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/HV7FcY6k4Dt1hUAQB7mxC_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_012",
+    "text": "Il mancino esce dallo specchio!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.leftHandedAtRelease"
+    ],
+    "semanticGroup": "shot_wide:mano",
+    "requestId": "01a2b903-2b51-7371-89de-45bd23d38306",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/hiaXEHMp-Bgevet6JIaii_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_013",
+    "text": "Destro senza porta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.rightHandedAtRelease"
+    ],
+    "semanticGroup": "shot_wide:mano",
+    "requestId": "01a2b903-2b51-7ce0-8f08-eb49d94a2880",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/EYdOTbpgUsenrDV0X4lW__gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_014",
+    "text": "Il pallone arriva alla boa. La conclusione esce!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "shot_wide:boa",
+    "requestId": "01a2b903-2b53-77b3-aa96-396e550212af",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/I_vHSaWDq7b9uflQwE923_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_015",
+    "text": "La palombella scende fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "shot_wide:gesto",
+    "requestId": "01a2b903-2ba9-7430-8f53-9b035d4bfb92",
+    "url": "https://v3b.fal.media/files/b/0ab8242a/2Yyx6IGdxHhz-4pi4AxTr_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_016",
+    "text": "Non riesce a tenere il pallonetto nello specchio!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.lobFlagAtRelease"
+    ],
+    "semanticGroup": "shot_wide:gesto",
+    "requestId": "01a2b903-2bac-7273-94a8-9c53f7caa381",
+    "url": "https://v3b.fal.media/files/b/0ab8242b/zBEF-LZspKdEcFjRG3E5D_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_017",
+    "text": "Gira di schiena, palla fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.gesture.beduina"
+    ],
+    "semanticGroup": "shot_wide:gesto",
+    "requestId": "01a2b903-2bae-76e0-bb44-b43003f61c43",
+    "url": "https://v3b.fal.media/files/b/0ab8242b/V_GlDpwY6sHmf_DrsD3Rw_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_018",
+    "text": "La conclusione di polso non trova il bersaglio!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.gesture.polso"
+    ],
+    "semanticGroup": "shot_wide:gesto",
+    "requestId": "01a2b903-2c58-71d2-8b59-0830e3302e42",
+    "url": "https://v3b.fal.media/files/b/0ab8242b/xh-yBKP0r-hwosiNOh3Gi_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_019",
+    "text": "La gioca subito ma il tiro finisce fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.firstTimeAtRelease"
+    ],
+    "semanticGroup": "shot_wide:ricezione",
+    "requestId": "01a2b903-2c60-7b91-bfbc-f093c3add278",
+    "url": "https://v3b.fal.media/files/b/0ab8242b/FUxE5aT2gxCLG81htn8DO_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_020",
+    "text": "Sul cambio di fronte il tiro esce!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "shot_wide:lato",
+    "requestId": "01a2b903-2c6d-73d3-9c69-b11b6bcd6355",
+    "url": "https://v3b.fal.media/files/b/0ab8242b/80y4df5jdH5Wnaju_iBBP_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_021",
+    "text": "La parata gli concede un altro tiro, stavolta fuori!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.secondChanceAfterSave"
+    ],
+    "semanticGroup": "shot_wide:seconda",
+    "requestId": "01a2b903-2c76-7132-b0e9-2989e8799ad3",
+    "url": "https://v3b.fal.media/files/b/0ab8242b/Cwju2Y0CMikdAeGXlJ7j7_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_022",
+    "text": "Non trova lo specchio sull’uomo in più!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.onePlayerAdvantageAtRelease"
+    ],
+    "semanticGroup": "shot_wide:organico",
+    "requestId": "01a2b903-2c80-70f3-8a86-091858241aa2",
+    "url": "https://v3b.fal.media/files/b/0ab8242b/e6E1hUnxT7mokqBo1KPTA_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_023",
+    "text": "Dalla lunga si perde oltre la porta!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "shot_wide:lontano",
+    "requestId": "01a2b908-2c1d-73f1-9b06-8310986e663e",
+    "url": "https://v3b.fal.media/files/b/0ab82441/cMz6yP_KeI9VYkWZcobCX_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_024",
+    "text": "Gli resta fuori il tiro da sottomisura!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "shot_wide:vicino",
+    "requestId": "01a2b908-2c1c-7183-8cdf-5dfd93cf7826",
+    "url": "https://v3b.fal.media/files/b/0ab82441/cQLEH2A5USiuVvIRYUQKD_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_shot_wide_025",
+    "text": "Il tiro che segue il cambio di lato va sul fondo!",
+    "voice": "Algieba",
+    "speaker": "play_by_play",
+    "event": "shot_wide",
+    "requiredFacts": [
+      "shot.finalOutcomeOutsideGoalFrame",
+      "shot.finalOutcomeResolved",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "shot_wide:lato",
+    "requestId": "01a2b908-2c1d-73f1-9b06-832573f009cc",
+    "url": "https://v3b.fal.media/files/b/0ab82441/trxBveyYOTaII5AoY8uZV_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_001",
+    "text": "Guardate il busto. La palla esce quando il giocatore ha ancora le spalle alla porta.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.gesture.beduina"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-35dd-7e53-b1e4-072591f72a5e",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/f5og82YAJG6OsJnemrn4i_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_002",
+    "text": "La sciarpa porta il pallone attorno al corpo. Al portiere il rilascio si scopre tardi.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.gesture.sciarpa"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-35de-7f43-9ab9-a80c083e746d",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/cRre_3VLmmhlCthivR4VE_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_003",
+    "text": "Conta l’ultimo movimento della mano. Per quel tiro non serve caricare tutto il braccio.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.gesture.polso"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-35de-7130-89b5-3efb78c72d18",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/7MPIa9mP-tB_9MtNGPeiU_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_004",
+    "text": "Sullo schizzo il pallone è ancora sull’acqua quando il giocatore inizia a spingerlo.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.gesture.schizzo"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-35df-7c83-ab69-c323a5b309e5",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/9hwo2PdOhSiL1r8pFjhOF_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_005",
+    "text": "È la rotazione del busto che dà velocità all’uscita della palla.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.gesture.torsione"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-35df-7e31-9810-fbf199386f1c",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/O9fI2gGYucl0k2TGsGLBN_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_006",
+    "text": "Il colonnello parte da una posizione insolita. Il portiere ha un riferimento diverso dal tiro con il braccio alto.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.gesture.colonnello"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-363f-7ed0-b9fc-4366ac3cc293",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/H-ukaQBsb508bHWexU10Z_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_007",
+    "text": "Osservate la finta. Il tiro vero parte quando il portiere ha già cominciato la discesa.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.duringKeeperDescentAfterFeint"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-363a-72d1-adeb-72c02649cac1",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/vWA1VoPBmx8GKzsGYKMFC_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_008",
+    "text": "Il pallone torna proprio dalla parte che il portiere stava lasciando. È il tiro in controtempo.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.intoSideKeeperIsLeavingAtRelease"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-363c-7763-b2d7-91c02c7ec897",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/HN6_vtZ7XGJQjk47TkzGw_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_009",
+    "text": "Il punto da seguire è quello in cui la palla tocca l’acqua. È lì che cambia traiettoria.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.bounceObserved"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-36e5-7e90-88ab-c1e4173519c9",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/0w4nQBA72gX2q9Iu_y3OF_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_010",
+    "text": "Da così vicino il pallonetto richiede sensibilità. C’è poco spazio per farlo salire e ricadere.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.lobFlagAtRelease",
+      "shot.actualCloseRangeOrigin"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-36e5-70e3-9373-5997adcccd11",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/LnbSiKOEL5VPLLe8enP9__gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_011",
+    "text": "Una palombella dalla lunga deve viaggiare sopra il portiere e tornare giù entro la porta. Ha trovato la misura.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.lobFlagAtRelease",
+      "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
+    ],
+    "semanticGroup": "replay:gesto",
+    "requestId": "01a2b903-36ec-7df3-a42e-e4def85a4432",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/VkHFu3b43lvMmgdtqmGDf_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_012",
+    "text": "Rivediamo anche il pallone dato alla boa. Senza quel servizio il tiro sarebbe stato un altro.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.immediateAfterCenterFeed"
+    ],
+    "semanticGroup": "replay:inizio",
+    "requestId": "01a2b903-36f5-7333-ad0a-24bc3ca2b6ee",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/tdIW7eotv10zt0_-TNUNG_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_013",
+    "text": "Si capisce meglio da qui. Il passaggio sposta il gioco da un lato, il tiro arriva dall’altro.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.immediateAfterCrossPoolPass"
+    ],
+    "semanticGroup": "replay:inizio",
+    "requestId": "01a2b903-3706-72d3-a22f-62b7de8269f2",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/e4cS3AjyG80j3zPWwK47E_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_014",
+    "text": "La prima conclusione era stata parata. La giocata decisiva è arrivarci di nuovo dopo la respinta.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.secondChanceAfterSave"
+    ],
+    "semanticGroup": "replay:seconda",
+    "requestId": "01a2b903-3738-78c0-a9db-005beccd1f1c",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/oV-FSyNi1N3FJmTrn8cFc_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_015",
+    "text": "Quello contro il palo è il primo tiro. La rete arriva con la conclusione successiva.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.secondChanceAfterPost"
+    ],
+    "semanticGroup": "replay:seconda",
+    "requestId": "01a2b903-377b-7d72-b42b-6b62b78458b4",
+    "url": "https://v3b.fal.media/files/b/0ab8242c/yRH5ds2ou6thSNgyObLIh_gemini_tts_output.wav"
+  },
+  {
+    "id": "vasca222tp_replay_016",
+    "text": "Prima la traversa. Poi un altro tiro, stavolta dentro. Sono due conclusioni diverse.",
+    "voice": "Orus",
+    "speaker": "analyst",
+    "event": "replay",
+    "requiredFacts": [
+      "replay.actualPlaybackActive",
+      "replay.confirmedGoalAction",
+      "shot.secondChanceAfterCrossbar"
+    ],
+    "semanticGroup": "replay:seconda",
+    "requestId": "01a2b903-3786-7a31-8759-6f7f5a889ada",
+    "url": "https://v3b.fal.media/files/b/0ab8242d/GiQKeQpIHeANPFuVHqmjw_gemini_tts_output.wav"
+  }
+]
