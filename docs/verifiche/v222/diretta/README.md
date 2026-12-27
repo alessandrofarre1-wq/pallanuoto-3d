@@ -41,3 +41,5 @@ node strumenti/confronto-telecronaca/azioni-decisive.mjs docs/verifiche/v222/dir
 ```
 
 [Registro v2.19](partite-prima.json.gz) · [Registro v2.22](partite-dopo.json.gz) · [Istruzioni del banco](../../../../strumenti/confronto-telecronaca/README.md)
+
+Dopo la correzione dei primi download, la prova completa in Chromium ha predisposto tutti i 4.058 file di Italia–Ungheria. Senza rete si sono sentiti «Bruni!» sul tiro, il gol, la seconda voce durante la moviola, fallo ed espulsione. Il cambio di nazionale ha predisposto i 4.045 file pertinenti a Croazia–Serbia. [Risultati dell’integrazione finale](integrazione.json).
