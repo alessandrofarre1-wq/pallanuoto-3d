@@ -467,7 +467,7 @@ Richiesta di Ale, con cinque azioni di partite vere: «vorrei che il tiro fosse 
 - **La spalla**: la frusta non gira la spalla più che nella posa caricata della registrazione, né oltre il limite della guida delle giunture se la posa caricata sta sotto: quando succederebbe, il gomito gira attorno alla linea spalla-mano e la mano resta dov’è (`misuraBraccio` in `grafica/giunture.js`).
 - Prova `npm run stacco` (senza browser, con il modello vero e le due mani); misura in partita `npm run sonda-stacco -- <secondi> <seme> [--tabella=N] [--scatta=<quadro> --foto=<prefisso>]`.
 
-## L’alza e tira nella v2.21
+## L’alza e tira nella v2.23
 
 Richiesta di Ale: «Fai un'altra versione del tiro emulando completamente il movimento […] La potremmo utilizzare come alza e tiro, quindi non come tiro normale». Poi, sulle prime prove: «Guarda come gli salta la palla in mano», «il movimento del corpo aggira l'avversario», «il corpo […] si inclina molto. Non é solo il braccio a piegarsi», e due strisce di fotogrammi segnate a mano (attaccante, difensore, palla). Vale per il tiro diretto di chi ha il tiro libero fuori dai 6 m: il computer (`alzaETira` in `ia.js`) e chi tiene TIRO; il tocco resta tiro di polso. Numeri in `ALZA_TIRA_VISTA`, gesto in `alzaTira` (`grafica/tiro-plask-vista.js`).
 

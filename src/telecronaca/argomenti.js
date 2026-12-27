@@ -72,7 +72,7 @@ export function isMeaningfulPassPhrase(phrase) {
 
 const sviluppoTiro = new Set(['shot.immediateAfterCenterFeed', 'shot.immediateAfterCrossPoolPass',
   'shot.secondChanceAfterSave', 'shot.secondChanceAfterPost', 'shot.secondChanceAfterCrossbar']);
-const gestoDistintivo = new Set(['shot.gesture.beduina', 'shot.gestureIsBeduina', 'shot.gesture.sciarpa',
+const gestoDistintivo = new Set(['shot.firstTimeAtRelease', 'shot.gesture.tapin', 'shot.gesture.beduina', 'shot.gestureIsBeduina', 'shot.gesture.sciarpa',
   'shot.gesture.rovesciata', 'shot.gesture.schizzo', 'shot.gesture.colonnello', 'shot.lobFlagAtRelease']);
 
 // In volo c’è spesso tempo per una sola battuta. Il dettaglio deve essere
@@ -85,11 +85,32 @@ export function prioritaRaccontoTiro(phrase) {
   return facts.includes('shot.attackingNumericalAdvantage') ? 1 : 0;
 }
 
+// Sotto il secondo si sente il gesto anche quando la palla impiega appena
+// tre decimi ad arrivare. Manteniamo il rilievo della beduina o ribattuta
+// se le sole letture brevissime sono generiche.
+export function apertureDiTiroRapide(frasi, durata) {
+  const brevi = frasi.filter(p => durata(p) <= 1050);
+  const rilievo = gruppo => Math.max(...gruppo.map(prioritaRaccontoTiro));
+  return brevi.length && rilievo(brevi) >= rilievo(frasi) ? brevi : frasi;
+}
+
 // A esito acquisito cambia la notizia: una rimonta completata o una rete nel
 // finale può contare più del gesto. Il replay ha una sua scelta di argomenti.
 export function prioritaRaccontoEsito(phrase) {
   const f = phrase.requiredFacts || [];
   if (phrase.speaker !== 'play_by_play' || phrase.event === 'replay') return 0;
+  if (phrase.event === 'offensive_foul' && f.some(x => ['foul.illegalScreen', 'foul.insideTwoMetres',
+    'foul.attackPush', 'foul.stoppedArm', 'foul.swamIntoDefender'].includes(x))) return 2;
+  if (phrase.event === 'ordinary_foul' && f.some(x => ['foul.atTwoMetres', 'foul.insideSix', 'foul.outsideSix', 'foul.wideLane'].includes(x))) return 1;
+  if (['exclusion', 'second_personal_foul', 'third_personal_foul'].includes(phrase.event)) {
+    if (f.includes('sanction.twoExtraPlayers')) return 3;
+    if (f.some(x => ['sanction.atCenter', 'sanction.onFastBreak', 'sanction.firstPowerPlay', 'sanction.secondPowerPlay',
+      'sanction.thirdPowerPlay', 'sanction.sixAgainstFive'].includes(x))) return 2;
+  }
+  if (phrase.event === 'player_returned') {
+    if (f.includes('reentry.powerPlayExpiredScoreless') || f.includes('reentry.powerPlayLostPossession')) return 2;
+    if (f.includes('reentry.backToEven') || f.includes('reentry.backToFullStrength')) return 1;
+  }
   if (f.includes('goal.confirmed')) {
     if (f.includes('shot.wasRegulationPenalty') && phrase.event === 'penalty_goal') return 6;
     if (f.includes('score.leadReversed') || f.includes('score.levelAfterMultiGoalDeficit')) return 5;
@@ -98,7 +119,7 @@ export function prioritaRaccontoEsito(phrase) {
     if (f.includes('history.runCountVerified') && f.includes('three_goal_run')) return 2;
   } else if (phrase.event !== 'save') return 0;
   if (f.some(x => sviluppoTiro.has(x))) return 2;
-  if (f.includes('shot.attackingNumericalAdvantage')) return 1;
+  if (f.includes('shot.attackingNumericalAdvantage') || f.includes('power_play_goal')) return 1;
   return 0;
 }
 

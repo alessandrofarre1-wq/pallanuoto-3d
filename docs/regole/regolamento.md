@@ -29,7 +29,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   fermo, alla ripresa chi batteva non poteva tirare (né il computer né Ale). Per Ale TIRO con il tiro libero
   fuori dai 6 m è un alza e tira: niente finte, e tenuto a braccio carico oltre 1,15 s veri (v1.57: `ALZA_TIRA.tenuta` = 1,15 × `SPEED`) è controfallo (palla agli avversari,
   `controfalloTiroLibero`). Il difensore che si avvicina e ostacola resta l'interferenza della v1.06 (espulsione).
-  v2.21: l'alza e tira ha il suo gesto (`docs/regole/corpo-gesti.md`) e, con il sì di Ale, la palla parte dal punto in cui la mano disegnata la lascia: circa 0,75 m di lato
+  v2.23: l'alza e tira ha il suo gesto (`docs/regole/corpo-gesti.md`) e, con il sì di Ale, la palla parte dal punto in cui la mano disegnata la lascia: circa 0,75 m di lato
   dalla parte del braccio e 0,60 sull'acqua (0,50 da stanco), invece di 0,11 e 0,88 (`ALZA_TIRA.stacco`, `puntoStacco` in `tiri.js`). Tempi, mira, forza e regole sono quelli di prima.
   I compagni che entrano troppo presto sotto i2m rientrano nuotando (v0.68), senza correzioni istantanee delle coordinate; il controllo di permanenza irregolare vale per tutti.
   Fuori dal fondo: angolo se tocca per ultimo il portiere o se lancia la squadra che difende; tiro murato da un difensore di

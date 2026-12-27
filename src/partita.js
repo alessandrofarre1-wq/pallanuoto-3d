@@ -303,7 +303,11 @@ function passo(dt){
     const o=obiettivoEspulso(p);
     if(o){ const dx=o.x-p.x, dz=o.z-p.z, d=Math.hypot(dx,dz)||1; movePlayer(p,dx/d,dz/d,o.sprint,dt); }
     else { movePlayer(p,0,0,false,dt); p.fx=0; p.fz=1; recuperoPozzetto(p,dt); }
-    if(p.alPozzetto && (game.time>=p.exclUntil || p.puoRientrare)){ const presto=game.time<p.exclUntil; reenter(p); annuncia('info','Rientro',{p,dettaglio:presto?'palla riconquistata':'fine espulsione'}); }
+    if(p.alPozzetto && (game.time>=p.exclUntil || p.puoRientrare)){
+      const presto=game.time<p.exclUntil, definitiva=p.pf>=3;
+      reenter(p);
+      annuncia('info','Rientro',{p,dettaglio:presto?'palla riconquistata':'fine espulsione',extra:{sostitutoDiEspulso:definitiva}});
+    }
   }
   // ritardo di reazione dei marcatori
   for(const p of allPlayers){

@@ -5,6 +5,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 Nell’ultimo minuto punto a punto si accorciano insieme le attese del passaggio e delle frasi della stessa famiglia. Le registrazioni già partite possono terminare prima della prossima chiamata.
 
+## Primo ascolto e azioni decisive
+
+All’apertura del canale si preparano le incisioni di tiro, gol, parata e fallo, intervallate dai cognomi delle due formazioni. I titolari precedono la panchina. Per un ricevitore identificato la regia può chiamare il cognome, il gesto o lo spazio. Le letture «compagno» richiedono un destinatario anonimo. Nel commentare un tiro e il suo esito, la seconda battuta cerca un particolare ancora da raccontare. Il gol nominativo e la parata nominativa sono singole incisioni associate all’atleta della rosa e all’esito confermato. L’espulsione, il recupero del possesso e il ritorno alla parità numerica sono tre istanti distinti. La sostituzione di chi ha già tre personali esclude l’annuncio del suo rientro.
+
+La scheda storica del prepartita inizia dalla registrazione del fatto. Nei precedenti del calendario si pronunciano entrambe le squadre e il risultato nello stesso ordine del referto. La prova d’ascolto nelle Opzioni usa un estratto della partita registrato nel browser. [Fonti e minutaggi delle nuove letture](../verifiche/v222/fonti-telecronaca.md).
+
 ## Racconto dell’azione in diretta
 
 Per una palombella o una beduina si cerca prima una chiamata del gesto. Il nome identifica il tiratore, il ricevitore o il portiere che ha davvero toccato il pallone. Un secondo tiro si lega alla respinta solo finché la stessa squadra raccoglie la palla e conclude nella stessa azione. Sul passaggio alla boa conta il ruolo nella formazione presente in acqua al rilascio. Per annunciare la rimonta servono tutti i gol dal principio della partita e uno svantaggio di almeno due reti dall’ultimo pareggio. Per il sorpasso deve essere cambiata la squadra in vantaggio.

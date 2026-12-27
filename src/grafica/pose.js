@@ -584,7 +584,7 @@ export function quotaCostume(p,a){
   if(a.costume!==undefined) return a.costume;
   if(p.isGK||a.caricaRigore!=null) return a.costume=0;      // il rigore ha il suo gesto (rigore-vista.js)
   const C=TIRO_COSTUME, porta=Math.hypot(12.5*p.team.dir-p.x,p.z); let vicino=9;
-  // v2.21: nell'alza e tira si sale fino al costume anche con il difensore addosso (è lui che ha appena fatto fallo)
+  // v2.23: nell'alza e tira si sale fino al costume anche con il difensore addosso (è lui che ha appena fatto fallo)
   if(eAlzaTira(p,a)){
     a.alzaAvanti=avversarioDavanti(p);
     return a.costume=rampa(p.stamina??1,C.fiato);      // conta solo il fiato: è un gesto solo, anche lasciando TIRO presto
@@ -853,7 +853,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // braccia morbide e distese (corpo.js, BRACCIO_MORBIDO): meno nella bracciata del crawl, che vuole il gomito alto
   T.morbidoR=T.morbidoL=1-0.75*(T.oriz||0);
   T.torsioneVista=Math.sin(p.phase)*0.06*e;
-  if(!p.charging&&!p.act){ p.alzaTenuta=0; p.alzaSchizzo=false; }      // v2.21: la salita dell'alza e tira tenuto vale solo per il gesto che segue subito
+  if(!p.charging&&!p.act){ p.alzaTenuta=0; p.alzaSchizzo=false; }      // v2.23: la salita dell'alza e tira tenuto vale solo per il gesto che segue subito
   T.alzataTiro=0;T.saleVolo=0;T.costume=0;T.pendeAlza=0;T.alzaSpazio=null;T.rilancio=0;T.accompagna=0;T.preparaAlVolo=false;T.gambeFinta=null;T.fintaVelocita=0;
   portaDavanti(p,V,T,gestoVista,hold,e,dt);
   const arrivoPresa=p.isGK&&hold&&!p.act&&!p.charging&&ball.contattoPortiere?.parte==='mano'?game.time-ball.contattoPortiere.t:Infinity;
@@ -1220,7 +1220,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     const giaAlto=a.primaIntenzione==='sopraSpalla'&&a.t<.22?1-ease(a.t/.22):0;
     const k=Math.max(giaAlto,lontano*carica*(1-0.7*chiude)),su=ALZATA_TIRO.su*k+.10*giaAlto;
     if(su>0) for(const j of JK) V[j][1]+=su;
-    // v2.21: nell'alza e tira tenuto da chi gioca il corpo è già salito mentre teneva TIRO (sotto): il gesto riparte da quella quota e non da zero
+    // v2.23: nell'alza e tira tenuto da chi gioca il corpo è già salito mentre teneva TIRO (sotto): il gesto riparte da quella quota e non da zero
     const alza=eAlzaTira(p,a);
     if(alza&&a.alzaDa===undefined){ a.alzaDa=p.alzaTenuta||0; if(p.alzaSchizzo) a.costumeSchizzo=true; }
     const c=giaAlto?0:quotaCostume(p,a)*(alza&&a.alzaDa>0?Math.max(tempoCostume(a),a.alzaDa*(1-ease(clamp((a.t-a.wind-a.frusta)/0.30,0,1)))):tempoCostume(a));
@@ -1229,7 +1229,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       if(c>0.45&&!a.costumeSchizzo){ a.costumeSchizzo=true; evento('costume',p.x-p.fx*0.22,0,p.z-p.fz*0.22,clamp(quotaCostume(p,a),0.3,1),-p.fx,-p.fz); } }
     T.alzataTiro=Math.max(k,T.saleVolo);      // corpo.js lascia salire il bacino fin quasi al pelo dell'acqua (le gambe restano sotto)
   }
-  // v2.21 ALZA E TIRA TENUTO: chi gioca tiene TIRO con il tiro libero (niente finte: è già il gesto). Mentre tiene, il corpo sale fino al costume
+  // v2.23 ALZA E TIRA TENUTO: chi gioca tiene TIRO con il tiro libero (niente finte: è già il gesto). Mentre tiene, il corpo sale fino al costume
   // come nel gesto del computer; se lascia subito sale nella frusta. Solo disegno.
   if(!a&&tenutaAlzaTira(p,T)){
     const lvl=p.alzaTenuta=ease(clamp((p.chargeT||0)/ALZA_TIRA_VISTA.carica,0,1)), c=rampa(p.stamina??1,TIRO_COSTUME.fiato)*lvl;

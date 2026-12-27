@@ -59,7 +59,7 @@ try{
   // v2.07: il limite di 10 m/s vale per la palla raccolta dall'acqua; se è arrivata in mano con un passaggio il movimento è la presa, che ha il suo limite (16 m/s,
   // presa-alta). La presa sotto la testa è il difetto noto di sopra
   const acqua=libere.filter(e=>e.volo<=e.video/2),volo=libere.filter(e=>e.volo>e.video/2);
-  // v2.21: 10 → 10,5. Con l'alza e tira che parte da un altro punto la partita di prova va in un altro modo e ci sono due prese in cui la mano libera, nei
+  // v2.23: 10 → 10,5. Con l'alza e tira che parte da un altro punto la partita di prova va in un altro modo e ci sono due prese in cui la mano libera, nei
   // primi tre fotogrammi, arriva a 10,0 m/s (nelle altre 9,3-9,4, come prima; i fotogrammi vicini sono a 8,9-9,8: è l'ingresso nel movimento, non uno scatto)
   assert.ok(max(acqua,'vel')<10.5&&(!volo.length||max(volo,'vel')<16),`mani e piedi senza scatti: ${n(max(acqua,'vel'),1)} m/s dall'acqua${volo.length?`, ${n(max(volo,'vel'),1)} con la presa`:''}`);
   // v2.11: contano di nuovo tutti, anche chi la prende mentre il corpo disegnato si sta ancora alzando dal nuoto (la v2.07 li lasciava fuori: testa bassa

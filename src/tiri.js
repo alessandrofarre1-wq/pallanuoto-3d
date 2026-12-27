@@ -106,7 +106,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   const caricaRigore=suRigore?(game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0)):null;
   if(suRigore)wind=Math.max(wind,.56*(1-Math.min(1,caricaRigore/.65)));
   p.act={t:0,passo,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,rovesciato,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0,
-    // v2.21: tiro diretto di chi ha il tiro libero = alza e tira, con il suo gesto e il suo punto di stacco (puntoStacco)
+    // v2.23: tiro diretto di chi ha il tiro libero = alza e tira, con il suo gesto e il suo punto di stacco (puntoStacco)
     alzaTira:!!p.freeThrow&&!p.isGK&&caricaRigore==null&&(kind==='shot'||kind==='torsione')}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
@@ -173,7 +173,7 @@ export function updateRecuperi(dt){
     if(a.t>a.wind+a.frusta+(a.recupero??0.36)) p.act=null;
   }
 }
-// DA DOVE PARTE LA PALLA. Di norma dalla mano della posa (p.ballW). Nell'alza e tira (v2.21) dal punto in cui la mano disegnata la lascia:
+// DA DOVE PARTE LA PALLA. Di norma dalla mano della posa (p.ballW). Nell'alza e tira (v2.23) dal punto in cui la mano disegnata la lascia:
 // fuori dalla parte del braccio e più in basso, perché tutto il corpo è inclinato da quella parte (ALZA_TIRA.stacco in taratura.js).
 export function puntoStacco(p){
   const W=p.ballW,a=p.act||(rilascio?.p===p?rilascio.a:null);
@@ -750,5 +750,5 @@ export function doShoot(p,power,lob,aimZ,o){
   ball.dopoCambio=q.dopoCambio; ball.daFermo=q.daFermo&&!o.polso&&!o.torsione;
   if(o.torsione) ball.gkZ0-=Math.sign(az||1)*0.4;
   p.stamina=Math.max(0,p.stamina-0.04);
-  if(haOsservatori())emettiSegnale('shot_released',Object.freeze({shooter:snapshotPlayer(p),shot:snapshotShot(ball)}));
+  if(haOsservatori())emettiSegnale('shot_released',Object.freeze({shooter:snapshotPlayer(p),shot:snapshotShot(ball),alVolo:o.volo===true}));
 }

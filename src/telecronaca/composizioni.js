@@ -195,7 +195,7 @@ function ruoli(p) {
   }
   const gruppi = [...elenchi.get(p.id) || []];
   if (p.speaker === 'play_by_play') {
-    if (p.requiredFacts?.includes('goal.confirmed') && isGoalEvent({ type: p.event })) gruppi.push('annuncioGol');
+    if (p.kind !== 'azione_con_nome' && p.requiredFacts?.includes('goal.confirmed') && isGoalEvent({ type: p.event })) gruppi.push('annuncioGol');
     if ((p.event === 'shot' || p.event === 'shot_beduina' || p.event === 'shot_lob') && gesti.has(p.semanticGroup)) gruppi.push('tiro');
     if (p.event === 'save' && p.semanticGroup === 'save:generica' && !gruppi.includes('vantaggioSalvo')) gruppi.push('intervento');
     if (p.event === 'save' && ['save:presa', 'save:respinta'].includes(p.semanticGroup)) gruppi.push('tecnicaParata');
@@ -269,6 +269,7 @@ export function golDiSoloPunteggio(frase) {
   const fatti = frase.requiredFacts || [];
   return frase.speaker === 'play_by_play' && frase.kind !== 'player_name' && isGoalEvent({type:frase.event})
     && fatti.includes('goal.confirmed') && prioritaRaccontoEsito(frase) === 0
+    && fatti.some(f => f.startsWith('score.') || f === 'lead_extended' || f === 'history.currentMarginIsNewMaximumForTeam')
     && fatti.every(f=> f === 'goal.confirmed' || f.startsWith('score.') || f === 'lead_extended'
       || f.startsWith('variable.') || f === 'history.currentMarginIsNewMaximumForTeam');
 }
@@ -322,13 +323,12 @@ export function creaCompositore(frasi) {
   return ({ phrase, event, accetta, random, onChoices, leggiPunteggio = true, usi = maiUsata, usiCoppia = maiUsata }) => {
     // L'apertura già scelta («Gol sulla ribattuta!») conserva il primo accento.
     // Il tabellone è una seconda incisione intera, verificata sul medesimo gol.
+    let coppiaPunteggio;
     if (risultati.size && leggiPunteggio && event && !event.highlight && isGoalEvent(event)
         && phrase.speaker === 'play_by_play' && phrase.semanticGroup !== 'gol:tabellone' && !golDiSoloPunteggio(phrase)) {
       const punteggio = risultati.get(event.facts?.find(f => risultati.has(f)));
       if (punteggio && !eco(profiloSonoro(phrase), profiloSonoro(punteggio)) && accetta(punteggio)) {
-        const coppia = [phrase, punteggio];
-        onChoices?.([[coppia]]);
-        return coppia;
+        coppiaPunteggio = [phrase, punteggio];
       }
     }
     const perTema = new Map();
@@ -336,6 +336,9 @@ export function creaCompositore(frasi) {
     const cercaPortiere = phrase.editorialReason === 'parata-soggetto-sottinteso'
       || ['live218_seconda_parata', 'live218_rigore'].includes(phrase.id);
     for (const coppia of alternative(phrase)) {
+      // Se la regia ha scelto il ricevitore, lo si deve sentire subito.
+      // Al prossimo passaggio può già essere troppo tardi per una seconda clip.
+      if (event?.type === 'pass' && phrase.kind === 'player_name' && coppia[0] !== phrase) continue;
       const altra = coppia[0] === phrase ? coppia[1] : coppia[0];
       if (!accetta(altra)) continue;
       // «La blocca!» lascia in sospeso chi abbia fatto la parata. Se la
@@ -356,6 +359,11 @@ export function creaCompositore(frasi) {
       const tema = altra.semanticGroup || altra.family;
       if (!perTema.has(tema)) perTema.set(tema, []);
       perTema.get(tema).push(coppia);
+    }
+    // Il risultato compete con autore, distanza e gesto una sola volta per
+    // rete. Se è l’unica aggiunta disponibile resta leggibile per intero.
+    if (coppiaPunteggio && usiCoppia(coppiaPunteggio) <= minimoCoppia) {
+      perTema.set('gol:tabellone', [coppiaPunteggio]);
     }
     if (!perTema.size) return null;
     // Una famiglia con venti registrazioni non deve coprirne una con due.

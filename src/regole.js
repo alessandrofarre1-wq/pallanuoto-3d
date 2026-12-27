@@ -200,7 +200,13 @@ export function giveBall(p,ripresaPosizionale=false){
     game.possTeam=p.team; game.shot=SHOT_CLOCK;
     game.passaggi=0; game.cambiLato=0;      // passaggi e cambi di lato di questa azione (per le statistiche)
     for(const q of allPlayers) q.cut=null;
-    for(const q of p.team.players) if(q.excluded){ if(q.alPozzetto) reenter(q); else q.puoRientrare=true; }      // art. 9.3c: rientra dal pozzetto (appena ci arriva)
+    for(const q of p.team.players) if(q.excluded){
+      if(q.alPozzetto){
+        const definitiva=q.pf>=3;
+        reenter(q);
+        if(!definitiva && haOsservatori()) emettiSegnale('reentry_after_recovery',{player:snapshotPlayer(q)});
+      }else q.puoRientrare=true;
+    }   // art. 9.3c: rientra dal pozzetto (appena ci arriva)
     game.possT=game.time;
     // controfuga organizzata (ia.js): v0.54, indicazione di Ale, dopo OGNI recupero lontano dalla porta avversaria la squadra
     // riparte subito con una delle due aperture (prima era solo con una probabilità che dipendeva dalla nazionale, STILE_VELOCE)
@@ -597,7 +603,8 @@ export function exclude(d,c,motivo,origine){      // c e motivo: solo per la not
     // con la palla in volo in un passaggio della squadra che subisce il fallo, il tiro libero lo batte chi la riceve (giveBall)
     else if(!h&&!game.penalty&&ball.state==='flight'&&ball.kind==='pass'&&ball.shooter&&ball.shooter.team!==d.team) ball.tiroLiberoPer=ball.shooter.team; }
   { const inCampo=t=>t.players.filter(q=>!q.excluded&&!q.isGK).length, a=inCampo(other(d.team)), b=inCampo(d.team);
-    annuncia('espulsione','Espulsione',{p:d,dettaglio:[c?`fallo su ${c.team.short} #${c.num}`:motivo||'', a>b?`${other(d.team).short} in superiorità ${a} c ${b}`:'',
+    annuncia('espulsione','Espulsione',{p:d,extra:{origine,simultanea:motivo==='espulsioni simultanee',
+      aiDueMetri:origine==='centro' && !!c && c.team!==d.team && Math.abs(goalX(c.team)-c.x)<=2 && Math.abs(c.z)<=2.5},dettaglio:[c?`fallo su ${c.team.short} #${c.num}`:motivo||'', a>b?`${other(d.team).short} in superiorità ${a} c ${b}`:'',
       d.pf>=3?'3° fallo grave: definitiva':`${EXCL_TIME}"`].filter(Boolean).join(' · ')}); }
   game.shot=Math.max(game.shot,SHOT_RESET);                           // art. 8.12c
   if(d.team.doubleP===d) d.team.doubleP=null;
@@ -617,7 +624,7 @@ export function foul(d,c){     // fallo semplice: il gioco si ferma e l'attacco 
   // «pressato» alla ripresa: niente tiro (startAct lo rifiuta), quindi niente alza e tira (sonda: 2 tiri su 90 riprese con la linea libera)
   c.pressatoUntil=0; c.pressatoDa=null;
   for(const q of d.team.players)if(q.colpi?.length)q.colpi.length=0; // il fischio chiude anche i contrasti dei compagni
-  annuncia('fallo','Fallo',{p:d,dettaglio:`tiro libero ${c.team.short}`});
+  annuncia('fallo','Fallo',{p:d,extra:{battitoreUid:c.uid},dettaglio:`tiro libero ${c.team.short}`});
   // v1.06: nel fischio si ferma solo chi ha subito il fallo; chi l'ha fatto si allontana (targetDopoFallo). Prima si fermavano tutti e
   // due (v0.94) e l'autore non poteva liberare chi batteva: 8,3 espulsioni per interferenza a squadra a partita nella v0.98 (0 nella v0.92).
   deadBall(0.8,null,[c]);
