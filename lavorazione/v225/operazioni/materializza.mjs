@@ -53,7 +53,7 @@ assert.equal(archive.length,65);assert.equal(corretti.size,65);
 for(const c of archive)assert.ok([...corretti.values()].some(r=>r.supersedes===c.source.requestId),c.id);
 write('fischi-archiviati',archive);
 write(pack,[...ready,...fixes],[...ready.map(c=>phrase(c,etichette[c.id])),...fixes.map(c=>phrase(c,corretti.get(c.source.requestId)))]);
-for(const [target,inputs] of [['esclusioni-con-nome',['esclusioni-con-nome']],['esiti-del-tiratore',['tiri-fuori-con-nome','esiti-del-tiratore']],['portieri-in-diretta',['portieri-in-diretta']]]){
+for(const [target,inputs] of [['esclusioni-con-nome',['esclusioni-con-nome']],['esiti-del-tiratore',['tiri-fuori-con-nome','esiti-del-tiratore','esiti-del-tiratore-ultimi']],['portieri-in-diretta',['portieri-in-diretta']]]){
   const clips=inputs.flatMap(p=>metadata(p).map(verifica));
   for (const c of clips)assert.ok(c.speaker==='play_by_play' && c.subjectIds.length && c.spokenName && c.delivery.endsWith('_nominale'),c.id);
   assert.equal(clips.length,new Set(clips.map(c=>c.id)).size,target);write(target,clips);

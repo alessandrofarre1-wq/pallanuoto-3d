@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(startsWith(github.event.head_commit.message, 'Anticipa la codifica dei punteggi') && '[{"pack":"punteggi-di-gara","count":1210}]' || startsWith(github.event.head_commit.message, 'Anticipa la codifica') && '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452}]' || '[{"pack":"esiti-del-tiratore","count":1296}]') }}
+        include: ${{ fromJSON(startsWith(github.event.head_commit.message, 'Anticipa la codifica dei punteggi') && '[{"pack":"punteggi-di-gara","count":1210}]' || startsWith(github.event.head_commit.message, 'Anticipa la codifica') && '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452}]' || '[{"pack":"esiti-del-tiratore-ultimi","count":300}]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +32,7 @@ jobs:
           sudo apt-get -qq update
           sudo apt-get install -y --no-install-recommends ffmpeg python3-scipy
           mkdir -p incisioni/cataloghi
-          /usr/bin/python3 produzione/v223/recupera.py "lavorazione/v225/sorgenti/$PACK.json" incisioni "$PACK" "incisioni/cataloghi/$PACK.json" "$NUM"
+          /usr/bin/python3 produzione/v223/recupera.py "lavorazione/v225/sorgenti/$PACK.json" incisioni "${PACK%-ultimi}" "incisioni/cataloghi/$PACK.json" "$NUM"
         env:
           PACK: ${{ matrix.pack }}
           NUM: ${{ matrix.count }}
@@ -102,6 +102,12 @@ jobs:
           run-id: 52171087413
           github-token: ${{ github.token }}
           path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-esiti-del-tiratore
+          run-id: 52172197254
+          github-token: ${{ github.token }}
+          path: incisioni
       - name: Prepara il banco di prova
         working-directory: gioco
         run: |
@@ -146,11 +152,11 @@ jobs:
         run: |
           git config user.name "Codex"
           git config user.email "noreply@github.com"
-          git switch -c codex/telecronaca-diecimila-verificata
+          git switch -c codex/telecronaca-10000-in-partita
           git add -- CLAUDE.md eslint.config.js docs/decisioni-superate.md docs/regole/telecronaca.md docs/storia.md docs/versioni/v225-telecronaca-in-diretta.md docs/verifiche/v225 package.json package-lock.json public/audio/telecronaca src/crediti-catalogo.js src/telecronaca strumenti tests
           git diff --cached --check
           git commit -m "v2.25: diecimila battute italiane registrate per la diretta"
-          git bundle create "$RUNNER_TEMP/telecronaca-verificata.bundle" codex/telecronaca-diecimila-verificata ^32fd825bcae2255dd6b912d0966ce69bad0c585d
+          git bundle create "$RUNNER_TEMP/telecronaca-verificata.bundle" codex/telecronaca-10000-in-partita ^32fd825bcae2255dd6b912d0966ce69bad0c585d
           git bundle verify "$RUNNER_TEMP/telecronaca-verificata.bundle"
       - uses: actions/upload-artifact@v4
         with:
@@ -184,7 +190,7 @@ jobs:
         run: |
           bundle="$RUNNER_TEMP/verificato/telecronaca-verificata.bundle"
           git bundle verify "$bundle"
-          git fetch "$bundle" refs/heads/codex/telecronaca-diecimila-verificata
+          git fetch "$bundle" refs/heads/codex/telecronaca-10000-in-partita
           commit_verificato="$(git rev-parse FETCH_HEAD)"
           test "$(git rev-parse "$commit_verificato^")" = 32fd825bcae2255dd6b912d0966ce69bad0c585d
-          git push origin "$commit_verificato:refs/heads/codex/telecronaca-diecimila-verificata"
+          git push origin "$commit_verificato:refs/heads/codex/telecronaca-10000-in-partita"
