@@ -1,0 +1,1 @@
+300 di 300 registrati; il registro in sorgenti/esiti-del-tiratore-ultimi.json conserva tutte le ricevute.
