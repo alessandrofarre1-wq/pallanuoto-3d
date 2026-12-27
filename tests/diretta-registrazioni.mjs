@@ -71,19 +71,27 @@ for(const [evento, ...fatti] of [
   assert.ok(abilitate.some(p=>azioniIds.has(p.id)&&p.event===evento&&p.speaker===voce&&fatti.every(f=>p.requiredFacts.includes(f))),
     evento+' deve avere una lettura vincolata a '+fatti.join(', '));
 }
-function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, cambiaPossesso=false}={}) {
+function punteggioDiProva(tipo, fatti) {
+  if (fatti.includes('score.isLevelAfter') || tipo === 'equalizer') return [3,3];
+  if (tipo === 'deficit_reduced') return [2,3];
+  if (fatti.includes('two_goal_gap')) return [4,2];
+  return [3,2];
+}
+function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, cambiaPossesso=false, altroPortiere=false}={}) {
   const replay = lettura.event==='replay';
   const portiere = lettura.event==='save';
   const passaggio = lettura.event==='pass';
+  const ritorno = passaggio && lettura.requiredFacts.includes('pass.returnedToKeeper');
   const type = replay ? 'goal' : lettura.event;
   const facts = lettura.requiredFacts.filter(f=>!f.startsWith('replay.'));
   const fase = portiere || passaggio ? 'live' : 'pause';
   const finale=facts.includes('score.closeFinalMinute');
-  const initial = {matchId:'prova',phase:fase,state:fase==='live'?'play':'stop',score:type==='lead_change'?[3,2]:[2,2],
+  const initial = {matchId:'prova',phase:fase,state:fase==='live'?'play':'stop',score:punteggioDiProva(type,facts),
     period:finale?4:2,clock:finale?23:80,
-    quietAnalysisAllowed:passaggio,quietKeeperOutlet:portiere,ball:{state:'held',holder:{identity:portiere?'A:1':'A:3'}}};
-  const chiamata = abilitate.find(p=>p.speaker==='play_by_play' && p.event===type
-    && p.requiredFacts.every(f=>facts.includes(f)));
+    quietAnalysisAllowed:passaggio&&!ritorno,quietKeeperOutlet:portiere||ritorno,ball:{state:'held',holder:{identity:portiere||ritorno?'A:1':'A:3'}}};
+  const chiamate = abilitate.filter(p=>p.speaker==='play_by_play' && p.event===type
+    && p.raccordo?.posizione !== 'dettaglio' && p.requiredFacts.every(f=>facts.includes(f)));
+  const chiamata = durataNormale ? chiamate.sort((a,b)=>clip.get(a.id).duration-clip.get(b.id).duration)[0] : chiamate[0];
   assert.ok(chiamata,'manca una chiamata A per '+lettura.id);
   let time=0, finish;
   const heard=[];
@@ -91,7 +99,7 @@ function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, 
     output:{canPlay:u=>clip.has(u.phraseId),durationMs:u=>clip.get(u.phraseId).duration*1000,
       play(u,callbacks){heard.push(u);finish=callbacks.onEnd;return {stop(){}};}},
     config:{...REGIA,...FREQUENZE.normale,familyCooldownMs:FAMIGLIE,analystRatio:1,replayAnalystChance:1,autoPump:false}});
-  const azione = {id:'azione',time,ttl:portiere?3500:passaggio?1100:9000,type,context:initial,chainId:'tiro',subjectIds:{goalkeeper:'A:1'},facts};
+  const azione = {id:'azione',time,ttl:portiere?3500:passaggio?1100:9000,type,context:initial,chainId:'tiro',subjectIds:{goalkeeper:'A:1',receiver:ritorno?'A:1':'A:3'},facts};
   engine.setContext(initial);
   engine.push(azione);engine.pump();
   assert.equal(heard[0]?.phraseId,chiamata.id);
@@ -106,6 +114,8 @@ function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, 
     if(filmato)engine.push({...azione,id:'immagini',type:'replay',context,time,replayId:3,
       facts:[...facts,'replay.actualPlaybackActive','replay.confirmedGoalAction']});
     if(salta)engine.skipReplay();
+  } else if (altroPortiere) {
+    engine.setContext({...initial,ball:{state:'held',holder:{identity:'A:13'}}});
   } else if (cambiaPossesso) {
     engine.setContext({...initial,quietAnalysisAllowed:false,quietKeeperOutlet:false,ball:{state:'flight',kind:'pass'}});
   }
@@ -116,6 +126,9 @@ function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, 
 for(const p of analisi) {
   assert.deepEqual(dialogo(p),[p.id],p.id+' deve poter rispondere alla chiamata A');
   if(['pass','save'].includes(p.event))assert.deepEqual(dialogo(p,{cambiaPossesso:true}),[],p.id+' dopo la perdita della finestra tranquilla');
+  if(p.event==='save'||p.requiredFacts.includes('pass.returnedToKeeper')) {
+    assert.deepEqual(dialogo(p,{altroPortiere:true}),[],p.id+' con un altro portiere in possesso');
+  }
   if(!['save','pass'].includes(p.event)){
     assert.deepEqual(dialogo(p,{remainingMs:950}),[],p.id+' fuori finestra');
     assert.deepEqual(dialogo(p,{salta:true}),[],p.id+' dopo Salta');
@@ -124,12 +137,39 @@ for(const p of analisi) {
 console.log(analisi.length+' risposte di Orus verificate dopo la fine reale della prima voce, sulle durate incise.');
 
 // Le frasi nate dagli SRT e le letture del referto devono funzionare anche
-// nei sette secondi della moviola standard, con il tempo già speso da A.
+// nei sette secondi della moviola standard dopo una chiamata A breve, realmente incisa.
 const dallePartite = abilitate.filter(p => p.id.startsWith('campo218_'));
 const dalReferto = abilitate.filter(p => p.id.startsWith('referto218_'));
 assert.equal(dallePartite.length, 78);
 assert.equal(dalReferto.length, 22);
 assert.equal(dallePartite.filter(p => p.speaker === 'play_by_play' && p.event !== 'pass').length, 35);
+// Un fischio semplice, un angolo o un palo hanno già tutti i fatti che li
+// definiscono. Ripetere una guardia di base non dà un vantaggio alla nuova clip.
+const esitiDiBase = new Set(['ordinary_foul','offensive_foul','corner_awarded','post','crossbar',
+  'interception','center_steal','block','shot_clock_violation']);
+for (const p of dallePartite.filter(p => p.speaker === 'play_by_play' && esitiDiBase.has(p.event))) {
+  const fatti = p.requiredFacts.slice().sort().join('|');
+  const esistenti = abilitate.filter(q => q.id.startsWith('v218_') && q.speaker === p.speaker
+    && q.event === p.event && q.requiredFacts.slice().sort().join('|') === fatti);
+  assert.ok(esistenti.length, p.id + ' richiede lo stesso esito verificato');
+  assert.ok(p.editorialValue <= Math.max(...esistenti.map(q => q.editorialValue)),
+    p.id + ' non deve dominare le chiamate già incise con gli stessi fatti');
+}
+for (const p of dallePartite.filter(p => p.speaker === 'play_by_play')) {
+  const partite = [], esitoAiRigori = p.event.startsWith('shootout_');
+  const pausa = ['goal','lead_change','equalizer','deficit_reduced','penalty_goal','shot_clock_violation',
+    'third_personal_foul','corner_awarded','offensive_foul','ordinary_foul'].includes(p.event);
+  const ball = p.event === 'shot' ? { state:'flight', kind:'shot', shot:{ revision:8 } } : { state:'held' };
+  const contesto = {matchId:'prova',phase:pausa?'pause':'live', state:pausa?'stop':'play',
+    score:esitoAiRigori?[3,3]:punteggioDiProva(p.event,p.requiredFacts),period:4,clock:30,ball,
+    ...(esitoAiRigori ? {shootout:{score:[2,2],attempts:[],team:0}} : {})};
+  const e = createCommentaryEngine({phrases:[p],clock:()=>0,config:{...REGIA,...FREQUENZE.normale,autoPump:false},
+    output:{canPlay:u=>clip.has(u.phraseId),durationMs:u=>clip.get(u.phraseId).duration*1000,
+      play(u){partite.push(u.phraseId);return { stop(){} };}}});
+  e.setContext(contesto);
+  e.push({id:'azione',type:p.event,facts:p.requiredFacts,context:contesto});e.pump();e.dispose();
+  assert.deepEqual(partite,[p.id],p.id+' deve potersi avviare come intervento intero della prima voce');
+}
 for (const p of [...dallePartite, ...dalReferto].filter(p => p.speaker === 'analyst')) {
   assert.deepEqual(dialogo(p, { durataNormale: true }), [p.id], p.id + ' nella durata ordinaria');
 }

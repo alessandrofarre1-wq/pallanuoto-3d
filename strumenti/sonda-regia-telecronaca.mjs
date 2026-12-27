@@ -1,5 +1,6 @@
 // Sonda audio dal browser reale: non accelera RAF, fisica o AudioContext.
 // Non genera TTS, non cambia il runtime e non certifica l'ascolto umano.
+import { attendiArchivio } from './confronto-telecronaca/attendi-archivio.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -150,10 +151,11 @@ try {
   }, { noDrawing: withoutDrawing, noGpu: withoutGpu });
   // Il gesto vero lascia l'unlock dell'AudioContext nel percorso del gioco.
   await page.locator('#vHome [data-va="opzioni"]').click();
-  await page.waitForFunction(() => {
-    const d = window.__pallanuoto.telecronaca.getDebug();
-    return d.audio?.prepared && d.audio?.manifestClips > 0 && d.audio?.availableClips === d.audio?.manifestClips && d.audio?.complete !== false;
-  }, null, { timeout: 120000, polling: 100 });
+  await attendiArchivio(page);
+  const archivio = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
+  if (!archivio.complete || !archivio.manifestClips || archivio.availableClips !== archivio.manifestClips) {
+    throw new Error(`Archivio vocale incompleto: ${archivio.availableClips}/${archivio.manifestClips}`);
+  }
   const initial = await page.evaluate(({ noDrawing, noGpu }) => {
     const H = window.__pallanuoto;
     if (noGpu) H.renderer.render = () => {};

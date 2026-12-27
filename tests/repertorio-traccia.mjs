@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
-import { DEFAULT_CONFIG, isUrgentEvent, staleReason } from '../src/telecronaca/regia.js';
+import { DEFAULT_CONFIG, isUrgentEvent, prepareEvent, staleReason } from '../src/telecronaca/regia.js';
 
 function proietta(event) {
   const { context: c } = event;
@@ -22,7 +22,7 @@ export function estraiTraccia(path) {
   const eventi = [];
   for (const [i, r] of righe.entries()) {
     if (!r.event) continue;
-    const e = r.event;
+    const e = prepareEvent(r.event, r.event.context, r.t, DEFAULT_CONFIG, i);
     let fine = righe.at(-1).durata;
     for (let j = i + 1; j < righe.length && righe[j].t < fine; j++) {
       const dopo = righe[j], nuovo = dopo.event, contesto = dopo.context || nuovo?.context;

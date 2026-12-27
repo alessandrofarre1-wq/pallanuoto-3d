@@ -8,15 +8,15 @@
     "lettura del tabellone",
     "equivalenze di numeri, maiuscole e punteggiatura"
   ],
-  "dallaPartitaRegistrata": 6975,
+  "dallaPartitaRegistrata": 6723,
   "perVoce": {
-    "play_by_play": 14931,
-    "analyst": 11
+    "play_by_play": 15782,
+    "analyst": 41
   },
-  "improntaTesti": "36f4661ff42cac1a05d69eb2fad209e7c0df4fb25252ef303b307f7037a94627",
-  "distinte": 14942,
-  "composte": 14794,
-  "autonome": 148,
+  "improntaTesti": "a95d2b85d02ebdb43c2048bbb6e48beef7e6eeeb451a26a80dcd8f4ea5c605f7",
+  "distinte": 15823,
+  "composte": 15638,
+  "autonome": 185,
   "scenari": {
     "pass": 2623,
     "lead_change": 9,
@@ -31,7 +31,7 @@
     "offensive_foul": 8,
     "penalty_awarded": 3,
     "timeout": 3,
-    "save": 14,
+    "save": 30,
     "ordinary_foul": 25,
     "period_start": 4,
     "sprint_won": 4,
@@ -88,151 +88,160 @@
     "pass.wideReception"
   ],
   "perEvento": {
-    "pass": 14478,
-    "deficit_reduced": 127,
-    "lead_change": 74,
-    "maximum_lead": 66,
-    "equalizer": 39,
+    "pass": 15396,
+    "deficit_reduced": 105,
+    "lead_change": 68,
+    "maximum_lead": 56,
     "save": 31,
-    "timeout": 27,
+    "equalizer": 30,
+    "timeout": 26,
     "period_end": 22,
-    "scoring_run": 19,
+    "scoring_run": 18,
     "penalty_awarded": 15,
     "exclusion": 14,
-    "goal": 13,
-    "ordinary_foul": 13,
+    "ordinary_foul": 14,
     "substitution_completed": 12,
+    "offensive_foul": 11,
     "period_start": 10,
-    "offensive_foul": 9,
-    "block": 7,
+    "block": 9,
+    "goal": 8,
+    "corner_awarded": 8,
     "shot_clock_low": 7,
-    "corner_awarded": 6,
-    "replay": 5,
+    "post": 6,
     "match_end": 5,
-    "post": 4,
-    "crossbar": 2,
+    "replay": 4,
     "steal": 1
   },
   "aperturePerTema": {
-    "pass:cambio:lato": 28,
-    "pass:ritorno": 20,
-    "pass:perimetro": 20,
-    "pass:rilancio": 16,
+    "pass:cambio:lato": 34,
+    "pass:perimetro": 26,
+    "pass:rilancio": 20,
+    "pass:scarico": 19,
+    "pass:lancio": 18,
+    "pass:ritorno": 18,
     "pass:circolazione": 15,
-    "pass:scarico": 15,
-    "pass:lancio": 13,
-    "fallo:semplice": 13,
+    "fallo:semplice": 14,
+    "fallo:attacco": 11,
     "pass:centro": 11,
     "tempo:inizio": 10,
     "tempo:fine": 9,
-    "fallo:attacco": 9,
+    "difesa:muro": 9,
     "pass:marcatura": 8,
+    "ripresa:angolo": 8,
     "pass:lungo": 7,
     "pass:rilancio:lungo": 7,
     "sanzione:espulsione": 7,
     "tempo:timeout": 7,
-    "difesa:muro": 7,
     "cambio:rotazione": 7,
     "pass:uscita": 6,
     "pass:uno:due": 6,
     "goal:superiorita": 6,
-    "pass:ricezione": 6,
+    "goal:sorpasso": 6,
+    "goal:rimonta": 6,
+    "pass:ritorno:portiere": 6,
     "pass:boa": 6,
-    "ripresa:angolo": 6,
-    "goal:rimonta": 5,
+    "post:legno": 6,
     "rigore:assegnato": 5,
-    "pass:ritorno:portiere": 5,
     "substitution:completed": 5,
     "possesso:in:scadenza": 5,
-    "goal:sorpasso": 4,
     "tempo:intervallo": 4,
-    "save:presa": 4,
-    "save:respinta": 4,
     "pass:corto": 4,
     "pass:diagonale": 4,
+    "pass:ala": 4,
     "pass:uomo:piu": 4,
-    "post:legno": 4,
     "goal:parziale": 3,
     "goal:tripletta": 3,
     "goal:poker": 3,
-    "goal:cinquina": 3,
     "replay:portiere:spostato": 3,
     "goal:riduce": 3,
     "pass:metacampo:difesa": 3,
     "pass:metacampo:attacco": 3,
     "pass:uomo:meno": 3,
+    "save:superiorita": 3,
     "goal:riaperta": 2,
+    "goal:cinquina": 2,
     "pass:indietro": 2,
     "pass:profondita": 2,
-    "pass:cinque:contro:cinque": 2,
     "pass:asse": 2,
+    "pass:fascia": 2,
     "pass:orientamento": 2,
-    "crossbar:legno": 2,
+    "pass:cinque:contro:cinque": 2,
+    "save:distanza": 2,
     "possesso:breve": 2,
     "replay:tocco:difensore": 1,
-    "replay:distanza:breve": 1,
+    "deficit:reduced:meno:uno": 1,
     "espulsione": 1,
+    "pass:spazio": 1,
+    "pass:mancino": 1,
+    "save:ravvicinata": 1,
+    "save:vicino": 1,
+    "save:palombella": 1,
     "recupero:rubata": 1
   },
   "perTema": {
-    "pass:cambio:lato": 1991,
-    "pass:ritorno": 1924,
-    "pass:centro": 1121,
+    "pass:cambio:lato": 1993,
+    "pass:ritorno": 1914,
+    "pass:centro": 1116,
+    "pass:perimetro": 987,
     "pass:marcatura": 935,
-    "pass:rilancio": 915,
-    "pass:scarico": 900,
+    "pass:circolazione": 927,
+    "pass:rilancio": 919,
+    "pass:scarico": 904,
     "pass:uno:due": 813,
     "pass:lungo": 692,
-    "pass:circolazione": 661,
-    "pass:perimetro": 593,
     "pass:boa": 554,
-    "pass:lancio": 447,
+    "pass:lancio": 448,
     "pass:uscita": 443,
     "pass:diagonale": 439,
-    "pass:ricezione": 317,
-    "pass:uomo:piu": 303,
-    "pass:ritorno:portiere": 293,
+    "pass:uomo:piu": 302,
+    "pass:ritorno:portiere": 294,
+    "pass:corto": 221,
     "pass:uomo:meno": 212,
+    "pass:metacampo:attacco": 196,
     "pass:profondita": 193,
     "pass:indietro": 163,
+    "pass:ala": 161,
     "pass:rilancio:lungo": 137,
-    "pass:corto": 117,
-    "pass:metacampo:difesa": 105,
-    "pass:metacampo:attacco": 103,
-    "goal:superiorita": 85,
-    "goal:tripletta": 79,
+    "pass:metacampo:difesa": 134,
+    "pass:orientamento": 107,
+    "pass:asse": 95,
+    "pass:fascia": 83,
     "pass:cinque:contro:cinque": 78,
-    "pass:orientamento": 55,
-    "pass:asse": 40,
-    "goal:parziale": 30,
-    "goal:poker": 29,
-    "tempo:timeout": 27,
-    "goal:riduce": 19,
-    "save:respinta": 19,
-    "goal:cinquina": 18,
+    "goal:superiorita": 66,
+    "goal:tripletta": 61,
+    "goal:parziale": 28,
+    "tempo:timeout": 26,
+    "save:superiorita": 26,
+    "goal:poker": 25,
     "tempo:fine": 16,
+    "goal:riduce": 16,
     "rigore:assegnato": 15,
-    "fallo:semplice": 13,
+    "fallo:semplice": 14,
     "sanzione:espulsione": 12,
-    "save:presa": 12,
+    "goal:sorpasso": 11,
     "tempo:intervallo": 11,
+    "fallo:attacco": 11,
     "tempo:inizio": 10,
-    "fallo:attacco": 9,
-    "difesa:muro": 7,
+    "goal:cinquina": 9,
+    "difesa:muro": 9,
+    "ripresa:angolo": 8,
+    "goal:rimonta": 7,
     "cambio:rotazione": 7,
-    "ripresa:angolo": 6,
-    "goal:rimonta": 5,
-    "goal:riaperta": 5,
+    "post:legno": 6,
+    "deficit:reduced:meno:uno": 5,
     "substitution:completed": 5,
     "possesso:in:scadenza": 5,
-    "goal:sorpasso": 4,
-    "post:legno": 4,
+    "goal:riaperta": 4,
     "replay:portiere:spostato": 3,
     "espulsione": 2,
-    "crossbar:legno": 2,
+    "save:distanza": 2,
     "possesso:breve": 2,
     "replay:tocco:difensore": 1,
-    "replay:distanza:breve": 1,
+    "pass:spazio": 1,
+    "pass:mancino": 1,
+    "save:ravvicinata": 1,
+    "save:vicino": 1,
+    "save:palombella": 1,
     "recupero:rubata": 1
   },
   "esempi": {
@@ -245,7 +254,7 @@
         "w7v104_pass_play_by_play_004"
       ],
       "durataMs": 2449,
-      "finestraMs": 3600,
+      "finestraMs": 23000,
       "evento": "ITA-HUN:1",
       "tempoMs": 0,
       "condizioni": [
@@ -264,7 +273,7 @@
         "diretta207_01_1"
       ],
       "durataMs": 2977,
-      "finestraMs": 3600,
+      "finestraMs": 23000,
       "evento": "ITA-HUN:1",
       "tempoMs": 0,
       "condizioni": [
@@ -283,7 +292,7 @@
         "w7v122_pass_cambio_lato_01"
       ],
       "durataMs": 3313,
-      "finestraMs": 3600,
+      "finestraMs": 23000,
       "evento": "ITA-HUN:1",
       "tempoMs": 0,
       "condizioni": [
@@ -302,7 +311,7 @@
         "v218_ps_081_uscita"
       ],
       "durataMs": 3481,
-      "finestraMs": 3600,
+      "finestraMs": 23000,
       "evento": "ITA-HUN:2",
       "tempoMs": 0,
       "condizioni": [
@@ -321,7 +330,7 @@
         "diretta207_01_1"
       ],
       "durataMs": 3433,
-      "finestraMs": 3600,
+      "finestraMs": 23000,
       "evento": "ITA-HUN:155",
       "tempoMs": 0,
       "condizioni": [
@@ -340,7 +349,7 @@
         "raccordo218_067"
       ],
       "durataMs": 3457,
-      "finestraMs": 3600,
+      "finestraMs": 23000,
       "evento": "ITA-HUN:155",
       "tempoMs": 0,
       "condizioni": [
@@ -360,7 +369,7 @@
         "w7v122_pass_perimetro_02"
       ],
       "durataMs": 2713,
-      "finestraMs": 3600,
+      "finestraMs": 23000,
       "evento": "ITA-HUN:156",
       "tempoMs": 0,
       "condizioni": [
@@ -379,7 +388,7 @@
         "diretta207_01_1"
       ],
       "durataMs": 3217,
-      "finestraMs": 3600,
+      "finestraMs": 23000,
       "evento": "ITA-HUN:156",
       "tempoMs": 0,
       "condizioni": [
@@ -466,19 +475,38 @@
     "goal:tripletta": {
       "tipo": "maximum_lead",
       "voce": "play_by_play",
-      "frase": "Pallone in fondo alla rete! E sono tre! Terzo gol personale!",
+      "frase": "A segno con il braccio sinistro! E sono tre! Terzo gol personale!",
       "incisioni": [
-        "goal_471",
+        "w7v122_goal_sinistra_02",
         "live218_tripletta"
       ],
-      "durataMs": 3865,
+      "durataMs": 4273,
       "finestraMs": 4500,
       "evento": "ITA-HUN:185",
       "tempoMs": 176000,
       "condizioni": [
         "goal.confirmed",
+        "shot.leftHandedAtRelease",
         "goal.correctScoringTeamAndScorer",
         "player_hat_trick"
+      ]
+    },
+    "replay:tocco:difensore": {
+      "tipo": "replay",
+      "voce": "analyst",
+      "frase": "C'è un tocco della difesa prima che il tiro finisca in rete.",
+      "incisioni": [
+        "w7v123_v123_tecnica_tocco_difensore_02"
+      ],
+      "durataMs": 2352,
+      "finestraMs": 2569,
+      "evento": "ITA-HUN:186",
+      "tempoMs": 176000,
+      "condizioni": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.defenderTouchObserved"
       ]
     },
     "goal:riaperta": {
@@ -490,6 +518,26 @@
         "esito218_056"
       ],
       "durataMs": 4321,
+      "finestraMs": 4500,
+      "evento": "ITA-HUN:194",
+      "tempoMs": 242000,
+      "condizioni": [
+        "goal.confirmed",
+        "score.teamWasTrailing",
+        "score.teamStillTrailingBySmallerMargin",
+        "one_goal_gap",
+        "shot.actualCloseRangeOrigin"
+      ]
+    },
+    "deficit:reduced:meno:uno": {
+      "tipo": "deficit_reduced",
+      "voce": "play_by_play",
+      "frase": "Ne resta una da recuperare! L’attaccante ha colpito da vicino!",
+      "incisioni": [
+        "campo218_065",
+        "esito218_055"
+      ],
+      "durataMs": 3841,
       "finestraMs": 4500,
       "evento": "ITA-HUN:194",
       "tempoMs": 242000,
@@ -522,12 +570,12 @@
     "goal:cinquina": {
       "tipo": "equalizer",
       "voce": "play_by_play",
-      "frase": "Pallone in fondo alla rete! Ed è il quinto gol della sua partita!",
+      "frase": "La palla finisce dentro la porta. Ed è il quinto gol della sua partita!",
       "incisioni": [
-        "goal_471",
+        "w7v123_v123_azione_goal_confermato_02",
         "live218_cinquina"
       ],
-      "durataMs": 4105,
+      "durataMs": 4489,
       "finestraMs": 4500,
       "evento": "ITA-HUN:203",
       "tempoMs": 308000,
@@ -545,48 +593,13 @@
         "w7v121_replay_keeper_position"
       ],
       "durataMs": 2376,
-      "finestraMs": 2570,
-      "evento": "ITA-HUN:231",
-      "tempoMs": 506000,
+      "finestraMs": 2497,
+      "evento": "ITA-HUN:207",
+      "tempoMs": 330000,
       "condizioni": [
         "replay.confirmedGoalAction",
         "goal.confirmed",
         "shot.goalkeeperOutOfPositionAtRelease"
-      ]
-    },
-    "replay:tocco:difensore": {
-      "tipo": "replay",
-      "voce": "analyst",
-      "frase": "C'è un tocco della difesa prima che il tiro finisca in rete.",
-      "incisioni": [
-        "w7v123_v123_tecnica_tocco_difensore_02"
-      ],
-      "durataMs": 2352,
-      "finestraMs": 2570,
-      "evento": "ITA-HUN:231",
-      "tempoMs": 506000,
-      "condizioni": [
-        "replay.actualPlaybackActive",
-        "replay.confirmedGoalAction",
-        "goal.confirmed",
-        "shot.defenderTouchObserved"
-      ]
-    },
-    "replay:distanza:breve": {
-      "tipo": "replay",
-      "voce": "analyst",
-      "frase": "Da vicino, meno tempo per il portiere.",
-      "incisioni": [
-        "w7v121_replay_close"
-      ],
-      "durataMs": 1608,
-      "finestraMs": 1633,
-      "evento": "ITA-HUN:234",
-      "tempoMs": 528000,
-      "condizioni": [
-        "replay.confirmedGoalAction",
-        "goal.confirmed",
-        "shot.actualCloseRangeOrigin"
       ]
     },
     "tempo:fine": {
@@ -762,71 +775,38 @@
         "foul.ordinaryConfirmed"
       ]
     },
-    "save:presa": {
-      "tipo": "save",
-      "voce": "play_by_play",
-      "frase": "Para il tiro e conserva il pallone. Il portiere conserva il più uno nel finale.",
+    "pass:spazio": {
+      "tipo": "pass",
+      "voce": "analyst",
+      "frase": "Con quell’acqua davanti puoi guardare il portiere prima di decidere.",
       "incisioni": [
-        "w7v123_v123_azione_save_presa_10",
-        "w7v123_v123_contesto_parata_finale_avanti_un_gol_02"
+        "campo218_038"
       ],
-      "durataMs": 4033,
-      "finestraMs": 4500,
-      "evento": "ITA-HUN:248",
-      "tempoMs": 528000,
+      "durataMs": 2904,
+      "finestraMs": 17871,
+      "evento": "match:1:1",
+      "tempoMs": 10450,
       "condizioni": [
-        "shot.goalkeeperContactConfirmed",
-        "contact.playerIsGoalkeeper",
-        "shot.finalOutcomeResolved",
-        "shot.finalOutcomeNoGoal",
-        "save.heldConfirmed",
-        "late_game",
-        "period.isFinalRegulation",
-        "one_goal_gap",
-        "score.teamLeading"
-      ]
-    },
-    "save:respinta": {
-      "tipo": "save",
-      "voce": "play_by_play",
-      "frase": "Devia il tiro senza trattenerlo! Il portiere conserva il più uno nel finale.",
-      "incisioni": [
-        "w7v122_save_respinta_06",
-        "w7v123_v123_contesto_parata_finale_avanti_un_gol_02"
-      ],
-      "durataMs": 3505,
-      "finestraMs": 4500,
-      "evento": "ITA-HUN:250",
-      "tempoMs": 528000,
-      "condizioni": [
-        "shot.goalkeeperContactConfirmed",
-        "contact.playerIsGoalkeeper",
-        "shot.finalOutcomeResolved",
-        "shot.finalOutcomeNoGoal",
-        "save.actualReboundNotHeld",
-        "late_game",
-        "period.isFinalRegulation",
-        "one_goal_gap",
-        "score.teamLeading"
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.receiverInSpace"
       ]
     },
     "pass:ritorno:portiere": {
       "tipo": "pass",
-      "voce": "play_by_play",
-      "frase": "Il portiere viene servito. Il compagno la prende fuori.",
+      "voce": "analyst",
+      "frase": "Tornando al portiere puoi rimetterti in ordine. Il cronometro, però, continua.",
       "incisioni": [
-        "apertura218_048",
-        "diretta207_01_1"
+        "campo218_041"
       ],
-      "durataMs": 2929,
-      "finestraMs": 3600,
-      "evento": "match:1:4",
-      "tempoMs": 16420,
+      "durataMs": 4224,
+      "finestraMs": 17401,
+      "evento": "match:1:2",
+      "tempoMs": 11280,
       "condizioni": [
         "pass.receptionConfirmed",
         "pass.sameSequenceIdentity",
-        "pass.returnedToKeeper",
-        "pass.perimeterReception"
+        "pass.returnedToKeeper"
       ]
     },
     "pass:indietro": {
@@ -838,7 +818,7 @@
         "diretta207_01_1"
       ],
       "durataMs": 3505,
-      "finestraMs": 3600,
+      "finestraMs": 15580,
       "evento": "match:1:4",
       "tempoMs": 16420,
       "condizioni": [
@@ -857,7 +837,7 @@
         "diretta207_01_1"
       ],
       "durataMs": 2521,
-      "finestraMs": 3600,
+      "finestraMs": 21550,
       "evento": "match:1:1",
       "tempoMs": 10450,
       "condizioni": [
@@ -869,22 +849,36 @@
     },
     "pass:perimetro": {
       "tipo": "pass",
-      "voce": "play_by_play",
-      "frase": "Gira e arriva fuori. Scambio ravvicinato!",
+      "voce": "analyst",
+      "frase": "Da fuori puoi vedere sia la porta sia il compagno al centro. La prima lettura sta lì.",
       "incisioni": [
-        "bordovasca_giro_largo",
-        "raccordo218_110"
+        "v218_ps_132_perimetro"
       ],
-      "durataMs": 2689,
-      "finestraMs": 3600,
+      "durataMs": 4800,
+      "finestraMs": 18383,
+      "evento": "match:1:1",
+      "tempoMs": 10450,
+      "condizioni": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.perimeterReception"
+      ]
+    },
+    "pass:mancino": {
+      "tipo": "pass",
+      "voce": "analyst",
+      "frase": "Con un mancino cambia il lato su cui il difensore deve andare a prendere il braccio.",
+      "incisioni": [
+        "campo218_042"
+      ],
+      "durataMs": 4008,
+      "finestraMs": 12437,
       "evento": "match:1:4",
       "tempoMs": 16420,
       "condizioni": [
         "pass.receptionConfirmed",
         "pass.sameSequenceIdentity",
-        "pass.perimeterReception",
-        "pass.circulationEstablished",
-        "pass.shortConfirmed"
+        "pass.receiverLeftHanded"
       ]
     },
     "pass:circolazione": {
@@ -897,30 +891,12 @@
       ],
       "durataMs": 3193,
       "finestraMs": 3600,
-      "evento": "match:1:4",
-      "tempoMs": 16420,
+      "evento": "match:1:6",
+      "tempoMs": 26220,
       "condizioni": [
         "pass.receptionConfirmed",
         "pass.sameSequenceIdentity",
         "pass.circulationEstablished",
-        "pass.perimeterReception"
-      ]
-    },
-    "pass:ricezione": {
-      "tipo": "pass",
-      "voce": "play_by_play",
-      "frase": "C’è il compagno, la prende! Il compagno la prende fuori.",
-      "incisioni": [
-        "apertura218_001",
-        "diretta207_01_1"
-      ],
-      "durataMs": 3025,
-      "finestraMs": 3600,
-      "evento": "match:1:4",
-      "tempoMs": 16420,
-      "condizioni": [
-        "pass.receptionConfirmed",
-        "pass.sameSequenceIdentity",
         "pass.perimeterReception"
       ]
     },
@@ -934,8 +910,8 @@
       ],
       "durataMs": 2833,
       "finestraMs": 3600,
-      "evento": "match:1:4",
-      "tempoMs": 16420,
+      "evento": "match:1:6",
+      "tempoMs": 26220,
       "condizioni": [
         "pass.receptionConfirmed",
         "pass.sameSequenceIdentity",
@@ -953,8 +929,8 @@
       ],
       "durataMs": 2689,
       "finestraMs": 3600,
-      "evento": "match:1:4",
-      "tempoMs": 16420,
+      "evento": "match:1:6",
+      "tempoMs": 26220,
       "condizioni": [
         "pass.receptionConfirmed",
         "pass.sameSequenceIdentity",
@@ -971,7 +947,7 @@
         "diretta207_01_1"
       ],
       "durataMs": 2929,
-      "finestraMs": 3600,
+      "finestraMs": 21550,
       "evento": "match:1:1",
       "tempoMs": 10450,
       "condizioni": [
@@ -990,13 +966,51 @@
         "diretta207_01_1"
       ],
       "durataMs": 2713,
-      "finestraMs": 3600,
+      "finestraMs": 21550,
       "evento": "match:1:1",
       "tempoMs": 10450,
       "condizioni": [
         "pass.receptionConfirmed",
         "pass.sameSequenceIdentity",
         "pass.gainsDepth",
+        "pass.perimeterReception"
+      ]
+    },
+    "pass:metacampo:attacco": {
+      "tipo": "pass",
+      "voce": "play_by_play",
+      "frase": "Controlla nella metà d’attacco. Il compagno la prende fuori.",
+      "incisioni": [
+        "apertura218_075",
+        "diretta207_01_1"
+      ],
+      "durataMs": 3217,
+      "finestraMs": 4700,
+      "evento": "match:1:5",
+      "tempoMs": 21070,
+      "condizioni": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.attackingHalf",
+        "pass.perimeterReception"
+      ]
+    },
+    "pass:asse": {
+      "tipo": "pass",
+      "voce": "play_by_play",
+      "frase": "Eccolo in asse con la porta. Il compagno la prende fuori.",
+      "incisioni": [
+        "apertura218_101",
+        "diretta207_01_1"
+      ],
+      "durataMs": 2809,
+      "finestraMs": 3600,
+      "evento": "match:1:6",
+      "tempoMs": 26220,
+      "condizioni": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.centralLane",
         "pass.perimeterReception"
       ]
     },
@@ -1009,7 +1023,7 @@
         "live218_scarico_uno"
       ],
       "durataMs": 2881,
-      "finestraMs": 3600,
+      "finestraMs": 20720,
       "evento": "match:1:2",
       "tempoMs": 11280,
       "condizioni": [
@@ -1028,7 +1042,7 @@
         "diretta207_03_1"
       ],
       "durataMs": 2377,
-      "finestraMs": 3600,
+      "finestraMs": 4700,
       "evento": "match:1:5",
       "tempoMs": 21070,
       "condizioni": [
@@ -1048,7 +1062,7 @@
         "v218_ps_049_boa"
       ],
       "durataMs": 2497,
-      "finestraMs": 3600,
+      "finestraMs": 4700,
       "evento": "match:1:5",
       "tempoMs": 21070,
       "condizioni": [
@@ -1059,23 +1073,61 @@
         "pass.centerForwardReceived"
       ]
     },
-    "pass:metacampo:attacco": {
+    "pass:ala": {
       "tipo": "pass",
       "voce": "play_by_play",
-      "frase": "Controlla nella metà d’attacco. Riceve un mancino!",
+      "frase": "La gioca l’uomo di fascia. Il compagno la prende fuori.",
       "incisioni": [
-        "apertura218_075",
-        "raccordo218_132"
+        "apertura218_067",
+        "diretta207_01_1"
       ],
       "durataMs": 2785,
       "finestraMs": 3600,
-      "evento": "match:1:4",
-      "tempoMs": 16420,
+      "evento": "match:1:6",
+      "tempoMs": 26220,
       "condizioni": [
         "pass.receptionConfirmed",
         "pass.sameSequenceIdentity",
-        "pass.attackingHalf",
-        "pass.receiverLeftHanded"
+        "pass.fromWing",
+        "pass.perimeterReception"
+      ]
+    },
+    "pass:fascia": {
+      "tipo": "pass",
+      "voce": "play_by_play",
+      "frase": "La prende largo. Il compagno la prende fuori.",
+      "incisioni": [
+        "apertura218_103",
+        "diretta207_01_1"
+      ],
+      "durataMs": 2449,
+      "finestraMs": 4700,
+      "evento": "match:1:5",
+      "tempoMs": 21070,
+      "condizioni": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.wideReception",
+        "pass.perimeterReception"
+      ]
+    },
+    "pass:orientamento": {
+      "tipo": "pass",
+      "voce": "play_by_play",
+      "frase": "Ha ricevuto fronte alla porta. Il compagno la prende fuori.",
+      "incisioni": [
+        "apertura218_105",
+        "diretta207_01_1"
+      ],
+      "durataMs": 2905,
+      "finestraMs": 4700,
+      "evento": "match:1:5",
+      "tempoMs": 21070,
+      "condizioni": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.receiverFacingGoal",
+        "pass.perimeterReception"
       ]
     },
     "pass:uomo:piu": {
@@ -1087,7 +1139,7 @@
         "diretta207_01_1"
       ],
       "durataMs": 3529,
-      "finestraMs": 3600,
+      "finestraMs": 17550,
       "evento": "match:1:1",
       "tempoMs": 10450,
       "condizioni": [
@@ -1106,7 +1158,7 @@
         "diretta207_01_1"
       ],
       "durataMs": 3049,
-      "finestraMs": 3600,
+      "finestraMs": 17550,
       "evento": "match:1:1",
       "tempoMs": 10450,
       "condizioni": [
@@ -1125,7 +1177,7 @@
         "live218_laterale_due"
       ],
       "durataMs": 3481,
-      "finestraMs": 3600,
+      "finestraMs": 17550,
       "evento": "match:1:1",
       "tempoMs": 10450,
       "condizioni": [
@@ -1133,6 +1185,108 @@
         "pass.sameSequenceIdentity",
         "pass.fiveAgainstFive",
         "pass.crossedWidth"
+      ]
+    },
+    "save:ravvicinata": {
+      "tipo": "save",
+      "voce": "analyst",
+      "frase": "Da lì ha pochissimo tempo per reagire. Essere già sulla palla fa tutta la differenza.",
+      "incisioni": [
+        "v218_save_save_ravvicinata_b_01"
+      ],
+      "durataMs": 4944,
+      "finestraMs": 6737,
+      "evento": "match:1:2",
+      "tempoMs": 80700,
+      "condizioni": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "shot.actualCloseRangeOrigin"
+      ]
+    },
+    "save:vicino": {
+      "tipo": "save",
+      "voce": "analyst",
+      "frase": "Da così vicino è difficile perfino arrivarci. Lui riesce anche a tenerla.",
+      "incisioni": [
+        "campo218_027"
+      ],
+      "durataMs": 4392,
+      "finestraMs": 6737,
+      "evento": "match:1:2",
+      "tempoMs": 80700,
+      "condizioni": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "shot.actualCloseRangeOrigin"
+      ]
+    },
+    "save:superiorita": {
+      "tipo": "save",
+      "voce": "play_by_play",
+      "frase": "Li tiene a galla il portiere, con l'uomo in meno! L’attaccante era lì davanti!",
+      "incisioni": [
+        "live218_uomo_parata",
+        "esito218_031"
+      ],
+      "durataMs": 4369,
+      "finestraMs": 10000,
+      "evento": "match:1:2",
+      "tempoMs": 80700,
+      "condizioni": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.attackingNumericalAdvantage",
+        "shot.onePlayerAdvantageAtRelease",
+        "shot.actualCloseRangeOrigin"
+      ]
+    },
+    "save:palombella": {
+      "tipo": "save",
+      "voce": "analyst",
+      "frase": "La palombella ti chiede di aspettare. Se anticipi la spinta, la palla ti passa sopra.",
+      "incisioni": [
+        "v218_save_save_palombella_b_01"
+      ],
+      "durataMs": 5088,
+      "finestraMs": 6737,
+      "evento": "match:1:2",
+      "tempoMs": 80700,
+      "condizioni": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "shot.lobFlagAtRelease"
+      ]
+    },
+    "save:distanza": {
+      "tipo": "save",
+      "voce": "analyst",
+      "frase": "Da lontano la vede partire. L’importante è che quel primo intervento chiuda anche l’azione.",
+      "incisioni": [
+        "v218_save_save_distanza_b_01"
+      ],
+      "durataMs": 5016,
+      "finestraMs": 6737,
+      "evento": "match:1:2",
+      "tempoMs": 80700,
+      "condizioni": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "shot.distanceAtReleaseAboveConfiguredLongRangeThreshold"
       ]
     },
     "tempo:inizio": {
@@ -1143,50 +1297,12 @@
         "w7v104_period_start_play_by_play_001"
       ],
       "durataMs": 1128,
-      "finestraMs": 4500,
+      "finestraMs": 5567,
       "evento": "match:0:1",
       "tempoMs": 3000,
       "condizioni": [
         "period.newPeriodStarted",
         "period.actualNumber"
-      ]
-    },
-    "pass:asse": {
-      "tipo": "pass",
-      "voce": "play_by_play",
-      "frase": "Eccolo in asse con la porta. Il compagno la prende fuori.",
-      "incisioni": [
-        "apertura218_101",
-        "diretta207_01_1"
-      ],
-      "durataMs": 2809,
-      "finestraMs": 3000,
-      "evento": "match:0:8",
-      "tempoMs": 19233,
-      "condizioni": [
-        "pass.receptionConfirmed",
-        "pass.sameSequenceIdentity",
-        "pass.centralLane",
-        "pass.perimeterReception"
-      ]
-    },
-    "pass:orientamento": {
-      "tipo": "pass",
-      "voce": "play_by_play",
-      "frase": "Ha ricevuto fronte alla porta. Il compagno la prende fuori.",
-      "incisioni": [
-        "apertura218_105",
-        "diretta207_01_1"
-      ],
-      "durataMs": 2905,
-      "finestraMs": 3000,
-      "evento": "match:0:8",
-      "tempoMs": 19233,
-      "condizioni": [
-        "pass.receptionConfirmed",
-        "pass.sameSequenceIdentity",
-        "pass.receiverFacingGoal",
-        "pass.perimeterReception"
       ]
     },
     "substitution:completed": {
@@ -1285,22 +1401,6 @@
         "possession.defensiveRecoveryConfirmed",
         "recovery.playerAndTeamVerified",
         "recovery.stealConfirmed"
-      ]
-    },
-    "crossbar:legno": {
-      "tipo": "crossbar",
-      "voce": "play_by_play",
-      "frase": "Va a battere sulla traversa!",
-      "incisioni": [
-        "v218_crossbar_crossbar_legno_a_01"
-      ],
-      "durataMs": 1440,
-      "finestraMs": 1467,
-      "evento": "match:0:404",
-      "tempoMs": 672933,
-      "condizioni": [
-        "shot.actualGoalFrameContact",
-        "contact.correctGoalFramePart"
       ]
     },
     "possesso:breve": {

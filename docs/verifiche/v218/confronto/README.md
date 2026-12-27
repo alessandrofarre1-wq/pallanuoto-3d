@@ -1,17 +1,17 @@
 # Due gare complete, prima e dopo
 
-Confronto fra il commit `869e241107a52d046429c3d17bc43fc0974fa84a` e la regia con le prime 781 registrazioni nuove. Il banco ha giocato quattro tempi da tre minuti con due nazionali e due club. Entrambe le versioni hanno ricevuto la stessa sequenza di azioni per ciascuna gara, con disponibilità immediata degli MP3 e frequenza «Il giusto».
+Italia–Ungheria e Pro Recco–Brescia hanno giocato quattro tempi da tre minuti con la moviola attiva. Per ciascuna gara il banco ha passato gli stessi eventi e gli stessi intervalli al commit `869e241107a52d046429c3d17bc43fc0974fa84a` e alla versione con 1.266 nuove incisioni. La frequenza è «Il giusto» e tutti gli MP3 sono disponibili dall'inizio.
 
-| Gara | Chiamate avviate | Testi distinti | Frequenza del testo più ripetuto | Chiamate col nome del portiere dopo la parata | Punteggi numerici letti |
+| Gara | Chiamate avviate | Testi distinti | Frequenza del testo più ripetuto | Chiamate col nome del portiere dopo la parata | Chiamate con due parti entrate in voce |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Italia–Ungheria, 2–7 | 262 → 257 | 234 → 240 | 5 → 2 | 0 → 7 | 0 → 4 |
-| Pro Recco–Brescia, 7–3 | 263 → 264 | 225 → 242 | 4 → 3 | 0 → 6 | 0 → 3 |
+| Italia–Ungheria, 4–9 | 262 → 267 | 233 → 248 | 4 → 4 | 0 → 5 | 45 → 47 |
+| Pro Recco–Brescia, 11–4 | 266 → 277 | 241 → 253 | 3 → 4 | 0 → 3 | 49 → 52 |
 
-Le nuove incisioni entrano in 156 chiamate della prima partita e 168 della seconda. Nelle due gare si sentono rispettivamente 140 e 149 incisioni diverse del lotto nuovo. I conteggi dei testi ignorano punteggiatura, maiuscole e spaziatura. Una seconda frase viene contata solo quando il player ne autorizza l’avvio sullo stato corrente.
+Nella gara delle nazionali sono entrate 191 incisioni diverse del lotto nuovo in 188 chiamate. Nella gara dei club sono entrate 186 incisioni diverse in 191 chiamate. La tabella include anche le chiamate dei cognomi sentite in queste due gare. Il conteggio dei testi ignora punteggiatura, maiuscole e spaziatura. Una seconda frase entra nel conteggio quando il player ne autorizza l’avvio sullo stato corrente.
 
-| Ascolto | Versione precedente | Con le prime 781 registrazioni |
+| Ascolto | Versione precedente | Telecronaca aggiornata |
 | --- | --- | --- |
-| Italia–Ungheria, dal fischio del rigore alla ripresa | [31 s](italia-ungheria-prima.mp3) | [31 s](italia-ungheria-dopo.mp3) |
-| Pro Recco–Brescia, il gol di Granados | [30 s](recco-brescia-prima.mp3) | [30 s](recco-brescia-dopo.mp3) |
+| Italia–Ungheria, il cambio lato, il gol e il dato sulle superiorità | [35 s](italia-ungheria-prima.mp3) | [35 s](italia-ungheria-dopo.mp3) |
+| Pro Recco–Brescia, la deviazione sul tiro e il precedente della finale scudetto | [35 s](recco-brescia-prima.mp3) | [35 s](recco-brescia-dopo.mp3) |
 
-Gli estratti contengono le sole voci e conservano la distanza temporale fra le azioni. I quattro registri compressi in questa cartella riportano parole, condizioni, registrazioni e tempi dell’intera gara. Le istruzioni per generare e ripetere il confronto sono nel [banco di ascolto](../../../../strumenti/confronto-telecronaca/README.md).
+Gli estratti contengono le sole voci e conservano la distanza temporale fra le azioni. Le finestre sono 796.450–831.450 ms per le nazionali e 357.200–392.200 ms per i club. I quattro registri compressi in questa cartella riportano parole, condizioni, registrazioni e tempi dell’intera gara. Le stesse partite si possono rigenerare con il seme 41 e l’opzione `--replay`. [Banco di ascolto](../../../../strumenti/confronto-telecronaca/README.md)

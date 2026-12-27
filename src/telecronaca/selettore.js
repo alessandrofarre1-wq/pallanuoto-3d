@@ -197,9 +197,10 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
     if (sviluppi.some(c => descriveRitornoORilancio(c.phrase))) {
       // Fra un vero uno-due e «passaggio» viene prima lo sviluppo. Se il tema
       // è appena passato e la stessa azione ne offre un altro, cambia lettura.
-      const freschi = semantic ? preferFreshTopics(sviluppi, history, now, config) : sviluppi;
+      const freschi = semantic ? preferFreshTopics(pool, history, now, config) : pool;
       const specifici = freschi.filter(c => descriveRitornoORilancio(c.phrase));
-      pool = specifici.length ? specifici : freschi;
+      const altriSviluppi = freschi.filter(c => isMeaningfulPassPhrase(c.phrase));
+      pool = specifici.length ? specifici : altriSviluppi.length ? altriSviluppi : chooseNames(freschi);
     } else if (rilievo) {
       // Un cognome da solo non racconta la beduina; una parata generica
       // perde la seconda occasione. Alterna le letture ugualmente precise.
@@ -228,7 +229,12 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
       // una era di riserva. Un appoggio generico non copre il servizio al centro.
       const tecniche = pool.filter(c => isMeaningfulPassPhrase(c.phrase));
       const alCentro = tecniche.filter(c => c.phrase.requiredFacts.some(f => f === 'pass.centerReception' || f === 'pass.returnedOutside'));
-      const coerenti = alCentro.length ? alCentro : tecniche.length ? tecniche : pool;
+      // Due ricezioni consecutive libere non richiedono due sinonimi di
+      // «smarcato». Anche un semplice passaggio è una lettura alternativa
+      // quando tutti i rilievi tattici disponibili sono appena passati.
+      const fresche = semantic ? preferFreshTopics(pool, history, now, config) : pool;
+      const sviluppiFreschi = fresche.filter(c => isMeaningfulPassPhrase(c.phrase));
+      const coerenti = alCentro.length ? alCentro : sviluppiFreschi.length ? sviluppiFreschi : fresche;
       const usi = c => memory.timesHeard(c.phrase.speaker, [c.text]);
       const minimo = Math.min(...coerenti.map(usi));
       pool = coerenti.filter(c => usi(c) === minimo);

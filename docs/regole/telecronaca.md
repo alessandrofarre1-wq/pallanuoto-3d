@@ -14,6 +14,8 @@ La voce del gol può finire anche se si salta il replay. Il commento sulle immag
 Quando si pronuncia il risultato, il motore conserva le due cifre all’istante del gol e l’identità della squadra che ha segnato. Dopo «Accorciano!» si legge per prima la squadra che conduce. Con storia incompleta o durante lo spareggio si usano le chiamate adatte a quella fase. La memoria conta le letture effettivamente iniziate per alternare il punteggio e il racconto del gesto. Se gli stessi due giocatori si restituiscono spesso la palla, possono emergere il nome, il lato o un altro dettaglio verificato.
 
 Una coda come «con l’uomo addosso» completa un’informazione diversa dal fatto già annunciato. Al momento della ricezione si misurano il marcatore più vicino, la posizione e la direzione del corpo. L’abbinamento rispetta il soggetto, la durata dei file e il tempo ancora utile nella giocata. Le schede televisive integrali e degli highlights sono documentate nelle [verifiche v2.18](../verifiche/v218/riferimenti-televisivi.md).
+Gli originali SRT di Ale sono nel workspace condiviso, in `/workspace/fonti-pallanuoto/telecronaca/originali/`. Lo stesso archivio ha una copia ZIP e una revisione Git locale con il tag `sottotitoli-pallanuoto-originali`. Per ritrovare una fonte su un'altra macchina si può confrontare il nome e l'impronta SHA-256 con [l'indice dei 15 SRT](../verifiche/v218/indice-sottotitoli.json). Nel repository del gioco i minutaggi accompagnano i fatti raccontati.
+
 
 La preparazione a connessione lenta alterna i tipi d’azione e i primi nomi delle due squadre. Le nuove letture usano lo stesso archivio locale e i medesimi limiti di memoria del lettore.
 

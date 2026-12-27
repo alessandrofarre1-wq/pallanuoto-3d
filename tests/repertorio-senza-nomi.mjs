@@ -23,22 +23,22 @@ export function verificaRepertorio(frasi, durata, config) {
   const ammissibili = new Map(frasi.map(p => [p, ammissibile(p)]));
   const metadati = new Map();
   const aperture = new Map(), perVoce = new Map(), dallaPartita = new Set();
-  const frasiPerVoce = new Map();
-  for (const phrase of frasi) {
-    const key = phrase.speaker + ':' + phrase.event;
-    if (!frasiPerVoce.has(key)) frasiPerVoce.set(key,[]);
-    frasiPerVoce.get(key).push(phrase);
+  const cataloghi = new Map();
+  function candidati(voce, tipi) {
+    const chiave = [voce, ...tipi].join('|');
+    if (!cataloghi.has(chiave)) cataloghi.set(chiave, frasi.filter(p => p.speaker === voce && tipi.has(p.event)));
+    return cataloghi.get(chiave);
   }
   const nessunAscolto = () => 0;
   const perId = new Map(frasi.map(p => [p.id, p]));
   const compose = creaCompositore(frasi), note = new Map(), viste = new Set(), perTipo = new Map(), perTema = new Map();
   const esempi = new Map(), controllati = new Map(), ultimaAzione = new Map(), geometria = new Set();
-  function registra(e, sequenza, finestraOsservata) {
+  function registra(e, sequenza, finestraOsservata, daPartitaRegistrata = false) {
     if (!e || e.highlight || !ruoliAmmessi.includes(e.type) && !isGoalEvent(e) && !Number.isFinite(finestraOsservata)) return;
     const cfg = regiaDelMomento(config, e.context), tipi = new Set([e.type, ...e.alternativeTypes]);
     // Sul tiro in volo non si promette la seconda clip prima che sopraggiunga l'esito.
     if (isShotRelease(e) && !Number.isFinite(finestraOsservata)) return;
-    const chiave = JSON.stringify([finestraOsservata, e.type, e.alternativeTypes, e.facts.slice().sort(), e.context.phase, e.context.score, e.context.period,
+    const chiave = JSON.stringify([daPartitaRegistrata, finestraOsservata, e.type, e.alternativeTypes, e.facts.slice().sort(), e.context.phase, e.context.score, e.context.period,
       e.context.tightFinish, e.context.shotClock, e.context.replay?.remainingMs, e.context.quietAnalysisAllowed, e.context.quietKeeperOutlet,
       e.subjectIds, e.context.ball?.holder?.identity]);
     const mem = sequenza?.memoria ?? createMemory({ seed: 17 });
@@ -69,7 +69,7 @@ export function verificaRepertorio(frasi, durata, config) {
     // In diretta le risposte hanno il TTL del fatto o 6,5 secondi per la presa/passaggio.
     const attesaReplay = e.type === 'replay' ? Math.max(0, e.time - precedente.evento.time) : 0;
     const ritardoRisposta = Math.max(0, adesso - attesaReplay);
-    const scadenza = ['pass','save'].includes(e.type) ? 6500 : e.ttl;
+    const scadenza = ['pass', 'save'].includes(e.type) ? 6500 : e.ttl;
     if (ritardoRisposta >= scadenza) return;
     if (isGoalEvent(e) && cfg.preferReplayAnalysis && e.context.replay?.phase !== 'diretta') return;
     contaVoce('analyst', analisi, adesso);
@@ -86,10 +86,10 @@ export function verificaRepertorio(frasi, durata, config) {
     function contaVoce(voce, memory, time) {
       if (e.type === 'replay' && voce === 'play_by_play') return;
       const hist = memory.getHistory(), centro = e.type === 'pass' && e.facts.includes('pass.centerReception');
-      let pool = [...tipi].flatMap(tipo => frasiPerVoce.get(voce + ':' + tipo) || [])
-        .filter(p=>!p.subject || p.subject.id === e.subjectIds?.[p.subject.role]);
+      let pool = candidati(voce, tipi)
+        .filter(p => !p.subject || p.subject.id === e.subjectIds?.[p.subject.role]);
       if (voce === 'analyst' && isGoalEvent(e) && cfg.preferReplayAnalysis) {
-        pool = pool.filter(p=>p.editorialKind==='analysis' && p.requiredFacts?.includes('goal.confirmed') && p.requiredFacts.length>1);
+        pool = pool.filter(p => p.editorialKind === 'analysis' && p.requiredFacts?.includes('goal.confirmed') && p.requiredFacts.length > 1);
       }
       if ((centro || isShotRelease(e)) && voce === 'play_by_play') {
         const brevi = pool.filter(p => durata(p) <= 1400 && (!centro || p.requiredFacts.includes('pass.centerReception')) && eligiblePhrase(p, e, memory, time, cfg, hist).ok);
@@ -117,10 +117,10 @@ export function verificaRepertorio(frasi, durata, config) {
       if (inReplay) finestra = Math.min(finestra, (e.context.replay?.remainingMs || 0) - cfg.replayMarginMs - ritardo);
       const finestraRegia = Math.min(compositionWindowMs(e), finestra);
       if (Number.isFinite(finestraOsservata)) finestra = Math.min(finestra, finestraOsservata - ritardo);
-      else if (e.context.phase==='live' && ['pass','save'].includes(e.type)) {
-        const secondiRimasti = Math.min(e.context.clock,e.context.shotClock);
-        finestra = Math.min(finestra,secondiRimasti*1000 - ritardo);
-      } else finestra = Math.min(finestra,finestraRegia);
+      else if (e.context.phase === 'live' && ['pass', 'save'].includes(e.type)) {
+        const secondiRimasti = Math.min(e.context.clock, e.context.shotClock);
+        finestra = Math.min(finestra, secondiRimasti * 1000 - ritardo);
+      } else finestra = Math.min(finestra, finestraRegia);
       if (!Number.isFinite(finestra) || finestra <= 0) return;
       for (const primario of prime) {
         if (!Number.isFinite(durata(primario)) || durata(primario) <= 0 || durata(primario) > finestra) continue;
@@ -153,7 +153,7 @@ export function verificaRepertorio(frasi, durata, config) {
           const { parlato, key } = metadati.get(codice);
           if (soloCifre.test(key)) continue;
           if (!note.has(key)) note.set(key, parti.length);
-          if (!sequenza && Number.isFinite(finestraOsservata)) dallaPartita.add(key);
+          if (daPartitaRegistrata) dallaPartita.add(key);
           if (!perVoce.has(voce)) perVoce.set(voce, new Set());
           perVoce.get(voce).add(key);
           const tema = topicForPhrase(primario) || e.type;
@@ -172,7 +172,7 @@ export function verificaRepertorio(frasi, durata, config) {
   }
   const dimensioni = mappa => Object.fromEntries([...mappa].map(([k, v]) => [k, v.size]).sort((a, b) => b[1] - a[1]));
   return { registra, rapporto: () => ({ profilo: 'Normale', incontro: 'ITA-HUN', condizione: 'cache calda, frequenza e finestre di produzione',
-    esclusioni: ['cognomi e identificativi giocatore','testo variabile','lettura del tabellone','equivalenze di numeri, maiuscole e punteggiatura'],
+    esclusioni: ['cognomi e identificativi giocatore', 'testo variabile', 'lettura del tabellone', 'equivalenze di numeri, maiuscole e punteggiatura'],
     dallaPartitaRegistrata: dallaPartita.size, perVoce: dimensioni(perVoce),
     improntaTesti: createHash('sha256').update([...note.keys()].sort().join('\n')).digest('hex'),
     distinte: note.size, composte: [...note.values()].filter(n => n > 1).length, autonome: [...note.values()].filter(n => n === 1).length,
@@ -198,7 +198,7 @@ export function esercitaRicezioni(selezione, visita) {
   const gioco = { state: 'play', period: 2, clock: 110, shot: 22, time: 10, possTeam: att };
   const palla = { kind: null, state: 'held', holder: null, x: 0, z: 0 };
   const stato = () => snapshotMatch({ game: gioco, ball: palla, teams: squadre, halfLength: sede, halfWidth, periodLength: 180, generation: 1,
-    azione: avv.players.some(p=>p.excluded) && !att.players.some(p=>p.excluded) ? 'superiorita' : 'parita', centroInCampo: t => t.players.find(p => p.scheda.ruolo === 1) });
+    azione: avv.players.some(p => p.excluded) && !att.players.some(p => p.excluded) ? 'superiorita' : 'parita', centroInCampo: t => t.players.find(p => p.scheda.ruolo === 1) });
   let revisione = 0;
   const schemi = [
     [portiere, fuori[0], [-11, 0], [-6, 4]], [portiere, fuori[0], [-11, 1], [3, -5]],
@@ -217,27 +217,27 @@ export function esercitaRicezioni(selezione, visita) {
   }
   // Un terzo giocatore può fissarsi vicino alla boa. In inferiorità e
   // superiorità la rosa resta di sette corpi e uno è realmente escluso.
-  for (const assetto of ['superiorita','inferiorita','cinque','doppio-centro']) {
-    schemi.push([fuori[0],fuori[1],[2,5],[5,-7],assetto],
-      [fuori[0],boa,[3,-7],[10,1],assetto], [boa,fuori[0],[10,1],[4,7],assetto],
-      [portiere,fuori[1],[-11,0],[-5,4],assetto]);
+  for (const assetto of ['superiorita', 'inferiorita', 'cinque', 'doppio-centro']) {
+    schemi.push([fuori[0], fuori[1], [2, 5], [5, -7], assetto],
+      [fuori[0], boa, [3, -7], [10, 1], assetto], [boa, fuori[0], [10, 1], [4, 7], assetto],
+      [portiere, fuori[1], [-11, 0], [-5, 4], assetto]);
   }
-  for (const [mittente, ricevente, da, a, assetto='parita'] of schemi)
-    for (const marcatori of [0,1,2]) for (const fronte of [false,true]) for (const ultimoTratto of [false,true]) {
-    const secondi=ultimoTratto ? 5 : ['superiorita','inferiorita','cinque'].includes(assetto) ? 18 : 22;
+  for (const [mittente, ricevente, da, a, assetto = 'parita'] of schemi)
+    for (const marcatori of [0, 1, 2]) for (const fronte of [false, true]) for (const ultimoTratto of [false, true]) {
+    const secondi = ultimoTratto ? 5 : ['superiorita', 'inferiorita', 'cinque'].includes(assetto) ? 18 : 22;
     gioco.shot = secondi;
     gioco.time = 10;
     gioco.clock = 110;
-    if (sinistro && !sinistroInAcqua) att.players[att.players.findIndex(p=>p.uid===fuori[2].uid)] = ricevente===sinistro?sinistro:fuori[2];
-    for (const p of [...att.players,...avv.players]) p.excluded=false;
-    for (const [indice,p] of att.players.entries()) {
-      p.x = p.isGK ? -11 : 1+indice;
-      p.z = p.isGK ? 0 : (indice%2===0 ? -1 : 1)*(1+indice*.7);
+    if (sinistro && !sinistroInAcqua) att.players[att.players.findIndex(p => p.uid === fuori[2].uid)] = ricevente === sinistro ? sinistro : fuori[2];
+    for (const p of [...att.players, ...avv.players]) p.excluded = false;
+    for (const [indice, p] of att.players.entries()) {
+      p.x = p.isGK ? -11 : 1 + indice;
+      p.z = p.isGK ? 0 : (indice % 2 === 0 ? -1 : 1) * (1 + indice * .7);
     }
-    const terzo = att.players.find(p=>!p.isGK && p!==mittente && p!==ricevente);
-    if (assetto==='inferiorita' || assetto==='cinque')terzo.excluded=true;
-    if (assetto==='superiorita' || assetto==='cinque')avv.players[6].excluded=true;
-    if (assetto==='doppio-centro')Object.assign(terzo,{x:10,z:-1.6});
+    const terzo = att.players.find(p => !p.isGK && p !== mittente && p !== ricevente);
+    if (assetto === 'inferiorita' || assetto === 'cinque')terzo.excluded = true;
+    if (assetto === 'superiorita' || assetto === 'cinque')avv.players[6].excluded = true;
+    if (assetto === 'doppio-centro')Object.assign(terzo, { x: 10, z: -1.6 });
     const posizioniDifesa = [[12, 0], [7, 5], [5, -5], [6, 1], [9, -4], [2, 4], [4, -1]];
     for (const [indice, p] of avv.players.entries()) {
       const [x, z] = posizioniDifesa[indice];
@@ -264,12 +264,12 @@ export function esercitaRicezioni(selezione, visita) {
     try {
       function passa(da, a, permanenzaMs) {
         permanenza = permanenzaMs;
-        Object.assign(palla, {state:'flight',kind:'pass',holder:null,shooter:da,target:a});
+        Object.assign(palla, { state: 'flight', kind: 'pass', holder: null, shooter: da, target: a });
         emettiSegnale('pass_released', { shooter: snapshotPlayer(da), revision: ++revisione });
         gioco.time += .45;
         gioco.shot = secondi - (gioco.time - 10);
         gioco.clock = 110 - (gioco.time - 10);
-        Object.assign(palla, { state:'held',kind:null,holder:a });
+        Object.assign(palla, { state: 'held', kind: null, holder: a });
         emettiSegnale('ball_received', { receiver: snapshotPlayer(a), passRevision: revisione });
       }
       passa(mittente, ricevente, 380);
@@ -289,37 +289,37 @@ export function esercitaRicezioni(selezione, visita) {
   }
   // Il portiere può trattenere una presa pulita, permettendo a B di spiegare
   // il tiro appena fermato prima dell'apertura di un nuovo contropiede.
-  const estremi = selezione[1].rosa.filter(p=>p.ruolo>1);
-  const mani = ['D','S'].map(m=>estremi.find(p=>p.mano===m)).filter(Boolean);
-  for(const scheda of mani) for(const distanza of [3.3,8.7]) for(const lob of [false,true]) for(const uomoInPiu of [false,true]) {
-    const tiratore = avv.players.find(p=>p.scheda.id===scheda.id) || {...avv.players[1],scheda,mano:scheda.mano,name:scheda.nome};
-    if (!avv.players.includes(tiratore)) avv.players[1]=tiratore;
-    for (const [indice,p] of avv.players.entries())Object.assign(p,{excluded:false,x:1+indice,z:indice-3});
-    for (const p of att.players)p.excluded=false;
-    att.players.at(-1).excluded=uomoInPiu;
-    Object.assign(tiratore,{x:-sede+distanza,z:0});
-    Object.assign(portiere,{x:-11.8,z:0});
-    Object.assign(gioco,{time:80,clock:85,shot:24,possTeam:avv});
-    Object.assign(palla,{state:'flight',kind:'shot',holder:null,shooter:tiratore,daTiro:true,lob,skipped:false,
-      toccoPortiere:false,tipoTiro:uomoInPiu?'superiorita':'perimetro', revisioneTiro:++revisione,
-      tiroReplay:{uid:tiratore.uid,nome:tiratore.name,numero:tiratore.num,squadra:avv.codice,
-        tipo:lob?'shot':'polso',distanza,rigore:false}});
+  const estremi = selezione[1].rosa.filter(p => p.ruolo > 1);
+  const mani = ['D', 'S'].map(m => estremi.find(p => p.mano === m)).filter(Boolean);
+  for (const scheda of mani) for (const distanza of [3.3, 8.7]) for (const lob of [false, true]) for (const uomoInPiu of [false, true]) {
+    const tiratore = avv.players.find(p => p.scheda.id === scheda.id) || { ...avv.players[1], scheda, mano: scheda.mano, name: scheda.nome };
+    if (!avv.players.includes(tiratore)) avv.players[1] = tiratore;
+    for (const [indice, p] of avv.players.entries())Object.assign(p, { excluded: false, x: 1 + indice, z: indice - 3 });
+    for (const p of att.players)p.excluded = false;
+    att.players.at(-1).excluded = uomoInPiu;
+    Object.assign(tiratore, { x: -sede + distanza, z: 0 });
+    Object.assign(portiere, { x: -11.8, z: 0 });
+    Object.assign(gioco, { time: 80, clock: 85, shot: 24, possTeam: avv });
+    Object.assign(palla, { state: 'flight', kind: 'shot', holder: null, shooter: tiratore, daTiro: true, lob, skipped: false,
+      toccoPortiere: false, tipoTiro: uomoInPiu ? 'superiorita' : 'perimetro', revisioneTiro: ++revisione,
+      tiroReplay: { uid: tiratore.uid, nome: tiratore.name, numero: tiratore.num, squadra: avv.codice,
+        tipo: lob ? 'shot' : 'polso', distanza, rigore: false } });
     let notifica;
-    const esiti=[];
-    const osservatore=createCommentaryAdapter({readState:stato,now:()=>gioco.time*1000,
-      subscribeAnnouncements:ascolta=>{notifica=ascolta;return ()=>{};},
-      onEvent:e=>{if(e.type==='save')esiti.push(e);}});
+    const esiti = [];
+    const osservatore = createCommentaryAdapter({ readState: stato, now: () => gioco.time * 1000,
+      subscribeAnnouncements: ascolta => {notifica = ascolta; return () => {};},
+      onEvent: e => {if (e.type === 'save')esiti.push(e);} });
     try {
-      emettiSegnale('shot_released',{shooter:snapshotPlayer(tiratore),shot:snapshotShot(palla)});
-      gioco.time+=.7;
-      Object.assign(palla,{state:'held',kind:null,holder:portiere,toccoPortiere:true});
-      notifica('parata',null,{titolo:'Parata!',squadra:att,p:portiere,dettaglio:'presa',extra:{esitoConfermato:true}});
-      assert.equal(esiti.length,1);
+      emettiSegnale('shot_released', { shooter: snapshotPlayer(tiratore), shot: snapshotShot(palla) });
+      gioco.time += .7;
+      Object.assign(palla, { state: 'held', kind: null, holder: portiere, toccoPortiere: true });
+      notifica('parata', null, { titolo: 'Parata!', squadra: att, p: portiere, dettaglio: 'presa', extra: { esitoConfermato: true } });
+      assert.equal(esiti.length, 1);
       assert.ok(esiti[0].context.quietKeeperOutlet);
       // Il portiere controlla ancora il pallone a dieci secondi dalla parata.
-      Object.assign(gioco,{possTeam:att,time:gioco.time+10,clock:75,shot:14});
+      Object.assign(gioco, { possTeam: att, time: gioco.time + 10, clock: 75, shot: 14 });
       assert.ok(stato().quietKeeperOutlet);
-      visita(esiti[0],null,10000);
+      visita(esiti[0], null, 10000);
     } finally { osservatore.dispose(); }
   }
 

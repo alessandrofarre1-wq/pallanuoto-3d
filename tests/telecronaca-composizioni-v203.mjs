@@ -206,7 +206,7 @@ function verificaIncontro(teams, completo) {
     esercitaRicezioni(teams, certificatore.registra);
     const acquisita = JSON.parse(gunzipSync(readFileSync(new URL('./riferimenti/repertorio-ita-hun.json.gz', import.meta.url))));
     assert.deepEqual(acquisita.squadre, teams.map(t=>t.codice));
-    for (const { evento, finestraMs } of acquisita.eventi) certificatore.registra(evento, null, finestraMs);
+    for (const { evento, finestraMs } of acquisita.eventi) certificatore.registra(evento, null, finestraMs, true);
   }
   incontri.push({ squadra: state.matchId, coppie: partita.size });
 }

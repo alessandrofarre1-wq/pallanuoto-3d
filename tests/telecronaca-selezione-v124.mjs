@@ -483,4 +483,31 @@ check('dopo la parata col soggetto sottinteso viene prima il nome del portiere r
   assert.deepEqual(componiCon({ ...e, subjectIds: { goalkeeper: 'altro-portiere' } }), [frase, dettaglio]);
 });
 
+check('dopo aver detto che è libero non lo ripete con un sinonimo sullo scambio successivo', () => {
+  const aperture = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/diretta-estesa218.json', import.meta.url))).phrases;
+  const spazio = applicaCurazione(aperture).filter(p => p.raccordo?.posizione === 'apertura'
+    && p.requiredFacts.includes('pass.receiverInSpace'));
+  const appoggio = curated.find(p => p.id === 'w7v104_pass_play_by_play_002');
+  const opzioni = { config: { ...config, rotatePassCalls: true, passCooldownMs: 3900, meaningfulPassCooldownMs: 2600 } };
+  const memoria = createMemory(), pool = [appoggio, ...spazio], evento = {
+    type: 'pass', facts: [...passFacts, ...appoggio.requiredFacts, ...spazio[0].requiredFacts] };
+  const prima = choose(pool, evento, memoria, 0, opzioni).phrase;
+  assert.ok(spazio.includes(prima));
+  remember(memoria, prima, 0);
+  assert.equal(choose(pool, evento, memoria, 4500, opzioni).phrase, appoggio);
+});
+
+check('le registrazioni del fallo semplice ruotano anche tra lotti con etichette diverse', () => {
+  const d = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/diretta-estesa218.json', import.meta.url))).phrases;
+  const frasi = applicaCurazione(d).filter(p => p.event === 'ordinary_foul' && p.speaker === 'play_by_play');
+  const nuova = frasi.find(p => p.id === 'campo218_058'), precedente = frasi.find(p => p.id === 'v218_contesto_038');
+  assert.equal(topicForPhrase(nuova), topicForPhrase(precedente));
+  const evento = { type: 'ordinary_foul', facts: nuova.requiredFacts }, memoria = createMemory({ seed: 11 }), udite = new Set();
+  for (let i = 0; i < 10; i++) {
+    const t = i * 130000, p = choose(frasi, evento, memoria, t, { config: REGIA }).phrase;
+    udite.add(p.text); remember(memoria, p, t);
+  }
+  assert.ok(udite.size >= 7, [...udite]);
+});
+
 console.log(`PASS selezione v124: ${cases} gruppi; catalogo registrato e tempi controllati, nessuna certificazione di ascolto`);

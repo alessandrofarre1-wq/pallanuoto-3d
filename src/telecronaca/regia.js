@@ -43,9 +43,11 @@ export const isShotOutcome = event => SHOT_OUTCOMES.has(event.type);
 // Il rilancio appartiene già alla nuova azione. Una respinta in acqua
 // non offre lo stesso tempo per spiegare l’intervento del portiere.
 export function keeperAnalysisWindow(event, current) {
-  const keeper = event.subjectIds?.goalkeeper;
-  return event.type === 'save' && !event.highlight && event.facts?.includes('save.heldConfirmed')
-    && current.phase === 'live' && current.quietKeeperOutlet === true && current.ball?.state === 'held'
+  const ritorno = event.type === 'pass' && event.facts?.includes('pass.returnedToKeeper');
+  const parata = event.type === 'save' && event.facts?.includes('save.heldConfirmed');
+  const keeper = ritorno ? event.subjectIds?.receiver : event.subjectIds?.goalkeeper;
+  return (ritorno || parata) && !event.highlight && current.phase === 'live'
+    && current.quietKeeperOutlet === true && current.ball?.state === 'held'
     && !!keeper && current.ball.holder?.identity === keeper;
 }
 
@@ -168,7 +170,8 @@ export function staleReason(event, current, now, config, { playing = false, anal
       ? release.releaseKey !== latest.releaseKey : release?.revision !== latest?.revision;
     if (current.ball.state !== 'flight' || current.ball.kind !== 'shot' || changed) return 'stale-shot';
   }
-  if (analysis && event.type === 'save' && before.phase === 'live' && !keeperAnalysisWindow(event, current)) {
+  if (analysis && before.phase === 'live' && (event.type === 'save' || event.type === 'pass' && event.facts?.includes('pass.returnedToKeeper'))
+      && !keeperAnalysisWindow(event, current)) {
     return 'analysis-window-closed';
   }
   if (isGoalEvent(event)) {

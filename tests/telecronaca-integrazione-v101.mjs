@@ -1,3 +1,4 @@
+import { attendiArchivio } from '../strumenti/confronto-telecronaca/attendi-archivio.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -75,29 +76,6 @@ function checkCacheBudgets(audio) {
   assert.ok(audio.encodedBytes <= maxEncodedBytes && audio.peakEncodedBytes <= maxEncodedBytes, 'compressi e copie temporanee rientrano nei 12 MiB RAM');
   assert.equal(audio.maxPersistentBytes, maxPersistentBytes);
   assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 128 MiB su disco');
-}
-// Il trasferimento completo comprende migliaia di richieste reali. Lo stesso
-// limite di stallo vale dal primo all’ultimo file, anche sui runner più lenti.
-async function attendiArchivio(page, rosterKey = null) {
-  let precedente = { roster: null, disponibili: -1 };
-  try {
-    for (;;) {
-      const avanzamento = await page.waitForFunction(({ chiave, precedente }) => {
-        const { rosterKey, audio } = window.__pallanuoto.telecronaca.getDebug();
-        if (!audio || chiave && rosterKey !== chiave) return false;
-        if (audio.prepared || rosterKey !== precedente.roster || audio.availableClips !== precedente.disponibili) {
-          return { pronto: audio.prepared, roster: rosterKey, disponibili: audio.availableClips };
-        }
-        return false;
-      }, { chiave: rosterKey, precedente }, { timeout: 150000, polling: 1000 });
-      precedente = await avanzamento.jsonValue();
-      await avanzamento.dispose();
-      if (precedente.pronto) return;
-    }
-  } catch (error) {
-    const { audio, errors } = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
-    throw new Error(`Preparazione archivio: ${JSON.stringify({ audio, errors })}`, { cause: error });
-  }
 }
 async function settleAudio(page) {
   // Il clock finto non avanza durante la decodifica reale: la prova attende il

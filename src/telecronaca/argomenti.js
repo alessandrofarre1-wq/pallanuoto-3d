@@ -1,6 +1,21 @@
 // Classificazione editoriale, non osservazione del gioco: usa solo i metadati
 // della frase. Non legge il testo e non aggiunge fatti alle sue guardie.
 const ALIASES = Object.freeze({
+  'ordinary:foul:semplice': 'fallo:semplice',
+  'offensive:foul:possesso': 'fallo:attacco',
+  'center:steal:boa': 'recupero:boa',
+  'interception:anticipo': 'recupero:intercetto',
+  'block:muro': 'difesa:muro',
+  'corner:awarded:angolo': 'ripresa:angolo',
+  'crossbar:traversa': 'crossbar:legno',
+  'post:palo': 'post:legno',
+  'shot:clock:violation:tempo': 'possesso:scaduto',
+  'third:personal:foul:terzo': 'sanzione:terzo',
+  'shootout:save:parata': 'rigori:parato',
+  'shootout:missed:fuori': 'rigori:mancato',
+  'equalizer:rimonta': 'goal:rimonta',
+  'lead:change:sorpasso': 'goal:sorpasso',
+  'penalty:saved:trattenuta': 'penalty:saved:presa',
   'rigore:gol': 'goal:rigore',
   'replay:lontano:portiere:spostato': 'replay:lontano',
   'replay:tre:gol': 'replay:milestone',
