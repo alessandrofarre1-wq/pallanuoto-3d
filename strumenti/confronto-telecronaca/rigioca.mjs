@@ -7,8 +7,9 @@ import { createGunzip } from 'node:zlib';
 import { createInterface } from 'node:readline';
 import { execFileSync } from 'node:child_process';
 
-const [traccia, directory, uscita] = process.argv.slice(2);
-if (!traccia || !directory || !uscita) throw Error('Uso: node rigioca.mjs traccia.jsonl.gz checkout registro.json');
+const [traccia, directory, uscita, seme = '41'] = process.argv.slice(2);
+if (!Number.isSafeInteger(Number(seme))) throw Error('Il seme della regia deve essere un intero.');
+if (!traccia || !directory || !uscita) throw Error('Uso: node rigioca.mjs traccia.jsonl.gz checkout registro.json [seme-regia]');
 const root = resolve(directory), base = join(root, 'src', 'telecronaca');
 const codice = nome => import(pathToFileURL(join(base, nome + '.js')));
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -27,8 +28,8 @@ const { value: prima } = await righe.next();
 const info = JSON.parse(prima);
 const archivio = catalogoPartita({
   catalog: dati('frasi-audio-v123'), manifest: dati('audio-v123'), diretta: dati('diretta207'), bordovasca: dati('bordovasca'),
-  azioni: opzionale('azioni-live218'), bordocampo: opzionale('diretta-estesa218'), raccordi: opzionale('raccordi218'),
-  nomi: dati('nomi-audio-v121'), nomiInterpretati: dati('nomi-interpretati'), teams: info.teams,
+  azioni: opzionale('azioni-live218'), azioniDecisive: opzionale('azioni-decisive'), bordocampo: opzionale('diretta-estesa218'), raccordi: opzionale('raccordi218'),
+  nomi: dati('nomi-audio-v121'), nomiConAzione: opzionale('nomi-e-azioni'), nomiInterpretati: dati('nomi-interpretati'), teams: info.teams,
   schedeStoriche: dati('schede-storiche'), audioStorico: dati('audio-storico'), leggende: LEGGENDE,
   nazionali: json(join(root, 'src/dati/squadre.json')).squadre.map(s => s.codice),
   club: json(join(root, 'src/dati/club.json')).club.map(s => s.codice),
@@ -58,7 +59,7 @@ function registraParte(r, p) {
   const c = clips.get(chiave(p));
   r.clip.push(c.id); r.parole.push(c.text); r.kinds.push(p.kind || 'phrase'); r.urls.push(c.url);
   r.temi.push(p.topic); r.guardie.push(descrizioni.get(p.phraseId)?.requiredFacts || []);
-  r.durate.push(c.duration * 1000); r.tempoParti.push(ora);
+  r.durate.push(c.duration * 1000); r.tempoParti.push(ora); r.soggetti.push(p.subjectId || null);
 }
 const output = {
   supportsCompositions: true, durationMs: durata,
@@ -67,7 +68,7 @@ const output = {
     const pezzi = parti(u), e = u.sourceEvent;
     const r = { t: ora, event: u.eventType, period: u.context?.period, speaker: u.speaker, catena: e?.chainId,
       fact: e?.facts, identita: e?.subjectIds, idEvento: u.eventId, coppia: pezzi.map(p => p.text),
-      clip: [], parole: [], kinds: [], urls: [], temi: [], guardie: [], durate: [], tempoParti: [] };
+      clip: [], parole: [], kinds: [], urls: [], temi: [], guardie: [], durate: [], tempoParti: [], soggetti: [] };
     calls.push(r); registraParte(r, pezzi[0]);
     const a = { r, cb, pezzi, indice: 0, da: ora, fine: ora + durata(u), prossimo: Infinity };
     if (pezzi.length > 1) a.prossimo = ora + durata(pezzi[0]) + pausaFraIncisioni(pezzi[0], pezzi[1]);
@@ -87,7 +88,7 @@ const output = {
 };
 const engine = createCommentaryEngine({ phrases: [...applicaCurazione(archivio.phrases), ...archivio.storiche],
   clock: () => ora, output, onWake: () => { risveglio = true; },
-  config: { ...REGIA, ...FREQUENZE.normale, autoPump: false, familyCooldownMs: FAMIGLIE, seed: 41,
+  config: { ...REGIA, ...FREQUENZE.normale, autoPump: false, familyCooldownMs: FAMIGLIE, seed: Number(seme),
     seedPerMatch: true, replayAnalystChance: .85, nameShare: .4 } });
 function termina(a) { attiva = null; a.r.fine = ora; a.cb.onEnd(); }
 function avanza() {
@@ -116,7 +117,7 @@ for await (const riga of righe) {
 }
 engine.dispose();
 const frequenze = new Map();
-const nuovi = new Set([opzionale('azioni-live218'), opzionale('diretta-estesa218'), opzionale('raccordi218')]
+const nuovi = new Set([opzionale('azioni-decisive'), opzionale('nomi-e-azioni'), opzionale('azioni-live218'), opzionale('diretta-estesa218'), opzionale('raccordi218')]
   .flatMap(manifest => manifest?.clips.map(c => c.id) || []));
 const nuoveIncisioni = new Set();
 let conNuoveIncisioni = 0, portieriNominati = 0, tabelloniLetti = 0, dueParti = 0;
@@ -126,11 +127,11 @@ for (const c of calls) {
   const iniziate = c.clip.filter(id => nuovi.has(id));
   if (iniziate.length) conNuoveIncisioni++;
   for (const id of iniziate) nuoveIncisioni.add(id);
-  if (['penalty_saved', 'save'].includes(c.event) && c.kinds.includes('player_name')) portieriNominati++;
+  if (['penalty_saved', 'save', 'shootout_save'].includes(c.event) && c.kinds.some(k => k === 'player_name' || k === 'azione_con_nome')) portieriNominati++;
   if (c.guardie.some(g => g.some(f => f.startsWith('score.afterForScorer.')))) tabelloniLetti++;
   if (c.clip.length > 1) dueParti++;
 }
-const summary = { squadre: info.teams.map(t => t.codice), punteggio, eventi, calls: calls.length, diverse: frequenze.size,
+const summary = { seme: Number(seme), squadre: info.teams.map(t => t.codice), punteggio, eventi, calls: calls.length, diverse: frequenze.size,
   dueParti, portieriNominati, tabelloniLetti, conNuoveIncisioni, nuoveIncisioniDiverse: nuoveIncisioni.size,
   nomiSoli: calls.filter(c => c.kinds.length === 1 && c.kinds[0] === 'player_name').length,
   piu: [...frequenze].sort((a, b) => b[1] - a[1]).slice(0, 22) };

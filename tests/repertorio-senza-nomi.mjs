@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { creaCompositore, golDiSoloPunteggio } from '../src/telecronaca/composizioni.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
-import { analystAllowed, compositionWindowMs, isGoalEvent, isShotRelease, pausaFraIncisioni, regiaDelMomento, sanzioneConPocoTempo, speechDelay } from '../src/telecronaca/regia.js';
+import { codaDiRilascioIntera, rilascioInDiretta, analystAllowed, compositionWindowMs, isGoalEvent, isShotRelease, pausaFraIncisioni, regiaDelMomento, sanzioneConPocoTempo, speechDelay } from '../src/telecronaca/regia.js';
 import { eligiblePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
 import { aspettiGiaRaccontati } from '../src/telecronaca/dialogo.js';
-import { topicForPhrase } from '../src/telecronaca/argomenti.js';
+import { apertureDiTiroRapide, topicForPhrase } from '../src/telecronaca/argomenti.js';
 import { createCommentaryAdapter } from '../src/telecronaca/adapter.js';
 import { snapshotMatch, snapshotPlayer, snapshotShot } from '../src/telecronaca/contesto.js';
 import { emettiSegnale } from '../src/telecronaca/segnali.js';
@@ -17,12 +17,30 @@ const canonico = testo => testo.toLocaleLowerCase('it').normalize('NFC').replace
 const soloCifre = /^(?:(?:#|a|ad|pari|per|ora|siamo|sul|sull|è|e|il|risultato|tabellone|gol|reti|vantaggio|di|in|rete|pareggio|svantaggio|lunghezze)\s*)+$/u;
 const numerica = p => p.semanticGroup === 'gol:tabellone' || p.requiredFacts?.some(f => f.startsWith('score.afterForScorer.'));
 const ammissibile = p => p.kind !== 'player_name' && !p.subject && !p.variables?.length && !numerica(p) && !soloCifre.test(canonico(p.text));
-const ruoliAmmessi = ['pass', 'save', 'penalty_saved', 'ordinary_foul', 'offensive_foul', 'exclusion', 'penalty_awarded', 'timeout', 'period_end', 'period_start', 'sprint_won', 'goalkeeper_restart', 'corner_awarded', 'replay'];
+const ruoliAmmessi = ['pass', 'save', 'penalty_saved', 'ordinary_foul', 'offensive_foul', 'exclusion', 'penalty_awarded', 'timeout', 'period_end', 'period_start', 'sprint_won', 'goalkeeper_restart', 'corner_awarded', 'replay', 'second_personal_foul', 'third_personal_foul', 'player_returned'];
 
 export function verificaRepertorio(frasi, durata, config) {
   const ammissibili = new Map(frasi.map(p => [p, ammissibile(p)]));
   const metadati = new Map();
-  const aperture = new Map(), perVoce = new Map(), dallaPartita = new Set();
+  const aperture = new Map(), perVoce = new Map(), dallaPartita = new Set(), daCasiGuidati = new Set();
+  const eventiSpontanei = new Map();
+  const momenti = new Map(), momentiSpontanei = new Map(), nomiTiroGuida = new Set(), nomiTiroPartita = new Set();
+  const diceSuperiorita = f => f === 'power_play_goal' || f.startsWith('shot.') && /[Aa]dvantage/.test(f)
+    || /^sanction\.(?:sixAgainstFive|twoExtraPlayers|firstPowerPlay|secondPowerPlay|thirdPowerPlay)$/.test(f)
+    || /^reentry\.(?:backToEven|backToFullStrength|powerPlayExpiredScoreless|powerPlayLostPossession)$/.test(f);
+  function aggiungi(gruppi, chiave, testo) {
+    if (!gruppi.has(chiave)) gruppi.set(chiave,new Set());
+    gruppi.get(chiave).add(testo);
+  }
+  function momentoDi(e) {
+    if (isShotRelease(e)) return 'rilasci';
+    if (isGoalEvent(e)) return 'gol';
+    if (e.type==='save' || e.type==='penalty_saved') return 'parate';
+    if (e.type==='ordinary_foul') return 'falli ordinari';
+    if (e.type==='offensive_foul') return 'falli in attacco';
+    if (['exclusion','simultaneous_exclusions','second_personal_foul','third_personal_foul'].includes(e.type)) return 'espulsioni';
+    if (e.type==='player_returned') return 'rientri';
+  }
   const cataloghi = new Map();
   function candidati(voce, tipi) {
     const chiave = [voce, ...tipi].join('|');
@@ -33,12 +51,12 @@ export function verificaRepertorio(frasi, durata, config) {
   const perId = new Map(frasi.map(p => [p.id, p]));
   const compose = creaCompositore(frasi), note = new Map(), viste = new Set(), perTipo = new Map(), perTema = new Map();
   const esempi = new Map(), controllati = new Map(), ultimaAzione = new Map(), geometria = new Set();
-  function registra(e, sequenza, finestraOsservata, daPartitaRegistrata = false) {
+  function registra(e, sequenza, finestraOsservata, daPartitaRegistrata = false, finoAlProssimoEvento = 0) {
     if (!e || e.highlight || !ruoliAmmessi.includes(e.type) && !isGoalEvent(e) && !Number.isFinite(finestraOsservata)) return;
     const cfg = regiaDelMomento(config, e.context), tipi = new Set([e.type, ...e.alternativeTypes]);
     // Sul tiro in volo non si promette la seconda clip prima che sopraggiunga l'esito.
     if (isShotRelease(e) && !Number.isFinite(finestraOsservata)) return;
-    const chiave = JSON.stringify([daPartitaRegistrata, finestraOsservata, e.type, e.alternativeTypes, e.facts.slice().sort(), e.context.phase, e.context.score, e.context.period,
+    const chiave = JSON.stringify([daPartitaRegistrata, finestraOsservata, finoAlProssimoEvento, e.type, e.alternativeTypes, e.facts.slice().sort(), e.context.phase, e.context.score, e.context.period,
       e.context.tightFinish, e.context.shotClock, e.context.replay?.remainingMs, e.context.quietAnalysisAllowed, e.context.quietKeeperOutlet,
       e.subjectIds, e.context.ball?.holder?.identity]);
     const mem = sequenza?.memoria ?? createMemory({ seed: 17 });
@@ -93,7 +111,7 @@ export function verificaRepertorio(frasi, durata, config) {
       }
       if ((centro || isShotRelease(e) || sanzioneConPocoTempo(e)) && voce === 'play_by_play') {
         const brevi = pool.filter(p => durata(p) <= 1400 && (!centro || p.requiredFacts.includes('pass.centerReception')) && eligiblePhrase(p, e, memory, time, cfg, hist).ok);
-        if (brevi.length) pool = brevi;
+        if (brevi.length) pool = rilascioInDiretta(e,cfg) ? apertureDiTiroRapide(brevi,durata) : brevi;
       }
       const prime = new Set();
       const dettiDaA = voce === 'analyst' ? aspettiGiaRaccontati(e, hist, perId) : null;
@@ -123,11 +141,15 @@ export function verificaRepertorio(frasi, durata, config) {
       } else finestra = Math.min(finestra, finestraRegia);
       if (!Number.isFinite(finestra) || finestra <= 0) return;
       for (const primario of prime) {
-        if (!Number.isFinite(durata(primario)) || durata(primario) <= 0 || durata(primario) > finestra) continue;
+        const singola = rilascioInDiretta(e,cfg) && voce === 'play_by_play';
+        const finisceSulContatto = singola && finoAlProssimoEvento >= durata(primario) &&
+          codaDiRilascioIntera(durata(primario),finestra);
+        const spazio = finisceSulContatto ? Math.min(finoAlProssimoEvento,finestra + 700) : finestra;
+        if (!Number.isFinite(durata(primario)) || durata(primario) <= 0 || durata(primario) > spazio) continue;
         if (golDiSoloPunteggio(primario) && e.facts.some(f => f.startsWith('score.afterForScorer.')) && pool.some(p => numerica(p) && eligiblePhrase(p, e, memory, time, cfg, hist).ok)) continue;
         const accetta = altro => ammessaCoda(altro) && durata(primario) + durata(altro) + pausaFraIncisioni(primario, altro) <= finestraRegia;
         let gruppi;
-        const scelta = durata(primario) >= finestraRegia ? null : compose({ phrase: primario, event: e, accetta, random: primario === sceltaCronologica ? memory.random : () => .31,
+        const scelta = singola || durata(primario) >= finestraRegia ? null : compose({ phrase: primario, event: e, accetta, random: primario === sceltaCronologica ? memory.random : () => .31,
           usi: hist.length ? p => memory.timesHeard(voce, [p.text]) : nessunAscolto,
           usiCoppia: hist.length ? ps => memory.timesHeard(voce, ps.map(p => p.text)) : nessunAscolto,
           onChoices: g => {gruppi = g;} });
@@ -135,7 +157,7 @@ export function verificaRepertorio(frasi, durata, config) {
         const opzioni = gruppi || [[[primario]]];
         for (const gruppo of opzioni) for (const parti of gruppo) {
           const ms = parti.reduce((n, p, i) => n + durata(p) + (i ? pausaFraIncisioni(parti[i - 1], p) : 0), 0);
-          if (!Number.isFinite(ms) || ms <= 0 || ms > finestra) continue;
+          if (!Number.isFinite(ms) || ms <= 0 || ms > spazio) continue;
           // La preparazione finale della regia può sostituire un passaggio già
           // ripetuto. Contiamo solo il ramo che conserva esattamente il sorteggio.
           if (hist.length && voce === 'play_by_play' && e.type === 'pass' && (memory.chiamateAscoltate(voce, parti.map(p => p.text)) > 0
@@ -144,6 +166,9 @@ export function verificaRepertorio(frasi, durata, config) {
             continue;
           }
           if (sequenza ? primario === sceltaCronologica && (!scelta || scelta === parti) : !testimone || ms < testimone.ms) testimone = { evento: e, parti, ms };
+          if (singola && primario.kind === 'player_name' && primario.subject?.role === 'shooter') {
+            (daPartitaRegistrata ? nomiTiroPartita : nomiTiroGuida).add(canonico(primario.text));
+          }
           if (!parti.every(p => ammissibili.get(p))) continue;
           const codice = parti.map(p => p.id).join('|');
           if (!metadati.has(codice)) {
@@ -153,7 +178,20 @@ export function verificaRepertorio(frasi, durata, config) {
           const { parlato, key } = metadati.get(codice);
           if (soloCifre.test(key)) continue;
           if (!note.has(key)) note.set(key, parti.length);
-          if (daPartitaRegistrata) dallaPartita.add(key);
+          const momento=momentoDi(e);
+          const esplicita=parti.some(p=>p.requiredFacts?.some(diceSuperiorita)
+            && /superiorità|inferiorità|(?:uomo|uomini|giocat[oi]r[ei]|difensore) in (?:più|meno)|(?:sei|cinque) contro (?:sei|cinque|quattro)|parità numerica/iu.test(p.text));
+          if (momento) aggiungi(momenti,momento,key);
+          if (esplicita && e.type!=='pass') aggiungi(momenti,'superiorità esplicita',key);
+          if (daPartitaRegistrata) {
+            if (momento) aggiungi(momentiSpontanei,momento,key);
+            if (esplicita && e.type!=='pass') aggiungi(momentiSpontanei,'superiorità esplicita',key);
+          }
+          if (daPartitaRegistrata) {
+            dallaPartita.add(key);
+            if (!eventiSpontanei.has(e.type)) eventiSpontanei.set(e.type, new Set());
+            eventiSpontanei.get(e.type).add(key);
+          } else daCasiGuidati.add(key);
           if (!perVoce.has(voce)) perVoce.set(voce, new Set());
           perVoce.get(voce).add(key);
           const tema = topicForPhrase(primario) || e.type;
@@ -163,7 +201,7 @@ export function verificaRepertorio(frasi, durata, config) {
             if (!mappa.has(chiave)) mappa.set(chiave, new Set());
             mappa.get(chiave).add(key);
           }
-          if (!esempi.has(tema)) esempi.set(tema, { tipo: e.type, voce, frase: parlato, incisioni: parti.map(p => p.id), durataMs: ms, finestraMs: Math.round(finestra), evento: e.id, tempoMs: Math.round(e.time),
+          if (!esempi.has(tema)) esempi.set(tema, { tipo: e.type, voce, frase: parlato, incisioni: parti.map(p => p.id), durataMs: ms, finestraMs: Math.round(spazio), ...(finisceSulContatto ? {voloMs: Math.round(finestra)} : {}), evento: e.id, tempoMs: Math.round(e.time),
             condizioni: [...new Set(parti.flatMap(p => p.requiredFacts))] });
         }
       }
@@ -173,7 +211,10 @@ export function verificaRepertorio(frasi, durata, config) {
   const dimensioni = mappa => Object.fromEntries([...mappa].map(([k, v]) => [k, v.size]).sort((a, b) => b[1] - a[1]));
   return { registra, rapporto: () => ({ profilo: 'Normale', incontro: 'ITA-HUN', condizione: 'cache calda, frequenza e finestre di produzione',
     esclusioni: ['cognomi e identificativi giocatore', 'testo variabile', 'lettura del tabellone', 'equivalenze di numeri, maiuscole e punteggiatura'],
-    dallaPartitaRegistrata: dallaPartita.size, perVoce: dimensioni(perVoce),
+    dallaPartitaRegistrata: dallaPartita.size, perEventoDallaPartita: dimensioni(eventiSpontanei),
+    perMomento: dimensioni(momenti), perMomentoDallaPartita: dimensioni(momentiSpontanei),
+    tiratoriNominabiliNeiVoliMisurati: {spontanei:nomiTiroPartita.size,guidati:nomiTiroGuida.size},
+    daCasiGuidati: daCasiGuidati.size, soloDaCasiGuidati: note.size - dallaPartita.size, perVoce: dimensioni(perVoce),
     improntaTesti: createHash('sha256').update([...note.keys()].sort().join('\n')).digest('hex'),
     distinte: note.size, composte: [...note.values()].filter(n => n > 1).length, autonome: [...note.values()].filter(n => n === 1).length,
     scenari: Object.fromEntries(controllati), ricezioniOsservate: [...geometria].sort(), perEvento: dimensioni(perTipo), aperturePerTema: dimensioni(aperture), perTema: dimensioni(perTema), esempi: Object.fromEntries(esempi) }) };

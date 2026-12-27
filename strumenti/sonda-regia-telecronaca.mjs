@@ -14,6 +14,10 @@ const seconds = Number(option('secondi', '120'));
 assert.ok(Number.isFinite(seconds) && seconds >= 15 && seconds <= 180, 'Durata consentita: 15–180 s reali');
 const label = option('etichetta', 'regia-live');
 const seed = Number(option('seme', '41'));
+const fromCold = process.argv.includes('--archivio-freddo');
+const squadre = [option('casa', 'ITA'), option('ospite', 'HUN')];
+const porta = Number(option('porta', '4395'));
+assert.ok(Number.isInteger(porta) && porta > 0 && porta < 65536, 'Porta TCP non valida');
 const withoutDrawing = process.argv.includes('--senza-disegno');
 const withoutGpu = withoutDrawing || process.argv.includes('--senza-gpu');
 const save = path.resolve(option('salva', `/workspace/telecronaca-v123/${label}.json`));
@@ -35,7 +39,7 @@ for (const nome of await fs.readdir(cartellaDati)) {
     impronte.set(clip.sha256, elenco);
   }
 }
-const server = await preview({ root, build: { outDir: dist }, logLevel: 'warn', preview: { host: '127.0.0.1', port: 4395, strictPort: true } });
+const server = await preview({ root, build: { outDir: dist }, logLevel: 'warn', preview: { host: '127.0.0.1', port: porta, strictPort: true } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext({ viewport: { width: 844, height: 390 } });
 const page = await context.newPage();
@@ -43,7 +47,18 @@ const pageErrors = [], externalRequests = [];
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('request', request => { if (new URL(request.url()).origin !== new URL(server.resolvedUrls.local[0]).origin) externalRequests.push(request.url()); });
 try {
-  await page.addInitScript(({ seedValue, impronte, lunghezze }) => {
+  await page.addInitScript(({ seedValue, impronte, lunghezze, senzaGpu, senzaDisegno }) => {
+    if (senzaGpu) {
+      // Il primo fotogramma può compilare migliaia di shader nel renderer
+      // software. Disattiva subito lo stesso disegno che la sonda esclude in gara.
+      Object.defineProperty(window, '__pallanuoto', {
+        configurable: true, set(H) {
+          Object.defineProperty(window, '__pallanuoto', { value: H, configurable: true, writable: true });
+          H.renderer.render = () => {};
+          H.senzaDisegno = senzaDisegno;
+        },
+      });
+    }
     const registrazioni = new Map(impronte), dimensioni = new Set(lunghezze), voci = new WeakMap();
     const originale = BaseAudioContext.prototype.decodeAudioData;
     BaseAudioContext.prototype.decodeAudioData = function (bytes, ...callbacks) {
@@ -139,22 +154,34 @@ try {
         return files;
       },
     };
-  }, { seedValue: seed, impronte: [...impronte], lunghezze: [...lunghezze] });
+  }, { seedValue: seed, impronte: [...impronte], lunghezze: [...lunghezze], senzaGpu: withoutGpu, senzaDisegno: withoutDrawing });
   await page.goto(server.resolvedUrls.local[0] + '?debugTelecronaca=1', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  console.log('Pagina caricata, attendo i modelli.');
+  if (withoutGpu) {
+    await page.waitForFunction(() => window.__pallanuoto?.renderer, null, { timeout: 120000, polling: 100 });
+    await page.evaluate(noDrawing => {
+      const H = window.__pallanuoto;
+      H.renderer.render = () => {};
+      H.senzaDisegno = noDrawing;
+    }, withoutDrawing);
+  }
   await page.waitForFunction(() => window.__pallanuoto?.modelloPronto && window.__pallanuoto?.telecronaca, null, { timeout: 120000, polling: 100 });
-  await page.evaluate(({ noDrawing, noGpu }) => {
+  console.log('Modelli pronti.');
+  await page.evaluate(({ noDrawing, noGpu, squadre }) => {
     const H = window.__pallanuoto;
     if (noGpu) H.renderer.render = () => {};
     H.senzaDisegno = noDrawing;
     if (noGpu && !noDrawing) H.replay.forzaRegistrazione = true;
-    H.scegliSquadre('ITA', 'HUN'); H.game.autoplay = true; H.teams.forEach(t => { t.human = false; });
-  }, { noDrawing: withoutDrawing, noGpu: withoutGpu });
+    H.scegliSquadre(...squadre); H.game.autoplay = true; H.teams.forEach(t => { t.human = false; });
+  }, { noDrawing: withoutDrawing, noGpu: withoutGpu, squadre });
   // Il gesto vero lascia l'unlock dell'AudioContext nel percorso del gioco.
   await page.locator('#vHome [data-va="opzioni"]').click();
-  await attendiArchivio(page);
-  const archivio = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
-  if (!archivio.complete || !archivio.manifestClips || archivio.availableClips !== archivio.manifestClips) {
-    throw new Error(`Archivio vocale incompleto: ${archivio.availableClips}/${archivio.manifestClips}`);
+  if (!fromCold) {
+    await attendiArchivio(page);
+    const archivio = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
+    if (!archivio.complete || !archivio.manifestClips || archivio.availableClips !== archivio.manifestClips) {
+      throw new Error(`Archivio vocale incompleto: ${archivio.availableClips}/${archivio.manifestClips}`);
+    }
   }
   const initial = await page.evaluate(({ noDrawing, noGpu }) => {
     const H = window.__pallanuoto;
@@ -183,6 +210,7 @@ try {
     return { traceStartedAt: trace.startedAt, audio: H.telecronaca.getDebug().audio, bodyCount: H.allPlayers.length,
       drawingDisabled: noDrawing, gpuDisabled: noGpu, replayArchiveForced: H.replay.forzaRegistrazione, bodiesDisabled: H.senzaCorpi };
   }, { noDrawing: withoutDrawing, noGpu: withoutGpu });
+  console.log('Registrazione avviata.');
   const startedWall = Date.now();
   while (Date.now() - startedWall < seconds * 1000) {
     await new Promise(resolve => setTimeout(resolve, Math.min(10000, seconds * 1000 - (Date.now() - startedWall))));
@@ -218,16 +246,16 @@ try {
       cut: playedSeconds != null && playedSeconds + .08 < duration, stopReason: stopLog?.reason ?? null,
       onsetLatencyMs: Number.isFinite(clip.sourceEventTime) ? clip.startedAt - clip.sourceEventTime : null };
   });
-  const summary = { label, capturedWallSeconds: (output.endedAt - initial.traceStartedAt) / 1000,
+  const summary = { label, squadre, partenza: fromCold ? 'durante il caricamento' : 'archivio completo', capturedWallSeconds: (output.endedAt - initial.traceStartedAt) / 1000,
     realTime: true, realAudioContext: true, nativeRafPreserved: true, drawingDisabled: withoutDrawing,
     gpuDisabled: withoutGpu, source: 'existing dist, no build by this probe',
     gameSeconds: output.final.gameTime, score: output.final.score, spoken: clips.length,
     voices: Object.fromEntries(['play_by_play', 'analyst'].map(voice => [voice, clips.filter(c => c.speaker === voice).length])),
     completed: clips.filter(c => c.completed).length, cut: clips.filter(c => c.cut).length,
     unfinishedAtCaptureEnd: clips.filter(c => c.playedSeconds == null).length,
-    nameCalls: clips.filter(c => c.kind === 'player_name').length,
+    nameCalls: clips.filter(c => c.kind === 'player_name' || c.kind === 'azione_con_nome').length,
     uniqueTexts: new Set(clips.map(c => c.text)).size,
-    partialNameCalls: clips.filter(c => c.kind === 'player_name' && c.cut).length,
+    partialNameCalls: clips.filter(c => (c.kind === 'player_name' || c.kind === 'azione_con_nome') && c.cut).length,
     cinematicReplayObserved: output.trace.stateChanges.some(s => s.replay?.fase === 'replay'),
     explicitLimits: ['Nessun ascolto umano certificato.', 'Il mix è registrato dal grafo WebAudio del browser, non da microfono o telefono.',
       'Le osservazioni degli eventi non pronunciati sono campionate ogni 200 ms; start/stop delle voci sono intercettati esattamente.',

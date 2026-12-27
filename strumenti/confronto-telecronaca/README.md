@@ -17,3 +17,13 @@ Con l’opzione `--replay` alla fine del comando di acquisizione, il banco ripro
 Quando si confrontano reperti già acquisiti, entrambi i checkout ricevono tutti i fatti della traccia, compresi quelli che una versione più vecchia ignora. Per provare un fatto aggiunto dopo l’acquisizione occorre rigenerare la traccia con l’adapter aggiornato.
 
 Per controllare come si alternano i due cronisti, `node strumenti/confronto-telecronaca/dialoghi.mjs dopo.json` elenca le risposte tecniche alla chiamata immediatamente precedente, con le parole e la pausa misurata. Richiede che tutte le registrazioni avviate siano arrivate fino in fondo e riguardino la stessa azione. Segnala a parte le composizioni in cui la regia ha rinunciato a un’appendice prima di farla partire. Per i file disponibili in `public` controlla la durata decodificata effettiva in caso di differenza con il contenitore MP3. Il conteggio delle coppie distinte ignora cognomi e letture del tabellone e si può fare su più registri insieme. Questi dialoghi si misurano separatamente dalle battute di una singola voce.
+
+Per il confronto fra tiri, parate, gol, falli e superiorità si può passare a `rigioca.mjs` un quarto argomento, il seme della regia. La fisica viene dalla traccia e resta uguale. `azioni-decisive.mjs` legge uno o più registri generati col banco aggiornato e verifica l’identità dei nomi avviati sui passaggi della prima voce. Conta i testi dopo aver escluso il solo cambio di cognome e la lettura del punteggio. La riga delle superiorità può comprendere un tiro o un gol già presente nella rispettiva categoria.
+
+Per provare quanto entra in voce mentre il telefono sta ancora scaricando le incisioni, eseguire sul gioco costruito:
+
+```sh
+node strumenti/sonda-regia-telecronaca.mjs --archivio-freddo --casa=ITA --ospite=HUN --secondi=95 --salva=partita.json
+```
+
+La sonda apre Chromium con un profilo vuoto e la telecronaca attiva su «Il giusto». Al primo gesto avvia il caricamento e subito dopo la partita. Salva il mix registrato dall’uscita WebAudio e associa le clip iniziate alla loro impronta. La cronologia delle partite su browser segue l’orologio e i fotogrammi effettivi. Per confrontare esattamente lo stesso tiro in due versioni si usano le tracce acquisite e il banco descritto sopra.
