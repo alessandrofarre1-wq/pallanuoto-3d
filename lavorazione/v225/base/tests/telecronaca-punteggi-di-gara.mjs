@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { creaCompositore, indiceComposizioni } from '../src/telecronaca/composizioni.js';
+import { createCommentaryEngine } from '../src/telecronaca/engine.js';
 import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
 import { resolvePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
@@ -57,5 +58,19 @@ for (const [i,r] of autentiche.entries()) {
   }
 }
 assert.ok(nuoveSentite.size>=5 && precedentiSentite.size>=5, 'Nuove letture di punteggio e vecchie letture sul gol in concorrenza');
+
+const nuova=phrases.find(p=>p.id==='tab223_01_00_1');
+const secca={...nuova,id:'tabellone-alternativo',text:'Uno a zero!',semanticGroup:'gol:tabellone',requiredFacts:['goal.confirmed','score.afterForScorer.1-0']};
+const heard=new Set();
+for(let seed=1;seed<=60;seed++){
+  const engine=createCommentaryEngine({phrases:applicaCurazione([nuova,secca]),clock:()=>1000,
+    output:{canPlay:()=>true,durationMs:()=>950,play:u=>{heard.add(u.phraseId);return {stop(){}};}},
+    config:{naturalEditorial:true,rotateDecisiveCalls:true,composeCalls:true,seed:seed*16497}});
+  const context={matchId:'prova',phase:'live',state:'play',period:1,score:[1,0]};
+  engine.reset(context.matchId);engine.setContext(context);
+  engine.push({id:'goal',matchId:'prova',type:'lead_change',facts:nuova.requiredFacts,context,period:1,time:1000,priority:100,ttl:9000});
+  engine.dispose();
+}
+assert.deepEqual([...heard].sort(),[secca.id,nuova.id].sort(),'il player può sia leggere il tabellone sia pronunciare la nuova incisione per intero');
 
 console.log('1210 prese autonome: risultato dal punto di vista del marcatore, dettaglio effettivo e singola enunciazione.');

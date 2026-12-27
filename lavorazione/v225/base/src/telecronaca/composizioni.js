@@ -270,6 +270,8 @@ function ecoRaccordo(a, b) {
 // Il tabellone può dire da solo «Quattro pari!». Quando A sta già spiegando
 // una parità o un vantaggio semplice, accostare entrambe le letture fa eco.
 export function golDiSoloPunteggio(frase) {
+  // Una lettura già incisa con il numero si ascolta intera anche quando è fredda.
+  if (frase.semanticGroup?.startsWith('gol:punteggio:')) return false;
   const fatti = frase.requiredFacts || [];
   return frase.speaker === 'play_by_play' && frase.kind !== 'player_name' && isGoalEvent({type:frase.event})
     && fatti.includes('goal.confirmed') && prioritaRaccontoEsito(frase) === 0
