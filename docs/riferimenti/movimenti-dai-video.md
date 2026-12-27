@@ -60,7 +60,23 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
 - **Scivolamento all’indietro con la palla protetta**: «viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell’avversario, in modo da
   avere più visuale». Nel gioco dalla v2.11: lo fa il computer quando è marcato davanti a un braccio.
 - **Finte**: da prendere dai video, di tipi diversi, per avere variabilità. Nel gioco dalla v2.10 le quattro del video delle finte varie (di lato, larga e bassa,
-  corta, con l’addome); restano la finta mentre si scivola e «finta e passa al centro».
+  corta, con l’addome); dalla v2.14 le gambe lavorano mentre si finta, anche spostandosi.
+
+## Gli ultimi video d’attacco (27/12)
+- Ale sui video «riceve, scivola, si gira e passa al centro», «di fronte al portiere e passaggio laterale» e «scivola e passaggio laterale»: «sono movimenti comuni
+  durante il gioco. Soprattutto di approccio all'attacco. Non sono per "scappare" dal difensore»; «al massimo sono passaggi tra posizione 2, 3 e 4». Nessun
+  movimento nuovo: giro palla e scivolamenti ci sono già. Lo scivolamento lungo dopo la ricezione, provato, è stato tolto (23,5 a partita, tiri da 44,0 a 34,8).
+- **Gira il difensore e tira**: già nel gioco con il dribbling (v1.84), l’alzata dal nuoto, la palla alzata dall’acqua e il tiro fino al costume. Su 4 partite fra
+  computer: 2 dribbling riusciti a partita, tutti in ripartenza, partiti fra 9,6 e 20,6 m dalla porta; dopo, su 8, cinque passaggi, un tiro, una palla persa e
+  un fallo subito.
+- **Finte spostandosi in verticale nelle quattro direzioni**: un atleta, palla alta, petto fuori, gambe che girano sempre a grandi falcate, ginocchio davanti alto e
+  gamba dietro distesa; andando avanti si allunga con il braccio libero sull’acqua, andando indietro una gamba distesa in basso e indietro fa da appoggio. Nel gioco
+  dalla v2.14 le gambe lavorano mentre si tiene TIRO (prima ferme); non ancora le gambe diverse secondo la direzione e il braccio in appoggio.
+- **Scivolamento in orizzontale, salita sulle anche e finta**: disteso a pelo d’acqua con la palla avanti, poi su in verticale con la palla alta e finta. I pezzi ci
+  sono (scivolamenti v2.11 e v2.13, alzata, finte): nessun movimento nuovo.
+- **Scivolamenti, finte e passaggi fra 2, 3 e 4** e **finta e passaggio al centro**: tre giocatori che si passano la palla fintando; chi finta attira il difensore e
+  serve il centro. Nel gioco: giro palla, finte con un motivo (v2.07), «finta e poi passa» al 15% per scelta di Ale, servizio al centroboa.
+- I 14 video arrivati il 25/12 sono tutti passati.
 
 ## Nuoto, ricezione da dietro e giro (26/12)
 Un attaccante nuota, il passaggio gli arriva da dietro. Si gira con il petto verso chi guarda e la testa all’indietro, allunga il braccio in alto e indietro mentre
