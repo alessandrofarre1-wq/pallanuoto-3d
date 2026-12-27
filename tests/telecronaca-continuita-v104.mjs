@@ -45,7 +45,8 @@ const a=teams[0].players[1],b=teams[0].players[2];a.z=-4;b.z=4;b.x=3;
 pass(a,b,1);assert.equal(events.at(-1).facts.includes('pass.circulationEstablished'),false);
 assert.ok(events.at(-1).facts.includes('pass.crossedWidth'));assert.ok(events.at(-1).facts.includes('pass.longConfirmed'));
 pass(b,a,2);assert.ok(events.at(-1).facts.includes('pass.circulationEstablished'));
-game.possTeam=teams[1];adapter.poll();game.possTeam=teams[0];adapter.poll();pass(a,b,3);
+game.possTeam=teams[1];ball.holder=teams[1].players[1];adapter.poll();
+game.possTeam=teams[0];ball.holder=a;adapter.poll();pass(a,b,3);
 assert.equal(events.at(-1).facts.includes('pass.circulationEstablished'),false,'cambio possesso azzera la sequenza');adapter.dispose();
 
 let now=0,active=null,peak=0;const spoken=[];

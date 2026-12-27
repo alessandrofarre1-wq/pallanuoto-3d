@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.19 — La telecronaca segue lo sviluppo dell’azione](versioni/v219-telecronaca-diretta.md).
 - [v2.18 — Il marcatore cambia lato con il salto](versioni/v218-salto-marcatore.md).
 - [v2.17 — Il rilancio del portiere](versioni/v217-rilancio-portiere.md).
 - [v2.16 — Installazione su telefono e tablet e fonti per argomento](versioni/v216-installazione-crediti.md).

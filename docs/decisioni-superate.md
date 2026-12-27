@@ -1,3 +1,7 @@
+## v2.19 — Chiamate del tiro e salto del replay
+
+All’inizio della gara il nome o un annuncio generico potevano avere precedenza sul gesto già riconosciuto. La regia ora può dire subito «Palombella!» o «Beduina!». Prima anche un annuncio del gol in diretta poteva spezzarsi premendo Salta sul replay. Ora il salto chiude il commento sulle immagini e lascia finire l’annuncio del gol.
+
 ## v2.18 — Da dietro il marcatore girava sempre a nuoto
 
 Fino alla v2.17 chi marcava il centroboa, se non gli era davanti, cambiava lato solo a nuoto, girandogli al largo. Dalla v2.18, quando è un passaggio a portare la palla dall’altra parte, salta come nel video di Ale del 27/12 (`DUELLO_VIDEO.salto`); con la palla in mano a qualcuno gira ancora a nuoto.
