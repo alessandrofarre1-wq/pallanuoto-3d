@@ -173,5 +173,28 @@
     "rmsMaxDbfs": -17.81,
     "ritocchi": [],
     "sha256Verificati": 5
+  },
+  "riscontroDelParlato": {
+    "metodo": "Decodifica dei file MP3 distribuiti. Riconoscimento automatico in italiano con Vosk e secondo riscontro mirato con Whisper small, senza trascrizione attesa nel prompt.",
+    "clipTecnicheControllate": 176,
+    "battuteConNumeri": 21,
+    "battuteConNumeriConfermati": 21,
+    "incipitPregaraControllati": 5,
+    "clipNominativeACampione": 22,
+    "clipTecnicheConSecondoRiscontro": 24,
+    "limiti": "La verifica automatica dei cognomi può produrre omofoni. Non certifica la pronuncia nativa di tutte le 854 voci del repertorio.",
+    "riemissioni": [
+      {
+        "id": "vasca222_tiro_40",
+        "testo": "Beduina!",
+        "stessoId": true,
+        "durataPrecedenteManifestS": 0.936,
+        "durataFinaleManifestS": 0.936,
+        "durataFinaleAscoltoS": 0.87,
+        "hashMP3Finale": "7c2cbcad02e238d8e81d9a45d580a2bef0179a63bd58113c927c58a5de087292",
+        "confronto": "A seguito del neutro «Al tiro», la versione precedente veniva trascritta «vedo ina». Il testo riconosciuto della versione finale è «Beduina».",
+        "cambiamentoConteggi": 0
+      }
+    ]
   }
 }
