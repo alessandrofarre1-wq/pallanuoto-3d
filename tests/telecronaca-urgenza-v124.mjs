@@ -267,4 +267,30 @@ await test('una seconda clip non partita resta inedita; un nuovo passaggio chiud
   assert.equal(analystAllowed(secondo,quieto,storia),true);
   assert.equal(analystAllowed(secondo,{...quieto,quietAnalysisAllowed:false},storia),false);
 });
+await test('espulsione con sei secondi di possesso: finisce la chiamata breve ed entra il gol', () => {
+  const lungo = {...phrase('lunga','exclusion'),editorialValue:10};
+  const breve = {...phrase('breve','exclusion'),editorialValue:6};
+  const goal = phrase('rete','goal');
+  const durate={lunga:1890,breve:1080,rete:1200};
+  const inGioco={...base,state:'play',shotClock:6};
+  let fineDellaVoce;
+  const iniziate=[],precedenze=[];
+  const f=fixture([lungo,breve,goal],{durationMs:u=>durate[u.phraseId],
+    play(u,cb){iniziate.push(u.phraseId);fineDellaVoce=cb.onEnd;
+      return {stop(){},finishAtBoundary(grado){precedenze.push(grado);}};}});
+  f.engine.configure({naturalEndings:true});
+  f.engine.setContext(inGioco);f.push('e','exclusion',{context:inGioco});f.engine.pump();
+  assert.deepEqual(iniziate,['breve']);
+  // Il gol arriva durante la frase. L'output restituisce la voce sul confine
+  // effettivo, e il gol resta in testa anche se il possesso è già cambiato.
+  f.setTime(510);
+  const gol={...inGioco,phase:'pause',state:'stop',score:[1,0],possession:1};
+  f.engine.setContext(gol);f.push('g','goal',{context:gol});f.engine.pump();
+  assert.deepEqual(iniziate,['breve']);assert.deepEqual(precedenze,['gol']);
+  f.setTime(1080);fineDellaVoce();f.engine.pump();assert.deepEqual(iniziate,['breve','rete']);
+  const g=fixture([lungo,breve],{durationMs:u=>durate[u.phraseId]});
+  const pausa={...inGioco,phase:'pause',state:'stop'};
+  g.engine.setContext(pausa);g.push('pausa','exclusion',{context:pausa});g.engine.pump();
+  assert.equal(g.calls[0].u.phraseId,'lunga','a gioco fermo c’è spazio per la sanzione completa');
+});
 console.log(`PASS urgenza v124: ${cases} gruppi, output controllato, nessuna valutazione acustica`);

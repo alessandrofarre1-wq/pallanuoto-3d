@@ -2,6 +2,8 @@
 
 La v2.18 usa i 15 SRT condivisi da Ale, con 17.454 blocchi di sottotitoli. [Fonti ed esempi con il minutaggio](riferimenti-televisivi.md).
 
+[Ascolta 44 secondi del mix della partita, dal primo possesso alla parata di Vogel](diretta-in-vasca.mp3). La registrazione proviene da Web Audio in Chromium, con le voci e il suono della vasca ai livelli del gioco. [Misura della continuità del parlato](continuita.md).
+
 ## Cosa cambia all’ascolto
 
 - Sul tiro, «Beduina!» o «Palombella!» può identificare subito il gesto. Sulla parata, il nome è quello del portiere. Un rimbalzo della stessa palla conserva l’identità del tiro.

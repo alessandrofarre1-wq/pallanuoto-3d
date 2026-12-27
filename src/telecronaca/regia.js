@@ -17,7 +17,14 @@ export function pausaFraIncisioni(prima, dopo) {
   if (prima.kind === 'player_name' || dopo.kind === 'player_name') return 65;
   return prima.speaker === 'analyst' ? 220 : 145;
 }
-export function compositionWindowMs(event) {
+export function sanzioneConPocoTempo(event, context = event.context) {
+  return ['exclusion', 'second_personal_foul', 'third_personal_foul', 'penalty_awarded'].includes(event.type)
+    && context?.phase === 'live' && context.state === 'play'
+    && Number.isFinite(context.shotClock) && context.shotClock > 0 && context.shotClock <= 7;
+}
+
+export function compositionWindowMs(event, context = event.context) {
+  if (sanzioneConPocoTempo(event, context)) return 1400;
   if (event.type === 'shot' || event.type.startsWith('shot_') || event.alternativeTypes?.includes('shot')) return 2400;
   if (event.type === 'pass') return 3600;
   if (['replay', 'timeout', 'match_end', 'match_end_draw'].includes(event.type)) return 6800;

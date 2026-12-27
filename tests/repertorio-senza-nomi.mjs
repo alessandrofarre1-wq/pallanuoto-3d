@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { creaCompositore, golDiSoloPunteggio } from '../src/telecronaca/composizioni.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
-import { analystAllowed, compositionWindowMs, isGoalEvent, isShotRelease, pausaFraIncisioni, regiaDelMomento, speechDelay } from '../src/telecronaca/regia.js';
+import { analystAllowed, compositionWindowMs, isGoalEvent, isShotRelease, pausaFraIncisioni, regiaDelMomento, sanzioneConPocoTempo, speechDelay } from '../src/telecronaca/regia.js';
 import { eligiblePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
 import { aspettiGiaRaccontati } from '../src/telecronaca/dialogo.js';
 import { topicForPhrase } from '../src/telecronaca/argomenti.js';
@@ -91,7 +91,7 @@ export function verificaRepertorio(frasi, durata, config) {
       if (voce === 'analyst' && isGoalEvent(e) && cfg.preferReplayAnalysis) {
         pool = pool.filter(p => p.editorialKind === 'analysis' && p.requiredFacts?.includes('goal.confirmed') && p.requiredFacts.length > 1);
       }
-      if ((centro || isShotRelease(e)) && voce === 'play_by_play') {
+      if ((centro || isShotRelease(e) || sanzioneConPocoTempo(e)) && voce === 'play_by_play') {
         const brevi = pool.filter(p => durata(p) <= 1400 && (!centro || p.requiredFacts.includes('pass.centerReception')) && eligiblePhrase(p, e, memory, time, cfg, hist).ok);
         if (brevi.length) pool = brevi;
       }

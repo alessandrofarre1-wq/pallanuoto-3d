@@ -13,6 +13,13 @@ const names=await load('nomi-audio-v121.json');
 const phrases=applicaCurazione(catalog.phrases.filter(p=>ids.includes(p.id)));
 const clips=[...manifest.clips.filter(c=>[...ids,'w7v102_goal_score_001'].includes(c.phraseId)), names.clips.find(c=>c.text==='Kovacs.')];
 assert.equal(phrases.length,3);assert.equal(clips.length,5);
+const daSonda = ['apertura218_096','v218_ps_028_cambio_lato'];
+const estesa = await load('diretta-estesa218.json');
+for (const id of daSonda) {
+  const clip = estesa.clips.find(c => c.id === id);
+  assert.ok(clip, id); clips.push(clip);
+}
+
 const server=await createServer({logLevel:'error',server:{host:'127.0.0.1',port:0}});
 let browser;
 try{
@@ -102,6 +109,25 @@ try{
     await until(()=>voce.ended);
     const breve=plans.at(-1);
 
+    // Nel mix della partita queste due frasi si fermavano fra verbo e
+    // complemento. Nel browser si ascolta la stessa registrazione per intero,
+    // anche se arriva una sanzione o il gol prima dell’ultima parola.
+    const dalGioco=[];
+    for (const [id, da, precedenza] of [
+      ['apertura218_096', .19, 'azione'],
+      ['v218_ps_028_cambio_lato', .73, 'gol'],
+    ]) {
+      const tipo=clips.find(c=>c.id===id);
+      const handle=audio.play(tipo), prima=sources.at(-1);
+      const esitoSuPcm=fineRegistrazione(prima.buffer,da,precedenza);
+      await until(()=>ctx.currentTime-prima.start>=da);
+      handle.finishAtBoundary(precedenza);
+      await until(()=>prima.ended);
+      const fineAudio=prima.nativeStop??(prima.start+prima.duration);
+      dalGioco.push({id,modo:esitoSuPcm.modo,perdita:prima.duration-(fineAudio-prima.start),
+        ritardo:esitoSuPcm.posizione-da});
+    }
+
     // Il tasto salta le immagini. Seguiamo la registrazione effettiva già
     // partita in diretta, anche se la regia televisiva è passata al replay.
     async function golESalto(salta) {
@@ -124,7 +150,7 @@ try{
       await until(()=>active===0);
     }
     engine.dispose();audio.dispose();await ctx.close();
-    return {before,after,lastWords,urgent,silence,breve,saltoGol,immediate,peak};
+    return {before,after,lastWords,urgent,silence,breve,dalGioco,saltoGol,immediate,peak};
   },{phrases,clips});
   assert.ok(result.before.playedMs<450);
   assert.ok(Math.abs(result.after.playedMs-result.after.fullMs)<100);
@@ -140,6 +166,10 @@ try{
   assert.equal(result.breve.mode,'intera');assert.ok(result.breve.delayMs<=580);
   assert.ok(result.saltoGol.prima.ascoltataMs<result.saltoGol.prima.interaMs);
   assert.equal(result.saltoGol.dopo.ascoltataMs,result.saltoGol.dopo.interaMs);
+  for (const r of result.dalGioco) {
+    assert.equal(r.modo,'intera',r.id);assert.ok(Math.abs(r.perdita)<.01,r.id);
+    assert.ok(r.ritardo <= (r.id === 'apertura218_096' ? 1.26 : 1.06),r.id);
+  }
   assert.equal(result.peak,1);
   for(const stop of Object.values(result.immediate)){assert.equal(stop.active,0);assert.ok(stop.delayMs<25);}
   console.log('PASS fine delle parole e precedenza al gol su Web Audio',JSON.stringify(result));

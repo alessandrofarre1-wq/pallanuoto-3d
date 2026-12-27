@@ -5,7 +5,7 @@ import { creaCompositore, golDiSoloPunteggio } from './composizioni.js';
 import { eligiblePhrase, resolvePhrase, selectPhrase } from './selettore.js';
 import { EVENTO_STORICO, finestraStoricaValida, preferenzaStorica, schedaStoricaAmmessa } from './storico.js';
 import { createScheduler } from './scheduler.js';
-import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isShotOutcome, isShotRelease, isUrgentEvent, keeperAnalysisWindow, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
+import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isShotOutcome, isShotRelease, isUrgentEvent, keeperAnalysisWindow, prepareEvent, regiaDelMomento, sanzioneConPocoTempo, speechDelay, staleReason } from './regia.js';
 
 // Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
 // Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
@@ -138,7 +138,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     });
   }
   function availableWindow(event, time, analysis, startedAt = time) {
-    let ms = compositionWindowMs(event) - Math.max(0, time - startedAt);
+    let ms = compositionWindowMs(event, context) - Math.max(0, time - startedAt);
     if (Number.isFinite(event.maxDurationMs)) ms = Math.min(ms, event.maxDurationMs - Math.max(0, time - event.time));
     if (settings.fitReplayWindow && context.phase === 'replay' && (analysis || event.type === 'replay')) {
       if (!Number.isFinite(context.replay?.remainingMs)) return 0;
@@ -314,7 +314,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // La ricezione interna può sfociare subito in un tiro: privilegia la
         // chiamata breve sul centro, già pronta, senza sacrificare la varietà.
         const alCentro = event.type === 'pass' && event.facts.includes('pass.centerReception');
-        if (settings.naturalEditorial && !analysis && !item.pending && !event.highlight && (alCentro || event.alternativeTypes.concat(event.type).includes('shot'))) {
+        const sanzioneInAcqua = sanzioneConPocoTempo(event, context);
+        if (settings.naturalEditorial && !analysis && !item.pending && !event.highlight
+            && (alCentro || sanzioneInAcqua || event.alternativeTypes.concat(event.type).includes('shot'))) {
           const ready = pool.filter(phrase => {
             if (phrase.matchEligible === false || alCentro && !phrase.requiredFacts?.includes('pass.centerReception')) return false;
             const resolved = resolvePhrase(phrase, event);
