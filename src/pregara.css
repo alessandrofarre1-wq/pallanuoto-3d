@@ -105,10 +105,11 @@ body.pregara :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#
 .ptv-confronto tbody th { padding: .32em .55em; color: #d3e2e8; font-size: clamp(11px, 1.25vw, 15px); line-height: 1.08; font-weight: 580; }
 .ptv-confronto tbody td { padding: .16em 0; }
 .ptv-confronto tbody tr:first-child > * { padding-top: .33em; }
-.ptv-dato { display: grid; grid-template-columns: minmax(0, 1fr) 3.2ch; column-gap: .35em; align-items: center; font-size: clamp(16px, 1.95vw, 24px); }
+.ptv-dato { display: grid; grid-template-columns: minmax(0, 1fr) minmax(var(--ptv-cifre,3.2ch), max-content); column-gap: .35em; align-items: center; font-size: clamp(16px, 1.95vw, 24px); }
+#pregaraGrafica[data-tipo="forma"] .ptv-dato { --ptv-cifre: 4ch; font-weight: 780; }
 .ptv-dato .ptv-valore { grid-column: 2; grid-row: 1; text-align: right; color: #f0fffc; line-height: 1; letter-spacing: -.035em; font-weight: 780; }
 .ptv-dato .ptv-traccia { grid-column: 1; grid-row: 1; display: block; height: clamp(4px, .7vh, 6px); background: #4a636c; }
-.ptv-confronto td:last-child .ptv-dato { grid-template-columns: 3.2ch minmax(0, 1fr); }
+.ptv-confronto td:last-child .ptv-dato { grid-template-columns: minmax(var(--ptv-cifre,3.2ch), max-content) minmax(0, 1fr); }
 .ptv-confronto td:last-child .ptv-valore { grid-column: 1; text-align: left; color: #fff6e9; }
 .ptv-confronto td:last-child .ptv-traccia { grid-column: 2; }
 .ptv-barra { display: block; height: 100%; margin-left: auto; background-color: var(--casa); transform-origin: right center; }

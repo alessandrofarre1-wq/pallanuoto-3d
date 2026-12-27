@@ -260,7 +260,7 @@ try {
       for (const nome of nomi) assert.equal(await box.getByRole('columnheader',{name:nome,exact:true}).count(),1);
       assert.equal(await box.locator('.ptv-emblema[aria-hidden="true"] svg').count(),2);
       const labels = tipo==='forma'?['Segnati','Subiti']:['Portiere','Difensore di boa','Centroboa','Perimetro'];
-      const m = await box.evaluate(el=>{
+      const misuraCartello = el=>{
         const tavola=el.querySelector('table'), r=el.getBoundingClientRect();
         const celle=Array.from(tavola.tBodies[0].rows,row=>[row.cells[0],row.cells[2]].map(c=>{
           const traccia=c.querySelector('.ptv-traccia'), barra=traccia.firstElementChild;
@@ -269,12 +269,15 @@ try {
           }),
             p:barra.getBoundingClientRect().width/traccia.getBoundingClientRect().width, nascosta:traccia.getAttribute('aria-hidden')};
         }));
-        return {celle, contesto:tavola.caption.innerText, squadre:Array.from(tavola.tHead.querySelectorAll('.ptv-nome'),n=>n.textContent),
+        const celleFuori = Array.from(el.querySelectorAll('th,td')).filter(n=>n.scrollWidth>n.clientWidth+1)
+          .map(n=>n.textContent + ' (' + n.scrollWidth + ' su ' + n.clientWidth + ' px)');
+        return {celle, celleFuori, contesto:tavola.caption.innerText, squadre:Array.from(tavola.tHead.querySelectorAll('.ptv-nome'),n=>n.textContent),
           intero:r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
             Array.from(el.querySelectorAll('.ptv-stagione')).every(n=>n.getClientRects().length===1) &&
-            Array.from(el.querySelectorAll('th,td')).every(n=>n.scrollWidth<=n.clientWidth+1) && el.scrollWidth<=el.clientWidth+1};
-      });
-      assert.deepEqual(m.squadre,nomi);assert.ok(m.intero,'Cartello o cella fuori quadro '+width+' '+tipo);
+            celleFuori.length===0 && el.scrollWidth<=el.clientWidth+1};
+      };
+      const m = await box.evaluate(misuraCartello);
+      assert.deepEqual(m.squadre,nomi);assert.ok(m.intero,'Cartello o cella fuori quadro '+width+' '+tipo+' '+m.celleFuori.join(', '));
       assert.match(m.contesto,tipo==='forma'?/Serie A1 · Ultime 2 gare/:/scala 100/);
       assert.equal(m.celle.length,labels.length);
       for(const [i,riga] of m.celle.entries()) for(const [lato,cella] of riga.entries()) {
@@ -284,6 +287,12 @@ try {
         assert.equal(cella.nascosta,'true');
         assert.ok(Math.abs(cella.p-v/scala)<.001, 'Barra fuori scala '+tipo+' '+v);
         if(v===0)assert.equal(cella.p,0);
+      }
+      if(width===667 && tipo==='forma') {
+        await box.evaluate(el=>{el.style.fontFamily='monospace';});
+        const larghe = await box.evaluate(misuraCartello);
+        assert.ok(larghe.intero,'Media decimale fuori quadro con cifre larghe: '+larghe.celleFuori.join(', '));
+        await box.evaluate(el=>{el.style.removeProperty('font-family');});
       }
       if(foto)await box.screenshot({path:foto+'/'+tipo+'-'+width+'.png'});
     }
