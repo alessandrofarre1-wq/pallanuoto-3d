@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {GESTO} from '../src/ritmo.js';
+import {CARICHE} from '../src/taratura.js';
 
 const arg=n=>process.argv.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3);
 const soloFoto=process.argv.includes('--solo-foto');
@@ -271,12 +272,12 @@ try{
     const m=await page.evaluate(({mano,dir})=>window.__finta.rilasciaPresto(mano,dir),{mano,dir});
     rilasciPrecoci.push(m);const id='rilascio precoce/'+mano+'/'+dir,potenza=.4*GESTO/.9;   // v1.57: la carica corre con i gesti
     verifica(Math.abs(m.tenuta-.4)<1e-6&&Math.abs(m.carica-.4*GESTO)<1e-6,id+': pressione mantenuta .4s');
-    verifica(['shot','torsione'].includes(m.rilascio.gesto)&&m.rilascio.wind===0&&Math.abs(m.rilascio.potenza-potenza)<1e-6,
+    verifica(['shot','torsione'].includes(m.rilascio.gesto)&&m.rilascio.wind===CARICHE.tenuta&&Math.abs(m.rilascio.potenza-potenza)<1e-6,
       id+': rilascio avvia subito il tiro con potenza .4 × GESTO/.9');
     verifica(m.lanci.length===1&&m.lanci[0].kind==='shot'&&m.lanci[0].libera&&Math.abs(m.lanci[0].potenza-potenza)<1e-6,
       id+': un tiro reale alla potenza prevista');
-    verifica(m.lanci.length===1&&m.lanci[0].tempo-m.rilasciato<=m.rilascio.frusta+1/30+1e-6,
-      id+': lancio entro la frusta, senza attendere il completamento ingresso');
+    verifica(m.lanci.length===1&&m.lanci[0].tempo-m.rilasciato<=m.rilascio.wind+m.rilascio.frusta+1/30+1e-6,
+      id+': lancio entro carica (v2.26: la palla va dietro la testa) e frusta, senza attendere il completamento ingresso');
   }
   if(!soloFoto)for(const mano of ['D','S']){
     const s=await page.evaluate(m=>window.__finta.serieLibera(m),mano);

@@ -1,0 +1,9 @@
+# v2.26 — Ogni tiro si carica dietro la testa
+Richiesta di Ale: «A me il tiro attuale del gioco non piace. Soprattutto quello sotto porta dove in pratica il giocatore pur stando praticamente fermo riesce a imprimere una forza pazzesca alla palla. Il movimento dovrebbe almeno portare il pallone dietro la testa per poi far partire il tiro. Stessa cosa per un tiro con le finte da fuori».
+Cosa cambia: prima di partire la palla va dietro la testa in un movimento solo, il petto si apre di fianco alla porta, la spalla libera va avanti e il corpo torna di fronte prima del braccio. Vale per il tocco di TIRO, TIRO tenuto, il tiro dopo le finte e i tiri del computer. Il tocco è anche un po’ più piano.
+Numeri, prima e adesso: palla dietro la testa nel tocco da 3 metri 24 e 49 cm, dopo le finte da fuori 53 e 65 (mancini 15 e 67), tenendo TIRO 6 e 64; dal comando allo stacco del tocco 0,15 e 0,30 s; velocità del tocco 17,5 e 16,0 m/s, del tiro pieno uguale (24-25).
+Restano veloci il tocco sulla respinta, la seconda conclusione (la palla parte entro 0,6 s) e il tiro al volo; alza e tira, rigore, beduina, sciarpa e girata hanno il loro gesto e la loro forza di prima.
+Otto partite Italia–Ungheria: gol 17,2 a squadra (prima 17,1), tiri 42,8 (41,6), tiri in gol 40,1% (41,0%): nessun numero da compensare.
+Disegno: la palla resta nella mano, mano e avambraccio non girano di scatto, polso e gomito dentro la guida delle giunture; la spalla la supera all’inizio come nella posa di prima.
+Verifiche in locale: lint, la nuova `npm run tiro-caricato` (otto casi, destro e mancino) e oltre settanta prove collegate, tutte passate; in sette prove i tempi o le posizioni di partenza seguono la carica più lunga ([quali e perché](../decisioni-superate.md)).
+Non fatto: dallo stesso video, il braccio largo e basso attorno al difensore e il tiro a rimbalzo dopo le finte, che sono la prossima.

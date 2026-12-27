@@ -10,7 +10,7 @@ import { faseSmarcamento } from './smarcamento.js';
 import { staccoDi, staccoServibile, vaRovesciato } from './gesti-acqua.js';
 import { scivoloDi, scivoloServibile } from './scivolo-fianco.js';
 import { giroCompiuto, penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
-import { ALZA_TIRA, FINTA_DIETRO, GIRATA_TIRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
+import { ALZA_TIRA, CARICHE, FINTA_DIETRO, GIRATA_TIRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
@@ -82,7 +82,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
     if(st.ferma) ferma=FINTA_DIETRO.ferma;
     recupero=(FINTA_MOVIMENTO.recupero+A.ritorno*largo)*cadenza+ferma;
   }
-  const frusta = kind==='fake'?(FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo)*cadenza:kind==='pass' ? (rovesciato?ROVESCIATO.frusta:0.09) : kind==='polso' ? 0.11 : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
+  const frusta = kind==='fake'?(FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo)*cadenza:kind==='pass' ? (rovesciato?ROVESCIATO.frusta:0.09) : kind==='polso' ? (wind>=CARICHE.respinta?0.15:0.11) : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
   let pronto;
   if(kind==='fake'){
     // strumenti e prove possono fissare anche il lato (window.__formaFinta.lato: 0 avanti e indietro, 1 di lato attraverso il corpo,

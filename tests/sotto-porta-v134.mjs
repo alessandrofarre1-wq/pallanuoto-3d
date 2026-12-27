@@ -133,7 +133,7 @@ try{
     assert.ok(c.daRespinta,'la presa conta come respinta ripresa');
     assert.equal(c.gesto,'shot',`verso ${c.dir}, a ${c.d} m: tira subito (${JSON.stringify(c)})`);
     assert.equal(c.atto?.motivo,'respinta','motivo del tiro: respinta');
-    // reazione, carica (polso 0,15 s, tap-in 0,04 s) e frusta: la palla parte entro 0,6 s (prima il centroboa in lotta passava o la perdeva)
+    // reazione, carica (polso 0,20 s dalla v2.26, tap-in 0,04 s) e frusta: la palla parte entro 0,6 s (prima il centroboa in lotta passava o la perdeva)
     assert.ok(c.dopo<=0.6,`la palla parte entro 0,6 s (${c.dopo} s)`);
     if(c.d<RESPINTA.tapIn){
       assert.equal(c.tipo,'tapin','vicinissimo è un tap-in');

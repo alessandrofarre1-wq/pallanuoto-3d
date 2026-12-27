@@ -121,13 +121,14 @@ function aggiornaTiroTenuto(p,dt,passa,lob,dopoGiro=false){
       if(scelta==='lob'){ palombella(p,aimZ); return true; }
       if(scelta){ tiroSpeciale(p,scelta,aimZ); return true; }
       // Il polso rimane utile vicino alla porta: meno potenza, stessa mira.
-      const pw=.42;p.chargeT=pw*TIRO_COMANDO.carica;
+      // Beduina, sciarpa e girata hanno il loro gesto: tempi e forza di prima.
+      const schiena=diSchiena(kind),pw=schiena?CARICHE.potenzaSchiena:CARICHE.potenzaPolso;p.chargeT=pw*TIRO_COMANDO.carica;
       // v1.11 (CARICHE): il tempo del dito sul tasto conta nella carica, che dura almeno CARICHE.polso (prima sempre 0,04 s dopo il rilascio)
-      startAct(p,diSchiena(kind)?kind:'polso',Math.max(CARICHE.tocco,CARICHE.polso-carica),()=>doShoot(p,pw,false,aimZ,{polso:true,dopoFinta}),null,miraComandoZ(aimZ));
+      startAct(p,schiena?kind:'polso',schiena?Math.max(CARICHE.tocco,.15-carica):Math.max(CARICHE.rilascio,CARICHE.polso-carica),()=>doShoot(p,pw,false,aimZ,{polso:true,dopoFinta}),null,miraComandoZ(aimZ));
     }else{
       const pw=Math.min(1,carica/TIRO_COMANDO.carica);
       const torsione=kind==='shot'&&((p.mira0&&aimZ!==null&&Math.sign(aimZ)!==p.mira0)||inp.sprint);
-      startAct(p,torsione?'torsione':kind,0,()=>doShoot(p,pw,false,aimZ,{torsione}),null,miraComandoZ(aimZ));
+      startAct(p,torsione?'torsione':kind,diSchiena(kind)||c.alzaTira?0:CARICHE.tenuta,()=>doShoot(p,pw,false,aimZ,{torsione}),null,miraComandoZ(aimZ));
     }
     return true;
   }
