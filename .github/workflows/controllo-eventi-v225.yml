@@ -1,0 +1,36 @@
+name: Eventi di gioco e primi caricamenti
+on:
+  push:
+    branches: [codex/archivio-incisioni-v223]
+    paths: ['lavorazione/v225/PROVA-EVENTI']
+permissions:
+  contents: read
+jobs:
+  eventi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 32fd825bcae2255dd6b912d0966ce69bad0c585d
+          path: gioco
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: studio
+          sparse-checkout: lavorazione/v225
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gioco/package-lock.json
+      - working-directory: gioco
+        run: |
+          rsync -a ../studio/lavorazione/v225/base/ ./
+          python3 ../studio/lavorazione/v225/operazioni/nomi.py
+          python3 ../studio/lavorazione/v225/operazioni/squadre.py .
+          python3 ../studio/lavorazione/v225/operazioni/primi-nomi.py .
+          npm ci --no-audit --no-fund
+          node tests/telecronaca-eventi-v123.mjs
+          node tests/telecronaca-esiti-nominali-v225.mjs
+          node tests/telecronaca-precarico-nomi-v225.mjs
