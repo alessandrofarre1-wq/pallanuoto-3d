@@ -30,10 +30,10 @@ const pacco = { manifest, catalog:dati('frasi-audio-v123'), diretta:dati('dirett
 const server=await createServer({ server:{middlewareMode:true,hmr:false,watch:null}, appType:'custom',logLevel:'error' });
 let categorie, regia, leggende;
 try {
-  const {squadre,club,tutti}=await server.ssrLoadModule('/src/dati/rose.js');
+  const {squadre,club,rosa}=await server.ssrLoadModule('/src/dati/rose.js');
   ({LEGGENDE:leggende}=await server.ssrLoadModule('/src/dati/leggende.js'));
   ({REGIA:regia}=await server.ssrLoadModule('/src/telecronaca/avvio.js'));
-  const squadra=t=>({...t,rosa:tutti(t.codice)});
+  const squadra=t=>({...t,rosa:rosa(t.codice)});
   categorie={nazionali:squadre.map(squadra),club:club.map(squadra),leggende:leggende.map(squadra)};
 } finally { await server.close(); }
 
@@ -53,3 +53,13 @@ for (const pair of campioni) {
   console.log('PESO_ROSA',JSON.stringify({squadre:pair,clip:base.length,byteBase:bytes,baseMiB:bytes/1048576,bytePunteggiTotale:perPunteggio,indici:manifest.clips.length,gruppi:medie}));
 }
 console.log('PESO_UNIONE', [...unione.values()].reduce((s,c)=>s+c.bytes,0)/1048576);
+
+const rows=[];
+for(const group of Object.values(categorie)) for(const [index,t] of group.entries()) for(const u of group.slice(index+1)) {
+  const {manifest}=catalogoPartita({...pacco,teams:[t,u],schedeStoriche,audioStorico,nazionali,al});
+  const base=manifest.clips.filter(c=>!risultati.has(c.id));
+  const size=base.reduce((acc,c)=>acc+c.bytes,0);
+  rows.push({squadre:t.codice+'/'+u.codice, convocati:[t.rosa.length,u.rosa.length],clip:base.length, byteBase:size, baseMiB:size/1048576});
+}
+rows.sort((a,b)=>a.byteBase-b.byteBase);
+console.log('PESO_LIMITI',JSON.stringify({coppie:rows.length,minimo:rows[0],massimo:rows.at(-1),mediana:rows[Math.floor(rows.length/2)]}));
