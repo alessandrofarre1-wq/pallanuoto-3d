@@ -41,7 +41,10 @@ export function creaAttesaPunteggi(manifest, frasi) {
     if (context.matchId !== partita) { azzera(); partita = context.matchId; }
     const score = context.score;
     if (context.phase === 'menu' || context.phase === 'ended' || context.shootout || context.regulationScoreKnown === false ||
-        !Array.isArray(score) || score.length !== 2 || !score.every(n => Number.isSafeInteger(n) && n >= 0)) return;
+        !Array.isArray(score) || score.length !== 2 || !score.every(n => Number.isSafeInteger(n) && n >= 0)) {
+      if (riprovaDa) { riprovaDa = 0; stato = null; }
+      return;
+    }
     const [a,b] = score, nuovo = a+'-'+b+'/'+online;
     if (nuovo === stato && (!riprovaDa || Date.now()<riprovaDa)) return;
     if (rete != null && rete !== online) for (const controller of inCorso.values()) controller.abort();
@@ -67,6 +70,6 @@ export function creaAttesaPunteggi(manifest, frasi) {
     coda = prossimi;
     carica();
   }
-  return {ids:new Set(chiave.keys()), aggiorna, inAttesa:() => coda.length+inCorso.size,
+  return {ids:new Set(chiave.keys()), aggiorna, inAttesa:() => coda.length+inCorso.size+(riprovaDa ? 1 : 0),
     dispose() { chiuso = true; azzera(); }};
 }

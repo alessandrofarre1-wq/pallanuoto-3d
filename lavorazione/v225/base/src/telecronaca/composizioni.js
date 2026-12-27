@@ -136,6 +136,10 @@ elenco('scartoAllaPausa', contesto + 'fine_periodo_un_gol_', '02 04 08');
 elenco('scartoAllaPausa', contesto + 'fine_periodo_due_gol_', '02 05');
 elenco('panchina', 'w7v102_timeout_', 'pause_001 request_001');
 elenco('panchina', contesto + 'timeout_', '02 03 05 08');
+// Queste aperture chiamano la pausa e ne collocano il momento. Il margine
+// può seguire soltanto se è osservato e il dettaglio entra nella finestra.
+elenco('panchina', 'fischio-', '01a2b90a-dbd5-7283-bb79-183ca2413370');
+elenco('panchina', 'vasca225_rilettura_', '062 063');
 elenco('scartoAlTimeout', 'w7v122_timeout_finale_stretto_', '03');
 elenco('scartoAlTimeout', contesto + 'timeout_finale_un_gol_', '01 03 06 08 09');
 elenco('scartoAlTimeout', contesto + 'timeout_finale_avanti_due_', '04 06 09');
@@ -250,8 +254,10 @@ for (const parole of [
 }
 function profiloSonoro(p) {
   if (p.kind === 'player_name') return null;
-  const parole = p.text.toLowerCase().match(/[a-zàèéìòù]+/g) || [];
+  const testo = p.event === 'timeout' ? p.text.toLowerCase().replace(/\btime[\s-]+out\b/g, 'timeout') : p.text.toLowerCase();
+  const parole = testo.match(/[a-zàèéìòù]+/g) || [];
   const sensibili = parole.map(v => paroleSensibili.get(v)).filter(Boolean);
+  if (p.event === 'timeout' && parole.includes('finale')) sensibili.push('finale');
   return { incipit: parole.slice(0, 2).join(' '), sensibili, prima: paroleSensibili.get(parole[0]), ultima: paroleSensibili.get(parole.at(-1)) };
 }
 function eco(a, b) {

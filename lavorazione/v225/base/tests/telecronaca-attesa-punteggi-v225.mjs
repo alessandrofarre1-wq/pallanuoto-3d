@@ -80,4 +80,52 @@ seconda.attesa.aggiorna(partita(4,3,'D'),seconda.audio,true);
 await attendi(seconda.attesa);
 assert.equal(richieste.length,n);
 seconda.audio.dispose();
+
+const clipProva=perRisultato('1-0')[0];
+function audioProva(fetcher,tempo) {
+  return createCommentaryAudio({manifest:{clips:[clipProva]},rotatingCache:true,encodedStore:null,
+    getContext:()=>contestoAudio,differitiPerPunteggio:new Set([clipProva.id]),prepareTimeoutMs:tempo,fetcher});
+}
+const risposta=()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(clipProva.bytes)});
+for (const guasto of ['timeout','http']) {
+  let tentativi=0;
+  const audio=audioProva(async (url,{signal})=>{
+    if (++tentativi===2) return risposta();
+    if (guasto==='http') return {ok:false,status:503};
+    return new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
+  },45);
+  await audio.prepare();
+  assert.equal(await audio.preparaClip(clipProva,{decodifica:false}),false,guasto);
+  assert.equal(audio.getMetrics().scheduledClips,0,'una richiesta fallita non diventa un file disponibile');
+  assert.equal(await audio.preparaClip(clipProva,{decodifica:false}),true,'il secondo tentativo recupera il file');
+  const metriche=audio.getMetrics();
+  assert.equal(metriche.scheduledClips,1); assert.equal(metriche.availableClips,1); assert.equal(metriche.complete,true);
+  audio.dispose();
+}
+
+// La latenza supera 3,5 s ma resta nella scadenza ordinaria della preparazione in background.
+const inRitardo=audioProva(async (url,{signal})=>{
+  await new Promise(resolve=>setTimeout(resolve,3650));
+  signal.throwIfAborted(); return risposta();
+},10000);
+await inRitardo.prepare();
+assert.equal(await inRitardo.preparaClip(clipProva,{decodifica:false}),true);
+inRitardo.dispose();
+
+const ripresa=creaAttesaPunteggi({clips:[clipProva]},dati.phrases);
+let tentativiRipresa=0,ora=Date.now();
+const audioRipresa={canPlay:()=>tentativiRipresa>=2?'clip-not-ready':'not-ready',
+  async preparaClip(){tentativiRipresa++;return tentativiRipresa===2;}};
+const orologio=Date.now;
+try {
+  Date.now=()=>ora;
+  ripresa.aggiorna(partita(0,0),audioRipresa,true);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(ripresa.inAttesa(),1,'il tentativo da ripetere mantiene la preparazione in attesa');
+  ora+=16000;
+  ripresa.aggiorna(partita(0,0),audioRipresa,true);
+  await attendi(ripresa);
+  assert.equal(tentativiRipresa,2);
+} finally { Date.now=orologio; ripresa.dispose(); }
+
 console.log('PASS punteggi progressivi, gol in entrambe le direzioni, cache, ripresa offline, reset e dispose.');
