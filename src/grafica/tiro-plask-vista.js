@@ -446,7 +446,7 @@ export function staccoBraccio(R,p,T,s){
     const giro0=M0.gomito>30&&M0.gomito<165&&M0.alto<GIUNTURE.spalla.finoA?Math.abs(M0.gira):0;
     // la curva parte dalla mano com'è disegnata all'inizio della frusta
     stV.copy(stH).sub(stS).divideScalar(Lf);
-    // v2.21: nell'alza e tira il corpo è inclinato di fianco: la strada del braccio ruota attorno alla linea del tiro di una quota di quell'inclinazione
+    // v2.23: nell'alza e tira il corpo è inclinato di fianco: la strada del braccio ruota attorno alla linea del tiro di una quota di quell'inclinazione
     // (fianco.braccio; negativa = il braccio resta più dritto del corpo, così la palla si stacca più in alto)
     const piega=(s.alza?.piega||0)*lato*ALZA_TIRA_VISTA.fianco.braccio,cP=Math.cos(piega),sP=Math.sin(piega),su0=stV.y,fuori0=stV.dot(stR);
     const P=[[stV.dot(stF),su0*cP+fuori0*sP,-su0*sP+fuori0*cP],K.gomito,K.alto,K.stacco,K.segue,s.alza?ALZA_TIRA_VISTA.punta:K.punta,s.alza?ALZA_TIRA_VISTA.porta:K.porta],L=[0];
@@ -510,7 +510,7 @@ export function staccoBraccio(R,p,T,s){
   const m=s.stacco;m.tt=tt;m.peso=peso;m.qB.copy(brac.quaternion);m.qA.copy(avam.quaternion);m.qM.copy(mano.quaternion);
   return peso;
 }
-// ALZA E TIRA (v2.21, Ale: «Fai un'altra versione del tiro emulando completamente il movimento del tiro [delle partite vere]. La potremmo
+// ALZA E TIRA (v2.23, Ale: «Fai un'altra versione del tiro emulando completamente il movimento del tiro [delle partite vere]. La potremmo
 // utilizzare come alza e tiro, quindi non come tiro normale»). Dal rallentatore di una partita vera, ripreso da dietro: la mano prende la palla
 // sull'acqua davanti; mentre il corpo sale con una gambata fino al costume e porta il fianco verso la porta, la palla va indietro bassa di lato
 // e poi su dietro la spalla a braccio quasi teso; frusta (STACCO_TIRO); dopo lo stacco il corpo cade in avanti sull'acqua con il braccio lungo

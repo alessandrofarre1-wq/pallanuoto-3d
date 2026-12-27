@@ -132,7 +132,7 @@ Chi marca un avversario che scivola all’indietro con la palla protetta lo segu
 
 Chi marca un giocatore che scivola di fianco per il tiro al volo guardava la palla: resta dov’era per 1,3 − 0,45 × Difesa secondi (`SCIVOLO_FIANCO.reagisce`, circa 0,9 s per i difensori delle nazionali più forti; per lo stacco del centroboa 0,4 − 0,25 × Difesa), poi lo insegue. Non vale per il giocatore comandato da chi gioca. Nel video chi marca collabora: il tempo non si può misurare, è scelto perché il tiro al volo ci sia. Quando e come si scivola: [attacco](attacco.md).
 
-## Guardia alta davanti a chi tira (v2.23)
+## Guardia alta davanti a chi tira (v2.24)
 
 Dalle azioni di partite vere mandate da Ale («puoi vedere […] come si comporta il difensore»): chi difende su chi tira sta dritto, fra lui e la porta, con un braccio teso in alto per tutto il caricamento, e lo abbassa solo quando la palla è passata. Nel gioco il braccio saliva tardi e ricadeva subito: in una partita del computer, quando la palla partiva, la mano era sopra i 35 cm in 2 tiri su 12 (in media a 11 cm).
 

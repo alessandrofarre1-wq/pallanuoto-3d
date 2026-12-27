@@ -39,7 +39,7 @@ export const PORTIERE_VIDEO=Object.freeze({
   raccordo:{ alta:0.18, attesa:0.34, scivolata:0.26, ancora:0.24, tuffo:0.2 },
   bacino:-0.16, bacinoAttesa:-0.22, ginocchio:-0.10, piede:-0.12, slancio:0.4, indietro:0.28, braccio:0.9, polso:0.52, mani:0.3, tocco:0.08, anticipo:0.3,
   battuto:{ largo:0.6, davanti:0.4 },      // la palla che gli passa a fianco: quanto di lato, e quanto davanti al petto la può prendere
-  // v2.23 (Ale, sulle azioni di partite vere: «puoi vedere […] come si comporta il portiere»): mentre l'avversario carica il tiro il portiere sale insieme al
+  // v2.24 (Ale, sulle azioni di partite vere: «puoi vedere […] come si comporta il portiere»): mentre l'avversario carica il tiro il portiere sale insieme al
   // suo braccio, con le braccia larghe e basse come nell'attesa, e da lì parte. Prima restava alla quota dell'attesa finché la palla non era partita (testa a
   // 10 cm sull'acqua, poi 44 nella parata). su: metri in più; sale e scende: secondi
   prepara:{ su:0.14, sale:0.25, scende:0.3 },
@@ -343,7 +343,7 @@ export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,t
   O.testa.getWorldPosition(a);R.g.worldToLocal(a);
   if(!s.postoPronto||calma<.02){s.testaPosto.copy(a);s.postoPronto=true;}else s.testaPosto.lerp(a,1-Math.exp(-dt*V.testa.segue));
   if(calma>.02){a.sub(s.testaPosto).multiplyScalar(-calma/C.scala);pv.x-=a.z;pv.y+=a.y;pv.z+=a.x;}
-  // v2.23: sale con il braccio di chi tira (prepara). Partita la palla la quota in più se ne va piano mentre comincia la parata: tolta di colpo, la testa
+  // v2.24: sale con il braccio di chi tira (prepara). Partita la palla la quota in più se ne va piano mentre comincia la parata: tolta di colpo, la testa
   // scendeva di 5 cm e poi risaliva
   s.prepara=verso(s.prepara||0,prepara&&libero?1:0,dt/(prepara?V.prepara.sale:V.prepara.scende));
   const sale=V.prepara.su*ease(s.prepara)*alto;

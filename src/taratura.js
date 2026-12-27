@@ -625,7 +625,7 @@ export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, 
 // 1,5 m, porta in vista, portiere o muro da spostare). Prima, in 4 partite, 105 finte su 164 (26 a partita) nascevano qui, 25 da oltre
 // 8 m e 62 con un difensore a meno di 1,5 m, e 76 su 100 finivano in un passaggio.
 export const FINTA_SCARICO=0.15;
-// v2.21 (Ale: «Si fallo per favore»): nell'alza e tira la palla parte davvero dalla mano disegnata, non dal punto di tutti i tiri. Nel gesto
+// v2.23 (Ale: «Si fallo per favore»): nell'alza e tira la palla parte davvero dalla mano disegnata, non dal punto di tutti i tiri. Nel gesto
 // preso dalle partite vere tutto il corpo si inclina dalla parte del braccio e la palla si stacca fuori di lato e più bassa: misurata sul
 // modello a 0,51 m avanti, 0,75 di lato e 0,59 sull'acqua (0,50 da stanco; 0,51, 0,72 e 0,61 tenendo TIRO), contro 0,54, 0,11 e 0,88 del
 // punto di sempre. `stacco`: avanti e fuori = metri in più rispetto a quel punto, lungo il tiro e dalla parte del braccio; su = metri

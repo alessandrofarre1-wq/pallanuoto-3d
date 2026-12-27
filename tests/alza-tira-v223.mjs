@@ -1,4 +1,4 @@
-// v2.21, ALZA E TIRA preso dal rallentatore di una partita vera mandata da Ale («Fai un'altra versione del tiro … La potremmo utilizzare come
+// v2.23, ALZA E TIRA preso dal rallentatore di una partita vera mandata da Ale («Fai un'altra versione del tiro … La potremmo utilizzare come
 // alza e tiro, quindi non come tiro normale»; «Guarda come gli salta la palla in mano»; «il movimento del corpo aggira l'avversario»; «il corpo
 // … si inclina molto. Non é solo il braccio a piegarsi»). Gioco vero, un giocatore con il tiro libero fuori dai 6 metri e il difensore davanti:
 // lo fa il computer (destro, mancino, da stanco) e lo fa chi gioca tenendo TIRO. Si controlla che la palla, una volta presa, resti in mano e

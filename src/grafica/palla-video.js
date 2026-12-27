@@ -308,7 +308,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   // direzioni lontane quasi mezzo giro la più corta cambia da un fotogramma all'altro
   R.g.updateWorldMatrix(true,true);
   for(const nodo of s.nodi)nodo.osso.getWorldQuaternion(s.gioco[nodo.index]);
-  // v2.21: nell'alza e tira tutto il corpo è inclinato di fianco attorno alla linea del tiro (tiro-plask-vista.js). Le gambe del video qui si scrivono
+  // v2.23: nell'alza e tira tutto il corpo è inclinato di fianco attorno alla linea del tiro (tiro-plask-vista.js). Le gambe del video qui si scrivono
   // rispetto alla vasca: senza questo restavano dritte sotto un bacino inclinato di 40° e l'anca si apriva fino a 50° oltre la guida delle giunture
   const pende=T.pendeAlza||0;if(pende)qPende.setFromAxisAngle(avantiPende.set(p.fx||1,0,p.fz||0).normalize(),pende);
   for(const nodo of s.nodi){
