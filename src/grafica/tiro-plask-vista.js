@@ -381,7 +381,7 @@ export function gestoRilancio(R,p,manoS,F,indietro,alto,dx,dz){
     distendi(braccio,O[manoS?'avamD':'avamS'],O[manoS?'manoD':'manoS'],F.teso*alto);
   }
 }
-// STACCO DELLA PALLA (v2.19, Ale: «vorrei che il tiro fosse più realista … per quando la palla si stacca dalla mano e quindi viene definita la
+// STACCO DELLA PALLA (v2.20, Ale: «vorrei che il tiro fosse più realista … per quando la palla si stacca dalla mano e quindi viene definita la
 // traiettoria»). Nella ripresa registrata il braccio che tira è fuori dall'inquadratura proprio nella frusta (source.gap): quel tratto era una
 // semplice interpolazione, con la mano che frenava prima dello stacco e il braccio che cadeva subito dopo. Dal rallentatore di una partita vera
 // mandato da Ale: il gomito guida, il braccio si distende in alto e in fuori, la mano passa nel punto dello stacco alla velocità massima e

@@ -1,5 +1,6 @@
 // Solo fatti espliciti e sostituzioni risolte: nessuna deduzione dal testo della frase.
-import { isMeaningfulPassPhrase, preferFreshTopics, topicCooldownFor, topicForPhrase } from './argomenti.js';
+import { aggiungeUnAspetto } from './dialogo.js';
+import { descriveRitornoORilancio, isMeaningfulPassPhrase, letturaDiPassaggioRicorrente, preferFreshTopics, prioritaRaccontoEsito, prioritaRaccontoTiro, ritornoORilancioVerificato, topicCooldownFor, topicForPhrase } from './argomenti.js';
 const own = (value, key) => value != null && Object.prototype.hasOwnProperty.call(value, key);
 const placeholder = /\{([^{}]+)\}/g;
 const eventTypes = event => [...new Set([event.type, ...(Array.isArray(event.alternativeTypes) ? event.alternativeTypes.filter(type => typeof type === 'string') : [])])];
@@ -61,6 +62,7 @@ function preferredSpeaker(memory, config) {
 
 // Anche la seconda registrazione deve essere giustificata dall'azione reale.
 export function eligiblePhrase(phrase, event, memory, now, config, history, inComposition = false) {
+  if (!inComposition && phrase.raccordo?.posizione === 'dettaglio') return { ok: false, reason: 'needs-action-opener' };
   if (config.naturalEditorial && phrase.matchEligible === false) return { ok: false, reason: 'editorial-archive' };
   if (config.naturalEditorial && !inComposition && phrase.kind === 'player_name'
       && !['pass', 'shot'].includes(event.type)
@@ -72,7 +74,11 @@ export function eligiblePhrase(phrase, event, memory, now, config, history, inCo
     if (!Array.isArray(score) || score.length !== 2 || !score.every(value => Number.isFinite(value) && value >= 0)
         || Math.abs(score[0] - score[1]) < phrase.editorialMinLead) return { ok: false, reason: 'editorial-min-lead' };
   }
-  const result = resolvePhrase(phrase, event);
+  // Sul rigore l’attore principale è il tiratore. Solo il secondo pezzo può
+  // riusare il nome di parata, con l’identità del portiere e la prova dell’esito.
+  const nomeSuRigore = inComposition && event.type === 'penalty_saved' && phrase.event === 'save'
+    && phrase.kind === 'player_name' && phrase.subject?.role === 'goalkeeper' && event.facts?.includes('shot.wasRegulationPenalty');
+  const result = resolvePhrase(phrase, nomeSuRigore ? { ...event, alternativeTypes: ['save'] } : event);
   if (!result.ok) return result;
   if (config.naturalEditorial && phrase.speaker === 'analyst' && event.chainId != null
       && ['observed_fact', 'match_context'].includes(phrase.editorialKind)) {
@@ -82,11 +88,12 @@ export function eligiblePhrase(phrase, event, memory, now, config, history, inCo
       return { ok: false, reason: 'editorial-repeat-fact' };
     }
   }
-  const eligible = memory.canUse(phrase, now, config, inComposition);
+  const passaggioRapido = event.type === 'pass' && ritornoORilancioVerificato(event.facts);
+  const eligible = memory.canUse(phrase, now, config, inComposition, passaggioRapido);
   return eligible.ok ? result : eligible;
 }
 
-export function selectPhrase({ phrases = [], event, memory, now, config = {}, speaker, onReject, relevance } = {}) {
+export function selectPhrase({ phrases = [], event, memory, now, config = {}, speaker, onReject, onChoices, relevance, dettiDaA } = {}) {
   if (!event || !memory || !Number.isFinite(now)) return null;
   const candidates = [], types = eventTypes(event), history = memory.getHistory();
   for (const phrase of phrases) {
@@ -106,6 +113,12 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   const desired = speaker || preferredSpeaker(memory, config);
   const matching = preferredTypes.filter(candidate => candidate.phrase.speaker === desired);
   let pool = matching.length ? matching : preferredTypes;
+  // A ha già chiamato il fatto. Fra letture compatibili B ne spiega prima una
+  // parte ancora inedita; se manca, può approfondire quella appena annunciata.
+  if (dettiDaA) {
+    const complementari = pool.filter(c => aggiungeUnAspetto(c.phrase, dettiDaA));
+    if (complementari.length) pool = complementari;
+  }
   const semantic = topicCooldownFor(config, pool[0]?.phrase.speaker) > 0;
   function chooseNames(candidates) {
     const names = candidates.filter(c => c.phrase.kind === 'player_name');
@@ -134,7 +147,14 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   function preferEditorialValue(candidates) {
     const value = candidate => Number.isFinite(candidate.phrase.editorialValue) ? candidate.phrase.editorialValue : 0;
     const bestValue = Math.max(...candidates.map(value));
-    return candidates.filter(candidate => value(candidate) === bestValue);
+    const migliori = candidates.filter(candidate => value(candidate) === bestValue);
+    if (!config.rotateEquivalentCalls || bestValue < 8 || migliori[0]?.phrase.speaker !== 'play_by_play') return migliori;
+    // «Otto» e «nove» sono entrambe letture di prima scelta. Se raccontano
+    // proprio lo stesso fatto e con la stessa enfasi possono già alternarsi
+    // alla prima occasione, anche in una gara dove quel fatto avverrà una volta.
+    const informazioni = new Set(migliori.map(equivalentInformation));
+    return candidates.filter(c => value(c) === bestValue || (value(c) >= bestValue - 1
+      && c.phrase.editorialTier === 'preferred' && informazioni.has(equivalentInformation(c))));
   }
   function preferEditorialTier(candidates) {
     const tier = candidate => candidate.phrase.editorialTier === 'preferred' ? 1 : 0;
@@ -142,14 +162,66 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
     return candidates.filter(candidate => tier(candidate) === bestTier);
   }
   if (config.naturalEditorial) {
+    if (event.chainId != null && (event.type === 'save' || event.facts?.includes('goal.confirmed'))) {
+      // «Dalla boa!» seguito da «Dalla boa, ma c’è il portiere!» descrive due
+      // volte lo stesso istante. A può spendere la seconda battuta su ciò che
+      // è cambiato: esito, autore, punteggio. Il solo esito disponibile rimane.
+      const appenaDetti = new Set();
+      for (const call of history) if (call.chainId === event.chainId && now - call.time < 3000) {
+        for (const p of call.parts || [call]) if (p.topic === 'shot:boa' || p.topic === 'shot:superiorita') {
+          appenaDetti.add(p.topic.slice(5));
+        }
+      }
+      if (appenaDetti.size) {
+        const nuove = pool.filter(c => !appenaDetti.has(topicForPhrase(c.phrase)?.split(':').slice(1).join(':')));
+        if (nuove.length) pool = nuove;
+      }
+    }
+    if (event.type === 'pass') {
+      // Avanzare, trovarsi marcati o chiudere l’uno-due sono fatti veri che
+      // avvengono spesso. Dopo due letture uguali cambia prospettiva sulla
+      // giocata, anche quando resta solo un nome o un appoggio più semplice.
+      const usi = c => memory.timesHeard(c.phrase.speaker, [c.text]);
+      const soglia = Math.max(2, Math.min(...pool.map(usi)) + 1);
+      const varianti = pool.filter(c => !letturaDiPassaggioRicorrente(c.phrase) || usi(c) < soglia);
+      if (varianti.length) pool = varianti;
+    }
     // Centro e scarico danno lo sviluppo davanti alla porta; sugli altri
     // passaggi il ricevitore corretto compete anche con cambio lato e lancio.
     const nearGoal = pool.some(candidate => candidate.phrase.event === 'pass'
       && candidate.phrase.requiredFacts?.some(fact => ['pass.centerReception', 'pass.returnedOutside'].includes(fact)));
-    if (nearGoal) {
+    const priorita = types.includes('shot') || ['shot_beduina', 'shot_lob'].includes(event.type)
+      ? prioritaRaccontoTiro : prioritaRaccontoEsito;
+    const rilievo = Math.max(...pool.map(c => priorita(c.phrase)));
+    const sviluppi = event.type === 'pass' ? pool.filter(c => isMeaningfulPassPhrase(c.phrase)) : [];
+    if (sviluppi.some(c => descriveRitornoORilancio(c.phrase))) {
+      // Fra un vero uno-due e «passaggio» viene prima lo sviluppo. Se il tema
+      // è appena passato e la stessa azione ne offre un altro, cambia lettura.
+      const freschi = semantic ? preferFreshTopics(pool, history, now, config) : pool;
+      const specifici = freschi.filter(c => descriveRitornoORilancio(c.phrase));
+      const altriSviluppi = freschi.filter(c => isMeaningfulPassPhrase(c.phrase));
+      pool = specifici.length ? specifici : altriSviluppi.length ? altriSviluppi : chooseNames(freschi);
+    } else if (rilievo) {
+      // Un cognome da solo non racconta la beduina; una parata generica
+      // perde la seconda occasione. Alterna le letture ugualmente precise.
+      const precise = pool.filter(c => priorita(c.phrase) === rilievo);
+      const usi = c => memory.timesHeard(c.phrase.speaker, [c.text]);
+      const minimo = Math.min(...precise.map(usi));
+      pool = precise.filter(c => usi(c) === minimo);
+    } else if (nearGoal) {
       const pericolo = pool.filter(c => c.phrase.delivery === 'pericolo');
       if (pericolo.length) pool = pericolo;
     } else pool = chooseNames(pool);
+    if (!rilievo && event.type === 'save' && !event.context?.tightFinish && event.subjectIds?.goalkeeper) {
+      // Una presa ordinaria è anche l’occasione di riconoscere chi l’ha fatta.
+      // Dopo il suo nome si torna all’intero repertorio; una seconda occasione
+      // o un esito nel finale mantengono la precedenza.
+      const giaNominato = history.some(h => now - h.time < 90000 && ['save', 'penalty_saved'].includes(h.eventType)
+        && h.parts?.some(p => p.kind === 'player_name' && p.subjectId === event.subjectIds.goalkeeper));
+      const conSoggetto = pool.filter(c => c.phrase.editorialReason === 'parata-soggetto-sottinteso');
+      if (!giaNominato && conSoggetto.length && phrases.some(p => p.kind === 'player_name'
+          && p.subject?.id === event.subjectIds.goalkeeper && eligiblePhrase(p, event, memory, now, config, history, true).ok)) pool = conSoggetto;
+    }
     if (config.rotatePassCalls && event.type === 'pass' && pool[0]?.phrase.speaker === 'play_by_play'
         && pool.every(c => c.phrase.kind !== 'player_name')) {
       // Sullo stesso possesso possono essere veri più dettagli. Fra le letture
@@ -157,7 +229,12 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
       // una era di riserva. Un appoggio generico non copre il servizio al centro.
       const tecniche = pool.filter(c => isMeaningfulPassPhrase(c.phrase));
       const alCentro = tecniche.filter(c => c.phrase.requiredFacts.some(f => f === 'pass.centerReception' || f === 'pass.returnedOutside'));
-      const coerenti = alCentro.length ? alCentro : tecniche.length ? tecniche : pool;
+      // Due ricezioni consecutive libere non richiedono due sinonimi di
+      // «smarcato». Anche un semplice passaggio è una lettura alternativa
+      // quando tutti i rilievi tattici disponibili sono appena passati.
+      const fresche = semantic ? preferFreshTopics(pool, history, now, config) : pool;
+      const sviluppiFreschi = fresche.filter(c => isMeaningfulPassPhrase(c.phrase));
+      const coerenti = alCentro.length ? alCentro : sviluppiFreschi.length ? sviluppiFreschi : fresche;
       const usi = c => memory.timesHeard(c.phrase.speaker, [c.text]);
       const minimo = Math.min(...coerenti.map(usi));
       pool = coerenti.filter(c => usi(c) === minimo);
@@ -199,12 +276,14 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   if (config.naturalEditorial && config.rotateEquivalentCalls && pool.every(c => c.phrase.editorialTier === 'preferred'
       && c.phrase.kind !== 'player_name' && memory.timesHeard(c.phrase.speaker, [c.text]) > 0)) {
     const information = new Set(pool.map(equivalentInformation));
-    const unheard = candidates.filter(c => c.phrase.matchEligible === true && c.phrase.kind !== 'player_name'
+    const menoUsata = Math.min(...pool.map(c => memory.timesHeard(c.phrase.speaker, [c.text])));
+    const menoAscoltate = candidates.filter(c => c.phrase.matchEligible === true && c.phrase.kind !== 'player_name'
       && ['preferred', 'reserve'].includes(c.phrase.editorialTier) && information.has(equivalentInformation(c))
-      && memory.timesHeard(c.phrase.speaker, [c.text]) === 0);
-    if (unheard.length) pool = preferEditorialValue(preferEditorialTier(unheard));
+      && memory.timesHeard(c.phrase.speaker, [c.text]) < menoUsata);
+    if (menoAscoltate.length) pool = preferEditorialValue(preferEditorialTier(menoAscoltate));
   }
   const fewest = Math.min(...pool.map(uses));
   pool = pool.filter(c => uses(c) === fewest);
+  onChoices?.(pool.map(c => c.phrase));
   return pool[Math.floor(memory.random() * pool.length)];
 }

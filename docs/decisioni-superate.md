@@ -1,11 +1,16 @@
-## v2.19 — Nella frusta il braccio seguiva solo la registrazione
+## v2.20 — Nella frusta il braccio seguiva solo la registrazione
 
-Fino alla v2.18 nel tiro teso il braccio seguiva dall’inizio alla fine la registrazione di Ale, dove però il braccio che tira esce dall’inquadratura proprio attorno allo stacco: lì il gioco univa le due pose vicine. Misurato in partita, la mano toccava 12-13 m/s a metà frusta e allo stacco era già scesa a 6-7: la palla partiva da una mano che frenava, e dopo le dita restavano chiuse. Dalla v2.19 attorno allo stacco il braccio fa la strada letta al rallentatore nelle partite vere mandate da Ale (`STACCO_TIRO`); prima e dopo resta la registrazione.
+Fino alla v2.18 nel tiro teso il braccio seguiva dall’inizio alla fine la registrazione di Ale, dove però il braccio che tira esce dall’inquadratura proprio attorno allo stacco: lì il gioco univa le due pose vicine. Misurato in partita, la mano toccava 12-13 m/s a metà frusta e allo stacco era già scesa a 6-7: la palla partiva da una mano che frenava, e dopo le dita restavano chiuse. Dalla v2.20 attorno allo stacco il braccio fa la strada letta al rallentatore nelle partite vere mandate da Ale (`STACCO_TIRO`); prima e dopo resta la registrazione.
 
 - La regola della v1.49 resta: dopo lo stacco la mano sta dal suo lato e il corpo va solo in avanti. Resta anche il palmo della registrazione fino allo stacco (la prova `tiro-registrato` lo chiede entro pochi gradi).
 - La prima stesura girava la spalla fino a 47° oltre il limite della guida delle giunture. Non si è allargata la guida (per il tiro della pallanuoto non si è trovato un numero): la frusta ora non gira la spalla più che nella posa caricata della registrazione. Quella posa, in alcuni tiri, è già oltre il limite (fino a 137° contro 100): la guida la segna come prima, e più spesso, perché la mano parte piano e resta lì più a lungo (22% delle pose del tiro, prima 12%).
 - La prima stesura apriva la mano troppo presto e il palmo allo stacco non era più quello della registrazione (22° di scarto). Ora le dita cominciano un attimo prima, il polso solo dallo stacco.
 - Nel controtempo la mano continuava a muoversi di un niente durante la pausa: ora la posa della pausa è ripetuta identica.
+- La prova `palla-video` chiedeva che nessuna mano si spostasse di 18 cm in un fotogramma, tiro compreso. Con la mano più veloce proprio allo stacco quella che tira ne fa 19 (nella prova: 8, 13, 18, 19 e poi 12, 8, 6: è la frusta, non uno scatto). Per la mano che tira, durante il tiro, la prova ora chiede meno di 24 cm e una variazione sotto gli 8 cm fra un fotogramma e l’altro, così un salto vero si vede ancora; per l’altra mano, i piedi, la testa e gli altri gesti resta 18.
+
+## v2.19 — Chiamate del tiro e salto del replay
+
+All’inizio della gara il nome o un annuncio generico potevano avere precedenza sul gesto già riconosciuto. La regia ora può dire subito «Palombella!» o «Beduina!». Prima anche un annuncio del gol in diretta poteva spezzarsi premendo Salta sul replay. Ora il salto chiude il commento sulle immagini e lascia finire l’annuncio del gol.
 
 ## v2.18 — Da dietro il marcatore girava sempre a nuoto
 

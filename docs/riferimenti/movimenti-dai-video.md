@@ -92,7 +92,7 @@ Ale: «vorrei che il tiro fosse più realista, non tanto per la fisica della pal
 poi «puoi vedere oltre all'attaccante e al tiro: 1) come si comporta il portiere 2) come si comporta il difensore». Sono riprese TV, alcune al rallentatore: una
 girata di schiena da fuori («può essere una power move - non è così frequente»), due volte il fallo subito con alza e tira da fuori, un tiro da fuori, una serie di
 finte con tiro a rimbalzo. Nel progetto non entra nessun fotogramma: solo quello che si è letto.
-- **Lo stacco della palla** (nel gioco dalla v2.19): il gomito parte per primo, la mano sale sopra e fuori dalla spalla, la palla lascia la mano a braccio quasi
+- **Lo stacco della palla** (nel gioco dalla v2.20): il gomito parte per primo, la mano sale sopra e fuori dalla spalla, la palla lascia la mano a braccio quasi
   teso davanti alla testa; lì la mano ha la velocità massima e va dove va la palla. Dopo, il braccio prosegue teso verso la porta con la mano aperta e il corpo cade
   in avanti sull’acqua.
 - **Alza e tira** (da fare, versione a parte; Ale: «Fai un'altra versione del tiro emulando completamente il movimento […] La potremmo utilizzare come alza e tiro,

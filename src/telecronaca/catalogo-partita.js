@@ -20,11 +20,28 @@ function alternaRegistrazioni(clips, dettagli, squadreDeiNomi) {
     if (!gruppi.has(key)) gruppi.set(key, []);
     gruppi.get(key).push(clip);
   }
-  const rango = gruppo => {
-    const i = primiEventi.indexOf(gruppo[0].event);
-    return i < 0 ? primiEventi.length : i;
-  };
-  let attivi = [...gruppi.values()].sort((a, b) => rango(a) - rango(b));
+  // Nei primi download devono esserci azioni diverse e nomi di entrambe le
+  // squadre anche quando uno stesso esito ha decine di temi o punteggi incisi.
+  const perEvento = new Map(primiEventi.map(evento => [evento, []]));
+  const altri = [];
+  for (const gruppo of gruppi.values()) {
+    (perEvento.get(gruppo[0].event) || altri).push(gruppo);
+  }
+  const gruppiNomi = perEvento.get('player_name');
+  const primoPerSquadra = new Map();
+  for (const gruppo of gruppiNomi) {
+    const squadra = squadreDeiNomi.get(gruppo[0].phraseId || gruppo[0].id);
+    if (squadra && !primoPerSquadra.has(squadra)) primoPerSquadra.set(squadra, gruppo);
+  }
+  const primiNomi = new Set(primoPerSquadra.values());
+  perEvento.set('player_name', [...primiNomi, ...gruppiNomi.filter(g => !primiNomi.has(g))]);
+  let attivi = [];
+  const priorita = [...perEvento.values()];
+  const turni = Math.max(...priorita.map(elenco => elenco.length));
+  for (let giro = 0; giro < turni; giro++) {
+    for (const elenco of priorita) if (giro < elenco.length) attivi.push(elenco[giro]);
+  }
+  attivi.push(...altri);
   const ordinati = [];
   for (let giro = 0; attivi.length; giro++) {
     const seguenti = [];
@@ -39,9 +56,9 @@ function alternaRegistrazioni(clips, dettagli, squadreDeiNomi) {
 
 // Il catalogo editoriale non abilita audio senza una registrazione esatta.
 // I nomi caricati appartengono soltanto ai convocati delle due squadre attuali.
-export function catalogoPartita({ catalog, manifest, diretta, bordovasca, nomi, nomiInterpretati, teams, schedeStoriche, audioStorico, nazionali, club, leggende, al } = {}) {
-  const registrazioni = [...manifest?.clips || [], ...diretta?.clips || [], ...bordovasca?.clips || []];
-  const frasiDiretta = [...diretta?.phrases || [], ...bordovasca?.phrases || []];
+export function catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, nomi, nomiInterpretati, teams, schedeStoriche, audioStorico, nazionali, club, leggende, al } = {}) {
+  const registrazioni = [...manifest?.clips || [], ...diretta?.clips || [], ...bordovasca?.clips || [], ...azioni?.clips || [], ...bordocampo?.clips || [], ...raccordi?.clips || []];
+  const frasiDiretta = [...diretta?.phrases || [], ...bordovasca?.phrases || [], ...azioni?.phrases || [], ...bordocampo?.phrases || [], ...raccordi?.phrases || []];
   const keys = new Set(registrazioni.map(c => JSON.stringify([c.phraseId, c.speaker, c.text])));
   const general = [...catalog?.phrases || [], ...frasiDiretta].filter(p => p.mode !== 'disabled' && keys.has(JSON.stringify([p.id, p.speaker, p.text])));
   const nameClips = [...nomi?.clips || [], ...nomiInterpretati?.clips || []];

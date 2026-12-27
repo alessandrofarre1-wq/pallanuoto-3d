@@ -95,7 +95,7 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
     return heardCounts.chiamate.get(heardKey(speaker, testi.map(parole))) ?? 0;
   }
 
-  function canUse(phrase, now, config = {}, inComposition = false) {
+  function canUse(phrase, now, config = {}, inComposition = false, passaggioRapido = false) {
     if (!phrase || !Number.isFinite(now)) return { ok: false, reason: 'invalid-cooldown-query' };
     const phraseWait = Number.isFinite(phrase.cooldownMs) ? Math.max(0, phrase.cooldownMs)
       : Number.isFinite(config.phraseCooldownMs) ? Math.max(0, config.phraseCooldownMs) : 120000;
@@ -103,8 +103,10 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
     const pass = config.naturalEditorial && phrase.event === 'pass' && phrase.speaker === 'play_by_play';
     const familyWait = pass && Number.isFinite(config.passFamilyCooldownMs)
       ? Math.min(cooldownForFamily(config, family), config.passFamilyCooldownMs) : cooldownForFamily(config, family);
+    // La finestra breve appartiene al passaggio realmente osservato. Anche una
+    // lettura alternativa deve poterla usare quando «palla di ritorno» è già passata.
     const passWait = pass
-      ? isMeaningfulPassPhrase(phrase) ? config.meaningfulPassCooldownMs ?? 3500 : config.passCooldownMs ?? 6500 : 0;
+      ? passaggioRapido || isMeaningfulPassPhrase(phrase) ? config.meaningfulPassCooldownMs ?? 3500 : config.passCooldownMs ?? 6500 : 0;
     for (let index = history.length - 1; index >= 0; index--) {
       const previous = history[index], elapsed = now - previous.time;
       if (previous.eventType === 'pass' && previous.speaker === 'play_by_play'
@@ -119,8 +121,14 @@ export function createMemory({ historyLimit = DEFAULT_HISTORY_LIMIT, seed = 1 } 
         const intervallo = config.nameCooldownMs ?? 12000;
         const altroRicevitore = inComposition && pass && previous.eventType === 'pass'
           && part.subjectId && phrase.subject?.id && part.subjectId !== phrase.subject.id;
+        // Al tiro nominato può rispondere il portiere avversario. La normale
+        // pausa sui cognomi continua a valere per lui e per i suoi compagni.
+        const avversario = inComposition && phrase.event === 'save' && phrase.subject?.role === 'goalkeeper'
+          && part.kind === 'player_name' && part.subjectId?.includes(':') && phrase.subject.id?.includes(':')
+          && part.subjectId.split(':', 1)[0] !== phrase.subject.id.split(':', 1)[0]
+          && (previous.eventType === 'pass' || previous.eventType === 'shot' || previous.eventType?.startsWith('shot_'));
         const attesaNome = altroRicevitore ? Math.min(intervallo, config.passCooldownMs ?? 6500) : intervallo;
-        if (!primaDelGol && phrase.kind === 'player_name' && part.kind === 'player_name'
+        if (!primaDelGol && !avversario && phrase.kind === 'player_name' && part.kind === 'player_name'
             && (config.naturalEditorial || part.subjectId === phrase.subject?.id)
             && sincePart < (pericoloDopoAppoggio ? Math.min(2700, attesaNome) : attesaNome)) return { ok: false, reason: 'name-cooldown' };
         if ((part.phraseId === phrase.id || !primaDelGol && !pericoloDopoAppoggio && part.text === phrase.text && part.speaker === phrase.speaker)

@@ -10,6 +10,14 @@ export function fineRegistrazione(buffer, da, precedenza) {
   // Anche un cognome breve con un attacco e una coda di respiro
   // mantiene l’ultima sillaba prima di chiamare il gol seguente.
   if (!limite || fine - da <= limite || precedenza === 'gol' && fine <= 1 && fine - da <= .58) return { modo: 'intera', posizione: fine };
+  // Un silenzio tra verbo e complemento può sembrare un punto al rilevatore.
+  // Una chiamata breve già ben avviata si può completare. Il gol può ancora
+  // interrompere la coda più lunga concessa a tiro, legno o sanzione.
+  const residuo = fine - da;
+  if (fine <= 1.90 && (precedenza === 'azione' && da >= .10 && residuo <= 1.26
+      || precedenza === 'gol' && da >= .24 && residuo <= 1.06)) {
+    return { modo: 'intera', posizione: fine };
+  }
   const ultimo = Math.min(fine, da + limite);
   // Per un gol aspettiamo una vera pausa fino al limite; sul parlato
   // continuo la dissolvenza parte prima, lasciando tempo all'attacco di voce.

@@ -1,4 +1,4 @@
-// Sonda dello STACCO della palla nel tiro (v2.19; Ale, 27/12: «vorrei che il tiro fosse più realista … per quando la palla si stacca dalla mano e quindi viene
+// Sonda dello STACCO della palla nel tiro (v2.20; Ale, 27/12: «vorrei che il tiro fosse più realista … per quando la palla si stacca dalla mano e quindi viene
 // definita la traiettoria»). Gioca una partita del computer e per ogni tiro guarda i fotogrammi attorno allo stacco: mano, gomito, spalla, palla disegnata e
 // palla del gioco, con le misure della guida delle giunture per il braccio che tira.
 // Uso: node strumenti/sonda-stacco.mjs [secondi=240] [seme=33] [--tabella=N] [--json=file]

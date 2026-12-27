@@ -5,7 +5,9 @@ import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { isMeaningfulPassPhrase, topicForPhrase } from '../src/telecronaca/argomenti.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
-import { selectPhrase } from '../src/telecronaca/selettore.js';
+import { creaIndiceRaccordi } from '../src/telecronaca/raccordi.js';
+import { creaCompositore } from '../src/telecronaca/composizioni.js';
+import { eligiblePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
 
 const catalog = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v123.json', import.meta.url))).phrases;
 const curated = applicaCurazione(catalog);
@@ -256,6 +258,13 @@ check('esaurite le preferite, passa a una riserva inedita con lo stesso fatto e 
     remember(memory, selected, now);
   }
   assert.equal(choose(pool, event, memory, 260000, rotating).phrase, reserve);
+  const ripetuta = createMemory();
+  for (let giro = 0; giro < 12; giro++) {
+    const now = giro * 130000, selected = choose(pool, event, ripetuta, now, rotating).phrase;
+    assert.ok([...preferred, reserve].includes(selected));
+    remember(ripetuta, selected, now);
+  }
+  assert.deepEqual([...preferred, reserve].map(p => ripetuta.timesHeard(p.speaker, [p.text])), [4, 4, 4]);
   assert.ok(preferred.includes(choose([...preferred, ...different], event, memory, 260000, rotating).phrase));
   assert.ok(preferred.includes(choose(pool, event, memory, 260000).phrase), 'disattivabile nella regia');
 });
@@ -329,4 +338,176 @@ check('dopo due chiamate isolate la diretta collega il nome del ricevitore al ge
     engine.dispose();
   }
 });
+check('un gesto speciale verificato si sente prima del nome e delle chiamate generiche', () => {
+  const beduina = curated.find(p => p.id === 'w7v121_shot_beduina');
+  const generica = { ...beduina, id: 'tiro', text: 'Tira!', editorialValue: 20, requiredFacts: ['shot.actualRelease'] };
+  const nome = name('uno', 'shot');
+  const pool = [generica, nome, beduina];
+  const event = { type: 'shot_beduina', alternativeTypes: ['shot'], subjectIds: { shooter: 'uno' }, facts: beduina.requiredFacts };
+  const options = { config: { ...config, nameShare: 1 } };
+  assert.equal(choose(pool, event, undefined, 0, options).phrase, beduina);
+  assert.equal(creaCompositore(pool)({ phrase: beduina, accetta: () => true, random: () => 0 }), null);
+  const senza = { ...event, facts: ['shot.actualRelease', 'shot.shooterSnapshot'] };
+  assert.equal(choose(pool, senza, undefined, 0, options).phrase, nome);
+  const costruzione = { ...generica, id: 'altra-sponda', text: 'Riceve e tira!', requiredFacts: ['shot.immediateAfterCrossPoolPass'] };
+  assert.equal(choose([...pool, costruzione], { ...event, facts: [...event.facts, ...costruzione.requiredFacts] }, undefined, 0, options).phrase, costruzione);
+});
+
+check('solo il portiere verificato si può nominare dopo un rigore parato', () => {
+  const rigore = curated.find(p => p.id === 'w7v104_penalty_saved_play_by_play_001');
+  const portiere = { ...name('uno', 'save'), subject: { role: 'goalkeeper', id: 'uno' }, requiredFacts: saveFacts.slice(0, 4) };
+  const omonimo = { ...portiere, id: 'altra-squadra', subject: { role: 'goalkeeper', id: 'due' } };
+  const event = { type: 'penalty_saved', subjectIds: { goalkeeper: 'uno', shooter: 'due', actor: 'due' },
+    facts: [...saveFacts, ...rigore.requiredFacts] };
+  const memory = createMemory(), pool = [rigore, omonimo, portiere], compose = creaCompositore(pool);
+  const abbina = ev => compose({ phrase: rigore, random: () => 0,
+    accetta: p => eligiblePhrase(p, ev, memory, 0, config, [], true).ok });
+  assert.equal(choose(pool, event, memory).phrase, rigore);
+  assert.deepEqual(abbina(event), [rigore, portiere]);
+  for (const ev of [{ ...event, subjectIds: { shooter: 'uno' } }, { ...event, facts: event.facts.filter(f => f !== 'shot.finalOutcomeNoGoal') },
+    { ...event, facts: event.facts.filter(f => f !== 'shot.wasRegulationPenalty') }]) assert.equal(abbina(ev), null);
+  assert.equal(eligiblePhrase(portiere, event, memory, 0, config, []).ok, false);
+});
+
+check('dopo il tiratore può entrare il portiere della squadra opposta, con la normale pausa su compagni e omonimi', () => {
+  const memory = createMemory(), tiratore = { ...name('uno','shot'), subject: { role: 'shooter', id: 'HUN:uno' } };
+  const portiere = { ...name('due','save'), subject: { role: 'goalkeeper', id: 'ITA:due' } };
+  remember(memory, tiratore, 1000);
+  assert.equal(memory.canUse(portiere, 2500, config, true).ok, true);
+  assert.equal(memory.canUse(portiere, 2500, config).reason, 'name-cooldown');
+  assert.equal(memory.canUse({ ...portiere, subject: { role: 'goalkeeper', id: 'HUN:tre' } }, 2500, config, true).reason, 'name-cooldown');
+  assert.equal(memory.canUse({ ...portiere, text: tiratore.text, cooldownMs: 12000 }, 2500, config, true).ok, false);
+});
+
+check('lo scarico della vera boa è uno sviluppo solo quando verificato; sulla ribattuta la parata rimane un esito', () => {
+  const diretta = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/azioni-live218.json', import.meta.url))).phrases;
+  const frasi = applicaCurazione(diretta), scarico = frasi.find(p => p.id === 'live218_ripresa_centrocampo');
+  const seconda = frasi.find(p => p.id === 'live218_seconda_parata');
+  const esito = curated.find(p => p.id === 'w7v123_v123_azione_save_respinta_10');
+  assert.equal(isMeaningfulPassPhrase(scarico), true);
+  assert.equal(choose([scarico], { type: 'pass', facts: passFacts }, undefined, 0, { speaker: 'analyst' }), null);
+  const event = { type: 'save', facts: [...seconda.requiredFacts, ...esito.requiredFacts] };
+  assert.equal(choose([seconda, esito], event).phrase, seconda);
+  assert.equal(choose([seconda, esito], { ...event, facts: esito.requiredFacts }).phrase, esito);
+  const rigore = curated.find(p => p.id === 'w7v122_goal_rigore_01'), pari = frasi.find(p => p.id === 'live218_pari_rimonta');
+  assert.equal(choose([rigore, pari], { type: 'penalty_goal', alternativeTypes: ['goal', 'equalizer'],
+    facts: [...rigore.requiredFacts, ...pari.requiredFacts] }).phrase, rigore);
+
+});
+
+check('dopo «Dalla boa!» la chiamata immediata della parata aggiunge l’esito e il nome', () => {
+  const diretta = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/azioni-live218.json', import.meta.url))).phrases;
+  const frasi = applicaCurazione(diretta), tiro = frasi.find(p => p.id === 'live218_centro_tiro');
+  const parata = frasi.find(p => p.id === 'live218_centro_parata');
+  const esito = curated.find(p => p.id === 'w7v123_v123_azione_save_respinta_10');
+  const memory = createMemory(), event = { type: 'save', chainId: 'stessa', facts: [...parata.requiredFacts, ...esito.requiredFacts] };
+  remember(memory, tiro, 0, { chainId: event.chainId });
+  assert.equal(choose([parata, esito], event, memory, 800).phrase, esito);
+  assert.equal(choose([parata], event, memory, 800).phrase, parata);
+  assert.equal(choose([parata, esito], { ...event, chainId: 'altra' }, memory, 800).phrase, parata);
+});
+
+check('un vero passaggio di ritorno batte il solo nome; nell’azione successiva può raccontare un cambio lato ancora fresco', () => {
+  const diretta = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/azioni-live218.json', import.meta.url))).phrases;
+  const frasi = applicaCurazione(diretta), ritorno = frasi.find(p => p.id === 'live218_ritorno_uno');
+  const lato = curated.find(p => p.id === 'w7v122_pass_cambio_lato_02');
+  const nome = name('uno'), memoria = createMemory(), pool = [ritorno, lato, nome];
+  const options = { config: { ...config, nameShare: 1, nameCooldownMs: 0, meaningfulPassCooldownMs: 0 } };
+  const event = { type: 'pass', facts: [...ritorno.requiredFacts, ...lato.requiredFacts], subjectIds: { receiver: 'uno' } };
+  assert.equal(choose(pool, event, memoria, 0, options).phrase, ritorno);
+  remember(memoria, { ...ritorno, id: 'altra-lettura', text: 'Una variante.' }, 0);
+  assert.equal(choose(pool, event, memoria, 1000, options).phrase, lato);
+  assert.equal(choose(pool, { ...event, facts: lato.requiredFacts }, createMemory(), 0, options).phrase, nome);
+});
+
+check('dieci uno-due consecutivi raccontano anche gli altri fatti e rispettano il volume', () => {
+  const diretta = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/azioni-live218.json', import.meta.url))).phrases;
+  const ritorno = applicaCurazione(diretta).filter(p => p.event === 'pass' && p.speaker === 'play_by_play'
+    && p.requiredFacts.includes('pass.directReturnToSender'));
+  const altre = curated.filter(p => p.event === 'pass' && p.speaker === 'play_by_play' && p.requiredFacts.every(f => passFacts.includes(f)));
+  const pool = [...ritorno, ...altre], memory = createMemory(), event = { type: 'pass', facts: [...passFacts, ...ritorno[0].requiredFacts] };
+  const letture = [];
+  for (let i = 0; i < 10; i++) {
+    const t = 130000 * i, scelta = choose(pool, event, memory, t, { config: { ...config, rotatePassCalls: true } });
+    assert.ok(scelta);
+    letture.push(scelta.phrase); remember(memory, scelta.phrase, t);
+  }
+  for (const p of ritorno) assert.equal(letture.filter(q => p === q).length, 2);
+  assert.equal(new Set(letture.filter(p => altre.includes(p))).size, 4);
+});
+
+check('sullo stesso uno-due anche la lettura alternativa entra nella finestra breve', () => {
+  const frase = curated.find(p => p.id === 'w7v104_pass_play_by_play_004');
+  const appoggio = curated.find(p => p.id === 'w7v122_pass_perimetro_02');
+  const memory = createMemory(), impostazioni = { ...config, meaningfulPassCooldownMs: 2600, passCooldownMs: 3900 };
+  remember(memory, appoggio, 0);
+  const event = { type: 'pass', facts: [...frase.requiredFacts, 'pass.directReturnToSender'] };
+  assert.equal(eligiblePhrase(frase, event, memory, 3500, impostazioni, memory.getHistory()).ok, true);
+  assert.equal(eligiblePhrase(frase, { ...event, facts: frase.requiredFacts }, memory, 3500, impostazioni, memory.getHistory()).reason, 'pass-cadence');
+});
+
+check('il secondo inciso aggiunge un fatto e mantiene il soggetto giusto', () => {
+  const archivio = file => JSON.parse(readFileSync(new URL('../src/telecronaca/dati/' + file + '.json', import.meta.url))).phrases;
+  const frasi = applicaCurazione(['diretta207', 'azioni-live218', 'raccordi218'].flatMap(archivio));
+  const trova = id => { const p = frasi.find(p => p.id === id); assert.ok(p, id); return p; };
+  const per = creaIndiceRaccordi(frasi);
+  const conRicevitore = trova('diretta207_01_2'), conPassatore = trova('live218_ritorno_due');
+  const spazioEsplicito = trova('raccordo218_001'), spazioEllittico = trova('raccordo218_005');
+  assert.ok([...per(conRicevitore)].includes(spazioEllittico));
+  assert.ok([...per(conPassatore)].includes(spazioEsplicito));
+  assert.ok(![...per(conPassatore)].includes(spazioEllittico));
+  const nome = name('uno'), dopoIlNome = [...creaIndiceRaccordi([nome, ...frasi])(nome)];
+  assert.ok(dopoIlNome.includes(spazioEllittico));
+  assert.ok(!dopoIlNome.includes(spazioEsplicito));
+  const cambioLato = trova('diretta207_06_1').requiredFacts.includes('pass.crossedWidth')
+    ? trova('diretta207_06_1') : trova('live218_laterale_uno');
+  assert.ok(![...per(cambioLato)].includes(trova('raccordo218_099')), 'un altro cambio lato ripete la prima frase');
+  assert.ok([...per(cambioLato)].includes(trova('raccordo218_105')), 'il lancio può anche essere lungo');
+  const memory = createMemory(), facts = spazioEsplicito.requiredFacts;
+  assert.equal(eligiblePhrase(spazioEsplicito, { type: 'pass', facts }, memory, 0, config, []).reason, 'needs-action-opener');
+  assert.ok(eligiblePhrase(spazioEsplicito, { type: 'pass', facts }, memory, 0, config, [], true).ok);
+  assert.ok(!eligiblePhrase(spazioEsplicito, { type: 'pass', facts: passFacts }, memory, 0, config, [], true).ok);
+});
+
+check('dopo la parata col soggetto sottinteso viene prima il nome del portiere reale', () => {
+  const frase = curated.find(p => p.id === 'w7v123_v123_azione_save_respinta_10');
+  const dettaglio = { id: 'tiro-da-fuori', text: 'Da oltre otto metri!', event: 'save', speaker: 'play_by_play',
+    requiredFacts: ['shot.distanceAtReleaseAboveConfiguredLongRangeThreshold'], raccordo: { posizione: 'dettaglio',
+      dimensione: 'zona', riferitoA: 'portiere', antecedente: false } };
+  const nome = { ...name('uno'), event: 'save', subject: { role: 'goalkeeper', id: 'uno' } };
+  const parole = [frase, nome, dettaglio], componi = creaCompositore(parole), memoria = createMemory();
+  const e = { type: 'save', facts: [...frase.requiredFacts, ...dettaglio.requiredFacts], subjectIds: { goalkeeper: 'uno' } };
+  const componiCon = evento => componi({ phrase: frase, event: evento, random: () => 0.9,
+    accetta: p => eligiblePhrase(p, evento, memoria, 0, config, [], true).ok });
+  assert.deepEqual(componiCon(e), [frase, nome]);
+  assert.deepEqual(componiCon({ ...e, subjectIds: { goalkeeper: 'altro-portiere' } }), [frase, dettaglio]);
+});
+
+check('dopo aver detto che è libero non lo ripete con un sinonimo sullo scambio successivo', () => {
+  const aperture = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/diretta-estesa218.json', import.meta.url))).phrases;
+  const spazio = applicaCurazione(aperture).filter(p => p.raccordo?.posizione === 'apertura'
+    && p.requiredFacts.includes('pass.receiverInSpace'));
+  const appoggio = curated.find(p => p.id === 'w7v104_pass_play_by_play_002');
+  const opzioni = { config: { ...config, rotatePassCalls: true, passCooldownMs: 3900, meaningfulPassCooldownMs: 2600 } };
+  const memoria = createMemory(), pool = [appoggio, ...spazio], evento = {
+    type: 'pass', facts: [...passFacts, ...appoggio.requiredFacts, ...spazio[0].requiredFacts] };
+  const prima = choose(pool, evento, memoria, 0, opzioni).phrase;
+  assert.ok(spazio.includes(prima));
+  remember(memoria, prima, 0);
+  assert.equal(choose(pool, evento, memoria, 4500, opzioni).phrase, appoggio);
+});
+
+check('le registrazioni del fallo semplice ruotano anche tra lotti con etichette diverse', () => {
+  const d = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/diretta-estesa218.json', import.meta.url))).phrases;
+  const frasi = applicaCurazione(d).filter(p => p.event === 'ordinary_foul' && p.speaker === 'play_by_play');
+  const nuova = frasi.find(p => p.id === 'campo218_058'), precedente = frasi.find(p => p.id === 'v218_contesto_038');
+  assert.equal(topicForPhrase(nuova), topicForPhrase(precedente));
+  const evento = { type: 'ordinary_foul', facts: nuova.requiredFacts }, memoria = createMemory({ seed: 11 }), udite = new Set();
+  for (let i = 0; i < 10; i++) {
+    const t = i * 130000, p = choose(frasi, evento, memoria, t, { config: REGIA }).phrase;
+    udite.add(p.text); remember(memoria, p, t);
+  }
+  assert.ok(udite.size >= 7, [...udite]);
+});
+
 console.log(`PASS selezione v124: ${cases} gruppi; catalogo registrato e tempi controllati, nessuna certificazione di ascolto`);

@@ -22,7 +22,7 @@ import { squadreStat, stat as statPartita, azioneAperta, ultimaAzioneChiusa } fr
 import { CONTRO, contropiede, riceventeApertura, uomoDi } from './ia.js';
 import { simulazione, simultanea } from './lotta.js';
 import { boaFrontePorta, difensoreCentro, leggiCentro } from './centroboa.js';
-import { centroAttacco, postoAttacco } from './entrate.js';
+import { centroAttacco, osservaCentroAttacco, postoAttacco } from './entrate.js';
 import { PALOMBELLA, SPECIALI, occasioneControfuga, occasionePalombella, portiereFuori, sceltaTiroArea } from './controfuga.js';
 import { controllaInterferenza, ARBITRI } from './regole.js';
 import './stile.css';
@@ -34,7 +34,7 @@ import * as input from './input.js';
 import { braccioMuro, paloCoperto } from './muro.js';
 import { PANCHINA, chiediCambio, comparseVisibili, momentoUtile, suggerimento, zonaCambi } from './panchina.js';
 import './menu.js';
-import { SPEED, PERIOD_LEN, HL } from './costanti.js';
+import { SPEED, PERIOD_LEN, HL, HW } from './costanti.js';
 import { render } from './grafica/render.js';
 import { reazioneAllaParata } from './grafica/espressioni.js';
 import { ball3d, camera, contatti, dpr, PZ, renderer, scene, schiuma, setDpr } from './grafica/scena.js';
@@ -135,7 +135,7 @@ window.__pallanuoto = { qualita:qualitaVisiva, imposta, impianti:{ imposta:impos
 kickoff(); game.state='menu';
 cronaca.ascoltatori.push(reazioneAllaParata);
 const telecronaca = installaTelecronaca({
-  readState: () => ({ game, ball, teams, stat: statPartita, azione: azioneAperta()?.tipo, periodLength: PERIOD_LEN, halfLength: HL,
+  readState: () => ({ game, ball, teams, centroInCampo: osservaCentroAttacco, stat: statPartita, azione: azioneAperta()?.tipo, periodLength: PERIOD_LEN, halfLength: HL, halfWidth: HW,
     replay: replay.osservaReplay(), generation: replay.generazioneReplay, highlight: osservaHighlights() }),
   subscribeAnnouncements(listener) {
     cronaca.ascoltatori.push(listener);

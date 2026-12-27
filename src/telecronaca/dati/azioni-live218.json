@@ -1,0 +1,2388 @@
+{
+  "model": "google/gemini-3.8-flash-tts",
+  "phrases": [
+    {
+      "id": "live218_cambio_tiro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Riceve e tira!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.immediateAfterCrossPoolPass"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "shot:cambio-lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_centro_tiro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Dalla boa!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.immediateAfterCenterFeed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "shot:boa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_seconda_tiro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Di nuovo al tiro!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.secondChanceAfterSave"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "shot:seconda-occasione",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_uomo_tiro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Ci prova con l'uomo in più!",
+      "variables": [],
+      "family": "v104:shot",
+      "requiredFacts": [
+        "shot.actualRelease",
+        "shot.shooterSnapshot",
+        "shot.attackingNumericalAdvantage",
+        "shot.onePlayerAdvantageAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "shot:superiorita",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_cambio_gol",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Da una parte all'altra, e gol!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.immediateAfterCrossPoolPass"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:cambio-lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_centro_gol",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "È dentro! Ricezione e gol dalla boa!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.immediateAfterCenterFeed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:boa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_seconda_gol",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Gol sulla ribattuta!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.secondChanceAfterSave"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:seconda-occasione",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_seconda_gol2",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "La prima l'aveva parata. La seconda è dentro!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.secondChanceAfterSave"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:seconda-occasione",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_uomo_gol",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "È gol con l'uomo in più!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.attackingNumericalAdvantage",
+        "shot.onePlayerAdvantageAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:superiorita",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_cambio_parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Da un lato all'altro, ci arriva il portiere!",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.immediateAfterCrossPoolPass"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:cambio-lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_centro_parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Dalla boa, ma c'è il portiere!",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.immediateAfterCenterFeed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:boa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_seconda_parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Para anche il secondo tiro!",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.secondChanceAfterSave"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:seconda-occasione",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_uomo_parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Li tiene a galla il portiere, con l'uomo in meno!",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.attackingNumericalAdvantage",
+        "shot.onePlayerAdvantageAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:superiorita",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_trattiene",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Questa se la tiene il portiere.",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:presa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_respinge",
+      "audioId": "live218_respinge",
+      "event": "save",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La respinge il portiere!",
+      "variables": [],
+      "family": "v015:save:0a25b52ef9",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.actualReboundNotHeld"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:respinta",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_rigore",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Dai cinque metri gli dice di no!",
+      "variables": [],
+      "family": "v104:penalty_saved",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.wasRegulationPenalty"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "penalty_saved:rigore",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_pari_finale",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Tutto da rifare! Hanno pareggiato!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "late_game",
+        "period.isFinalRegulation",
+        "score.closeFinalMinute"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:pareggio",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_avanti_finale",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Ed eccolo, il gol del vantaggio! Proprio adesso!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "late_game",
+        "period.isFinalRegulation",
+        "score.closeFinalMinute"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:vantaggio",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_cambio_replay",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Guarda dove parte il passaggio. Dall'altra parte riceve e tira subito.",
+      "variables": [],
+      "family": "analisi:replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.immediateAfterCrossPoolPass"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "replay:cambio-lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_centro_replay",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "È il tempo del passaggio che conta. La boa riceve e conclude subito.",
+      "variables": [],
+      "family": "analisi:replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.immediateAfterCenterFeed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "replay:boa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_seconda_replay",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il primo tiro il portiere lo prende. Sulla palla che torna in acqua arriva l'attacco.",
+      "variables": [],
+      "family": "analisi:replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.secondChanceAfterSave"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "replay:seconda-occasione",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_uomo_replay",
+      "event": "replay",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Con un difensore in meno, per chi sta in porta cambia tutto. C'è sempre uno scarico in più da coprire.",
+      "variables": [],
+      "family": "analisi:replay",
+      "requiredFacts": [
+        "replay.actualPlaybackActive",
+        "replay.confirmedGoalAction",
+        "goal.confirmed",
+        "shot.attackingNumericalAdvantage",
+        "shot.onePlayerAdvantageAtRelease"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "replay:superiorita",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_cambio_diretta",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Il cambio di lato vale mezzo gol. Chi riceve va subito al tiro.",
+      "variables": [],
+      "family": "analisi:gol",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.immediateAfterCrossPoolPass"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:cambio-lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_centro_diretta",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Un pallone così la boa lo può giocare subito. E infatti arriva il gol.",
+      "variables": [],
+      "family": "analisi:gol",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.immediateAfterCenterFeed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:boa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_seconda_diretta",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Qui contava chi arrivava prima sulla respinta. Ci è arrivato l'attacco.",
+      "variables": [],
+      "family": "analisi:gol",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.secondChanceAfterSave"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:seconda-occasione",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_presa_diretta",
+      "event": "save",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Due tiri, due parate. Ora la palla è sua.",
+      "variables": [],
+      "family": "analisi:parata",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "shot.secondChanceAfterSave"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:presa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_inferiorita_diretta",
+      "event": "save",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Una parata del genere pesa doppio quando difendi con un uomo in meno.",
+      "variables": [],
+      "family": "analisi:parata",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "shot.attackingNumericalAdvantage",
+        "shot.onePlayerAdvantageAtRelease",
+        "save.heldConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "save:superiorita",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_ripresa_centrocampo",
+      "event": "pass",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La boa scarica. Da fuori possono servirla di nuovo.",
+      "variables": [],
+      "family": "analisi:passaggio",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedByCenterForward"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:scarico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_sorpasso",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Adesso sì, l'hanno ribaltata! Sono davanti!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "score.leadReversed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:sorpasso",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_sorpasso2",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "E sorpasso! Prima rincorrevano, adesso comandano loro!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "score.leadReversed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:sorpasso",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_pari_rimonta",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Il distacco è sparito. Gol, sono di nuovo alla pari!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "score.levelAfterMultiGoalDeficit"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:rimonta",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_pari_rimonta2",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "È pari! Che rimonta, li hanno raggiunti!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "score.levelAfterMultiGoalDeficit"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:rimonta",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_tripletta",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "E sono tre! Terzo gol personale!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "goal.correctScoringTeamAndScorer",
+        "player_hat_trick"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:tripletta",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_poker",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Quattro! È la sua quarta rete!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "goal.correctScoringTeamAndScorer",
+        "player_four_goals"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:poker",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_cinquina",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Ed è il quinto gol della sua partita!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "goal.correctScoringTeamAndScorer",
+        "player_five_goals"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:cinquina",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_serie",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "intensity": "high",
+      "text": "Segnano ancora loro! Che parziale!",
+      "variables": [],
+      "family": "v015:goal:a4bc5dba0f",
+      "requiredFacts": [
+        "goal.confirmed",
+        "three_goal_run",
+        "history.consecutiveGoalsSameTeam",
+        "history.runCountVerified"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:parziale",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_sorpasso_orus",
+      "event": "lead_change",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Un attimo fa toccava a loro inseguire. Guarda come si è girata la partita.",
+      "variables": [],
+      "family": "analisi:punteggio",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.scoringTeamNotLeadingBefore",
+        "score.scoringTeamLeadingAfter",
+        "score.leadReversed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:sorpasso",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_rimonta_orus",
+      "event": "equalizer",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "C'erano almeno due palloni da recuperare. Adesso si riparte alla pari.",
+      "variables": [],
+      "family": "analisi:punteggio",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "score.levelAfterMultiGoalDeficit"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:rimonta",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_tripletta_orus",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "È già al terzo gol. Ogni volta che riceve, adesso la difesa deve farci i conti.",
+      "variables": [],
+      "family": "analisi:gol",
+      "requiredFacts": [
+        "goal.confirmed",
+        "goal.correctScoringTeamAndScorer",
+        "player_hat_trick"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:tripletta",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_pari_tardi_orus",
+      "event": "equalizer",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Con così poco da giocare, quel gol cambia anche quanto puoi rischiare sul prossimo possesso.",
+      "variables": [],
+      "family": "analisi:punteggio",
+      "requiredFacts": [
+        "goal.confirmed",
+        "score.wasTrailingBefore",
+        "score.isLevelAfter",
+        "late_game",
+        "period.isFinalRegulation",
+        "score.closeFinalMinute"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "goal:pareggio",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_ritorno_uno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Palla di ritorno.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.directReturnToSender"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:ritorno",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_ritorno_due",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Gliela ridà subito.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.directReturnToSender"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:ritorno",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_ritorno_tre",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Di nuovo da chi era partito lo scambio.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.directReturnToSender"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:ritorno",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_rilancio_uno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Gioca il portiere, palla ricevuta.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.goalkeeperOutlet"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:rilancio",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_rilancio_due",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Il portiere trova un compagno.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.goalkeeperOutlet"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:rilancio",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_rilancio_lungo",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Lungo il rilancio del portiere. Ci arriva!",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.goalkeeperOutlet",
+        "pass.longConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:rilancio-lungo",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_laterale_uno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Palla dall'altra parte della vasca.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:cambio-lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_laterale_due",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Cambiano lato.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.crossedWidth"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:cambio-lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_scarico_uno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "La boa la rimette fuori.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedByCenterForward"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:scarico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_scarico_due",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "intensity": "medium",
+      "text": "Dentro, poi di nuovo sul perimetro.",
+      "variables": [],
+      "family": "v104:pass",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.returnedByCenterForward"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:scarico",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "action",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_ritorno_orus",
+      "event": "pass",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La palla torna a chi l'ha data. Chi marca deve scegliere di nuovo.",
+      "variables": [],
+      "family": "analisi:passaggio",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.directReturnToSender"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:ritorno",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    },
+    {
+      "id": "live218_rilancio_orus",
+      "event": "pass",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Con un passaggio così lungo del portiere salti un pezzo di vasca.",
+      "variables": [],
+      "family": "analisi:passaggio",
+      "requiredFacts": [
+        "pass.receptionConfirmed",
+        "pass.sameSequenceIdentity",
+        "pass.goalkeeperOutlet",
+        "pass.longConfirmed"
+      ],
+      "bindings": {},
+      "mode": "guarded",
+      "cooldownMs": 45000,
+      "semanticGroup": "pass:rilancio-lungo",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "lettura-del-gioco"
+      }
+    }
+  ],
+  "clips": [
+    {
+      "id": "live218_cambio_tiro",
+      "phraseId": "live218_cambio_tiro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Riceve e tira!",
+      "url": "./audio/telecronaca/azioni/live218_cambio_tiro.mp3",
+      "duration": 1.152,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5c14-76b0-87b5-58bed9e33050",
+        "sha256": "dbb8a274fe7f12771944d92203cdc11d42b539645300121cea112a4a85336bb1"
+      },
+      "bytes": 14156,
+      "sha256": "acb0679771bcd6195664d601ade596add965157545287e615cffb9727af2da40"
+    },
+    {
+      "id": "live218_centro_tiro",
+      "phraseId": "live218_centro_tiro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Dalla boa!",
+      "url": "./audio/telecronaca/azioni/live218_centro_tiro.mp3",
+      "duration": 0.648,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5c12-7d31-9399-d6385776dd22",
+        "sha256": "c9ae4851163726686d4aa5f297f5d0857deaa7112dd5593976f44184d52c6be8"
+      },
+      "bytes": 8108,
+      "sha256": "8eca42c915692b7859452a17ef8187dbc8532a91c034c0199cbc0b9bcefe1ed1"
+    },
+    {
+      "id": "live218_seconda_tiro",
+      "phraseId": "live218_seconda_tiro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Di nuovo al tiro!",
+      "url": "./audio/telecronaca/azioni/live218_seconda_tiro.mp3",
+      "duration": 0.84,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5c87-7373-af1c-67b2c3875c43",
+        "sha256": "cacd555f1d2f1c80014d40d8ba6defa6759a71e6a52af9a56256ad71d217f46d"
+      },
+      "bytes": 10412,
+      "sha256": "4afdb8d97d11451f17de7da39f6e8b17859a0bbfda91841a575c2610ab3cc849"
+    },
+    {
+      "id": "live218_uomo_tiro",
+      "phraseId": "live218_uomo_tiro",
+      "event": "shot",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ci prova con l'uomo in più!",
+      "url": "./audio/telecronaca/azioni/live218_uomo_tiro.mp3",
+      "duration": 1.608,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5c80-7e81-9b5d-80dbe5debbf6",
+        "sha256": "7225f8b5abb8d7d3de6358117c4f8182998b3b9a7dd7812de18794fe7a7c10d7"
+      },
+      "bytes": 19628,
+      "sha256": "a550e041f04fd4f19392f7a17d9681e9454b195ff78e316e63a69ff8fad85f97"
+    },
+    {
+      "id": "live218_cambio_gol",
+      "phraseId": "live218_cambio_gol",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Da una parte all'altra, e gol!",
+      "url": "./audio/telecronaca/azioni/live218_cambio_gol.mp3",
+      "duration": 2.232,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5c85-7810-a077-f329d6889476",
+        "sha256": "07f5fa85057668effa64e771ce7ddb2b5782cf55cce5cb8c0aef2d4a6aeff788"
+      },
+      "bytes": 27116,
+      "sha256": "29483de56e1aef59353df4b900618b33cbc5c1db0551981d9eed732f8cba392b"
+    },
+    {
+      "id": "live218_centro_gol",
+      "phraseId": "live218_centro_gol",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "È dentro! Ricezione e gol dalla boa!",
+      "url": "./audio/telecronaca/azioni/live218_centro_gol.mp3",
+      "duration": 2.664,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5c84-7832-b7ef-77805da1818b",
+        "sha256": "5dd9f72e231fd43ecd8dfc41ccce99d21abccfa86f9fa06c9725ce75e78610e6"
+      },
+      "bytes": 32300,
+      "sha256": "8c11b35490ccfb141640f9896cc8ada5341e7641f04552092ec03c33583c62db"
+    },
+    {
+      "id": "live218_seconda_gol",
+      "phraseId": "live218_seconda_gol",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Gol sulla ribattuta!",
+      "url": "./audio/telecronaca/azioni/live218_seconda_gol.mp3",
+      "duration": 1.968,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5c8b-7b43-b32e-b85795ec380c",
+        "sha256": "685a64808d1328430bfedbcef588d33e3b5b5bbe928c512e28383d983834e263"
+      },
+      "bytes": 23948,
+      "sha256": "86e55bd00469e44fbd6fccf4fa6720ad63a76447f49cac6b8fdd188a6e77ac12"
+    },
+    {
+      "id": "live218_seconda_gol2",
+      "phraseId": "live218_seconda_gol2",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La prima l'aveva parata. La seconda è dentro!",
+      "url": "./audio/telecronaca/azioni/live218_seconda_gol2.mp3",
+      "duration": 2.736,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5c7f-7792-a9e2-17c73df11c0c",
+        "sha256": "3fa75930e5ec4326f11c903b5655e5b45e973d8107595801a95fd09cf9f72007"
+      },
+      "bytes": 33164,
+      "sha256": "1f7b1ab3178cc2245ec6358bbede91ac80cde04369cf7d98c7d822a11147e9cd"
+    },
+    {
+      "id": "live218_uomo_gol",
+      "phraseId": "live218_uomo_gol",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "È gol con l'uomo in più!",
+      "url": "./audio/telecronaca/azioni/live218_uomo_gol.mp3",
+      "duration": 1.656,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5e98-7d50-beed-ad009ce4c80c",
+        "sha256": "a0471eae73c93b33e48dff97b4037f6e4690a17b8f2e219fc457d0be082f4ef5"
+      },
+      "bytes": 20204,
+      "sha256": "e25a04c56beb65248f6738fa3581aedbf38b72648473baebb4abd3c49218c97f"
+    },
+    {
+      "id": "live218_cambio_parata",
+      "phraseId": "live218_cambio_parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Da un lato all'altro, ci arriva il portiere!",
+      "url": "./audio/telecronaca/azioni/live218_cambio_parata.mp3",
+      "duration": 2.544,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5e97-71e3-aad3-897db1dc6c6f",
+        "sha256": "40fa542a54167ccc9ba451699e6b72edca6b2a0def6fb2526b8b4916062b6d9d"
+      },
+      "bytes": 30860,
+      "sha256": "2dc02ba4f10bc895ccdc8e0954e4abec8b69c491e0729afcb2d292d302ba03c3"
+    },
+    {
+      "id": "live218_centro_parata",
+      "phraseId": "live218_centro_parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Dalla boa, ma c'è il portiere!",
+      "url": "./audio/telecronaca/azioni/live218_centro_parata.mp3",
+      "duration": 2.064,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5ec1-7c91-a29c-155da96b1c6f",
+        "sha256": "ab62596df951cf82498c15600e9f8985981c6227c5581332d1f1d196c3fa5a32"
+      },
+      "bytes": 25100,
+      "sha256": "1ae014656ea154bcab5e67b592fb4aa5bd0ae080969a5fb3538c74a781e90802"
+    },
+    {
+      "id": "live218_seconda_parata",
+      "phraseId": "live218_seconda_parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Para anche il secondo tiro!",
+      "url": "./audio/telecronaca/azioni/live218_seconda_parata.mp3",
+      "duration": 1.656,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5ec1-7952-8678-597c96a61504",
+        "sha256": "762d65979138d153ae0fea369b640caf1940abeee677a2ee0336631d1b805a1b"
+      },
+      "bytes": 20204,
+      "sha256": "747def9dfa9be6861741d133c0056edda85efe215472244c828e4d8d7f9b7d02"
+    },
+    {
+      "id": "live218_uomo_parata",
+      "phraseId": "live218_uomo_parata",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Li tiene a galla il portiere, con l'uomo in meno!",
+      "url": "./audio/telecronaca/azioni/live218_uomo_parata.mp3",
+      "duration": 2.808,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5ec0-7641-904d-76d964f0a67b",
+        "sha256": "29dec81d33d11371bca56896e943ad994cc7ebdc3997110b0158a810bc62703d"
+      },
+      "bytes": 34028,
+      "sha256": "c496dcf80fd94ba2283f1e5f7b0b9b64a79f6a9205c9366af7a3d8d390becc91"
+    },
+    {
+      "id": "live218_trattiene",
+      "phraseId": "live218_trattiene",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Questa se la tiene il portiere.",
+      "url": "./audio/telecronaca/azioni/live218_trattiene.mp3",
+      "duration": 1.512,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5ec1-7881-b767-aef433f0ee66",
+        "sha256": "98750a41241b31dbd856e633bb9138e6984233e7c125a7c926fecda395e5f4a4"
+      },
+      "bytes": 18476,
+      "sha256": "4d7dcbd2a22f8a4e8f3a600de5b12a4ed80f2c8d555ea91064d78c915d1e463a"
+    },
+    {
+      "id": "live218_respinge",
+      "phraseId": "live218_respinge",
+      "audioId": "live218_respinge",
+      "event": "save",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La respinge il portiere!",
+      "url": "./audio/telecronaca/azioni/live218_respinge.mp3",
+      "duration": 1.704,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5ec1-7640-aa0a-31493161eb40",
+        "sha256": "1a640719402af927bd7b20a5593ff81662ef74a639015fd8d6413baf3d45f7e3"
+      },
+      "bytes": 20780,
+      "sha256": "83b473956337d1e3c4e3e429343f9f80296084abd65586b5b71342bcdd536281"
+    },
+    {
+      "id": "live218_rigore",
+      "phraseId": "live218_rigore",
+      "event": "penalty_saved",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Dai cinque metri gli dice di no!",
+      "url": "./audio/telecronaca/azioni/live218_rigore.mp3",
+      "duration": 1.992,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-5ec1-7970-ae9e-cd064d89fa60",
+        "sha256": "7f072480623e858e27b1d8680ca6d5b2c29dcf49afa90731fb99e26def0d04ab"
+      },
+      "bytes": 24236,
+      "sha256": "37ed746eaec859d9b15663eb729e591b7f3677158d7d3f5c9a776d6b7c207f7e"
+    },
+    {
+      "id": "live218_pari_finale",
+      "phraseId": "live218_pari_finale",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Tutto da rifare! Hanno pareggiato!",
+      "url": "./audio/telecronaca/azioni/live218_pari_finale.mp3",
+      "duration": 2.304,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-774c-7ea0-b022-d43319ac0752",
+        "sha256": "a2c9e28cf3bcd37fa6862f09be8c52cce1064427b50a621d836248db2cfdf599"
+      },
+      "bytes": 27980,
+      "sha256": "3c6cdcea7fd1eb8dfdf67dfe6cff11eb6faef998158ca671f2a8d4bf2843d7c8"
+    },
+    {
+      "id": "live218_avanti_finale",
+      "phraseId": "live218_avanti_finale",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ed eccolo, il gol del vantaggio! Proprio adesso!",
+      "url": "./audio/telecronaca/azioni/live218_avanti_finale.mp3",
+      "duration": 3.072,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-77b1-7a60-b8e6-d02c73775ad3",
+        "sha256": "b418c92ae91b70217117955529ee134ada5c3edddd9e0735095e8aa116910dd3"
+      },
+      "bytes": 37196,
+      "sha256": "aaae0bd3640fd1f0ba9be8e092397a6144c7a0f3be9ba97b705342be1bfb07b2"
+    },
+    {
+      "id": "live218_cambio_replay",
+      "phraseId": "live218_cambio_replay",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Guarda dove parte il passaggio. Dall'altra parte riceve e tira subito.",
+      "url": "./audio/telecronaca/azioni/live218_cambio_replay.mp3",
+      "duration": 3.288,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-7785-7701-8278-22da40756fbe",
+        "sha256": "bdcd0b8d50ec596e7ed6ddd9d89c48a11c9447ab60ea22383ee69801727df83c"
+      },
+      "bytes": 39788,
+      "sha256": "14455e9aea527f38e73743f3cb1852eeddff62b8580afe8e8664d09725f593a5"
+    },
+    {
+      "id": "live218_centro_replay",
+      "phraseId": "live218_centro_replay",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "È il tempo del passaggio che conta. La boa riceve e conclude subito.",
+      "url": "./audio/telecronaca/azioni/live218_centro_replay.mp3",
+      "duration": 3.792,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-7786-70f2-8440-5005021865b7",
+        "sha256": "3419617b717dac31e1a45e2e0c7297d603e205f853bd4e6d5564a17212a4552b"
+      },
+      "bytes": 45836,
+      "sha256": "b20f1fc6b2a1da0c57bd4fe3595bf6bb9b679e55b1d24b57a0a7fdcd89106d47"
+    },
+    {
+      "id": "live218_seconda_replay",
+      "phraseId": "live218_seconda_replay",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Il primo tiro il portiere lo prende. Sulla palla che torna in acqua arriva l'attacco.",
+      "url": "./audio/telecronaca/azioni/live218_seconda_replay.mp3",
+      "duration": 4.368,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-7782-7eb3-ac16-527dba08fa9b",
+        "sha256": "ca61b4adb2e5e3c47145bc83a055c1e29aa0dc345b8f470d30f1eec20249c783"
+      },
+      "bytes": 52748,
+      "sha256": "a274789887a5c7f1d16eac65fbe75d953076a13bff3d2abb0683dcd6c3c77449"
+    },
+    {
+      "id": "live218_uomo_replay",
+      "phraseId": "live218_uomo_replay",
+      "event": "replay",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Con un difensore in meno, per chi sta in porta cambia tutto. C'è sempre uno scarico in più da coprire.",
+      "url": "./audio/telecronaca/azioni/live218_uomo_replay.mp3",
+      "duration": 6.12,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-778a-7d31-a290-29ef5483cef2",
+        "sha256": "269cd4a6beb9d18d361b6837ba626bdec027f869190ddab00c92f7f47786457f"
+      },
+      "bytes": 73772,
+      "sha256": "493512fdb70dbe58dd4da84a90cc84d69821f2e3c1c5c30fd7f5033943a6978e"
+    },
+    {
+      "id": "live218_cambio_diretta",
+      "phraseId": "live218_cambio_diretta",
+      "event": "goal",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Il cambio di lato vale mezzo gol. Chi riceve va subito al tiro.",
+      "url": "./audio/telecronaca/azioni/live218_cambio_diretta.mp3",
+      "duration": 3.864,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-7788-77b1-a8f3-2bdee397c9a5",
+        "sha256": "fd643b533324c7bb55d7d5ce5ad4c06e12cfbb99ba45cfbd081d9099e1a1bb58"
+      },
+      "bytes": 46700,
+      "sha256": "c45777ca46c4563699315d5600654014585e2148988601290a91b7b297ab09e2"
+    },
+    {
+      "id": "live218_centro_diretta",
+      "phraseId": "live218_centro_diretta",
+      "event": "goal",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Un pallone così la boa lo può giocare subito. E infatti arriva il gol.",
+      "url": "./audio/telecronaca/azioni/live218_centro_diretta.mp3",
+      "duration": 3.84,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-77b3-79d3-aedc-08234d1b07fe",
+        "sha256": "c2af09857257472f3d6f60e2983630be76ab43c6546a38b0ba39a5e45df3a2a1"
+      },
+      "bytes": 46412,
+      "sha256": "663d8860ff6ceead8b8ddbc1807be2bf0cf295a5d0c7b7f02a4b686a1af03e67"
+    },
+    {
+      "id": "live218_seconda_diretta",
+      "phraseId": "live218_seconda_diretta",
+      "event": "goal",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Qui contava chi arrivava prima sulla respinta. Ci è arrivato l'attacco.",
+      "url": "./audio/telecronaca/azioni/live218_seconda_diretta.mp3",
+      "duration": 3.48,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-7ae9-7260-a22b-291e511208e4",
+        "sha256": "7718690b24cc2ce64840515d2891b46a2234ff0c4353db57037a2ca6408197b6"
+      },
+      "bytes": 42092,
+      "sha256": "3833daf1673f9646ef613ccfa231442de08a57c86fc103ad0ce2f36b8bc2f9c7"
+    },
+    {
+      "id": "live218_presa_diretta",
+      "phraseId": "live218_presa_diretta",
+      "event": "save",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Due tiri, due parate. Ora la palla è sua.",
+      "url": "./audio/telecronaca/azioni/live218_presa_diretta.mp3",
+      "duration": 3.288,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c5-51db-7c20-bc7d-4f3d255012b2",
+        "sha256": "1d88b4e23e54a775ce98f4dd028aab2ff6fd7436e36582518b92a8d87cb3e6fb"
+      },
+      "bytes": 39788,
+      "sha256": "e890669957dd1837406a6a2302a076ef43dadfcc6108fa726385e760677db480"
+    },
+    {
+      "id": "live218_inferiorita_diretta",
+      "phraseId": "live218_inferiorita_diretta",
+      "event": "save",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Una parata del genere pesa doppio quando difendi con un uomo in meno.",
+      "url": "./audio/telecronaca/azioni/live218_inferiorita_diretta.mp3",
+      "duration": 3.96,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7b9-7b07-7de3-a7d9-2eed1e8cc580",
+        "sha256": "19dc9e02026a9c64f394667fb2adf6179d4404d9f2f23f54674a8beff51a6728"
+      },
+      "bytes": 47852,
+      "sha256": "bfeea2ffb148a4ed9f9f165ddf2bae46b8f167e641f328b616e0ed550d541b13"
+    },
+    {
+      "id": "live218_ripresa_centrocampo",
+      "phraseId": "live218_ripresa_centrocampo",
+      "event": "pass",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "La boa scarica. Da fuori possono servirla di nuovo.",
+      "url": "./audio/telecronaca/azioni/live218_ripresa_centrocampo.mp3",
+      "duration": 3.048,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7cb-8361-73d1-8745-6c18ffb97281",
+        "sha256": "2209773910a3a98827ed503a76933a5ce55157d45389919228aaf7859e8d4cd3"
+      },
+      "bytes": 36908,
+      "sha256": "c531a5cbff06d916c274ef8a52775f0273b81f8974aa07c8b93231d9e8c8aa2a"
+    },
+    {
+      "id": "live218_sorpasso",
+      "phraseId": "live218_sorpasso",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Adesso sì, l'hanno ribaltata! Sono davanti!",
+      "url": "./audio/telecronaca/azioni/live218_sorpasso.mp3",
+      "duration": 3.36,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a7a6-7cd3-a17a-b14c3467afa6",
+        "sha256": "305bb730a9a8b3d5c165962273bac617f62405ac35aac6c797102b12afe4aacc"
+      },
+      "bytes": 40652,
+      "sha256": "1d74bf775b7b920809c18781cc1acd79b19e7f9277e74fb3ba313691392ad8d0"
+    },
+    {
+      "id": "live218_sorpasso2",
+      "phraseId": "live218_sorpasso2",
+      "event": "lead_change",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "E sorpasso! Prima rincorrevano, adesso comandano loro!",
+      "url": "./audio/telecronaca/azioni/live218_sorpasso2.mp3",
+      "duration": 3.336,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a7a7-75c3-ab0f-20b7be8e04a1",
+        "sha256": "5f2b952a3b7afe3345a0e2c0f21594ca1f3d808dd905b0124152d26b92bbbab4"
+      },
+      "bytes": 40364,
+      "sha256": "6dea239bb06b62aeda747a5c626cdc67399f6e2472644f0dca8fbd8bb2246435"
+    },
+    {
+      "id": "live218_pari_rimonta",
+      "phraseId": "live218_pari_rimonta",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Il distacco è sparito. Gol, sono di nuovo alla pari!",
+      "url": "./audio/telecronaca/azioni/live218_pari_rimonta.mp3",
+      "duration": 3.408,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a82d-75e0-ba59-21d46c8cc76e",
+        "sha256": "10683c0cd1509514ecb7bd779a43cdd5ed2acef0647e8a4fa6623c0fd3a200c4"
+      },
+      "bytes": 41228,
+      "sha256": "8ca302959aa00a08b4dfa43078cbae4d286f3ff1a7c65c589a98ea86687bbf01"
+    },
+    {
+      "id": "live218_pari_rimonta2",
+      "phraseId": "live218_pari_rimonta2",
+      "event": "equalizer",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "È pari! Che rimonta, li hanno raggiunti!",
+      "url": "./audio/telecronaca/azioni/live218_pari_rimonta2.mp3",
+      "duration": 3.216,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a827-7032-b4e8-f1696b06b5e2",
+        "sha256": "9394a14e7d1dfb5238a9683df91b22c3cf40903582e908d56bf7d707b2c24777"
+      },
+      "bytes": 38924,
+      "sha256": "170f0e468f17e995404735648fbe55c24e8e461e355de87d3c4f93e6b5ea0a82"
+    },
+    {
+      "id": "live218_tripletta",
+      "phraseId": "live218_tripletta",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "E sono tre! Terzo gol personale!",
+      "url": "./audio/telecronaca/azioni/live218_tripletta.mp3",
+      "duration": 2.16,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a825-7ae0-801f-1fc48c11910a",
+        "sha256": "1ee02bfeb7807dd5364998303a6fd06ab16957a199b91774236f72cfa8b50351"
+      },
+      "bytes": 26252,
+      "sha256": "d42188e3eda9cf6d33257da7572e6fdca51ad252645680adc87c4fb09c737bfb"
+    },
+    {
+      "id": "live218_poker",
+      "phraseId": "live218_poker",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Quattro! È la sua quarta rete!",
+      "url": "./audio/telecronaca/azioni/live218_poker.mp3",
+      "duration": 2.688,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a829-7b51-ab91-9ec6c70bc252",
+        "sha256": "15d26ac0cf019c16548cd9e3acfde081fa05f61d0ec17b631010e653587103b2"
+      },
+      "bytes": 32588,
+      "sha256": "01ae015660f13463700b8e77be6046530f2d3f67d619cf727de6a868da36c203"
+    },
+    {
+      "id": "live218_cinquina",
+      "phraseId": "live218_cinquina",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ed è il quinto gol della sua partita!",
+      "url": "./audio/telecronaca/azioni/live218_cinquina.mp3",
+      "duration": 2.4,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a82b-7270-812c-5ab1c9a5e65f",
+        "sha256": "59e5774a302aed332170e52b0452687a2196cf854e44923f5a5c2bf352d2e20b"
+      },
+      "bytes": 29132,
+      "sha256": "9b682903fa06b37ba6e34a9d1b5bff921c62f30893517c767c03b3eca76cc735"
+    },
+    {
+      "id": "live218_serie",
+      "phraseId": "live218_serie",
+      "event": "goal",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Segnano ancora loro! Che parziale!",
+      "url": "./audio/telecronaca/azioni/live218_serie.mp3",
+      "duration": 2.592,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a827-72a3-b486-d624152bf952",
+        "sha256": "92eb4c7b925e1b2b8a92cb838be1b5e0a6c7ccbdacb99e35abf6588bfd7088c9"
+      },
+      "bytes": 31436,
+      "sha256": "a820366c29cce898a20da4220241d7199f3befd495ca91f08f5b0cc8ada8a201"
+    },
+    {
+      "id": "live218_sorpasso_orus",
+      "phraseId": "live218_sorpasso_orus",
+      "event": "lead_change",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Un attimo fa toccava a loro inseguire. Guarda come si è girata la partita.",
+      "url": "./audio/telecronaca/azioni/live218_sorpasso_orus.mp3",
+      "duration": 4.08,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a915-7292-a4ee-6e152124760d",
+        "sha256": "28e7e6d5a10c4da5deeba70ad82f4216bec22a8c815b075f0e847f386a0cd1ab"
+      },
+      "bytes": 49292,
+      "sha256": "3368152c8c122f05448ab7b630e0e3fd6b4f47236078d878865d603d2fdc5118"
+    },
+    {
+      "id": "live218_rimonta_orus",
+      "phraseId": "live218_rimonta_orus",
+      "event": "equalizer",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "C'erano almeno due palloni da recuperare. Adesso si riparte alla pari.",
+      "url": "./audio/telecronaca/azioni/live218_rimonta_orus.mp3",
+      "duration": 3.84,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a940-7fa1-8bf9-ac44fa720610",
+        "sha256": "fd3a4b370adbbeac6083533e49fe62ee6c51830f89c31161d8968cf4f406c44d"
+      },
+      "bytes": 46412,
+      "sha256": "adb1bc3d0ec5267a48e75bcbe00ad54d5f80580d58e75b3e7310a69520941a4c"
+    },
+    {
+      "id": "live218_tripletta_orus",
+      "phraseId": "live218_tripletta_orus",
+      "event": "goal",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "È già al terzo gol. Ogni volta che riceve, adesso la difesa deve farci i conti.",
+      "url": "./audio/telecronaca/azioni/live218_tripletta_orus.mp3",
+      "duration": 5.136,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a93f-7c01-b7a8-738ff11c5647",
+        "sha256": "8beb40b53ed07ad562166e6cdab79fe3a84091586cf6f98c304f9fe38b907833"
+      },
+      "bytes": 61964,
+      "sha256": "7d6705b0b9c4bb3dc5d3f5b3a1ec0b6d112d1226c8044d3a233bc54272138b5c"
+    },
+    {
+      "id": "live218_pari_tardi_orus",
+      "phraseId": "live218_pari_tardi_orus",
+      "event": "equalizer",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Con così poco da giocare, quel gol cambia anche quanto puoi rischiare sul prossimo possesso.",
+      "url": "./audio/telecronaca/azioni/live218_pari_tardi_orus.mp3",
+      "duration": 5.016,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7bd-a94a-72c1-a2fa-e45017058a6d",
+        "sha256": "8928104849df9fe7f73c6b6324664bebf324e5dbbb2aaae873bc3af8059d2038"
+      },
+      "bytes": 60524,
+      "sha256": "afd0fd281e8f514110b0e53d609f2c3f59771de1dd3c1be57a9586cc3f51e6f2"
+    },
+    {
+      "id": "live218_ritorno_uno",
+      "phraseId": "live218_ritorno_uno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Palla di ritorno.",
+      "url": "./audio/telecronaca/azioni/live218_ritorno_uno.mp3",
+      "duration": 1.32,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-2058-7893-a9b9-77e0f2899813",
+        "sha256": "3c9d62731d00bf4b1e00f3c45ec0877df28d43ddf7f6c52c3c082cf9cb0dc0f2"
+      },
+      "bytes": 16172,
+      "sha256": "4393079c0c3b89d02b4f45c43e82ea21515a5142b9ecb529f95fc890dadc4fe8"
+    },
+    {
+      "id": "live218_ritorno_due",
+      "phraseId": "live218_ritorno_due",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Gliela ridà subito.",
+      "url": "./audio/telecronaca/azioni/live218_ritorno_due.mp3",
+      "duration": 1.008,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-2059-7592-9cd9-342f67d7f25d",
+        "sha256": "4d55e2c351325a3b873534a62b738aba534d9f8d4568a49701bc6c2d336eb7b2"
+      },
+      "bytes": 12428,
+      "sha256": "a14df75152fc6ebd340d6cf60a63d495b03750933cc836a879379e996fd843c0"
+    },
+    {
+      "id": "live218_ritorno_tre",
+      "phraseId": "live218_ritorno_tre",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Di nuovo da chi era partito lo scambio.",
+      "url": "./audio/telecronaca/azioni/live218_ritorno_tre.mp3",
+      "duration": 2.184,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-2058-7c82-8f94-c7dd6e5063e2",
+        "sha256": "b968fe32734ac37aaab149ccc53fb94c9589d19f101635b6557bfc88f072aaeb"
+      },
+      "bytes": 26540,
+      "sha256": "115aa177e954867349f043d2b9437cef997cc8dcc84ab8425194ebe555a4760c"
+    },
+    {
+      "id": "live218_rilancio_uno",
+      "phraseId": "live218_rilancio_uno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Gioca il portiere, palla ricevuta.",
+      "url": "./audio/telecronaca/azioni/live218_rilancio_uno.mp3",
+      "duration": 1.896,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-2058-7ae2-8251-98bfae1a31d7",
+        "sha256": "8f99aff032806e3f40238e0f4d286cc05ef22890024bfb360b46abe20839c94b"
+      },
+      "bytes": 23084,
+      "sha256": "c17c5e8faaf739ce4ca12faab06a9439d5a98cd4a2ce5ab02a294cf414aa86d8"
+    },
+    {
+      "id": "live218_rilancio_due",
+      "phraseId": "live218_rilancio_due",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Il portiere trova un compagno.",
+      "url": "./audio/telecronaca/azioni/live218_rilancio_due.mp3",
+      "duration": 1.632,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-2059-7c31-92a7-ae6eb084feb1",
+        "sha256": "105e1f0a6296a8ae6fee55389ee34aae3e887c457d584bee2992ae2630ea1f27"
+      },
+      "bytes": 19916,
+      "sha256": "0e39336e3646b332b2a9933afa6cc006f54b4f7652f6c1f606f4298159daa9e3"
+    },
+    {
+      "id": "live218_rilancio_lungo",
+      "phraseId": "live218_rilancio_lungo",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Lungo il rilancio del portiere. Ci arriva!",
+      "url": "./audio/telecronaca/azioni/live218_rilancio_lungo.mp3",
+      "duration": 2.472,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-2059-7592-9cd9-341f1d9d7d0d",
+        "sha256": "c6912855cd6b252d98b63208efe3c43db7a74fbaa32a56195d8f4d2a80542bbb"
+      },
+      "bytes": 29996,
+      "sha256": "0dac13ed68f40ed6fb3c70856bca81c67093925efefdf14f51b73521329b0ceb"
+    },
+    {
+      "id": "live218_laterale_uno",
+      "phraseId": "live218_laterale_uno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Palla dall'altra parte della vasca.",
+      "url": "./audio/telecronaca/azioni/live218_laterale_uno.mp3",
+      "duration": 1.656,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-2059-76a1-864d-0d7bceb782a4",
+        "sha256": "9bb30f322660ad6d28b77b0afe437e9fffc706d6363360005568ea1385de8b93"
+      },
+      "bytes": 20204,
+      "sha256": "a95df6b1dc864c576cccbd6ef13e8c82b7071a18483b956e317b548949680b36"
+    },
+    {
+      "id": "live218_laterale_due",
+      "phraseId": "live218_laterale_due",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Cambiano lato.",
+      "url": "./audio/telecronaca/azioni/live218_laterale_due.mp3",
+      "duration": 0.888,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-205a-7b03-bedc-d4c7ea60383f",
+        "sha256": "fdac4bf78afaab6e2a8403f5ecf93e25f5d49060a1e9541bbb80984977fe4547"
+      },
+      "bytes": 10988,
+      "sha256": "3c6578d28f6ec3b843effe958a9986fa805afe24206ee52332d3c4b0f6efa0c4"
+    },
+    {
+      "id": "live218_scarico_uno",
+      "phraseId": "live218_scarico_uno",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La boa la rimette fuori.",
+      "url": "./audio/telecronaca/azioni/live218_scarico_uno.mp3",
+      "duration": 1.32,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-22f0-7ee2-b2f8-791daf4bba49",
+        "sha256": "8ea6cd3f151f978ce7ccc38b7f37312832d46541a81ff4c11d86e0908402eca5"
+      },
+      "bytes": 16172,
+      "sha256": "3e60b539b5efef3442fb29c11668839f42ff41eef24ec15ba8703c9491eed3ce"
+    },
+    {
+      "id": "live218_scarico_due",
+      "phraseId": "live218_scarico_due",
+      "event": "pass",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Dentro, poi di nuovo sul perimetro.",
+      "url": "./audio/telecronaca/azioni/live218_scarico_due.mp3",
+      "duration": 2.016,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-22f1-7371-9ab6-8d3d504e74b7",
+        "sha256": "443251ec1157b6fc4f4cd1f82191ab4d187ec2342a447d5280bc3578a18445bc"
+      },
+      "bytes": 24524,
+      "sha256": "496857f0e81d95898a16a6e187377b08c2308e7f3bd08974b52b790de71b3d82"
+    },
+    {
+      "id": "live218_ritorno_orus",
+      "phraseId": "live218_ritorno_orus",
+      "event": "pass",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "La palla torna a chi l'ha data. Chi marca deve scegliere di nuovo.",
+      "url": "./audio/telecronaca/azioni/live218_ritorno_orus.mp3",
+      "duration": 3.6,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7cb-8361-7de1-8ab9-9101f10e5871",
+        "sha256": "cd84a4aff259bf770111196715baa72fe77698326f5937c63a1e9bc5292d1ee1"
+      },
+      "bytes": 43532,
+      "sha256": "8cbba1b351cf86b1a5a01d959b0ae764f8000642822b649db7ad666ed263c774"
+    },
+    {
+      "id": "live218_rilancio_orus",
+      "phraseId": "live218_rilancio_orus",
+      "event": "pass",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Con un passaggio così lungo del portiere salti un pezzo di vasca.",
+      "url": "./audio/telecronaca/azioni/live218_rilancio_orus.mp3",
+      "duration": 3.192,
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b7c2-2310-74a3-bb9d-d73fb7f5713f",
+        "sha256": "8ad27f6ee0759ce62aea7ff5e3c10a137eff8c69711a1518f16b05177c58cdb7"
+      },
+      "bytes": 38636,
+      "sha256": "d400fa83a5b8c840d83c668897b76600109effc1a728699a16a517856cbc3a2f"
+    }
+  ]
+}

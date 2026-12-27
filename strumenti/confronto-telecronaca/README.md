@@ -1,0 +1,19 @@
+# Confrontare due telecronache sulla stessa partita
+
+Servono la versione Node del progetto, le sue dipendenze e `ffmpeg` nel PATH. Il primo comando gioca quattro tempi da tre minuti con entrambe le squadre sotto controllo CPU, seme 41. Salva tempi, identità ed eventi osservati. La seconda fase riproduce lo stesso file con ciascun checkout, alla frequenza «Il giusto». Ogni checkout deve avere i propri file audio disponibili in `public`.
+
+```sh
+node strumenti/confronto-telecronaca/acquisisci.mjs ITA HUN traccia.jsonl.gz
+node strumenti/confronto-telecronaca/rigioca.mjs traccia.jsonl.gz ../versione-precedente prima.json
+node strumenti/confronto-telecronaca/rigioca.mjs traccia.jsonl.gz . dopo.json
+node strumenti/confronto-telecronaca/ascolta.mjs prima.json ../versione-precedente/public prima.mp3 504000 535000
+node strumenti/confronto-telecronaca/ascolta.mjs dopo.json public dopo.mp3 504000 535000
+```
+
+Per Pro Recco–Brescia si usano i codici `PRO BRE`. Il registro salva gli eventi, l’istante di avvio di ogni frammento, le parole, i fatti richiesti, le identità verificate e i file usati. Una seconda frase entra nel registro solo se prende davvero la parola. Le incisioni sono disponibili fin dal primo istante. Il banco conserva la distanza reale tra le chiamate, le durate del catalogo e le decisioni di chiusura sul PCM degli MP3. Su tablet incidono anche cache, decodifica, volume dell’impianto e rumore ambientale.
+
+Con l’opzione `--replay` alla fine del comando di acquisizione, il banco riproduce la durata standard della moviola del motore per ogni gol. La partita resta sospesa e i cronisti hanno la stessa finestra temporale in entrambi i confronti. Sul dispositivo la regia può modificarla in base alle riprese disponibili.
+
+Quando si confrontano reperti già acquisiti, entrambi i checkout ricevono tutti i fatti della traccia, compresi quelli che una versione più vecchia ignora. Per provare un fatto aggiunto dopo l’acquisizione occorre rigenerare la traccia con l’adapter aggiornato.
+
+Per controllare come si alternano i due cronisti, `node strumenti/confronto-telecronaca/dialoghi.mjs dopo.json` elenca le risposte tecniche alla chiamata immediatamente precedente, con le parole e la pausa misurata. Richiede che tutte le registrazioni avviate siano arrivate fino in fondo e riguardino la stessa azione. Segnala a parte le composizioni in cui la regia ha rinunciato a un’appendice prima di farla partire. Per i file disponibili in `public` controlla la durata decodificata effettiva in caso di differenza con il contenitore MP3. Il conteggio delle coppie distinte ignora cognomi e letture del tabellone e si può fare su più registri insieme. Questi dialoghi si misurano separatamente dalle battute di una singola voce.
