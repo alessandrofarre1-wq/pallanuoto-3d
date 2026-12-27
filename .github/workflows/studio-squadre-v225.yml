@@ -1,0 +1,59 @@
+name: Incisioni delle squadre v2.25
+on:
+  push:
+    branches: [codex/studio-squadre-v225]
+    paths: ['produzione/v225-squadre/**', '.github/workflows/studio-squadre-v225.yml']
+permissions:
+  contents: read
+jobs:
+  prepara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PRODUZIONE: produzione/v225-squadre
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            produzione/v225-squadre
+            produzione/v223
+            src
+            strumenti
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepara la conversione locale delle registrazioni
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends ffmpeg python3-scipy
+      - name: Converti le 912 prese in MP3
+        run: |
+          /usr/bin/python3 produzione/v223/recupera.py "$PRODUZIONE/sorgenti.json" . squadre-in-diretta "$RUNNER_TEMP/912-prese.json" 912
+          node "$PRODUZIONE/prepara-squadre.mjs" "$RUNNER_TEMP/912-prese.json" .
+      - name: Controlla segnale, formato mono e pause
+        run: |
+          mkdir -p consegna/cataloghi
+          /usr/bin/python3 "$PRODUZIONE/qa.py" . | tee consegna/qualita-squadre.json
+      - name: Prova entrambe le rose e il fischio dell'arbitro
+        run: |
+          mkdir -p tests
+          cp "$PRODUZIONE/squadre-in-diretta.js" src/telecronaca/
+          cp "$PRODUZIONE/telecronaca-squadre-in-diretta.mjs" tests/
+          python3 "$PRODUZIONE/integra.py" .
+          node tests/telecronaca-squadre-in-diretta.mjs
+      - name: Organizza il pacchetto da importare nella partita
+        run: |
+          mkdir -p consegna/public/audio/telecronaca
+          mv public/audio/telecronaca/squadre-in-diretta consegna/public/audio/telecronaca/
+          cp src/telecronaca/dati/squadre-in-diretta.json consegna/cataloghi/
+          test "$(find consegna/public -name '*.mp3' | wc -l)" -eq 912
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Waterpolo7-912-squadre-v225
+          path: consegna/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
