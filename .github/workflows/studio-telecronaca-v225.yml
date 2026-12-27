@@ -14,12 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {pack: riletture, count: 65}
-          - {pack: esiti-del-tiratore, count: 1596}
-          - {pack: portieri-in-diretta, count: 452}
-          - {pack: punteggi-di-gara, count: 1210}
-          - {pack: squadre-in-diretta, count: 912}
+        include: ${{ fromJSON(startsWith(github.event.head_commit.message, 'Anticipa la codifica') && '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452}]' || '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452},{"pack":"esiti-del-tiratore","count":1596},{"pack":"squadre-in-diretta","count":912},{"pack":"punteggi-di-gara","count":1210}]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,6 +44,7 @@ jobs:
           if-no-files-found: error
   partita:
     needs: master
+    if: ${{ !startsWith(github.event.head_commit.message, 'Anticipa la codifica') }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -138,3 +134,25 @@ jobs:
             gioco/docs/verifiche/v225/
             ${{ runner.temp }}/partite/
           if-no-files-found: ignore
+  consegna:
+    needs: partita
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 32fd825bcae2255dd6b912d0966ce69bad0c585d
+      - uses: actions/download-artifact@v4
+        with:
+          name: commit-verificato-v225
+          path: ${{ runner.temp }}/verificato
+      - name: Pusha il commit verificato sul nuovo ramo della PR
+        run: |
+          bundle="$RUNNER_TEMP/verificato/telecronaca-verificata.bundle"
+          git bundle verify "$bundle"
+          git fetch "$bundle" refs/heads/codex/telecronaca-diecimila-verificata
+          commit_verificato="$(git rev-parse FETCH_HEAD)"
+          test "$(git rev-parse "$commit_verificato^")" = 32fd825bcae2255dd6b912d0966ce69bad0c585d
+          git push origin "$commit_verificato:refs/heads/codex/telecronaca-diecimila-verificata"

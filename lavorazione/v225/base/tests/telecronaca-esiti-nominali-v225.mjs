@@ -6,17 +6,18 @@ import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { resolvePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
 
 const subject='ITA:bruni';
-const teams=[{codice:'ITA',rosa:[{id:'bruni',nome:'Bruni'}]}];
+const portiere='HUN:vogel';
+const teams=[{codice:'ITA',rosa:[{id:'bruni',nome:'Bruni'}]},{codice:'HUN',rosa:[{id:'vogel',nome:'Vogel'}]}];
 const clips=[
   ['esclusione_nominale','Deve uscire Bruni!'],
   ['fuori_nominale','Bruni non trova la porta!'],
   ['legno_nominale','Legno sul tiro di Bruni!'],
-  ['presa_nominale','Bruni trattiene il tiro.'],
-  ['respinta_nominale','Bruni respinge la conclusione!'],
-  ['rigore_parato_nominale','Rigore parato da Bruni!'],
-  ['serie_parata_nominale','Parata di Bruni nella serie dei rigori!']
+  ['presa_nominale','Vogel trattiene il tiro.'],
+  ['respinta_nominale','Vogel respinge la conclusione!'],
+  ['rigore_parato_nominale','Rigore parato da Vogel!'],
+  ['serie_parata_nominale','Parata di Vogel nella serie dei rigori!']
 ].map(([delivery,text])=>({id:delivery,speaker:'play_by_play',event:'player_name',text,delivery,
-  subjectIds:[subject],url:'./audio/'+delivery+'.mp3'}));
+  subjectIds:[text.includes('Vogel')?portiere:subject],url:'./audio/'+delivery+'.mp3'}));
 const nomi=applicaCurazione(creaFrasiNomi({ manifest:{clips}, teams }));
 const eventi={
   exclusion:['actor','sanzione:espulso'],second_personal_foul:['actor','sanzione:espulso'],
@@ -30,12 +31,12 @@ for (const [delivery,event,fact] of [
   const p=nomi.find(n => n.delivery===delivery);
   assert.equal(p.event,event);
   assert.equal(p.subject.role,'goalkeeper');
-  const ok={type:event,subjectIds:{goalkeeper:subject},facts:p.requiredFacts,context:{phase:'live',state:'play',shotClock:28}};
+  const ok={type:event,subjectIds:{goalkeeper:portiere},facts:p.requiredFacts,context:{phase:'live',state:'play',shotClock:28}};
   assert.ok(resolvePhrase(p,ok).ok);
   assert.ok(p.requiredFacts.includes(fact));
   for (const f of p.requiredFacts) assert.equal(resolvePhrase(p,{...ok,facts:p.requiredFacts.filter(x=>x!==f)}).ok,false);
-  assert.equal(resolvePhrase(p,{...ok,subjectIds:{actor:subject}}).ok,false);
-  assert.equal(resolvePhrase(p,{...ok,subjectIds:{goalkeeper:'ITA:altro'}}).ok,false);
+  assert.equal(resolvePhrase(p,{...ok,subjectIds:{actor:portiere}}).ok,false);
+  assert.equal(resolvePhrase(p,{...ok,subjectIds:{goalkeeper:subject}}).ok,false);
 }
 
 for(const [type,[role,semanticGroup]] of Object.entries(eventi)){
