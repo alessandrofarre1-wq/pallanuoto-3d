@@ -1,4 +1,4 @@
-import argparse, json, os, subprocess, sys
+import argparse, json, shutil, subprocess, sys
 from collections import Counter
 from pathlib import Path
 p=argparse.ArgumentParser()
@@ -45,6 +45,7 @@ _,start,name=excerpt
 source=args.lavoro/(name+'-mix-1.webm')
 filename='telecronaca-in-partita.mp3'
 subprocess.run(['ffmpeg','-v','error','-y','-i',str(source),'-ss',str(start),'-t','24','-vn','-ar','44100','-ac','2','-b:a','112k',str(out/filename)],check=True)
+shutil.copyfile(out/filename, Path('public/audio/telecronaca/diretta-in-partita.mp3'))
 proof=dict(gare=reports,nuoveVociDistinteRiconosciute=len(heard),estratto=dict(incontro=name,inizioSecondi=start,file=filename),
     metodo='Mix WebAudio registrato in una partita CPU in Chromium. Il confronto usa i campioni decodificati di ciascun MP3 e misura la correlazione con voce, acqua e pubblico udibili insieme.')
 (out/'mix-in-partita.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n')
