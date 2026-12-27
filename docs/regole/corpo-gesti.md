@@ -324,6 +324,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   che arriva sotto 0,3 m dalla v1.95 ha il suo movimento). Quando parte un gesto del gioco la posa si scioglie nell’85% del tempo prima del rilascio (60% se la
   palla non era ancora ferma in mano: nel tiro al volo la mano deve arretrare presto) e le gambe tornano sotto in 0,22 s per spingere. A posa piena ogni osso
   riparte dalla strada più corta e la mano si mescola rispetto al suo avambraccio (se no a metà strada il polso si piegava fino a 140°): prima la tibia si srotolava di quasi un giro all’inizio del tiro. Prova: `npm run palla-video`.
+- Rilancio del portiere v2.15 (video del portiere di Ale fra 32,3 e 33,5 s; `RILANCIO_PORTIERE` in `grafica/rilancio-portiere.js`, `alzaRilancio` in `pose.js`,
+  `gestoRilancio` in `tiro-plask-vista.js`, `npm run rilancio-portiere`). Sul passaggio lungo il portiere esce dall’acqua fino al costume: tutto il corpo sale di
+  19 cm (bacino da −0,43 a −0,22 m) e arriva in alto al lancio, la spalla che lancia arretra, la palla va indietro sopra la spalla a braccio quasi teso lungo la
+  linea del passaggio, il braccio libero si allunga avanti sul pelo dell’acqua e torna giù nell’accompagnamento; dopo il lancio il corpo ridiscende in 0,6 s, anche
+  a gesto finito. Niente sotto i 6 m, tutto da 10 m. Se il gesto si interrompe scende da dove si trova. Ginocchia e piedi restano sotto; schizzo ai fianchi come nel
+  tiro fino al costume. Solo disegno: gesto del passaggio (0,15 + 0,09 s fino al lancio), palla e `p.ballW` invariati; nel video la salita dura circa il doppio.
 - Portiere dai video v1.85 (Ale: «devi leggere anche il movimento delle mani e poi il movimento del corpo del gioco deve essere
   identico a quello del video»; `grafica/portiere-video.js`, `PORTIERE_VIDEO`, dati in `grafica/dati/portiere-video.js`): attesa, scivolata
   e tuffo sono rotazioni lette nei video, non pose scritte a mano. Vengono dopo tutte le altre pose e non toccano `p.J` né `p.ballW`.

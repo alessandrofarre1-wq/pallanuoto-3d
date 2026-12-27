@@ -10,6 +10,7 @@ import { ball, game, ownGoalX } from '../stato.js';
 import { formaDito } from './esultanza-registrata.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { leggiClip, nodiClip } from './clip-video.js';
+import { RILANCIO_PORTIERE } from './rilancio-portiere.js';
 
 // Fotogrammi delle clip a 24 al secondo. attesa: quanto accelera la bicicletta quando si sposta (a 1 m/s) e secondi per entrare e uscire.
 // scivolata: parte sopra «da» m/s con almeno «strada» m ancora da fare, finisce sotto «a» m/s; inizio: fra quali fotogrammi può partire
@@ -338,7 +339,7 @@ export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,t
   O.testa.getWorldPosition(a);R.g.worldToLocal(a);
   if(!s.postoPronto||calma<.02){s.testaPosto.copy(a);s.postoPronto=true;}else s.testaPosto.lerp(a,1-Math.exp(-dt*V.testa.segue));
   if(calma>.02){a.sub(s.testaPosto).multiplyScalar(-calma/C.scala);pv.x-=a.z;pv.y+=a.y;pv.z+=a.x;}
-  const limite=V.bacinoAttesa+(V.bacino-V.bacinoAttesa)*Math.max(tuffo,scivola,alta)*peso;
+  const limite=V.bacinoAttesa+Math.max((V.bacino-V.bacinoAttesa)*Math.max(tuffo,scivola,alta)*peso,RILANCIO_PORTIERE.quota*(T.rilancio||0));      // v2.15: chi rilancia subito dopo la presa sale già mentre la posa del video se ne va
   O.bacino.getWorldPosition(a);if(a.y>limite){a.y=limite;O.bacino.parent.worldToLocal(a);pv.copy(a);}
   // mani della parata sul volume che ferma la palla; finita la parata il braccio torna da dove si trova
   const t=T.parataSagoma&&p.tentativoPortiere?.attiva&&p.tentativoPortiere===T.parataSagoma?T.parataSagoma:null,cambia=!!t&&!t.dueMani&&s.sceltaMano===t&&s.mano===-t.latoMano,attiva=t?(cambia?s.mano:t.latoMano)||1:s.versoTuffo||1,aperta=t&&(t.fine===undefined||game.time-t.fine<V.tocco);

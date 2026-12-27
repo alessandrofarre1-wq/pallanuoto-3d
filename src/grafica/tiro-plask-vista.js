@@ -360,6 +360,26 @@ function braccioLibero(C,p,manoS,peso){
   braccio.getWorldQuaternion(qc);mondo(braccio,qc.premultiply(qd.setFromAxisAngle(asseSpalle,COSTUME_VISTA.libero*peso)));
   distendi(braccio,avam,mano,COSTUME_VISTA.teso*peso);
 }
+// v2.15: il rilancio del portiere (rilancio-portiere.js) usa lo stesso gesto: la spalla che lancia arretra, il braccio va indietro con la palla e si
+// distende, il braccio libero si allunga avanti sul pelo dell'acqua. Il braccio che lancia arretra lungo la linea del passaggio (dx, dz), quello libero
+// davanti al corpo. «indietro» e «alto» sono i pesi (0-1) dei due movimenti.
+export function gestoRilancio(R,p,manoS,F,indietro,alto,dx,dz){
+  const C=R.corpo;if(!C?.schiena?.length||!(indietro>1e-4||alto>1e-4))return;
+  const lato=manoS?-1:1,O=C.ossa;
+  if(indietro>1e-4){
+    const tronco=C.schiena[0],braccio=O[manoS?'bracS':'bracD'];
+    tronco.getWorldQuaternion(qc);mondo(tronco,qc.premultiply(qd.setFromAxisAngle(up,-lato*F.busto*indietro)));
+    if(Math.hypot(dx,dz)>1e-3)asseSpalle.set(-dz,0,dx).normalize();else asseSpalle.set(-p.fz,0,p.fx).normalize();
+    braccio.getWorldQuaternion(qc);mondo(braccio,qc.premultiply(qd.setFromAxisAngle(asseSpalle,F.braccio*indietro)));
+    distendi(braccio,O[manoS?'avamS':'avamD'],O[manoS?'manoS':'manoD'],F.gomito*indietro);
+  }
+  if(alto>1e-4){
+    const braccio=O[manoS?'bracD':'bracS'];
+    asseSpalle.set(-p.fz,0,p.fx).normalize();
+    braccio.getWorldQuaternion(qc);mondo(braccio,qc.premultiply(qd.setFromAxisAngle(asseSpalle,F.libero*alto)));
+    distendi(braccio,O[manoS?'avamD':'avamS'],O[manoS?'manoD':'manoS'],F.teso*alto);
+  }
+}
 function abbassaEstremo(osso,figlio,y){
   osso.getWorldPosition(a);figlio.getWorldPosition(b);if(b.y<=y)return false;
   const L=a.distanceTo(b),old=b.sub(a).normalize(),dy=Math.max(-1,Math.min(1,(y-a.y)/L)),h=Math.hypot(old.x,old.z);
