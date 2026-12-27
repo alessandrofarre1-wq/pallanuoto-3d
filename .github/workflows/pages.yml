@@ -44,6 +44,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/prepara
       - run: npm run lint
+      - run: npm run giunture
       - run: npm run telecronaca-dati
       - run: npm run telecronaca-core
       - run: npm run telecronaca-audio

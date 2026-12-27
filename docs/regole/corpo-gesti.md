@@ -228,6 +228,22 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   punti certi, da che parte è girato il bacino lo decidono i limiti delle anche e non la lettura a occhio, il corpo non affonda quando il braccio sale (`altezza`).
   Quando il centroboa lo spinge via (`chiudiSpintaCentro` in `lotta-vista.js`) il marcatore cede di spalla e va giù anche nel duello dei video: la quota del
   filmato scende con la spinta (`spintaCentroVista.quota`).
+  **Cambio di lato con il salto (v2.18, `salto`)**, dal video del 27/12. Ale: «serve quando il difensore in pressing finisce dietro all'attaccante e quindi prova ad
+  anticiparlo con quel movimento». Lo fa il marcatore che non è davanti al centroboa (`davanti`) quando un passaggio in volo porta la palla dall’altra parte
+  (`salto.oltre`, sul punto dove arriva il passaggio); con la palla in mano a qualcuno gira a nuoto come prima, davanti passa con le anche. Raccoglie i talloni e si alza
+  sul busto (spalle 0,30 m sopra l’acqua), gambata a rana, si lancia disteso a pancia sotto con le due mani fuori dall’acqua, scivola, raccoglie le ginocchia girandosi e
+  ributta giù le gambe dal lato nuovo; il braccio alto torna sulla linea del passaggio dal fotogramma `mira.dal.salto`. Il corpo si mette di traverso (`salto.traverso`)
+  con la testa verso il lato nuovo e passa dietro le spalle del centroboa, poi le gambe girano al lato nuovo con i tempi del video (`giro` della clip: 0-1000 di
+  traverso, 1000-2000 al lato nuovo). Ricade in piedi accanto al centroboa, che ha le gambe larghe: lì contano anche le gambe dei due e si tiene almeno a
+  `salto.largo[0]` (al massimo `largo[1]`), poi rientra piano. Dura 1,8 s di gioco (2,4 nel video). Il posto del marcatore resta quello deciso dal gioco.
+- **Guida delle giunture v2.18** (Ale, 27/12: «sarebbe utile che avessi una guida che ti indichi quali sono i movimenti che le giunture di un corpo umano non possono
+  fare»). `src/grafica/giunture.js` ha in `GIUNTURE` quanto si piega ogni giuntura di una persona (gomito e ginocchio in un verso solo fino a 150°, anca in avanti 125°,
+  di lato 45° a gamba tesa e 65° a ginocchio raccolto, indietro 30°, gira su sé stessa 50°; spalla, avambraccio, polso, caviglia, collo e schiena) e misura le stesse
+  giunture sullo scheletro disegnato (`leggiCorpo`, `misuraGiunture`, `fuoriGiunture`). Le gambe non si incrociano (Ale: «Queste gambe incrociate hanno poco
+  senso»): ginocchio e caviglia di sinistra restano a sinistra di quelli di destra, guardando dal bacino (`gambeIncrociate`, oltre 5 cm). Tabella a parole e fonte in `docs/riferimenti/giunture.md`. Regole: ogni
+  movimento nuovo passa la guida nella sua prova (nessuna giuntura oltre il limite di più di 20°, e oltre il limite solo per poco); `npm run giunture` prova la guida
+  su pose note; `npm run sonda-giunture` la passa su una partita, movimento per movimento, e fotografa le pose segnate. La guida dice dove guardare, l’occhio decide:
+  una posa segnata si fotografa prima di correggerla (palmo e spalla girati sono le misure più delicate). I movimenti già fatti si ripassano uno alla volta.
 - **Movimenti fluidi v1.99** (Ale, 26/12: «devi evitare il "saltellamento"», «togliere i "salti" e "tremori", il movimento deve essere sempre fluido»). Regole d’oro di
   ogni movimento: niente compenetrazioni nello stesso corpo o fra corpi vicini; giunture mai oltre i limiti di una persona; niente saltellamento. Che cosa le tiene:
   - dati dei video (`fluido` in `strumenti/video/esporta.py`, usata dai tre esportatori): rotazioni filtrate con [-1 4 10 4 -1]/16, altezze e spostamenti di spalle e

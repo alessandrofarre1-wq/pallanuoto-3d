@@ -59,7 +59,7 @@ Versione precedente **v0.94**: [attacco, passaggi e finali](versioni/v094-attacc
 | `decisioni-superate.md` | Le decisioni cambiate nel tempo: com'era e cosa vale ora. |
 | `versioni/` | Rapporto di ogni versione dalla v0.46 (richiesta, cosa cambia, misure, verifiche, non fatto) e alcuni più vecchi. |
 | `verifiche/` | Verifiche dettagliate v0.39-v0.50, i file di misura (`misure-*.json`) e misure/provenienza della v0.68–v0.71 in `v068/`, `v069/`, `v070/`, `v071/`. |
-| `riferimenti/` | Conoscenze che valgono nel tempo: tattica, tecnica, fisica della palla, corpi e acqua, valutazioni dei giocatori, aspetto, uomo in più, priorità dell'interfaccia, arena, analisi di un video. |
+| `riferimenti/` | Conoscenze che valgono nel tempo: tattica, tecnica, fisica della palla, corpi e acqua, valutazioni dei giocatori, aspetto, uomo in più, priorità dell'interfaccia, arena, analisi di un video, guida delle giunture (quanto si piega un corpo). |
 | `proposte/` | Proposte e piani (riordino, menu e tornei, loghi, manuali e studi, prossimi passi del gioco, vecchie roadmap). |
 | `PASSAGGIO-CLAUDE-CODE.md`, `PASSAGGIO-CODEX.md` | Passaggi di consegne tra Claude Code e Codex. |
 | `immagini/`, `filmati/` | Fogli, foto e video prodotti dalle prove e dagli strumenti (molte prove scrivono qui: non spostare). |

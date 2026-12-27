@@ -1,7 +1,8 @@
 // v1.98, il duello al centro si muove come nei quattro video di Ale sul difensore centrale: il marcatore è disteso di fianco con la testa vicina al centroboa, il
 // braccio alto con la mano verso la palla e quello di sotto su di lui; per cambiare lato passa a nuoto girandogli al largo; il centroboa sta seduto a gambe larghe che
 // si danno il cambio. In una partita vera del computer: i due hanno il movimento, la mano alta guarda la palla, i corpi quasi non si compenetrano (prima l'81% dei
-// momenti), nessun braccio dietro la schiena, collo e ginocchia entro quello che fa una persona, piedi sott'acqua, niente scatti. Solo disegno. Uso: npm run duello-video
+// momenti), nessun braccio dietro la schiena, collo e ginocchia entro quello che fa una persona, piedi sott'acqua, niente scatti. Dalla v2.18 la partita di prova
+// dura il doppio (220 s), così ci sono sia il cambio di lato con le anche (da davanti) sia quello con il salto (da dietro). Solo disegno. Uso: npm run duello-video
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,18 +18,18 @@ try{
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
   const r=await page.evaluate(async()=>{
-    const H=window.__pallanuoto,St=await import('/src/stato.js'),G=H.game,F=St.fight,V=H.allPlayers[0].mesh.g.position.constructor,Q=H.allPlayers[0].mesh.g.quaternion.constructor;H.renderer.render=()=>{};
+    const H=window.__pallanuoto,St=await import('/src/stato.js'),{leggiCorpo,misuraGiunture,fuoriGiunture}=await import('/src/grafica/giunture.js'),G=H.game,F=St.fight,V=H.allPlayers[0].mesh.g.position.constructor,Q=H.allPlayers[0].mesh.g.quaternion.constructor;H.renderer.render=()=>{};
     H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
     const GROSSI={testa:.105,busto:.135,bracD:.05,bracS:.05,avamD:.038,avamS:.038,cosciaD:.075,cosciaS:.075,gambaD:.05,gambaS:.05},gr=x=>x*180/Math.PI;
     const pezzi=p=>{const O=p.mesh.corpo.ossa,w=k=>O[k].getWorldPosition(new V()),t=w('testa'),o={testa:[t.clone().add(new V(0,.07,0)),t.clone().add(new V(0,.17,0))],busto:[w('bacino'),w('bracD').add(w('bracS')).multiplyScalar(.5)]};
       for(const l of ['D','S']){o['brac'+l]=[w('brac'+l),w('avam'+l)];o['avam'+l]=[w('avam'+l),w('mano'+l)];o['coscia'+l]=[w('coscia'+l),w('gamba'+l)];o['gamba'+l]=[w('gamba'+l),w('piede'+l)];}return o;};
     const dist=([p1,q1],[p2,q2])=>{const d1=q1.clone().sub(p1),d2=q2.clone().sub(p2),r=p1.clone().sub(p2),a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b,cl=x=>Math.max(0,Math.min(1,x));
       let s=den>1e-9?cl((b*f-c*e)/den):0,t=(b*s+f)/e;if(t<0){t=0;s=cl(-c/a);}else if(t>1){t=1;s=cl((b-c)/a);}return p1.clone().addScaledVector(d1,s).distanceTo(p2.clone().addScaledVector(d2,t));};
-    let lotta=0,insieme=0,misti=0,dentro=0,ultimo=-9,cambi=0,anche=0,era=null,alto=-9,sopra=9,ginocchia=[-9,-9],scambi=0,primaGin=0,testaPrima=null;const mira=[],palmo=[],su=[],disteso=[],testaVicina=[],schiena=[],collo=[],ginocchio=[],mani=[],piedi=[],visti=new Map(),A={cosce:[],gomito:[],testa:[],dietro:[],scatto:[],dentro:0,n:0};
-    for(let i=0;i<60*110;i++){
+    let lotta=0,insieme=0,misti=0,dentro=0,ultimo=-9,cambi=0,anche=0,era=null,alto=-9,sopra=9,ginocchia=[-9,-9],scambi=0,primaGin=0,testaPrima=null;const mira=[],palmo=[],su=[],disteso=[],testaVicina=[],schiena=[],collo=[],ginocchio=[],mani=[],piedi=[],visti=new Map(),nuovo=()=>({cosce:[],gomito:[],testa:[],dietro:[],scatto:[],spalle:[],mani:[],dentro:0,n:0,volte:0,fuori:0,gravi:0,peggio:0,incrocio:0}),DUE={anche:nuovo(),salto:nuovo()};
+    for(let i=0;i<60*220;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play'||!F.active){era=null;visti.clear();continue;}const salto=i!==ultimo+1;ultimo=i;
       const b=F.boa,d=F.def,B=b?.mesh?.corpo,M=d?.mesh?.corpo;if(!B||!M)continue;const sb=B.duello,sd=M.duello;
-      if(sd.stato==='cambio'&&era!=='cambio')cambi++;if(sd.stato==='anche'&&era!=='anche')anche++;era=sd.stato;
+      if(sd.stato==='cambio'&&era!=='cambio')cambi++;if(DUE[sd.stato]&&era!==sd.stato)DUE[sd.stato].volte++;era=sd.stato;
       if((d.lottaVivaW||0)<.6)continue;
       b.mesh.g.updateWorldMatrix(true,true);d.mesh.g.updateWorldMatrix(true,true);const pb=pezzi(b),pd=pezzi(d);
       // le spinte: mani e piedi senza scatti
@@ -41,10 +42,11 @@ try{
       for(const [p,P,C] of [[d,pd,M],[b,pb,B]]){const dir=k=>P[k][1].clone().sub(P[k][0]).normalize(),avanti=dir('busto').cross(P.bracD[0].clone().sub(P.bracS[0]).normalize()).normalize(),nt=C.duello.nodi.find(x=>x.nome==='head');
         for(const l of ['D','S']){if(p!==H.ball.holder)schiena.push(-gr(Math.asin(dir('brac'+l).dot(avanti))));ginocchio.push(gr(dir('coscia'+l).angleTo(dir('gamba'+l))));}
         collo.push(gr(new V(1,0,0).applyQuaternion(C.ossa.testa.getWorldQuaternion(new Q()).multiply(nt.riposo.clone().invert())).angleTo(avanti)));}
-      // v1.99, il cambio di lato con le anche: le regole d'oro di Ale misurate sul corpo disegnato (niente spaccata, braccio mai accartocciato né dietro la schiena,
-      // testa fuori dall'acqua e senza scatti, corpi che non si compenetrano)
-      if(sd.stato==='anche'){const dir=k=>pd[k][1].clone().sub(pd[k][0]).normalize(),avanti=dir('busto').cross(pd.bracD[0].clone().sub(pd.bracS[0]).normalize()).normalize(),t=pd.testa[0];
-        A.n++;A.cosce.push(gr(dir('cosciaD').angleTo(dir('cosciaS'))));A.testa.push(t.y);if(max>.03)A.dentro++;
+      // v1.99, il cambio di lato con le anche, e v2.18, quello con il salto: le regole d'oro di Ale misurate sul corpo disegnato (niente spaccata, braccio mai
+      // accartocciato né dietro la schiena, testa fuori dall'acqua e senza scatti, corpi che non si compenetrano); nel salto anche quanto escono le spalle e le due mani
+      if(DUE[sd.stato]){const A=DUE[sd.stato],Fg=fuoriGiunture(misuraGiunture(leggiCorpo(M)));if(Fg.length)A.fuori++;if(Fg.some(f=>f.oltre>20))A.gravi++;for(const f of Fg){if(f.quale==='gambeIncrociate')A.incrocio++;else A.peggio=Math.max(A.peggio,f.oltre);}
+        const dir=k=>pd[k][1].clone().sub(pd[k][0]).normalize(),avanti=dir('busto').cross(pd.bracD[0].clone().sub(pd.bracS[0]).normalize()).normalize(),t=pd.testa[0];
+        A.n++;A.spalle.push(pd.busto[1].y);A.mani.push(Math.min(pd.avamD[1].y,pd.avamS[1].y));A.cosce.push(gr(dir('cosciaD').angleTo(dir('cosciaS'))));A.testa.push(t.y);if(max>.03)A.dentro++;
         for(const l of ['D','S']){A.gomito.push(gr(dir('brac'+l).angleTo(dir('avam'+l))));A.dietro.push(-gr(Math.asin(dir('brac'+l).dot(avanti))));}
         if(testaPrima&&testaPrima.i===i-1&&testaPrima.v)A.scatto.push(t.clone().sub(testaPrima.t).multiplyScalar(60).sub(testaPrima.v).length());
         testaPrima={i,t:t.clone(),v:testaPrima&&testaPrima.i===i-1?t.clone().sub(testaPrima.t).multiplyScalar(60):null};}
@@ -56,16 +58,29 @@ try{
       const g=Math.sign(pb.cosciaD[1].y-pb.cosciaS[1].y);if(Math.abs(pb.cosciaD[1].y-pb.cosciaS[1].y)>.08&&g!==primaGin){scambi++;primaGin=g;}
     }
     const el=(a,p)=>a.length?[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]:NaN;
-    return {lotta,insieme:insieme/lotta,cambi,anche,ancheFot:A.n,ancheCosce:el(A.cosce,1),ancheGomito:el(A.gomito,1),ancheDietro:el(A.dietro,1),ancheTesta:el(A.testa,0),ancheScatto:el(A.scatto,1),ancheDentro:A.dentro/(A.n||1),misti,dentro:dentro/misti,mira50:el(mira,.5),mira90:el(mira,.9),palmo50:el(palmo,.5),su10:el(su,.1),disteso:el(disteso,.1),testaVicina:el(testaVicina,.1),sopra,schiena95:el(schiena,.95),collo95:el(collo,.95),ginocchio:el(ginocchio,1),alto,scambi:scambi/(misti/60),mani99:el(mani,.99),piedi99:el(piedi,.99)};
+    const due=Object.fromEntries(Object.entries(DUE).flatMap(([k,A])=>[[k,A.volte],[k+'Fot',A.n],[k+'Cosce',el(A.cosce,1)],[k+'Gomito',el(A.gomito,1)],[k+'Dietro',el(A.dietro,1)],[k+'Testa',el(A.testa,0)],[k+'Scatto',el(A.scatto,1)],[k+'Dentro',A.dentro/(A.n||1)],[k+'Spalle',el(A.spalle,1)],[k+'Mani',el(A.mani,1)],[k+'Fuori',A.fuori/(A.n||1)],[k+'Gravi',A.gravi/(A.n||1)],[k+'Peggio',A.peggio],[k+'Incrocio',A.incrocio/(A.n||1)]]));
+    return {lotta,insieme:insieme/lotta,cambi,...due,misti,dentro:dentro/misti,mira50:el(mira,.5),mira90:el(mira,.9),palmo50:el(palmo,.5),su10:el(su,.1),disteso:el(disteso,.1),testaVicina:el(testaVicina,.1),sopra,schiena95:el(schiena,.95),collo95:el(collo,.95),ginocchio:el(ginocchio,1),alto,scambi:scambi/(misti/60),mani99:el(mani,.99),piedi99:el(piedi,.99)};
   });
   console.log('OK '+Object.entries(r).map(([k,v])=>`${k} ${(+v).toFixed(3)}`).join(' · '));
   assert.ok(r.lotta>500&&r.insieme>.9,`nella lotta i due hanno il movimento dei video: ${(r.insieme*100).toFixed(0)}% di ${r.lotta}`);
-  assert.ok(r.cambi+r.anche>=2,`il marcatore cambia lato: ${r.cambi} volte a nuoto, ${r.anche} con le anche`);
+  assert.ok(r.cambi+r.anche+r.salto>=3,`il marcatore cambia lato: ${r.cambi} volte a nuoto, ${r.anche} con le anche, ${r.salto} con il salto`);
   // v1.99: davanti al centroboa il cambio di lato si fa con le anche, e il corpo resta naturale (regole d'oro di Ale del 26/12)
   assert.ok(r.anche>=1&&r.ancheFot>=30,`il marcatore passa con le anche: ${r.anche} volte, ${r.ancheFot} fotogrammi`);
   assert.ok(r.ancheCosce<140&&r.ancheGomito<135&&r.ancheDietro<55,`passando con le anche niente spaccata né braccio accartocciato o dietro la schiena: cosce ${r.ancheCosce.toFixed(0)}, gomito ${r.ancheGomito.toFixed(0)}, braccio dietro ${r.ancheDietro.toFixed(0)} gradi`);
   assert.ok(r.ancheTesta>-.03&&r.ancheScatto<2.5,`passando con le anche la testa resta fuori dall'acqua e non scatta: ${r.ancheTesta.toFixed(2)} m, ${r.ancheScatto.toFixed(1)} m/s da un fotogramma all'altro`);
   assert.ok(r.ancheDentro<.25,`passando con le anche i due corpi non si compenetrano: ${(r.ancheDentro*100).toFixed(0)}% dei momenti oltre 3 cm`);
+  // v2.18: finito dietro al centroboa, se un passaggio porta la palla dall'altra parte cambia lato con il salto del video per tornare ad anticipare (Ale, 27/12):
+  // esce dall'acqua con le spalle e con le due mani, e le regole d'oro valgono anche qui
+  assert.ok(r.salto>=1&&r.saltoFot>=40,`da dietro il marcatore passa con il salto: ${r.salto} volte, ${r.saltoFot} fotogrammi`);
+  assert.ok(r.saltoSpalle>.15&&r.saltoMani>.03,`nel salto esce dall'acqua: spalle a ${r.saltoSpalle.toFixed(2)} m, tutte e due le mani sopra ${r.saltoMani.toFixed(2)} m`);
+  assert.ok(r.saltoCosce<140&&r.saltoGomito<135&&r.saltoDietro<55,`nel salto niente spaccata né braccio accartocciato o dietro la schiena: cosce ${r.saltoCosce.toFixed(0)}, gomito ${r.saltoGomito.toFixed(0)}, braccio dietro ${r.saltoDietro.toFixed(0)} gradi`);
+  assert.ok(r.saltoTesta>-.03&&r.saltoScatto<1.5,`nel salto la testa resta fuori dall'acqua e non scatta: ${r.saltoTesta.toFixed(2)} m, ${r.saltoScatto.toFixed(1)} m/s da un fotogramma all'altro`);
+  // la guida delle giunture (src/grafica/giunture.js): nel salto nessuna giuntura va oltre quello che può fare una persona, se non di poco e per poco (il primo
+  // fotogramma parte dalla posa distesa di prima)
+  assert.ok(r.saltoGravi<.05&&r.saltoFuori<.2,`nel salto le giunture restano quelle di una persona: ${(r.saltoFuori*100).toFixed(0)}% dei momenti con una giuntura oltre il limite, ${(r.saltoGravi*100).toFixed(0)}% oltre di più di 20 gradi (al massimo ${r.saltoPeggio.toFixed(0)})`);
+  // Ale, 27/12, sul lancio: «Queste gambe incrociate hanno poco senso»
+  assert.ok(r.saltoIncrocio<.02,`nel salto le gambe non si incrociano: ${(r.saltoIncrocio*100).toFixed(0)}% dei momenti con una gamba oltre l'altra di più di 5 cm`);
+  assert.ok(r.saltoDentro<.2,`nel salto i due corpi non si compenetrano: ${(r.saltoDentro*100).toFixed(0)}% dei momenti oltre 3 cm`);
   assert.ok(r.sopra>.3,`nel cambio di lato gira al largo, il bacino non passa sopra il centroboa: ${r.sopra.toFixed(2)} m`);
   assert.ok(r.disteso>.8&&r.testaVicina>.1,`il marcatore è disteso, testa verso il centroboa e gambe lontane: ${r.disteso.toFixed(2)}, ${r.testaVicina.toFixed(2)} m`);
   assert.ok(r.mira50<15&&r.mira90<60,`il braccio alto punta la palla: ${r.mira50.toFixed(0)} gradi di solito, ${r.mira90.toFixed(0)} nei casi peggiori`);
