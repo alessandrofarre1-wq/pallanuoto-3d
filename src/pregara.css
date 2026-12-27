@@ -17,7 +17,7 @@ body.pregara :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#
   font-family: system-ui,sans-serif;
   box-shadow: 0 2px 8px #04142242;
 }
-#pregaraGrafica:is([data-tipo="forma"],[data-tipo="reparti"]) {
+#pregaraGrafica:is([data-tipo="forma"],[data-tipo="marcatori"]) {
   border: 0;
   padding: 0;
   background: none;
@@ -99,6 +99,17 @@ body.pregara :is(#hud,#espulsioni,#tac,#chiamateAttacco,#emergenzaBoa,#cronaca,#
 .ptv-emblema { display: grid; flex: none; align-items: center; }
 .ptv-marchio { display: block; width: clamp(20px, 2.55vw, 32px); height: auto; }
 .ptv-nome { min-width: 0; flex: 1; font-size: clamp(12px, 1.45vw, 17px); line-height: 1.09; font-weight: 725; overflow-wrap: anywhere; text-wrap: balance; }
+.ptv-marcatore {
+  padding: .35em .1em .14em;
+  font-size: clamp(14px, 1.8vw, 21px);
+  font-weight: 720;
+  line-height: 1.12;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ptv-marcatore:last-child { padding-left: .4em; text-align: right; }
+.ptv-marcatore:first-child { padding-right: .4em; }
 .ptv-stagione { white-space: nowrap; }
 .ptv-confronto tbody tr { border-bottom: 1px solid #617c894d; }
 .ptv-confronto tbody tr:last-child { border-bottom: 0; }

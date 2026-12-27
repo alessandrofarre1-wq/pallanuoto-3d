@@ -1,6 +1,6 @@
 ## v2.15 — I sette titolari tornano in acqua
 
-Nella v2.12 anche le riserve partecipavano al cerchio, poi la scena le faceva scomparire vicino al lato delle panchine. Ora dal rientro i cambi sono già seduti. Nel riscaldamento i tre gruppi lavorano su compiti distinti. I primi piani sostituiscono il corpo ridotto con i dettagli del replay. Nel prepartita i cronisti dedicano il tempo ai fatti sulle squadre e sui giocatori. Le notizie d’archivio passano solo in voce. I cartelli confrontano dati sintetici prima del tuffo.
+Nella v2.12 anche le riserve partecipavano al cerchio, poi la scena le faceva scomparire vicino al lato delle panchine. Ora dal rientro i cambi sono già seduti. Nel riscaldamento i tre gruppi lavorano su compiti distinti. I primi piani sostituiscono il corpo ridotto con i dettagli del replay. Nel prepartita i cronisti dedicano il tempo ai fatti sulle squadre e sui giocatori. Le notizie d’archivio passano solo in voce. I cartelli confrontano gol segnati e subiti o reti dei convocati in una stessa competizione.
 
 ## v2.13 — Dopo il giro palla i movimenti partivano subito
 

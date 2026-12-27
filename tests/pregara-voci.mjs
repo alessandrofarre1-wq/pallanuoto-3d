@@ -83,10 +83,27 @@ const torneo = { tipo:'a1', partite:Array.from({ length:6 }, (_, i) => ({
 const ultimeCinque = creaScalettaPregara({ teams, partita:primaGara, torneo }).fatti.find(f => f.tipo === 'forma');
 assert.equal(ultimeCinque.gare, 5);
 assert.ok(ultimeCinque.righe.every(r => r.fatti === 3 && r.subiti === 3), 'Ultime cinque in questa gara, esclusi i tiri di rigore e i risultati futuri');
-const conTitolari = teams.map(t => ({...t, players:Array.from({ length:7 }, (_,i) => ({ i, scheda:{ovr:70+i} })).reverse()}));
-const reparti = creaScalettaPregara({teams:conTitolari}).cartelli.find(c => c.fatto.tipo === 'reparti').fatto;
-assert.deepEqual(reparti.righe.map(r => r.valori), [[70,76,71,74],[70,76,71,74]]);
-assert.ok(!creaScalettaPregara({teams}).cartelli.some(c => c.fatto.tipo === 'reparti'));
+const tabellino = (teams,al='2026-07-01') => creaScalettaPregara({teams,al}).cartelli.find(c=>c.fatto.tipo==='marcatori')?.fatto;
+const roseFonte = JSON.parse(await readFile(new URL('../src/dati/rose-db.json',import.meta.url))).tutti;
+const nazioni = ['ITA','HUN'].map(codice=>({codice,rosa:roseFonte[codice]}));
+const marcatori = tabellino(nazioni);
+assert.equal(marcatori.torneo,'Mondiali di Singapore 2025');
+assert.match(marcatori.fonte,/^https:\/\/resources\.fina\.org\/.+2025_Singapore_WP_Report_F\.pdf#page=30$/);
+assert.deepEqual(marcatori.righe,[{codice:'ITA',nome:'Lorenzo Bruni',gol:10},{codice:'HUN',nome:'Krisztian Manhercz',gol:14}]);
+assert.deepEqual(tabellino([...nazioni].reverse()).righe,[...marcatori.righe].reverse());
+assert.equal(tabellino(nazioni,'2025-07-01'),undefined,'La partita precede il torneo documentato');
+for (const [i,t] of nazioni.entries()) {
+  const senza = [...nazioni], nome = marcatori.righe[i].nome;
+  senza[i]={...t,rosa:t.rosa.filter(p=>p.nomeIntero!==nome)};
+  senza[i].rosa.push({id:'omonimo',nome,nomeIntero:nome});
+  assert.equal(tabellino(senza),undefined,'Il nome uguale di un altro convocato non basta');
+  assert.equal(tabellino(nazioni.map((v,lato)=>lato===i?{...v,codice:'PRO'}:v)),undefined,'I gol della nazionale non appartengono al club');
+}
+assert.ok(!piano.cartelli.some(c=>['pronostico','reparti'].includes(c.fatto.tipo) || 'valutazioni' in c.fatto));
+assert.ok(piano.cues.some(c=>c.id==='pronostico'));
+const soliValori = creaScalettaPregara({teams:[{codice:'PRO'},{codice:'BRE'}],valutazioni:[78,81]},manifest);
+assert.deepEqual(soliValori.cartelli,[]);
+assert.ok(soliValori.cues.some(c=>c.id==='pronostico'));
 assert.equal(trova('pronostico').favorita, 'PRO');
 assert.equal(trova('giocatore').identity, identita);
 assert.equal(trova('trasferimento').da, 'SAV');
@@ -138,6 +155,7 @@ try {
     assert.ok(!notiziaCon({ teams: [{ ...club, rosa: [] }, ospiti] }));
   }
   const { rosa } = await server.ssrLoadModule('/src/dati/rose.js');
+  assert.deepEqual(tabellino(nazioni.map(t=>({...t,rosa:rosa(t.codice)}))),marcatori,'Entrambi i marcatori sono tra i convocati predefiniti');
   const { LEGGENDE } = await import('../src/dati/leggende.js');
   const { selezionaSchede } = await import('../src/telecronaca/storico.js');
   const db = async f => JSON.parse(await readFile(new URL('../src/'+f+'.json', import.meta.url)));
@@ -234,14 +252,14 @@ try {
     const convocati = rosa(codice);
     return { codice, name, rosa:convocati, players:convocati.slice(0,7).map((scheda,i)=>({scheda,i})) };
   };
-  const singola = { teams:LEGGENDE.filter(t=>['RN09','PB11'].includes(t.codice)).map(t=>conRosa(t.codice,t.nome)) };
-  const incontro = gara('oggi','TRI','CNA',4);
-  const mod = { teams:[conRosa('TRI','Pallanuoto Trieste'),conRosa('CNA','Canottieri Napoli')], partita:incontro,
-    torneo:{ tipo:'a1',partite:[gara('1','TRI','CNA',1,0,10),gara('2','TRI','PRO',2,0,13),gara('3','CNA','SAV',3,12,11),incontro] } };
+  const singola = { teams:[conRosa('ITA','Italia'),conRosa('HUN','Ungheria')], al:'2026-12-27' };
+  const incontro = gara('oggi','PRO','BRE',4);
+  const mod = { teams:[conRosa('PRO','Pro Recco'),conRosa('BRE','AN Brescia')], partita:incontro,
+    torneo:{ tipo:'a1',partite:[gara('1','PRO','BRE',1,0,10),gara('2','PRO','TRI',2,0,13),gara('3','BRE','SAV',3,12,11),incontro] } };
   const foto=process.argv.find(s=>s.startsWith('--foto-infografiche='))?.slice('--foto-infografiche='.length);
-  for (const [width,height] of [[667,375],[844,390],[1280,800]]) {
+  for (const [width,height] of [[640,360],[667,375],[844,390],[1280,800]]) {
     await grafica.setViewportSize({width,height});
-    for (const [tipo,d] of [['forma',mod],['reparti',singola]]) {
+    for (const [tipo,d] of [['forma',mod],['marcatori',singola]]) {
       const piano = creaScalettaPregara(d);
       const spazio = piano.cartelli.find(c=>c.fatto.tipo===tipo), fatto=spazio.fatto;
       const istante = momentoPregara((spazio.da+spazio.entro)*.5);
@@ -254,12 +272,19 @@ try {
       const box = grafica.locator('#pregaraGrafica');
       assert.equal(await box.getAttribute('data-tipo'),tipo);
       await box.evaluate(el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished)));
-      const val = tipo==='forma' ? fatto.righe.map(r=>[r.fatti,r.subiti]) : fatto.righe.map(r=>r.valori);
-      const scala = tipo==='forma' ? Math.max(...val.flat()) : 100;
+      const val = tipo==='forma' ? fatto.righe.map(r=>[r.fatti,r.subiti]) : fatto.righe.map(r=>[r.gol]);
+      const scala = Math.max(1,...val.flat());
       const nomi = d.teams.map(t=>t.name);
       for (const nome of nomi) assert.equal(await box.getByRole('columnheader',{name:nome,exact:true}).count(),1);
       assert.equal(await box.locator('.ptv-emblema[aria-hidden="true"] svg').count(),2);
-      const labels = tipo==='forma'?['Segnati','Subiti']:['Portiere','Difensore di boa','Centroboa','Perimetro'];
+      if(tipo==='marcatori') {
+        for(const [lato,r] of fatto.righe.entries()){
+          assert.ok(d.teams[lato].rosa.some(g=>[g.nomeIntero,g.nome].includes(r.nome)), 'Marcatore convocato per questa gara');
+          assert.equal(await box.getByRole('columnheader',{name:r.nome,exact:true}).count(),1);
+        }
+      }
+      assert.doesNotMatch(await box.innerText(),/valutazioni|scala 100|valori delle formazioni/i);
+      const labels = tipo==='forma'?['Segnati','Subiti']:['Gol'];
       const misuraCartello = el=>{
         const tavola=el.querySelector('table'), r=el.getBoundingClientRect();
         const celle=Array.from(tavola.tBodies[0].rows,row=>[row.cells[0],row.cells[2]].map(c=>{
@@ -278,15 +303,22 @@ try {
       };
       const m = await box.evaluate(misuraCartello);
       assert.deepEqual(m.squadre,nomi);assert.ok(m.intero,'Cartello o cella fuori quadro '+width+' '+tipo+' '+m.celleFuori.join(', '));
-      assert.match(m.contesto,tipo==='forma'?/Serie A1 · Ultime 2 gare/:/scala 100/);
+      if(tipo==='forma')assert.match(m.contesto,/Serie A1 · Ultime 2 gare/);
+      else assert.ok(m.contesto.includes(fatto.torneo) && /\b20\d{2}\b/.test(fatto.torneo));
       assert.equal(m.celle.length,labels.length);
       for(const [i,riga] of m.celle.entries()) for(const [lato,cella] of riga.entries()) {
         const v=val[lato][i];
-        assert.deepEqual(cella.titoli,[nomi[lato],labels[i]]);
+        assert.deepEqual(cella.titoli,tipo==='forma' ? [nomi[lato],labels[i]] : [nomi[lato],fatto.righe[lato].nome,labels[i]]);
         assert.equal(cella.testo,v.toLocaleString('it-IT',{maximumFractionDigits:1}));
         assert.equal(cella.nascosta,'true');
         assert.ok(Math.abs(cella.p-v/scala)<.001, 'Barra fuori scala '+tipo+' '+v);
         if(v===0)assert.equal(cella.p,0);
+      }
+      if(width===640) {
+        await box.evaluate(el=>{el.style.fontFamily='"DejaVu Sans", sans-serif';});
+        const ampia = await box.evaluate(misuraCartello);
+        assert.ok(ampia.intero, 'Cartello fuori quadro con DejaVu Sans: '+ampia.celleFuori.join(', '));
+        await box.evaluate(el=>{el.style.removeProperty('font-family');});
       }
       if(width===667 && tipo==='forma') {
         await box.evaluate(el=>{el.style.fontFamily='monospace';});
@@ -299,7 +331,7 @@ try {
   }
   // Campiona l'animazione del browser agli estremi e a metà, senza dipendere
   // dalla cadenza dei fotogrammi della macchina che esegue il test.
-  for (const [tipo,d] of [['forma',mod],['reparti',singola]]) {
+  for (const [tipo,d] of [['forma',mod],['marcatori',singola]]) {
     const fatto = creaScalettaPregara(d).cartelli.find(c => c.fatto.tipo === tipo).fatto;
     for (const ridotto of [false,true]) {
       await grafica.emulateMedia({reducedMotion:ridotto ? 'reduce' : 'no-preference'});
@@ -368,6 +400,15 @@ try {
       },{d,fatto,ridotto});
     }
   }
+  await grafica.evaluate(async () => {
+    const {disegnaCartelloPregara}=await import('/src/pregara-cartelli.js');
+    for(const tipo of ['pronostico','reparti']){
+      const fatto={tipo,valutazioni:[88,74]}, stato={dati:{},piano:{cartelli:[{fatto,da:12,entro:14}]}};
+      disegnaCartelloPregara(stato,{fase:'secco',secondi:13,progresso:.4});
+      const box=document.getElementById('pregaraGrafica');
+      if(!box.hidden || box.textContent)throw Error('Valutazione tecnica riapparsa a video: '+tipo);
+    }
+  });
   await grafica.close();
   console.log('Pregara: referti, rigori, carriera, mercato e due ingressi MP3 sul canale condiviso verificati.', esito.emesse);
 } finally { await browser?.close(); await server.close(); }

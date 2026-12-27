@@ -2,6 +2,7 @@ import { FASI_PREGARA, DURATA_PREGARA, momentoPregara } from '../pregara-tempi.j
 import { dossierPregara } from './dossier-pregara.js';
 import { pausaFraIncisioni } from './regia.js';
 import { notizieMercato } from './dati/mercato-pregara.js';
+import { marcatoriPregara } from './dati/marcatori-pregara.js';
 
 const inizio = {};
 let trascorso = 0;
@@ -126,15 +127,8 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     forma = indica('forma', { competizione, nomeCompetizione: nomiGare[competizione] || competizione,
       fonte: dellaGara[0].fonte, gare, righe });
   }
-  // Il reparto è quello in cui il giocatore parte oggi: una riserva promossa
-  // titolare conta nel posto assegnato e non in quello naturale della scheda.
-  const profili = teams.map(t => {
-    const posti = Array.from({ length: 7 }, (_, i) => t.players?.find(p => p.i === i)?.scheda?.ovr);
-    if (!posti.every(v => Number.isFinite(v) && v > 0 && v <= 100)) return null;
-    const perimetro = Math.round(posti.slice(2, 6).reduce((somma, v) => somma + v, 0) / 4);
-    return { codice: codice(t), valori: [posti[0], posti[6], posti[1], perimetro] };
-  });
-  const reparti = profili.every(Boolean) && indica('reparti', { righe: profili, fonte: 'valutazioni-titolari' });
+  const refertoMarcatori = marcatoriPregara(teams, al);
+  const marcatori = refertoMarcatori && indica('marcatori', refertoMarcatori);
   const recenti = risultati.filter((r, i, a) => a.findIndex(v => v.competizione === r.competizione && v.squadra === r.squadra && v.diretto === r.diretto) === i);
   const ultime = recenti.filter(r => risultati.find(p => p.competizione === r.competizione
     && (p.casa === r.squadra || p.ospite === r.squadra)) === r);
@@ -294,10 +288,10 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   // Il cartello contiene solo colonne del referto. La frase incisa e la sua
   // durata appartengono alla voce e non entrano nella sovrimpressione.
   const campi = {
-    forma: ['righe','gare','competizione','nomeCompetizione'], reparti: ['righe'],
+    forma: ['righe','gare','competizione','nomeCompetizione'], marcatori: ['righe','torneo','fonte'],
     risultato: ['casa','ospite','golCasa','golOspite','rigori','rigoriCasa','rigoriOspite','diretto'],
     giocatore: ['squadra','identity','nome'], classifica: ['righe'],
-    pronostico: ['valutazioni'], calendario: ['casa','ospite','competizione'],
+    calendario: ['casa','ospite','competizione'],
   };
   const cartelli = [], mostrati = new Set();
   function cartello(da, entro, opzioni) {
@@ -309,8 +303,8 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     if (f.tipo === 'calendario') fatto.competizione = nomiGare[f.competizione] || f.competizione;
     cartelli.push({ da, entro, fatto });
   }
-  cartello(inizio.ingresso + .45, inizio.secco - .85, [incrocio, classifica, risultato, gioc[0], pronostico]);
-  cartello(inizio.secco - .65, inizio.tuffo - .15, [forma, reparti, risultato, gioc[1], classifica, pronostico]);
-  cartello(inizio.rientro + .25, inizio.cerchio + 3.2, [altra, prossima, classifica, pronostico, gioc[0]]);
+  cartello(inizio.ingresso + .45, inizio.secco - .85, [incrocio, classifica, risultato, gioc[0]]);
+  cartello(inizio.secco - .65, inizio.tuffo - .15, [forma, marcatori, risultato, classifica]);
+  cartello(inizio.rientro + .25, inizio.cerchio + 3.2, [altra, prossima, classifica, marcatori, gioc[0]]);
   return { fatti, cues, cartelli };
 }

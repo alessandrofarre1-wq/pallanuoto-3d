@@ -116,7 +116,11 @@ try {
     }
     if(fase.fase==='ingresso' || fase.fase==='secco')assert.ok(dato.cartello && dato.testo,'scheda della gara leggibile anche a telecronaca spenta');
     if(['tuffo','acqua','cinque','linea'].includes(fase.fase))assert.equal(dato.cartello,null);
-    if(fase.fase==='secco')assert.equal(dato.cartello,'reparti','Nel prepartita di una singola partita si possono leggere i valori dei titolari');
+    assert.ok(!/valutazioni di gioco|scala 100|valori delle formazioni/i.test(dato.testo),'Solo informazioni sportive nei cartelli');
+    if(fase.fase==='secco'){
+      assert.equal(dato.cartello,'marcatori','I marcatori delle due nazionali vengono da una competizione documentata');
+      assert.ok(dato.testo.includes('2025') || dato.testo.includes('2026'));
+    }
     if(fase.fase==='ingresso')assert.ok(dato.accappatoi>0&&dato.accappatoi<dato.visibili);
     if(fase.fase==='presentazione'||fase.fase==='cinque')assert.equal(dato.accappatoi,dato.visibili);
     if(fase.fase==='presentazione')assert.equal(dato.nomi,7);

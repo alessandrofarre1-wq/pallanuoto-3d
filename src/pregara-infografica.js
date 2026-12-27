@@ -42,6 +42,18 @@ function confronto(dati, righe, titolo, contesto, misure, scala) {
     cella.append(squadraTV);
     testa.append(cella);
   }
+  const atleti = righe.every(r => r.nome);
+  if (atleti) {
+    const persone = tavola.tHead.insertRow();
+    for (const [lato, riga] of righe.entries()) {
+      const cella = nodo('th', 'ptv-marcatore', riga.nome);
+      cella.scope = 'colgroup';
+      cella.id = 'ptv-atleta-' + lato;
+      cella.headers = 'ptv-squadra-' + lato;
+      cella.colSpan = 3;
+      persone.append(cella);
+    }
+  }
   const corpo = tavola.createTBody();
   for (const [i, { etichetta, valori }] of misure.entries()) {
     const riga = corpo.insertRow();
@@ -52,7 +64,7 @@ function confronto(dati, righe, titolo, contesto, misure, scala) {
       const cella = riga.insertCell();
       cella.colSpan = 2;
       // L’etichetta si trova tra i valori: collega entrambi i lati alla stessa riga.
-      cella.headers = 'ptv-squadra-' + lato + ' ' + intestazione;
+      cella.headers = ['ptv-squadra-' + lato, ...(atleti ? ['ptv-atleta-' + lato] : []), intestazione].join(' ');
       const dato = nodo('div', 'ptv-dato');
       const traccia = nodo('span', 'ptv-traccia');
       traccia.setAttribute('aria-hidden', 'true');
@@ -84,8 +96,8 @@ export function infograficaForma(dati, fatto) {
   return confronto(dati, righe, 'Gol per partita', [nomeCompetizione, campione].filter(Boolean).join(' · '), misure, massimo);
 }
 
-export function profiloSquadre(dati, fatto) {
-  const etichette = ['Portiere', 'Difensore di boa', 'Centroboa', 'Perimetro'];
-  const misure = etichette.map((etichetta, i) => ({ etichetta, valori: fatto.righe.map(r => r.valori[i]) }));
-  return confronto(dati, fatto.righe, 'I sette a confronto', 'Valutazioni di gioco · scala 100', misure, 100);
+export function infograficaMarcatori(dati, fatto) {
+  const { righe, torneo } = fatto;
+  const valori = righe.map(r => r.gol);
+  return confronto(dati, righe, 'Marcatori', torneo, [{ etichetta:'Gol', valori }], Math.max(1, ...valori));
 }

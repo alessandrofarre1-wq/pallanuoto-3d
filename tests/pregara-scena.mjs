@@ -32,12 +32,12 @@ const pianoConVoce = creaScalettaPregara(datiGara,{storiche:[storia]});
 assert.ok(pianoConVoce.cues.some(c=>c.fatto?.tipo==='archivio'));
 assert.deepEqual(pianoConVoce.cartelli,creaScalettaPregara(datiGara).cartelli);
 for(const {fatto} of pianoConVoce.cartelli) {
-  assert.ok(['giocatore','risultato','calendario','pronostico','classifica','forma','reparti'].includes(fatto.tipo));
+  assert.ok(['giocatore','risultato','calendario','classifica','forma','marcatori'].includes(fatto.tipo));
   assert.ok(!Object.hasOwn(fatto,'testo'));
 }
 const box={dataset:{},replaceChildren(...figli){this.figli=figli;}};
 globalThis.document={getElementById:()=>box};
-for(const tipo of ['archivio','trasferimento','indiscrezione']){
+for(const tipo of ['archivio','trasferimento','indiscrezione','pronostico','reparti']){
   const fatto={tipo,testo:storia.text}, stato={grafica:null,dati:datiGara,piano:{cartelli:[{fatto,da:6,entro:11}]}};
   disegnaCartelloPregara(stato,momentoPregara(8));
   assert.ok(box.hidden);

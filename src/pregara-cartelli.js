@@ -1,4 +1,4 @@
-import { infograficaForma, profiloSquadre } from './pregara-infografica.js';
+import { infograficaForma, infograficaMarcatori } from './pregara-infografica.js';
 
 // Un solo cartello alla volta. I volti e i palmi del cinque, l'apertura del
 // cerchio e la linea di fondo restano visibili fino alla contesa.
@@ -58,7 +58,7 @@ function formazione(dati, lato) {
 
 function schedaGara(dati, fatto) {
   if (fatto.tipo === 'forma') return infograficaForma(dati, fatto);
-  if (fatto.tipo === 'reparti') return profiloSquadre(dati, fatto);
+  if (fatto.tipo === 'marcatori') return infograficaMarcatori(dati, fatto);
   const nome = codice => dati.teams.find(t => t.codice === codice)?.name || dati.nomeSquadra?.(codice) || codice;
   if (fatto.tipo === 'risultato' && Number.isInteger(fatto.golCasa) && Number.isInteger(fatto.golOspite)) {
     const punteggio = elemento('div', 'ptv-risultato');
@@ -85,17 +85,13 @@ function schedaGara(dati, fatto) {
     }
     return [elemento('div', 'ptv-occhiello', 'Classifica prima della gara'), lista];
   }
-  if (fatto.tipo === 'pronostico' || fatto.tipo === 'calendario') {
-    const calendario = fatto.tipo === 'calendario';
-    const squadre = calendario ? [fatto.casa, fatto.ospite] : dati.teams.map(t => t.codice);
-    const righe = squadre.map((codice, i) => {
+  if (fatto.tipo === 'calendario') {
+    const righe = [fatto.casa, fatto.ospite].map(codice => {
       const riga = elemento('div', 'ptv-squadra');
       riga.append(elemento('strong', '', nome(codice)));
-      if (!calendario) riga.append(elemento('b', 'ptv-classifica', fatto.valutazioni[i]));
       return riga;
     });
-    const titolo = calendario ? 'Prossima partita · ' + fatto.competizione : 'Valori delle formazioni';
-    return [elemento('div', 'ptv-occhiello', titolo), ...righe];
+    return [elemento('div', 'ptv-occhiello', 'Prossima partita · ' + fatto.competizione), ...righe];
   }
   return [];
 }
@@ -113,7 +109,7 @@ export function disegnaCartelloPregara(stato, istante) {
     if (spazio) {
       chiave = spazio.fatto;
       contenuto = schedaGara;
-      confronto = chiave.tipo === 'forma' || chiave.tipo === 'reparti';
+      confronto = chiave.tipo === 'forma' || chiave.tipo === 'marcatori';
       inUscita = confronto && spazio.entro - secondi <= .26;
     }
   }
