@@ -1,7 +1,4 @@
-const tipiDiRete = new Set([
-  'goal', 'equalizer', 'lead_change', 'deficit_reduced', 'maximum_lead',
-  'scoring_run', 'penalty_goal', 'goal_under_arm',
-]);
+import { isGoalEvent } from './regia.js';
 
 const ruoliPerEvento = {
   save: ['keeperTeam', 'shot.goalkeeperContactConfirmed', 'contact.playerIsGoalkeeper'],
@@ -29,7 +26,7 @@ export function identitaSquadreEvento(type, team, opponent, facts = []) {
   if (!lato) return {};
   const soggetto = 'team:' + lato;
   const verificati = new Set(facts);
-  if (tipiDiRete.has(type) && verificati.has('goal.confirmed')) return { scoringTeam: soggetto };
+  if (isGoalEvent({ type }) && verificati.has('goal.confirmed')) return { scoringTeam: soggetto };
   if (tipiDiEsclusione.has(type)) {
     if (!verificati.has('sanction.exclusionConfirmed') || !verificati.has('sanction.playerIdentityConfirmed')) return {};
     const identita = { sanctionedTeam: soggetto };

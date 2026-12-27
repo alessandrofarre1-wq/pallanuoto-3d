@@ -19,7 +19,9 @@
     "overlap": "La superiorità può comprendere un tiro o gol incluso anche in un'altra categoria.",
     "newRecordings": "149 incisioni distinte dei quattro nuovi lotti in diretta. Il banco ha rilevato 374 avvii con nuovo audio.",
     "baseline": "docs/verifiche/v222/diretta/partite-dopo.json.gz",
-    "finality": "I registri grezzi della versione intermedia erano nel workspace. Il prospetto recupera le misure già comunicate, senza inventare la ripartizione delle formulazioni per singolo seme."
+    "finality": "I registri grezzi della versione intermedia erano nel workspace. Il prospetto recupera le misure già comunicate, senza inventare la ripartizione delle formulazioni per singolo seme.",
+    "baselineBlob": "957484a69e3bc7b7c99f37abff2f6bf03a5b0b7b",
+    "baselineCheck": "I valori della v2.22 per singolo ascolto sono stati ricalcolati dall'archivio pubblicato. Le cinque misure aggregate coincidono con misure.json della v2.22."
   },
   "pairs": [
     {
@@ -60,7 +62,56 @@
       "versions": [
         "v2.22 pubblicata",
         "v2.23 intermedia"
-      ]
+      ],
+      "baselineV222": {
+        "callsStarted": 263,
+        "firstVoicePasses": 130,
+        "receiversNamed": 52,
+        "byCategory": {
+          "tiri": {
+            "chiamate": 27,
+            "formulazioni": 20,
+            "composte": 0,
+            "conNome": 7,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "tiriFuori": {
+            "chiamate": 0,
+            "formulazioni": 0,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 0
+          },
+          "parate": {
+            "chiamate": 11,
+            "formulazioni": 11,
+            "composte": 9,
+            "conNome": 5,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "gol": {
+            "chiamate": 14,
+            "formulazioni": 13,
+            "composte": 12,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "falli": {
+            "chiamate": 27,
+            "formulazioni": 27,
+            "composte": 12,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "superiorita": {
+            "chiamate": 8,
+            "formulazioni": 8,
+            "composte": 3,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          }
+        }
+      }
     },
     {
       "home": "ITA",
@@ -74,7 +125,56 @@
       "versions": [
         "v2.22 pubblicata",
         "v2.23 intermedia"
-      ]
+      ],
+      "baselineV222": {
+        "callsStarted": 269,
+        "firstVoicePasses": 137,
+        "receiversNamed": 51,
+        "byCategory": {
+          "tiri": {
+            "chiamate": 27,
+            "formulazioni": 25,
+            "composte": 0,
+            "conNome": 2,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "tiriFuori": {
+            "chiamate": 0,
+            "formulazioni": 0,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 0
+          },
+          "parate": {
+            "chiamate": 11,
+            "formulazioni": 11,
+            "composte": 9,
+            "conNome": 5,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "gol": {
+            "chiamate": 15,
+            "formulazioni": 15,
+            "composte": 13,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "falli": {
+            "chiamate": 26,
+            "formulazioni": 26,
+            "composte": 10,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "superiorita": {
+            "chiamate": 9,
+            "formulazioni": 9,
+            "composte": 3,
+            "conNome": 2,
+            "massimoStessoTestoInUnaGara": 1
+          }
+        }
+      }
     },
     {
       "home": "ITA",
@@ -88,7 +188,56 @@
       "versions": [
         "v2.22 pubblicata",
         "v2.23 intermedia"
-      ]
+      ],
+      "baselineV222": {
+        "callsStarted": 271,
+        "firstVoicePasses": 139,
+        "receiversNamed": 47,
+        "byCategory": {
+          "tiri": {
+            "chiamate": 25,
+            "formulazioni": 20,
+            "composte": 0,
+            "conNome": 4,
+            "massimoStessoTestoInUnaGara": 2
+          },
+          "tiriFuori": {
+            "chiamate": 0,
+            "formulazioni": 0,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 0
+          },
+          "parate": {
+            "chiamate": 11,
+            "formulazioni": 11,
+            "composte": 9,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "gol": {
+            "chiamate": 14,
+            "formulazioni": 14,
+            "composte": 13,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "falli": {
+            "chiamate": 25,
+            "formulazioni": 25,
+            "composte": 6,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "superiorita": {
+            "chiamate": 11,
+            "formulazioni": 11,
+            "composte": 4,
+            "conNome": 1,
+            "massimoStessoTestoInUnaGara": 1
+          }
+        }
+      }
     },
     {
       "home": "ITA",
@@ -102,7 +251,56 @@
       "versions": [
         "v2.22 pubblicata",
         "v2.23 intermedia"
-      ]
+      ],
+      "baselineV222": {
+        "callsStarted": 269,
+        "firstVoicePasses": 134,
+        "receiversNamed": 54,
+        "byCategory": {
+          "tiri": {
+            "chiamate": 25,
+            "formulazioni": 22,
+            "composte": 0,
+            "conNome": 3,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "tiriFuori": {
+            "chiamate": 0,
+            "formulazioni": 0,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 0
+          },
+          "parate": {
+            "chiamate": 11,
+            "formulazioni": 11,
+            "composte": 10,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "gol": {
+            "chiamate": 15,
+            "formulazioni": 15,
+            "composte": 13,
+            "conNome": 5,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "falli": {
+            "chiamate": 26,
+            "formulazioni": 26,
+            "composte": 10,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "superiorita": {
+            "chiamate": 8,
+            "formulazioni": 8,
+            "composte": 2,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          }
+        }
+      }
     },
     {
       "home": "PRO",
@@ -116,7 +314,56 @@
       "versions": [
         "v2.22 pubblicata",
         "v2.23 intermedia"
-      ]
+      ],
+      "baselineV222": {
+        "callsStarted": 265,
+        "firstVoicePasses": 137,
+        "receiversNamed": 59,
+        "byCategory": {
+          "tiri": {
+            "chiamate": 19,
+            "formulazioni": 16,
+            "composte": 0,
+            "conNome": 3,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "tiriFuori": {
+            "chiamate": 0,
+            "formulazioni": 0,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 0
+          },
+          "parate": {
+            "chiamate": 8,
+            "formulazioni": 8,
+            "composte": 5,
+            "conNome": 4,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "gol": {
+            "chiamate": 20,
+            "formulazioni": 19,
+            "composte": 15,
+            "conNome": 7,
+            "massimoStessoTestoInUnaGara": 2
+          },
+          "falli": {
+            "chiamate": 22,
+            "formulazioni": 22,
+            "composte": 11,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "superiorita": {
+            "chiamate": 3,
+            "formulazioni": 3,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          }
+        }
+      }
     },
     {
       "home": "PRO",
@@ -130,7 +377,56 @@
       "versions": [
         "v2.22 pubblicata",
         "v2.23 intermedia"
-      ]
+      ],
+      "baselineV222": {
+        "callsStarted": 272,
+        "firstVoicePasses": 137,
+        "receiversNamed": 55,
+        "byCategory": {
+          "tiri": {
+            "chiamate": 24,
+            "formulazioni": 19,
+            "composte": 0,
+            "conNome": 5,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "tiriFuori": {
+            "chiamate": 0,
+            "formulazioni": 0,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 0
+          },
+          "parate": {
+            "chiamate": 9,
+            "formulazioni": 9,
+            "composte": 5,
+            "conNome": 4,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "gol": {
+            "chiamate": 16,
+            "formulazioni": 16,
+            "composte": 15,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "falli": {
+            "chiamate": 22,
+            "formulazioni": 22,
+            "composte": 12,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "superiorita": {
+            "chiamate": 3,
+            "formulazioni": 3,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          }
+        }
+      }
     },
     {
       "home": "PRO",
@@ -144,7 +440,56 @@
       "versions": [
         "v2.22 pubblicata",
         "v2.23 intermedia"
-      ]
+      ],
+      "baselineV222": {
+        "callsStarted": 273,
+        "firstVoicePasses": 144,
+        "receiversNamed": 54,
+        "byCategory": {
+          "tiri": {
+            "chiamate": 23,
+            "formulazioni": 21,
+            "composte": 0,
+            "conNome": 1,
+            "massimoStessoTestoInUnaGara": 2
+          },
+          "tiriFuori": {
+            "chiamate": 0,
+            "formulazioni": 0,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 0
+          },
+          "parate": {
+            "chiamate": 8,
+            "formulazioni": 8,
+            "composte": 5,
+            "conNome": 4,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "gol": {
+            "chiamate": 18,
+            "formulazioni": 16,
+            "composte": 13,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "falli": {
+            "chiamate": 18,
+            "formulazioni": 18,
+            "composte": 9,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "superiorita": {
+            "chiamate": 3,
+            "formulazioni": 3,
+            "composte": 1,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          }
+        }
+      }
     },
     {
       "home": "PRO",
@@ -158,7 +503,56 @@
       "versions": [
         "v2.22 pubblicata",
         "v2.23 intermedia"
-      ]
+      ],
+      "baselineV222": {
+        "callsStarted": 268,
+        "firstVoicePasses": 139,
+        "receiversNamed": 57,
+        "byCategory": {
+          "tiri": {
+            "chiamate": 20,
+            "formulazioni": 14,
+            "composte": 0,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "tiriFuori": {
+            "chiamate": 0,
+            "formulazioni": 0,
+            "composte": 0,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 0
+          },
+          "parate": {
+            "chiamate": 9,
+            "formulazioni": 9,
+            "composte": 5,
+            "conNome": 5,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "gol": {
+            "chiamate": 19,
+            "formulazioni": 18,
+            "composte": 14,
+            "conNome": 6,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "falli": {
+            "chiamate": 23,
+            "formulazioni": 23,
+            "composte": 12,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          },
+          "superiorita": {
+            "chiamate": 3,
+            "formulazioni": 3,
+            "composte": 1,
+            "conNome": 0,
+            "massimoStessoTestoInUnaGara": 1
+          }
+        }
+      }
     }
   ],
   "distinctAudibleForms": [
