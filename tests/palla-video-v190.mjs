@@ -69,7 +69,7 @@ try{
         window.__passo();H.replay.interrompiReplay();G.updateWorldMatrix(true,true);
         if(f<20)continue;
         // continuità: mani e piedi rispetto al corpo, in un fotogramma fino al rilascio (il giocatore che si gira è del gioco). Nel tiro la mano
-        // che tira ha la sua misura: dalla v2.19 allo stacco ha la velocità massima (STACCO_TIRO), quindi conta che acceleri senza strappi
+        // che tira ha la sua misura: dalla v2.20 allo stacco ha la velocità massima (STACCO_TIRO), quindi conta che acceleri senza strappi
         const b=pos(O.bacino),dal={},gira=G.getWorldQuaternion(new q()).invert();for(const o of ['manoD','manoS','piedeD','piedeS','testa']){dal[o]=pos(O[o]).sub(b).applyQuaternion(gira);const L=prima&&f<=122?dal[o].distanceTo(prima[o]):0;
           if(gesto==='tira'&&o==='mano'+mano&&c.act?.kind==='shot'){E.frusta=Math.max(E.frusta,L);if(E.passo!=null)E.strappo=Math.max(E.strappo,Math.abs(L-E.passo));E.passo=L;}
           else if(L>E.salto){E.salto=L;E.quando=`${o} ${f}`;}}prima=dal;

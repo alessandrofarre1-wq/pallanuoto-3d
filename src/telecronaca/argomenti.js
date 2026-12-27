@@ -1,6 +1,21 @@
 // Classificazione editoriale, non osservazione del gioco: usa solo i metadati
 // della frase. Non legge il testo e non aggiunge fatti alle sue guardie.
 const ALIASES = Object.freeze({
+  'ordinary:foul:semplice': 'fallo:semplice',
+  'offensive:foul:possesso': 'fallo:attacco',
+  'center:steal:boa': 'recupero:boa',
+  'interception:anticipo': 'recupero:intercetto',
+  'block:muro': 'difesa:muro',
+  'corner:awarded:angolo': 'ripresa:angolo',
+  'crossbar:traversa': 'crossbar:legno',
+  'post:palo': 'post:legno',
+  'shot:clock:violation:tempo': 'possesso:scaduto',
+  'third:personal:foul:terzo': 'sanzione:terzo',
+  'shootout:save:parata': 'rigori:parato',
+  'shootout:missed:fuori': 'rigori:mancato',
+  'equalizer:rimonta': 'goal:rimonta',
+  'lead:change:sorpasso': 'goal:sorpasso',
+  'penalty:saved:trattenuta': 'penalty:saved:presa',
   'rigore:gol': 'goal:rigore',
   'replay:lontano:portiere:spostato': 'replay:lontano',
   'replay:tre:gol': 'replay:milestone',
@@ -30,8 +45,22 @@ const EVENTS = Object.freeze({
 });
 const GESTURES = ['polso', 'torsione', 'beduina', 'sciarpa', 'colonnello', 'schizzo', 'rovesciata'];
 const hasMilestone = facts => ['player_hat_trick', 'player_four_goals', 'player_five_goals'].some(fact => facts.has(fact));
+const ritorniERilanci = new Set(['pass.directReturnToSender', 'pass.goalkeeperOutlet', 'pass.returnedByCenterForward']);
+export const ritornoORilancioVerificato = fatti => fatti?.some(f => ritorniERilanci.has(f)) ?? false;
+export function descriveRitornoORilancio(phrase) {
+  return phrase.event === 'pass' && ritornoORilancioVerificato(phrase.requiredFacts);
+}
+// Queste letture riguardano eventi ricorrenti. La loro specificità non
+// giustifica quattro identiche enunciazioni mentre altre letture sono inedite.
+const fattiRicorrenti = new Set([...ritorniERilanci, 'pass.gainsDepth', 'pass.goesBack', 'pass.diagonal',
+  'pass.receiverDoubleMarked', 'pass.receiverCloselyMarked', 'pass.receiverInSpace', 'pass.shortConfirmed',
+  'pass.attackingHalf', 'pass.defensiveHalf', 'pass.attackingExtraMan', 'pass.doubleCenter']);
+export const letturaDiPassaggioRicorrente = p => p.event === 'pass' && p.requiredFacts?.some(f => fattiRicorrenti.has(f));
 const MEANINGFUL_PASS_FACTS = new Set([
-  'pass.centerReception', 'pass.returnedOutside', 'pass.longConfirmed', 'pass.crossedWidth',
+  'pass.centerReception', 'pass.returnedOutside', 'pass.longConfirmed', 'pass.crossedWidth', ...ritorniERilanci,
+  'pass.receiverDoubleMarked', 'pass.receiverCloselyMarked', 'pass.receiverInSpace', 'pass.returnedToKeeper',
+  'pass.attackingExtraMan', 'pass.shortHanded', 'pass.doubleCenter', 'pass.fiveAgainstFive',
+  'pass.gainsDepth', 'pass.goesBack', 'pass.diagonal', 'pass.latePossession',
 ]);
 
 // Una ricezione al perimetro o la semplice circolazione non costituiscono da
@@ -39,6 +68,38 @@ const MEANINGFUL_PASS_FACTS = new Set([
 export function isMeaningfulPassPhrase(phrase) {
   return phrase?.event === 'pass' && Array.isArray(phrase.requiredFacts)
     && phrase.requiredFacts.some(fact => MEANINGFUL_PASS_FACTS.has(fact));
+}
+
+const sviluppoTiro = new Set(['shot.immediateAfterCenterFeed', 'shot.immediateAfterCrossPoolPass',
+  'shot.secondChanceAfterSave', 'shot.secondChanceAfterPost', 'shot.secondChanceAfterCrossbar']);
+const gestoDistintivo = new Set(['shot.gesture.beduina', 'shot.gestureIsBeduina', 'shot.gesture.sciarpa',
+  'shot.gesture.rovesciata', 'shot.gesture.schizzo', 'shot.gesture.colonnello', 'shot.lobFlagAtRelease']);
+
+// In volo c’è spesso tempo per una sola battuta. Il dettaglio deve essere
+// garantito dalla frase stessa, non soltanto presente nello stato della vasca.
+export function prioritaRaccontoTiro(phrase) {
+  if (!['shot', 'shot_beduina', 'shot_lob'].includes(phrase.event) || phrase.speaker !== 'play_by_play') return 0;
+  const facts = phrase.requiredFacts || [];
+  if (facts.some(f => sviluppoTiro.has(f))) return 3;
+  if (facts.some(f => gestoDistintivo.has(f))) return 2;
+  return facts.includes('shot.attackingNumericalAdvantage') ? 1 : 0;
+}
+
+// A esito acquisito cambia la notizia: una rimonta completata o una rete nel
+// finale può contare più del gesto. Il replay ha una sua scelta di argomenti.
+export function prioritaRaccontoEsito(phrase) {
+  const f = phrase.requiredFacts || [];
+  if (phrase.speaker !== 'play_by_play' || phrase.event === 'replay') return 0;
+  if (f.includes('goal.confirmed')) {
+    if (f.includes('shot.wasRegulationPenalty') && phrase.event === 'penalty_goal') return 6;
+    if (f.includes('score.leadReversed') || f.includes('score.levelAfterMultiGoalDeficit')) return 5;
+    if (f.includes('late_game') && f.includes('period.isFinalRegulation')) return 4;
+    if (f.some(x => ['player_hat_trick', 'player_four_goals', 'player_five_goals'].includes(x))) return 3;
+    if (f.includes('history.runCountVerified') && f.includes('three_goal_run')) return 2;
+  } else if (phrase.event !== 'save') return 0;
+  if (f.some(x => sviluppoTiro.has(x))) return 2;
+  if (f.includes('shot.attackingNumericalAdvantage')) return 1;
+  return 0;
 }
 
 function normalizedGroup(group) {
@@ -95,7 +156,9 @@ export function topicForPhrase(phrase) {
   }
   if (event === 'goal') return goalTopic(facts);
   if (event === 'pass') {
-    if (facts.has('pass.returnedOutside')) return 'pass:scarico';
+    if (facts.has('pass.returnedOutside') || facts.has('pass.returnedByCenterForward')) return 'pass:scarico';
+    if (facts.has('pass.directReturnToSender')) return 'pass:uno:due';
+    if (facts.has('pass.goalkeeperOutlet')) return 'pass:rilancio';
     if (facts.has('pass.centerReception')) return 'pass:centro';
     if (facts.has('pass.crossedWidth')) return 'pass:cambio:lato';
     if (facts.has('pass.longConfirmed')) return 'pass:lungo';

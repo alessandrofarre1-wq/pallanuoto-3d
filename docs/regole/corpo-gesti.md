@@ -457,7 +457,7 @@ Richiesta di Ale: dopo il tiro il corpo non si chiude né a destra né a sinistr
 
 Nel tiro al volo dal perimetro (`TIRO_FIONDA`) la mano va incontro al pallone come nella v1.43. Al contatto continua indietro con la palla per tutta la carica del gioco: il braccio ruota fino a 0,62 rad attorno all’asse delle spalle e la spalla che tira arretra di 0,30 rad, solo verso l’apertura. Così la mano arriva a circa 46 cm dietro la linea delle spalle, contro i 22 della carica registrata. Dal culmine il braccio torna in avanti senza fermarsi e a metà frusta è di nuovo sulla posa registrata. Tempi del gioco, punto di rilascio e partita restano quelli di prima. `npm run tiro-avanti` misura i 24 tiri dopo il rilascio e i quattro tiri al volo ricevuti da un passaggio.
 
-## Lo stacco della palla nella v2.19
+## Lo stacco della palla nella v2.20
 
 Richiesta di Ale, con cinque azioni di partite vere: «vorrei che il tiro fosse più realista, non tanto per la fisica della palla ma per quando la palla si stacca dalla mano e quindi viene definita la traiettoria»; poi «Attenzione alle dita della mano». Vale per il tiro teso normale, tenuto e in torsione di chi non è portiere; tiro di polso, rigore, palombella, colonnello, schizzo, beduina, sciarpa e passaggi restano com’erano. Solo disegno (`STACCO_TIRO`, `staccoBraccio`, `manoAperta` in `grafica/tiro-plask-vista.js`): la palla del gioco, il tiro e i tempi non cambiano.
 
