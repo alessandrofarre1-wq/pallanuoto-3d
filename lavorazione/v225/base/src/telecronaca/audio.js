@@ -23,7 +23,7 @@ function localAsset(path,baseURL){
 /**
  * Ogni parte è una registrazione esatta del manifest nella voce richiesta.
  * duck(active) attenua soltanto gli effetti decorativi. Non deve cambiare la voce.
- * prepare({signal}?) è l'unico percorso di rete; l'UI lo chiama dopo
+ * prepare() e preparaClip() caricano i file dopo
  * initAudio() nel gesto esplicito. Non tenta autonomamente resume()/unlock.
  */
 export function createCommentaryAudio({
@@ -101,7 +101,7 @@ export function createCommentaryAudio({
   function clearRotating(reason){
     cacheEpoch++;
     for(const job of warming.values())settleWarm(job,false);
-    decodeQueue=[];encoded.clear();encodedBytes=0;largestEncodedBytes=0;localKeys.clear();
+    decodeQueue=[];richiesti.clear();encoded.clear();encodedBytes=0;largestEncodedBytes=0;localKeys.clear();
     cache.clear();decodedBytes=0;prepared=false;
     debug('cache-cleared',{reason});
   }
@@ -451,7 +451,10 @@ export function createCommentaryAudio({
       if(differiti.has(key))richiesti.add(key);
       return decodifica?warmOne({...clip,priority:110}):true;
     }catch(error){if(!signal?.aborted&&!disposed)debug('prepare-clip-error',{clipId:clip.id,reason:error.message});return false;}
-    finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+    finally{
+      if(signal?.aborted&&differiti.has(key)&&!available(key))richiesti.delete(key);
+      clearTimeout(timer);signal?.removeEventListener('abort',abort);
+    }
   }
   function prepare({signal}={}){
     if(disposed) return Promise.reject(audioError('disposed'));
