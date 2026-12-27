@@ -1,4 +1,4 @@
-# I sottotitoli usati nella v2.18
+# I sottotitoli usati nella v2.19
 
 Il corpus condiviso da Ale comprende 15 file SRT, per un totale di 17.454 blocchi. Nove file coprono dirette estese, cinque sono highlights e quello della finale di Barcellona contiene un estratto di 4 minuti e 22 secondi. I blocchi possono dividere una singola frase in più parti. Titoli e grafie dei nomi nelle trascrizioni automatiche richiedono un riscontro prima di entrare in voce.
 

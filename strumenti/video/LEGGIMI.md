@@ -61,3 +61,13 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
     gira per prima, mezzo giro in circa 0,5 s, presa in alto, il giro continua dalla stessa parte, riparte a nuoto 0,6 s dopo la presa). Nel gioco il giro è una
     rotazione continua del corpo (`src/grafica/giro-vista.js`) sopra i movimenti già copiati: alzata dal nuoto (v1.93), presa alta (v1.96), parte a nuoto (v1.97).
     Quando farlo lo decide il gioco (`src/giro-ricezione.js`), come ha spiegato Ale. Prova: `npm run giro-ricezione`; misura: `npm run sonda-giro`.
+16. Cambio di lato con il salto (v2.18), video del 27/12 ripreso a pelo d’acqua, metà sopra e metà sotto: sopra, il pelo dell’acqua dei giocatori sta 18 pixel più
+    in alto di dove comincia la parte sott’acqua (`SALTO_Y` in `chiavi_salto.py`); i punti letti sotto salgono di tanto e `prepara_salto.py` (è `prepara_c.py`) fa
+    salire allo stesso modo l’immagine prima di cercare la sagoma. Un punto letto solo in qualche fotogramma (le punte dei piedi) viene tirato su tutti gli altri e
+    disegna arti falsi nella sagoma: o in tutti i fotogrammi chiave o in nessuno (qui in fila con lo stinco, come dubbio). `adatta7.py salto a chiavi_salto 2200`,
+    poi `aggiungi-salto.py src/grafica/dati/duello-video.js` aggiunge la clip senza toccare le altre (riesportarle le cambierebbe): toglie il giro su sé stesso,
+    liscia busto, braccia e gambe, e dopo il lancio fa passare l’altezza delle spalle per una curva morbida (fra un fotogramma chiave e l’altro ballava di 10 cm).
+    Alla fine passa la guida delle giunture (`src/grafica/giunture.js`): dove l’anca gira su sé stessa più di quanto può (all’atterraggio la sagoma non dice
+    da che parte va lo stinco) riporta coscia, stinco e piede attorno alla coscia, e lo stesso per la punta del piede tirata troppo su. Attenzione agli assi: le
+    clip sono in «x avanti, y su, z a destra», lo scheletro del gioco in «x sinistra, y su, z avanti». Prima ancora rimette le gambe una accanto all’altra
+    (`scrocia`): dopo la gambata a rana la lettura le incrociava; ogni gamba gira intera attorno alla sua anca, con l’angolo lisciato nel tempo.

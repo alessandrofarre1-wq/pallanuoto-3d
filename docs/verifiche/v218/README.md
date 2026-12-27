@@ -1,6 +1,6 @@
 # La telecronaca in partita
 
-La v2.18 usa i 15 SRT condivisi da Ale, con 17.454 blocchi di sottotitoli. [Fonti ed esempi con il minutaggio](riferimenti-televisivi.md).
+La v2.19 usa i 15 SRT condivisi da Ale, con 17.454 blocchi di sottotitoli. [Fonti ed esempi con il minutaggio](riferimenti-televisivi.md).
 
 [Ascolta 44 secondi del mix della partita, dal primo possesso alla parata di Vogel](diretta-in-vasca.mp3). La registrazione proviene da Web Audio in Chromium, con le voci e il suono della vasca ai livelli del gioco. [Misura della continuità del parlato](continuita.md).
 
