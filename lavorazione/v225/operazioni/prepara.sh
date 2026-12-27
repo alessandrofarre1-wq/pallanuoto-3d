@@ -8,7 +8,7 @@ python3 "$srcdir/operazioni/nomi.py"
 python3 "$srcdir/operazioni/squadre.py" .
 python3 "$srcdir/operazioni/primi-nomi.py" .
 node "$srcdir/operazioni/materializza.mjs" . "$assets" "$stage"
-node "$srcdir/operazioni/materializza-squadre.mjs" "$assets/cataloghi/squadre-in-diretta.json" .
+install -m 644 "$assets/cataloghi/squadre-in-diretta.json" src/telecronaca/dati/squadre-in-diretta.json
 node strumenti/compila-punteggi-di-gara.mjs "$assets/cataloghi/punteggi-di-gara.json" public src/telecronaca/dati/punteggi-di-gara.json
 mkdir -p docs/verifiche/v225
 node strumenti/conta-mp3-telecronaca.mjs --minimo-battute=10000 --minimo-testi=10000 --rapporto=docs/verifiche/v225/inventario.json

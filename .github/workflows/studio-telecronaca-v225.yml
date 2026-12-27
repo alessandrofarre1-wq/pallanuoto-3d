@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(startsWith(github.event.head_commit.message, 'Anticipa la codifica dei punteggi') && '[{"pack":"punteggi-di-gara","count":1210}]' || startsWith(github.event.head_commit.message, 'Anticipa la codifica') && '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452}]' || '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452},{"pack":"esiti-del-tiratore","count":1596},{"pack":"squadre-in-diretta","count":912},{"pack":"punteggi-di-gara","count":1210}]') }}
+        include: ${{ fromJSON(startsWith(github.event.head_commit.message, 'Anticipa la codifica dei punteggi') && '[{"pack":"punteggi-di-gara","count":1210}]' || startsWith(github.event.head_commit.message, 'Anticipa la codifica') && '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452}]' || '[{"pack":"esiti-del-tiratore","count":1596}]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,6 +78,30 @@ jobs:
           pattern: nuovi-*
           merge-multiple: true
           path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-portieri-in-diretta
+          run-id: 52170847642
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-riletture
+          run-id: 52170847642
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-punteggi-di-gara
+          run-id: 52171287885
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: Waterpolo7-912-squadre-v225
+          run-id: 52171087413
+          github-token: ${{ github.token }}
+          path: incisioni
       - name: Prepara il banco di prova
         working-directory: gioco
         run: |
@@ -119,7 +143,7 @@ jobs:
           git config user.name "Codex"
           git config user.email "noreply@github.com"
           git switch -c codex/telecronaca-diecimila-verificata
-          git add -- CLAUDE.md docs/decisioni-superate.md docs/regole/telecronaca.md docs/storia.md docs/versioni/v225-telecronaca-in-diretta.md docs/verifiche/v225 package.json package-lock.json public/audio/telecronaca src/crediti-catalogo.js src/telecronaca strumenti tests
+          git add -- CLAUDE.md eslint.config.js docs/decisioni-superate.md docs/regole/telecronaca.md docs/storia.md docs/versioni/v225-telecronaca-in-diretta.md docs/verifiche/v225 package.json package-lock.json public/audio/telecronaca src/crediti-catalogo.js src/telecronaca strumenti tests
           git diff --cached --check
           git commit -m "v2.25: diecimila battute italiane registrate per la diretta"
           git bundle create "$RUNNER_TEMP/telecronaca-verificata.bundle" codex/telecronaca-diecimila-verificata ^32fd825bcae2255dd6b912d0966ce69bad0c585d
