@@ -736,5 +736,5 @@ export function doShoot(p,power,lob,aimZ,o){
   ball.dopoCambio=q.dopoCambio; ball.daFermo=q.daFermo&&!o.polso&&!o.torsione;
   if(o.torsione) ball.gkZ0-=Math.sign(az||1)*0.4;
   p.stamina=Math.max(0,p.stamina-0.04);
-  if(haOsservatori())emettiSegnale('shot_released',Object.freeze({shooter:snapshotPlayer(p),shot:snapshotShot(ball)}));
+  if(haOsservatori())emettiSegnale('shot_released',Object.freeze({shooter:snapshotPlayer(p),shot:snapshotShot(ball),alVolo:o.volo===true}));
 }

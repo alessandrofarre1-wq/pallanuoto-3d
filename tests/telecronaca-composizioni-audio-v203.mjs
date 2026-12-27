@@ -10,17 +10,19 @@ import { creaFrasiNomi } from '../src/telecronaca/nomi.js';
 const read = async file => JSON.parse(await readFile(new URL('../src/telecronaca/dati/' + file, import.meta.url)));
 const catalog = await read('frasi-audio-v123.json'), manifest = await read('audio-v123.json');
 const nomi = await read('nomi-audio-v121.json');
-const lancio = catalog.phrases.find(p => p.text === 'Il lancio lungo trova il compagno.');
+const lancio = catalog.phrases.find(p => p.id === 'w7v123_v123_azione_pass_cambio_lato_13');
 const bruni = nomi.clips.find(p => p.text === 'Bruni.'), identity = bruni.subjectIds[0];
 const nome = creaFrasiNomi({ manifest: { clips: [bruni] }, teams: [{ codice: 'ITA', rosa: [{ nome: 'Bruni', identity }] }] })
   .find(p => p.event === 'pass');
-const ids = [lancio.id, nome.id], phrases = applicaCurazione([lancio, nome]);
+const generica = catalog.phrases.find(p => p.text === 'Cambio di lato, il compagno riceve.');
+const ids = [lancio.id, nome.id], phrases = applicaCurazione([lancio, nome, generica]);
 const target = [manifest.clips.find(c => c.phraseId === lancio.id), bruni];
 // Due riempitivi per famiglia: nessuno dei due MP3 della prova è già decodificato.
-const prewarmed = [...manifest.clips.filter(c => c.event === 'pass' && c.speaker === 'play_by_play' && c.phraseId !== lancio.id).slice(0, 2),
+const prewarmed = [manifest.clips.find(c => c.phraseId === generica.id),
+  manifest.clips.find(c => c.event === 'pass' && c.speaker === 'play_by_play' && ![lancio.id, generica.id].includes(c.phraseId)),
   ...nomi.clips.filter(c => c.id !== bruni.id).slice(0, 2)];
 const fileCount = prewarmed.length + target.length;
-assert.equal(phrases.length, 2);
+assert.equal(phrases.length, 3);
 assert.equal(target.length, 2);
 const server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0 } });
 let browser;
@@ -55,7 +57,7 @@ try {
     let skew = 0;
     const clock = () => performance.now() + skew, facts = [...new Set(phrases.flatMap(p => p.requiredFacts))];
     const engine = createCommentaryEngine({ phrases, output: audio, clock,
-      config: { ...REGIA, ...FREQUENZE.normale, familyCooldownMs: FAMIGLIE, seed: 47, analystRatio: 0, autoPump: false },
+      config: { ...REGIA, ...FREQUENZE.normale, familyCooldownMs: FAMIGLIE, passNameShare: 0, seed: 47, analystRatio: 0, autoPump: false },
       onWake: () => queueMicrotask(() => engine.pump()) });
     function start(id) {
       engine.reset(id);
@@ -82,7 +84,7 @@ try {
       attenuation, metrics: audio.getMetrics() };
   });
   assert.deepEqual(completed.memory.history[0].parts.map(p => p.phraseId), ids);
-  assert.equal(completed.memory.history[0].text, 'Il lancio lungo trova il compagno. Bruni.');
+  assert.equal(completed.memory.history[0].text, lancio.text + ' Bruni.');
   assert.equal(completed.memory.stats.playByPlay, 1, 'una sola chiamata nella cadenza al minuto');
   assert.equal(completed.stats.peak, 1);
   assert.deepEqual(completed.attenuation, [true, false]);

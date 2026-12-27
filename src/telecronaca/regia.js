@@ -44,6 +44,20 @@ export function isShotRelease(event) {
   return event.type === 'shot' || event.alternativeTypes?.includes('shot');
 }
 
+export function rilascioInDiretta(event, settings) {
+  return settings.rotateDecisiveCalls && !event.highlight && event.context?.phase === 'live' && isShotRelease(event);
+}
+
+// Si finisce la battuta breve già avviata. La soglia è più stretta di
+// quella concessa dal player PCM per una frase ordinaria all’arrivo del gol.
+export function codaDiRilascioIntera(durata, trascorso) {
+  if (!(durata > 0 && durata <= 1050)) return false;
+  const rimanente = durata - trascorso;
+  // Sotto porta il contatto può arrivare prima di 180 ms. La parola già
+  // partita può chiudersi entro mezzo secondo senza perdere l’esito.
+  return trascorso >= 180 && rimanente <= 700 || durata <= 650 && trascorso >= 60 && rimanente <= 500;
+}
+
 const SHOT_OUTCOMES = new Set(['save', 'penalty_saved', 'shootout_save', 'post', 'crossbar', 'block']);
 export const isShotOutcome = event => SHOT_OUTCOMES.has(event.type);
 

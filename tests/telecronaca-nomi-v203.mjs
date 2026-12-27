@@ -68,6 +68,21 @@ function diretta(type, facts, subjectIds, expected, alternativeTypes = [], assen
   cb.onEnd(); engine.dispose();
 }
 
+const golConNome = clip('rete_nominale', it, 'È gol di Bruni!');
+const parataConNome = clip('parata_nominale', it, 'Bruni ci mette la mano!');
+const raccoltaEsiti = catalogoPartita({ teams, nomiConAzione: { clips: [golConNome, parataConNome] } });
+const esitiNominati = applicaCurazione(raccoltaEsiti.phrases);
+assert.equal(esitiNominati.length, 2);
+for (const p of esitiNominati) {
+  assert.equal(p.kind, 'azione_con_nome');
+  assert.equal(p.editorialTier, 'preferred');
+  const evento = { type: p.event, facts: p.requiredFacts, subjectIds: { [p.subject.role]: clubId } };
+  assert.ok(resolvePhrase(p, evento).ok);
+  assert.equal(raccoltaEsiti.manifest.clips.find(c => c.audioId === p.audioId).text, p.text);
+  assert.equal(resolvePhrase(p, { ...evento, subjectIds: { [p.subject.role]: diversa } }).ok, false);
+  for (const fatto of p.requiredFacts) assert.equal(resolvePhrase(p, { ...evento, facts: p.requiredFacts.filter(f => f !== fatto) }).ok, false);
+}
+assert.deepEqual(esitiNominati.map(p => p.semanticGroup), ['goal:marcatore', 'save:portiere']);
 const pass = ['pass.receptionConfirmed', 'pass.sameSequenceIdentity'];
 diretta('pass', pass, { receiver: clubId }, clip('ricezione').id);
 diretta('pass', [...pass, 'pass.centerReception'], { receiver: clubId }, clip('pericolo').id);
@@ -99,6 +114,35 @@ const server = await createServer({ root: fileURLToPath(new URL('../', import.me
   server: { middlewareMode: true }, logLevel: 'error' });
 try {
   const { tutti, club } = await server.ssrLoadModule('/src/dati/rose.js');
+  // A banda limitata ogni convocato arriva entro tre download per nome.
+  // Le due letture intermedie restano disponibili per gli eventi della partita.
+  const base = leggi('src/telecronaca/dati/audio-v123.json');
+  for (const coppia of [['ITA','HUN'], ['PRO','BRE']]) {
+    const squadre = coppia.map(codice => {
+      const rosa = tutti(codice).filter(p => !p.senzaNome).slice(0, 14);
+      return { codice, rosa, players: rosa.slice(-7).map(scheda => ({ scheda })) };
+    });
+    const esiti = squadre.flatMap(t => t.rosa.flatMap(p => {
+      const id = t.codice + ':' + p.id;
+      const goal = clip('rete_nominale', id, 'Gol di ' + p.nome + '!');
+      return p.ruolo === 0 ? [goal, clip('parata_nominale', id, 'Para ' + p.nome + '!')] : [goal];
+    }));
+    const raccolta = catalogoPartita({ teams: squadre, nomi: originali, nomiInterpretati: incisi, manifest: base,
+      nomiConAzione: { clips: esiti } });
+    const prime = raccolta.manifest.clips.slice(0, 3 * squadre.reduce((n, t) => n + t.rosa.length, 0));
+    const letture = raccolta.phrases.filter(p => p.kind === 'player_name' && p.event === 'pass' && (!p.delivery || p.delivery === 'ricezione'));
+    function scaricato(id, n) {
+      const ids = new Set(letture.filter(p => p.subject.id === id).map(p => p.clipId));
+      return prime.slice(0, n).some(c => ids.has(c.phraseId || c.id));
+    }
+    for (const team of squadre) {
+      for (const p of team.players) assert.ok(scaricato(team.codice + ':' + p.scheda.id, 42), 'titolare a cache fredda');
+      for (const p of team.rosa) assert.ok(scaricato(team.codice + ':' + p.id, prime.length), 'convocato a cache fredda');
+    }
+    for (const esito of ['goal', 'save', 'shot']) assert.ok(prime.slice(0, 8).some(c => c.event === esito), esito);
+    const inizio = new Set(raccolta.manifest.clips.slice(0, 120).map(c => c.phraseId || c.id));
+    assert.ok(esiti.every(c => inizio.has(c.id)), 'entro 120 registrazioni sono arrivati anche gli annunci nominali');
+  }
   const codici = [...Object.keys(nazione), ...club.map(c => c.codice), ...LEGGENDE.map(t => t.codice)];
   for (const codice of codici) {
     const lista = tutti(codice), squadra = { codice, rosa: lista };
