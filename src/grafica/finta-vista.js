@@ -1,8 +1,9 @@
 // Traiettoria della mano nel riferimento del tiratore, metri del modello dalla
 // spalla dominante. Il gomito viene risolto a lunghezza costante in pose.js.
 // arco e laterale danno profondità e direzione alla traiettoria fra i due estremi.
-import { impulsoFinta } from '../finta-movimento.js';
+import { FINTA_MOVIMENTO, impulsoFinta } from '../finta-movimento.js';
 import { FINTA_LATO } from '../taratura.js';
+import { gestoVarianteVista } from './finta-varianti-vista.js';
 import { braccioVerso } from '../muro.js';
 
 const gesti = {
@@ -19,6 +20,15 @@ const ease = u => u*u*(3-2*u);
 const aperturaPolso = Math.PI/9;
 const cosApertura = Math.cos(aperturaPolso), sinApertura = Math.sin(aperturaPolso);
 export function gestoFintaVista(stile, forma, atto, carica) {
+  // v2.10: una variante presa dai video (finta-varianti-vista.js) ha la sua strada della mano e muove anche corpo, braccio libero e gambe; parte dalla
+  // stessa carica e ci torna, con gli stessi tempi. fase resta quella del gioco: la usano il busto, il gomito e la posa registrata.
+  if (forma.variante) {
+    const fase = impulsoFinta(atto), avanti = atto.wind+atto.frusta, ferma = atto.ferma||0, ritorno = atto.t > avanti;
+    const recupero = Math.max(.05, (atto.recupero??FINTA_MOVIMENTO.recupero)-ferma);
+    const u = Math.max(0, Math.min(1, ritorno ? (atto.t-avanti-ferma)/recupero : atto.t/avanti));
+    const v = gestoVarianteVista(forma.variante, carica, u, ritorno, avanti+recupero, forma.verso);
+    return { mano:v.mano, fase, torace:v.torace, pendenza:v.pendenza, polso:v.palmo, flessione:0, sguardo:0, variante:v };
+  }
   // La mista alterna due meccaniche complete, non due dimensioni dello stesso arco.
   const tipo = stile === 'mista' ? (forma.piegato ? 'raffica' : 'larga') : stile;
   const g = gesti[tipo] || gesti.larga;

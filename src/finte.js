@@ -20,6 +20,7 @@
 // FIRMA (scelta di Ale: «piccolo vantaggio»): chiudere la finta con il suo seguito entro FIRMA.entro secondi spiazza un po' di più
 // portiere e difensori (sorpresa del tiro, oppure passaggio più difficile da intercettare). Numeri FIRMA e FINTA_LATO in taratura.js.
 import { game } from './stato.js';
+import { abitudine, chiave, hash } from './abitudine.js';
 import { FINTA_AMPIEZZA, FINTA_FIRMA, FINTA_LATO, FINTA_RITMO, FIRMA } from './taratura.js';      // numeri del bilanciamento
 export { FINTA_AMPIEZZA, FINTA_FIRMA, FINTA_LATO, FINTA_RITMO, FIRMA };
 export const FINTE=Object.freeze({
@@ -43,10 +44,8 @@ export const FINTE=Object.freeze({
             descr:'braccio teso, si muove solo il polso' },
 });
 const v01=(s,k)=>Math.max(0,((s?.[k]??60)-40)/59);
-const hash=str=>{ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return ((h>>>0)%100000)/100000; };
 // chi è il giocatore: l'id del database (v0.87; prima nome e numero, ma dalla v0.86 il numero di calottina cambia da una lista
 // all'altra e con lui poteva cambiare la finta); nome e numero solo per le vecchie rose senza id
-const chiave=g=>g.id!=null?'id|'+g.id:String(g.nome||'')+'|'+(g.num||'');
 // pesi dalle statistiche: chi ha Potenza fa più spesso la larga o la bomba, chi ha Precisione il polso, chi è veloce la raffica,
 // chi ha Passaggio e Visione la finta di spalla; poi un numero fisso ricavato dal nome sceglie tra i pesi
 export function stileFinta(g){
@@ -90,7 +89,7 @@ export function scegliFinta(p,spazio,tempo){
 export const fintaDi=p=>FINTE[p?.act?.stileFinta||(p?.fakeCount&&p.ultimaFintaStile)||stileFinta(p?.scheda)]||FINTE.larga;
 // un'abitudine fissa del giocatore (v0.88, per esempio la mano sopra o sotto la palla nel rigore): vera «quota» volte su cento tra i
 // giocatori, sempre la stessa per lo stesso giocatore (dal suo id, niente caso del gioco)
-export const abitudine=(g,tag,quota)=>!!g&&hash(chiave(g)+'|'+tag)<quota;
+export { abitudine };      // v2.10: definita in abitudine.js, che non ha bisogno del browser
 // MARCHIO DI FABBRICA (v0.87, Ale: «la finta è quasi un marchio di fabbrica dei giocatori (ognuno ce l'ha diversa)»; numeri
 // FINTA_FIRMA in taratura.js). Oltre allo stile, ogni giocatore ha la sua finta, sempre la stessa (dal suo id, niente caso del gioco):
 // il verso preferito (traverso = di lato da destra verso sinistra attraverso il corpo, per un mancino al contrario; fuori = di lato

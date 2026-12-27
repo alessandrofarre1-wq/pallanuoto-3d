@@ -31,6 +31,7 @@ import { giroPresaVista, restoGiroAllArrivo, testaGiroPresa } from './giro-vista
 import { lisciaArti, ARTI_LISCI } from './arti-lisci.js';
 import { MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, accompagnaPalla, applicaPallaVideo, giroProtezione } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
+import { MANO_SOPRA, VARIANTI_FINTA, gambeRanaVista, varianteFinta } from './finta-varianti-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
 import { angoloRovesciato, bracciaSulDorso, giroRovesciato, pesoSulDorso, posaScarto, sollevaRovesciato, ROVESCIATO_VISTA } from './gesti-acqua-vista.js';
 import { accompagnaPresaRigore, posaRigore } from './rigore-vista.js';
@@ -615,6 +616,12 @@ export function formaFinta(p,a){
   // la mano continua verso lo stesso lato del suo corpo.
   const verso=Math.sign((p.fintaLatoGesto||0)*p.fx)*(p.mano==='S'?-1:1);
   f={ largo:a.largo??forzata?.largo??.5, piegato, verso };
+  // v2.10: la variante presa dai video (finta-varianti-vista.js), scelta una volta per gesto dall'atleta e da quante finte di quello stile ha già
+  // mostrato. Una forma scelta a mano (strumenti e prove) resta il disegno di sempre, a meno che chieda lei una variante. Una variante che apre il
+  // braccio di lato non si usa quando la finta del gioco va dall'altra parte (il portiere si sposta verso quel palo): lì resta il disegno di sempre.
+  const variante=forzata?forzata.variante:varianteFinta(p.scheda,a.stileFinta||stileFinta(p.scheda),piegato);
+  f.variante=VARIANTI_FINTA[variante]&&!(VARIANTI_FINTA[variante].diLato&&verso<0)?variante:null;
+  a.varianteVista=f.variante;      // solo un'etichetta del disegno sul gesto (come a.angVista): la leggono prove e sonde
   formeFinta.set(a,f); return f;
 }
 // ricezione (v0.63): chi aspetta un passaggio gira la testa verso la palla in volo, fino a RICEZIONE_TESTA rad
@@ -818,7 +825,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // braccia morbide e distese (corpo.js, BRACCIO_MORBIDO): meno nella bracciata del crawl, che vuole il gomito alto
   T.morbidoR=T.morbidoL=1-0.75*(T.oriz||0);
   T.torsioneVista=Math.sin(p.phase)*0.06*e;
-  T.alzataTiro=0;T.saleVolo=0;T.costume=0;T.accompagna=0;T.preparaAlVolo=false;
+  T.alzataTiro=0;T.saleVolo=0;T.costume=0;T.accompagna=0;T.preparaAlVolo=false;T.gambeFinta=null;T.fintaVelocita=0;
   portaDavanti(p,V,T,gestoVista,hold,e,dt);
   const arrivoPresa=p.isGK&&hold&&!p.act&&!p.charging&&ball.contattoPortiere?.parte==='mano'?game.time-ball.contattoPortiere.t:Infinity;
   const chiusura=arrivoPresa>=0?1-ease(clamp(arrivoPresa/.24,0,1)):0;
@@ -1159,7 +1166,23 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     rilascio=rilascio.map(v=>v*d);
   }
   // finta personale (finte.js): ogni giocatore ha il suo gesto (larga, a raffica, di polso, mezza, di bomba, di spalla)
-  if(fp&&fp.alza){ const su=fp.alza*gestoFinta.fase; for(const k of ['head','chest','sR','sL']) V[k][1]+=su; }
+  // v2.10: in una variante dai video il corpo si muove come nel video (affonda con la palla che scende, sale con la gambata a rana, la spalla della
+  // palla si abbassa nella finta bassa) al posto della piccola alzata dello stile; il braccio può girare più svelto (svelto)
+  const fv=finta?gestoFinta.variante:null;
+  if(fv){
+    // al culmine il corpo del gioco ricade di colpo (finisce la spinta del gesto, regione POSE) e continua a scendere per qualche fotogramma: la
+    // variante ricorda la quota del culmine e lascia andare tutta la ricaduta lungo il ritorno (sostiene), così corpo e braccio scendono insieme
+    // (misurare solo il primo gradino lasciava passare il secondo: testa e spalle giù di altri 4,5-5,2 cm in un fotogramma)
+    const quota=V.hip[1]; if(!a.done||ff.culmine==null) ff.culmine=quota;
+    const sostegno=Math.max(0,ff.culmine-quota)*fv.sostiene;
+    for(const k of ['hip','head','chest','sR','sL']) V[k][1]+=fv.alza+sostegno;
+    for(const k of ['kL','kR','fL','fR']) if(V[k]) V[k][1]+=sostegno;
+    V['s'+suff][1]-=fv.spalle; V[lato>0?'sL':'sR'][1]+=fv.spalle*0.4;
+    T.gambeFinta=fv.gambe; T.fintaVelocita=fv.svelto;
+    // il braccio della palla sale e scende insieme al corpo: la mano disegnata segue la posa con un piccolo ritardo (bracciaVista) e, quando al culmine
+    // il corpo scende di colpo, restava in alto con il braccio stirato
+    { const B=p.bracciaVista, y=V['s'+suff][1]; if(B&&ff.spallaY!=null) for(const k of ['e'+suff,'h'+suff]) if(B[k]) B[k][1]+=y-ff.spallaY; ff.spallaY=y; } }
+  else if(fp&&fp.alza){ const su=fp.alza*gestoFinta.fase; for(const k of ['head','chest','sR','sL']) V[k][1]+=su; }
   // TIRO DA FUORI (v0.61, Mandić e Varga nei video di Ale): chi tira forte da lontano esce dall'acqua molto di più, quasi fino ai
   // fianchi, in circa 0,4 s. Solo il corpo disegnato: la palla parte sempre da p.ballW (il raccordo di render.js unisce i due).
   if((kind==='shot'||kind==='torsione')&&a){
@@ -1182,6 +1205,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   if(kind==='shot')hint=mix3(hint,[-0.12,0.95,0.68],tiro.gomito);
   if(ff?.piegato) hint=mix3(hint,[-0.25,0.35,1],carica*(1-ease(chiudeV)));      // v0.85: braccio piegato, gomito in fuori e alto
   hint=mix3(hint,[0.15,-0.7,0.8],ease(chiudeV));
+  if(fv) hint=mix3(hint,fv.gomito,fv.peso);      // v2.10: gomito sotto la linea spalla-mano anche a braccio largo o alto
   // palmo: dietro la palla, in avanti e un po' in su durante la carica (prima rivolto al cielo, «a vassoio»), verso il bersaglio
   // al rilascio, in giù nella chiusura
   let n=mix3(PALMO_PALLA,kind==='beduina'||kind==='sciarpa'||kind==='rovesciata'?[-1,0.15,0.1]:[1,0.1,0],polso);
@@ -1200,6 +1224,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   // v0.99: la chiusura di beduina e sciarpa riporta da sé la mano in acqua (niente rientro verso la posa di prima)
   if(sv){ off=sv.off; hint=sv.hint; T.testaGiro=sv.testa*lato; }
   const spalla=V['s'+suff], target=add3(spalla,locale(off));
+  if(fv) target[1]=Math.max(target[1],MANO_SOPRA);      // v2.10: nella finta bassa la palla resta sopra l'acqua
   // v0.63: dopo passaggio e palombella la mano rientra in acqua di lato (FINE_LEGGERO) invece di tornare davanti al mento
   const fine=kind==='pass'||kind==='lob'?add3(spalla,locale(FINE_LEGGERO)):V['h'+suff];
   let mano=sv?target:mix3(target,fine,rientra), hintM=locale(hint), nM=locale(n);
@@ -1247,6 +1272,12 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       appoggio[1]=-.025-.14*tiro.pull;
       appoggio[2]=sl[2]+libero*(.14+.20*tiro.sweep-.03*tiro.pull);
       palmo=[-.12*tiro.pull,-1,libero*(.30*tiro.sweep-.10*tiro.pull)];
+    }
+    if(fv){
+      // v2.10 (video): il braccio libero sta disteso di lato appena sotto il pelo dell'acqua e rema per tutta la finta, anche quando il corpo sale
+      const w=ease(Math.min(1,fv.peso*2.5)), rema=t*6.5+p.uid;
+      appoggio[0]+=w*(-0.07+0.03*Math.sin(rema)); appoggio[2]+=libero*w*(0.13+0.03*Math.cos(rema));
+      appoggio[1]=Math.min(appoggio[1],appoggio[1]*(1-w)-0.035*w);
     }
     braccio(libero,appoggio,[0,-1,libero*0.65],palmo,0.28,(1-e*0.7)*carica*(1-rientra));
   }
@@ -1393,7 +1424,8 @@ export function updateRig(p,dt,t){
     if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria});
     else { applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
-      applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0}); }      // v1.98: il centroboa seduto e il marcatore di fianco
+      applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0});      // v1.98: il centroboa seduto e il marcatore di fianco
+      gambeRanaVista(R,T); }      // v2.10: gambata a rana nella finta fatta con l'addome
     // v2.00: ultimo passo, braccia e gambe libere seguono come una molla (arti-lisci.js). Braccia esatte per chi ha la palla o sta per riceverla, fa un gesto,
     // para o esulta; gambe esatte quando sono per intero quelle di un movimento copiato dai video. Vale anche a gioco fermo: al fischio niente scatto
     { const esatto=!!cinque||tuffo||!!reazioneEsultanza(p), C=R.corpo, video=p.isGK?C.portiereVideo?.peso>=1:C.pallaVideo?.pesoGambe>=ARTI_LISCI.video;

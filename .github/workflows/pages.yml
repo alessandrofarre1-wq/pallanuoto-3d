@@ -203,6 +203,7 @@ jobs:
       - run: npm run finte-motivo
       - run: npm run tiro-comando
       - run: npm run finta-fluida
+      - run: npm run finte-video
       - run: npm run scatto-inizio
       - run: npm run dimensioni-palla -- --salva=tests/screenshot/dimensioni-v072.json --foto=tests/screenshot/dimensioni-v072
       - run: npm run regia-tiro -- --no-build

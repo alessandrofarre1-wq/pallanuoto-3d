@@ -58,7 +58,8 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
   il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira». Da fare (v2.03).
 - **Scivolamento all’indietro con la palla protetta**: «viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell’avversario, in modo da
   avere più visuale». Da fare (v2.04).
-- **Finte**: da prendere dai video, di tipi diversi, per avere variabilità. Da fare (v2.05).
+- **Finte**: da prendere dai video, di tipi diversi, per avere variabilità. Nel gioco dalla v2.10 le quattro del video delle finte varie (di lato, larga e bassa,
+  corta, con l’addome); restano la finta mentre si scivola e «finta e passa al centro».
 
 ## Nuoto, ricezione da dietro e giro (26/12)
 Un attaccante nuota, il passaggio gli arriva da dietro. Si gira con il petto verso chi guarda e la testa all’indietro, allunga il braccio in alto e indietro mentre
