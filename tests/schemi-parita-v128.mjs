@@ -42,6 +42,9 @@ try{
         Object.assign(team,{coda:[],cambio:null,prossimoControllo:Infinity,contro:null,timeouts:0,fugaFino:0,postiT:-1,postiAssegnati:null,
           schemiPossesso:null,uomo:null,uomoPossT:null,schemaStato:{possT:G.possT,schema:team.schema,next:Infinity,entrata:0}});
         if(nuova)Object.assign(team,{rotazioneChiamate:null,giroSchemi:0});
+        // v2.13: lo scivolamento di fianco viene prima degli schemi e li fa aspettare 0,9 s; qui si guarda la rotazione degli schemi con una sola chiamata,
+        // quindi in queste scene ha già avuto il suo momento (una volta per azione; la sua prova è scivolo-fianco)
+        Object.assign(team,{scivolo:null,scivoloNota:{possT:G.possT,vuole:false,fino:0,poi:0}});
       }
       o.defPlay=difesa;
       for(const p of S.allPlayers){

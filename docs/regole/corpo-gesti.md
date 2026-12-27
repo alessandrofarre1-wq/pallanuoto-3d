@@ -116,6 +116,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   all’acqua in 0,36 s girando attorno alla testa e la lascia aprendo il braccio, non tirandolo in linea retta. Se intanto comincia un gesto la palla torna alla mano in 0,08 s.
 - Niente salti in un fotogramma v1.96: il giro di chi protegge la palla si scioglie fra 0,4 e 0,7 di inclinazione; chi ha passato e si gira tiene il busto dalla parte in cui era; le
   gambe disegnate seguono la velocità con 0,1 s di ritardo; la mano senza un gesto si sposta al massimo a 8 m/s (`BRACCIA_SMUSSO.svelta`, 9 fino alla v1.98). Prova: `npm run presa-alta`.
+- Scivolamento di fianco v2.13 (`FIANCO_VISTA` in `grafica/scivolo-vista.js`, solo disegno; quando lo decide il gioco: `docs/regole/attacco.md`): corpo coricato di
+  1,08 rad sul fianco, anche e gambe avanti verso dove va, testa indietro, dritta e fuori, girata verso la palla (collo al massimo 1,3 rad); gamba di sopra lunga poco
+  sotto l’orizzontale, quella di sotto piegata che calcia ogni 0,9 s; braccio di sotto disteso sott’acqua, l’altro davanti al petto, che si scosta piano dalle braccia e
+  dal busto di chi marca (`scansaMarcatore`); con la palla in volo le braccia lasciano la posa del fianco prima del busto. Si distende in 0,45 s e si rialza in 0,5 s
+  (0,34 con la palla già in volo); ginocchia e piedi sempre sott’acqua. Per chi si alza dal fianco la salita alla presa del tiro al volo parte da zero e dura 0,17 s
+  (`saleDalFianco`); per gli altri resta com’era. Prova: `npm run scivolo-fianco`.
+- Presa in alto di chi nuota, passaggio corto (v2.13, `CATENA_VIDEO.prende.breve` e `nuota` in `grafica/palla-video.js`): se la palla arriva in meno di 0,2 s la presa
+  comincia già mentre si alza, da 0,95 di assetto invece di 0,7, così la mano non sale dall’acqua alla palla in quattro fotogrammi. Prova: `npm run presa-alta`.
 - Scivolamento all’indietro v2.11 (`INDIETRO_VISTA` in `grafica/indietro-vista.js`, solo disegno; quando lo decide il gioco: `docs/regole/attacco.md`): di fianco a chi
   marca, busto inclinato dalla parte della palla, palla a braccio teso sulla mano appena sopra l’acqua, testa dritta verso l’avversario (girata al massimo di 1,3 rad
   rispetto al petto), mano libera sull’acqua verso di lui, gambe sotto con una sforbiciata (lo stinco piega solo nel verso del ginocchio, la gamba lontana scende con la
