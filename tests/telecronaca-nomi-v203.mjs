@@ -117,6 +117,8 @@ try {
   // A banda limitata ogni convocato arriva entro tre download per nome.
   // Le due letture intermedie restano disponibili per gli eventi della partita.
   const base = leggi('src/telecronaca/dati/audio-v123.json');
+  const diretta = leggi('src/telecronaca/dati/diretta207.json');
+  const passaggiDiretta = new Set(diretta.clips.filter(c => c.event === 'pass').map(c => c.id));
   for (const coppia of [['ITA','HUN'], ['PRO','BRE']]) {
     const squadre = coppia.map(codice => {
       const rosa = tutti(codice).filter(p => !p.senzaNome).slice(0, 14);
@@ -127,7 +129,7 @@ try {
       const goal = clip('rete_nominale', id, 'Gol di ' + p.nome + '!');
       return p.ruolo === 0 ? [goal, clip('parata_nominale', id, 'Para ' + p.nome + '!')] : [goal];
     }));
-    const raccolta = catalogoPartita({ teams: squadre, nomi: originali, nomiInterpretati: incisi, manifest: base,
+    const raccolta = catalogoPartita({ teams: squadre, nomi: originali, nomiInterpretati: incisi, manifest: base, diretta,
       nomiConAzione: { clips: esiti } });
     const prime = raccolta.manifest.clips.slice(0, 3 * squadre.reduce((n, t) => n + t.rosa.length, 0));
     const letture = raccolta.phrases.filter(p => p.kind === 'player_name' && p.event === 'pass' && (!p.delivery || p.delivery === 'ricezione'));
@@ -140,6 +142,9 @@ try {
       for (const p of team.rosa) assert.ok(scaricato(team.codice + ':' + p.id, prime.length), 'convocato a cache fredda');
     }
     for (const esito of ['goal', 'save', 'shot']) assert.ok(prime.slice(0, 8).some(c => c.event === esito), esito);
+    const primoPassaggioDiretta = prime.slice(0, 40).find(c => passaggiDiretta.has(c.id));
+    assert.ok(primoPassaggioDiretta, 'anche il repertorio di passaggi in diretta arriva nelle prime 40 risorse');
+    assert.doesNotMatch(primoPassaggioDiretta.text, /\bcompagn[oi]\b/i, 'il primo passaggio in diretta è utilizzabile con ricevitore noto');
     const inizio = new Set(raccolta.manifest.clips.slice(0, 120).map(c => c.phraseId || c.id));
     assert.ok(esiti.every(c => inizio.has(c.id)), 'entro 120 registrazioni sono arrivati anche gli annunci nominali');
   }

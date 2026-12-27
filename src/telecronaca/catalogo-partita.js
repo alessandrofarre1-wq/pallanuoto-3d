@@ -1,4 +1,4 @@
-import { convocatiNomi, creaFrasiNomi } from './nomi.js';
+import { convocatiNomi, creaFrasiNomi, usaCompagno } from './nomi.js';
 import { dettagliDiEsito } from './letture-esito.js';
 import { selezionaSchede } from './storico.js';
 
@@ -36,7 +36,7 @@ function primeVociDiRosa(nomi, teams) {
   return { ricevitori: file(ricezioni), esiti: [...file(parate), ...file(gol)] };
 }
 
-function alternaRegistrazioni(clips, dettagli, squadreDeiNomi, { ricevitori, esiti }) {
+function alternaRegistrazioni(clips, dettagli, squadreDeiNomi, { ricevitori, esiti }, passaggioDiretta) {
   const gruppi = new Map();
   for (const clip of clips) {
     const nome = squadreDeiNomi.get(clip.phraseId || clip.id);
@@ -76,6 +76,16 @@ function alternaRegistrazioni(clips, dettagli, squadreDeiNomi, { ricevitori, esi
     }
     attivi = seguenti;
   }
+  // Il primo passaggio di base copre una ricezione qualsiasi. Subito dopo
+  // prepariamo anche un'azione descritta in diretta, utilizzabile con i nomi.
+  const postoDiretta = ordinati.indexOf(passaggioDiretta);
+  if (postoDiretta >= 0) {
+    const dopoPrimoPassaggio = ordinati.findIndex(c => c.event === 'pass') + 1;
+    if (postoDiretta > dopoPrimoPassaggio) {
+      ordinati.splice(postoDiretta, 1);
+      ordinati.splice(dopoPrimoPassaggio, 0, passaggioDiretta);
+    }
+  }
   if (!ricevitori.length && !esiti.length) return ordinati;
   const perId = new Map(clips.map(c => [c.phraseId || c.id, c]));
   const nomi = ricevitori.map(id => perId.get(id)), azioniConNome = esiti.map(id => perId.get(id));
@@ -107,6 +117,7 @@ export function catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni
     .map(c => c.delivery ? { ...c, audioId: c.phraseId || c.id } : c);
   const dettagli = new Map(frasiDiretta.map(p => [p.id, [p.semanticGroup || p.event]]));
   const squadreDeiNomi = new Map(names.map(p => [p.clipId, p.subject.id.split(':')[0]]));
-  const clips = alternaRegistrazioni([...registrazioni, ...storie.clips, ...recordings], dettagli, squadreDeiNomi, primeVociDiRosa(names, teams));
+  const passaggioDiretta = diretta?.clips?.find(c => c.event === 'pass' && c.speaker === 'play_by_play' && !usaCompagno(c));
+  const clips = alternaRegistrazioni([...registrazioni, ...storie.clips, ...recordings], dettagli, squadreDeiNomi, primeVociDiRosa(names, teams), passaggioDiretta);
   return { phrases: [...general, ...dettagliDiEsito(general), ...names], storiche: storie.storiche, manifest: { ...manifest, clips }, rosterKey: chiaveRosa(teams) };
 }
