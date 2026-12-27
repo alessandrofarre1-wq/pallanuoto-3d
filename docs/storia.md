@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.20 — Lo stacco della palla nel tiro](versioni/v220-stacco-palla.md).
 - [v2.19 — La telecronaca segue lo sviluppo dell’azione](versioni/v219-telecronaca-diretta.md).
 - [v2.18 — Il marcatore cambia lato con il salto](versioni/v218-salto-marcatore.md).
 - [v2.17 — Il rilancio del portiere](versioni/v217-rilancio-portiere.md).

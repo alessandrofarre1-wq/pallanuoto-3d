@@ -71,7 +71,7 @@ cui partire quando si ripassano i movimenti già fatti, uno alla volta:
 | Chi tiene la palla | 19% | palmo girato |
 | Centroboa seduto | 16% | gamba troppo aperta e anca girata |
 | Portiere in attesa | 15% | punta del piede tirata troppo su |
-| Tiro | 12% | spalla girata |
+| Tiro | 22% (12% fino alla v2.18) | spalla girata: dalla v2.20 la frusta resta più a lungo nella posa caricata della registrazione di Ale, senza mai superarla; nelle foto non si vede niente di storto |
 | **Salto del marcatore (v2.18)** | **1%** | palmo, per un momento, uscendo dalla posa distesa |
 | Nuoto | 2% | — |
 
