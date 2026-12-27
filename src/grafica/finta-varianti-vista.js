@@ -11,7 +11,7 @@
 // Che cosa resta del gioco: i tempi (Ale: finte «veloci ma non troppo»), la posizione di carica da cui ogni finta parte e a cui torna, il palmo secondo
 // le regole di Ale (mano-finta.js: al cielo dietro la testa, in giù davanti; le dita nel video non si leggono), la bicicletta svelta a ginocchia alte.
 import * as THREE from 'three';
-import { abitudine } from '../finte.js';
+import { abitudine } from '../abitudine.js';
 
 // Dove sta la mano rispetto alla spalla che tira, in unità del braccio del gioco (0,58 = braccio teso): x verso la porta, y su, z dalla parte del braccio.
 // Nel video la ripresa è di fronte: altezza e lato si misurano (la palla, 22 cm, fa da metro), la profondità si capisce solo da quanto è grande la palla.
