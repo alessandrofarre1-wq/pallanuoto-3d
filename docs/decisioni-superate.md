@@ -1,3 +1,9 @@
+## v2.27 — Dopo la finta il tiro passava sopra il braccio del difensore
+
+- Fino alla v2.26 il tiro dopo le finte partiva dallo stesso punto di quello senza finte, sopra la spalla. Dal video mandato da Ale («serie di finte e tiro a rimbalzo»): con un uomo davanti il braccio gira largo e basso attorno al suo e la palla rimbalza (`AGGIRA`).
+- **Provato e scartato**: il corpo quasi dritto con il solo braccio largo (la palla attraversava il braccio del difensore) e la mira sempre sul palo lontano (la palla passava addosso a chi difende): adesso il palo si sceglie solo se la strada è libera.
+- `traiettorie-v071`: il finto gioco della prova conosce anche i tempi della carica e il tiro attorno al braccio; le richieste sono le stesse.
+
 ## v2.26 — Il tiro di polso «quasi senza caricare»
 
 - Dalla v1.11 il tocco di TIRO partiva 0,15 s dopo la pressione e almeno 0,04 dopo il rilascio, con forza 0,42; TIRO tenuto non aveva carica dopo il rilascio e il computer caricava 0,12-0,22 s. La palla andava quasi solo in avanti. Ale: «il giocatore pur stando praticamente fermo riesce a imprimere una forza pazzesca alla palla. Il movimento dovrebbe almeno portare il pallone dietro la testa per poi far partire il tiro». Ora 0,30 e 0,24 s con forza 0,30, tenuto 0,20 s, computer 0,26-0,34 (`CARICHE`). Il tocco di beduina e sciarpa resta com’era.

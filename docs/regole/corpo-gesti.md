@@ -458,6 +458,17 @@ Richiesta di Ale: dopo il tiro il corpo non si chiude né a destra né a sinistr
 
 Nel tiro al volo dal perimetro (`TIRO_FIONDA`) la mano va incontro al pallone come nella v1.43. Al contatto continua indietro con la palla per tutta la carica del gioco: il braccio ruota fino a 0,62 rad attorno all’asse delle spalle e la spalla che tira arretra di 0,30 rad, solo verso l’apertura. Così la mano arriva a circa 46 cm dietro la linea delle spalle, contro i 22 della carica registrata. Dal culmine il braccio torna in avanti senza fermarsi e a metà frusta è di nuovo sulla posa registrata. Tempi del gioco, punto di rilascio e partita restano quelli di prima. `npm run tiro-avanti` misura i 24 tiri dopo il rilascio e i quattro tiri al volo ricevuti da un passaggio.
 
+## Il tiro attorno al braccio del difensore nella v2.27
+
+Dallo stesso video della v2.26 (Ale: «serie di finte e tiro a rimbalzo»). Non ha un comando: è il tiro dopo le finte quando davanti c’è qualcuno da aggirare, per chi gioca e per il computer.
+
+- **Quando** (`aggiraMuro` in `aggira-muro.js`, `AGGIRA` in `taratura.js`): almeno una finta da non più di 1,3 s, fra 4,5 e 8,5 m dalla porta, un difensore non spiazzato da 0,8 a 2,2 m davanti e nessuno dalla parte del braccio fino a 1,1 m. Mai con il tiro libero, in rigore o nel tocco di TIRO. Se manca una di queste cose il tiro è quello caricato della v2.26.
+- **Il gesto** (`AGGIRA_VISTA` e `AGGIRA_STACCO` in `grafica/tiro-plask-vista.js`, dentro `caricaTiro` e `staccoBraccio`): il corpo si inclina di circa 20° dalla parte del braccio che tira (nel tiro normale pende di 26° dall’altra), il braccio si allarga basso con la palla sul palmo, 44-52 cm dietro la testa, poi la frusta va di lato. Testa verso la porta.
+- **La palla** parte da dove la mano la lascia: circa 88 cm in fuori e 50 dall’acqua (nel tiro normale 32 e 88). Passa a più di 30 cm dal braccio alzato del difensore e tocca l’acqua a circa un metro dalla porta; da meno di 6 m non rimbalza e resta bassa.
+- **Dove**: se chi gioca non sceglie con la levetta, accanto al braccio dalla parte del palo vicino, oppure in diagonale quando il portiere sta da quella parte e la palla passa lo stesso di lato al difensore (`paloAggira`).
+- **Quanto rende** (stessa situazione, 330 tiri per tipo): 39 gol su 100 contro 34 del tiro normale dopo la finta; murato 3 volte contro 5. Il muro vale la metà (`AGGIRA.muro`) e l’uomo davanti disturba meno la mira (`AGGIRA.chiuso`).
+- Prova `npm run aggira-muro` (destro, mancino, vicino, lontano, computer e i quattro casi in cui non deve scattare; `-- --misura` per i numeri).
+
 ## La carica del tiro nella v2.26
 
 Richiesta di Ale: «A me il tiro attuale del gioco non piace. Soprattutto quello sotto porta dove in pratica il giocatore pur stando praticamente fermo riesce a imprimere una forza pazzesca alla palla. Il movimento dovrebbe almeno portare il pallone dietro la testa per poi far partire il tiro. Stessa cosa per un tiro con le finte da fuori». Modello: il rallentatore di una partita vera, dopo una serie di finte. Vale per tiro normale, di polso (il tocco di TIRO) e in torsione, di chi gioca e del computer.

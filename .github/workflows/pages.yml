@@ -202,6 +202,7 @@ jobs:
       - run: npm run alza-tira
       - run: npm run girata-tiro
       - run: npm run tiro-caricato
+      - run: npm run aggira-muro
       - run: npm run tiro-costume
       - run: npm run naturalezza
       - run: npm run finte-carica

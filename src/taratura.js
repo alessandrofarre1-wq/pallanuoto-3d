@@ -661,6 +661,13 @@ export const ESTRO=Object.freeze({ pesi:Object.freeze({pre:0.35,vis:0.25,vel:0.1
 export const GIRATA_TIRO=Object.freeze({ da:4.5, a:7.5, spalle:-0.35, giro:Object.freeze([2.1,3.9]), addosso:1.5, dietro:0.35, fiato:0.25, costo:0.08,
   carica:0.48, recupero:0.62, potenza:0.9, fronte:Object.freeze([[0,'t'],[0.45,-0.10],[0.75,-0.50],[1,2.05]]), dopo:Object.freeze([[0.25,0.98],[0.60,0]]),
   stacco:Object.freeze({ fuori:0.68, avanti:0.3, su:0.57 }), forza:0.92, errore:1.05, chiuso:0.4, sorpresa:0.24, basso:Object.freeze([0.12,0.42]), computer:0.9, prova:0.2, via:1.8 });
+// ATTORNO AL BRACCIO DEL DIFENSORE (v2.27, aggira-muro.js; dalle partite vere mandate da Ale: «serie di finte e tiro a rimbalzo»). entro: secondi
+// dall'ultima finta; da-a: metri dalla porta; davanti: a quanti metri sta l'uomo da aggirare; lato: quanto può essere spostato (+ = dalla parte del
+// braccio che tira); libero: metri senza nessuno da quella parte; stacco: dove la mano lascia la palla (metri dal corpo); braccio: a quanti metri
+// di lato dal difensore deve passare la palla per il tiro in diagonale; muro: quanto mura ancora chi è stato aggirato; chiuso: quanto pesa la sua
+// marcatura sulla mira. Misurato, stessa situazione dopo una finta, 330 tiri per tipo: gol 39% (tiro normale 34%), murati 3% (5%)
+export const AGGIRA=Object.freeze({ entro:1.3, da:4.5, a:8.5, davanti:Object.freeze([0.8,2.2]), lato:Object.freeze([-0.6,0.4]), libero:1.1,
+  stacco:Object.freeze({ fuori:0.88, avanti:0.48, su:0.49 }), braccio:0.48, muro:0.5, chiuso:0.6 });
 
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate

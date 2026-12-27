@@ -27,7 +27,7 @@ import { aggiornaGiro, giroDopo, giroInVolo } from './giro-ricezione.js';
 import { fronteScivolo, passoScivolo, scivoloDietro } from './scivola-indietro.js';
 import { fronteSulDorso, frontePassaggio, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
 import { fronteFianco, scivoloDi, suFianco } from './scivolo-fianco.js';
-import { ACQUA, GIRO_RICEZIONE, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SCIVOLO_FIANCO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { AGGIRA, ACQUA, GIRO_RICEZIONE, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SCIVOLO_FIANCO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -595,7 +595,7 @@ export function updateBall(dt){
           const cl=p.copreLungo, lungoCoperto=tiroEffettivo&&cl&&game.time-cl.t<0.3&&Math.sign(ball.crossZ||0)===cl.lato;
           // finta di lato (v0.59): chi ha abboccato ha il braccio verso quel palo; sul lato opposto mura molto meno
           const fl=tiroEffettivo?fintaLatoAttiva(p):0, fintaL=fl?(Math.sign(ball.crossZ||0)===fl?FINTA_LATO.vicino:FINTA_LATO.lontano):1;
-          const muro=(primoPalo||lungoCoperto?0.42:0.34*braccioAlto)*fintaL*finta*(1-2*(ball.sorpresa||0))*(1.3-0.6*(ball.elevazione||0.5));
+          const muro=(primoPalo||lungoCoperto?0.42:0.34*braccioAlto)*fintaL*finta*(ball.aggirato?AGGIRA.muro:1)*(1-2*(ball.sorpresa||0))*(1.3-0.6*(ball.elevazione||0.5));
           // intercetto: è da qui che nasce la maggior parte delle palle rubate. Un passaggio lungo e lento dà il tempo di leggerlo;
           // conta la Difesa di chi anticipa contro il Passaggio di chi l'ha fatto
           // v0.45: nelle partite vere circa un'azione in parità su cinque finisce con la palla persa (Mondiali 2009): il pressing chiude
