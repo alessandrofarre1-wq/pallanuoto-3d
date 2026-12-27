@@ -428,7 +428,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     // Il referto aggiorna i totali prima dell'annuncio del gol. Le percentuali
     // riguardano la squadra che ha appena segnato e soltanto la partita corrente.
     if(coherent && !state.shootout && state.regulationScoreKnown && shot){
-      const linea=state.stats[team];
+      const linea=state.stats?.[team];
       const superiorita=shot.shot.actionType==='superiorita';
       const rigore=shot.shot.penalty && shot.shot.actionType==='rigore';
       if(linea && (superiorita || rigore)){
