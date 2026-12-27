@@ -330,6 +330,14 @@ const _spallaVera=new THREE.Vector3(),_gomitoVero=new THREE.Vector3(),_manoVera=
 // resta più disteso di quanto chiederebbe la posa. Con 1 la distanza spalla-mano recupera il 42% di quanto manca al braccio teso,
 // quindi il gomito si apre e le braccia girano larghe e morbide; il braccio che tira e la bracciata del crawl lo usano poco.
 export const BRACCIO_MORBIDO=0.42;
+// v2.25: un gesto può chiedere quanto gira l'avambraccio (T.pronR, T.pronL: radianti, 0 palmo in su verso l'interno del gomito, -90° pollice in alto) invece di
+// dove guarda il palmo: è legato al gomito disegnato, quindi resta nei limiti di una persona anche mentre la mano sta ancora arrivando dalla bracciata
+const PRON_VEL=14;
+function avambraccioNaturale(C,lato,pron,dt){
+  if(pron===undefined)return undefined;
+  const vuole=pron*lato, da=C.bracci[lato].angolo??vuole, m=PRON_VEL*dt;
+  return Math.max(da-m,Math.min(da+m,vuole));
+}
 function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_FLEX,morbido=0,dt=0,rigore=false,angoloFisso){
   const B=C.bracci[lato];
   brac.getWorldPosition(_spallaVera);C.radice.getWorldScale(_scalaCorpo);
@@ -575,8 +583,8 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt){      // dtBraccia: tempo del 
     }
   }
   // --- braccia: gomito e mano dove li mette pose.js; gomito che si piega come un cardine, avambraccio e polso che ruotano ---
-  braccio(C,O.bracD,O.avamD,O.manoD,J.sR,J.eR,J.hR,T.nR,1,dirMondo,T.polsoR,T.morbidoR??1,dtBraccia,T.gestoRigore&&!T.manoS);
-  braccio(C,O.bracS,O.avamS,O.manoS,J.sL,J.eL,J.hL,T.nL,-1,dirMondo,T.polsoL,T.morbidoL??1,dtBraccia,T.gestoRigore&&T.manoS);
+  braccio(C,O.bracD,O.avamD,O.manoD,J.sR,J.eR,J.hR,T.nR,1,dirMondo,T.polsoR,T.morbidoR??1,dtBraccia,T.gestoRigore&&!T.manoS,avambraccioNaturale(C,1,T.pronR,dtBraccia));
+  braccio(C,O.bracS,O.avamS,O.manoS,J.sL,J.eL,J.hL,T.nL,-1,dirMondo,T.polsoL,T.morbidoL??1,dtBraccia,T.gestoRigore&&T.manoS,avambraccioNaturale(C,-1,T.pronL,dtBraccia));
   if(T.parataSagoma){
     const lato=T.parataSagoma.latoMano||1;
     portaPalmoSullaSagoma(R,T,lato);portaPalmoSullaSagoma(R,T,-lato);

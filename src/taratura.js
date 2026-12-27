@@ -633,6 +633,27 @@ export const FINTA_SCARICO=0.15;
 export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.15*SPEED,
   stacco:Object.freeze({ avanti:-0.125, fuori:0.63, su:[0.50,0.10], fiato:[0.3,0.55] }) });
 
+// ESTRO (v2.25, Ale: «ci sono giocatori che hanno più estro: quindi fanno dribbling o tiri più creativi»). Da 0 a 1, dai dati veri che ci sono:
+// Precisione, Visione e Velocità (da «da» a «a») e gol segnati a partita nei tornei del database («gol» a partita vale il massimo; «poche» gare in più
+// al denominatore, perché tre partite buone non bastano). Chi non ha gare nel database (club, squadre storiche, carriera) conta solo le statistiche.
+// Su 416 giocatori di movimento il primo è Mandic (0,81), dieci arrivano a `girata`: SRB 1, ESP 5, GRE 1, HUN 3. vivace: quanto spesso il computer tenta
+// dribbling e tiri di torsione, [fisso, per l'estro]: 1 con estro 0,4. riesce: quanto l'estro aiuta un dribbling (± attorno a 0,4).
+export const ESTRO=Object.freeze({ pesi:Object.freeze({pre:0.35,vis:0.25,vel:0.15,gol:0.25}), da:60, a:90, gol:2.4, poche:4,
+  girata:0.7, vivace:Object.freeze([0.5,1.25]), riesce:0.2 });
+// GIRATA DI SCHIENA DA FUORI (v2.25, da una partita vera mandata da Ale: «è un tiro speciale», «power move», «non è così frequente»). Chi ha estro
+// (ESTRO.girata), con l'uomo attaccato alla schiena, porta la palla di lato a braccio teso e gira tutto il corpo dalla parte di quel braccio.
+// da-a: metri dalla porta; spalle: quanto deve darle la schiena (coseno); giro: rad da girare dalla parte del braccio, almeno e al massimo; addosso e
+// dietro: metri e coseno (verso la porta) dell'uomo sulla schiena; fiato: energia minima, costo: quella che toglie; carica e recupero: s del gesto.
+// fronte: [quota del gesto fino al rilascio, rad che mancano alla porta] con «t» = tutto il giro; dopo: [s dal rilascio, rad che mancano].
+// stacco: da dove parte la palla: metri dalla parte del braccio, verso la porta e sull'acqua (misurati sul modello). forza: del tiro classico; errore:
+// di mira in più; chiuso: quanto conta l'uomo addosso (la palla gli passa di lato); sorpresa: per portiere e muro; basso: quote del bersaglio, m.
+// computer: volte al secondo quando può; prova: volte al secondo che, marcato stretto davanti alla porta, si gira a portare via l'uomo, per `via` s al
+// massimo. Una volta per possesso. Rara apposta (Ale: «Non è un tiro frequentissimo. Ci vuole coraggio per farlo, soprattutto ad alti livelli»): fra
+// Spagna e Ungheria, le due squadre con più estro, circa una ogni due partite.
+export const GIRATA_TIRO=Object.freeze({ da:4.5, a:7.5, spalle:-0.35, giro:Object.freeze([2.1,3.9]), addosso:1.5, dietro:0.35, fiato:0.25, costo:0.08,
+  carica:0.48, recupero:0.62, potenza:0.9, fronte:Object.freeze([[0,'t'],[0.45,-0.10],[0.75,-0.50],[1,2.05]]), dopo:Object.freeze([[0.25,0.98],[0.60,0]]),
+  stacco:Object.freeze({ fuori:0.68, avanti:0.3, su:0.57 }), forza:0.92, errore:1.05, chiuso:0.4, sorpresa:0.24, basso:Object.freeze([0.12,0.42]), computer:0.9, prova:0.2, via:1.8 });
+
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate
 // (Mondiali 2025). v0.60: 0,2 → 0,3 (prima il gioco era al 32-40%). v0.65: 0,3 → 0,38 (sonda della superiorità: sui tiri nello

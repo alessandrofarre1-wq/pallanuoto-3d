@@ -16,7 +16,8 @@ import { faseSmarcamento } from './smarcamento.js';
 import { laneClear, passLaneRisk } from './tiri.js';
 import { pallaDirottata } from './palla-a-fianco.js';
 import { scivoloPrecede } from './scivolo-fianco.js';
-import { DRIBBLING as D, PASSAGGI, PRESA, ROVESCIATO as R, SERVIZIO_BOA, SFORBICIATA as F, STACCO as S, pesata } from './taratura.js';
+import { estro, vivacita } from './estro.js';
+import { DRIBBLING as D, ESTRO, PASSAGGI, PRESA, ROVESCIATO as R, SERVIZIO_BOA, SFORBICIATA as F, STACCO as S, pesata } from './taratura.js';
 
 const avversari=p=>other(p.team).players.filter(q=>!q.isGK&&!q.excluded&&!q.uscendo);
 const nuotaConLaPalla=p=>ball.holder===p&&game.state==='play'&&!game.penalty&&!p.isGK&&!p.excluded&&!p.uscendo&&!p.freeThrow&&!p.charging&&
@@ -41,7 +42,7 @@ const troppoVicino=p=>avversari(p).some(q=>dist(q,p)<F.da);
 // Chi salta l'uomo: Velocità e Passaggio contro Difesa. Più facile se l'avversario gli viene incontro (Majoni: si scarta chi attacca la palla).
 export function probabilitaDribbling(p,q){
   const dx=p.x-q.x,dz=p.z-q.z,l=Math.hypot(dx,dz)||1,incontro=clamp((q.vx*dx+q.vz*dz)/l/1.2,0,1);
-  return clamp(D.riesce+D.bravura*(pesata((p.s.vel+p.s.pas)/2)-pesata(q.s.dif))/59+D.incontro*incontro-(q.team.human?0:(DIFF()-1)*.5)-(p.stamina<.3?.1:0),D.limiti[0],D.limiti[1]);
+  return clamp(D.riesce+D.bravura*(pesata((p.s.vel+p.s.pas)/2)-pesata(q.s.dif))/59+D.incontro*incontro+ESTRO.riesce*(estro(p.scheda)-.4)-(q.team.human?0:(DIFF()-1)*.5)-(p.stamina<.3?.1:0),D.limiti[0],D.limiti[1]);
 }
 function avviaDribbling(p,q,lato){
   const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;
@@ -116,7 +117,7 @@ export function scartoComputer(p,dt,punta=true){
   if(p.fx*p.team.dir<.1) return null;
   const q=davanti(p,p.fx,p.fz);
   if(q){
-    if(dist(q,p)<D.computerDa||rnd()>=dt*D.computer*(.5+(pesata((p.s.vel+p.s.pas)/2)-40)/59)) return null;
+    if(dist(q,p)<D.computerDa||rnd()>=dt*D.computer*(.5+(pesata((p.s.vel+p.s.pas)/2)-40)/59)*vivacita(p)) return null;
     const lato=latoLibero(p,q);
     if(lato){ avviaDribbling(p,q,lato); return verso(guidaScarto(p)); }
   } else if(inseguitore(p,p.fx,p.fz)&&!troppoVicino(p)&&rnd()<dt*F.computer) avviaSforbiciata(p);

@@ -25,6 +25,8 @@ import { paloCoperto } from './muro.js';
 import { postoEmme, treNonTira, uomoAlTre } from './zona-emme.js';
 import { aggiornaZona, esceSuUomo, postoZona, tornaAZona } from './zona-mista.js';
 import { SPECIALI, aiControfuga, aiPalombella, occasioneControfuga, occasionePalombella, palombella, sceltaTiroArea, tiroSpeciale } from './controfuga.js';
+import { girataComputer } from './girata-tiro.js';
+import { vivacita } from './estro.js';
 import { avviaTiroAlVolo, bestPassTarget, diSchiena, doPass, doShoot, entrataPronta, laneClear, liberoDavanti, occasioneBoa, openness, passaggioVicolo, passLaneRisk, shotKind, situazioneTiro, startAct, tempoVoloPassaggio } from './tiri.js';
 import { aggiornaSmarcamento, targetSmarcamento } from './smarcamento.js';
 import { aggiornaStacco, daStacco, scartoComputer, staccoServibile, targetStacco } from './gesti-acqua.js';
@@ -1550,7 +1552,7 @@ export function aiShoot(p,power,lob,altrimenti,miraPaloZ=null){
   if(altrimenti?.()) return;
   const kind=lob?'lob':shotKind(p), r=kind==='shot'?rnd():1;
   if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}),null,miraPaloZ);        // tiro di polso (v1.11: carica 0,04 → CARICHE.polso)
-  else if(r<0.24) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}),null,miraPaloZ);                  // torsione e diagonale
+  else if(r<0.14+0.10*vivacita(p)) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}),null,miraPaloZ);                  // torsione e diagonale
   else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null),null,miraPaloZ);
 }
 export function aiPass(p,m,rischio=RA.rischioPassaggio,verificaRicezione=null){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
@@ -1908,6 +1910,8 @@ export function aiCarrier(p,dt){
   // della costruzione e senza aspettare l'entrata o il blocco di un compagno; prima il passaggio di riflesso partiva a 0,18 s appena un
   // difensore era entro 1,25 m, o la palla restava ferma ad aspettare lo schema finché il difensore arrivava a contrastare
   if(sottoPorta(p,dGoal,slot)){ p.motivoTiro='sotto porta'; aiShoot(p,0.6+rnd()*0.35,false); return; }
+  // v2.25: chi ha estro, marcato stretto davanti alla porta, porta via l'uomo sulla schiena e fa la girata (girata-tiro.js)
+  if(!manUp(t)&&!t.contro&&girataComputer(p,dt)) return;
   // Il periodo può finire prima del possesso. Questa decisione viene prima
   // degli appoggi per lo schema: nessun nuovo palleggio/attesa sulla sirena.
   if(piano.chiusura<=RA.chiusura&&ball.holdTime>=0.12){

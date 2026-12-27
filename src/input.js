@@ -109,7 +109,7 @@ export function pollInput(){
   if(faseInput==='play'&&game.state!=='play') resetInput();
   faseInput=game.state;
   prev=inp;
-  const n={x:0,z:0,sprint:false,pass:false,shoot:false,lob:false,sw:false,cmd:false,p1:false,p2:false,p3:false,p4:false,to:false};
+  const n={x:0,z:0,sprint:false,precisione:false,pass:false,shoot:false,lob:false,sw:false,cmd:false,p1:false,p2:false,p3:false,p4:false,to:false};
   if(keys.ArrowLeft) n.x-=1; if(keys.ArrowRight) n.x+=1;
   if(keys.ArrowUp) n.z-=1; if(keys.ArrowDown) n.z+=1;
   // Water Polo Revolution: D passa al rilascio; SPACE finta tenuto e tira al rilascio.
@@ -130,7 +130,7 @@ export function pollInput(){
     if(am>0.18){ const k=Math.min(1,(am-0.18)/0.72)/am; n.x+=ax*k; n.z+=az*k; }   // zona morta radiale, risposta progressiva
     const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;
     if(b(12))n.p1=true; if(b(15))n.p2=true; if(b(13))n.p3=true; if(b(14))n.p4=true; if(b(1))n.cmd=true; if(b(6))n.to=true;
-    if(b(0))n.pass=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7))n.sprint=true;
+    if(b(0))n.pass=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7))n.sprint=true; if(b(5))n.precisione=true;      // v2.25: RB tenuto e X = girata di schiena, come il tiro di precisione di FIFA
     if(b(9)&&!padStart){ padStart=true; togglePause(); } if(!b(9)) padStart=false;
     // v1.70: View è il cambio consigliato, come B sulla tastiera
     if(b(8)&&!padCambi&&['play','stop','countdown'].includes(game.state)) cambioRapido(); padCambi=!!b(8);

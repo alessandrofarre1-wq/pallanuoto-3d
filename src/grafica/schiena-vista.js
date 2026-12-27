@@ -59,8 +59,26 @@ export const SCHIENA_VISTA=Object.freeze({
     { u:1.62, mano:[0.42,-0.07,0.16], giro:0.77, gomito:[0.18,-0.32,0.93], pron:-98,  polso:0.28,  avanti:0,     testa:-0.12 },
     { u:2,    mano:[0.32,-0.12,0.08], giro:0,    gomito:[0,-1,0.8],         pron:-105, polso:0.18,  avanti:0 },
   ],
+  // GIRATA DI SCHIENA DA FUORI (v2.25, da una partita vera, ripresa dalla parte della porta). Il corpo lo gira il gioco (girata-tiro.js): qui il braccio
+  // rispetto al busto. La palla va di lato bassa e poi il braccio resta teso di lato, appena sopra la spalla, mentre il corpo gli gira sotto; allo stacco
+  // è davanti e in fuori, poi scende sull'acqua dalla sua parte. Gomito alto e palmo verso la porta, come nella presa dell'acqua a stile libero. «libero» = la mano dell'altro braccio (avanti, su, in fuori): si apre di scatto,
+  // si piega accanto alla testa e torna sull'acqua a sostenere.
+  girataTiro:[
+    { u:0,    mano:[0.40,-0.08,0.10], giro:0,     gomito:[-0.2,0.7,0.7],    pron:-95,  polso:0.15,  avanti:0,     libero:[0.31,-0.14,0.14] },
+    { u:0.2,  mano:[0.36,-0.07,0.28], giro:0.08,  gomito:[-0.3,0.8,0.5],    pron:-95,  polso:0.15,  avanti:0.02,  libero:[0.20,0.02,0.38], testa:-0.10 },
+    { u:0.42, mano:[0.12,0.10,0.55],  giro:0.06,  gomito:[-0.5,0.7,0.1],    pron:-108, polso:0.05,  avanti:0.03,  libero:[0.14,0.26,0.34], testa:-0.35 },
+    { u:0.62, mano:[0.28,0.18,0.47],  giro:-0.10, gomito:[-0.5,0.7,0.2],    pron:-118, polso:0,  avanti:0.02,  libero:[0.20,0.30,0.26], testa:-0.48 },
+    { u:0.8,  mano:[0.49,0.19,0.24],  giro:-0.24, gomito:[-0.3,0.6,0.6],    pron:-122, polso:0,  avanti:0,     libero:[0.25,0.18,0.28], testa:-0.45 },
+    { u:1,    mano:[0.54,0.15,0.17],  giro:-0.30, gomito:[-0.1,0.5,0.8],    pron:-122, polso:0.25,  avanti:0,     libero:[0.27,0.00,0.32], testa:-0.30 },
+    { u:1.25, mano:[0.42,-0.02,0.04], giro:-0.18, gomito:[-0.1,0.3,0.9],    pron:-115, polso:0.40,  avanti:0.02,  libero:[0.28,-0.12,0.30], testa:-0.08 },
+    { u:1.6,  mano:[0.30,-0.18,0.04], giro:-0.05, gomito:[-0.1,-0.35,0.9],  pron:-105, polso:0.25,  avanti:0.01,  libero:[0.30,-0.16,0.22] },
+    { u:2,    mano:[0.32,-0.12,0.08], giro:0,     gomito:[0,-1,0.8],        pron:-105, polso:0.18,  avanti:0,     libero:[0.31,-0.16,0.16] },
+  ],
 });
-export const gestoSchiena=kind=>kind==='beduina'||kind==='sciarpa';
+// quanto il corpo esce dall'acqua nella girata (m): sale mentre si apre il braccio, resta su fino allo stacco, poi scende con il giro
+export const GIRATA_VISTA=Object.freeze({ su:0.24, costume:0.7, sale:[0.12,0.5], scende:[1.1,1.75], fiato:[0.25,0.6], schizzo:0.3 });
+export const quotaGirata=u=>ease((u-GIRATA_VISTA.sale[0])/(GIRATA_VISTA.sale[1]-GIRATA_VISTA.sale[0]))*(1-ease((u-GIRATA_VISTA.scende[0])/(GIRATA_VISTA.scende[1]-GIRATA_VISTA.scende[0])));
+export const gestoSchiena=kind=>kind==='beduina'||kind==='sciarpa'||kind==='girataTiro';
 // busto → giocatore (giro θ attorno alla verticale: la spalla destra va in (sin θ, cos θ)) e ritorno
 const dalBusto=(v,th)=>{ const c=Math.cos(th), s=Math.sin(th); return [v[0]*c+v[2]*s, v[1], -v[0]*s+v[2]*c]; };
 const alBusto=(v,th)=>{ const c=Math.cos(th), s=Math.sin(th); return [v[0]*c-v[2]*s, v[1], v[0]*s+v[2]*c]; };
@@ -104,7 +122,7 @@ export function faseSchiena(p,a,tempo){
 export function posaSchiena(kind,th,u){
   const K=chiavi(kind,th), g=hermite(K,u,'giro');
   return { twist:g, off:dalBusto(hermite(K,u,'mano'),g), hint:dalBusto(norma(hermite(K,u,'gomito')),g),
-    pron:hermite(K,u,'pron'), flex:hermite(K,u,'polso'), avanti:hermite(K,u,'avanti'), testa:hermite(K,u,'testa') };
+    pron:hermite(K,u,'pron'), flex:hermite(K,u,'polso'), avanti:hermite(K,u,'avanti'), testa:hermite(K,u,'testa'), libero:K[0].libero?hermite(K,u,'libero'):null, u };
 }
 // palmo anatomico (sistema del destro): dal gomito dell'IK, il palmo supinato guarda l'interno del gomito; la pronazione lo ruota
 // attorno all'avambraccio (negativa per il destro, come in corpo.js). Così corpo.js non deve mai ruotare l'avambraccio oltre il

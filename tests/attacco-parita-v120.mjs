@@ -150,6 +150,8 @@ try{
   const durata=process.argv.includes('--prima-meta')?2*480:600, parti=[];
   // v1.74: quattro partite invece di due, due alla volta: con 170 passaggi la quota al centroboa oscilla di 2 punti da sola (la v1.73 fa
   // dal 7,9 al 9,4% secondo il seme). Le soglie restano quelle.
+  // v2.25: otto partite, sempre due alla volta. La quota di una partita sola va dall'1 al 21%: con la v2.25 i semi 57-60 davano 21 su 360 (5,8%), mentre su altre
+  // otto partite (semi 61-68) la palla al centroboa era il 13,2% contro l'11,5% della v2.24. Soglie invariate.
   const gioca=async seme=>{
   const Bp=await pagina(seme);
   const partita=await Bp.pg.evaluate(async secondi=>{
@@ -205,7 +207,7 @@ try{
   await Bp.pg.close();
   parti.push({seme,...partita});
   };
-  for(const coppia of [[57,58],[59,60]])await Promise.all(coppia.map(gioca));
+  for(const coppia of [[57,58],[59,60],[61,62],[63,64]])await Promise.all(coppia.map(gioca));
   const ping=P=>P.filter(x=>[x.da,x.a].sort().join('')==='12'||[x.da,x.a].sort().join('')==='45').length;
   for(const x of parti){
     const T=x.tenute,P=x.passaggi,max=Math.max(...T.map(y=>y.durata)),lunghe=T.filter(y=>y.durata>5);
@@ -217,7 +219,7 @@ try{
   // Prima della v1.20, con la sonda (4 partite contro lo stesso pressing): massimo 16,2 s, 1-2/4-5 il 53%, al centroboa il 7%.
   const T=parti.flatMap(x=>x.tenute),P=parti.flatMap(x=>x.passaggi),max=Math.max(...T.map(x=>x.durata));
   const pingpong=ping(P),centro=P.filter(x=>x.a===6).length,lontani=P.filter(x=>x.lontano);
-  console.log(`quattro partite insieme: ${T.length} palle tenute (massimo ${max} s); ${P.length} passaggi: 1-2/4-5 ${pingpong} (${(100*pingpong/P.length).toFixed(1)}%), al centroboa ${centro} (${(100*centro/P.length).toFixed(1)}%)`);
+  console.log(`otto partite insieme: ${T.length} palle tenute (massimo ${max} s); ${P.length} passaggi: 1-2/4-5 ${pingpong} (${(100*pingpong/P.length).toFixed(1)}%), al centroboa ${centro} (${(100*centro/P.length).toFixed(1)}%)`);
   // v2.23: 5,5 → 6 s, e al massimo una palla oltre i 5 s. Con l'alza e tira che parte da un altro punto la partita del seme 59 va in un altro modo, e c'è una
   // palla tenuta 5,67 s da chi non resta fermo: la riceve, nuota verso la porta, finta, prova due volte il tiro (fermato dal contrasto) e passa. Le palle
   // tenute sono quelle di prima: media 1,16 s (1,14), 95 su 100 sotto 2,71 s (2,73), oltre 3 s 10 su 412 (9 su 436)

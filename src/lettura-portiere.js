@@ -8,7 +8,7 @@ const ease=v=>{const x=clamp(v,0,1);return x*x*(3-2*x);};
 const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
 const rTorace=.23*VIS/1.45,rTesta=.19*VIS/1.45;
 const ALTEZZE_GESTO={shot:.30,pass:.10,lob:.16,fake:.24,beduina:.16,sciarpa:.16,
-  rovesciata:.12,polso:.14,torsione:.30,colonnello:.04,schizzo:0};
+  rovesciata:.12,girataTiro:.02,polso:.14,torsione:.30,colonnello:.04,schizzo:0};
 
 function orientamento(p){
   const n=Math.hypot(p.fx||0,p.fz||0);

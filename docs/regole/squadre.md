@@ -17,6 +17,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   sbaglia 1,24 volte un 83; ripida sotto 70; fino a 0,15 a 99), per tutti i tiri × 1,3 (`MIRA.globale`). Le altre voci (Riflessi,
   Posizione, Uscita, Difesa, Passaggio, Forza, Resistenza, Disciplina, Visione) negli effetti continui pesano 0,6 attorno a 75
   (`STAT_PARTITA`, `pesata`); soglie, scelte tra compagni, schede e valutazioni con le statistiche vere.
+- <a id="estro-v225"></a>Estro v2.25 (Ale: «ci sono giocatori che hanno più estro: quindi fanno dribbling o tiri più creativi»; `estro.js`, `ESTRO`): da 0 a 1, ricavato da Precisione (35%), Visione (25%), Velocità (15%) e gol veri a partita (25%, 2,4 = il massimo, con 4 gare in più al divisore per chi ne ha poche); senza presenze contano solo le statistiche. Nessun voto messo a mano. Da 0,70 c’è la girata di schiena da fuori: dieci giocatori su 482 (Mandic; Sanahuja, Granados, Valera, Biel, Larumbe; Argyropoulos; Manhercz, Zalanki, Nagy Akos). L’atleta della carriera e i club usano le stesse statistiche. Per tutti, quanto spesso il computer prova dribbling e torsione.
 - Valutazione della squadra v0.88 (Ale: «le valutazioni delle squadre dipendono dai giocatori che le compongono»; `ratingLista`): media
   dei 14 della partita come scendono in acqua, i 7 titolari con la valutazione nel loro posto e peso doppio; scegliere tra più giocatori
   non dà mai una squadra peggiore. Le valutazioni dei giocatori sono quelle del database (tolto il riporto al ranking della v0.86); il
