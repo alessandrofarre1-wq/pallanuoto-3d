@@ -1,3 +1,7 @@
+## v2.22 — La telecronaca in partita
+
+La prova nelle Opzioni fa ascoltare l’uscita audio del gioco durante Italia–Ungheria. I cataloghi della diretta e del prepartita contengono 9.878 MP3 distinti. I confronti fra versioni contano separatamente i file, le frasi componibili e le chiamate partite durante il gioco. [Registrazioni e verifiche](../verifiche/v222/fonti-telecronaca.md) · [Ascolta la partita](../../public/audio/telecronaca/diretta-in-partita.mp3).
+
 ## v1.24 — regia dopo la prova in partita
 
 [Audit e correzioni](audit-regia-v124.md), [misure e limiti](../verifiche/v124/README.md). Cataloghi/2777MP3 conservati; curazione per ID separata. Il numero di registrazioni e le trascrizioni ASR non certificano la naturalezza.

@@ -1,0 +1,177 @@
+{
+  "azioni": {
+    "clip": 176,
+    "campioniSaturi": 0,
+    "silenziose": 0,
+    "piccoVeroMassimoDbfs": -1.76,
+    "rmsMinDbfs": -20.06,
+    "rmsMaxDbfs": -17.64,
+    "ritocchi": [],
+    "sha256Verificati": 176
+  },
+  "nomi": {
+    "clip": 967,
+    "campioniSaturi": 0,
+    "silenziose": 0,
+    "piccoVeroMassimoDbfs": -1.88,
+    "rmsMinDbfs": -20.27,
+    "rmsMaxDbfs": -17.59,
+    "ritocchi": [
+      {
+        "id": "vasca221_rete_nominale_d58fb4087d23",
+        "testo": "In rete Farre!",
+        "prima_s": 1.82,
+        "dopo_s": 1.75,
+        "intervalli": [
+          [
+            0.08,
+            0.15
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_53980ceef883",
+        "testo": "Loddo, ed è gol!",
+        "prima_s": 1.77,
+        "dopo_s": 1.62,
+        "intervalli": [
+          [
+            0.065,
+            0.215
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_58e3bed41789",
+        "testo": "Gol di Berehulak!",
+        "prima_s": 1.585,
+        "dopo_s": 1.515,
+        "intervalli": [
+          [
+            0.03,
+            0.1
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_67295df60f5c",
+        "testo": "Caraj! Pallone in rete!",
+        "prima_s": 2.07,
+        "dopo_s": 2.0,
+        "intervalli": [
+          [
+            0.06,
+            0.13
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_84b5363a0b7a",
+        "testo": "Fernandez, ed è gol!",
+        "prima_s": 2.97,
+        "dopo_s": 2.125,
+        "intervalli": [
+          [
+            1.045,
+            1.89
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_parata_nominale_1b6d218c69e5",
+        "testo": "Parata di Fire!",
+        "prima_s": 1.26,
+        "dopo_s": 1.185,
+        "intervalli": [
+          [
+            0.035,
+            0.11
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_afa862ce8918",
+        "testo": "Oguzcan, ed è gol!",
+        "prima_s": 2.28,
+        "dopo_s": 2.18,
+        "intervalli": [
+          [
+            0.06,
+            0.16
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_989bfba19f25",
+        "testo": "Segna Quagliari!",
+        "prima_s": 1.42,
+        "dopo_s": 1.315,
+        "intervalli": [
+          [
+            0.045,
+            0.15
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_parata_nominale_5110fe6ac630",
+        "testo": "Soro! Gran parata!",
+        "prima_s": 2.3,
+        "dopo_s": 2.22,
+        "intervalli": [
+          [
+            0.035,
+            0.115
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_127c70d51483",
+        "testo": "Segna Ten Broek!",
+        "prima_s": 1.49,
+        "dopo_s": 1.38,
+        "intervalli": [
+          [
+            0.035,
+            0.145
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_cf115cd6dd7a",
+        "testo": "Trimarchi, ed è gol!",
+        "prima_s": 1.895,
+        "dopo_s": 1.79,
+        "intervalli": [
+          [
+            0.04,
+            0.145
+          ]
+        ]
+      },
+      {
+        "id": "vasca221_rete_nominale_824a79e92570",
+        "testo": "La mette dentro Zovic!",
+        "prima_s": 1.94,
+        "dopo_s": 1.735,
+        "intervalli": [
+          [
+            0.025,
+            0.23
+          ]
+        ]
+      }
+    ],
+    "sha256Verificati": 967
+  },
+  "pregara": {
+    "clip": 5,
+    "campioniSaturi": 0,
+    "silenziose": 0,
+    "piccoVeroMassimoDbfs": -2.39,
+    "rmsMinDbfs": -18.93,
+    "rmsMaxDbfs": -17.81,
+    "ritocchi": [],
+    "sha256Verificati": 5
+  }
+}

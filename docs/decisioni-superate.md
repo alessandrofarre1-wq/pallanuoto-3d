@@ -1,3 +1,7 @@
+## v2.22 — Il nome, l’esito e l’apertura delle storie
+
+Nella v2.19 la preparazione alternava le squadre ma lasciava in coda molti cognomi titolari. Fra i primi candidati di un passaggio comparivano ancora «compagno» e una battuta riferita al passatore. La regia dei gol privilegiava il tabellone e alcuni rientri dopo il recupero della palla non arrivavano al cronista. La scaletta del prepartita poteva anteporre alla storia un annuncio generico. Le [regole della diretta](regole/telecronaca.md) descrivono le letture che li sostituiscono.
+
 ## v2.20 — Nella frusta il braccio seguiva solo la registrazione
 
 Fino alla v2.18 nel tiro teso il braccio seguiva dall’inizio alla fine la registrazione di Ale, dove però il braccio che tira esce dall’inquadratura proprio attorno allo stacco: lì il gioco univa le due pose vicine. Misurato in partita, la mano toccava 12-13 m/s a metà frusta e allo stacco era già scesa a 6-7: la palla partiva da una mano che frenava, e dopo le dita restavano chiuse. Dalla v2.20 attorno allo stacco il braccio fa la strada letta al rallentatore nelle partite vere mandate da Ale (`STACCO_TIRO`); prima e dopo resta la registrazione.

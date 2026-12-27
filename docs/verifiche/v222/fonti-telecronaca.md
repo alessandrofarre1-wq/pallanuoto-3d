@@ -15,3 +15,11 @@ I minuti si riferiscono ai video dei sottotitoli italiani forniti per il gioco. 
 | Ortigia – Roma, 1:34:51–1:35:21 | Il portiere para il rigore. Sulla palla respinta nasce una seconda occasione | Una parata nominativa usa l’identità del portiere. La ribattuta richiede un altro tiro dopo quella parata. |
 
 La prova sulla v2.19 pubblicata ha riprodotto il problema. Nelle prime 23 registrazioni avviate da Chromium a cache vuota in Italia–Ungheria mancavano i cognomi. Nella stessa versione «C’è anche una storia personale che merita di essere raccontata» era un MP3 introduttivo del prepartita. Le schede storiche registrate sono 1.216 e ognuna ha una fonte e una traccia con lo stesso testo. Gli originali forniti e i minutaggi delle quindici partite sono inventariati nelle [schede delle fonti](../v218/indice-sottotitoli.json).
+
+## Registrazioni distribuite
+
+Il pacchetto contiene 176 chiamate di azione, 854 reti e 113 parate con il cognome pronunciato per intero, e 5 raccordi per leggere un risultato del calendario. Tutte le 1.148 battute hanno un MP3 mono a 24 kHz. I manifest riportano il testo inciso, la voce, la durata ricavata dai frame MPEG, l’impronta SHA-256 e la ricevuta della generazione. Una singola registrazione di un cognome può servire più presenze dello stesso atleta fra club e nazionale. Le due rose in partita stabiliscono quali file preparare.
+
+Le 1.216 schede storiche già disponibili hanno ciascuna una registrazione con lo stesso testo. Nel catalogo di ideazione della v1.01 restano anche bozze con segnaposto o fatti privi di un segnale di partita. Il lettore usa i cataloghi registrati e verifica i fatti prima dell’avvio. Le combinazioni di due incisioni sono conteggiate a parte dagli MP3 e dalle chiamate effettivamente iniziate.
+
+Il controllo dell’intero archivio legge i file distribuiti e trova 9.878 MP3 distinti fra diretta, nomi, schede e prepartita. Le 1.148 nuove registrazioni durano in totale 34 min 39 s. Le 42 chiamate brevi al rilascio del tiro durano da 0,48 a 1,20 s. Delle 967 incisioni nominative, le reti usano 12 formulazioni e le parate 6.
