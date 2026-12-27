@@ -1,7 +1,8 @@
 // v1.96, la palla che arriva alta dalla parte della mano si prende come nel quarto video di Ale: chi arriva a nuoto sale con le gambe, il braccio esce
 // teso, la mano tocca la palla in alto e la porta sopra la spalla. In una partita vera del computer si guardano tutte le prese alte di fianco: quanto è
 // vicina la mano, quanto escono le spalle, mani e piedi senza scatti. Poi tutte le volte che chi ha la palla in mano parte a nuoto: la mano accompagna la
-// palla fino all'acqua davanti alla testa, senza lasciarla andare da sola e senza passare sulla faccia. Solo disegno. Uso: npm run presa-alta
+// palla fino all'acqua davanti alla testa, senza lasciarla andare da sola e senza passare sulla faccia. Solo disegno. v2.26: tre partite invece di una, con
+// gli stessi limiti: su una sola (una quarantina di partenze a nuoto) bastava un rimescolamento della partita per uscire dal 90%. Uso: npm run presa-alta
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,9 +12,10 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),error
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
+  const prese=[],via=[];for(const seme of [21,8,40]){
   const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(400000);page.on('pageerror',e=>errori.push(e.message));
-  await page.addInitScript(()=>{ let seed=21;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
-    window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;window.__raf(window.__now);}; });
+  await page.addInitScript(s=>{ let seed=s;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
+    window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;window.__raf(window.__now);}; },seme);
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
   const r=await page.evaluate(async()=>{
@@ -40,17 +42,18 @@ try{
     }
     return {prese:prese.map(e=>({...e,p:0})),via:via.filter(e=>e.disteso).map(e=>({...e,p:0,ultima:0}))};
   });
-  const n=(x,k=2)=>(+x).toFixed(k),medio=(a,k)=>a.map(e=>e[k]).sort((x,y)=>x-y)[a.length>>1],max=(a,k)=>Math.max(...a.map(e=>e[k])),min=(a,k)=>Math.min(...a.map(e=>e[k])),{prese,via}=r;
+  prese.push(...r.prese);via.push(...r.via);await page.close();}
+  const n=(x,k=2)=>(+x).toFixed(k),medio=(a,k)=>a.map(e=>e[k]).sort((x,y)=>x-y)[a.length>>1],max=(a,k)=>Math.max(...a.map(e=>e[k])),min=(a,k)=>Math.min(...a.map(e=>e[k]));
   for(const e of prese)console.log(`presa ${e.i}: mano a ${n(e.mano)} m dal centro della palla, alta ${n(e.palmo)} (testa ${n(e.testa)}), spalle fuori fino a ${n(e.spalle)}, mani e piedi ${n(e.vel,1)} m/s`);
   for(const e of via)console.log(`riparte ${e.i} (${e.st}): mano al massimo a ${n(e.mano)} m dalla palla, palla a ${n(e.faccia)} dalla testa, salto ${n(e.salto)}, mani e piedi ${n(e.vel,1)} m/s`);
-  assert.ok(prese.length>=12,`prese alte di fianco: ${prese.length}`);
+  assert.ok(prese.length>=36,`prese alte di fianco: ${prese.length}`);
   // nella v1.95 la mano restava a 0,44 m dal centro della palla
   assert.ok(medio(prese,'mano')<.3&&prese.filter(e=>e.mano<.35).length>=.8*prese.length,`la mano arriva alla palla in alto: ${n(medio(prese,'mano'))} m`);
   assert.ok(medio(prese,'palmo')>.75&&prese.filter(e=>e.palmo>e.testa+.15).length>=.85*prese.length,`la prende sopra la testa: ${n(medio(prese,'palmo'))} m`);
   assert.ok(medio(prese,'spalle')>.26,`sale con le gambe: spalle a ${n(medio(prese,'spalle'))} m dall'acqua`);
   assert.ok(max(prese,'vel')<16,`mani e piedi senza scatti: ${n(max(prese,'vel'),1)} m/s`);
   // nella v1.95 la palla andava da sola in acqua, a 0,3-0,6 m dalla mano e a 0,13-0,30 dalla testa
-  assert.ok(via.length>=20&&via.filter(e=>e.mano<.25).length>=.9*via.length,`parte a nuoto con la mano sulla palla: ${via.filter(e=>e.mano<.25).length} su ${via.length}`);
+  assert.ok(via.length>=60&&via.filter(e=>e.mano<.25).length>=.9*via.length,`parte a nuoto con la mano sulla palla: ${via.filter(e=>e.mano<.25).length} su ${via.length}`);
   assert.ok(via.filter(e=>e.faccia>.33).length>=.9*via.length,`e la palla non passa sulla faccia: ${via.filter(e=>e.faccia>.33).length} su ${via.length}`);
   assert.ok(medio(via,'salto')<.14,`la palla non salta: ${n(medio(via,'salto'))} m`);
   assert.deepEqual(errori,[]);console.log('OK LA PRESA ALTA E LA PALLA ACCOMPAGNATA');

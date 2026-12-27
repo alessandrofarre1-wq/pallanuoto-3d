@@ -5,5 +5,5 @@ Numeri, prima e adesso: palla dietro la testa nel tocco da 3 metri 24 e 49 cm, d
 Restano veloci il tocco sulla respinta, la seconda conclusione (la palla parte entro 0,6 s) e il tiro al volo; alza e tira, rigore, beduina, sciarpa e girata hanno il loro gesto e la loro forza di prima.
 Otto partite Italia–Ungheria: gol 17,2 a squadra (prima 17,1), tiri 42,8 (41,6), tiri in gol 40,1% (41,0%): nessun numero da compensare.
 Disegno: la palla resta nella mano, mano e avambraccio non girano di scatto, polso e gomito dentro la guida delle giunture; la spalla la supera all’inizio come nella posa di prima.
-Verifiche in locale: lint, la nuova `npm run tiro-caricato` (otto casi, destro e mancino) e oltre settanta prove collegate, tutte passate; in sette prove i tempi o le posizioni di partenza seguono la carica più lunga ([quali e perché](../decisioni-superate.md)).
+Verifiche in locale: lint, la nuova `npm run tiro-caricato` (otto casi, destro e mancino) e oltre settanta prove collegate, tutte passate; in undici prove i tempi, il numero di partite o le posizioni di partenza seguono la carica più lunga ([quali e perché](../decisioni-superate.md)).
 Non fatto: dallo stesso video, il braccio largo e basso attorno al difensore e il tiro a rimbalzo dopo le finte, che sono la prossima.
