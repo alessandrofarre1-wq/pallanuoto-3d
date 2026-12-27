@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.16.0",
+  "version": "2.17.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -229,6 +229,7 @@
     "sonda-indietro": "node strumenti/sonda-indietro.mjs",
     "scivolo-fianco": "node tests/scivolo-fianco-v213.mjs",
     "gambe-carica": "node tests/gambe-carica-v214.mjs",
+    "rilancio-portiere": "node tests/rilancio-portiere-v217.mjs",
     "sonda-scivolo": "node strumenti/sonda-scivolo.mjs",
     "esultanza-portiere": "node tests/esultanza-portiere-v182.mjs",
     "portiere-palla": "node tests/portiere-palla-v177.mjs",

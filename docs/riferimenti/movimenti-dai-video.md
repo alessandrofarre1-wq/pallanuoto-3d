@@ -13,7 +13,7 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 | Palla raccolta dall’acqua | raccoglie (v1.95) | |
 | Portiere: scivolate fra le posizioni | scivolata (v1.85) | con salto, da palo a palo |
 | Portiere: tuffo, angoli alti e bassi, due mani | tuffo (v1.85), parata alta (v1.88) | due mani, addosso, ritorno al posto |
-| Portiere: passaggio, avanza con la palla | uscita (v1.91) | rilancio e avanzata |
+| Portiere: passaggio, avanza con la palla | uscita (v1.91), rilancio lungo (v2.17) | avanzata con la palla |
 | Centroboa: seduto con il marcatore addosso | duello al centro (v1.98) | |
 | Centroboa: riceve, si gira e protegge | gesti disegnati (v1.84, v1.45) | dal video |
 | Attacco: stacco sul dorso, palla di lato | gesti disegnati (v1.84) | dal video |
