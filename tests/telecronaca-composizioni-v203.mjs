@@ -290,7 +290,8 @@ for (const [evento,minimo] of Object.entries({save:70,ordinary_foul:30,offensive
   assert.ok(rapporto.perEvento[evento] >= minimo, 'Poche alternative realmente selezionabili per ' + evento);
 }
 assert.ok(rapporto.perTema['goal:superiorita'] >= 50, 'Reti in superiorità troppo ripetitive');
-assert.ok(rapporto.perEventoDallaPartita.shot >= 1, 'Nessun tiro interamente pronunciabile nei voli misurati');
+assert.ok(rapporto.perMomento.rilasci >= 18, 'Poche aperture interamente pronunciabili prima dell’esito e della sua breve coda');
+assert.ok(rapporto.perMomentoDallaPartita.rilasci >= 12, 'La sola partita spontanea deve offrire più rilasci distinti');
 for (const fatto of ['receiverCloselyMarked','receiverDoubleMarked','receiverInSpace','receiverFacingGoal','wideReception',
   'centralLane','gainsDepth','goesBack','shortConfirmed','latePossession','receiverLeftHanded','returnedToKeeper',
   'fromWing','diagonal','attackingHalf','defensiveHalf','attackingExtraMan','shortHanded','doubleCenter','fiveAgainstFive']) {

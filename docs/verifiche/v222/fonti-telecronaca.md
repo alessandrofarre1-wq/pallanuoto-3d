@@ -23,3 +23,9 @@ Il pacchetto contiene 176 chiamate di azione, 854 reti e 113 parate con il cogno
 Le 1.216 schede storiche già disponibili hanno ciascuna una registrazione con lo stesso testo. Nel catalogo di ideazione della v1.01 restano anche bozze con segnaposto o fatti privi di un segnale di partita. Il lettore usa i cataloghi registrati e verifica i fatti prima dell’avvio. Le combinazioni di due incisioni sono conteggiate a parte dagli MP3 e dalle chiamate effettivamente iniziate.
 
 Il controllo dell’intero archivio legge i file distribuiti e trova 9.878 MP3 distinti fra diretta, nomi, schede e prepartita. Le 1.148 nuove registrazioni durano in totale 34 min 39 s. Le 42 chiamate brevi al rilascio del tiro durano da 0,48 a 1,20 s. Delle 967 incisioni nominative, le reti usano 12 formulazioni e le parate 6.
+
+## Cosa può dirsi durante l’azione
+
+A frequenza normale il banco identifica 15.960 testi distinti su una gara Italia–Ungheria e su situazioni guidate. I passaggi ne coprono 13.305. Altri 2.655 riguardano il resto del gioco, contro 427 nella v2.19. Sui soli eventi della gara spontanea entrano nelle finestre temporali 5.541 formulazioni alternative, 137 delle quali fuori dai passaggi. Una partita sceglie solo una parte di queste alternative.
+
+Le conclusioni hanno 27 chiamate che possono terminare entro la finestra misurata, di cui 24 già compatibili con i tiri della gara spontanea. Le parate ne hanno 97, i falli ordinari 41, i controfalli 70 e le espulsioni 73. Le 687 formulazioni che menzionano espressamente la superiorità comprendono anche reti ed espulsioni. I cognomi e il punteggio sono esclusi da questi conteggi. [Dati e condizioni di selezione](repertorio-senza-nomi.json).
