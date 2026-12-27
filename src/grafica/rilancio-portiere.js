@@ -12,6 +12,7 @@ export const RILANCIO_PORTIERE=Object.freeze({ da:6, pieno:10, su:0.17, quota:0.
 const tra=v=>Math.max(0,Math.min(1,v)), dolce=v=>{ v=tra(v); return v*v*(3-2*v); };
 // Quanto è alto adesso il portiere che rilancia (0-1). Lo stato sta in p.rilancioVista: la quota si decide alla partenza del passaggio e non cambia; se il
 // gesto finisce o viene interrotto si scende da dove si è, senza salti.
+// Lo stato tiene un tempo della gara (giu): a una gara nuova lo cancella azzera-gara.js (RICORDI), come chiede tests/gara-nuova-v176.mjs.
 export function rilancioPortiere(p,ora,oriz=0){
   const R=RILANCIO_PORTIERE, a=p.act; let s=p.rilancioVista;
   if(p.isGK&&a&&a.kind==='pass'&&a.aim&&a.rilancio===undefined){
