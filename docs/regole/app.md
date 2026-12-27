@@ -3,6 +3,13 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## Avviso di installazione e Crediti dalla v2.16
+
+Su telefono e tablet il gioco attende 10 secondi. Se si sta scegliendo una squadra, guardando il prepartita o giocando, l’avviso aspetta che si torni sulla Home. La X ricorda la scelta nel browser. In **Informazioni** si può riaprire la guida adatta a Safari, Chrome o Samsung Internet. Solo un tocco sul pulsante di installazione può aprire la richiesta del browser.
+L’apertura come app e l’evento di installazione del browser sopprimono l’avviso. Su Android i browser compatibili possono riconoscere anche un’installazione precedente interrogando il manifest del gioco. Safari su iPhone può tenere separati i dati della scheda e quelli dell’app. La sola apertura in una scheda Safari quindi non permette di sapere sempre se l’icona è già stata aggiunta.
+**Crediti** si apre accanto a **Informazioni**. Le fonti si consultano per argomento e si cercano per nome, contributo o documento. Si accreditano anche i materiali condivisi direttamente con il progetto, mantenendo privati i collegamenti personali.
+Quando cambiano i referti che alimentano le storie della telecronaca o le rose dei club, aggiornare l’indice con `node strumenti/prepara-crediti-sport.mjs`. La vista carica il catalogo quando si apre.
+
 ## Home in verticale dalla schermata Home v1.51, v1.53
 
 - v1.56 (Ale: «la regola che hai utilizzato nella homepage la devi usare in tutte le schermate, così evito di avere i tasti dove c’è quella trasparenza»): in verticale, dall’app di iPhone, `--zona-su` (margine più 30 px, almeno 88) è la quota da cui si disegna. Tutte le schermate del menu cominciano lì e lì tagliano il contenuto che scorre, così nessun tasto passa sotto la sfocatura; «Salta» della premiazione sta alla stessa quota. `--fondo` vale 34 px (la linea Home) se la pagina arriva in fondo allo schermo e 0 se iOS la lascia corta. In orizzontale non cambia nulla. Prova in `tests/home-v044.mjs`: 19 schermate a 393×793 e 393×852.
