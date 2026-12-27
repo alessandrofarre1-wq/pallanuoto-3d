@@ -768,7 +768,7 @@ export const STACCO=Object.freeze({ attesa:.5, dura:1.7, lato:1.7, pausa:12, pal
 // sta dalla parte lontana, a un braccio; falli ed espulsioni restano quelli di sempre e chi marca non viene mai fermato).
 export const INDIETRO=Object.freeze({ vicino:1.5, addosso:.5, davanti:.5, dritto:.4, porta:Object.freeze([3.5,10]), metri:1, durata:1, oltre:.25,
   spinta:2, frena:.6, arriva:.5, carota:.9, torna:.5, passa:.9, rischio:.3, attesa:1, computer:.3, pausa:4, fiato:.03, bordo:.7, acqua:1.15, compagni:1.3, ruba:.12 });
-// SCIVOLAMENTO DI FIANCO PER IL TIRO AL VOLO (v2.12, scivolo-fianco.js; video di Ale del 26/12 con la sua indicazione: «questo è un movimento che viene usato
+// SCIVOLAMENTO DI FIANCO PER IL TIRO AL VOLO (v2.13, scivolo-fianco.js; video di Ale del 26/12 con la sua indicazione: «questo è un movimento che viene usato
 // per effettuare il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira»). Nel video scivola disteso di fianco per 1,3-1,9 m a
 // 0,7-1,1 m/s, poi in circa mezzo secondo riporta le gambe sotto le anche, si mette dritto e alto e prende la palla 0,5-0,7 s dopo aver cominciato ad alzarsi.
 // lato: metri di scivolamento; dura: secondi al massimo disteso (finisce prima se arriva a meno di «arrivo» m dal punto); spinta: quanto è più svelto dello

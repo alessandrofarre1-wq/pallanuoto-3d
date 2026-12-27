@@ -144,7 +144,7 @@ export function aggiornaStacco(t){
     return;
   }
   if(!valido||b===ctrl||ball.state!=='held'||h?.team!==t||h===b||h.isGK||h.freeThrow){ t.anticipatoDal=undefined; return; }
-  if(scivoloPrecede(t)) return;      // v2.12: non mentre un compagno scivola di fianco (scivolo-fianco.js)
+  if(scivoloPrecede(t)) return;      // v2.13: non mentre un compagno scivola di fianco (scivolo-fianco.js)
   const def=difensoreCentro(b),prof=(goalX(t)-b.x)*t.dir;
   if(!def||def.stunUntil>game.time||dist(def,b)>1.6||prof<S.profondita[0]-.4||prof>5||Math.abs(b.z)>3||leggiCentro(b,def,h).tipo!=='anticipo'){ t.anticipatoDal=undefined; return; }
   t.anticipatoDal??=game.time;

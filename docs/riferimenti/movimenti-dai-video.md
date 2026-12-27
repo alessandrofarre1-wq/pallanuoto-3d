@@ -55,7 +55,7 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
 - **Giro con la palla** (nuota, riceve da dietro e gira su sé stesso per proteggerla): «di solito è un movimento che viene fatto da chi riceve o dal portiere o
   dal compagno per andare in controfuga - aumenta la precisione del passaggio perché se il giocatore non si gira rischia di non vederla». Nel gioco dalla v2.03.
 - **Scivolamento di fianco** (ci si sposta distesi di lato guardando la palla, poi ginocchia sotto le anche e ci si alza a ricevere): «viene usato per effettuare
-  il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira». Nel gioco dalla v2.12 (computer e compagni di chi gioca); nel video il corpo è
+  il tiro al volo. Il giocatore scivola per eludere la marcatura e poi riceve e tira». Nel gioco dalla v2.13 (computer e compagni di chi gioca); nel video il corpo è
   più piatto e la forbice delle gambe più aperta.
 - **Scivolamento all’indietro con la palla protetta**: «viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell’avversario, in modo da
   avere più visuale». Nel gioco dalla v2.11: lo fa il computer quando è marcato davanti a un braccio.

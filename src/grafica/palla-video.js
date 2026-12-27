@@ -173,7 +173,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
     presa=prende.frontale?'prende':(gia||s.stato==='prende')&&prende.manca<A.deciso?s.stato:fianco>A.lato-(gia?A.incerto:0)?'alta':'prende';      // v2.03 frontale: si sta girando verso la palla (giro-vista.js)
     if(presa==='alta'&&!gia&&prende.manca>A.prima)prende=null;else s.quota=prende.quota;
   }
-  // v2.12: chi nuota e riceve un passaggio corto (la palla arriva in meno di K.prende.breve secondi) comincia la presa già mentre si alza, da K.prende.nuota
+  // v2.13: chi nuota e riceve un passaggio corto (la palla arriva in meno di K.prende.breve secondi) comincia la presa già mentre si alza, da K.prende.nuota
   // di assetto: prima aspettava di essere quasi dritto e la mano saliva dall'acqua alla palla in quattro fotogrammi (20 m/s)
   // (si decide a ogni passaggio: chi ha già cominciato la presa da dritto resta com'è; finita la presa, o sparita la posa, si riparte da capo)
   const inPresa=(s.stato==='prende'||s.stato==='alta')&&s.peso>0;s.breve=prende?!!s.arrivava&&!!s.breve||!inPresa&&prende.manca<K.prende.breve:inPresa&&!!s.breve;s.arrivava=!!prende;

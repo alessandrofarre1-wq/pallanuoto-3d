@@ -798,7 +798,7 @@ function azioneVideo(p,T,J,atto,altro,dt){
     // v2.11: chi difende lontano da tutti e arretra piano (segue la palla che si sposta) aspetta anche lui: prima a ogni fotogramma passava dal movimento di chi
     // marca a nessun movimento e viceversa, perché «fermo» guarda il movimento del fotogramma prima
     aspetta:fermo&&(attacco?pronto&&libero:!!marca?.lontano),marca:marca?.lontano?null:marca,rema:Math.abs(T.scivoloVista||0),
-    alza:!altro&&(!atto||atto.kind==='pass'&&!atto.catena&&!atto.rovesciato)&&!p.charging&&!p.excluded&&!p.uscendo&&game.penalty!==p&&!T.gestoRigore&&!(p.lottaVivaW>0)&&!pesoSulDorso(p)&&!pesoSulFianco(p)};      // v1.93: anche chi passa appena smette di nuotare; v2.12: non chi è disteso di fianco
+    alza:!altro&&(!atto||atto.kind==='pass'&&!atto.catena&&!atto.rovesciato)&&!p.charging&&!p.excluded&&!p.uscendo&&game.penalty!==p&&!T.gestoRigore&&!(p.lottaVivaW>0)&&!pesoSulDorso(p)&&!pesoSulFianco(p)};      // v1.93: anche chi passa appena smette di nuotare; v2.13: non chi è disteso di fianco
 }
 // v2.00: le pose delle braccia che valgono solo fin quasi a 0,7 di assetto (mani larghe «a polpo», palla tenuta alta) finivano di colpo a 0,7 con ancora un
 // quarto del loro peso: la mano faceva 10 cm in un fotogramma ogni volta che un giocatore partiva a nuoto. Ora si spengono fra «da» e 0,7.
@@ -1067,7 +1067,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       // fotogramma di possesso continua a sostenerlo nello stesso punto.
       const palla=attesaVolo?ball:rp,dx=palla.x-p.x,dz=palla.z-p.z;
       const velocita=Math.max(1,Math.hypot(ball.vx,ball.vz));
-      // v2.12: a chi si alza dallo scivolamento di fianco il passaggio arriva da vicino, e l'anticipo partirebbe già a metà: sale da zero, senza saltelli
+      // v2.13: a chi si alza dallo scivolamento di fianco il passaggio arriva da vicino, e l'anticipo partirebbe già a metà: sale da zero, senza saltelli
       const anticipo=saleDalFianco(p,presaVolo?1:ease(clamp(1-Math.hypot(dx,dz)/(velocita*.55),0,1)),dt);
       for(const j of JK)V[j][1]+=.22*anticipo;
       V.hip[0]+=(V.chest[0]-V.hip[0])*.85*anticipo;
@@ -1381,7 +1381,7 @@ export function updateRig(p,dt,t){
   const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dtG,atto),T,t,dt);
   chiudiSpintaCentro(p,vista,T,dt);
   if(p.lottaOff){ R.g.position.x+=p.lottaOff[0]; R.g.position.z+=p.lottaOff[1]; }      // il corpo disegnato va verso l'avversario
-  // v2.12 (scivolo-vista.js): chi scivola di fianco per il tiro al volo è disteso sul fianco, poi si rimette dritto; se nessuno scivola la posa resta quella
+  // v2.13 (scivolo-vista.js): chi scivola di fianco per il tiro al volo è disteso sul fianco, poi si rimette dritto; se nessuno scivola la posa resta quella
   const Jv=fiancoVista(p,parataCondivisa||T.gestoRigore?vista:raccordaGestoVista(gestoVista,vista,T,raccordoBraccia),T,dt,nuovaVista);
   // BRACCIA SENZA SCATTI (v0.56, Ale: «i passaggi sembrano calamitati»): le pose aggiunte solo nel disegno (palla protetta, palla in
   // acqua del centroboa, accompagnamento) cambiavano di colpo quando cambiava la situazione, e la palla in mano saltava fino a

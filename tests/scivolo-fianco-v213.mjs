@@ -1,4 +1,4 @@
-// v2.12, scivolamento di fianco per il tiro al volo (video di Ale del 26/12). Ale: «questo è un movimento che viene usato per effettuare il tiro al volo.
+// v2.13, scivolamento di fianco per il tiro al volo (video di Ale del 26/12). Ale: «questo è un movimento che viene usato per effettuare il tiro al volo.
 // Il giocatore scivola per eludere la marcatura e poi riceve e tira». Due parti. La prima, con i moduli veri del gioco senza browser: quando parte e quando
 // no (prima del giro palla, contro la zona a M, con l'uomo in più, durante un altro movimento, senza un marcatore addosso, a pochi secondi dalla fine, due
 // volte nella stessa azione o troppo vicine), chi lo fa, dove va, e come finisce nel gioco vero (il marcatore resta indietro, chi ha la palla lo serve, lui
@@ -336,5 +336,5 @@ try{
   console.log(righe.join('\n'));
   console.log('OK IL DISEGNO');
 }finally{ await browser.close();await server.close(); }
-console.log('OK scivolo-fianco v2.12');
+console.log('OK scivolo-fianco v2.13');
 process.exit(0);

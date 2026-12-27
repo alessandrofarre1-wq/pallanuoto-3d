@@ -227,7 +227,7 @@
     "sonda-giro": "node strumenti/sonda-giro.mjs",
     "scivola-indietro": "node tests/scivola-indietro-v211.mjs",
     "sonda-indietro": "node strumenti/sonda-indietro.mjs",
-    "scivolo-fianco": "node tests/scivolo-fianco-v212.mjs",
+    "scivolo-fianco": "node tests/scivolo-fianco-v213.mjs",
     "sonda-scivolo": "node strumenti/sonda-scivolo.mjs",
     "esultanza-portiere": "node tests/esultanza-portiere-v182.mjs",
     "portiere-palla": "node tests/portiere-palla-v177.mjs",

@@ -22,7 +22,7 @@ try{
     const OSSA=['piedeD','piedeS','manoD','manoS','bacino'],{MARCA_VIDEO:M}=await import('/src/grafica/palla-video.js'),visti=new Map(),alzate=new Map(),piedi=[],mani=[],girati=[],distanza=[];
     let ultimo=-9,dritti=0,col=0,alzati=0,su=0,dentro=0,contatti=0,vicini=0,addosso=0,alto=-9,soli=0,aspetta=0,frecciaMin=9,frecciaMax=-9;
     const seg=(a,b,p)=>{const ab=b.clone().sub(a),t=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/ab.lengthSq()));return p.distanceTo(ab.multiplyScalar(t).add(a));};
-    // v2.12: 110 s di partita; se i fotogrammi con il braccio alzato a murare non bastano ancora (ne servono più di 300) si continua, al massimo fino a 170 s
+    // v2.13: 110 s di partita; se i fotogrammi con il braccio alzato a murare non bastano ancora (ne servono più di 300) si continua, al massimo fino a 170 s
     for(let i=0;i<60*110||alzati<=300&&i<60*170;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play')continue;const salto=i!==ultimo+1;ultimo=i;const attacca=B.holder?.team;
       for(const p of H.allPlayers){

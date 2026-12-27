@@ -27,7 +27,7 @@ export function aggiornaSmarcamento(t){
   const h=ball.holder;if(!h)return;
   if(s&&!s.fine&&s.h===h&&s.possT===game.possT){ if(game.time-s.t0>S.dentroT+S.fuoriT)s.fine=true;return; }
   if(s?.h===h&&s.ricevuta===h.ricevutoT||ball.holdTime<S.attesa||ball.holdTime>S.oltre)return;
-  const p=!scivoloPrecede(t)&&scegli(t);if(!p)return;      // v2.12: uno alla volta, non mentre un compagno scivola di fianco
+  const p=!scivoloPrecede(t)&&scegli(t);if(!p)return;      // v2.13: uno alla volta, non mentre un compagno scivola di fianco
   t.smarca={p,h,ricevuta:h.ricevutoT,possT:game.possT,t0:game.time,x:p.x,z:p.z,fine:false};
 }
 // 0 = no, 1 = va verso la porta (non si serve), 2 = torna fuori (è il momento del passaggio)

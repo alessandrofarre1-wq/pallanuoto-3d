@@ -144,7 +144,7 @@ export function schemaDovuto(t){
   const c=contatoreSchemi(t);
   const ok=automatico(t)&&game.state==='play'&&game.possTeam===t&&other(t).defPlay===2&&pari(t)&&!doppio(t)&&!t.entrataAzione&&!t.rotazioneCentro&&
     !t.players.some(p=>p.cut)&&!chiamataAttuale(t)&&!scivoloPrecede(t)&&Math.min(game.shot,game.clock)>=SP.tempo&&c.n<SP.massimo&&
-    (c.n===0?game.time-game.possT>=E.circolazione&&(game.passaggi||0)>=E.passaggi:game.time>=c.ultimo+SP.intervallo);      // v2.12: non mentre un compagno scivola di fianco (scivoloPrecede)
+    (c.n===0?game.time-game.possT>=E.circolazione&&(game.passaggi||0)>=E.passaggi:game.time>=c.ultimo+SP.intervallo);      // v2.13: non mentre un compagno scivola di fianco (scivoloPrecede)
   if(!ok){ c.dovutoDa=null; return false; }
   if(c.dovutoDa==null) c.dovutoDa=game.time;
   return true;
@@ -191,7 +191,7 @@ export function appoggioPerSchema(p,passabile){
   return null;
 }
 function valida(t,rotazione=false,chiamata=false){return game.state==='play'&&game.possTeam===t&&pari(t)&&(automatico(t)||chiamata||rotazione&&schemaSquadra(t).id==='falso-centro')&&!t.entrataAzione&&!t.rotazioneCentro&&
-  !doppio(t)&&!t.players.some(p=>p.cut)&&(chiamata||game.time>=(t.entrataDopo||0))&&(chiamata||!scivoloPrecede(t));}      // v2.12: non mentre un compagno scivola di fianco
+  !doppio(t)&&!t.players.some(p=>p.cut)&&(chiamata||game.time>=(t.entrataDopo||0))&&(chiamata||!scivoloPrecede(t));}      // v2.13: non mentre un compagno scivola di fianco
 
 // La chiamata umana dispone i compagni e aspetta l'appoggio: non prende il
 // controllo della palla. I riferimenti sono agli atleti che occupano i posti ora.

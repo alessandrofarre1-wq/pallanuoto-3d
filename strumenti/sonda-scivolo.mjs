@@ -1,4 +1,4 @@
-// Sonda (v2.12): lo scivolamento di fianco per il tiro al volo (scivolo-fianco.js, SCIVOLO_FIANCO), dal video di Ale del 26/12. Ale: «Il giocatore scivola
+// Sonda (v2.13): lo scivolamento di fianco per il tiro al volo (scivolo-fianco.js, SCIVOLO_FIANCO), dal video di Ale del 26/12. Ale: «Il giocatore scivola
 // per eludere la marcatura e poi riceve e tira». Partite computer contro computer: quanti scivolamenti a partita, quanto sono lunghi, quanto si stacca il
 // marcatore, quanti vengono serviti, quanti tiri al volo e quanti gol ne escono; in più i tiri, i gol e i tiri al volo di tutta la partita, per vedere se il
 // bilancio si sposta (la stessa sonda, prima e dopo).

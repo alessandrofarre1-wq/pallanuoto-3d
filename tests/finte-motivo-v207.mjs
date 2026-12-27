@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import { avviaMotoreNode } from './motore-node.mjs';
 avviaMotoreNode();
 const opzione = k => process.argv.find(s => s.startsWith('--' + k + '='))?.slice(k.length + 3);
-// v2.12: 24 tempi invece di 6. Con sei tempi le finte sono una decina e bastava una partita che va in un altro modo per scendere sotto la soglia
+// v2.13: 24 tempi invece di 6. Con sei tempi le finte sono una decina e bastava una partita che va in un altro modo per scendere sotto la soglia
 // (3 in 6 tempi con lo scivolamento di fianco, 30 in 24: la media vera è 1,25 per tempo); le soglie per tempo restano quelle
 const tempi = Number(opzione('tempi') || 24), stampa = process.argv.includes('--stampa');
 globalThis.window = globalThis;

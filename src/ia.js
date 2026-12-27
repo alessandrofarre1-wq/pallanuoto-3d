@@ -80,7 +80,7 @@ export function startCut(p,dovuto=false,preparato=null){
   if(!dovuto&&(!p.team.human||game.autoplay)&&game.time<(p.team.entrataDopo||0))return false;
   // v1.16 (Ale 9/12): il computer non taglia e non blocca durante la transizione (contropiede, che finisce con la squadra schierata)
   if((!p.team.human||game.autoplay)&&p.team.contro)return false;
-  // v2.12: un movimento alla volta, il taglio aspetta che il compagno abbia finito di scivolare di fianco (scivolo-fianco.js); la chiamata di chi gioca no
+  // v2.13: un movimento alla volta, il taglio aspetta che il compagno abbia finito di scivolare di fianco (scivolo-fianco.js); la chiamata di chi gioca no
   if((!p.team.human||game.autoplay)&&scivoloPrecede(p.team))return false;
   // v1.30 (Ale: «i blocchi che provocano le ammucchiate, di solito non vengono fatti insieme»): uno schema alla volta, niente taglio
   // con blocco mentre il centro sta ruotando (falso centro)
@@ -204,7 +204,7 @@ export function destinatarioBlocco(p){
 // Un solo tagliante e una copertura: l'editor sceglie il ruolo, la situazione decide quando parte.
 export function aggiornaSchemi(t){
   const s=schemaSquadra(t);
-  aggiornaScivolo(t);      // v2.12: scivolamento di fianco per il tiro al volo; viene prima degli altri movimenti, che lo aspettano (scivoloPrecede)
+  aggiornaScivolo(t);      // v2.13: scivolamento di fianco per il tiro al volo; viene prima degli altri movimenti, che lo aspettano (scivoloPrecede)
   aggiornaBlocco(t);
   // uomo in più: il computer sceglie uno dei suoi schemi a ogni nuova superiorità; il giocatore lo chiama lui (callPlay)
   if(t.human&&!game.autoplay&&t.uomo&&!(manUp(t)&&game.possTeam===t)){      // fine della superiorità: com'è andato lo schema chiamato
@@ -664,7 +664,7 @@ export function attackTarget(p){
   { const a=appoggioChiesto(p); if(a) return a; }      // v1.20 (SBLOCCO): va incontro al compagno bloccato
   { const s=targetStacco(p); if(s) return s; }      // v1.84: il centroboa anticipato si stacca sul dorso
   { const s=targetSmarcamento(p); if(s) return s; }      // v1.83: contro il pressing si stacca con un contromovimento
-  { const s=targetScivolo(p); if(s) return s; }      // v2.12: marcato stretto, scivola di fianco verso l'acqua libera e poi si alza per ricevere
+  { const s=targetScivolo(p); if(s) return s; }      // v2.13: marcato stretto, scivola di fianco verso l'acqua libera e poi si alza per ricevere
   let f;
   const sup=manUp(t);
   const s=schemaSquadra(t);
@@ -1033,7 +1033,7 @@ export function markTarget(p){
   }
   { const r=bersaglioRaddoppio(t,p); if(r) return r; }
   const att=uomoDi(p);
-  if(att&&sorpresoDalloScivolo(p,att)) return { x:p.x, z:p.z };      // v2.12: guardava la palla, il suo uomo è appena scivolato di fianco
+  if(att&&sorpresoDalloScivolo(p,att)) return { x:p.x, z:p.z };      // v2.13: guardava la palla, il suo uomo è appena scivolato di fianco
   { const letta=posizioneLetta(att); if(letta) return letta; }      // v1.65: la difesa ha riconosciuto lo schema
   if(!att||att.excluded) return { x:ogx+t.dir*3.5, z:clamp(ball.z*0.4,-2,2) };
   const boa=centroAttacco(other(t)),cambio=coperturaCambio(p,att,boa,riferimentoPalla(other(t)),uomoDi);
@@ -1312,7 +1312,7 @@ function liberoDiAvvicinarsi(p,t){
   if(ball.holder===p||p.cut||ball.state==='flight'&&ball.target===p||fight.active&&(fight.boa===p||fight.def===p))return true;
   const b=t.blocco;if(b&&b.possT===game.possT&&(b.chi===p||b.entrante===p))return true;
   const a=t.appoggioChiesto;if(a&&a.chi===p&&a.possT===game.possT&&game.time<=a.fino)return true;
-  if(scivoloDi(p))return true;      // v2.12: chi scivola di fianco va dove ha scelto
+  if(scivoloDi(p))return true;      // v2.13: chi scivola di fianco va dove ha scelto
   return inSchema(p);
 }
 function spaziaAttacco(p,tg){
@@ -1555,7 +1555,7 @@ export function aiShoot(p,power,lob,altrimenti,miraPaloZ=null){
 }
 export function aiPass(p,m,rischio=RA.rischioPassaggio,verificaRicezione=null){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
   if(game.sfida?.fermi) return false;      // v1.72, Contrasto: è da solo, i compagni guardano da metà vasca
-  if(suFianco(m)&&scivoloServibile(p)!==m) return false;      // v2.12: a chi scivola di fianco la palla va quando sta per alzarsi, non prima
+  if(suFianco(m)&&scivoloServibile(p)!==m) return false;      // v2.13: a chi scivola di fianco la palla va quando sta per alzarsi, non prima
   const scheda=m.scheda,numero=m.num,taglio=m.cut;
   const passabile=(rilascio=false)=>!m.excluded&&!m.uscendo&&m.scheda===scheda&&m.num===numero&&
     (!m.cut||rilascio&&m.cut===taglio||entrataPronta(m))&&laneClear(p,m.x,m.z,p.team,.5)&&passLaneRisk(p,m)<rischio;
@@ -1836,7 +1836,7 @@ export function aiCarrier(p,dt){
   if((!p.act||p.act.done)&&daStacco(p)&&ball.holdTime>=.05&&!p.girata&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time)&&[-1,1].some(l=>laneClear(p,gx,l*GW*.7,t,.5))){
     p.motivoTiro='stacco sul dorso'; if(avviaTiroAlVolo(p,.62)){ p.target={x:p.x,z:p.z}; return; }
   }
-  // v2.12 (scivolo-fianco.js): servito appena alzato dallo scivolamento di fianco tira al volo, se il marcatore non è tornato fra lui e la porta
+  // v2.13 (scivolo-fianco.js): servito appena alzato dallo scivolamento di fianco tira al volo, se il marcatore non è tornato fra lui e la porta
   if((!p.act||p.act.done)&&daScivolo(p)&&ball.holdTime>=.05&&!p.girata&&!tiroLiberoVietato(p)&&!(p.pressatoUntil>game.time)){
     // dalla parte lontana dal portiere se la linea è libera, se no dall'altra
     const sit=situazioneTiro(p),lontano=-Math.sign(other(t).players[0].z||1),mira=[lontano,-lontano].find(l=>laneClear(p,gx,l*GW*.7,t,.5));
@@ -1865,7 +1865,7 @@ export function aiCarrier(p,dt){
   if(game.time<(p.fintaPronto||0)){ p.decideT-=dt; return; }
   if(p.fakeCount>0&&!p.act?.combo&&giocaDopoFinta(p))return;
   { const m=ball.holdTime>=.12&&staccoServibile(p); if(m&&aiPass(p,m,STACCO.rischio,()=>dist(m,m.team.stacco?.def||m)>.8)) return; }      // v1.84
-  { const m=ball.holdTime>=.12&&scivoloServibile(p); if(m&&aiPass(p,m,SCIVOLO_FIANCO.rischio,()=>!!scivoloDi(m))){ chiamaScivolo(m); return; } }      // v2.12
+  { const m=ball.holdTime>=.12&&scivoloServibile(p); if(m&&aiPass(p,m,SCIVOLO_FIANCO.rischio,()=>!!scivoloDi(m))){ chiamaScivolo(m); return; } }      // v2.13
   const treControEmme=treNonTira(p);      // v1.61: contro la M il 3 fa girare la palla e non tira da fuori
   if(!treControEmme&&alzaETira(p,dGoal)) return;
   if(!manUp(t)&&centroAttacco(t)===p&&boaFrontePorta(p)&&!tiroLiberoVietato(p)){
@@ -1932,7 +1932,7 @@ export function aiCarrier(p,dt){
       startAct(p,shotKind(p),0.12,()=>doShoot(p,0.75,false,null));return;
     }
   }
-  // v2.12 (scivolo-fianco.js): mentre un compagno scivola di fianco chi ha la palla lo aspetta invece di farla girare (l'intesa con chi passa)
+  // v2.13 (scivolo-fianco.js): mentre un compagno scivola di fianco chi ha la palla lo aspetta invece di farla girare (l'intesa con chi passa)
   if(piano.chiusura>RA.chiusura&&!(p.pressatoUntil>game.time)&&attesaScivolo(p))return;
   if(ball.holdTime>=0.18&&piano.chiusura>RA.chiusura){
     // v1.20: chi è appena entrato dal cambio e non è ancora in attacco non è un appoggio nemmeno per lo schema (sostitutoLontano)
@@ -2055,7 +2055,7 @@ export function aiCarrier(p,dt){
     }
   }
   // v2.11 (INDIETRO): pressato da chi lo marca davanti e senza un passaggio da fare subito, invece di restare a proteggere la palla può scivolare via da lui
-  // v2.12: non scivola all'indietro mentre un compagno scivola di fianco per ricevere (o sta per provarci): la palla serve a lui
+  // v2.13: non scivola all'indietro mentre un compagno scivola di fianco per ricevere (o sta per provarci): la palla serve a lui
   if(!scivoloPrecede(p.team)&&provaScivolo(p)){ p.target=bersaglioScivolo(p); p.sblocco=null; return; }
   if(sbloccaPortatore(p,dt,dGoal,piano,slot)) return;      // v1.20 (SBLOCCO): marcato stretto senza passaggi, non resta fermo
   p.decideT-=dt;

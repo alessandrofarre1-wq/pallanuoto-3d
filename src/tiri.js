@@ -123,7 +123,7 @@ export function preparaPrimaIntenzione(p){
   if(!p.voloPronto){
     if(p.team.human&&!game.autoplay)return false;
     const entrata=p.team.entrataAzione;
-    if(!ball.cambioLato&&!ball.dopoFinta&&!manUp(p.team)&&!(entrata?.allargata&&entrata.ala===p)&&!scivoloDi(p))return false;      // v2.12: anche chi si è appena alzato dallo scivolamento di fianco
+    if(!ball.cambioLato&&!ball.dopoFinta&&!manUp(p.team)&&!(entrata?.allargata&&entrata.ala===p)&&!scivoloDi(p))return false;      // v2.13: anche chi si è appena alzato dallo scivolamento di fianco
   }
   return d>=4.5||!diSchiena(shotKind(p));
 }
@@ -444,7 +444,7 @@ const passabileUmano=(a,m,taglio)=>!m.excluded&&!m.uscendo&&(!taglio||entrataPro
 // v1.65: il compagno che lo schema in corso ha appena liberato (anello oro sull'acqua e «passa ora» nella scheda dello schema)
 // v1.83: con il doppio centroboa è quello dei due che si può servire adesso, altrimenti l'esterno che la M ha lasciato libero vicino alla porta
 export const liberatoDalloSchema=p=>{
-  const s=p&&(staccoServibile(p)||scivoloServibile(p));if(s)return s;      // v1.84: il centroboa che si è staccato sul dorso; v2.12: chi si è alzato dallo scivolamento di fianco
+  const s=p&&(staccoServibile(p)||scivoloServibile(p));if(s)return s;      // v1.84: il centroboa che si è staccato sul dorso; v2.13: chi si è alzato dallo scivolamento di fianco
   const a=p?.team.entrataAzione;if(!p||!a?.mosse&&!p.team.doppio)return null;
   return a?.mosse&&destinatarioEntrata(p,passabileUmano)||((a?.doppio||dentroDoppio(p.team))&&servibileDoppio(p))||null;
 };
@@ -551,7 +551,7 @@ export function doPass(p,m){
   // v0.55 (Ale: «ad alti livelli il palleggio è alto, teso e veloce»): 11-15,5 m/s (prima 8,5-12) e arrivo alla mano alzata
   // di chi riceve (PASSAGGIO_ALTEZZA, prima 0,45 m: la palla scendeva verso l'acqua)
   // v0.79 (Ale): due modi di passare, morbido sull'acqua vicino al compagno o alto e teso alla mano (tipoPassaggio, PASSAGGI)
-  const rovesciato=!!p.act?.rovesciato, stacco=staccoDi(m)||scivoloDi(m);      // v1.84: rovesciato, più lento e meno preciso; al centroboa sul dorso alla mano, per il tiro al volo; v2.12: anche a chi scivola di fianco
+  const rovesciato=!!p.act?.rovesciato, stacco=staccoDi(m)||scivoloDi(m);      // v1.84: rovesciato, più lento e meno preciso; al centroboa sul dorso alla mano, per il tiro al volo; v2.13: anche a chi scivola di fianco
   const tipo=stacco?'teso':tipoPassaggio(p,m,dist(p,m)), morbido=tipo==='morbido';
   const acqua=stacco||rovesciato?null:sceltaInAcqua(p,m);      // v1.82 (Ale): in acqua nell'impostazione tranquilla e davanti a chi scappa in controfuga
   const spd=(acqua?acqua.v:morbido?PASSAGGI.morbido[0]+PASSAGGI.morbido[1]*p.st.pas:11+4.5*p.st.pas)*(rovesciato?ROVESCIATO.forza:1);

@@ -53,7 +53,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   if(dopoTiro){ dopoTiro.t+=dt; if(dopoTiro.t>DOPO_TIRO.tiene+DOPO_TIRO.raccordo||Math.abs(game.time-dopoTiro.ora)>2||ball.holder===p||p.act&&p.act!==dopoTiro.atto||p.excluded||p.cinqueCambio) dopoTiro=p.dopoTiro=null; }
   const chiudeTiro=!!dopoTiro&&dopoTiro.t<DOPO_TIRO.tiene;
   // v1.84 (gesti-acqua.js): dribbling e sforbiciata danno una spinta; chi nuota sul dorso guarda la palla; il passaggio rovesciato non gira il corpo
-  const spintaScarto=passoScarto(p), scarto=scartoInCorso(p), dorso=suDorso(p), fianco=suFianco(p), rovescio=!!(p.act&&!p.act.done&&p.act.rovesciato);      // v2.12 fianco: scivola disteso di fianco (scivolo-fianco.js)
+  const spintaScarto=passoScarto(p), scarto=scartoInCorso(p), dorso=suDorso(p), fianco=suFianco(p), rovescio=!!(p.act&&!p.act.done&&p.act.rovesciato);      // v2.13 fianco: scivola disteso di fianco (scivolo-fianco.js)
   const spintaScivolo=passoScivolo(p), scivolo=scivoloDietro(p);      // v2.11: scivolamento all'indietro con la palla protetta
   if(scarto) sprint=true;
   if(chiudeTiro) sprint=false;
@@ -104,7 +104,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   else if(rovescio){ tfx=p.fx; tfz=p.fz; }
   else if(p.girata?.mezza){ tfx=goalX(p.team)-p.x; tfz=-p.z; }
   else if(dorso) [tfx,tfz]=fronteSulDorso(p);
-  else if(ball.holder!==p&&scivoloDi(p)) [tfx,tfz]=fronteFianco(p);      // v2.12: di fianco alla strada mentre scivola, poi verso la porta ad aspettare la palla
+  else if(ball.holder!==p&&scivoloDi(p)) [tfx,tfz]=fronteFianco(p);      // v2.13: di fianco alla strada mentre scivola, poi verso la porta ad aspettare la palla
   else if(passaFronte) [tfx,tfz]=frontePassaggio(p);      // v1.89: chi passa guarda sempre il compagno
   // v2.03: nel giro con la palla il corpo lo gira il disegno (grafica/giro-vista.js); il fronte del gioco resta quello di prima anche se si sposta verso la palla
   else if(giroInVolo(p)||giroDopo(p)){ tfx=p.fx; tfz=p.fz; }

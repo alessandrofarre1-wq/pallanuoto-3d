@@ -515,7 +515,7 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt){      // dtBraccia: tempo del 
   // girandosi da verticali le gambe cambiano ritmo e ampiezza (è la bicicletta che fa ruotare il corpo)
   C.fase+=dt*(5.2+6.5*sforzo)*(1+0.6*curva*(1-e));
   const amp=(0.85+0.45*sforzo)*(1+0.3*curva*(1-e));
-  // v2.12 (scivolo-vista.js): chi scivola di fianco ha la gamba di sopra lunga verso dove va e quella di sotto piegata che calcia; le direzioni di cosce
+  // v2.13 (scivolo-vista.js): chi scivola di fianco ha la gamba di sopra lunga verso dove va e quella di sotto piegata che calcia; le direzioni di cosce
   // e gambe, nel sistema del giocatore, le prepara scivolo-vista.js in T.fianco
   const fianco=T.fianco,pesoFianco=fianco?.k||0;
   for(const lato of [1,-1]){

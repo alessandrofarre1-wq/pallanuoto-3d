@@ -1,4 +1,4 @@
-// SCIVOLAMENTO DI FIANCO, DISEGNO (v2.12, video di Ale del 26/12; il gioco decide chi lo fa e quando in scivolo-fianco.js). Chi scivola per il tiro al volo
+// SCIVOLAMENTO DI FIANCO, DISEGNO (v2.13, video di Ale del 26/12; il gioco decide chi lo fa e quando in scivolo-fianco.js). Chi scivola per il tiro al volo
 // si distende su un fianco appena sotto il pelo dell'acqua: le anche e le gambe vanno avanti, verso dove scivola, la testa resta indietro, dritta e fuori,
 // e guarda la palla; la spalla dalla parte in cui va è quella di sopra e rompe il pelo dell'acqua. La gamba di sopra è lunga verso dove va, poco sotto
 // l'orizzontale, con una piccola forbice; quella di sotto è piegata sotto il corpo e calcia (mezza bicicletta, un colpo ogni 0,9 s). Il braccio di sotto è

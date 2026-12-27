@@ -1,6 +1,6 @@
-## v2.12 — Dopo il giro palla i movimenti partivano subito
+## v2.13 — Dopo il giro palla i movimenti partivano subito
 
-Finito il giro palla entrate, blocchi, schemi, smarcamenti e stacco del centroboa partivano subito. Dalla v2.12 aspettano fino a 0,9 s (`SCIVOLO_FIANCO.precede`) se fuori qualcuno è marcato stretto, e finché un compagno scivola di fianco (`scivoloPrecede`). Chi ha la palla non scivola all’indietro (v2.11) mentre un compagno scivola di fianco.
+Finito il giro palla entrate, blocchi, schemi, smarcamenti e stacco del centroboa partivano subito. Dalla v2.13 aspettano fino a 0,9 s (`SCIVOLO_FIANCO.precede`) se fuori qualcuno è marcato stretto, e finché un compagno scivola di fianco (`scivoloPrecede`). Chi ha la palla non scivola all’indietro (v2.11) mentre un compagno scivola di fianco.
 
 - Chi marca un giocatore che scivola di fianco resta dov’era per 1,3 − 0,45 × Difesa secondi: fuori dal centroboa (stacco sul dorso, v1.84) non c’era niente di simile.
 - Due cose dette prima di leggere bene il video e cambiate, da confermare con Ale: «prima la testa, le gambe seguono» → nel video vanno avanti anche e gambe e la testa resta indietro; «1,5 m in 1,5 s e 1 s per alzarsi» → 1,3 m in 1,2 s e circa 0,5 s per alzarsi.

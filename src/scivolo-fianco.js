@@ -1,4 +1,4 @@
-// SCIVOLAMENTO DI FIANCO PER IL TIRO AL VOLO (v2.12, video di Ale del 26/12; Ale: «questo è un movimento che viene usato per effettuare il tiro al volo. Il
+// SCIVOLAMENTO DI FIANCO PER IL TIRO AL VOLO (v2.13, video di Ale del 26/12; Ale: «questo è un movimento che viene usato per effettuare il tiro al volo. Il
 // giocatore scivola per eludere la marcatura e poi riceve e tira»). Chi sta fuori (posizioni 2, 3 e 4; 1 e 5 solo se dal punto d'arrivo vedono la porta) ed è
 // marcato stretto, a uomo o in pressing, si distende di fianco e scivola di lato per un metro e mezzo verso l'acqua libera, con le anche avanti e la testa alta
 // verso la palla; poi riporta le gambe sotto le anche, si mette dritto e alto e riceve, senza aspettare la palla da fermo. Chi ha la palla lo serve alla mano
