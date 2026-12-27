@@ -7,6 +7,10 @@ Il portiere passava come un giocatore fermo: bacino a 42 cm sotto il pelo dell�
 - Il braccio libero torna giù nell’accompagnamento: lasciato alto fino alla fine si sommava alla posa d’attesa del portiere, con tutte e due le mani in alto.
 - Nella lista delle proposte la frase «i prossimi sono ricevere passando con le anche, girare il difensore e tirare» era superata dalla v2.14 (movimenti comuni della preparazione dell’attacco, già nel gioco): tolta.
 
+## v2.16 — Guida all’installazione dalla Home
+
+Dalla v1.08 chi voleva aggiungere il gioco alla schermata Home trovava i passaggi in Informazioni. Dalla v2.16 il browser mobile li propone anche sulla Home dopo dieci secondi e conserva la scelta di chi chiude l’avviso.
+
 ## v2.15 — I sette titolari tornano in acqua
 
 Nella v2.12 anche le riserve partecipavano al cerchio, poi la scena le faceva scomparire vicino al lato delle panchine. Ora dal rientro i cambi sono già seduti. Nel riscaldamento i tre gruppi lavorano su compiti distinti. I primi piani sostituiscono il corpo ridotto con i dettagli del replay. Nel prepartita i cronisti dedicano il tempo ai fatti sulle squadre e sui giocatori. Le notizie d’archivio passano solo in voce. I cartelli confrontano gol segnati e subiti o reti dei convocati in una stessa competizione.

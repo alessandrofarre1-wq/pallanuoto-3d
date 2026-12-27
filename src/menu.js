@@ -34,6 +34,7 @@ import { haUomoInPiu, mostraScheda, pianoScelto, renderTattichePausa } from './t
 import { apriProvaTasti, chiudiProvaTasti } from './prova-tasti.js';
 import { apriProvaTocco } from './prova-tocco.js';
 import { apriComandi } from './comandi-vista.js';
+import { apriCrediti, sospendiCrediti } from './crediti-vista.js';
 import { avviaPregara, chiudiPregara } from './pregara.js';
 import { settimana } from './carriera.js';
 import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarriera, etichettaGara, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
@@ -51,11 +52,12 @@ const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } 
 for(const id of ['logoHome','logoPausa','logoFine']) $(id).innerHTML=LOGO();
 
 // ---------- navigazione tra le schermate ----------
-const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', pagelle:'vPagelle', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', club:'vClub', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti', allenamento:'vAllenamento', sfida:'vSfida' };
+const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', crediti:'vCrediti', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', pagelle:'vPagelle', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', club:'vClub', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti', allenamento:'vAllenamento', sfida:'vSfida' };
 const storia=[];
 export function vai(v,senzaStoria){
   const M=$('menu'), prima=M.dataset.vista;
   if(!senzaStoria&&prima&&prima!==v) storia.push(prima);
+  if(prima==='crediti' && v!==prima)sospendiCrediti();
   M.dataset.vista=v;
   for(const [k,id] of Object.entries(VISTE)) $(id).classList.toggle('on',k===v);
   M.scrollTop=0; $(VISTE[v]).scrollTop=0;
@@ -79,10 +81,15 @@ export function vai(v,senzaStoria){
   else azzeraScelta();
   if(v==='provatasti') apriProvaTasti(); else chiudiProvaTasti();
   if(v==='comandi') apriComandi();
+  if(v==='crediti') apriCrediti();
+  if(v==='home' && prima==='crediti')$('creditiHome').focus({preventScroll:true});
 }
 function indietro(){ vai(storia.pop()||(game.state==='paused'?'pausa':game.state==='over'?'fine':'home'),true); }
 document.querySelectorAll('[data-va]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.va==='squadre') preparaSingola(); vai(b.dataset.va); }));
 document.querySelectorAll('[data-indietro]').forEach(b=>b.addEventListener('click',indietro));
+$('vCrediti').addEventListener('keydown', e => {
+  if(e.key==='Escape' && !e.isComposing && !e.repeat){ e.preventDefault(); e.stopPropagation(); indietro(); }
+});
 inizializzaEditor({apri:()=>vai('strategie'),torna:()=>indietro()});
 inizializzaUomo({apri:()=>vai('uomo'),torna:()=>indietro()});
 // v1.44: la gara della carriera lascia il torneo come la partita singola (si riprende dal centro torneo)

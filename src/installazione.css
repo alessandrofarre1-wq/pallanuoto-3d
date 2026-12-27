@@ -1,0 +1,46 @@
+#pwaDialogo {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(390px, calc(100vw - 32px - var(--sl) - var(--sr)));
+  max-height: calc(100% - 24px - var(--st) - var(--sb));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--s3);
+  border: 1px solid #456170;
+  border-radius: 12px;
+  background: #10232e;
+  color: #f0f7fa;
+  font: inherit;
+  box-shadow: 0 16px 54px #020b11a6;
+}
+#pwaDialogo:not([open]), #pwaDialogo [hidden] { display: none !important; }
+#pwaDialogo::backdrop { background: #030d16b8; }
+#pwaDialogo .pwa-icona { display: block; border-radius: 12px; margin-bottom: var(--s2); }
+#pwaDialogo h2 { font-size: var(--t-titolo); line-height: 1.16; margin-right: var(--a-tasto); }
+#pwaTitolo:focus { outline: none; }
+#pwaDialogo p, #pwaDialogo li { font-size: var(--t-testo); line-height: 1.45; color: #d3e2e8; }
+#pwaDialogo p { margin-top: var(--s2); }
+#pwaDialogo .pwa-chiudi {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: var(--a-tasto); height: var(--a-tasto);
+  border: 1px solid #496574; border-radius: var(--r);
+  background: #172f3b; color: #e4f0f3;
+  font: inherit; font-size: 24px; line-height: 1; cursor: pointer;
+}
+#pwaDialogo .pwa-azione {
+  display: block; width: 100%; min-height: var(--a-voce); margin-top: var(--s3);
+  padding: 8px 14px; border: 0; border-radius: var(--r); background: var(--m-ciano);
+  color: #06222d; font: inherit; font-size: var(--t-nome); font-weight: 750; cursor: pointer;
+}
+#pwaPassaggi h3 { margin-top: var(--s2); font-size: var(--t-nome); }
+#pwaPassaggi ol { margin: 6px 0 0; padding-inline-start: 1.4em; }
+#pwaPassaggi li + li { margin-top: 6px; }
+#pwaPassaggi li::marker { color: var(--m-ciano); font-weight: 700; }
+#pwaDialogo .pwa-esito:empty { display: none; }
+@media (max-height: 440px) {
+  #pwaDialogo .pwa-icona { width: 40px; height: 40px; margin-bottom: 8px; }
+}

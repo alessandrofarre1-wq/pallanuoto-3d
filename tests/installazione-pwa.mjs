@@ -6,6 +6,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, preview } from 'vite';
 import { chromium } from 'playwright';
+import { verificaAvvisoMobile } from './avviso-installazione.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 if(!process.argv.includes('--no-build'))await build({root,logLevel:'warn'});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -14,7 +15,9 @@ try{
   for(const base of ['/','/pallanuoto-3d/']){
     const server=await preview({root,base,logLevel:'warn',preview:{host:'127.0.0.1',port:0}});
     try{
-      const pg=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+      const android=base==='/pallanuoto-3d/';
+      const pg=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true,
+        ...(android && {userAgent:'Mozilla/5.0 (Linux; Android 13; SM-T970) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'})});
       pg.on('pageerror',e=>errori.push(e.message));
       // Il controllo dell'installazione non deve far avanzare una partita.
       await pg.addInitScript(()=>{window.__pwaRealRAF=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};});
@@ -26,6 +29,8 @@ try{
       const start=new URL(m.start_url,manifestURL),scope=new URL(m.scope,manifestURL),id=new URL(m.id,start);
       assert.equal(start.pathname,base);assert.equal(scope.pathname,base);assert.equal(id.pathname,base);
       assert.equal(m.prefer_related_applications,false);
+      assert.deepEqual(m.related_applications,[{platform:'webapp',url:'./manifest.webmanifest'}]);
+      assert.equal(new URL(m.related_applications[0].url,manifestURL).href,manifestURL.href);
       for(const size of [192,512])assert.ok(m.icons.some(i=>i.sizes===`${size}x${size}`&&i.purpose==='any'));
       assert.ok(m.icons.some(i=>i.purpose==='maskable'&&i.sizes==='512x512'));
       for(const i of m.icons){
@@ -39,6 +44,17 @@ try{
       const installability=await cdp.send('Page.getInstallabilityErrors');
       assert.deepEqual(installability.installabilityErrors,[],'criteri installabilità Chrome '+base);
       console.log('Chrome '+base+': '+JSON.stringify(installability));
+      if(android){
+        await pg.locator('#pwaDialogo[open]').waitFor({timeout:20000});
+        await mkdir(resolve(root,'tests/screenshot'),{recursive:true});
+        await pg.screenshot({path:resolve(root,'tests/screenshot/pwa-avviso-orizzontale.png')});
+        await pg.locator('#pwaCome').click();
+        assert.equal(await pg.locator('#pwaPassaggi section:visible').getAttribute('data-pwa-sistema'),'android');
+        await pg.setViewportSize({width:390,height:844});
+        await pg.screenshot({path:resolve(root,'tests/screenshot/pwa-guida-verticale.png')});
+        await pg.locator('#pwaChiudi').click();
+        await pg.setViewportSize({width:844,height:390});
+      }
       await pg.getByRole('button',{name:'Informazioni',exact:true}).click();
       assert.equal(await pg.locator('#pwaInstalla').isVisible(),false);
       if(base==='/pallanuoto-3d/'){
@@ -50,7 +66,8 @@ try{
       }
       const risultato=await pg.evaluate(async()=>{
         const b=document.getElementById('pwaInstalla'),s=document.getElementById('pwaStato'),guida=document.getElementById('pwaGuida');
-        const prima=JSON.stringify({...localStorage});let calls=0,esito=null;
+        const salvataggi=()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k!=='waterpolo7-avviso-installazione'));
+        const prima=salvataggi();let calls=0,esito=null;
         const proponi=(fallisce=false)=>{
           const e=new Event('beforeinstallprompt',{cancelable:true});
           e.userChoice=new Promise(r=>esito=r);e.prompt=()=>{calls++;return fallisce?Promise.reject(Error('non disponibile')):Promise.resolve();};
@@ -64,8 +81,8 @@ try{
         proponi(true);b.click();await attendi();pass.push(s.textContent.includes('menu del browser')&&!guida.hidden);
         proponi();b.click();await attendi();window.dispatchEvent(new Event('appinstalled'));esito({outcome:'accepted'});await attendi();
         pass.push(guida.hidden&&b.hidden&&s.textContent.includes('App installata'));
-        const snapshot=JSON.stringify({...localStorage});
-        return {pass,calls,salvataggiInvariati:snapshot===prima,registrazioni:(await navigator.serviceWorker.getRegistrations()).length,cache:(await caches.keys()).length};
+        pass.push(localStorage.getItem('waterpolo7-avviso-installazione')==='installata');
+        return {pass,calls,salvataggiInvariati:salvataggi()===prima,registrazioni:(await navigator.serviceWorker.getRegistrations()).length,cache:(await caches.keys()).length};
       });
       assert.ok(risultato.pass.every(Boolean),JSON.stringify(risultato));assert.equal(risultato.salvataggiInvariati,true);
       assert.equal(risultato.registrazioni,0);assert.equal(risultato.cache,0);
@@ -101,6 +118,7 @@ try{
       rapporti.push({modo,mediaSimulato:true,...r});await pg.close();
     }
   }finally{await server.close();}
+  await verificaAvvisoMobile(browser,root);
   assert.deepEqual(errori,[]);
   await mkdir(resolve(root,'tests/screenshot'),{recursive:true});
   await import('node:fs/promises').then(fs=>fs.writeFile(resolve(root,'tests/screenshot/installazione-pwa.json'),JSON.stringify(rapporti,null,2)));

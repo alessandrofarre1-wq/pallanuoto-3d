@@ -19,6 +19,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./pwa/waterpolo7-apple-180.png">
 <link rel="stylesheet" href="./src/stile.css">
 <link rel="stylesheet" href="./src/menu-regole.css">
+<link rel="stylesheet" href="./src/installazione.css">
 </head>
 <body>
 <!-- tabellone: un pezzo unico. Squadre ai lati (sigla, cuffia, segno «tu» sulla propria), punteggio al centro, tempo e
@@ -96,7 +97,7 @@
         <button type="button" class="m-voce modo-torneo" data-va="carriera"><span class="modo-num">03</span><span><b>Carriera</b></span><i>›</i></button>
         <button type="button" class="m-voce modo-torneo" data-va="club"><span class="modo-num">04</span><span><b>Club</b><small>Serie A1 e Champions</small></span><i>›</i></button>
       </div>
-      <nav class="home-link" aria-label="Altre sezioni"><button type="button" data-va="bacheca">Bacheca <span id="numeroTrofei">0</span></button><button type="button" data-va="comandi">Comandi</button><button type="button" data-va="info">Informazioni</button></nav>
+      <nav class="home-link" aria-label="Altre sezioni"><button type="button" data-va="bacheca">Bacheca <span id="numeroTrofei">0</span></button><button type="button" data-va="comandi">Comandi</button><button type="button" data-va="info">Informazioni</button><button type="button" data-va="crediti" id="creditiHome">Crediti</button></nav>
     </div>
   </section>
 
@@ -242,15 +243,55 @@
     <div class="cm-fondo"><span id="cmConCosa">Stai giocando con</span><div class="seg cm-modi" role="group" aria-labelledby="cmConCosa"><button type="button" data-modo="touch">Telefono</button><button type="button" data-modo="tastiera">Tastiera</button><button type="button" data-modo="pad">Controller</button></div></div>
   </section>
 
+  <section class="vista" id="vCrediti" aria-labelledby="titoloCrediti">
+    <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2 id="titoloCrediti" tabindex="-1">Crediti</h2></header>
+    <div class="crediti-corpo" id="corpoCrediti">
+      <div class="crediti-indice">
+        <h3 id="argomentiCrediti">Per argomento</h3>
+        <label class="solo-lettura" for="cercaCrediti">Cerca nei crediti</label>
+        <input id="cercaCrediti" type="search" placeholder="Cerca nei crediti" autocomplete="off" disabled>
+      </div>
+      <p id="statoCrediti" role="status"></p>
+      <button type="button" id="riprovaCrediti" class="crediti-azione" hidden>Riprova</button>
+      <div id="sezioniCrediti" role="group" aria-labelledby="argomentiCrediti"></div>
+    </div>
+  </section>
+
   <!-- INFORMAZIONI -->
+  <dialog id="pwaDialogo" aria-labelledby="pwaTitolo">
+    <button type="button" class="pwa-chiudi" id="pwaChiudi" aria-label="Chiudi avviso di installazione">×</button>
+    <img class="pwa-icona" src="./pwa/waterpolo7-192.png" width="56" height="56" alt="" loading="lazy">
+    <h2 id="pwaTitolo" tabindex="-1">Gioca a tutto schermo</h2>
+    <p id="pwaInvito">Aggiungi WATERPOLO 7 alla schermata Home per giocare senza le barre del browser.</p>
+    <button type="button" class="pwa-azione" id="pwaCome">Come si installa</button>
+    <div id="pwaPassaggi" hidden>
+      <section data-pwa-sistema="ios">
+        <h3>iPhone e iPad · Safari</h3>
+        <ol><li>Apri questa pagina in Safari e tocca <b>Condividi</b> (il quadrato con la freccia verso l’alto). Se è nascosto, apri il menu <b>Altro</b>.</li>
+          <li>Scorri le azioni e scegli <b>Aggiungi alla schermata Home</b>.</li>
+          <li>Se compare <b>Apri come app web</b>, attivalo. Tocca <b>Aggiungi</b>.</li></ol>
+      </section>
+      <section data-pwa-sistema="android">
+        <h3>Android · Chrome</h3>
+        <ol><li>In Chrome apri il <b>menu ⋮</b>.</li>
+          <li>Scegli <b>Aggiungi a schermata Home</b>, poi <b>Installa</b>. In alcune versioni trovi direttamente <b>Installa app</b>.</li></ol>
+      </section>
+      <section data-pwa-sistema="samsung">
+        <h3>Android · Samsung Internet</h3>
+        <ol><li>Apri il <b>menu ☰</b> e tocca <b>Aggiungi pagina a</b>.</li>
+          <li>Scegli <b>Schermata Home</b> e conferma con <b>Aggiungi</b>.</li></ol>
+      </section>
+      <button type="button" class="pwa-azione" id="pwaInstallaGuida" hidden>Installa WATERPOLO 7</button>
+      <p class="pwa-esito" id="pwaEsitoGuida" role="status"></p>
+    </div>
+  </dialog>
   <section class="vista" id="vInfo">
     <header class="m-testa"><button type="button" class="m-icona" data-indietro aria-label="Indietro">‹</button><h2>Informazioni</h2></header>
     <div class="info">
-      <h3>Installa sul telefono</h3>
+      <h3>Installa su telefono o tablet</h3>
       <div class="pwa-installazione">
         <div id="pwaGuida">
-          <p><b>iPhone, con Safari:</b> Condividi → Aggiungi alla schermata Home → Aggiungi.</p>
-          <p><b>Android, con Chrome:</b> menu ⋮ → Installa app.</p>
+          <button type="button" class="azione-secondaria" id="pwaApriGuida" aria-haspopup="dialog">Istruzioni per l’installazione</button>
         </div>
         <button type="button" class="m-cta corta" id="pwaInstalla" hidden>Installa WATERPOLO 7</button>
         <p id="pwaStato" role="status" aria-live="polite"></p>

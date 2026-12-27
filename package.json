@@ -94,7 +94,7 @@
     "nuoto": "node tests/nuoto-v044.mjs",
     "desktop": "node tests/desktop-v044.mjs",
     "costumi": "node tests/costumi-v044.mjs",
-    "home": "node tests/home-v044.mjs",
+    "home": "node strumenti/prepara-crediti-sport.mjs --check && node tests/home-v044.mjs",
     "replay": "node tests/replay-v048.mjs",
     "gol-tiri-regole": "node tests/replay-contesto.mjs && node tests/emozione-gol-v142.mjs && node tests/varianti-tiro-v135.mjs && node tests/mimica-esultanze.mjs",
     "gol-tiri-contesto": "node tests/gol-tiri-contesto.mjs",
