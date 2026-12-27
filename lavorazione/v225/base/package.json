@@ -270,7 +270,9 @@
     "telecronaca-voci-v123": "node tests/telecronaca-voci-v123.mjs",
     "telecronaca-demo-v123": "node strumenti/prepara-demo-v123.mjs --check",
     "telecronaca-editoriale": "node tests/telecronaca-editoriale-v124.mjs",
-    "telecronaca-selezione": "node tests/telecronaca-selezione-v124.mjs && node tests/diretta-registrazioni.mjs && node tests/telecronaca-azioni-decisive.mjs && node tests/telecronaca-mp3-nominativi.mjs && node tests/telecronaca-file-distribuiti.mjs && node tests/telecronaca-archivi-nominali-v225.mjs && node tests/telecronaca-attesa-punteggi-v225.mjs && node tests/telecronaca-esiti-nominali-v225.mjs && node tests/telecronaca-precarico-nomi-v225.mjs && node tests/telecronaca-squadre-in-diretta.mjs && node tests/telecronaca-punteggi-di-gara.mjs && node strumenti/conta-mp3-telecronaca.mjs --minimo-battute=10000 --minimo-testi=10000",
+    "telecronaca-selezione": "npm run telecronaca-prove-diretta && npm run telecronaca-inventario",
+    "telecronaca-prove-diretta": "node tests/telecronaca-selezione-v124.mjs && node tests/diretta-registrazioni.mjs && node tests/telecronaca-azioni-decisive.mjs && node tests/telecronaca-mp3-nominativi.mjs && node tests/telecronaca-file-distribuiti.mjs && node tests/telecronaca-archivi-nominali-v225.mjs && node tests/telecronaca-attesa-punteggi-v225.mjs && node tests/telecronaca-esiti-nominali-v225.mjs && node tests/telecronaca-precarico-nomi-v225.mjs && node tests/telecronaca-squadre-in-diretta.mjs && node tests/telecronaca-punteggi-di-gara.mjs",
+    "telecronaca-inventario": "node strumenti/conta-mp3-telecronaca.mjs --minimo-battute=10000 --minimo-testi=10000",
     "telecronaca-urgenza": "node tests/telecronaca-urgenza-v124.mjs",
     "telecronaca-flusso": "node tests/telecronaca-flusso-v124.mjs"
   },
