@@ -52,6 +52,7 @@ const packFor = teams => {
     nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))].sort() };
 };
 const clipCount = new Set(manifest.clips.map(audioKey)).size;
+const commonMatchClips = clipCount + diretta.clips.length + bordovasca.clips.length;
 assert.equal(clipCount, 2300, 'edizione completa: 390 frasi conservate e 1910 nuove registrazioni');
 assert.equal(manifest.clips.length, clipCount, 'ogni enunciato ha una sola registrazione');
 assert.equal(catalog.phrases.length, clipCount, 'tutti i 2300 testi entrano nel catalogo registrato');
@@ -273,7 +274,7 @@ try {
       assert.equal(initialDebug.rosterKey, selected.rosterKey);
       assert.deepEqual(initialDebug.nameSubjectIds.slice().sort(), selected.nameSubjectIds);
       assert.equal(selected.nameSubjectIds.length, 28); assert.equal(selected.nameClips.filter(c => !c.delivery).length, 28);
-      assert.equal(prepared.availableClips, clipCount + diretta.clips.length + selected.nameClips.length + selected.storiche.length, 'solo nomi e storie pertinenti alla partita');
+      assert.equal(prepared.availableClips, commonMatchClips + selected.nameClips.length + selected.storiche.length, 'solo nomi e storie pertinenti alla partita');
       assert.ok(selected.storiche.length > 0 && selected.storiche.length < storico.audioStorico.clips.length);
       // v1.81: nelle Opzioni solo le scelte; sotto compare una riga solo se le voci non si caricano
       assert.equal(await page.locator('#tcStato').isHidden(), true, 'niente messaggi di stato quando tutto funziona');
@@ -459,7 +460,7 @@ try {
       assert.deepEqual(changed.storage, saved.storage, 'preferenze, formazioni e salvataggi non vengono cancellati');
       assert.equal(changed.selected, 'CRO,SRB'); assert.deepEqual(changed.bodyIds, saved.bodyIds);
       assert.equal(changed.bodyIds.length, 14); assert.equal(changed.debug.audio.availableClips, nextPack.clips.length);
-      assert.equal(changed.debug.audio.availableClips, clipCount + diretta.clips.length + nextPack.nameClips.length + nextPack.storiche.length); assert.ok(nextPack.nameClips.length >= 28);
+      assert.equal(changed.debug.audio.availableClips, commonMatchClips + nextPack.nameClips.length + nextPack.storiche.length); assert.ok(nextPack.nameClips.length >= 28);
       checkCacheBudgets(changed.debug.audio);
       assert.equal(changed.debug.audio.complete, true);
       assert.equal(changed.debug.audio.persistentClips, nextPack.clips.length);
