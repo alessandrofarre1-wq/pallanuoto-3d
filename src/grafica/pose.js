@@ -581,7 +581,7 @@ export function quotaCostume(p,a){
   for(const q of allPlayers) if(q.team!==p.team&&!q.excluded&&!q.assente) vicino=Math.min(vicino,Math.hypot(q.x-p.x,q.z-p.z));
   return a.costume=rampa(porta,[C.da,C.da+C.rampa])*rampa(vicino,C.spazio)*rampa(p.stamina??1,C.fiato)*(a.potenza?rampa(a.potenza,C.potenza):1);
 }
-// v2.15 RILANCIO DEL PORTIERE (rilancio-portiere.js): tutto il corpo sale insieme e il bacino può arrivare vicino al pelo dell'acqua; ginocchia e piedi
+// v2.17 RILANCIO DEL PORTIERE (rilancio-portiere.js): tutto il corpo sale insieme e il bacino può arrivare vicino al pelo dell'acqua; ginocchia e piedi
 // restano sotto come sempre. Lo schizzo ai fianchi è quello del tiro fino al costume. Solo disegno.
 function alzaRilancio(p,V,T){
   const c=rilancioPortiere(p,game.time,T.oriz||0); if(!(c>0)) return;
@@ -1391,7 +1391,7 @@ export function updateRig(p,dt,t){
   // v1.19 (LOTTA_VIVA, lotta-vista.js): la lotta al centro disegnata, dopo la posa e prima del raccordo dei gesti
   const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dtG,atto),T,t,dt);
   chiudiSpintaCentro(p,vista,T,dt);
-  if(p.isGK)alzaRilancio(p,vista,T);      // v2.15: il portiere che rilancia lungo esce dall'acqua fino al costume
+  if(p.isGK)alzaRilancio(p,vista,T);      // v2.17: il portiere che rilancia lungo esce dall'acqua fino al costume
   if(p.lottaOff){ R.g.position.x+=p.lottaOff[0]; R.g.position.z+=p.lottaOff[1]; }      // il corpo disegnato va verso l'avversario
   // v2.13 (scivolo-vista.js): chi scivola di fianco per il tiro al volo è disteso sul fianco, poi si rimette dritto; se nessuno scivola la posa resta quella
   const Jv=fiancoVista(p,parataCondivisa||T.gestoRigore?vista:raccordaGestoVista(gestoVista,vista,T,raccordoBraccia),T,dt,nuovaVista);
@@ -1443,7 +1443,7 @@ export function updateRig(p,dt,t){
     presaFintaPolso(R.corpo,p,T,gestoVista,stile,dtG);
     if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria});
-    if(p.rilancioVista){ const s=p.rilancioVista; gestoRilancio(R,p,T.manoS,RILANCIO_PORTIERE.gesto,braccioRilancio(p,dt),liberoRilancio(p,dt),s.dx,s.dz); }      // v2.15: braccio indietro con la palla, mano libera avanti
+    if(p.rilancioVista){ const s=p.rilancioVista; gestoRilancio(R,p,T.manoS,RILANCIO_PORTIERE.gesto,braccioRilancio(p,dt),liberoRilancio(p,dt),s.dx,s.dz); }      // v2.17: braccio indietro con la palla, mano libera avanti
     else { applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
       applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0});      // v1.98: il centroboa seduto e il marcatore di fianco
       gambeRanaVista(R,T);      // v2.10: gambata a rana nella finta fatta con l'addome

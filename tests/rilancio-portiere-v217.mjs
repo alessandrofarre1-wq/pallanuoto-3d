@@ -1,4 +1,4 @@
-// v2.15, il rilancio del portiere (video del portiere di Ale, fra 32,3 e 33,5 s: chi rilancia lungo esce dall'acqua fino al costume, porta la palla indietro a
+// v2.17, il rilancio del portiere (video del portiere di Ale, fra 32,3 e 33,5 s: chi rilancia lungo esce dall'acqua fino al costume, porta la palla indietro a
 // braccio quasi teso, lancia nel punto più alto e ridiscende piano). Prima il portiere passava restando basso, con il bacino a 42 cm sotto il pelo dell'acqua
 // e la palla sopra la testa. Qui, sul corpo disegnato nel gioco vero: nel passaggio lungo il corpo sale e arriva in alto al lancio, la palla va più indietro
 // e resta sopra la spalla, ginocchia e piedi restano sott'acqua, niente salti né salendo né scendendo né se il gesto viene interrotto; nel passaggio corto

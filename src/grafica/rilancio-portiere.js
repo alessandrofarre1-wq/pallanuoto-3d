@@ -1,4 +1,4 @@
-// RILANCIO DEL PORTIERE, DISEGNO (v2.15, dal video del portiere di Ale fra 32,3 e 33,5 s). Nel video chi rilancia lungo esce dall'acqua fino al costume,
+// RILANCIO DEL PORTIERE, DISEGNO (v2.17, dal video del portiere di Ale fra 32,3 e 33,5 s). Nel video chi rilancia lungo esce dall'acqua fino al costume,
 // porta la palla indietro a braccio quasi teso con l'altra mano avanti sul pelo dell'acqua, lancia nel punto più alto e ridiscende piano. Nel gioco il
 // portiere passava restando basso, con la palla sopra la testa. Qui si decide soltanto quanto e quando: il corpo sale in pose.js (alzaRilancio), il braccio
 // arretra con lo stesso gesto del tiro fino al costume (gestoRilancio in tiro-plask-vista.js). Il passaggio, i suoi tempi e p.ballW non cambiano: i tempi

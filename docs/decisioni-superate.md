@@ -1,6 +1,6 @@
-## v2.15 — Il portiere rilanciava restando basso
+## v2.17 — Il portiere rilanciava restando basso
 
-Il portiere passava come un giocatore fermo: bacino a 42 cm sotto il pelo dell’acqua, palla sopra la testa, braccio in avanti. Dalla v2.15, sul passaggio da 6 m in su (tutto da 10 m), esce dall’acqua fino al costume con la palla indietro sopra la spalla, come nel video di Ale (`RILANCIO_PORTIERE` in `grafica/rilancio-portiere.js`). Solo disegno.
+Il portiere passava come un giocatore fermo: bacino a 42 cm sotto il pelo dell’acqua, palla sopra la testa, braccio in avanti. Dalla v2.17, sul passaggio da 6 m in su (tutto da 10 m), esce dall’acqua fino al costume con la palla indietro sopra la spalla, come nel video di Ale (`RILANCIO_PORTIERE` in `grafica/rilancio-portiere.js`). Solo disegno.
 
 - Il gesto del gioco resta di 0,24 s fino al lancio; nel video, dalla palla alta al lancio, passano circa 0,45 s. Allungare il passaggio del portiere avrebbe cambiato la partita (ripartenze più lente): non fatto. La discesa invece continua a gesto finito (0,6 s).
 - Il braccio che lancia arretra di 0,22 rad lungo la linea del passaggio: con 0,5, come nel tiro fino al costume, la palla scendeva all’altezza della spalla a braccio largo.

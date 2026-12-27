@@ -360,7 +360,7 @@ function braccioLibero(C,p,manoS,peso){
   braccio.getWorldQuaternion(qc);mondo(braccio,qc.premultiply(qd.setFromAxisAngle(asseSpalle,COSTUME_VISTA.libero*peso)));
   distendi(braccio,avam,mano,COSTUME_VISTA.teso*peso);
 }
-// v2.15: il rilancio del portiere (rilancio-portiere.js) usa lo stesso gesto: la spalla che lancia arretra, il braccio va indietro con la palla e si
+// v2.17: il rilancio del portiere (rilancio-portiere.js) usa lo stesso gesto: la spalla che lancia arretra, il braccio va indietro con la palla e si
 // distende, il braccio libero si allunga avanti sul pelo dell'acqua. Il braccio che lancia arretra lungo la linea del passaggio (dx, dz), quello libero
 // davanti al corpo. «indietro» e «alto» sono i pesi (0-1) dei due movimenti.
 export function gestoRilancio(R,p,manoS,F,indietro,alto,dx,dz){

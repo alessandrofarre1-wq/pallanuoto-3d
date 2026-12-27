@@ -339,7 +339,7 @@ export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,t
   O.testa.getWorldPosition(a);R.g.worldToLocal(a);
   if(!s.postoPronto||calma<.02){s.testaPosto.copy(a);s.postoPronto=true;}else s.testaPosto.lerp(a,1-Math.exp(-dt*V.testa.segue));
   if(calma>.02){a.sub(s.testaPosto).multiplyScalar(-calma/C.scala);pv.x-=a.z;pv.y+=a.y;pv.z+=a.x;}
-  const limite=V.bacinoAttesa+Math.max((V.bacino-V.bacinoAttesa)*Math.max(tuffo,scivola,alta)*peso,RILANCIO_PORTIERE.quota*(T.rilancio||0));      // v2.15: chi rilancia subito dopo la presa sale già mentre la posa del video se ne va
+  const limite=V.bacinoAttesa+Math.max((V.bacino-V.bacinoAttesa)*Math.max(tuffo,scivola,alta)*peso,RILANCIO_PORTIERE.quota*(T.rilancio||0));      // v2.17: chi rilancia subito dopo la presa sale già mentre la posa del video se ne va
   O.bacino.getWorldPosition(a);if(a.y>limite){a.y=limite;O.bacino.parent.worldToLocal(a);pv.copy(a);}
   // mani della parata sul volume che ferma la palla; finita la parata il braccio torna da dove si trova
   const t=T.parataSagoma&&p.tentativoPortiere?.attiva&&p.tentativoPortiere===T.parataSagoma?T.parataSagoma:null,cambia=!!t&&!t.dueMani&&s.sceltaMano===t&&s.mano===-t.latoMano,attiva=t?(cambia?s.mano:t.latoMano)||1:s.versoTuffo||1,aperta=t&&(t.fine===undefined||game.time-t.fine<V.tocco);
