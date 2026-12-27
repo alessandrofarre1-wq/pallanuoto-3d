@@ -67,7 +67,8 @@ export function createCommentaryAudio({
       for(const key of cache.keys())if(!localKeys.has(key)&&!encoded.has(key))availableClips++;
     }
     const scheduledClips=clips.size-differiti.size+richiesti.size;
-    return {...counts,scheduledClips,deferredClips:differiti.size,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,
+    const mancanti=prepared && scheduledClips!==availableClips ? [...clips].filter(([key])=>(!differiti.has(key) || richiesti.has(key))&&!available(key)).slice(0,10).map(([key,c])=>({id:c.id,differita:differiti.has(key),errore:failures.get(key)||null})) : [];
+    return {...counts,mancanti,scheduledClips,deferredClips:differiti.size,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,
       peakDecodedBytes,peakReservedDecodedBytes,reservedDecodedBytes,
       rotatingCache:!!rotatingCache,encodedBytes,maxEncodedBytes:encodedBudget,decodeInputBytes,encodedInputBytes,peakEncodedBytes,
       availableClips,warming:warming.size,persistentClips:localKeys.size,persistentBytes,persistentStoredClips,
@@ -430,7 +431,8 @@ export function createCommentaryAudio({
     const controller=new AbortController(),abort=()=>controller.abort();
     const check=()=>{if(disposed||controller.signal.aborted)throw audioError('prepare-aborted','AbortError');};
     signal?.addEventListener('abort',abort,{once:true});
-    const timer=setTimeout(abort,Math.min(timeout,3500));
+    // Il tap ha una scadenza breve; il prefetch del punteggio può attendere anche IndexedDB e la coda delle altre clip.
+    const timer=setTimeout(abort,decodifica?Math.min(timeout,3500):timeout);
     try{
       if(differiti.has(key) && !soloLocale)richiesti.add(key);
       if(!available(key)){
@@ -452,7 +454,7 @@ export function createCommentaryAudio({
       return decodifica?warmOne({...clip,priority:110}):true;
     }catch(error){if(!signal?.aborted&&!disposed)debug('prepare-clip-error',{clipId:clip.id,reason:error.message});return false;}
     finally{
-      if(signal?.aborted&&differiti.has(key)&&!available(key))richiesti.delete(key);
+      if(differiti.has(key)&&!available(key))richiesti.delete(key);
       clearTimeout(timer);signal?.removeEventListener('abort',abort);
     }
   }
