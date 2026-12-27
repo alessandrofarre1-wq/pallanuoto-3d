@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.16 — Installazione su telefono e tablet e fonti per argomento](versioni/v216-installazione-crediti.md).
 - [v2.15 — Il ritorno in acqua e le storie del prepartita](versioni/v215-ritorno-in-acqua.md).
 - [v2.14 — Le gambe lavorano mentre si finta](versioni/v214-gambe-carica.md).
 - [v2.13 — Scivolamento di fianco per il tiro al volo](versioni/v213-scivolo-fianco.md).

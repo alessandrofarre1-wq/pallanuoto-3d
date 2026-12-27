@@ -45,7 +45,7 @@ try{
         for(const [name,value] of Object.entries(values)) document.documentElement.style.setProperty(name,value+'px');
       },{'--sl':sl,'--sr':sr,'--st':st,'--sb':sb});
       assert.ok(await inVista(page,'#vHome .modalita-home button',sb),`${width}×${height} safe ${sl}/${sr}/${st}/${sb}: tre scelte visibili`);
-      assert.ok(await inVista(page,'#vHome .home-link',sb),`${width}×${height}: Bacheca, Comandi e Informazioni visibili sopra il margine sicuro`);
+      assert.ok(await inVista(page,'#vHome .home-link button',sb),`${width}×${height}: Bacheca, Comandi, Informazioni e Crediti sopra il margine sicuro`);
       assert.ok(await page.locator('#vHome .h-azioni').evaluate(e=>{const r=e.getBoundingClientRect();return r.x>=0&&r.right<=innerWidth;}),`${width}×${height}: scelte e testo contenuti in larghezza`);
       if(height>width){
         const image=await page.locator('#vHome .eroe img').evaluate(e=>{
@@ -162,6 +162,62 @@ try{
     assert.equal(await page.locator('#vHome .h-versione').count(),0,'home: niente riga della versione');
     assert.match(await page.locator('#vInfo #sub').textContent(),/^Prototipo v\d+\.\d+$/,'Informazioni: versione del prototipo');
   }
+  // L'archivio entra con la pagina dei crediti. Un ritorno rapido alla home
+  // durante la richiesta non deve rubare il focus né riaprire la vista.
+  const linkCrediti=touchPage.locator('#creditiHome'), compaiono=touchPage.locator('#sezioniCrediti .crediti-gruppo');
+  let riprendiCatalogo;
+  const attesaCatalogo=new Promise(resolve=>{riprendiCatalogo=resolve;});
+  let richieste=0;
+  await touchPage.route(/\/crediti-catalogo[^/]*\.js(?:\?.*)?$/,async route=>{
+    richieste++; await attesaCatalogo; await route.continue();
+  });
+  const primaRichiesta=touchPage.waitForRequest(/\/crediti-catalogo[^/]*\.js(?:\?.*)?$/);
+  await linkCrediti.click();
+  await primaRichiesta;
+  await touchPage.locator('#vCrediti [data-indietro]').click();
+  riprendiCatalogo();
+  await touchPage.waitForFunction(()=>!document.getElementById('cercaCrediti').disabled,null,{polling:100});
+  assert.ok(await linkCrediti.evaluate(el=>document.activeElement===el),'Uscire durante il caricamento restituisce il focus');
+  const crediti=touchPage.locator('#vCrediti'), cerca=touchPage.getByRole('searchbox',{name:'Cerca nei crediti'});
+  for(const [width,height] of [[320,568],[667,375],[1280,800]]){
+    await touchPage.setViewportSize({width,height});
+    await linkCrediti.press('Enter');
+    assert.ok(await crediti.isVisible());
+    assert.ok(await touchPage.locator('#titoloCrediti').evaluate(el=>document.activeElement===el));
+    assert.ok(await compaiono.count()>1);
+    assert.ok(await crediti.locator('a').count()===0,'All’ingresso si aprono gli argomenti, senza materializzare i collegamenti');
+    assert.ok(await crediti.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'I crediti rientrano nella pagina '+width);
+    await cerca.press('Escape');
+    assert.ok(await linkCrediti.evaluate(el=>document.activeElement===el),'Ritorno alla voce Crediti');
+  }
+  assert.equal(richieste,1,'L’archivio viene richiesto alla prima apertura e poi riutilizzato');
+  await linkCrediti.click();
+  let primaFonte;
+  for(const gruppo of await compaiono.all()){
+    await gruppo.locator(':scope > summary').press('Enter');
+    await gruppo.locator('.crediti-voci').waitFor();
+    assert.ok(await gruppo.locator('.crediti-voce').count()<=16);
+    const fonti=gruppo.locator('.crediti-fonti').first();
+    if(await fonti.count()){
+      await fonti.locator('summary').press('Enter');
+      const link=fonti.locator('a').first();
+      await link.waitFor();
+      primaFonte=await link.getAttribute('href');
+      assert.ok(await link.getAttribute('target')==='_blank' && (await link.getAttribute('rel')).includes('noopener'));
+      assert.ok(await fonti.locator('a').count()<=16,'Anche la singola bibliografia si apre a pagine');
+      break;
+    }
+  }
+  assert.ok(primaFonte,'È disponibile almeno una fonte consultabile');
+  await cerca.fill('zzzz-nessun-credito-zzzz');
+  assert.equal(await touchPage.locator('#statoCrediti').textContent(),'Nessun risultato');
+  await cerca.fill(primaFonte);
+  assert.ok(await compaiono.count()>0 && !(await touchPage.locator('#statoCrediti').textContent()).includes('Nessun'));
+  await cerca.press('Escape');
+  await linkCrediti.click();
+  assert.equal(await cerca.inputValue(),primaFonte,'Il ritorno conserva la ricerca');
+  await touchPage.locator('#vCrediti [data-indietro]').click();
+  console.log('PASS Crediti per argomento · telefono e tablet, tastiera, paginazione delle fonti e ritorno rapido');
   // v1.81: quattro momenti della partita, per ogni tasto una frase breve; il comando si riconosce da solo
   await touchPage.locator('#vHome [data-va="comandi"]').click();
   assert.equal(await touchPage.locator('#vComandi').getAttribute('data-modo'),'touch','touch: si apre la scheda Telefono');

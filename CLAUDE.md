@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Dalla [v2.16](docs/versioni/v216-installazione-crediti.md) la Home su telefono e tablet propone dopo 10 secondi la guida per aprire il gioco come app. La X ricorda la scelta. Da **Crediti**, accanto a **Informazioni**, si cercano le fonti per argomento.
+
 Il [prepartita v2.15](docs/versioni/v215-ritorno-in-acqua.md) usa i modelli da primo piano della panchina e del replay. In acqua si vedono palleggio, tiri e scatti trasversali. Dal rientro i sette titolari formano il cerchio e nuotano alla linea. I cambi sono in panchina. La telecronaca racconta fatti verificati delle due squadre.
 
 Nella [v2.14](docs/versioni/v214-gambe-carica.md) le gambe lavorano mentre si finta, come nel video delle finte fatte spostandosi: tenendo TIRO restavano ferme nella posa del tiro (2 cm in più di un secondo), ora continuano il giro di gambe di chi tiene la palla, a forbice se si va avanti; ginocchia e piedi restano sotto −0,33 e −0,53 m anche nel tiro fino al costume. Solo disegno. Ale (27/12): i video «riceve, scivola, si gira e passa al centro» e dei passaggi laterali sono movimenti comuni della preparazione dell’attacco, «al massimo passaggi tra posizione 2, 3 e 4»: lo scivolamento lungo dopo la ricezione, provato, è stato tolto. I 14 video sono tutti passati (`GAMBE_CARICA` in `grafica/palla-video.js`, `npm run gambe-carica`).
