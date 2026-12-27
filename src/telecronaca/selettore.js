@@ -22,6 +22,20 @@ function circostanza(topic) {
   return circostanzeDelTiro.has(chiave) ? chiave : null;
 }
 
+// Cronista e seconda voce condividono l’ultima superiorità già detta. Il
+// testo comprende anche le code effettivamente iniziate nella diretta.
+const superioritaDetta = testo => /superiorità|inferiorità|(?:uomo|uomini|difensore) in (?:più|meno)|(?:sei|cinque) contro (?:sei|cinque|quattro)|vantaggio numerico/iu.test(testo);
+function superioritaRecente(event, history, now) {
+  const capienza=isGoalEvent(event)?2:1;
+  let dette=0;
+  for(let i=history.length-1;i>=0;i--){
+    const ultima=history[i];
+    if(now-ultima.time>12000)break;
+    if((ultima.parts||[ultima]).some(p=>superioritaDetta(p.text)) && ++dette>=capienza)return true;
+  }
+  return false;
+}
+
 function resolvedValue(event, binding) {
   if (typeof binding !== 'string' || !binding) return undefined;
   if (binding.startsWith('roles.')) return event.roles?.[binding.slice(6)];
@@ -81,6 +95,8 @@ function preferredSpeaker(memory, config) {
 export function eligiblePhrase(phrase, event, memory, now, config, history, inComposition = false) {
   if (config.naturalEditorial && event.type === 'pass' && event.subjectIds?.receiver
       && (event.ricevitoreConVoce ?? event.roles?.receiver) && usaCompagno(phrase)) return { ok: false, reason: 'known-receiver' };
+  if (config.rotateDecisiveCalls && inComposition && superioritaDetta(phrase.text)
+      && superioritaRecente(event,history,now)) return {ok:false,reason:'numerical-situation-already-heard'};
   if (!inComposition && phrase.raccordo?.posizione === 'dettaglio') return { ok: false, reason: 'needs-action-opener' };
   if (config.naturalEditorial && phrase.matchEligible === false) return { ok: false, reason: 'editorial-archive' };
   if (config.naturalEditorial && !inComposition && phrase.kind === 'player_name'
@@ -186,6 +202,18 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
     return candidates.filter(candidate => tier(candidate) === bestTier);
   }
   if (config.naturalEditorial) {
+    if (config.rotateDecisiveCalls && history.length && superioritaRecente(event,history,now)) {
+      const altro = pool.filter(c=>!superioritaDetta(c.text));
+      if (altro.length) pool=altro;
+    }
+    if (decisivo && (event.type === 'ordinary_foul' || event.type === 'offensive_foul')) {
+      // La prima spinta o il primo fallo fuori dai sei meritano la causa.
+      // Se il fallo si ripete, ruota anche sulle altre chiamate del fischio
+      // prima di spiegare di nuovo, parola per parola, la stessa regola.
+      const usi = c => memory.timesHeard(c.phrase.speaker,[c.text]);
+      const minimo=Math.min(...pool.map(usi));
+      pool=pool.filter(c=>usi(c)===minimo);
+    }
     if (event.chainId != null && (event.type === 'save' || event.facts?.includes('goal.confirmed'))) {
       // «Dalla boa!» seguito da «Dalla boa, ma c’è il portiere!» descrive due
       // volte lo stesso istante. A può spendere la seconda battuta su ciò che
