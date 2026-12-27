@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+La [v2.18](docs/versioni/v218-telecronaca-diretta.md) aggiunge 1.266 incisioni italiane da abbinare secondo i fatti dell’azione, dà la precedenza al gesto riconoscibile e può pronunciare il punteggio reale dopo la rete. Saltando il replay si può ancora sentire la fine dell’annuncio del gol. Le due voci usano le incisioni locali con le condizioni descritte nelle [regole della telecronaca](docs/regole/telecronaca.md).
+
 Nella [v2.17](docs/versioni/v217-rilancio-portiere.md) il portiere rilancia come nel video di Ale: sul passaggio lungo (niente sotto i 6 m, tutto da 10) esce dall’acqua fino al costume, porta la palla indietro sopra la spalla a braccio quasi teso con l’altra mano avanti sull’acqua, lancia nel punto più alto e ridiscende piano; prima restava basso con la palla sopra la testa. Solo disegno: il passaggio e i suoi tempi non cambiano (`RILANCIO_PORTIERE` in `grafica/rilancio-portiere.js`, `gestoRilancio`, `npm run rilancio-portiere`).
 
 Dalla [v2.16](docs/versioni/v216-installazione-crediti.md) la Home su telefono e tablet propone dopo 10 secondi la guida per aprire il gioco come app. La X ricorda la scelta. Da **Crediti**, accanto a **Informazioni**, si cercano le fonti per argomento.

@@ -5,6 +5,18 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 Nell’ultimo minuto punto a punto si accorciano insieme le attese del passaggio e delle frasi della stessa famiglia. Le registrazioni già partite possono terminare prima della prossima chiamata.
 
+## Racconto dell’azione in diretta
+
+Per una palombella o una beduina si cerca prima una chiamata del gesto. Il nome identifica il tiratore, il ricevitore o il portiere che ha davvero toccato il pallone. Un secondo tiro si lega alla respinta solo finché la stessa squadra raccoglie la palla e conclude nella stessa azione. Sul passaggio alla boa conta il ruolo nella formazione presente in acqua al rilascio. Per annunciare la rimonta servono tutti i gol dal principio della partita e uno svantaggio di almeno due reti dall’ultimo pareggio. Per il sorpasso deve essere cambiata la squadra in vantaggio.
+
+La voce del gol può finire anche se si salta il replay. Il commento sulle immagini si chiude con il replay. Orus può spiegare una parata trattenuta dopo la chiamata del portiere, mentre quel portiere ha ancora il pallone e c’è tempo per ascoltare la lettura. Ogni registrazione aggiunta ha un file locale, i fatti che ne giustificano il testo e l’impronta del file generato.
+
+Quando si pronuncia il risultato, il motore conserva le due cifre all’istante del gol e l’identità della squadra che ha segnato. Dopo «Accorciano!» si legge per prima la squadra che conduce. Con storia incompleta o durante lo spareggio si usano le chiamate adatte a quella fase. La memoria conta le letture effettivamente iniziate per alternare il punteggio e il racconto del gesto. Se gli stessi due giocatori si restituiscono spesso la palla, possono emergere il nome, il lato o un altro dettaglio verificato.
+
+Una coda come «con l’uomo addosso» completa un’informazione diversa dal fatto già annunciato. Al momento della ricezione si misurano il marcatore più vicino, la posizione e la direzione del corpo. L’abbinamento rispetta il soggetto, la durata dei file e il tempo ancora utile nella giocata. Le schede televisive integrali e degli highlights sono documentate nelle [verifiche v2.18](../verifiche/v218/riferimenti-televisivi.md).
+
+La preparazione a connessione lenta alterna i tipi d’azione e i primi nomi delle due squadre. Le nuove letture usano lo stesso archivio locale e i medesimi limiti di memoria del lettore.
+
 ## Presentazione della partita
 
 Nel prepartita le due voci presentano la gara e raccontano episodi documentati delle squadre e dei convocati. I cartelli mostrano i dati di gara anche ad audio spento. Curiosità e notizie di mercato si ascoltano nelle voci dei cronisti. La scelta dei fatti segue l’abbinamento e il calendario della modalità anche mentre cambiano le immagini. Il pronostico confronta le valutazioni delle due formazioni, nelle quali i titolari pesano il doppio delle riserve. Per un trasferimento servono identità, squadra e data coerenti con la partita. Una voce di mercato in carriera richiede un evento esplicito del gioco. Il salto della presentazione chiude le voci e restituisce il canale alla diretta. Una battuta iniziata prosegue attraverso gli stacchi. Prima del primo tuffo il confronto offre le medie gol delle ultime gare nella stessa competizione, fino a cinque per squadra, oppure le reti di due convocati nella stessa competizione ufficiale. Sede e anno identificano il torneo. La fase in acqua resta libera per vedere i tre gruppi. A ogni fotogramma il microfono seleziona la mano più udibile vicino all’azione. Gli ingressi leggeri e quelli energici hanno campioni distinti. Nei tuffi del prepartita l’effetto parte quando le mani del giocatore inquadrato toccano la superficie.

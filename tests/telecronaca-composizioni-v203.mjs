@@ -2,7 +2,8 @@
 // Usa le convocazioni standard, le mani reali, i segnali dell'adapter, due MP3
 // presenti, una primaria scelta dal vero selettore e una finestra di durata utile.
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { createServer } from 'vite';
 import { createCommentaryAdapter } from '../src/telecronaca/adapter.js';
 import { emettiSegnale } from '../src/telecronaca/segnali.js';
@@ -10,38 +11,47 @@ import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 import { applicaCurazione } from '../src/telecronaca/editoriale.js';
 import { creaCompositore, indiceComposizioni } from '../src/telecronaca/composizioni.js';
 import { createMemory } from '../src/telecronaca/memoria.js';
-import { pausaFraIncisioni, compositionWindowMs } from '../src/telecronaca/regia.js';
+import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG } from '../src/telecronaca/regia.js';
 import { eligiblePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
+import { measureMp3Frames } from '../strumenti/assembla-telecronaca-v123.mjs';
+import { verificaRepertorio, esercitaRicezioni } from './repertorio-senza-nomi.mjs';
 
 const json = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
 const manifest = json('src/telecronaca/dati/audio-v123.json');
-const nomi = json('src/telecronaca/dati/nomi-audio-v121.json');
+const nomi = json('src/telecronaca/dati/nomi-audio-v121.json'), nomiInterpretati = json('src/telecronaca/dati/nomi-interpretati.json');
 const catalog = json('src/telecronaca/dati/frasi-audio-v123.json');
-const perId = new Map(), nomiRegistrati = new Map();
-for (const c of [...manifest.clips, ...nomi.clips]) {
-  assert.equal(statSync(new URL('../public/' + c.url.replace(/^\//, ''), import.meta.url)).size, c.bytes);
-  perId.set(c.phraseId, Math.round(c.duration * 1000));
-  if (c.event === 'player_name') nomiRegistrati.set(c.text, perId.get(c.phraseId));
+const diretta = json('src/telecronaca/dati/diretta207.json'), bordovasca = json('src/telecronaca/dati/bordovasca.json');
+const azioni = json('src/telecronaca/dati/azioni-live218.json'), bordocampo = json('src/telecronaca/dati/diretta-estesa218.json');
+const raccordi = existsSync(new URL('../src/telecronaca/dati/raccordi218.json',import.meta.url)) ? json('src/telecronaca/dati/raccordi218.json') : undefined;
+const perId = new Map();
+for (const c of [...manifest.clips, ...nomi.clips, ...nomiInterpretati.clips, ...diretta.clips, ...bordovasca.clips, ...azioni.clips, ...bordocampo.clips, ...raccordi?.clips || []]) {
+  const bytes=readFileSync(new URL('../public/' + c.url.replace(/^\//, ''), import.meta.url));
+  assert.equal(bytes.length,c.bytes,c.id);
+  perId.set(c.phraseId,Math.round(measureMp3Frames(bytes,c.id).duration*1000));
 }
-const durata = p => p.kind === 'player_name' ? nomiRegistrati.get(p.text) : perId.get(p.id);
+const durata = p => perId.get(p.clipId || p.id);
 const normalizza = s => s.toLocaleLowerCase('it').replaceAll('’', "'").replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error' });
 let squadre, regia;
 try {
   const { rosa } = await vite.ssrLoadModule('/src/dati/rose.js');
-  regia = (await vite.ssrLoadModule('/src/telecronaca/avvio.js')).REGIA;
+  const {REGIA,FREQUENZE,FAMIGLIE}=await vite.ssrLoadModule('/src/telecronaca/avvio.js');
+  regia = {...DEFAULT_CONFIG,...REGIA,...FREQUENZE.normale,familyCooldownMs:FAMIGLIE,replayAnalystChance:.85,nameShare:.4};
   squadre = Object.keys(json('src/dati/rose-db.json').tutti).map(codice => ({ codice, rosa: rosa(codice) }));
 } finally { await vite.close(); }
 
 const esempi = new Map();
 const globale = new Set(), senzaNomi = new Set(), perTipo = new Map(), incontri = [];
+let certificatore;
+const soloRepertorio = process.argv.includes('--solo-repertorio');
 const memoria = createMemory();
 const voce = { speaker: 'play_by_play' }, analista = { speaker: 'analyst' };
 assert.ok(pausaFraIncisioni(voce, { ...voce, kind: 'player_name' }) < pausaFraIncisioni(voce, voce));
 assert.ok(pausaFraIncisioni(analista, analista) > pausaFraIncisioni(voce, voce));
 const campione = (codice, id) => `${codice}:${id}`;
 function verificaIncontro(teams, completo) {
-  const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, nomi, teams }).phrases);
+  const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, nomi, nomiInterpretati, teams }).phrases);
+  if(completo)certificatore=verificaRepertorio(frasi,durata,regia);
   const alternative = indiceComposizioni(frasi), componi = creaCompositore(frasi);
   const partita = new Set(), controlli = new Set();
   const giocatori = teams.map((t, i) => t.rosa.map(p => ({ team: i, code: t.codice, identity: campione(t.codice, p.id),
@@ -51,11 +61,13 @@ function verificaIncontro(teams, completo) {
   const state = { matchId: teams.map(t => t.codice).join('-'), gameTime: 0, clock: 160, shotClock: 23, period: 1,
     possession: 0, state: 'play', phase: 'live', score: [0, 0], ball: { state: 'held', shot: {} },
     teams: teams.map((t, i) => ({ idx: i, name: t.codice, goalX: i ? -12.5 : 12.5, players: giocatori[i] })) };
-  const observer = createCommentaryAdapter({ readState: () => state, onEvent: e => { corrente = e; },
+  const observer = createCommentaryAdapter({ readState: () => state, now: () => state.gameTime * 1000, onEvent: e => { corrente = e; },
     subscribeAnnouncements: f => { notifica = f; return () => {}; }, onDebug: e => { if (e.reason === 'adapter-error') errori.push(e.message); } });
   let primaCoppia = false;
   function conta(tipo, soloNome = false) {
     assert.equal(corrente?.type, tipo);
+    if(completo)certificatore.registra(corrente);
+    if (soloRepertorio) { controlli.add(tipo); return; }
     const e = corrente, tipi = [e.type, ...e.alternativeTypes], speaker = tipo === 'replay' ? 'analyst' : 'play_by_play';
     let pool = frasi.filter(p => tipi.includes(p.event) && p.speaker === speaker && (!p.subject || p.subject.id === e.subjectIds[p.subject.role]));
     const centro = e.type === 'pass' && e.facts.includes('pass.centerReception');
@@ -126,12 +138,24 @@ function verificaIncontro(teams, completo) {
       if (p.ruolo === 1) { tira(p, 'sciarpa', 2); conta('shot', !completo); }
     }
     if (completo) {
+      // Apertura del portiere, appoggio di ritorno e nuovo rilancio. Si ascolta
+      // il destinatario effettivo anche quando lo scambio cambia direzione.
+      for (const team of [0, 1]) {
+        const portiere = giocatori[team].find(p => p.isGK), esterno = giocatori[team].find(p => p.ruolo > 1);
+        for (const lato of [-1, 1]) {
+          passaggio(team, portiere, esterno, [-10, 0], [3, lato * 6]);
+          assert.ok(corrente.facts.includes('pass.goalkeeperOutlet'));
+          passaggio(team, esterno, portiere, [3, lato * 6], [-10, 0]);
+          assert.ok(corrente.facts.includes('pass.directReturnToSender'));
+        }
+      }
       // Una sequenza coerente di punteggi per verificare pareggio, sorpasso e
       // massimo vantaggio attraverso le stesse notifiche native che generano i replay.
       const gesti = ['sciarpa', 'polso', 'beduina', 'torsione', 'colonnello', 'shot', 'rovesciata', 'schizzo'];
-      const parziale = [0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0];
+      const parziale = [0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0,
+        1, 1, 1, 0, 1, 0, 0, 0];
       for (const [i, team] of parziale.entries()) {
-        state.gameTime += 27; state.clock = 180 - state.gameTime % 180; state.period = 1 + Math.floor(state.gameTime / 180);
+        state.gameTime += 22; state.clock = 180 - state.gameTime % 180; state.period = 1 + Math.floor(state.gameTime / 180);
         const gesto = gesti[i % gesti.length], boa = ['sciarpa', 'beduina', 'rovesciata'].includes(gesto);
         const p = giocatori[team].find(g => boa ? g.ruolo === 1 : g.ruolo > 1); p.goals++;
         const shot = tira(p, gesto, boa || gesto === 'schizzo' ? 3.2 : 8.6,
@@ -178,6 +202,12 @@ function verificaIncontro(teams, completo) {
     }
   } finally { observer.dispose(); }
   assert.deepEqual(errori, []);
+  if (completo) {
+    esercitaRicezioni(teams, certificatore.registra);
+    const acquisita = JSON.parse(gunzipSync(readFileSync(new URL('./riferimenti/repertorio-ita-hun.json.gz', import.meta.url))));
+    assert.deepEqual(acquisita.squadre, teams.map(t=>t.codice));
+    for (const { evento, finestraMs } of acquisita.eventi) certificatore.registra(evento, null, finestraMs);
+  }
   incontri.push({ squadra: state.matchId, coppie: partita.size });
 }
 // Anche quando entrambe le clip esistono, un incipit ribattuto, una seconda
@@ -212,12 +242,24 @@ function guardieDellaCoppia() {
 }
 guardieDellaCoppia();
 const coppie = ['ITA', 'HUN', ...squadre.map(t => t.codice).filter(c => !['ITA', 'HUN'].includes(c))];
-for (let i = 0; i < coppie.length; i += 2) verificaIncontro(coppie.slice(i, i + 2).map(c => squadre.find(t => t.codice === c)), i === 0);
-assert.ok(globale.size >= 10000, String(globale.size));
-assert.ok(senzaNomi.size >= 800, String(senzaNomi.size));
-// Un tiro può essere interrotto dal suo esito: anche senza contare i tiri
-// esistono diecimila combinazioni su passaggi che si possono tenere in acqua.
-assert.ok(perTipo.get('pass').size >= 10000);
+for (let i = 0; i < (soloRepertorio ? 2 : coppie.length); i += 2) verificaIncontro(coppie.slice(i, i + 2).map(c => squadre.find(t => t.codice === c)), i === 0);
+if (!soloRepertorio) {
+  assert.ok(globale.size >= 10000, String(globale.size));
+  assert.ok(senzaNomi.size >= 800, String(senzaNomi.size));
+  assert.ok(perTipo.get('pass').size >= 10000);
+}
 if (process.argv.includes('--esempi')) console.log(Object.fromEntries(esempi));
-console.log(JSON.stringify({ distinte: globale.size, senzaCognomi: senzaNomi.size, italiaUngheria: incontri[0].coppie,
+const rapporto = certificatore.rapporto();
+const destinazione = process.argv.find(arg => arg.startsWith('--rapporto='))?.slice(11);
+if (destinazione) writeFileSync(destinazione, JSON.stringify(rapporto, null, 2) + '\n');
+console.log('Repertorio di partita senza nomi o tabelloni', JSON.stringify({
+  distinte: rapporto.distinte, composte: rapporto.composte, perEvento: rapporto.perEvento,
+}));
+if (!soloRepertorio) console.log(JSON.stringify({ distinte: globale.size, senzaCognomi: senzaNomi.size, italiaUngheria: incontri[0].coppie,
   eventi: Object.fromEntries([...perTipo].map(([tipo, testi]) => [tipo, testi.size])) }));
+assert.ok(rapporto.distinte >= 10000, `Solo ${rapporto.distinte} battute con testi distinti su Italia–Ungheria`);
+for (const fatto of ['receiverCloselyMarked','receiverDoubleMarked','receiverInSpace','receiverFacingGoal','wideReception',
+  'centralLane','gainsDepth','goesBack','shortConfirmed','latePossession','receiverLeftHanded','returnedToKeeper',
+  'fromWing','diagonal','attackingHalf','defensiveHalf','attackingExtraMan','shortHanded','doubleCenter','fiveAgainstFive']) {
+  assert.ok(rapporto.ricezioniOsservate.includes('pass.' + fatto), 'Manca uno scenario fisico per ' + fatto);
+}

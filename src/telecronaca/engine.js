@@ -1,18 +1,22 @@
+import { aspettiGiaRaccontati } from './dialogo.js';
 import { createMemory } from './memoria.js';
 import { isMeaningfulPassPhrase, topicForPhrase } from './argomenti.js';
-import { creaCompositore } from './composizioni.js';
+import { creaCompositore, golDiSoloPunteggio } from './composizioni.js';
 import { eligiblePhrase, resolvePhrase, selectPhrase } from './selettore.js';
 import { EVENTO_STORICO, finestraStoricaValida, preferenzaStorica, schedaStoricaAmmessa } from './storico.js';
 import { createScheduler } from './scheduler.js';
-import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
+import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isShotOutcome, isShotRelease, isUrgentEvent, keeperAnalysisWindow, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
 
 // Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
 // Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
 export function createCommentaryEngine({ phrases = [], clock = () => 0, output, config = {}, onDebug, onWake } = {}) {
   let settings = { ...DEFAULT_CONFIG, ...config };
   const catalog = immutableSnapshot(phrases);
+  const analisiDopoGol = catalog.filter(p => p.speaker === 'analyst' && isGoalEvent({ type: p.event })
+    && p.editorialKind === 'analysis' && p.requiredFacts?.includes('goal.confirmed') && p.requiredFacts.length > 1);
   const compose = output?.supportsCompositions ? creaCompositore(catalog) : null;
-  const byId = compose ? new Map(catalog.map(p => [p.id, p])) : null;
+  const haTabellone = catalog.some(p => p.semanticGroup === 'gol:tabellone');
+  const byId = new Map(catalog.map(p => [p.id, p]));
   const letture = new Map();
   for (const p of catalog) {
     if (!p.delivery || !p.subject) continue;
@@ -68,14 +72,25 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     if (queue.length) report({ reason, dropped: queue.length });
     queue = [];
   }
+  function skipReplay() {
+    // Salta chiude il commento delle immagini. Il gol della diretta può
+    // completarsi o partire se sta ancora caricando e il punteggio è attuale.
+    const time = now();
+    const liveGoal = (event, playing) => !event.highlight && isGoalEvent(event)
+      && !staleReason(event, context, time, settings, { playing });
+    const current = scheduler.getActive()?.utterance;
+    queue = queue.filter(item => !item.analysis && liveGoal(item.event, false));
+    if (current && !(current.speaker === 'play_by_play' && liveGoal(current.sourceEvent, true))) scheduler.stop('replay-skipped');
+    if (queue.length) wake();
+  }
   const replayRoutine = new Set(['pass', 'substitution_completed', 'player_returned', 'goalkeeper_restart', 'ordinary_foul', 'shot_clock_low']);
   const replayFocus = event => settings.naturalEditorial && context.phase === 'replay' && replayRoutine.has(event.type);
-  const editorialPriority = item => settings.naturalEditorial && item.event.type === 'replay' ? 65
+  const editorialPriority = item => item.afterGoal ? 66 : settings.naturalEditorial && item.event.type === 'replay' ? 65
     : item.analysis ? Math.min(item.event.priority, 50) : item.event.priority;
   function sortQueue() { queue.sort((a, b) => editorialPriority(b) - editorialPriority(a) || a.event.sequence - b.event.sequence); }
   function shortShotTail(active, time) {
     if (!settings.naturalEditorial || active?.utterance.speaker !== 'play_by_play'
-        || ![active.utterance.sourceEvent.type, ...active.utterance.sourceEvent.alternativeTypes].includes('shot')) return false;
+        || !isShotRelease(active.utterance.sourceEvent)) return false;
     let duration;
     try { duration = output?.durationMs?.(active.utterance); } catch { return false; }
     const remaining = duration - (time - active.startedAt);
@@ -91,7 +106,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     if (active) {
       if (replayFocus(active.utterance.sourceEvent)) { yieldVoice('replay-focus'); return; }
       if (active.utterance.speaker === 'analyst' && active.utterance.eventType !== EVENTO_STORICO && active.utterance.sourceEvent.context.phase === 'live'
-          && context.phase === 'live' && context.quietAnalysisAllowed === false) {
+          && context.phase === 'live' && context.quietAnalysisAllowed === false
+          && !keeperAnalysisWindow(active.utterance.sourceEvent, context)) {
         yieldVoice('analysis-window-closed');
         return;
       }
@@ -131,6 +147,18 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     }
     return ms;
   }
+  function risultatoAppenaDetto(event) {
+    if (!haTabellone || event.highlight || !isGoalEvent(event)) return false;
+    const storia = memory.getHistory();
+    for (let i = storia.length - 1; i >= 0; i--) {
+      const chiamata = storia[i];
+      if (chiamata.period !== event.context.period) break;
+      if (chiamata.speaker === 'play_by_play' && isGoalEvent({ type: chiamata.eventType })) {
+        return chiamata.topic === 'gol:tabellone' || chiamata.parts?.some(p => p.topic === 'gol:tabellone');
+      }
+    }
+    return false;
+  }
   function composedUtterance(base, phrase, selectionSettings, time) {
     const event = base.sourceEvent;
     if (!settings.composeCalls || !compose || event.type === EVENTO_STORICO) return base;
@@ -154,7 +182,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       parts.set(candidate, part);
       return true;
     }
-    const pair = compose({ phrase, event, accetta, random: memory.random,
+    const pair = compose({ phrase, event, accetta, random: memory.random, leggiPunteggio: !risultatoAppenaDetto(event),
       usi: p => memory.timesHeard(base.speaker, [p.text]),
       usiCoppia: pair => memory.timesHeard(base.speaker, pair.map(p => p.text)),
     });
@@ -163,6 +191,17 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     return Object.freeze({ ...base, parts: recordings, text: recordings.map(p => p.text).join(' ') });
   }
   function preparaChiamata(event, selected, pool, config, time) {
+    if (haTabellone && config.naturalEditorial && !event.highlight && selected.phrase.semanticGroup !== 'gol:tabellone'
+        && golDiSoloPunteggio(selected.phrase) && !risultatoAppenaDetto(event)) {
+      const history = memory.getHistory();
+      const numero = pool.find(p=>p.semanticGroup==='gol:tabellone' && eligiblePhrase(p,event,memory,time,config,history).ok);
+      if (numero) {
+        const pronto = scheduler.availability(recordedPart(numero,numero.text));
+        if (!pronto || (pronto === 'clip-not-ready' && scheduler.availability(recordedPart(selected.phrase,selected.text)) === 'clip-not-ready')) {
+          selected = {phrase:numero,text:numero.text};
+        }
+      }
+    }
     const base = candidateUtterance(event, selected);
     const utterance = composedUtterance(base, selected.phrase, config, time);
     let scelta = { selected, base, utterance };
@@ -212,6 +251,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       sortQueue();
       for (let index = 0; index < queue.length; index++) {
         const item = queue[index], event = item.event;
+        // Il tempo complessivo di esultanza e immagini è pubblicato dalla regia
+        // della piscina. Si può prendere la parola già in diretta e attraversare
+        // lo stacco; quando la partita riprende la finestra si chiude.
+        if (item.afterGoal && !(context.phase === 'pause' && context.replay?.phase === 'diretta'
+            || context.phase === 'replay' && context.replayChainId === event.chainId)) continue;
         const historical = event.type === EVENTO_STORICO;
         if (historical && (queue.length !== 1 || !finestraStoricaValida(event, context))) {
           queue.splice(index--, 1); report({ reason: 'history-window-closed', eventId: event.id }); continue;
@@ -244,7 +288,18 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // La chiamata del fatto appartiene sempre ad A. B può solo rispondere
         // al medesimo fatto/catena, nella successiva finestra editoriale.
         const types = new Set([event.type, ...event.alternativeTypes]);
-        let pool = catalog.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
+        const source = item.afterGoal ? analisiDopoGol : catalog;
+        let pool = source.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
+        if (!analysis && risultatoAppenaDetto(event)) {
+          const history = memory.getHistory();
+          const alternative = pool.filter(p=>p.semanticGroup !== 'gol:tabellone');
+          const pronta = alternative.some(p=>{
+            if (item.failedClips?.has(p.id)) return false;
+            const lettura = eligiblePhrase(p,event,memory,time,selectionSettings,history);
+            return lettura.ok && !scheduler.availability(recordedPart(p,lettura.text));
+          });
+          if (pronta) pool = alternative;
+        }
         if (historical) pool = pool.filter(phrase => schedaStoricaAmmessa(phrase, context, heardHistoryNotes, time, settings.historyFrequency));
         if (linkedReplay && !item.analysis && !pool.some(phrase => {
           const resolved = resolvePhrase(phrase, event);
@@ -274,13 +329,15 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           });
           if (ready.length) pool = ready;
         }
+        const dettiDaA = analysis && !historical && settings.naturalEditorial
+          ? aspettiGiaRaccontati(event, memory.getHistory(), byId) : null;
         let delayed = false;
         while (pool.length) {
           const rejected = new Set();
           if (item.pending && (!pool.includes(item.pending.selected.phrase)
               || !memory.canUse(item.pending.selected.phrase, time, selectionSettings).ok)) item.pending = null;
           let selected = item.pending?.selected || selectPhrase({ phrases: pool, event, memory, now: time, config: selectionSettings,
-            speaker: analysis ? 'analyst' : undefined,
+            speaker: analysis ? 'analyst' : undefined, dettiDaA,
             relevance: historical ? phrase => preferenzaStorica(phrase, context, heardHistoryNotes, settings.recentHistoryEpisodes) : undefined,
             onReject: (phrase, reason) => { rejected.add(phrase.id); report({ reason, eventId: event.id, phraseId: phrase.id }); } });
           // I fatti dell’evento non cambiano: non rivalutare ogni scarto per
@@ -310,7 +367,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
               report({ reason: 'highlight-window-too-short', eventId: event.id, phraseId: selected.phrase.id }); continue;
             }
           }
-          if (settings.fitReplayWindow && context.phase === 'replay' && (analysis || event.type === 'replay')) {
+          if (item.afterGoal || (settings.fitReplayWindow && context.phase === 'replay' && (analysis || event.type === 'replay'))) {
             let duration;
             try { duration = output?.durationMs?.(utterance); } catch { duration = null; }
             if (!Number.isFinite(context.replay?.remainingMs) || !Number.isFinite(duration) || duration <= 0) {
@@ -384,15 +441,17 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             text: utterance.parts?.[0].text ?? utterance.text, priority: utterance.priority, chainId: utterance.chainId,
             context: { score: event.context.score, period: event.context.period, clock: event.context.clock, phase: event.context.phase } });
           // B resta sullo stesso fatto/catena. Solo l'analisi di principio dopo
-          // un passaggio ha una finestra propria, mai il play-by-play del tiro.
+          // un passaggio o una presa sicura ha una finestra propria.
           const followChance = ratio >= 1 ? 1 : ratio / (1 - ratio);
+          const afterGoal = settings.preferReplayAnalysis && isGoalEvent(event);
+          const replies = afterGoal ? analisiDopoGol : catalog;
           if (!item.analysis && !event.highlight && utterance.speaker === 'play_by_play'
-              && !(settings.preferReplayAnalysis && isGoalEvent(event))
-              && catalog.some(phrase => phrase.speaker === 'analyst' && [event.type, ...event.alternativeTypes].includes(phrase.event))
+              && replies.some(phrase => phrase.speaker === 'analyst' && types.has(phrase.event)
+                && (!afterGoal || resolvePhrase(phrase, event).ok))
               && memory.random() < followChance) {
-            const followEvent = event.type === 'pass'
+            const followEvent = event.type === 'pass' || keeperAnalysisWindow(event, context)
               ? immutableSnapshot({ ...event, commentaryAnalysis: true, ttl: 6500, expiresAt: event.time + 6500 }) : event;
-            queue.push({ event: followEvent, analysis: true });
+            queue.push({ event: followEvent, analysis: true, afterGoal });
             sortQueue();
             while (queue.length > limit(settings.queueLimit, 24)) report({ reason: 'queue-limit', eventId: queue.pop().event.id });
           }
@@ -430,14 +489,28 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       return true;
     }
     const active = scheduler.getActive()?.utterance;
+    const newRelease = isShotRelease(prepared);
+    if (settings.naturalEditorial && (newRelease || isShotOutcome(prepared))) {
+      // Una sola palla: quando arriva il secondo tiro, il microfono segue la
+      // ribattuta. Un precedente intervento in attesa di decodifica decade.
+      const superseded = event => !event.highlight && (isShotRelease(event) || (newRelease && isShotOutcome(event)));
+      queue = queue.filter(item => {
+        if (!superseded(item.event)) return true;
+        report({ reason: 'shot-superseded', eventId: item.event.id });
+        return false;
+      });
+      if (newRelease && active && superseded(active.sourceEvent)) {
+        yieldVoice('next-shot', 'azione');
+      }
+    }
     if (settings.naturalEditorial && isUrgentEvent(prepared) && active?.sourceEvent.type === 'pass') {
       yieldVoice('ordinary-action-interrupt', precedence(prepared));
     }
-    if (active?.parts && [active.sourceEvent.type, ...active.sourceEvent.alternativeTypes].includes('shot')
-        && ['save', 'penalty_saved', 'shootout_save', 'post', 'crossbar', 'throw_in', 'block'].includes(prepared.type)
+    if (active && (settings.naturalEndings || active.parts) && isShotRelease(active.sourceEvent)
+        && (isShotOutcome(prepared) || prepared.type === 'throw_in')
         && !shortShotTail(scheduler.getActive(), time)) yieldVoice('shot-outcome-interrupt', precedence(prepared));
     if (active?.speaker === 'analyst' && context.phase === 'live'
-        && (prepared.type === 'shot' || prepared.alternativeTypes.includes('shot') || (prepared.priority >= 50 && prepared.priority < 75))) {
+        && (newRelease || (prepared.priority >= 50 && prepared.priority < 75))) {
       yieldVoice('action-interrupt', precedence(prepared));
     }
     if (prepared.type !== EVENTO_STORICO) queue = queue.filter(item => item.event.type !== EVENTO_STORICO);
@@ -477,7 +550,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     report({ reason: 'reset', matchId });
   }
   return Object.freeze({
-    push, setContext, pump, reset, clear,
+    push, setContext, pump, reset, clear, skipReplay,
     setEnabled(value) { if (disposed) return; enabled = !!value; if (!enabled) clear('disabled'); },
     setPaused(value) { if (disposed) return; paused = !!value; if (paused) clear('paused'); },
     configure(next = {}) {

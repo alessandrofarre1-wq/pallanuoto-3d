@@ -19,6 +19,21 @@ const save = path.resolve(option('salva', `/workspace/telecronaca-v123/${label}.
 const dist = path.resolve(option('dist', path.join(root, 'dist')));
 await fs.access(path.join(dist, 'index.html'));
 await fs.mkdir(path.dirname(save), { recursive: true });
+// Il pubblico, i fischi e la nuotata condividono l’AudioContext con le voci.
+// Identifica il file realmente decodificato anche nella seconda parte di una battuta.
+const cartellaDati = path.join(root, 'src/telecronaca/dati');
+const impronte = new Map(), lunghezze = new Set();
+for (const nome of await fs.readdir(cartellaDati)) {
+  if (!nome.endsWith('.json')) continue;
+  const { clips = [] } = JSON.parse(await fs.readFile(path.join(cartellaDati, nome), 'utf8'));
+  for (const clip of clips) {
+    if (!clip.sha256 || !clip.text || !clip.speaker) continue;
+    lunghezze.add(clip.bytes);
+    const elenco = impronte.get(clip.sha256) || [];
+    if (!elenco.some(c => c.id === clip.id)) elenco.push({ id: clip.id, text: clip.text, speaker: clip.speaker });
+    impronte.set(clip.sha256, elenco);
+  }
+}
 const server = await preview({ root, build: { outDir: dist }, logLevel: 'warn', preview: { host: '127.0.0.1', port: 4395, strictPort: true } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext({ viewport: { width: 844, height: 390 } });
@@ -27,7 +42,21 @@ const pageErrors = [], externalRequests = [];
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('request', request => { if (new URL(request.url()).origin !== new URL(server.resolvedUrls.local[0]).origin) externalRequests.push(request.url()); });
 try {
-  await page.addInitScript(seedValue => {
+  await page.addInitScript(({ seedValue, impronte, lunghezze }) => {
+    const registrazioni = new Map(impronte), dimensioni = new Set(lunghezze), voci = new WeakMap();
+    const originale = BaseAudioContext.prototype.decodeAudioData;
+    BaseAudioContext.prototype.decodeAudioData = function (bytes, ...callbacks) {
+      // digest copia i byte prima che decodeAudioData prenda possesso del buffer.
+      const hash = dimensioni.has(bytes.byteLength) ? crypto.subtle.digest('SHA-256', bytes) : null;
+      const decoded = originale.call(this, bytes, ...callbacks);
+      if (!hash) return decoded;
+      return Promise.all([decoded, hash]).then(([buffer, digest]) => {
+        const chiave = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        const letture = registrazioni.get(chiave);
+        if (letture) voci.set(buffer, letture);
+        return buffer;
+      });
+    };
     let randomSeed = seedValue;
     window.__rnd = () => {
       randomSeed = randomSeed + 0x6D2B79F5 | 0;
@@ -37,7 +66,7 @@ try {
     };
     window.__liveResetSeed = () => { randomSeed = seedValue; };
     localStorage.setItem('waterpolo7-telecronaca-v1', JSON.stringify({ enabled: true, volume: .8, frequency: 'normale' }));
-    const captures = new Map(), audioEvents = [];
+    const captures = new Map(), audioEvents = [], vociSenzaBattuta = [];
     const originalConnect = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (...args) {
       const result = originalConnect.apply(this, args);
@@ -61,11 +90,18 @@ try {
         let record;
         source.start = function (...startArgs) {
           const current = window.__pallanuoto?.telecronaca?.getDebug().engine?.active;
-          if (current) {
-            record = { sequence: audioEvents.length, phraseId: current.phraseId, eventId: current.eventId,
-              speaker: current.speaker, text: current.text, kind: current.kind ?? null,
+          const possibili = voci.get(source.buffer);
+          if (possibili) {
+            const parte = (current?.parts || (current ? [current] : [])).find(p => possibili.some(c => c.text === p.text && c.speaker === p.speaker));
+            if (!parte) {
+              vociSenzaBattuta.push({ file: possibili.map(c => c.id), istante: ctx.currentTime });
+              return start.apply(this, startArgs);
+            }
+            const clip = possibili.find(c => c.text === parte.text && c.speaker === parte.speaker);
+            record = { sequence: audioEvents.length, phraseId: parte.phraseId, clipId: clip.id, eventId: current.eventId,
+              speaker: parte.speaker, text: parte.text, kind: parte.kind ?? null,
               chainId: current.chainId, eventType: current.sourceEvent?.type,
-              subjectId: current.subjectId ?? null, sourceEventTime: current.sourceEvent?.time,
+              subjectId: parte.subjectId ?? null, sourceEventTime: current.sourceEvent?.time,
               sourceEvent: current.sourceEvent, startedAt: performance.now(), audioStartedAt: ctx.currentTime,
               bufferDuration: source.buffer?.duration ?? null, bufferRate: source.buffer?.sampleRate ?? null,
               stoppedAt: null, audioStoppedAt: null, endedAt: null, audioEndedAt: null };
@@ -74,7 +110,7 @@ try {
           return start.apply(this, startArgs);
         };
         source.stop = function (...stopArgs) {
-          if (record && record.stoppedAt == null) { record.stoppedAt = performance.now(); record.audioStoppedAt = ctx.currentTime; }
+          if (record && record.stoppedAt == null) { record.stoppedAt = performance.now(); record.audioStoppedAt = Math.max(ctx.currentTime, Number(stopArgs[0]) || 0); }
           return stop.apply(this, stopArgs);
         };
         source.addEventListener('ended', () => {
@@ -87,7 +123,7 @@ try {
     window.AudioContext = Wrapped;
     if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
     window.__liveCapture = {
-      captures, audioEvents,
+      captures, audioEvents, vociSenzaBattuta,
       start() { for (const c of captures.values()) if (c.recorder.state === 'inactive') { c.started = performance.now(); c.recorder.start(1000); } },
       async stop() {
         const files = [];
@@ -102,9 +138,9 @@ try {
         return files;
       },
     };
-  }, seed);
-  await page.goto(server.resolvedUrls.local[0] + '?debugTelecronaca=1');
-  await page.waitForFunction(() => window.__pallanuoto?.modelloPronto && window.__pallanuoto?.telecronaca, null, { timeout: 60000, polling: 100 });
+  }, { seedValue: seed, impronte: [...impronte], lunghezze: [...lunghezze] });
+  await page.goto(server.resolvedUrls.local[0] + '?debugTelecronaca=1', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.waitForFunction(() => window.__pallanuoto?.modelloPronto && window.__pallanuoto?.telecronaca, null, { timeout: 120000, polling: 100 });
   await page.evaluate(({ noDrawing, noGpu }) => {
     const H = window.__pallanuoto;
     if (noGpu) H.renderer.render = () => {};
@@ -117,7 +153,7 @@ try {
   await page.waitForFunction(() => {
     const d = window.__pallanuoto.telecronaca.getDebug();
     return d.audio?.prepared && d.audio?.manifestClips > 0 && d.audio?.availableClips === d.audio?.manifestClips && d.audio?.complete !== false;
-  }, null, { timeout: 60000, polling: 100 });
+  }, null, { timeout: 120000, polling: 100 });
   const initial = await page.evaluate(({ noDrawing, noGpu }) => {
     const H = window.__pallanuoto;
     if (noGpu) H.renderer.render = () => {};
@@ -161,7 +197,7 @@ try {
       score: H.teams.map(t => t.score), bodyCount: H.allPlayers.length,
       gpu: { calls: H.renderer.info.render.calls, triangles: H.renderer.info.render.triangles },
       debug: H.telecronaca.getDebug() };
-    return { trace: window.__liveTrace, audioEvents: window.__liveCapture.audioEvents, audioFiles, endedAt, final };
+    return { trace: window.__liveTrace, audioEvents: window.__liveCapture.audioEvents, vociSenzaBattuta: window.__liveCapture.vociSenzaBattuta, audioFiles, endedAt, final };
   });
   const audioFiles = [];
   for (let i = 0; i < output.audioFiles.length; i++) {
@@ -176,7 +212,7 @@ try {
     const playedSeconds = clip.stoppedAt == null && clip.endedAt == null ? null : Math.min(duration, elapsed);
     const stopLog = output.trace.logs.find(e => e.eventId === clip.eventId && e.phraseId === clip.phraseId
       && e.time >= clip.startedAt && !['played', 'clip-warming', 'silence-gap', 'family-cooldown', 'phrase-cooldown'].includes(e.reason));
-    return { ...clip, playedSeconds, completed: clip.stoppedAt == null && clip.endedAt != null,
+    return { ...clip, playedSeconds, completed: clip.endedAt != null && playedSeconds + .08 >= duration,
       cut: playedSeconds != null && playedSeconds + .08 < duration, stopReason: stopLog?.reason ?? null,
       onsetLatencyMs: Number.isFinite(clip.sourceEventTime) ? clip.startedAt - clip.sourceEventTime : null };
   });
@@ -200,6 +236,7 @@ try {
   delete report.audioFiles; report.audioFiles = audioFiles;
   await fs.writeFile(save, JSON.stringify(report, null, 2) + '\n');
   assert.deepEqual(pageErrors, []); assert.deepEqual(externalRequests, []);
+  assert.deepEqual(output.vociSenzaBattuta, [], 'File vocali riprodotti senza una battuta riconosciuta');
   assert.equal(output.final.bodyCount, 14); assert.ok(clips.length > 0);
   console.log('PASS sonda live:', JSON.stringify(summary));
   console.log('Report:', save);

@@ -102,18 +102,29 @@ try{
     await until(()=>voce.ended);
     const breve=plans.at(-1);
 
+    // Il tasto salta le immagini. Seguiamo la registrazione effettiva già
+    // partita in diretta, anche se la regia televisiva è passata al replay.
+    async function golESalto(salta) {
+      reset();emit('goal');const voce=sources.at(-1);
+      await until(()=>ctx.currentTime-voce.start>=.18);
+      engine.setContext({...context(),phase:'replay',replay:{id:3,phase:'replay',remainingMs:3000}});
+      salta();
+      await until(()=>voce.ended);
+      return {interaMs:Math.round(voce.duration*1000), ascoltataMs:Math.round(((voce.nativeStop??voce.start+voce.duration)-voce.start)*1000)};
+    }
+    const saltoGol={prima:await golESalto(()=>engine.clear('replay-skipped')),dopo:await golESalto(()=>engine.skipReplay())};
     const immediate={};
     for(const action of ['pause','salta','muto']){
       reset();audio.setVolume(.8);emit('pass');
       await wait(55);const started=clock();
       if(action==='pause')engine.setPaused(true);
-      else if(action==='salta')engine.clear('replay-skipped');
+      else if(action==='salta')engine.skipReplay();
       else audio.setVolume(0);
       immediate[action]={delayMs:clock()-started,active:audio.getMetrics().activeSources};
       await until(()=>active===0);
     }
     engine.dispose();audio.dispose();await ctx.close();
-    return {before,after,lastWords,urgent,silence,breve,immediate,peak};
+    return {before,after,lastWords,urgent,silence,breve,saltoGol,immediate,peak};
   },{phrases,clips});
   assert.ok(result.before.playedMs<450);
   assert.ok(Math.abs(result.after.playedMs-result.after.fullMs)<100);
@@ -127,6 +138,8 @@ try{
   assert.equal(result.silence.mode,'pausa');
   assert.ok(result.silence.positionMs>350&&result.silence.positionMs<580);
   assert.equal(result.breve.mode,'intera');assert.ok(result.breve.delayMs<=580);
+  assert.ok(result.saltoGol.prima.ascoltataMs<result.saltoGol.prima.interaMs);
+  assert.equal(result.saltoGol.dopo.ascoltataMs,result.saltoGol.dopo.interaMs);
   assert.equal(result.peak,1);
   for(const stop of Object.values(result.immediate)){assert.equal(stop.active,0);assert.ok(stop.delayMs<25);}
   console.log('PASS fine delle parole e precedenza al gol su Web Audio',JSON.stringify(result));

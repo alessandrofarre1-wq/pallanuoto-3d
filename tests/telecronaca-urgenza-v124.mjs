@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
+import { aspettiGiaRaccontati, aggiungeUnAspetto } from '../src/telecronaca/dialogo.js';
+import { analystAllowed } from '../src/telecronaca/regia.js';
 
 let cases = 0;
 async function test(name, fn) { await fn(); cases++; console.log(`PASS ${name}`); }
@@ -119,5 +121,150 @@ await test('il replay lascia spazio a B anziché raccontare un cambio ordinario'
   f.push('r', 'replay', { context: replay, chainId: 'goal-chain' }); f.engine.pump();
   assert.equal(f.calls[1].stopped, true); assert.equal(f.calls[2].u.phraseId, 'analisi');
   assert.ok(f.engine.getDebug().log.some(e => e.reason === 'replay-focus'));
+});
+const flight = (revision, releaseKey) => ({...base, ball:{state:'flight',kind:'shot',shot:{revision,releaseKey}}});
+await test('un rimbalzo conserva lo stesso tiro in attesa, un altro rilascio lo sostituisce', () => {
+  const f=fixture([phrase('tira','shot')]);
+  const primo=flight(10,'primo');
+  f.engine.setContext(primo);f.push('uno','shot',{context:primo});
+  f.setTime(200);f.engine.setContext(flight(11,'primo'));f.engine.pump();
+  assert.equal(f.calls[0]?.u.eventId,'uno','stesso volo dopo il contatto con l’acqua');
+  // Due conclusioni dalla stessa posizione possono avere la stessa impronta.
+  const g=fixture([phrase('tira','shot')]);
+  g.engine.setContext(primo);g.push('uno','shot',{context:primo});
+  const secondo=flight(12,'primo');
+  g.setTime(200);g.engine.setContext(secondo);g.push('due','shot',{context:secondo});g.engine.pump();
+  assert.deepEqual(g.calls.map(c=>c.u.eventId),['due']);
+  const diverso=fixture([phrase('tira','shot')]);
+  diverso.engine.setContext(primo);diverso.push('uno','shot',{context:primo});
+  diverso.engine.setContext(flight(10,'altro-tiratore'));diverso.engine.pump();
+  assert.equal(diverso.calls.length,0,'impronte diverse anche se il numero coincide');
+});
+await test('la ribattuta supera la vecchia respinta, il muro supera un tiro non ancora chiamato', async () => {
+  let ready=false,finish;
+  const f=fixture([phrase('tira','shot'),phrase('respinta','save')],{
+    canPlay:()=>ready || 'clip-not-ready',warm:()=>new Promise(resolve=>{finish=()=>{ready=true;resolve(true)};})
+  });
+  f.push('respinta-prima','save',{ttl:3500});f.engine.pump();
+  const tiro=flight(9,'ribattuta');
+  f.setTime(200);f.engine.setContext(tiro);f.push('nuovo-tiro','shot',{context:tiro});finish();await Promise.resolve();f.engine.pump();
+  assert.deepEqual(f.calls.map(c=>c.u.eventId),['nuovo-tiro']);
+  assert.ok(f.engine.getDebug().log.some(e=>e.reason==='shot-superseded'&&e.eventId==='respinta-prima'));
+  const g=fixture([phrase('tira','shot'),phrase('murata','block')]);
+  g.engine.setContext(tiro);g.push('rilascio','shot',{context:tiro});
+  g.setTime(120);g.push('braccio-difensore','block',{context:tiro});g.engine.pump();
+  assert.deepEqual(g.calls.map(c=>c.u.eventId),['braccio-difensore']);
+});
+await test('Salta conserva un gol confermato in attesa e scarta la lettura delle immagini', async () => {
+  let pronta=false,sblocca;
+  const f=fixture([phrase('rete','goal'),phrase('rivediamo','replay')],{
+    canPlay:()=>pronta||'clip-not-ready',warm:()=>new Promise(resolve=>{sblocca=()=>{pronta=true;resolve(true)};})
+  });
+  const segnata={...base,phase:'pause',state:'stop',score:[1,0]};
+  f.engine.setContext(segnata);f.push('rete-a','goal',{context:segnata,ttl:9000});f.engine.pump();
+  const replay={...segnata,phase:'replay',replay:{id:5,phase:'replay',remainingMs:3000}};
+  f.engine.setContext(replay);f.push('film','replay',{context:replay,replayId:5});
+  f.engine.skipReplay();
+  assert.deepEqual(f.engine.getDebug().queue.map(item=>item.event.id),['rete-a']);
+  sblocca();await Promise.resolve();f.engine.setContext({...segnata,phase:'live',state:'play'});f.engine.pump();
+  assert.deepEqual(f.calls.map(c=>c.u.eventId),['rete-a']);
+  f.engine.setPaused(true);
+  assert.equal(f.calls[0].stopped,true,'la pausa richiesta ferma anche il gol');
+});
+await test('Orus risponde a una parata trattenuta e lascia libera la ripartenza', () => {
+  const a=phrase('afferra','save'),b={...phrase('lettura','save'),speaker:'analyst',requiredFacts:['shot.distanceAtReleaseAboveConfiguredLongRangeThreshold']};
+  const held={...base,state:'play',quietAnalysisAllowed:false,quietKeeperOutlet:true,ball:{state:'held',holder:{identity:'HUN:1'}}};
+  const facts=['save.heldConfirmed','shot.distanceAtReleaseAboveConfiguredLongRangeThreshold'];
+  function presa(contesto=held,fatti=facts) {
+    const f=fixture([a,b]);
+    f.engine.configure({analystRatio:1,analystGapMs:1350});
+    f.engine.setContext(contesto);f.push('parata','save',{context:contesto,ttl:3500,chainId:'tiro',subjectIds:{goalkeeper:'HUN:1'},facts:fatti});
+    f.engine.pump();assert.equal(f.calls[0].u.speaker,'play_by_play');
+    f.setTime(2200);f.calls[0].end();f.setTime(3700);
+    return f;
+  }
+  const f=presa();f.engine.pump();assert.deepEqual(f.calls.map(c=>c.u.speaker),['play_by_play','analyst']);
+  assert.equal(f.calls[1].u.chainId,'tiro');
+  f.engine.setContext({...held,quietKeeperOutlet:false,ball:{state:'flight',kind:'pass'}});
+  assert.equal(f.calls[1].stopped,true,'il rilancio chiude l’analisi attiva');
+  for(const [ctx,verificati] of [
+    [{...held,quietKeeperOutlet:false},facts],
+    [{...held,ball:{state:'held',holder:{identity:'ITA:1'}}},facts],
+    [held,['save.actualReboundNotHeld',facts[1]]],
+    [held,['save.heldConfirmed']],
+  ]){
+    const g=presa(ctx,verificati);g.engine.pump();assert.equal(g.calls.length,1);
+  }
+  const h=presa();h.engine.setContext({...held,quietKeeperOutlet:false});h.engine.setContext(held);h.engine.pump();
+  assert.equal(h.calls.length,1,'la vecchia finestra non riapre alla pressione successiva');
+});
+await test('il punteggio segue il gesto reale; dopo una lettura completa torna spazio al racconto', () => {
+  const tiro = {...phrase('ribattuta','goal'),text:'Gol sulla ribattuta!',requiredFacts:['goal.confirmed','shot.secondChanceAfterSave']};
+  const sorpasso = {...phrase('sorpasso','lead_change'),text:"L'hanno ribaltata!",requiredFacts:['goal.confirmed','score.leadReversed']};
+  const numero = (id,event,text) => ({...phrase(id,event),text,semanticGroup:'gol:tabellone',
+    requiredFacts:['goal.confirmed','score.afterForScorer.'+id]});
+  const treDue = numero('3-2','lead_change','Sono davanti! Tre a due.');
+  const quattroDue = numero('4-2','goal','Il tabellone adesso dice quattro a due.');
+  const dueQuattro = numero('2-4','deficit_reduced','Accorciano! Quattro a due adesso.');
+  const calls=[];
+  const f=fixture([tiro,sorpasso,treDue,quattroDue,dueQuattro],{supportsCompositions:true,
+    play(u,cb){calls.push({u,cb});return {stop(){}};}});
+  f.engine.configure({composeCalls:true,phraseCooldownMs:0,protectCriticalEvents:true});
+  const rete=(id,type,score,facts)=>{
+    const context={...base,phase:'pause',state:'stop',score};
+    f.engine.setContext(context);f.push(id,type,{context,alternativeTypes:type==='goal'?[]:['goal'],facts:['goal.confirmed',...facts]});
+    f.engine.pump();
+  };
+  rete('a','lead_change',[2,3],['score.leadReversed','score.afterForScorer.3-2']);
+  assert.deepEqual(calls[0].u.parts.map(p=>p.phraseId),['sorpasso','3-2']);
+  assert.equal(calls[0].cb.allowPart(1),true);
+  calls[0].cb.onPart(1);calls[0].cb.onEnd();
+  f.setTime(3000);rete('b','goal',[2,4],['shot.secondChanceAfterSave','score.afterForScorer.4-2']);
+  assert.equal(calls[1].u.phraseId,'ribattuta');assert.equal(calls[1].u.parts,undefined);
+  calls[1].cb.onEnd();
+  f.setTime(6000);rete('c','deficit_reduced',[3,4],['score.afterForScorer.3-4']);
+  assert.equal(calls.length,2,'nessun 4 a 2 sul 4 a 3, neppure a ruoli invertiti');
+  const pari={...phrase('parita','equalizer'),text:'È di nuovo pari!',requiredFacts:['goal.confirmed','score.isLevelAfter'],editorialValue:10};
+  const numeroPari=numero('4-4','equalizer','Quattro pari! Si ricomincia da qui.');
+  const g=fixture([pari,numeroPari],{supportsCompositions:true});
+  const context={...base,phase:'pause',score:[4,4]};
+  g.engine.setContext(context);g.push('pari','equalizer',{context,facts:['goal.confirmed','score.isLevelAfter','score.afterForScorer.4-4']});g.engine.pump();
+  assert.equal(g.calls[0].u.phraseId,'4-4');assert.equal(g.calls[0].u.parts,undefined,'il pareggio si annuncia una volta sola');
+});
+await test('il tecnico usa un fatto nuovo dello stesso passaggio dopo la fine della voce A', () => {
+  const chiama={...phrase('lancio','pass'),text:'Lancio lungo.',requiredFacts:['pass.longConfirmed']};
+  const b=(id,testo,fatto,valore)=>({...phrase(id,'pass'),text:testo,speaker:'analyst',editorialKind:'analysis',
+    editorialValue:valore,requiredFacts:[fatto]});
+  const distanza=b('distanza','Da così lontano la scelta si fa prima.','pass.longConfirmed',9);
+  const cambio=b('lato','Dall’altro lato cambia l’angolo del tiro.','pass.crossedWidth',3);
+  const falsa=b('scarico','La boa può riceverla ancora.','pass.returnedByCenterForward',10);
+  const f=fixture([chiama,distanza,cambio,falsa]);
+  const contesto={...base,state:'play',quietAnalysisAllowed:true};
+  f.engine.configure({analystRatio:1,analystGapMs:1200});
+  f.engine.setContext(contesto);
+  f.push('p','pass',{context:contesto,facts:['pass.longConfirmed','pass.crossedWidth']});f.engine.pump();
+  assert.equal(f.calls[0].u.text,chiama.text);
+  f.setTime(600);f.calls[0].end();f.setTime(1000);f.engine.pump();assert.equal(f.calls.length,1);
+  f.setTime(1850);f.engine.pump();
+  assert.equal(f.calls[1]?.u.text,cambio.text,'la voce tecnica spiega il cambio di lato; non ripete la distanza');
+  assert.equal(f.calls[1].u.chainId,f.calls[0].u.chainId);f.engine.dispose();
+});
+await test('una seconda clip non partita resta inedita; un nuovo passaggio chiude la risposta al primo', () => {
+  const frase=(id,fatto,voce)=>({id,speaker:voce,editorialKind:'analysis',requiredFacts:[fatto]});
+  const lancio=frase('lancio','pass.longConfirmed','play_by_play');
+  const lato=frase('cambio','pass.crossedWidth','play_by_play');
+  const tecnico=frase('tecnico','shot.immediateAfterCrossPoolPass','analyst');
+  const byId=new Map([lancio,lato,tecnico].map(p=>[p.id,p]));
+  const primo={id:'p1',type:'pass',chainId:'c1'};
+  const storia=[{eventId:'p1',chainId:'c1',speaker:'play_by_play',parts:[{phraseId:lancio.id}]}];
+  assert.ok(aggiungeUnAspetto(tecnico,aspettiGiaRaccontati(primo,storia,byId)));
+  storia[0].parts.push({phraseId:lato.id});
+  assert.equal(aggiungeUnAspetto(tecnico,aspettiGiaRaccontati(primo,storia,byId)),false);
+  const secondo={id:'p2',type:'pass',chainId:'c2'};
+  storia.push({eventId:'p2',chainId:'c2',speaker:'play_by_play',phraseId:lancio.id});
+  const quieto={phase:'live',quietAnalysisAllowed:true};
+  assert.equal(analystAllowed(primo,quieto,storia),false);
+  assert.equal(analystAllowed(secondo,quieto,storia),true);
+  assert.equal(analystAllowed(secondo,{...quieto,quietAnalysisAllowed:false},storia),false);
 });
 console.log(`PASS urgenza v124: ${cases} gruppi, output controllato, nessuna valutazione acustica`);

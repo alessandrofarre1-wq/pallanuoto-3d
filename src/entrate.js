@@ -25,8 +25,12 @@ export function resetDisposizioneTattica(t){
     schemaStato:null,copertura:null,blocco:null,aiutoStato:null,lasciato:null,lasciatoT:0,emmeSu:null,doppio:null,lettura:null,smarca:null,centroT:-1,centroAperto:false});
   for(const p of t.players){p.cut=null;p.appoggio=null;}
 }
+function occupantiCorrenti(t){
+  if(!t.occupantiAttacco||t.occupantiAttacco.some(p=>p&&!t.players.includes(p))||t.occupantiSchema!==schemaSquadra(t)||game.time<(t.occupantiTempo??-1))return null;
+  return t.occupantiAttacco;
+}
 function posti(t){
-  if(!t.occupantiAttacco||t.occupantiAttacco.some((p,i)=>p&&!t.players.includes(p))||t.occupantiSchema!==schemaSquadra(t)||game.time<(t.occupantiTempo??-1)){
+  if(!occupantiCorrenti(t)){
     t.occupantiAttacco=[...t.players];t.occupantiSchema=schemaSquadra(t);t.entrataAzione=null;t.rotazioneCentro=null;t.entrataDopo=0;t.chiamataAttacco=null;t.chiamataPossesso=null;
   }
   t.occupantiTempo=game.time;return t.occupantiAttacco;
@@ -40,6 +44,9 @@ export function postoCentro(t){
   return best;
 }
 export const centroAttacco=t=>occupanteAttacco(t,postoCentro(t));
+// La regia legge il posto del centro anche prima della prima assegnazione,
+// senza inizializzare la disposizione, cambiare l'orologio o cancellare gli schemi.
+export const osservaCentroAttacco=t=>(occupantiCorrenti(t)||t.players)[postoCentro(t)];
 export function postoAttacco(p){return p.isGK?0:Math.max(1,posti(p.team).indexOf(p));}
 // L'IA difensiva può fornire gli accoppiamenti reali. Fallback per l'avvio e le scene isolate.
 export function difensoreEntrata(p){

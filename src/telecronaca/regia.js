@@ -33,11 +33,27 @@ const GOALS = new Set([
 ]);
 export const isGoalEvent = event => GOALS.has(event.type) || event.alternativeTypes?.includes('goal');
 
+export function isShotRelease(event) {
+  return event.type === 'shot' || event.alternativeTypes?.includes('shot');
+}
+
+const SHOT_OUTCOMES = new Set(['save', 'penalty_saved', 'shootout_save', 'post', 'crossbar', 'block']);
+export const isShotOutcome = event => SHOT_OUTCOMES.has(event.type);
+
+// Il rilancio appartiene già alla nuova azione. Una respinta in acqua
+// non offre lo stesso tempo per spiegare l’intervento del portiere.
+export function keeperAnalysisWindow(event, current) {
+  const keeper = event.subjectIds?.goalkeeper;
+  return event.type === 'save' && !event.highlight && event.facts?.includes('save.heldConfirmed')
+    && current.phase === 'live' && current.quietKeeperOutlet === true && current.ball?.state === 'held'
+    && !!keeper && current.ball.holder?.identity === keeper;
+}
+
 // Momenti con un esito da capire subito: non devono restare dietro la
 // descrizione di una ricezione. Nessuna inferenza dal testo pronunciato.
 export const isUrgentEvent = event => isGoalEvent(event) || [event.type, ...(event.alternativeTypes || [])]
   .some(type => ['shot', 'shot_lob', 'shot_beduina', 'save', 'penalty_saved', 'shootout_save',
-    'post', 'crossbar', 'exclusion', 'second_personal_foul', 'third_personal_foul',
+    'post', 'crossbar', 'block', 'exclusion', 'second_personal_foul', 'third_personal_foul',
     'penalty_awarded', 'match_end', 'match_end_draw', 'shootout_win'].includes(type));
 
 export function priorityForEvent(event) {
@@ -145,10 +161,15 @@ export function staleReason(event, current, now, config, { playing = false, anal
       && before.ball.holder.identity !== current.ball.holder?.identity) return 'stale-pass';
   // Il TTL è soltanto un limite massimo: dopo presa/esito o un nuovo lancio
   // non si avvia più la descrizione del vecchio rilascio, anche a pari possesso.
-  if (!playing && (event.type === 'shot' || event.alternativeTypes?.includes('shot'))
-      && before.ball && current.ball) {
-    if (current.ball.state !== 'flight' || current.ball.kind !== 'shot'
-        || before.ball.shot?.revision !== current.ball.shot?.revision) return 'stale-shot';
+  if (!playing && isShotRelease(event) && before.ball && current.ball) {
+    const release = before.ball.shot, latest = current.ball.shot;
+    // Acqua, palo e deviazioni aggiornano la revisione anche durante lo stesso volo.
+    const changed = release?.releaseKey && latest?.releaseKey
+      ? release.releaseKey !== latest.releaseKey : release?.revision !== latest?.revision;
+    if (current.ball.state !== 'flight' || current.ball.kind !== 'shot' || changed) return 'stale-shot';
+  }
+  if (analysis && event.type === 'save' && before.phase === 'live' && !keeperAnalysisWindow(event, current)) {
+    return 'analysis-window-closed';
   }
   if (isGoalEvent(event)) {
     if (current.phase === 'replay' && now - event.time >= config.goalReplayGraceMs) return 'stale-goal-replay';
@@ -161,8 +182,13 @@ export function staleReason(event, current, now, config, { playing = false, anal
 }
 
 export function analystAllowed(event, context, history) {
-  const quietPass=context.phase==='live'&&event.type==='pass'&&context.quietAnalysisAllowed===true;
-  if (!quietPass&&!['pause', 'replay'].includes(context.phase)) return false;
+  if (context.phase === 'live') {
+    const tranquillo = event.type === 'pass' && context.quietAnalysisAllowed === true || keeperAnalysisWindow(event, context);
+    if (!tranquillo) return false;
+    const ultimaA = history.findLast(item => item.speaker === 'play_by_play');
+    return ultimaA?.eventId === event.id;
+  }
+  if (!['pause', 'replay'].includes(context.phase)) return false;
   return history.some(item => item.speaker === 'play_by_play'
     && (item.eventId === event.id || item.chainId === event.chainId));
 }

@@ -1,3 +1,7 @@
+## v2.18 — Chiamate del tiro e salto del replay
+
+All’inizio della gara il nome o un annuncio generico potevano avere precedenza sul gesto già riconosciuto. La regia ora può dire subito «Palombella!» o «Beduina!». Prima anche un annuncio del gol in diretta poteva spezzarsi premendo Salta sul replay. Ora il salto chiude il commento sulle immagini e lascia finire l’annuncio del gol.
+
 ## v2.17 — Il portiere rilanciava restando basso
 
 Il portiere passava come un giocatore fermo: bacino a 42 cm sotto il pelo dell’acqua, palla sopra la testa, braccio in avanti. Dalla v2.17, sul passaggio da 6 m in su (tutto da 10 m), esce dall’acqua fino al costume con la palla indietro sopra la spalla, come nel video di Ale (`RILANCIO_PORTIERE` in `grafica/rilancio-portiere.js`). Solo disegno.

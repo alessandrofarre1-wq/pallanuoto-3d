@@ -21,6 +21,9 @@ const names = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/nomi-a
 const leggiJSON = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 'utf8'));
 const diretta = leggiJSON('../src/telecronaca/dati/diretta207.json');
 const bordovasca = leggiJSON('../src/telecronaca/dati/bordovasca.json');
+const azioni = leggiJSON('../src/telecronaca/dati/azioni-live218.json');
+const bordocampo = leggiJSON('../src/telecronaca/dati/diretta-estesa218.json');
+const raccordi = leggiJSON('../src/telecronaca/dati/raccordi218.json');
 const nomiInterpretati = leggiJSON('../src/telecronaca/dati/nomi-interpretati.json');
 const storico = { schedeStoriche: leggiJSON('../src/telecronaca/dati/schede-storiche.json'),
   audioStorico: leggiJSON('../src/telecronaca/dati/audio-storico.json'),
@@ -32,7 +35,7 @@ assert.ok(recorded.every(p => manifest.clips.some(c => c.phraseId === p.id && c.
 const audioKey = c => JSON.stringify([c.speaker, c.text, c.audioId ?? null]);
 const packFor = teams => {
   assert.equal(convocatiNomi(teams).length, 28, 'i convocati delle due nazionali comprendono i28 tra acqua e panchina');
-  const selected = catalogoPartita({ catalog, manifest, diretta, bordovasca, nomi: names, nomiInterpretati, teams, ...storico });
+  const selected = catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, nomi: names, nomiInterpretati, teams, ...storico });
   const clips = [...new Map(selected.manifest.clips.map(c => [audioKey(c), c])).values()];
   // Anche con una rete lenta i primi download devono coprire lo scatto e
   // gli esiti, i convocati delle due squadre e i diversi racconti sul passaggio.
@@ -52,7 +55,7 @@ const packFor = teams => {
     nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))].sort() };
 };
 const clipCount = new Set(manifest.clips.map(audioKey)).size;
-const commonMatchClips = clipCount + diretta.clips.length + bordovasca.clips.length;
+const commonMatchClips = clipCount + diretta.clips.length + bordovasca.clips.length + azioni.clips.length + bordocampo.clips.length + raccordi.clips.length;
 assert.equal(clipCount, 2300, 'edizione completa: 390 frasi conservate e 1910 nuove registrazioni');
 assert.equal(manifest.clips.length, clipCount, 'ogni enunciato ha una sola registrazione');
 assert.equal(catalog.phrases.length, clipCount, 'tutti i 2300 testi entrano nel catalogo registrato');
@@ -73,14 +76,24 @@ function checkCacheBudgets(audio) {
   assert.equal(audio.maxPersistentBytes, maxPersistentBytes);
   assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 128 MiB su disco');
 }
-// Il primo avvio salva oltre 2.300 MP3 in IndexedDB. Il tempo totale dipende
-// dal disco del runner, a differenza dei limiti per la singola richiesta audio.
+// Il trasferimento completo comprende migliaia di richieste reali. Lo stesso
+// limite di stallo vale dal primo all’ultimo file, anche sui runner più lenti.
 async function attendiArchivio(page, rosterKey = null) {
+  let precedente = { roster: null, disponibili: -1 };
   try {
-    await page.waitForFunction(key => {
-      const debug = window.__pallanuoto.telecronaca.getDebug();
-      return (!key || debug.rosterKey === key) && debug.audio?.prepared;
-    }, rosterKey, { timeout: 150000, polling: 200 });
+    for (;;) {
+      const avanzamento = await page.waitForFunction(({ chiave, precedente }) => {
+        const { rosterKey, audio } = window.__pallanuoto.telecronaca.getDebug();
+        if (!audio || chiave && rosterKey !== chiave) return false;
+        if (audio.prepared || rosterKey !== precedente.roster || audio.availableClips !== precedente.disponibili) {
+          return { pronto: audio.prepared, roster: rosterKey, disponibili: audio.availableClips };
+        }
+        return false;
+      }, { chiave: rosterKey, precedente }, { timeout: 150000, polling: 1000 });
+      precedente = await avanzamento.jsonValue();
+      await avanzamento.dispose();
+      if (precedente.pronto) return;
+    }
   } catch (error) {
     const { audio, errors } = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
     throw new Error(`Preparazione archivio: ${JSON.stringify({ audio, errors })}`, { cause: error });
