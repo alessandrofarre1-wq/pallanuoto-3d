@@ -38,7 +38,7 @@ const produzione = [
         fonte('Note di distribuzione e condizioni d’uso', 'https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/READMEFIRST.txt#L169-L183')),
       voce('Tima Miroshnichenko · Tuffo dal bordo', 'La sua ripresa laterale su Pexels ha guidato la successione di piegamento, spinta dei piedi e ingresso delle mani.',
         fonte('A Man Diving in a Swimming Pool', 'https://www.pexels.com/video/a-man-diving-in-a-swimming-pool-6011929/')),
-      voce('Riprese di riferimento di Ale · Plask', 'La sequenza del tiro rilevata con Plask e i filmati condivisi con il progetto hanno guidato posa, caricamento e rilascio del pallone.',
+      voce('Riprese di riferimento di Alessandro Farre', 'La sequenza rilevata con Plask ha guidato caricamento e rilascio del tiro. Altri filmati mostrano le falcate mentre si finta e gli scambi fra le posizioni 2, 3 e 4.',
         fonte('Plask', 'https://plask.ai/'), documento('Dal movimento registrato al tiro in gioco', 'docs/versioni/v074-tiro-plask.md')),
       voce('Spectator Crowd Complete · Pubblico e arbitri', 'Dal pacchetto fornito al progetto provengono i modelli degli spettatori sugli spalti e degli arbitri a bordo vasca.',
         documento('Adattamento degli spettatori per il gioco', 'docs/versioni/v097-pubblico-tridimensionale.md'),
