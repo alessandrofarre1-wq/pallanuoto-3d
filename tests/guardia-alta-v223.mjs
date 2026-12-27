@@ -1,4 +1,4 @@
-// v2.22, DIFENSORE E PORTIERE MENTRE L'AVVERSARIO TIRA, come nelle azioni di partite vere mandate da Ale («puoi vedere […] 1) come si comporta il portiere
+// v2.23, DIFENSORE E PORTIERE MENTRE L'AVVERSARIO TIRA, come nelle azioni di partite vere mandate da Ale («puoi vedere […] 1) come si comporta il portiere
 // 2) come si comporta il difensore»). Gioco vero, uno che tira da 7 metri con il difensore dritto a un metro davanti e il portiere in porta. Si controlla
 // che il difensore abbia un braccio teso in alto quando la palla parte, nel tiro e nell'alza e tira, e che lo tenga finché è passata; che non lo alzi
 // quando l'avversario tiene soltanto la palla, nemmeno con il tiro libero; che salga un braccio solo e senza scatti; e che il portiere salga insieme al

@@ -1,4 +1,4 @@
-// v2.22, sonda: in una partita del computer (ITA–HUN), a ogni tiro, dov'è la mano del difensore più vicino davanti a chi tira e quanto è fuori dall'acqua il
+// v2.23, sonda: in una partita del computer (ITA–HUN), a ogni tiro, dov'è la mano del difensore più vicino davanti a chi tira e quanto è fuori dall'acqua il
 // portiere, prima dello stacco, allo stacco e dopo. È la misura da cui è nata la guardia alta (GUARDIA_ALTA in grafica/pose.js) e la salita del portiere
 // (PORTIERE_VIDEO.prepara): prima il braccio era sopra i 35 cm allo stacco in 2 tiri su 12 e la testa del portiere era a 10 cm, come nell'attesa.
 // Uso: node strumenti/sonda-difesa-tiro.mjs [secondi di gioco, 300]

@@ -101,11 +101,11 @@ finte con tiro a rimbalzo. Nel progetto non entra nessun fotogramma: solo quello
   circa 0,3 secondi (nel gioco carica e frusta fanno circa 0,33). Dalle due strisce di fotogrammi segnate da Ale (attaccante, difensore, palla): il corpo parte
   dritto e si inclina tutto dalla parte del braccio, 40° quando la palla è al fianco, 50° con il braccio fuori di lato, 55-60° allo stacco, con la testa che si
   allontana dal difensore; dopo lo stacco il braccio resta alto e il corpo si stende quasi orizzontale sull’acqua a fianco del difensore. Nel gioco 50° a braccio
-  armato e 42° allo stacco. Il difensore resta dritto con un braccio teso in alto per tutto il gesto (nel gioco dalla v2.22) e va verso la palla solo dopo lo stacco (non ancora).
-- **Portiere** (v2.22: nel gioco sale con il braccio di chi tira, a mani basse; il resto non ancora): aspetta basso, testa e spalle fuori, mani in acqua e braccia larghe; sale insieme al braccio di chi tira, sempre a
+  armato e 42° allo stacco. Il difensore resta dritto con un braccio teso in alto per tutto il gesto (nel gioco dalla v2.23) e va verso la palla solo dopo lo stacco (non ancora).
+- **Portiere** (v2.23: nel gioco sale con il braccio di chi tira, a mani basse; il resto non ancora): aspetta basso, testa e spalle fuori, mani in acqua e braccia larghe; sale insieme al braccio di chi tira, sempre a
   braccia larghe e basse; sul tiro va con un braccio solo, lungo e basso di lato, e il corpo lo segue. Sulle finte sale a poco a poco e su una salta con due braccia:
   il tiro a rimbalzo parte mentre è su o sta ricadendo. A palla passata gira la testa a guardarla in rete.
-- **Difensore** (v2.22: nel gioco il braccio teso in alto su chi carica, tira o finta, fino a palla passata; non su chi tiene soltanto la palla, e non ancora il secondo difensore): molto vicino, fra chi tira e la porta, dritto, con un braccio teso in alto dalla parte del braccio di chi tira per
+- **Difensore** (v2.23: nel gioco il braccio teso in alto su chi carica, tira o finta, fino a palla passata; non su chi tiene soltanto la palla, e non ancora il secondo difensore): molto vicino, fra chi tira e la porta, dritto, con un braccio teso in alto dalla parte del braccio di chi tira per
   tutto il caricamento e per tutte le finte; lo abbassa solo quando la palla è passata. Un secondo difensore arriva con il braccio già alto. Lontano dalla palla i
   difensori tengono gli attaccanti sulla linea dei 2 metri.
 - La girata di schiena da fuori non è ancora stata letta.
