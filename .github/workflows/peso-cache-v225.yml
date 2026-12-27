@@ -1,0 +1,81 @@
+name: Misura libreria per partita
+on:
+  push:
+    branches: [codex/diagnosi-cache-v225]
+    paths: ['.github/workflows/peso-cache-v225.yml', 'lavorazione/v225/misura-libreria.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ascolto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 32fd825bcae2255dd6b912d0966ce69bad0c585d
+          persist-credentials: false
+          path: gioco
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            produzione/v223
+            lavorazione/v223
+            lavorazione/v225
+          persist-credentials: false
+          path: studio
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gioco/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: Waterpolo7-1839-incisioni-italiane
+          run-id: 52163667122
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-esiti-del-tiratore-ultimi
+          run-id: 52172819238
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-portieri-in-diretta
+          run-id: 52170847642
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-riletture
+          run-id: 52170847642
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-punteggi-di-gara
+          run-id: 52171287885
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: Waterpolo7-912-squadre-v225
+          run-id: 52171087413
+          github-token: ${{ github.token }}
+          path: incisioni
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuovi-esiti-del-tiratore
+          run-id: 52172197254
+          github-token: ${{ github.token }}
+          path: incisioni
+      - name: Pesa le rose in byte e per diff tra due preparazioni
+        working-directory: gioco
+        run: |
+          npm ci --no-audit --no-fund
+          bash ../studio/lavorazione/v225/operazioni/prepara.sh ../studio ../incisioni
+          cp ../studio/lavorazione/v225/misura-libreria.mjs strumenti/misura-libreria.mjs
+          node strumenti/misura-libreria.mjs
