@@ -14,7 +14,7 @@ I minuti si riferiscono ai video dei sottotitoli italiani forniti per il gioco. 
 | Bogliasco – Catania, 14:43–15:13 | La girata del centro finisce sul palo | Il palo e l’eventuale secondo tiro vengono annunciati separatamente. |
 | Ortigia – Roma, 1:34:51–1:35:21 | Il portiere para il rigore. Sulla palla respinta nasce una seconda occasione | Una parata nominativa usa l’identità del portiere. La ribattuta richiede un altro tiro dopo quella parata. |
 
-La prova sulla v2.19 pubblicata ha riprodotto il problema. Nelle prime 23 registrazioni avviate da Chromium a cache vuota in Italia–Ungheria mancavano i cognomi. Nella stessa versione «C’è anche una storia personale che merita di essere raccontata» era un MP3 introduttivo del prepartita. Le schede storiche registrate sono 1.216 e ognuna ha una fonte e una traccia con lo stesso testo. Gli originali forniti e i minutaggi delle quindici partite sono inventariati nelle [schede delle fonti](../v218/indice-sottotitoli.json).
+Nella prova locale della v2.19 le prime 23 registrazioni avviate da Chromium a cache vuota in Italia–Ungheria erano prive di cognome. Una seconda cattura sugli asset pubblicati è arrivata a due interventi. Le partite confrontate sulle stesse azioni danno una misura più ampia. Nella stessa versione «C’è anche una storia personale che merita di essere raccontata» era un MP3 introduttivo del prepartita. Le schede storiche registrate sono 1.216 e ognuna ha una fonte e una traccia con lo stesso testo. Gli originali forniti e i minutaggi delle quindici partite sono inventariati nelle [schede delle fonti](../v218/indice-sottotitoli.json).
 
 ## Registrazioni distribuite
 
