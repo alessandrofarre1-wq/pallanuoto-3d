@@ -82,14 +82,27 @@ try {
         if(!corpo || abito.skeleton!==corpo.skeleton)throw Error('La veste deve usare le ossa del giocatore');
         return true;
       });
+      const grafica=document.getElementById('pregaraGrafica'), rett=grafica.getBoundingClientRect();
+      if(!grafica.hidden){
+        if(rett.left<0 || rett.right>innerWidth || rett.top<0 || rett.bottom>innerHeight || grafica.scrollWidth>grafica.clientWidth+1)
+          throw Error('Cartello fuori dal campo visibile '+fase);
+      }
       return {fase,stato:H.game.state,chiamate:info.calls,triangoli:info.triangles,
         visibili:attori.length,accappatoi:vestiti.length,
+        cartello:grafica.hidden ? null : grafica.dataset.tipo,testo:grafica.hidden ? '' : grafica.textContent,
         saltoVisibile:!document.getElementById('pregaraTV').hidden,
         nomi:fase==='presentazione'?document.querySelectorAll('#pregaraFormazione li').length:0};
     },target);
     assert.equal(dato.stato,'pregara');
     assert.equal(dato.fase,fase.fase);
     assert.ok(dato.saltoVisibile&&dato.chiamate>0&&dato.triangoli>0);
+    if(fase.fase==='tribuna'){
+      assert.equal(dato.cartello,'apertura');
+      const squadre=await page.evaluate(()=>window.__pallanuoto.teams.map(t=>t.name));
+      for(const nome of squadre)assert.ok(dato.testo.includes(nome));
+    }
+    if(fase.fase==='ingresso' || fase.fase==='acqua')assert.ok(dato.cartello && dato.testo,'scheda della gara leggibile anche a telecronaca spenta');
+    if(fase.fase==='cinque' || fase.fase==='linea')assert.equal(dato.cartello,null);
     if(fase.fase==='ingresso')assert.ok(dato.accappatoi>0&&dato.accappatoi<dato.visibili);
     if(fase.fase==='presentazione'||fase.fase==='cinque')assert.equal(dato.accappatoi,dato.visibili);
     if(fase.fase==='presentazione')assert.equal(dato.nomi,7);
@@ -104,11 +117,27 @@ try {
   }
   assert.equal(inizio,DURATA_PREGARA);
   assert.deepEqual(await partita(),prima,'La preparazione lascia fermi il punteggio, la formazione e il cronometro');
-  await page.evaluate(()=>{
-    for(let i=0;window.__pallanuoto.pregara.stato()&&i<70;i++)window.avanzaImmaginiPregara(1);
+  const ultimaCamera=await page.evaluate(()=>{
+    const H=window.__pallanuoto,render=H.renderer.render;
+    let ultimo;
+    // Fotogramma realmente presentato, prima che la scena cinematografica
+    // restituisca la camera al ciclo di disegno del conto alla rovescia.
+    H.renderer.render=(_scena,cam)=>{ultimo={pos:cam.position.toArray(),rot:cam.quaternion.toArray(),fov:cam.fov};};
+    try{for(let i=0;H.pregara.stato()&&i<70;i++)window.avanzaImmaginiPregara(1,true);}
+    finally{H.renderer.render=render;}
+    return ultimo;
   });
   assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
   assert.deepEqual(await partita(),prima);
+  const primaCamera=await page.evaluate(()=>{
+    window.avanzaImmaginiPregara(1);
+    const cam=window.__pallanuoto.camera;
+    return {pos:cam.position.toArray(),rot:cam.quaternion.toArray(),fov:cam.fov};
+  });
+  const distanza=Math.hypot(...primaCamera.pos.map((v,i)=>v-ultimaCamera.pos[i]));
+  const angolo=2*Math.acos(Math.min(1,Math.abs(primaCamera.rot.reduce((s,v,i)=>s+v*ultimaCamera.rot[i],0))));
+  assert.ok(distanza<.1&&angolo<.01&&Math.abs(primaCamera.fov-ultimaCamera.fov)<.08,
+    `Al passaggio alla contesa la camera è saltata di ${distanza.toFixed(2)} m e ${angolo.toFixed(3)} rad`);
   await esci(); await impostazioni(); await clic('#giocaConPregara'); await clic('#pregaraSalta');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
   await esci(); await impostazioni(); await clic('#goBtn');

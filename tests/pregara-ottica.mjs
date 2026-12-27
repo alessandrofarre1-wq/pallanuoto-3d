@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { CAMMINI_REGISTRATI, INCONTRI_REGISTRATI, applicaIncontro, campionaCammino, campionaIncontro } from '../src/grafica/incontro-registrato.js';
 import { VIS } from '../src/scala-grafica.js';
+import { DURATA_SALUTI, passoDelSaluto } from '../src/grafica/pregara-cinque.js';
 
 // Usiamo geometria, inverse bind, pesi, vertebre e mani originali. Nel test
 // Node basta togliere i materiali dal documento GLB, senza decodificare PNG.
@@ -131,6 +132,37 @@ for(const [i,c] of CAMMINI_REGISTRATI.entries()){
   }
   assert.ok(min>-.01&&max<.01,'Nel ciclo di marcia almeno un piede deve sostenere il corpo');
   cammini.push({fonte:c.attori[0],durata:c.durata,falcataMetri:c.distanza,scartoRaccordoM:scarto,suolaCm:[100*min,100*max],massimoPolsinoOltrePolsoCm:100*polsinoMax});
+}
+// Le due acquisizioni vengono innestate sulla marcia a bordo vasca.
+const file=[crea(.98),crea(1.025)];
+for(const indice of [2,3]){
+  let sguardoVerificato=false,contattoVerificato=false;
+  for(let f=0;f<=DURATA_SALUTI*60;f++){
+    const attivi=file.map((atleta,j)=>{
+      const p={i:indice,team:{idx:j,dir:j?-1:1},quota};
+      passoDelSaluto(p,f/(DURATA_SALUTI*60));applicaIncontro(atleta.R,p,p.registrazione);
+      atleta.R.g.updateMatrixWorld(true);
+      if(p.registrazione.cammino)assert.ok(Math.abs(suola(atleta))<.015,'Il raccordo delle falcate mantiene un piede sulla sponda');
+      return p.registrazione;
+    });
+    const s=attivi[0],clip=INCONTRI_REGISTRATI[s.tipo];
+    if(!clip)continue;
+    if(Math.abs(s.tempo-clip.contatto+.45)<1/120){
+      for(const [j,atleta] of file.entries()){
+        const testa=atleta.bind('head'),rivale=file[1-j].bind('head');
+        const avanti=vett().set(0,0,1).applyQuaternion(testa.getWorldQuaternion(new Quaternion())).setY(0).normalize();
+        const guarda=rivale.getWorldPosition(vett()).sub(testa.getWorldPosition(vett())).setY(0).normalize();
+        assert.ok(avanti.dot(guarda)>.99,'Le due teste si orientano verso il compagno prima del contatto');
+      }
+      sguardoVerificato=true;
+    }
+    if(Math.abs(s.tempo-clip.contatto)<1/120){
+      const palmi=file.map(a=>a.bind('palmo_r').getWorldPosition(vett()));
+      assert.ok(palmi[0].distanceTo(palmi[1])<.015,'L’attesa della mano mantiene il contatto fra le due superfici');
+      contattoVerificato=true;
+    }
+  }
+  assert.ok(sguardoVerificato&&contattoVerificato);
 }
 const report={metodo:'GLB e skin originali, entrambi gli interpreti campionati a 120 Hz, statura 98% e 102,5%. Pianta e polsini misurati sui vertici deformati a ogni campione, compresi entrambi i lati in entrambe le camminate. Nelle cifre dei polsini, un valore negativo indica una distanza prima del polso. Il limite teorico usa i pesi dello skin del polsino in qualsiasi orientamento articolare. Valori destro/sinistro del modello al 98% della statura base.',limiteTeoricoPolsiniCm,incontri,cammini};
 console.log(JSON.stringify(report,null,2));

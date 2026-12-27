@@ -226,16 +226,16 @@ export function render(dt,now){
   }
 }
 
-function applicaCamera(dt,arcade,AR){
-  const visuale=game.state==='menu'?'tv':preferenzeCamera.visuale;
+function applicaCamera(dt,arcade,AR,stato=game){
+  const visuale=stato.state==='menu'?'tv':preferenzeCamera.visuale;
   // Mantiene pronto il ritorno alla TV anche durante il mirino del rigore.
-  const ripartenza=game.state==='menu'?0:clamp(1-Math.abs(ball.x)/6,0,1);
+  const ripartenza=stato.state==='menu'?0:clamp(1-Math.abs(ball.x)/6,0,1);
   camLargo+=(ripartenza-camLargo)*Math.min(1,dt*(ripartenza>camLargo?1.6:0.9));
-  mostraArbitro+=(Number(arbitroSegnala()&&game.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
+  mostraArbitro+=(Number(arbitroSegnala()&&stato.state!=='menu')-mostraArbitro)*Math.min(1,dt*2.5);
 
   const piccolo=Math.min(innerWidth,innerHeight)<520;
   const comandi=fasciaTouch&&(innerHeight<520||document.body.classList.contains('touch-tablet'));
-  const quadro=inquadraPartita(regiaPartita,visuale,{game,ball,teams,aspect:camera.aspect,dt,altezza:innerHeight,
+  const quadro=inquadraPartita(regiaPartita,visuale,{game:stato,ball,teams,aspect:camera.aspect,dt,altezza:innerHeight,
     ...(comandi&&fasciaTouch.fondoTV>0?{alto:fasciaTouch.altoTV,basso:fasciaTouch.fondoTV}:{})});
 
   // L'utente sceglie la visuale dal menu. Il rigore mantiene la camera del ruolo fino all’esito.
@@ -253,7 +253,7 @@ function applicaCamera(dt,arcade,AR){
     kFov=1;
   } else {
     const q=quadro||inseguiTV(ball,{portrait:camera.aspect<1,piccolo,touch:TOUCH,
-      scatto:game.scattando||game.state==='countdown',apertura:camLargo,segnale:mostraArbitro});
+      scatto:stato.scattando||stato.state==='countdown',apertura:camLargo,segnale:mostraArbitro});
     // v1.64: il quadro della TV è già ammorbidito. Il secondo raccordo serve solo quando cambia chi lo calcola (scatto iniziale, uscita dal
     // rigore, verticale): lo scarto di quel momento si riassorbe, poi la camera è esattamente dove la vuole la regia. Prima restava
     // sempre acceso e la teneva in ritardo di un terzo di secondo.
@@ -271,11 +271,27 @@ function applicaCamera(dt,arcade,AR){
   if(Math.abs(fov-camera.fov)>1e-5){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.position.copy(camPos); camera.lookAt(camLook);
   // v1.59: la TV ferma ha già il posto per i comandi nella sua inquadratura; solo la Regia dinamica si adatta alla fascia dei pollici.
-  if(comandi&&camera.aspect>1&&!arcade&&!game.scattando&&
-      game.state!=='menu'&&game.state!=='countdown'&&(game.possTeam||game.rimessaLaterale)&&visuale==='regia'){
-    liberaFasciaTouch(camera,game,ball,fasciaTouch,spazioTouch,dt,Math.cos(regiaPartita.angolo)**2);
+  if(comandi&&camera.aspect>1&&!arcade&&!stato.scattando&&
+      stato.state!=='menu'&&stato.state!=='countdown'&&(stato.possTeam||stato.rimessaLaterale)&&visuale==='regia'){
+    liberaFasciaTouch(camera,stato,ball,fasciaTouch,spazioTouch,dt,Math.cos(regiaPartita.angolo)**2);
   }else spazioTouch.arretra=spazioTouch.abbassa=0;
   const V=window.__pallanuoto&&window.__pallanuoto.vista;
   if(V){ camera.position.set(V.pos[0],V.pos[1],V.pos[2]); camera.lookAt(V.look[0],V.look[1],V.look[2]); if(V.fov&&camera.fov!==V.fov){ camera.fov=V.fov; camera.updateProjectionMatrix(); } }
   camera.updateMatrixWorld();
+}
+
+// La camera del conto alla rovescia è già calcolata dalla regia della partita,
+// con l'angolo scelto dal giocatore e i margini effettivi dei comandi touch.
+const posaPrimaContesa = new THREE.Object3D();
+const anteprimaContesa = Object.assign(Object.create(game), {state:'countdown'});
+export function raccordaCameraContesa(peso,dt){
+  if(peso<=0)return;
+  posaPrimaContesa.position.copy(camera.position);
+  posaPrimaContesa.quaternion.copy(camera.quaternion);
+  const focale=camera.fov;
+  applicaCamera(dt,false,null,anteprimaContesa);
+  camera.position.lerp(posaPrimaContesa.position,1-peso);
+  camera.quaternion.slerp(posaPrimaContesa.quaternion,1-peso);
+  camera.fov=focale+(camera.fov-focale)*peso;
+  camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }

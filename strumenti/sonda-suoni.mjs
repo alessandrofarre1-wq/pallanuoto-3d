@@ -89,7 +89,8 @@ try{
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
   await page.evaluate(impianto=>{
     const H=window.__pallanuoto;
-    H.senzaDisegno=true;H.renderer.render=()=>{};
+    // Gli ingressi delle mani sono eventi delle pose reali.
+    H.senzaDisegno=false;H.renderer.render=()=>{};
     H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();
     if(impianto)H.impianti.imposta(impianto);
     H.game.autoplay=true;for(const t of H.teams)t.human=false;

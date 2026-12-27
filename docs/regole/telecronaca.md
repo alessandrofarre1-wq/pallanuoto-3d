@@ -7,7 +7,7 @@ Nell’ultimo minuto punto a punto si accorciano insieme le attese del passaggio
 
 ## Presentazione della partita
 
-Le due voci usano il calendario della modalità, le rose schierate e precedenti documentati per quella coppia di squadre. Il pronostico confronta le valutazioni delle due formazioni, nelle quali i titolari pesano il doppio delle riserve. Per un trasferimento servono identità, squadra e data coerenti con la partita. Una voce di mercato in carriera richiede un evento esplicito del gioco. Il salto della presentazione chiude le voci e restituisce il canale alla diretta.
+Le due voci usano il calendario della modalità, le rose schierate e precedenti documentati per quella coppia di squadre. Il pronostico confronta le valutazioni delle due formazioni, nelle quali i titolari pesano il doppio delle riserve. Per un trasferimento servono identità, squadra e data coerenti con la partita. Una voce di mercato in carriera richiede un evento esplicito del gioco. Il salto della presentazione chiude le voci e restituisce il canale alla diretta. Una battuta iniziata prosegue attraverso gli stacchi. Le grafiche usano i dati della stessa scaletta anche con le voci spente. A ogni fotogramma il microfono seleziona la mano più udibile vicino all’azione. Gli ingressi leggeri e quelli energici hanno campioni distinti. Nei tuffi del prepartita l’effetto parte quando le mani del giocatore inquadrato toccano la superficie.
 
 ## Composizione delle chiamate italiane
 

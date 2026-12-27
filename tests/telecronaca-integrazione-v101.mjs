@@ -20,6 +20,7 @@ const catalog = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/fras
 const names = JSON.parse(fs.readFileSync(new URL('../src/telecronaca/dati/nomi-audio-v121.json', import.meta.url), 'utf8'));
 const leggiJSON = path => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 'utf8'));
 const diretta = leggiJSON('../src/telecronaca/dati/diretta207.json');
+const bordovasca = leggiJSON('../src/telecronaca/dati/bordovasca.json');
 const nomiInterpretati = leggiJSON('../src/telecronaca/dati/nomi-interpretati.json');
 const storico = { schedeStoriche: leggiJSON('../src/telecronaca/dati/schede-storiche.json'),
   audioStorico: leggiJSON('../src/telecronaca/dati/audio-storico.json'),
@@ -31,7 +32,7 @@ assert.ok(recorded.every(p => manifest.clips.some(c => c.phraseId === p.id && c.
 const audioKey = c => JSON.stringify([c.speaker, c.text, c.audioId ?? null]);
 const packFor = teams => {
   assert.equal(convocatiNomi(teams).length, 28, 'i convocati delle due nazionali comprendono i28 tra acqua e panchina');
-  const selected = catalogoPartita({ catalog, manifest, diretta, nomi: names, nomiInterpretati, teams, ...storico });
+  const selected = catalogoPartita({ catalog, manifest, diretta, bordovasca, nomi: names, nomiInterpretati, teams, ...storico });
   const clips = [...new Map(selected.manifest.clips.map(c => [audioKey(c), c])).values()];
   // Anche con una rete lenta i primi download devono coprire lo scatto e
   // gli esiti, i convocati delle due squadre e i diversi racconti sul passaggio.

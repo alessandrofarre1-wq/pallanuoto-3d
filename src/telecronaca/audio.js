@@ -1,7 +1,7 @@
 // Audio della telecronaca: soltanto frasi intere già prodotte e asset locali.
 // La factory non apre contesti, non scarica file e non installa listener o timer.
 import { PRECEDENZA, fineRegistrazione } from './chiusura.js';
-import { COMPOSITION_GAP_MS } from './regia.js';
+import { pausaFraIncisioni } from './regia.js';
 import { createCommentaryAudioStore, MAX_PERSISTENT_AUDIO_BYTES } from './audio-store.js';
 const MAX_DECODED_BYTES=24*1024*1024;
 const MAX_ENCODED_BYTES=12*1024*1024;
@@ -377,7 +377,7 @@ export function createCommentaryAudio({
           if(record.closed||record.source!==source)return;
           if(record.closing||index+1===keys.length){finish(record,'ended');return;}
           releaseSource(record,false);
-          record.timer=setTimeout(()=>startPart(index+1),COMPOSITION_GAP_MS);
+          record.timer=setTimeout(()=>startPart(index+1),pausaFraIncisioni(utterance.parts[index],utterance.parts[index+1]));
         };
         record.partAt=ctx.currentTime;source.start();
         record.started=true;counts.played++;counts.cacheHits++;
@@ -566,7 +566,7 @@ export function createCommentaryAudio({
   function durationMs(utterance){
     if(utterance?.parts){
       const durations=utterance.parts.map(durationMs);
-      return durations.every(Number.isFinite)?durations.reduce((sum,value)=>sum+value,0)+COMPOSITION_GAP_MS*(durations.length-1):null;
+      return durations.every(Number.isFinite)?durations.reduce((sum,value,i)=>sum+value+(i?pausaFraIncisioni(utterance.parts[i-1],utterance.parts[i]):0),0):null;
     }
     const key=keyOf(utterance),seconds=cache.get(key)?.duration??clips.get(key)?.duration;
     return Number.isFinite(seconds)&&seconds>0?seconds*1000:null;

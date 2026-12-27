@@ -10,7 +10,13 @@ export const DEFAULT_CONFIG = Object.freeze({
 });
 
 // Una cesura breve fra registrazioni complete, già dotate delle proprie pause.
-export const COMPOSITION_GAP_MS = 80;
+export function pausaFraIncisioni(prima, dopo) {
+  // Il cognome e il gesto si legano. Due periodi compiuti, soprattutto
+  // nell'analisi di un replay, si distinguono con un respiro più ampio.
+  if (prima.phase === 'punteggio' && dopo.phase === 'punteggio') return 55;
+  if (prima.kind === 'player_name' || dopo.kind === 'player_name') return 65;
+  return prima.speaker === 'analyst' ? 220 : 145;
+}
 export function compositionWindowMs(event) {
   if (event.type === 'shot' || event.type.startsWith('shot_') || event.alternativeTypes?.includes('shot')) return 2400;
   if (event.type === 'pass') return 3600;

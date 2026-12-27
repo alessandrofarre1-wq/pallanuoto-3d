@@ -8798,6 +8798,260 @@
         "requestId": "01a2b369-2ec3-74a3-9004-0ee9ed5f9814",
         "sha256": "e98a6157b7285caa3e215a7539a305bf98ae69d8b4d0105059b035accc40715d"
       }
+    },
+    {
+      "id": "pregara_bordovasca_coppia_itahun",
+      "phraseId": "pregara_bordovasca_coppia_itahun",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Italia e Ungheria. Eccole qui, stanno arrivando a bordo vasca.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_coppia_itahun.mp3",
+      "duration": 4.416,
+      "bytes": 53324,
+      "sha256": "12f77998196e2b8d114d76207c0a834590e532f8fb217dc559ee538d860474ea",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cb40-7d61-b53c-1a110f79b948",
+        "sha256": "27927c8495922b2204658a5258973d308dab75dbd6035b2d9897f51ea813780b"
+      },
+      "phase": "ingresso",
+      "variant": "coppia",
+      "teamCodes": [
+        "ITA",
+        "HUN"
+      ]
+    },
+    {
+      "id": "pregara_bordovasca_coppia_esphun",
+      "phraseId": "pregara_bordovasca_coppia_esphun",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ecco la Spagna. E qui, accanto agli spagnoli, stanno arrivando gli ungheresi.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_coppia_esphun.mp3",
+      "duration": 4.08,
+      "bytes": 49292,
+      "sha256": "e15023c19f3dcf3d067a457a9c685f25d11be284b9a60dbccc544a0da629758a",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cb39-7710-95d7-bcbfac6d35dc",
+        "sha256": "ce3d583b3c8884ff6ac728971aa7f0bca0aa0643dcaadf03e123e0c9ca58b598"
+      },
+      "phase": "ingresso",
+      "variant": "coppia",
+      "teamCodes": [
+        "ESP",
+        "HUN"
+      ]
+    },
+    {
+      "id": "pregara_bordovasca_coppia_probre",
+      "phraseId": "pregara_bordovasca_coppia_probre",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Pro Recco e Brescia. Le squadre stanno raggiungendo il bordo, ci siamo.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_coppia_probre.mp3",
+      "duration": 4.464,
+      "bytes": 53900,
+      "sha256": "2f9dfebdb5534177d9d2154e1fad4184d2d4657882eacf0b179132a97f353c72",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cb3c-77f2-971e-1831669fee81",
+        "sha256": "42699a7616b4eff912e28703cfed27a22014990cb1dab030b008a4ee54e33b09"
+      },
+      "phase": "ingresso",
+      "variant": "coppia",
+      "teamCodes": [
+        "PRO",
+        "BRE"
+      ]
+    },
+    {
+      "id": "pregara_bordovasca_diretto_pari",
+      "phraseId": "pregara_bordovasca_diretto_pari",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Ricordate l'ultima sfida? Alla fine dei quattro tempi erano ancora pari.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_diretto_pari.mp3",
+      "duration": 4.344,
+      "bytes": 52460,
+      "sha256": "40f4ef990c3316dbb1eaef7ff647c781f619f321780ba33b4c100cc0a4c9b487",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cb41-7851-a95e-713b46d781c2",
+        "sha256": "f779ac3ea41a771207af83444a5cfb4ef92354b66de382b4d6acbb129173a03e"
+      },
+      "phase": "precedente",
+      "variant": "pari"
+    },
+    {
+      "id": "pregara_bordovasca_diretto_stretto",
+      "phraseId": "pregara_bordovasca_diretto_stretto",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "L'ultima volta le ha separate un gol. Basta un pallone così, da una parte o dall'altra.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_diretto_stretto.mp3",
+      "duration": 4.272,
+      "bytes": 51596,
+      "sha256": "82da6e61833680b0ebeabf33f08807592a885c3cac574ba4a17cf71a54233f05",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cb48-7392-986b-1c81ac877f8a",
+        "sha256": "edc6cbe2fb59f2f886230c338a7c491acfbb8374dec7c1caf6b0598b5f7a37f4"
+      },
+      "phase": "precedente",
+      "variant": "stretto"
+    },
+    {
+      "id": "pregara_bordovasca_diretto_altro",
+      "phraseId": "pregara_bordovasca_diretto_altro",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Si ritrovano, queste due. C'è già un confronto diretto da cui ripartire.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_diretto_altro.mp3",
+      "duration": 4.656,
+      "bytes": 56204,
+      "sha256": "271909050b4d9693b490aaf02c1080335f8ed1f0743ae8576e581f7c6b095208",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cb48-77f1-9f76-db67798042b3",
+        "sha256": "68d8e76141fd19beafadaf45841df95ccf6143a18b2615795fd24ca41ff02770"
+      },
+      "phase": "precedente",
+      "variant": "altro"
+    },
+    {
+      "id": "pregara_bordovasca_recente_rigori",
+      "phraseId": "pregara_bordovasca_recente_rigori",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Non sono bastati quattro tempi, nell'ultima gara. Ci sono voluti i rigori.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_recente_rigori.mp3",
+      "duration": 4.608,
+      "bytes": 55628,
+      "sha256": "76b7cdffa304be4a8b66f2953ece0da897e7d2302bb3b99a04934f863ecf55a5",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cb48-71e3-98e4-3904f030982e",
+        "sha256": "0e9e87c3ab52ff88612ba26d3e2b6ed95d0f3b15c6502405486cc6fa6c02ddff"
+      },
+      "phase": "referto",
+      "variant": "rigori"
+    },
+    {
+      "id": "pregara_bordovasca_recente_altro",
+      "phraseId": "pregara_bordovasca_recente_altro",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Guardiamo da dove arrivano. Questo è il risultato dell'ultima gara.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_recente_altro.mp3",
+      "duration": 4.32,
+      "bytes": 52172,
+      "sha256": "c0207f2652fcb129004106099abc38572cac2f78ef849ec25b42ed8ac456d1f0",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b647-cb3c-77f2-971e-184eb83c3ba8",
+        "sha256": "4c73f37e3f552a38dacfef07196d3f7211d8b31f658fdd94b25376313965011b"
+      },
+      "phase": "referto",
+      "variant": "altro"
+    },
+    {
+      "id": "pregara_bordovasca_classifica_pari",
+      "phraseId": "pregara_bordovasca_classifica_pari",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "E guardate la classifica: alla palla al centro ci arrivano con gli stessi punti.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_classifica_pari.mp3",
+      "duration": 4.032,
+      "bytes": 48716,
+      "sha256": "4d38e6de52ed8851736a42f41546b844259b86897f11b5f463e250d9b4268905",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b652-1e08-7072-943b-8b15a95c5bab",
+        "sha256": "1fdcc568cafc2d56a495e036c503448ab082955b990fd33ce0a5501d96c8fa49"
+      },
+      "phase": "classifica",
+      "variant": "pari"
+    },
+    {
+      "id": "pregara_bordovasca_classifica_unPunto",
+      "phraseId": "pregara_bordovasca_classifica_unPunto",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Un punto soltanto tra le due, prima di cominciare. È lì che pesa questo confronto.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_classifica_unPunto.mp3",
+      "duration": 4.296,
+      "bytes": 51884,
+      "sha256": "204efa82655cde59188cbb93d03510229ba93187f0379f9abd9e5f970fee2ac9",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b652-1df5-7e23-b9ec-529d72270845",
+        "sha256": "02ebada11aa133727b1436c9f9e45dfeaf1fd500a6c3f3a62057986c901eb240"
+      },
+      "phase": "classifica",
+      "variant": "unPunto"
+    },
+    {
+      "id": "pregara_bordovasca_classifica_primato",
+      "phraseId": "pregara_bordovasca_classifica_primato",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Una delle due arriva da capolista. Adesso quel primato bisogna difenderlo in acqua.",
+      "url": "./audio/telecronaca/pregara/bordovasca/pregara_bordovasca_classifica_primato.mp3",
+      "duration": 4.8,
+      "bytes": 57932,
+      "sha256": "07b838372fe8e050fa2ea47e5c2d1497a7c984ecb83d720de18a4a7079899528",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2b652-1e08-7591-9313-f54cd8e3b395",
+        "sha256": "9455a4ba2b15a7c137b84f3ce07faf8cf7cc382b56fd6bc84530dc1d2a4ece81"
+      },
+      "phase": "classifica",
+      "variant": "primato"
     }
   ]
 }

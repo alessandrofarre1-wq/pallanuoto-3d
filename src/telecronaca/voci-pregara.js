@@ -1,3 +1,5 @@
+import { pausaPartiPregara } from './pregara.js';
+
 // I file della scaletta passano dal medesimo canale e dal medesimo cache della
 // diretta. Si scaldano nell’ordine della regia, senza aspettare tutto il pacchetto.
 export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, clock = () => performance.now() }) {
@@ -6,7 +8,7 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
   let sospesa = false;
   function pronta(cue) { return cue.parti.every(p => audio.canPlay(p) === true); }
   async function prepara() {
-    for (const cue of piano.cues) {
+    for (const cue of piano.cues.slice().sort((a, b) => a.da - b.da || b.priorita - a.priorita)) {
       for (const clip of cue.parti) {
         if (chiusa) return;
         if (caricati.has(clip.id)) continue;
@@ -18,13 +20,20 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
   }
   function parte(cue, i) {
     if (chiusa || sospesa || attiva !== cue) return;
-    if (audio.canPlay(cue.parti[i]) !== true) { attiva = null; return; }
-    audio.play(cue.parti[i], {
+    const prima = cue.parti[i], dopo = cue.parti[i + 1];
+    // Il referto si legge con un solo respiro. Il canale resta aperto fra i
+    // due numeri anche durante il breve intervallo della congiunzione «a».
+    const punteggio = audio.supportsCompositions && prima.phase === 'punteggio'
+      && dopo?.phase === 'punteggio' && prima.speaker === dopo.speaker;
+    const lettura = punteggio ? { ...prima, parts: [prima, dopo] } : prima;
+    const prossima = i + (punteggio ? 2 : 1);
+    if (audio.canPlay(lettura) !== true) { attiva = null; return; }
+    audio.play(lettura, {
       onEnd({ reason }) {
         if (chiusa || attiva !== cue) return;
-        if (reason === 'ended' && !sospesa && i + 1 < cue.parti.length) {
-          const numero = cue.parti[i].phase === 'punteggio' && cue.parti[i + 1].phase === 'punteggio';
-          timer = setTimeout(() => { timer = null; parte(cue, i + 1); }, numero ? 55 : 140);
+        if (reason === 'ended' && !sospesa && prossima < cue.parti.length) {
+          const pausa = pausaPartiPregara(cue.parti[prossima - 1], cue.parti[prossima]);
+          timer = setTimeout(() => { timer = null; parte(cue, prossima); }, pausa * 1000);
         } else { attiva = null; terminata = clock(); }
       },
       onError() { if (attiva === cue) attiva = null; },
@@ -41,10 +50,14 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
     const { secondi } = istante;
     // Le voci seguono il tempo della partita. Lo stacco di camera può cadere
     // dentro una battuta o fra le due voci dello stesso scambio.
-    const candidate = piano.cues.filter(c => !usati.has(c.id) && (!c.dopo || usati.has(c.dopo))
-      && c.da <= secondi && c.entro - secondi >= c.durata + .1);
+    const rimaste = piano.cues.filter(c => !usati.has(c.id) && (!c.dopo || usati.has(c.dopo))
+      && c.entro - secondi >= c.durata + .1);
+    const candidate = rimaste.filter(c => c.da <= secondi);
+
     const apertura = candidate.find(c => c.apertura);
-    const cue = apertura ? (pronta(apertura) ? apertura : null) : candidate.find(pronta);
+    const cue = apertura ? (pronta(apertura) ? apertura : null) : candidate.find(c => pronta(c) && !rimaste.some(prossima => prossima.da > secondi
+      && prossima.priorita > c.priorita && pronta(prossima)
+      && secondi + c.durata + .24 > prossima.entro - prossima.durata - .1));
     if (!cue) {
       // Una registrazione di fine presentazione può essere stata espulsa
       // mentre si scaldavano le voci della partita. Recupero solo in finestra.
@@ -63,7 +76,9 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
   }
   function chiudi() { if (!chiusa) { chiusa = true; chiusura.abort(); pausa(); } }
   const inFrequenza = piano.cues.filter(c => (!c.facoltativo || frequenza !== 'discreta') && (!c.soloVivace || frequenza === 'vivace'));
-  piano = { ...piano, cues: inFrequenza };
+  // A parità di precedenza serviamo prima la battuta che scade per prima.
+  // La regia pesa una notizia verificata più di una descrizione generica.
+  piano = { ...piano, cues: inFrequenza.slice().sort((a, b) => b.priorita - a.priorita || a.entro - b.entro) };
   const pronto = prepara();
   return { aggiorna, pausa, chiudi, pronto, getDebug: () => ({ scena: istante?.fase, attiva: attiva?.id, ascoltate: [...usati] }) };
 }

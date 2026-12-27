@@ -4,7 +4,7 @@ import { creaCompositore } from './composizioni.js';
 import { eligiblePhrase, resolvePhrase, selectPhrase } from './selettore.js';
 import { EVENTO_STORICO, finestraStoricaValida, preferenzaStorica, schedaStoricaAmmessa } from './storico.js';
 import { createScheduler } from './scheduler.js';
-import { COMPOSITION_GAP_MS, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
+import { pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isUrgentEvent, prepareEvent, regiaDelMomento, speechDelay, staleReason } from './regia.js';
 
 // Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
 // Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
@@ -135,7 +135,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     const event = base.sourceEvent;
     if (!settings.composeCalls || !compose || event.type === EVENTO_STORICO) return base;
     const window = availableWindow(event, time, base.speaker === 'analyst'), duration = durationMs(base);
-    if (!(duration > 0) || duration + COMPOSITION_GAP_MS >= window) return base;
+    if (!(duration > 0) || duration >= window) return base;
     const history = memory.getHistory(), parts = new Map([[phrase, recordedPart(phrase, base.text)]]);
     function tonoDisponibile(candidate) {
       const key = `${candidate.event}:${candidate.subject.id}`;
@@ -148,7 +148,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       const eligible = eligiblePhrase(candidate, event, memory, time, selectionSettings, history, true);
       if (!eligible.ok) return false;
       const part = recordedPart(candidate, eligible.text), length = durationMs(part);
-      if (!(length > 0) || duration + COMPOSITION_GAP_MS + length > window) return false;
+      if (!(length > 0) || duration + pausaFraIncisioni(base, part) + length > window) return false;
       const reason = scheduler.availability(part);
       if (reason && reason !== 'clip-not-ready') return false;
       parts.set(candidate, part);
