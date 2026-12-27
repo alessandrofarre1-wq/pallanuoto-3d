@@ -1,0 +1,28 @@
+name: Leggi gli eventi durante la cattura del mix
+on:
+  push:
+    branches: [codex/archivio-incisioni-v223]
+    paths: ['lavorazione/v225/LEGGI-ASCOLTO']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ascolto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: prove-in-partita-v225
+          run-id: 52175947842
+          github-token: ${{ github.token }}
+          path: acquisizione
+      - run: |
+          python - <<'PY'
+          import json, pathlib
+          for p in pathlib.Path('acquisizione').rglob('*.json'):
+              if p.name not in ('ita.json','pro.json'):continue
+              data=json.loads(p.read_text())
+              for c in data['clips']:
+                  if c['cut']:
+                      print('INTERRUZIONE',p.stem,json.dumps({k:c.get(k) for k in ('text','clipId','eventType','speaker','stopReason','playedSeconds','bufferDuration','kind')},ensure_ascii=False))
+          PY
