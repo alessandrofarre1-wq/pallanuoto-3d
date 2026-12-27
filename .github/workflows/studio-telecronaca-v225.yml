@@ -7,44 +7,7 @@ permissions:
   contents: read
   actions: read
 jobs:
-  master:
-    name: MP3 ${{ matrix.pack }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 55
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(startsWith(github.event.head_commit.message, 'Anticipa la codifica dei punteggi') && '[{"pack":"punteggi-di-gara","count":1210}]' || startsWith(github.event.head_commit.message, 'Anticipa la codifica') && '[{"pack":"riletture","count":65},{"pack":"portieri-in-diretta","count":452}]' || '[{"pack":"esiti-del-tiratore-ultimi","count":300}]') }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            produzione/v223
-            lavorazione/v225/sorgenti
-          persist-credentials: false
-      - uses: actions/cache@v4
-        id: archivio
-        with:
-          path: incisioni
-          key: wp225-mp3-${{ matrix.pack }}-${{ hashFiles(format('lavorazione/v225/sorgenti/{0}.json',matrix.pack),'produzione/v223/recupera.py') }}
-      - if: steps.archivio.outputs.cache-hit != 'true'
-        run: |
-          sudo apt-get -qq update
-          sudo apt-get install -y --no-install-recommends ffmpeg python3-scipy
-          mkdir -p incisioni/cataloghi
-          /usr/bin/python3 produzione/v223/recupera.py "lavorazione/v225/sorgenti/$PACK.json" incisioni "${PACK%-ultimi}" "incisioni/cataloghi/$PACK.json" "$NUM"
-        env:
-          PACK: ${{ matrix.pack }}
-          NUM: ${{ matrix.count }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nuovi-${{ matrix.pack }}
-          path: incisioni/
-          compression-level: 0
-          if-no-files-found: error
   partita:
-    needs: master
-    if: ${{ !startsWith(github.event.head_commit.message, 'Anticipa la codifica') }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -75,8 +38,9 @@ jobs:
           path: incisioni
       - uses: actions/download-artifact@v4
         with:
-          pattern: nuovi-*
-          merge-multiple: true
+          name: nuovi-esiti-del-tiratore-ultimi
+          run-id: 52172819238
+          github-token: ${{ github.token }}
           path: incisioni
       - uses: actions/download-artifact@v4
         with:
