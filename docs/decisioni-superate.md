@@ -4,6 +4,7 @@
 - `ALZA_TIRA.carica` da 0,25 a 0,40 s: la palla passa dietro la schiena.
 - Il tocco di TIRO con il tiro libero da fuori non è più un tiro di polso: il gesto cominciava e a metà cambiava.
 - `alza-tira-v223`: i lati sono ribaltati (inclinazione, caduta e punto di stacco dalla parte opposta al braccio), l’inclinazione allo stacco è 52-70° (prima 42), la testa dopo il tiro deve stare a meno di 15 cm dall’acqua invece che «scesa di 8»: ora è già bassa allo stacco. Nuove: il tocco e lo specchio fra destro e mancino.
+- Sfida «Alza e tira»: il portiere parte da 1,3 m di lato (prima 1,15), perché il gesto dura di più. Resa di chi tira subito: 116 gol su 400 prima e dopo (91 senza il ritocco).
 - **Provati e scartati**: tenere il palmo della ripresa per tutta la carica (avambraccio girato fino a 80°); lasciare la posa di chi tiene la palla sfumare piano (la mano restava in alto); far passare il braccio libero dalla posa della ripresa (17 cm in un fotogramma).
 
 ## v2.36 — I salti «che restano dove la mano deve essere esatta»

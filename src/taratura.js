@@ -1124,8 +1124,9 @@ export const ALLENAMENTO={
   // chi tira parte da lontano; il portiere comincia già fuori dai pali e poi si muove come in partita
   palombella:{ secondi:7, posti:[[9,0],[8.6,1.8],[8.6,-1.8]], fuori:[3.2,2.6] },
   // il portiere sta ancora tornando da un palo («portiere», metri di lato): chi tira subito e dall'altra parte lo sorprende. mira = secondi dal fischio in cui
-  // la levetta serve solo a mirare; dopo, chi nuota ha battuto il fallo e deve passare
-  alza:{ secondi:5, mira:.7, posti:[[6.6,0],[6.5,2],[6.5,-2],[6.9,1],[6.9,-1]], portiere:[1.15,-1.15,-1.15,1.15,-1.15,1.15,1.15] },
+  // la levetta serve solo a mirare; dopo, chi nuota ha battuto il fallo e deve passare. v2.38: portiere da 1,15 a 1,3 m, perché il gesto dura di più: su 400
+  // tiri subito al fischio ne entrano 116, come prima (con 1,15 erano 91)
+  alza:{ secondi:5, mira:.7, posti:[[6.6,0],[6.5,2],[6.5,-2],[6.9,1],[6.9,-1]], portiere:[1.3,-1.3,-1.3,1.3,-1.3,1.3,1.3] },
   boa:{ secondi:8, posti:[[2.6,0,.45],[2.6,0,-.45],[2.8,1.1,-.4],[2.8,-1.1,.4],[2.4,.6,.45]] },      // metri, lato, spalla coperta dal marcatore
   contrasto:{ secondi:10, studia:.7, respiro:.6, posti:[[8.5,0],[8.2,2.6],[8.2,-2.6]], chi:[6,4,5] },      // chi porta palla tira dopo «respiro» s senza pressione
   // Palla a fianco (v1.76): si parte di lato, alla sua altezza; lui scende già stanco («fiato»: con la palla e senza energia si
