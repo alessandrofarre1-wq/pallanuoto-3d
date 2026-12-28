@@ -1,3 +1,12 @@
+## v2.38 — L’alza e tira cadeva dalla parte sbagliata
+
+- La v2.23 inclinava il corpo dalla parte del braccio che tira. Il video è di un mancino che cade a destra e tira con il sinistro: conta il braccio **dentro**, dalla parte opposta alla caduta. Superati: palla presa al fianco e portata fuori, stacco a 75 cm dalla parte del braccio e 60 sull’acqua, caduta a fianco del difensore dalla parte del braccio.
+- `ALZA_TIRA.carica` da 0,25 a 0,40 s: la palla passa dietro la schiena.
+- Il tocco di TIRO con il tiro libero da fuori non è più un tiro di polso: il gesto cominciava e a metà cambiava.
+- `alza-tira-v223`: i lati sono ribaltati (inclinazione, caduta e punto di stacco dalla parte opposta al braccio), l’inclinazione allo stacco è 52-70° (prima 42), la testa dopo il tiro deve stare a meno di 15 cm dall’acqua invece che «scesa di 8»: ora è già bassa allo stacco. Nuove: il tocco e lo specchio fra destro e mancino.
+- Sfida «Alza e tira»: il portiere parte da 1,3 m di lato (prima 1,15), perché il gesto dura di più. Resa di chi tira subito: 116 gol su 400 prima e dopo (91 senza il ritocco).
+- **Provati e scartati**: tenere il palmo della ripresa per tutta la carica (avambraccio girato fino a 80°); lasciare la posa di chi tiene la palla sfumare piano (la mano restava in alto); far passare il braccio libero dalla posa della ripresa (17 cm in un fotogramma).
+
 ## v2.37 — Età e aspetto iniziale in Carriera
 
 L’età iniziale era fissata a 18 anni e il gioco assegnava l’aspetto. Ora chi crea un atleta sceglie l’età e i tratti del modello. Nelle versioni precedenti la bandiera o lo stemma servivano sia per lo slip sia per la toppa. Per le squadre documentate lo slip ha ora un davanti e un retro specifici.

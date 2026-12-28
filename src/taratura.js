@@ -633,13 +633,14 @@ export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, 
 // 1,5 m, porta in vista, portiere o muro da spostare). Prima, in 4 partite, 105 finte su 164 (26 a partita) nascevano qui, 25 da oltre
 // 8 m e 62 con un difensore a meno di 1,5 m, e 76 su 100 finivano in un passaggio.
 export const FINTA_SCARICO=0.15;
-// v2.23 (Ale: «Si fallo per favore»): nell'alza e tira la palla parte davvero dalla mano disegnata, non dal punto di tutti i tiri. Nel gesto
-// preso dalle partite vere tutto il corpo si inclina dalla parte del braccio e la palla si stacca fuori di lato e più bassa: misurata sul
-// modello a 0,51 m avanti, 0,75 di lato e 0,59 sull'acqua (0,50 da stanco; 0,51, 0,72 e 0,61 tenendo TIRO), contro 0,54, 0,11 e 0,88 del
-// punto di sempre. `stacco`: avanti e fuori = metri in più rispetto a quel punto, lungo il tiro e dalla parte del braccio; su = metri
-// sull'acqua da stanco + quelli che aggiunge il fiato (fiato = come TIRO_COSTUME). Chi tocca soltanto TIRO tira di polso, dal punto di sempre.
-export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.15*SPEED,
-  stacco:Object.freeze({ avanti:-0.125, fuori:0.63, su:[0.50,0.10], fiato:[0.3,0.55] }) });
+// v2.23 (Ale: «Si fallo per favore»): nell'alza e tira la palla parte davvero dalla mano disegnata, non dal punto di tutti i tiri.
+// v2.38 (Ale: «[…] è mancino, per i destrorsi devi fare lo stesso movimento ma a specchio usando il braccio dentro»): il corpo si inclina dalla parte
+// OPPOSTA al braccio che tira, che passa alto sopra la testa; nella v2.23 cadeva dalla parte del braccio. `stacco`: avanti e fuori = metri in più rispetto
+// al punto di sempre, lungo il tiro e dalla parte del braccio (negativo = dall'altra); su = metri sull'acqua da stanco + quelli che aggiunge il fiato
+// (fiato = come TIRO_COSTUME). Misurata sul modello: 0,35 m avanti, 0,58 dalla parte in cui cade il corpo e 0,84 sull'acqua (0,74 da stanco).
+// carica (0,25 → 0,40 s): la palla fa più strada, bassa dietro la schiena. Vale anche per chi tocca TIRO e basta (controllo.js).
+export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.40, tenuta:1.15*SPEED,
+  stacco:Object.freeze({ avanti:-0.10, fuori:-0.71, su:[0.74,0.10], fiato:[0.3,0.55] }) });
 
 // ESTRO (v2.25, Ale: «ci sono giocatori che hanno più estro: quindi fanno dribbling o tiri più creativi»). Da 0 a 1, dai dati veri che ci sono:
 // Precisione, Visione e Velocità (da «da» a «a») e gol segnati a partita nei tornei del database («gol» a partita vale il massimo; «poche» gare in più
@@ -1123,8 +1124,9 @@ export const ALLENAMENTO={
   // chi tira parte da lontano; il portiere comincia già fuori dai pali e poi si muove come in partita
   palombella:{ secondi:7, posti:[[9,0],[8.6,1.8],[8.6,-1.8]], fuori:[3.2,2.6] },
   // il portiere sta ancora tornando da un palo («portiere», metri di lato): chi tira subito e dall'altra parte lo sorprende. mira = secondi dal fischio in cui
-  // la levetta serve solo a mirare; dopo, chi nuota ha battuto il fallo e deve passare
-  alza:{ secondi:5, mira:.7, posti:[[6.6,0],[6.5,2],[6.5,-2],[6.9,1],[6.9,-1]], portiere:[1.15,-1.15,-1.15,1.15,-1.15,1.15,1.15] },
+  // la levetta serve solo a mirare; dopo, chi nuota ha battuto il fallo e deve passare. v2.38: portiere da 1,15 a 1,3 m, perché il gesto dura di più: su 400
+  // tiri subito al fischio ne entrano 116, come prima (con 1,15 erano 91)
+  alza:{ secondi:5, mira:.7, posti:[[6.6,0],[6.5,2],[6.5,-2],[6.9,1],[6.9,-1]], portiere:[1.3,-1.3,-1.3,1.3,-1.3,1.3,1.3] },
   boa:{ secondi:8, posti:[[2.6,0,.45],[2.6,0,-.45],[2.8,1.1,-.4],[2.8,-1.1,.4],[2.4,.6,.45]] },      // metri, lato, spalla coperta dal marcatore
   contrasto:{ secondi:10, studia:.7, respiro:.6, posti:[[8.5,0],[8.2,2.6],[8.2,-2.6]], chi:[6,4,5] },      // chi porta palla tira dopo «respiro» s senza pressione
   // Palla a fianco (v1.76): si parte di lato, alla sua altezza; lui scende già stanco («fiato»: con la palla e senza energia si

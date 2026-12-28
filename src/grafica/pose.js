@@ -816,7 +816,7 @@ function azioneVideo(p,T,J,atto,altro,dt){
   const restoGiro=arriva?restoGiroAllArrivo(p,manca):null;      // v2.03: chi fa il giro con la palla la prende davanti a sé; la presa si gira solo di quello che il giro non fa in tempo a fare
   // v2.07: la palla va e viene, avanzando, solo dove una finta avrebbe un motivo (finta-motivo.js): entro la distanza di tiro, verso la porta, a braccio libero
   const tiene=libero&&tieneLui&&!!T.ballHand;
-  return {tiene,avanza:avanti>.7*va?avanti:0,pompa:tiene&&fintaSenzaMotivo(p)===null?1:0,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
+  return {tiene,avanza:avanti>.7*va?avanti:0,pompa:tiene&&fintaSenzaMotivo(p)===null?1:0,protegge:T.protegge||0,giro:T.giroProtezione||0,gesto:atto&&eAlzaTira(p,atto)||tenutaAlzaTira(p,T)?ALZA_TIRA_VISTA.lascia/PALLA_VIDEO.gesto:atto?(atto.wind+(atto.frusta||0))/(atto.passo||1):p.charging?PALLA_VIDEO.carica/PALLA_VIDEO.gesto:0,
     prende:arriva?{manca,verso:restoGiro??versoLocale(p,ball.x,ball.z),quota:quota/VIS,frontale:restoGiro!==null}:null,
     raccoglie:bassa||libero&&raccolta?{manca:bassa?Math.max(.001,manca):0,verso:raccolta&&rp?versoLocale(p,rp.x,rp.z):versoLocale(p,ball.x+ball.vx*manca,ball.z+ball.vz*manca)}:null,
     palla:arriva||bassa?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
@@ -1262,12 +1262,14 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   if((kind==='shot'||kind==='torsione')&&a){
     const lontano=clamp((Math.hypot(12.5*p.team.dir-p.x,p.z)-ALZATA_TIRO.da)/ALZATA_TIRO.rampa,0,1);
     const giaAlto=a.primaIntenzione==='sopraSpalla'&&a.t<.22?1-ease(a.t/.22):0;
-    const k=Math.max(giaAlto,lontano*carica*(1-0.7*chiude)),su=ALZATA_TIRO.su*k+.10*giaAlto;
-    if(su>0) for(const j of JK) V[j][1]+=su;
-    // v2.23: nell'alza e tira tenuto da chi gioca il corpo è già salito mentre teneva TIRO (sotto): il gesto riparte da quella quota e non da zero
+    // v2.23: nell'alza e tira tenuto da chi gioca il corpo è già salito mentre teneva TIRO (sotto): il gesto riparte da quella quota e non da zero;
+    // v2.38: e se ha lasciato prima della fine della carica continua a salire da lì
     const alza=eAlzaTira(p,a);
     if(alza&&a.alzaDa===undefined){ a.alzaDa=p.alzaTenuta||0; if(p.alzaSchizzo) a.costumeSchizzo=true; }
-    const c=giaAlto?0:quotaCostume(p,a)*(alza&&a.alzaDa>0?Math.max(tempoCostume(a),a.alzaDa*(1-ease(clamp((a.t-a.wind-a.frusta)/0.30,0,1)))):tempoCostume(a));
+    const daQui=x=>alza&&a.alzaDa>0&&a.t<a.wind?a.alzaDa+(1-a.alzaDa)*x:x;
+    const k=Math.max(giaAlto,lontano*daQui(carica*(1-0.7*chiude))),su=ALZATA_TIRO.su*k+.10*giaAlto;
+    if(su>0) for(const j of JK) V[j][1]+=su;
+    const c=giaAlto?0:quotaCostume(p,a)*(alza&&a.alzaDa>0?Math.max(daQui(tempoCostume(a)),a.alzaDa*(1-ease(clamp((a.t-a.wind-a.frusta)/0.30,0,1)))):tempoCostume(a));
     if(c>0){ for(const j of JK) V[j][1]+=TIRO_COSTUME.su*c; T.costume=c;
       // la spinta delle gambe si vede: un ventaglio d’acqua dietro il corpo, una volta sola a metà salita
       if(c>0.45&&!a.costumeSchizzo){ a.costumeSchizzo=true; evento('costume',p.x-p.fx*0.22,0,p.z-p.fz*0.22,clamp(quotaCostume(p,a),0.3,1),-p.fx,-p.fz); } }
