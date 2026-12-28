@@ -4,6 +4,8 @@ Nella v2.32 il colore aggiunto all’iride svaniva quando il disco occupava poch
 
 Nelle versioni precedenti la statura esprimeva il 60% della differenza in centimetri, con un limite del 5%. I corpi utilizzavano sette colori di pelle e il tipo di barba cambiava soprattutto la densità su una zona comune. La v2.35 riporta in scala le altezze delle rose, disegna le ciocche sotto il bordo della calotta e distingue pelo per pelo barba e peluria sulla pelle.
 
+Nel primo confronto della v2.35 le riduzioni di spalle, vita e massa si sommavano sullo stesso busto. La correzione limita la variazione attorno al corpo atletico di base anche sui profili già creati. [Confronto di Prioteasa sul bordo](verifiche/v235/ala-prima-dopo.webp).
+
 ## v2.32 — Aspetto individuale
 
 In precedenza tutti i giocatori avevano la stessa forma del viso. Se due compagni si assomigliavano per tinte, barba e corporatura si riassegnavano i tratti generati del secondo. Ora i lineamenti individuali permettono di mantenere il profilo della persona anche quando cambia formazione.
