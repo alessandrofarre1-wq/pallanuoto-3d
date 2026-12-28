@@ -200,8 +200,22 @@ Sul perimetro più letture possono descrivere la stessa ricezione. La regia mant
 
 Nell’ultima azione degli highlights la regia mantiene l’immagine anche durante il caricamento della battuta associata al tiro o al suo esito. Lo stacco segue la fine effettiva del suono. La scelta «Salta» apre subito le statistiche.
 
+## Interviste e profili individuali
+
+Per una nuova intervista conservare il titolo, il collegamento all’articolo, la data della gara e la data di pubblicazione. Se quest’ultima è incerta, usare la prima data verificabile di disponibilità. La scheda identifica le due avversarie e chi ha parlato. La seconda voce parafrasa la dichiarazione. I riferimenti bibliografici si leggono nei Crediti.
+
+Il catalogo abbina ogni scheda al suo MP3 locale inciso con fal.ai tramite ID e trascrizione. Un articolo può aprire la presentazione o entrare nelle pause della diretta. Dopo averlo ascoltato in studio, la stessa gara storica viene esclusa dalle proposte durante il gioco. Un dato del referto corrente ha precedenza su una parentesi storica.
+
+Con `npm run copertura-giocatori` si controllano le rose, le registrazioni dei cognomi, i referti personali e i racconti integrali. Per preparare nuove letture su chi ne è ancora privo, `npm run copertura-giocatori -- --squadra=PRO --mancanti` elenca i giocatori del Recco, ordinati per numero di referti disponibili. Il parametro `--json` restituisce le singole identità e gli ID degli MP3 editoriali.
+
 ## Aggiornare i precedenti della Serie A1
 
 Il comando di manutenzione richiede Python 3.10 o successivo e il pacchetto Python `lxml`. Con `npm run aggiorna-referti-fin -- --check` legge il calendario ufficiale FIN della regular season maschile 2026–27 ed elenca i nuovi incontri disputati. Per i playoff, o per una stagione successiva, passa `--pagina URL` con l’indirizzo FIN della fase. Puoi indicare più fasi ripetendo l’opzione.
 
 Con `npm run aggiorna-referti-fin -- --scrivi` le aggiunte entrano in `src/telecronaca/dati/precedenti-documentati.json`. Usa le stesse opzioni di stagione e pagina della verifica. Segue il controllo locale con `node tests/precedenti-documentati.mjs`. Il gioco legge il file pubblicato con la versione. Dopo un’eventuale rettifica federale di una gara già importata, confronta il suo `fin-ID` con il tabellino e aggiorna quella riga in revisione.
+
+## Aggiornare le statistiche della Champions
+
+I referti di European Aquatics conservano la data effettiva della partita, la squadra, il nome e il collegamento alla distinta. Per le stagioni 2023–26, `python3 strumenti/aggiorna-referti-champions.py --cache /tmp/referti-champions` confronta l’archivio con le statistiche Microplus. Per il portale 2026–27, `node strumenti/scarica-tabellini-champions.mjs /tmp/referti-champions` acquisisce le schede delle gare già censite dal calendario pubblico tramite Chromium. Includile nel confronto aggiungendo `--portale /tmp/referti-champions` al comando Python. Con `--scrivi` si salva l’archivio verificato. Il comando usa Python 3 e le stesse dipendenze dell’importatore FIN.
+
+Una prestazione senza attribuzione certa resta fuori dal profilo individuale. Le letture su più gare confrontano lo stesso giocatore con la stessa avversaria nella stessa edizione. Il resoconto di copertura distingue i nomi incisi, i referti individuali e le voci effettivamente disponibili.

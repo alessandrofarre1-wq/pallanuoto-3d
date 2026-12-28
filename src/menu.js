@@ -2,6 +2,7 @@ import { attendiFineBattuta } from './telecronaca/voce-intervallo.js';
 import { emettiSegnale } from './telecronaca/segnali.js';
 import schedeStoriche from './telecronaca/dati/schede-storiche.json';
 import { storieDellaGara } from './telecronaca/storico.js';
+import { dataArchivioGara } from './telecronaca/pregara.js';
 import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
 import { highlightsInCorso, richiediHighlights, saltaHighlights } from './highlights.js';
 // ================= MENU (esperienza pre-partita di WATERPOLO 7) =================
@@ -659,12 +660,13 @@ export function newMatch(conPregara=false){
   teams[0].score=teams[1].score=0;
   Object.assign(game,{period:1,clock:PERIOD_LEN,time:0,shot:SHOT_CLOCK,possT:0,possTeam:null,prevState:null,after:null,menuTempi:null,motivoPausa:null,arcade:null,penalty:null,penT:0,rigoriFinali:null,cambiLiberi:false,contoVisto:0});
   azzeraGara();
+  const gara = partitaTorneo || garaCarriera();
+  const carriera = garaCarriera() ? carrieraSalvata() : null;
+  const competizione = game.torneoMatch?.tipo;
+  game.archivioAl = carriera ? dataArchivioGara({ carriera, partita: gara, competizione, settimana }) : undefined;
   azzeraStatistiche(); aggiornaTabellone(); chiudiMenu(); kickoff();
   if(conPregara){
     game.state='pregara';
-    const gara = partitaTorneo || garaCarriera();
-    const carriera = garaCarriera() ? carrieraSalvata() : null;
-    const competizione = game.torneoMatch?.tipo;
     const calendario = carriera?.competizioni?.[competizione] || torneoAttivo;
     avviaPregara({teams, impianto, nomeImpianto:nomeImpianto(impianto), torneo:torneoAttivo,
       partita:gara, carriera, classifica:classificaPregara(calendario,gara?.id,teams.map(t=>t.codice)),

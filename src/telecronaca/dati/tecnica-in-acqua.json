@@ -1,0 +1,167 @@
+{
+  "phrases": [
+    {
+      "id": "ed_fed_tecnica_palla_centro",
+      "event": "save",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Al centroboa si può servire la palla sull’acqua, a portata di braccio. Da lì può girarsi.",
+      "family": "analisi:palla_centro",
+      "mode": "guarded",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "shot.immediateAfterCenterFeed"
+      ],
+      "variables": [],
+      "bindings": {},
+      "cooldownMs": 150000,
+      "semanticGroup": "tiro:ricezione-boa",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "principio-tecnico-su-azione-verificata"
+      },
+      "fonti": [
+        "https://www.waterpoloplanet.com/good-water-polo-entry-pass-fundamentals/"
+      ],
+      "titoliFonti": [
+        "“Good Water Polo Entry Pass” Fundamentals"
+      ]
+    },
+    {
+      "id": "ed_fed_tecnica_angolo_porta",
+      "event": "save",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "Dopo un cambio di lato, il portiere deve ritrovare la linea fra il tiratore e il centro della porta.",
+      "family": "analisi:angolo_porta",
+      "mode": "guarded",
+      "requiredFacts": [
+        "shot.goalkeeperContactConfirmed",
+        "contact.playerIsGoalkeeper",
+        "shot.finalOutcomeResolved",
+        "shot.finalOutcomeNoGoal",
+        "save.heldConfirmed",
+        "shot.immediateAfterCrossPoolPass"
+      ],
+      "variables": [],
+      "bindings": {},
+      "cooldownMs": 150000,
+      "semanticGroup": "tiro:dopo-cambio-lato",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "principio-tecnico-su-azione-verificata"
+      },
+      "fonti": [
+        "https://www.waterpoloplanet.com/becoming-a-goalkeeper-part-6-6-2-2-6-2-4/"
+      ],
+      "titoliFonti": [
+        "BECOMING A GOALKEEPER  Part 6 (6.2.2 – 6.2.4)"
+      ]
+    },
+    {
+      "id": "ed_fed_tecnica_finta_portiere",
+      "event": "goal",
+      "speaker": "analyst",
+      "intensity": "low",
+      "text": "La finta può far salire il portiere troppo presto. Se aspetta il tiro in posizione, può ancora scegliere dove spingere.",
+      "family": "analisi:finta_portiere",
+      "mode": "guarded",
+      "requiredFacts": [
+        "goal.confirmed",
+        "shot.duringKeeperDescentAfterFeint"
+      ],
+      "variables": [],
+      "bindings": {},
+      "cooldownMs": 150000,
+      "semanticGroup": "tiro:controtempo",
+      "curazione": {
+        "matchEligible": true,
+        "editorialTier": "preferred",
+        "editorialValue": 9,
+        "editorialKind": "analysis",
+        "editorialReason": "principio-tecnico-su-azione-verificata"
+      },
+      "fonti": [
+        "https://www.waterpoloplanet.com/becoming-a-goalkeeper-part-6-6-2-2-6-2-4/"
+      ],
+      "titoliFonti": [
+        "BECOMING A GOALKEEPER  Part 6 (6.2.2 – 6.2.4)"
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "id": "ed_fed_tecnica_palla_centro",
+      "phraseId": "ed_fed_tecnica_palla_centro",
+      "event": "save",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Al centroboa si può servire la palla sull’acqua, a portata di braccio. Da lì può girarsi.",
+      "url": "./audio/telecronaca/tecnica/ed_fed_tecnica_palla_centro.mp3",
+      "duration": 4.392,
+      "bytes": 35372,
+      "sha256": "2719369571f80e52aca257f481c4f064f028ec8e56e7360bb9d280c319a4ebd3",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdb7-3be4-7973-a494-ccb0406b72bb",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "fd858e915e5c80562ca0976955af93b9356e35b03716edd4c60516fa9a1a7273"
+      }
+    },
+    {
+      "id": "ed_fed_tecnica_angolo_porta",
+      "phraseId": "ed_fed_tecnica_angolo_porta",
+      "event": "save",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Dopo un cambio di lato, il portiere deve ritrovare la linea fra il tiratore e il centro della porta.",
+      "url": "./audio/telecronaca/tecnica/ed_fed_tecnica_angolo_porta.mp3",
+      "duration": 5.088,
+      "bytes": 40940,
+      "sha256": "3facf25544fe2eaa5f0caf1ecc9e5d9f623b08bc17394c38f56011499ec64e86",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdb0-9f9c-7d02-8446-5e4e020962b8",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "91e762c8a8006750d06a3d68ee8cd75d769e841185481c80cb95dce59cee8b8b"
+      }
+    },
+    {
+      "id": "ed_fed_tecnica_finta_portiere",
+      "phraseId": "ed_fed_tecnica_finta_portiere",
+      "event": "goal",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "La finta può far salire il portiere troppo presto. Se aspetta il tiro in posizione, può ancora scegliere dove spingere.",
+      "url": "./audio/telecronaca/tecnica/ed_fed_tecnica_finta_portiere.mp3",
+      "duration": 6.168,
+      "bytes": 49580,
+      "sha256": "b23817a504f6db33b0e1bc6e1f174e80470d3fa9ea75bc79f0e706b145b1c9d1",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdb2-39c6-7de0-94b7-5173aad37eee",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "e13deac8492705924c911a4af34ea6f26e160cfcf6fe904761d7332eb82f2e42"
+      }
+    }
+  ]
+}

@@ -71,8 +71,13 @@ export function snapshotMatch({game,ball,teams,stat,azione,periodLength=180,repl
   const quietKeeperOutlet = garaAperta && phase === 'live' && game.state === 'play'
     && ball.state === 'held' && holder?.isGK && portatoreLibero && azione !== 'controfuga' && game.shot >= 12
     && Number.isFinite(team?.dir) && bx*team.dir < 0 && !nearby;
+  // Sul primo possesso nella propria metà campo un difensore può stare a
+  // fianco del portatore. Il contrasto a distanza di presa chiude la finestra.
+  const impostazione = team && halfLength > 0 && bx * team.dir < -halfLength * .25
+    && game.shot >= 18 && ball.state === 'held' && holder?.team === team && !holder.charging && !holder.act
+    && !teams.some(t => t !== team && t.players.some(p => !p.excluded && Math.hypot(p.x-bx,p.z-bz) < 1.2));
   const costruzione = phase === 'live' && game.state === 'play' && game.shot >= 15 && parita && lontano
-    && !nearby && (portatoreLibero || passaggioSicuro);
+    && ((!nearby && (portatoreLibero || passaggioSicuro)) || impostazione);
   const attesa = phase === 'pause' && game.state === 'stop' && game.timer >= 0.5
     && (game.cambiLiberi && ball.state === 'dead' || parita && lontano && holder?.freeThrow && ball.state === 'held');
   const historyWindow = garaAperta && costruzione ? 'quiet' : garaAperta && attesa ? 'restart' : null;

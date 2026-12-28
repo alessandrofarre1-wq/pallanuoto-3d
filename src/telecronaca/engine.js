@@ -314,7 +314,17 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           });
           if (pronta) pool = alternative;
         }
-        if (historical) pool = pool.filter(phrase => schedaStoricaAmmessa(phrase, context, heardHistoryNotes, time, settings.historyFrequency));
+        if (historical) {
+          pool = pool.filter(phrase => schedaStoricaAmmessa(phrase, context, heardHistoryNotes, time, settings.historyFrequency));
+          // Un risultato già narrato blocca anche gli altri ricordi di quella
+          // gara. Alla prima finestra libera lasciamo parlare chi l’ha giocata.
+          const inediti = pool.filter(p => p.storia.genere && !settings.recentHistoryEpisodes?.includes(p.family));
+          if (inediti.length && !heardHistoryNotes.length) {
+            const pronti = inediti.filter(p => !scheduler.availability(recordedPart(p,p.text)));
+            if (pronti.length) pool = pronti;
+            else pool = pool.filter(p => p.storia.genere || !inediti.some(i => i.storia.data === p.storia.data));
+          }
+        }
         if (linkedReplay && !item.analysis && !pool.some(phrase => {
           const resolved = resolvePhrase(phrase, event);
           if (!resolved.ok || !memory.canUse(phrase, time, selectionSettings).ok) return false;

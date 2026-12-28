@@ -1,4 +1,5 @@
 import { convocatiNomi } from './nomi.js';
+import { identitaDaReferto } from './identita-referto.js';
 
 // La scheda è affiancata alla clip solo se testo, ID e voce coincidono. In
 // memoria entrano i due paesi della gara e soltanto gli atleti convocati.
@@ -32,10 +33,17 @@ export function storieDellaGara({ schedeStoriche, teams, nazionali, club = [], l
   }
   for (const scheda of schedeStoriche.schede) {
     const { id, squadre, giocatore, data, fonti, testo } = scheda;
+    const pubblicazione = scheda.disponibileDal || scheda.pubblicato;
     if ((scheda.ambito || 'nazionale') !== ambito || !Array.isArray(squadre) || squadre.length < 1 || squadre.length > 2 || new Set(squadre).size !== squadre.length
         || !squadrePresenti(scheda, codici) || !dataISO(data) || data > al
+        || (pubblicazione != null && (!dataISO(pubblicazione) || pubblicazione > al || data >= al))
         || !Array.isArray(fonti) || !fonti.length || !fonti.every(f => typeof f === 'string' && f.startsWith('https://'))
         || (giocatore && (typeof giocatore !== 'string' || !squadre.includes(giocatore.split(':')[0]) || !rosa.has(giocatore)))) continue;
+    if (pubblicazione && giocatore?.includes(':club-')) {
+      const [squadra,id] = giocatore.split(':');
+      const team = teams.find(t => codice(t) === squadra);
+      if (!(team.rosa || team.roster || []).some(p => identitaDaReferto(p,{id,nome:scheda.nomeGiocatore}))) continue;
+    }
     if (ambito === 'leggenda' && squadre.some(c => {
       const stagione = stagioni.get(c), inizio = Number(stagione?.slice(0, 4));
       return !inizio || (scheda.stagione && scheda.stagione !== stagione) || data > (inizio + 1) + '-06-30';
@@ -46,7 +54,8 @@ export function storieDellaGara({ schedeStoriche, teams, nazionali, club = [], l
     storiche.push({ id, text: testo, speaker: 'analyst', event: EVENTO_STORICO, kind: EVENTO_STORICO, fonti,
       mode: 'guarded', family: 'storia:' + (scheda.episodio || id), semanticGroup: id, editorialValue: 5, editorialTier: 'preferred',
       relevance: squadre.length === 2 ? 3 : giocatore ? 2 : 1,
-      matchEligible: true, requiredFacts: [FATTO + id], storia: { squadre, squadreIncontro, giocatore: giocatore || null, data, ambito, competizione: scheda.competizione || null },
+      matchEligible: true, requiredFacts: [FATTO + id], storia: { squadre, squadreIncontro, giocatore: giocatore || null, data, ambito, competizione: scheda.competizione || null,
+        ...(pubblicazione ? { pubblicazione, genere: scheda.genere || 'cronaca' } : {}) },
       ...(giocatore ? { subject: { role: 'protagonista', id: giocatore } } : {}) });
   }
   return storiche;
@@ -91,7 +100,8 @@ const CADENZA = {
 export function schedaStoricaAmmessa(phrase, context, history, now, frequenza = 'normale') {
   if (phrase.kind !== EVENTO_STORICO || !context.historyWindow || !pertinente(phrase, context)) return false;
   const dette = history.filter(h => h.eventType === EVENTO_STORICO), ritmo = CADENZA[frequenza] || CADENZA.normale;
-  if (dette.length >= ritmo.massimo || dette.some(h => h.phraseId === phrase.id || h.family === phrase.family)) return false;
+  if (dette.length >= ritmo.massimo || dette.some(h => h.phraseId === phrase.id || h.family === phrase.family
+    || ((phrase.storia.genere || h.storia?.genere) && h.storia?.data === phrase.storia.data))) return false;
   const ultima = dette.at(-1);
   if (!ultima) return true;
   return now - ultima.time >= ritmo.reale && (!Number.isFinite(ultima.playedSeconds)
@@ -126,7 +136,8 @@ export function preferenzaStorica(phrase, context, history, recentEpisodes = [])
   const indice = recentEpisodes.lastIndexOf(phrase.family);
   const recenza = indice < 0 ? 0 : 4 + 2 * (indice + 1) / recentEpisodes.length;
   const competizione = context.competition && nota.competizione === context.competition ? 4 : 0;
-  if (!history.length) return phrase.relevance + competizione - recenza;
+  const editoriale = nota.genere && indice < 0 ? 5 : 0;
+  if (!history.length) return phrase.relevance + competizione + editoriale - recenza;
   const diretta = nota.squadre.length > 1, personale = !!nota.giocatore;
   let peso = personale ? 5 : diretta ? 2 : 3;
   const recenti = history.slice(-2).map(h => h.storia).filter(Boolean);
@@ -135,7 +146,7 @@ export function preferenzaStorica(phrase, context, history, recentEpisodes = [])
     if (!diretta && precedente.squadre.length === 1 && precedente.squadre[0] === nota.squadre[0]) peso -= i ? 1 : 3;
     if (personale && precedente.giocatore === nota.giocatore) peso -= 3;
   }
-  return peso + competizione - recenza;
+  return peso + competizione + editoriale - recenza;
 }
 
 export function finestraStoricaValida(event, context) {
@@ -148,7 +159,7 @@ export function finestraStoricaValida(event, context) {
 
 // Proposta a priorità minima. La regia conta soltanto i contributi effettivamente
 // andati in voce: un tiro o una cache ancora fredda lasciano una nuova occasione.
-export function creaProposteStoriche(storiche) {
+export function creaProposteStoriche(storiche, introdotta = () => false, prepara) {
   let partita, prossimo = 0, progressivo = 0, finestra = null;
   return (context, now) => {
     if (!storiche.length || !context?.matchId || !Number.isFinite(now)) return null;
@@ -158,8 +169,9 @@ export function creaProposteStoriche(storiche) {
     // il tentativo precedente. In quiete continua il ritento segue la pausa vocale.
     if (finestra !== context.historyWindow) { finestra = context.historyWindow; prossimo = 0; }
     if (now < prossimo) return null;
-    const valide = storiche.filter(p => pertinente(p, context));
+    const valide = storiche.filter(p => !introdotta(p) && pertinente(p, context));
     if (!valide.length) return null;
+    prepara?.(valide, context);
     prossimo = now + 2400;
     const id = `${partita}:storia:${++progressivo}`;
     return { type: EVENTO_STORICO, id, chainId: id, context, priority: 1, ttl: 1100, time: now,

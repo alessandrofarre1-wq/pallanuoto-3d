@@ -1,4 +1,6 @@
+import { identitaDaReferto } from './identita-referto.js';
 import archivio from './dati/precedenti-documentati.json' with {type:'json'};
+export { identitaDaReferto };
 
 function dataValida(al) {
   if (typeof al !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(al)) return false;
@@ -21,41 +23,51 @@ export function precedentiDocumentati(codici, al) {
   return (perCoppia.get(chiave(...codici)) || []).filter(gara => gara.data < al && (!gara.pubblicato || gara.pubblicato < al));
 }
 
-function nomeCanonico(nome) {
-  return typeof nome === 'string' ? nome.normalize('NFKD').toLowerCase()
-    .replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim() : '';
+// Costruito soltanto alla prima richiesta di statistiche. Le voci puntano al
+// referto e alle sue righe originali, condivisi con l'indice degli incontri.
+let perGiocatore;
+function righeGiocatore(squadra, id) {
+  if (!perGiocatore) {
+    perGiocatore = new Map();
+    const cronologiche = archivio.slice().sort((a,b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id));
+    for (const gara of cronologiche) {
+      for (const campo of ['marcatori', 'portieri']) {
+        for (const riga of gara[campo] || []) {
+          if (!riga.id) continue;
+          const chiave = riga.squadra + ':' + riga.id;
+          if (!perGiocatore.has(chiave)) perGiocatore.set(chiave, []);
+          const righe = perGiocatore.get(chiave);
+          let voce = righe.at(-1);
+          if (voce?.gara !== gara) { voce = { gara }; righe.push(voce); }
+          voce[campo] ??= riga;
+        }
+      }
+    }
+  }
+  return perGiocatore.get(squadra + ':' + id) || [];
 }
 
-// Gli id club-* derivano dall'ordine della rosa di club: in un salvataggio
-// precedente lo stesso posto può essere stato occupato da un altro atleta.
-export function identitaDaReferto(giocatore, riga) {
-  const id = giocatore?.identity || giocatore?.id;
-  if (typeof id !== 'string' || !id || id !== riga?.id || giocatore.senzaNome) return false;
-  if (!id.startsWith('club-')) return true;
-  const atteso = nomeCanonico(riga.nome);
-  return !!atteso && [giocatore.nomeIntero,giocatore.nomeCompleto].some(n => nomeCanonico(n) === atteso);
-}
-
-// Considera soltanto prestazioni con identità riconosciuta nel referto. Una
-// partita priva di statistiche individuali non vale come partita senza gol.
-export function prestazioniDocumentate(squadra, id, stagione, al, avversaria, nomeAtteso) {
+// Una partita priva di statistiche individuali non vale come partita senza gol.
+// La consultazione con tutteLeStagioni serve ai profili: ogni riga conserva
+// edizione e avversaria, in modo da poter formare somme distinte.
+export function prestazioniDocumentate(squadra, id, stagione, al, avversaria, nomeAtteso, opzioni = {}) {
   const referti = [];
-  if (squadra && id && stagione && dataValida(al)) {
-    const gare = avversaria ? precedentiDocumentati([squadra,avversaria],al) : archivio;
-    for (const gara of gare) {
-      if (gara.stagione !== stagione || gara.data >= al || gara.pubblicato >= al) continue;
-      if (gara.casa !== squadra && gara.ospite !== squadra) continue;
-      const suo = p => p.squadra === squadra && p.id === id &&
-        (nomeAtteso === undefined || identitaDaReferto({id,nomeIntero:nomeAtteso},p));
-      const g = gara.marcatori?.find(suo), p = gara.portieri?.find(suo);
+  if (squadra && id && (stagione || opzioni.tutteLeStagioni) && dataValida(al)) {
+    const coincide = r => r && (nomeAtteso === undefined || identitaDaReferto({id, nomeIntero:nomeAtteso}, r));
+    for (const { gara, marcatori, portieri } of righeGiocatore(squadra, id)) {
+      if (gara.data >= al || gara.pubblicato >= al || stagione && gara.stagione !== stagione
+          || opzioni.competizione && gara.competizione !== opzioni.competizione) continue;
+      const altra = gara.casa === squadra ? gara.ospite : gara.casa;
+      if (avversaria && altra !== avversaria) continue;
+      const g = coincide(marcatori) && marcatori, p = coincide(portieri) && portieri;
       if (g || p) referti.push({
         id: gara.id, data: gara.data, nome: (g || p).nome, competizione: gara.competizione, fonti: gara.fonti,
-        avversaria: gara.casa === squadra ? gara.ospite : gara.casa,
+        avversaria: altra, stagione: gara.stagione, serieRigori: gara.rigoriCasa != null || gara.rigoriOspite != null,
         ...(g && {gol:g.gol}), ...(p && {parate:p.parate, tiriInPorta:p.tiriInPorta})
       });
     }
   }
-  referti.sort((a,b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id));
+  if (opzioni.tutteLeStagioni && !stagione) return {squadra, id, referti};
   return {squadra, id, stagione, referti,
     golDocumentati: referti.reduce((totale,r) => totale + (r.gol || 0),0),
     parateDocumentate: referti.reduce((totale,r) => totale + (r.parate || 0),0)};

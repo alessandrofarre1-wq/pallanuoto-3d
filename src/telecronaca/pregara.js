@@ -2,6 +2,7 @@ import { FASI_PREGARA, DURATA_PREGARA, momentoPregara } from '../pregara-tempi.j
 import { dossierPregara } from './dossier-pregara.js';
 import { pausaFraIncisioni } from './regia.js';
 import { identitaDaReferto, precedentiDocumentati, prestazioniDocumentate } from './precedenti-documentati.js';
+import { lettureProfili } from './profili-giocatori.js';
 import { marcatoriPregara } from './dati/marcatori-pregara.js';
 
 const inizio = {};
@@ -35,6 +36,13 @@ export function dataPregara(dati) {
   if (!Number.isFinite(numero)) return adesso;
   const data = new Date(Date.UTC(c.anno, 8, 1 + Math.max(0, Math.floor((numero - 1) * 7)))).toISOString().slice(0, 10);
   return data < adesso ? data : adesso;
+}
+
+export function dataArchivioGara(dati) {
+  const al = dataPregara(dati), c = dati.carriera;
+  const inizio = Number.isInteger(c?.anno) && Number.isInteger(c.stagione) && c.stagione > 0
+    ? (c.anno - c.stagione + 1) + '-09-01' : al;
+  return inizio < al ? inizio : al;
 }
 
 function risultatiPregara({ torneo, carriera, partita, competizione, settimana }, codici, nome) {
@@ -111,19 +119,15 @@ function marcatoriDiretti(teams, gara, al) {
 export function creaScalettaPregara(dati = {}, archivio = {}) {
   const { variante = 0 } = dati;
   const teams = Array.isArray(dati.teams) ? dati.teams : [];
-  const al = dataPregara(dati);
   const codici = teams.map(codice), nome = c => teams.find(t => codice(t) === c)?.name || dati.nomeSquadra?.(c) || c;
   const fatti = [], cues = [];
   if (codici.length !== 2 || !codici.every(Boolean) || codici[0] === codici[1]) return { fatti, cues, cartelli: [] };
   const indica = (tipo, f) => { const fatto = { tipo, ...f }; fatti.push(fatto); return fatto; };
   const partita = dati.partita, competizione = dati.competizione || partita?.tipo || dati.torneo?.tipo;
   const risultati = risultatiPregara({ ...dati, partita, competizione }, codici, nome);
-  const c = dati.carriera;
-  const inizioCarriera = Number.isInteger(c?.anno) && Number.isInteger(c.stagione) && c.stagione > 0
-    ? (c.anno - c.stagione + 1) + '-09-01' : al;
   // Dal primo settembre della carriera sono i calendari del salvataggio a
   // stabilire chi ha vinto. Le gare reali rimangono il passato comune.
-  const alArchivio = inizioCarriera < al ? inizioCarriera : al;
+  const alArchivio = dataArchivioGara(dati);
   const documentati = precedentiDocumentati(codici,alArchivio).map(r => ({
     ...r, tipo:'risultato', diretto:true, rigori:gol(r.rigoriCasa) && gol(r.rigoriOspite),
     fonte:r.fonti, testo:[nomiGare[r.competizione] || r.competizione,r.stagione,
@@ -185,6 +189,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   // «questa squadra». In studio il soggetto deve capirsi a occhi chiusi.
   const daStudio = s => s?.text && !/con la calotta di questa squadra|\b(?:da|a|di) (?:il|lo|i|gli) |\b(Singapore) \1\b/iu.test(s.text);
   const schede = fontiStorie.filter(s => daStudio(s) && dataISO(s?.storia?.data) && s.storia.data < alArchivio && fontiWeb(s.fonti)
+    && (!s.storia.pubblicazione || s.storia.pubblicazione <= alArchivio)
     && s.storia.squadre?.length && s.storia.squadre.every(c => codici.includes(c))
     && (!s.storia.giocatore || identita.has(s.storia.giocatore)));
   const storie = dossierPregara(schede, { codici, competizione, recenti: dati.episodiRecenti, variante });
@@ -251,17 +256,28 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     registra(id+'-marcatore',da+.25,Math.min(entro+12,DURATA_PREGARA-.5),[nome,chiusura],fatto,
       {dopo:id,priorita:id === 'incrocio' ? 94 : 80});
   }
-  if (incrocio) aggiungiRisultato(incrocio,'incrocio',6,29);
-  if (risultato) aggiungiRisultato(risultato,'risultato',30,DURATA_PREGARA-1);
+  // Se lo studio apre con un episodio della stessa gara, il cartello può dare
+  // il risultato mentre la voce spiega la scelta o il gesto che l’ha decisa.
+  const apertura = episodi.find(e => e.registrazione)?.storia;
+  const coperta = r => r && Array.isArray(r.fonte) && apertura?.storia.genere && r.data === apertura.storia.data;
+  if (incrocio && !coperta(incrocio)) aggiungiRisultato(incrocio,'incrocio',6,29);
+  if (risultato && !coperta(risultato)) aggiungiRisultato(risultato,'risultato',30,DURATA_PREGARA-1);
   // Se il punteggio di quella gara è già in scaletta evitiamo un secondo
   // racconto del medesimo referto durante la stessa presentazione.
   const gareRaccontate = new Set(cues.filter(c => c.fatto?.tipo === 'risultato' && c.fatto.data).map(c => c.fatto.data));
   const registrazioni = episodi.filter(e => e.registrazione && (e.fatto.identity || !gareRaccontate.has(e.fatto.data)));
   for (const [i, e] of registrazioni.slice(0, 5).entries()) {
     const da = [5, 15, 25, 37, 47][i];
-    const entro = Math.min(DURATA_PREGARA - .6, da + (i === 0 ? 21 : 24));
+    const aperturaEditoriale = i === 0 && e.storia.storia.genere;
+    const entro = Math.min(DURATA_PREGARA - .6, da + (aperturaEditoriale ? 31 : i === 0 ? 21 : 24));
     registra('storia' + (i + 1), da, entro, [e.registrazione], e.fatto,
-      { episodio: e.storia, priorita: 81 - i * 2, facoltativo: i === 4 });
+      { episodio: e.storia, priorita: aperturaEditoriale ? 92 : 81 - i * 2, facoltativo: i === 4 });
+  }
+  if (archivio.nomi?.size && clip.some(c => c.phase === 'profiloPrecedenti')) {
+    const giaRaccontati = new Set(cues.map(c => c.fatto?.identity).filter(Boolean));
+    const proposta = varianteDi(lettureProfili({ teams, competizione, al: alArchivio, nomi: archivio.nomi, prendi, giaRaccontati }));
+    if (proposta) registra('profilo-scontri-diretti', 18, DURATA_PREGARA - .6, proposta.parti,
+      indica('profiloScontriDiretti', proposta.fatto), { priorita: 69 });
   }
   if (classifica) {
     const [a, b] = classifica.righe, scarto = Math.abs(a.punti - b.punti);

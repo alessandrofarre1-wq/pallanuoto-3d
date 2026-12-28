@@ -1,8 +1,8 @@
 # v2.40 — I precedenti nel prepartita e i protagonisti in vasca
-Ale ha chiesto di eliminare il pronostico, costruire una libreria sui giocatori e raccontare la prestazione di chi è in acqua.
-La presentazione usa incontri già disputati fra le due avversarie. Per il 9–9 di Savona–Brescia il cronista ricorda anche il 5–3 del Brescia ai rigori. Il nome di un marcatore può seguire il referto dopo l’ultima parola.
-L’archivio raccoglie 626 referti su 257 coppie di squadre, con 507 identità associate alle rose. Comprende 346 gare di A1, 176 di Champions, le 56 dell’Europeo di Belgrado e le 48 del Mondiale di Singapore. Tutte le fonti sono nei Crediti.
-I tabellini coprono più stagioni di club fino a dicembre 2026. Si possono confrontare i gol documentati di due convocati contro l’avversaria di oggi. La Carriera conserva i risultati del club e della nazionale al passaggio di stagione.
-Le nuove registrazioni sono 25 nel prepartita e 16 in diretta. Algieba pronuncia sia il cognome sia i gol del marcatore. Il gioco abbina il cognome alla doppietta, alle parate, agli assist, ai recuperi o ai muri del referto corrente.
-Nella prova Italia–Ungheria avviata dal menu, con l’Ungheria avanti 2–0, il cronista ha chiamato Batizi dopo il suo secondo gol. [Ascolta il mix della partita](../verifiche/v240/prestazione-partita.mp3) · [Tre esempi dal banco audio](../verifiche/v240/prestazioni-in-diretta.mp3)
-Verificate regia, decodifica degli MP3, date, calottine riassegnate, rigori e passaggio di stagione. La copertura dei club dipende dai referti disponibili. I risultati delle stagioni già prive di calendario nei vecchi salvataggi restano sconosciuti.
+Ale ha chiesto una telecronaca che racconti chi gioca, i precedenti fra le due avversarie e le prestazioni della partita in corso.
+Il prepartita dà spazio a interviste, episodi e risultati dei confronti diretti. La Carriera conserva i risultati delle stagioni concluse e rispetta la data a cui una notizia diventa disponibile.
+169 nuovi racconti integrali incisi con fal.ai durano complessivamente 24 minuti. 149 seguono un giocatore preciso. Le 31 interviste sono raccontate in italiano e le 193 fonti sono consultabili nei Crediti.
+L’archivio comprende 626 partite fra Serie A1, Champions, Europei e Mondiali. Tutte le 176 gare di Champions hanno dati sui marcatori e 140 anche sulle parate. I nomi incerti restano senza attribuzione.
+Nelle 52 rose correnti i nomi incisi sono 819. Per 554 giocatori c’è un referto individuale, per 178 si può ascoltare un confronto su più gare e per 176 c’è un racconto personale integrale. [Copertura per squadra](../verifiche/v240/copertura-giocatori.md)
+In diretta il nome di chi è in acqua può accompagnare gol, assist, parate, recuperi e muri. In Recco–Olympiacos la regia ha inserito il racconto di Sukno nel primo tempo. [Ascolta il racconto in partita](../verifiche/v240/intervista-in-partita.mp3)
+In Italia–Ungheria il cronista ha chiamato Batizi dopo il suo secondo gol. [Ascolta la doppietta durante la partita](../verifiche/v240/prestazione-partita.mp3)

@@ -127,6 +127,9 @@ const piscine = [
     ['Rari Nantes Cagliari · Storia del club','https://www.rarinantescagliari.it/la-nostra-storia/'],['Rari Nantes Cagliari · Vasca storica','https://www.rarinantescagliari.it/wp-content/uploads/2026/11/home-hero-1920x923-1.jpg'],['Casteddu Online · Il club al porto','https://www.castedduonline.it/la-dedica-alla-gloriosa-societa-cagliaritana-al-porto-arriva-piazza-rari-nantes/'],['Sardegna Turismo · Sella del Diavolo','https://www.sardegnaturismo.it/it/esplora/sella-del-diavolo']),
 ];
 const cronaca = [
+  voce('Water Polo Planet · Tecnica in partita', 'I fondamentali del passaggio al centroboa e del piazzamento del portiere guidano le letture tecniche della seconda voce.',
+    ['Il passaggio al centroboa', 'https://www.waterpoloplanet.com/good-water-polo-entry-pass-fundamentals/'],
+    ['Il posizionamento del portiere', 'https://www.waterpoloplanet.com/becoming-a-goalkeeper-part-6-6-2-2-6-2-4/']),
   voce('Telecronaca italiana del gioco', 'Il repertorio fornito per WATERPOLO7, i cognomi dei convocati e le schede storiche alimentano la telecronaca. Risultati, classifiche e precedenti della carriera provengono dal salvataggio della partita.'),
   {nome:'Total Waterpolo · Trasferimenti', contributo:'Le notizie di mercato confermate documentano gli arrivi nei club durante la stagione 2026–27.',fonti:indice.mercato},
 ];

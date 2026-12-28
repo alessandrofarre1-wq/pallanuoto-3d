@@ -212,8 +212,29 @@ try {
   }
   const squadreFin=['ORT','DEA'].map(codice=>({codice,rosa:rosa(codice)}));
   const {catalogoPartita}=await import('../src/telecronaca/catalogo-partita.js');
-  const catalogo=catalogoPartita({teams:squadreFin,nomi:await db('telecronaca/dati/nomi-audio-v121'),
-    nomiInterpretati:await db('telecronaca/dati/nomi-interpretati')});
+  const vociNomi = { nomi: await db('telecronaca/dati/nomi-audio-v121'), nomiInterpretati: await db('telecronaca/dati/nomi-interpretati') };
+  function pianoChampions(casa, ospite, al) {
+    const teams = [casa, ospite].map(codice => ({ codice, rosa: rosa(codice) }));
+    const selezione = catalogoPartita({ ...base, ...vociNomi, teams, al });
+    const clips = new Map(selezione.manifest.clips.map(c => [c.id, c]));
+    const nomi = new Map(selezione.phrases.filter(p => p.kind === 'player_name' && p.event === 'pass' && (!p.delivery || p.delivery === 'ricezione'))
+      .map(p => [p.subject.id, clips.get(p.clipId)]));
+    const storiche = selezione.storiche.map(s => ({ ...s, clip: clips.get(s.id) }));
+    return creaScalettaPregara({ teams, al, competizione: 'champions' }, { ...manifest, nomi, storiche });
+  }
+  const idIntervista = 'ed_int_pro_oly_malta_sukno';
+  const intervistaNelPiano = (p, id) => p.cues.find(c => c.episodio?.id === id);
+  const garaMalta = pianoChampions('PRO', 'OLY', '2026-06-12');
+  const intervistaSukno = intervistaNelPiano(garaMalta, idIntervista);
+  assert.equal(intervistaSukno?.episodio.storia.genere, 'intervista', 'L’intervista esce dalla selezione completa della gara');
+  assert.equal(intervistaSukno.parti[0].codec, 'mp3');
+  assert.ok(!intervistaNelPiano(pianoChampions('PRO', 'BAR', '2026-06-12'), idIntervista), 'Il tecnico parlava dell’Olympiacos');
+  assert.ok(!intervistaNelPiano(pianoChampions('PRO', 'OLY', '2026-06-11'), idIntervista), 'Le dichiarazioni di Sukno devono essere già pubbliche');
+  // Qui il giorno della verifica cade dopo il fischio finale e prima della pubblicazione.
+  const idNyeki = 'ed_int_ftc_oly_malta_nyeki';
+  assert.ok(!intervistaNelPiano(pianoChampions('FTC', 'OLY', '2026-06-14'), idNyeki));
+  assert.ok(intervistaNelPiano(pianoChampions('FTC', 'OLY', '2026-06-15'), idNyeki));
+  const catalogo=catalogoPartita({teams:squadreFin,...vociNomi});
   const perId=new Map(catalogo.manifest.clips.map(c=>[c.id,c]));
   const nomi=new Map(catalogo.phrases.filter(p=>p.kind==='player_name'&&p.event==='pass'&&(!p.delivery||p.delivery==='ricezione'))
     .map(p=>[p.subject.id,perId.get(p.clipId)]));
@@ -309,6 +330,54 @@ try {
   assert.equal(esito.pausa.activeSources, 0); assert.equal(esito.fine.activeSources, 0);
   assert.deepEqual(esito.duck, [true, false, true, false]);
   assert.ok(esito.fine.peakReservedDecodedBytes <= 24 * 1024 * 1024);
+  // Il cronometro, i cambi d’inquadratura e tutte le altre battute restano attivi.
+  // Misuriamo il segnale prima dell’uscita Web Audio per distinguere una clip muta.
+  const intervistaUdita = await page.evaluate(async ({ piano, id, durata }) => {
+    const [{ createCommentaryAudio }, { creaVociPregara }, { momentoPregara }] = await Promise.all([
+      import('/src/telecronaca/audio.js'), import('/src/telecronaca/voci-pregara.js'), import('/src/pregara-tempi.js'),
+    ]);
+    const ctx = new AudioContext();
+    await ctx.resume();
+    const analisi = ctx.createAnalyser();
+    analisi.fftSize = 2048;
+    analisi.connect(ctx.destination);
+    const onda = new Float32Array(analisi.fftSize), fasi = new Set(), emesse = [];
+    let inizio, fine, motivo, vocePrimaMeta = false, voceUltimoQuarto = false;
+    const audio = createCommentaryAudio({ getContext: () => ctx, getOutput: () => analisi, rotatingCache: true,
+      onDebug(e) {
+        if (e.clipId !== id) return;
+        if (e.type === 'play-start') inizio = ctx.currentTime;
+        if (e.type === 'play-end') { fine = ctx.currentTime; motivo = e.reason; }
+      } });
+    const regia = creaVociPregara({ piano, audio, onCue: c => emesse.push(c.id) });
+    try {
+      await audio.prepare();
+      await regia.pronto;
+      const zero = ctx.currentTime, limite = performance.now() + 45000;
+      while (fine == null && performance.now() < limite) {
+        const m = momentoPregara(ctx.currentTime - zero);
+        if (!m) break;
+        regia.aggiorna(m);
+        if (inizio != null && fine == null) {
+          fasi.add(m.fase);
+          analisi.getFloatTimeDomainData(onda);
+          if (onda.some(x => Math.abs(x) > .005)) {
+            const parlato = ctx.currentTime - inizio;
+            if (parlato > .1 && parlato < durata / 2) vocePrimaMeta = true;
+            if (parlato > durata * .75) voceUltimoQuarto = true;
+          }
+        }
+        await new Promise(resolve => setTimeout(resolve, 30));
+      }
+      return { motivo, durata: fine - inizio, fasi: [...fasi], emesse, vocePrimaMeta, voceUltimoQuarto };
+    } finally { regia.chiudi(); audio.dispose(); analisi.disconnect(); await ctx.close(); }
+  }, { piano: garaMalta, id: idIntervista, durata: intervistaSukno.durata });
+  assert.equal(intervistaUdita.motivo, 'ended', JSON.stringify(intervistaUdita));
+  assert.ok(intervistaUdita.durata >= intervistaSukno.durata - .3);
+  assert.ok(intervistaUdita.vocePrimaMeta && intervistaUdita.voceUltimoQuarto, 'Voce udibile nella prima metà e nell’ultimo quarto');
+  assert.ok(intervistaUdita.fasi.length > 1, 'La telecronaca attraversa il cambio di camera');
+  assert.equal(intervistaUdita.emesse[0], 'saluto');
+  assert.ok(intervistaUdita.emesse.includes(intervistaSukno.id));
   // L'overlay di produzione si può osservare da solo, anche a voce spenta.
   const grafica = await browser.newPage();
   const urlGrafica = server.resolvedUrls.local[0] + 'test-infografiche';
@@ -479,5 +548,5 @@ try {
     }
   });
   await grafica.close();
-  console.log('Pregara: precedenti diretti, rigori, classifica, marcatori e MP3 storico verificati.', esito.emesse);
+  console.log('Pregara: precedenti, marcatori e intervista di Sukno udibile durante il cambio di camera.', esito.emesse, intervistaUdita);
 } finally { await browser?.close(); await server.close(); }
