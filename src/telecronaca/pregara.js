@@ -1,7 +1,7 @@
 import { FASI_PREGARA, DURATA_PREGARA, momentoPregara } from '../pregara-tempi.js';
 import { dossierPregara } from './dossier-pregara.js';
 import { pausaFraIncisioni } from './regia.js';
-import { notizieMercato } from './dati/mercato-pregara.js';
+import { identitaDaReferto, precedentiDocumentati, prestazioniDocumentate } from './precedenti-documentati.js';
 import { marcatoriPregara } from './dati/marcatori-pregara.js';
 
 const inizio = {};
@@ -44,6 +44,20 @@ function risultatiPregara({ torneo, carriera, partita, competizione, settimana }
   if (!oggi || !codici.includes(oggi.casa) || !codici.includes(oggi.ospite)) return [];
   const ciclo = carriera ? 'carriera' : 'torneo';
   const storico = [];
+  function diretto(p) {
+    return p && p.casa !== p.ospite && codici.includes(p.casa) && codici.includes(p.ospite)
+      && gol(p.golCasa) && gol(p.golOspite);
+  }
+  function referto(p, tipo, stagione) {
+    const rigori = p.rigoriCasa != null || p.rigoriOspite != null;
+    if (rigori && (p.golCasa !== p.golOspite || !gol(p.rigoriCasa) || !gol(p.rigoriOspite) || p.rigoriCasa === p.rigoriOspite)) return null;
+    const testo = (nomiGare[tipo] || tipo) + ' · ' + nome(p.casa) + ' ' + p.golCasa + '–' + p.golOspite + ' ' + nome(p.ospite)
+      + (rigori ? ' (' + p.rigoriCasa + '–' + p.rigoriOspite + ' d.c.r.)' : '');
+    return { tipo: 'risultato', id: p.id, competizione: tipo, fonte: ciclo, testo, casa: p.casa, ospite: p.ospite,
+      golCasa: p.golCasa, golOspite: p.golOspite, rigoriCasa: p.rigoriCasa ?? null, rigoriOspite: p.rigoriOspite ?? null,
+      diretto: true, rigori, stagione };
+  }
+  const stagioneDi = anno => Number.isInteger(anno) ? anno + '-' + String(anno + 1).slice(-2) : undefined;
   for (const [tipo, t] of Object.entries(competizioni)) {
     if (!Array.isArray(t?.partite)) continue;
     const stessa = tipo === competizione;
@@ -51,56 +65,51 @@ function risultatiPregara({ torneo, carriera, partita, competizione, settimana }
     const ora = settimana?.(competizione, oggi);
     const indiceOggi = calendario.indexOf(oggi);
     for (const [i, p] of t.partite.entries()) {
-      if (!p || p === oggi || !gol(p.golCasa) || !gol(p.golOspite) || p.casa === p.ospite
-          || !codici.includes(p.casa) && !codici.includes(p.ospite)) continue;
+      if (p === oggi || !diretto(p)) continue;
       const quando = settimana?.(tipo, p);
       // Le gare del calendario dello stesso girone/turno hanno lo stesso orario
       // convenzionale. Un punteggio futuro simulato in un altro torneo non è cronaca.
       if (Number.isFinite(ora) && Number.isFinite(quando) ? quando > ora || quando === ora && (!stessa || i >= indiceOggi)
         : !stessa || i >= indiceOggi) continue;
-      if ((p.rigoriCasa != null || p.rigoriOspite != null) && (p.golCasa !== p.golOspite
-          || !gol(p.rigoriCasa) || !gol(p.rigoriOspite) || p.rigoriCasa === p.rigoriOspite)) continue;
-      const rigori = p.rigoriCasa != null, diretto = codici.includes(p.casa) && codici.includes(p.ospite);
-      const squadra = codici.includes(p.casa) && (!diretto || p.casa === codici[0]) ? p.casa : p.ospite;
-      const inCasa = squadra === p.casa, fatti = inCasa ? p.golCasa : p.golOspite, subiti = inCasa ? p.golOspite : p.golCasa;
-      const reti = rigori ? (inCasa ? [p.rigoriCasa, p.rigoriOspite] : [p.rigoriOspite, p.rigoriCasa]) : [fatti, subiti];
-      const esito = reti[0] > reti[1] ? 'vittoria' : reti[0] < reti[1] ? 'sconfitta' : 'pareggio';
-      const testo = (nomiGare[tipo] || tipo) + ' · ' + nome(p.casa) + ' ' + p.golCasa + '–' + p.golOspite + ' ' + nome(p.ospite)
-        + (rigori ? ' (' + p.rigoriCasa + '–' + p.rigoriOspite + ' d.c.r.)' : '');
-      storico.push({ tipo: 'risultato', id: p.id, competizione: tipo, fonte: ciclo, testo, squadra, casa: p.casa, ospite: p.ospite,
-        golCasa: p.golCasa, golOspite: p.golOspite, rigoriCasa: p.rigoriCasa ?? null, rigoriOspite: p.rigoriOspite ?? null,
-        diretto, esito, reti, rigori, indice: i, quando: quando ?? i });
+      const fatto = referto(p, tipo, stagioneDi(carriera?.anno));
+      if (fatto) storico.push({ ...fatto, indice: i, quando: quando ?? i });
     }
   }
-  return storico.sort((a, b) => b.quando - a.quando || b.indice - a.indice);
+  storico.sort((a, b) => b.quando - a.quando || b.indice - a.indice);
+  for (const s of [...(carriera?.storico || [])].reverse()) {
+    if (!Array.isArray(s.incontri) || !Number.isInteger(s.anno) || s.anno >= carriera.anno) continue;
+    for (const p of [...s.incontri].reverse()) {
+      if (!diretto(p)) continue;
+      const fatto = referto(p, p.tipo, stagioneDi(s.anno));
+      if (fatto) storico.push(fatto);
+    }
+  }
+  return storico;
 }
 
-// Il tabellone può ancora avere posti da assegnare. Una gara futura deve già
-// avere due avversarie identificate, nello stesso calendario della sfida attuale.
-function prossimaDocumentata(dati, competizione, codici, nome) {
-  const competizioni = dati.carriera?.competizioni || (dati.torneo?.tipo ? { [dati.torneo.tipo]: dati.torneo } : {});
-  const partite = competizioni[competizione]?.partite;
-  const oggi = partite?.find(p => p.id === dati.partita?.id);
-  if (!oggi || ![oggi.casa, oggi.ospite].every(c => codici.includes(c))) return;
-  const ora = dati.settimana?.(competizione, oggi), indiceOggi = partite.indexOf(oggi);
-  let prima;
-  for (const [tipo, t] of Object.entries(competizioni)) {
-    if (!Array.isArray(t?.partite) || tipo !== competizione && !Number.isFinite(ora)) continue;
-    for (const [i, p] of t.partite.entries()) {
-      if (p === oggi || p.golCasa != null || p.golOspite != null || !p.casa || !p.ospite || p.casa === p.ospite
-          || !codici.includes(p.casa) && !codici.includes(p.ospite)) continue;
-      const quando = dati.settimana?.(tipo, p) ?? i;
-      if (Number.isFinite(ora) ? quando <= ora : i <= indiceOggi) continue;
-      if (!prima || quando < prima.quando) prima = { tipo: 'calendario', quando, id: p.id, competizione: tipo,
-        casa: p.casa, ospite: p.ospite, fonte: dati.carriera ? 'carriera' : 'torneo',
-        testo: 'In calendario · ' + (nomiGare[tipo] || tipo) + ' · ' + nome(p.casa) + ' – ' + nome(p.ospite) };
+// Il cartello confronta due convocati nello stesso campione di scontri diretti.
+// I gol sono quelli attestati dai referti disponibili della medesima edizione.
+function marcatoriDiretti(teams, gara, al) {
+  if (!gara) return;
+  const righe = [], fonti = new Set();
+  for (const [i,t] of teams.entries()) {
+    const squadra = codice(t), avversaria = codice(teams[1-i]);
+    let migliore;
+    for (const giocatore of giocatori(t)) {
+      const carriera = prestazioniDocumentate(squadra,giocatore.id,gara.stagione,al,avversaria,giocatore.nomeIntero || giocatore.nomeCompleto || '');
+      const referti = carriera.referti.filter(r => r.competizione === gara.competizione && r.gol > 0);
+      const reti = referti.reduce((totale,r) => totale + r.gol,0);
+      if (reti > (migliore?.gol || 0)) migliore = { giocatore, gol:reti, referti };
     }
+    if (!migliore) return;
+    righe.push({ codice:squadra, nome:migliore.giocatore.nomeIntero || migliore.giocatore.nome, gol:migliore.gol });
+    for (const r of migliore.referti) for (const fonte of r.fonti) fonti.add(fonte);
   }
-  return prima;
+  return { righe, fonte:[...fonti], diretto:true, torneo:[nomiGare[gara.competizione],gara.stagione].filter(Boolean).join(' ') };
 }
 
 export function creaScalettaPregara(dati = {}, archivio = {}) {
-  const { carriera, valutazioni = [], variante = 0 } = dati;
+  const { variante = 0 } = dati;
   const teams = Array.isArray(dati.teams) ? dati.teams : [];
   const al = dataPregara(dati);
   const codici = teams.map(codice), nome = c => teams.find(t => codice(t) === c)?.name || dati.nomeSquadra?.(c) || c;
@@ -109,32 +118,32 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   const indica = (tipo, f) => { const fatto = { tipo, ...f }; fatti.push(fatto); return fatto; };
   const partita = dati.partita, competizione = dati.competizione || partita?.tipo || dati.torneo?.tipo;
   const risultati = risultatiPregara({ ...dati, partita, competizione }, codici, nome);
-  const dellaGara = risultati.filter(r => r.competizione === competizione);
-  const perSquadra = codici.map(c => dellaGara.filter(r => r.casa === c || r.ospite === c));
-  const gare = Math.min(5, ...perSquadra.map(partite => partite.length));
+  const documentati = precedentiDocumentati(codici,al).map(r => ({
+    ...r, tipo:'risultato', diretto:true, rigori:gol(r.rigoriCasa) && gol(r.rigoriOspite),
+    fonte:r.fonti, testo:[nomiGare[r.competizione] || r.competizione,r.stagione,
+      nome(r.casa) + ' ' + r.golCasa + '–' + r.golOspite + ' ' + nome(r.ospite)].filter(Boolean).join(' · ')
+  }));
+  // Un campionato salvato ha una cronologia propria. Le statistiche della
+  // stagione in gioco e quelle dei referti pubblicati mantengono le loro fonti.
+  const serie = risultati.length ? risultati : documentati;
+  const recenti = serie.filter(r => r.competizione === competizione).slice(0,5);
   let forma;
-  if (gare) {
-    const righe = perSquadra.map((partite, i) => {
-      const c = codici[i];
-      let fatti = 0, subiti = 0;
-      for (const r of partite.slice(0, gare)) {
-        const casa = r.casa === c;
-        fatti += casa ? r.golCasa : r.golOspite;
-        subiti += casa ? r.golOspite : r.golCasa;
+  if (recenti.length) {
+    const righe = codici.map(c => {
+      let fatti=0,subiti=0;
+      for(const r of recenti) {
+        fatti += r.casa === c ? r.golCasa : r.golOspite;
+        subiti += r.casa === c ? r.golOspite : r.golCasa;
       }
-      return { codice: c, fatti: fatti / gare, subiti: subiti / gare };
+      return {codice:c,fatti:fatti/recenti.length,subiti:subiti/recenti.length};
     });
-    forma = indica('forma', { competizione, nomeCompetizione: nomiGare[competizione] || competizione,
-      fonte: dellaGara[0].fonte, gare, righe });
+    forma = indica('forma',{competizione,nomeCompetizione:nomiGare[competizione] || competizione,
+      fonte:recenti[0].fonte,gare:recenti.length,righe,diretto:true});
   }
-  const refertoMarcatori = marcatoriPregara(teams, al);
+  fatti.push(...risultati,...documentati);
+  const garaMarcatori = documentati.find(r => (!competizione || competizione === r.competizione) && r.marcatori?.length);
+  const refertoMarcatori = marcatoriDiretti(teams, garaMarcatori, al) || marcatoriPregara(teams, al);
   const marcatori = refertoMarcatori && indica('marcatori', refertoMarcatori);
-  const recenti = risultati.filter((r, i, a) => a.findIndex(v => v.competizione === r.competizione && v.squadra === r.squadra && v.diretto === r.diretto) === i);
-  const ultime = recenti.filter(r => risultati.find(p => p.competizione === r.competizione
-    && (p.casa === r.squadra || p.ospite === r.squadra)) === r);
-  fatti.push(...recenti);
-  const prossima = prossimaDocumentata(dati, competizione, codici, nome);
-  if (prossima) fatti.push(prossima);
   const gioc = teams.map(t => {
     const convocati = giocatori(t);
     const titolari = t.players?.map(p => convocati.find(g => g.id === p?.scheda?.id)).filter(Boolean);
@@ -142,12 +151,6 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     return g && indica('giocatore', { squadra: codice(t), identity: codice(t) + ':' + g.id, nome: g.nomeIntero || g.nome,
       testo: nome(codice(t)) + ' · ' + (g.nomeIntero || g.nome), fonte: titolari?.length ? 'formazione' : 'rosa', titolare: !!titolari?.length, valutazione: g.ovr });
   });
-  let pronostico;
-  if (valutazioni.length === 2 && valutazioni.every(x => Number.isFinite(x) && x > 0)) {
-    const differenza = valutazioni[0] - valutazioni[1], favorita = Math.abs(differenza) <= 1 ? null : codici[differenza > 0 ? 0 : 1];
-    pronostico = indica('pronostico', { favorita, valutazioni: [...valutazioni], fonte: 'valutazioni-formazione',
-      testo: (favorita ? nome(favorita) + ' favorita' : 'Confronto equilibrato') + ' · Valori delle rose: ' + valutazioni.join(' e ') });
-  }
   let classifica;
   if (Array.isArray(dati.classifica) && dati.classifica.length === 2 && dati.classifica.every((r, i) => r?.codice === codici[i]
       && Number.isSafeInteger(r.posizione) && r.posizione > 0 && Number.isSafeInteger(r.punti)
@@ -155,13 +158,6 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     const righe = dati.classifica.map(({ codice, posizione, punti, giocate }) => ({ codice, posizione, punti, giocate }));
     classifica = indica('classifica', { righe, fonte: 'classifica-prima-della-gara',
       testo: righe.map(r => nome(r.codice) + ' · ' + r.posizione + 'ª · ' + r.punti + ' punti').join(' / ') });
-  }
-  const prima = carriera?.storico?.filter(s => !s.soloNazionale && s.stagione === carriera.stagione - 1 && s.anno === carriera.anno - 1).at(-1);
-  let movimento;
-  if (prima?.club && carriera.club && prima.club !== carriera.club && codici.includes(carriera.club)) {
-    const g = giocatori(teams.find(t => codice(t) === carriera.club)).find(p => p.carriera && p.id === carriera.atleta?.id);
-    if (g) movimento = indica('trasferimento', { da: prima.club, a: carriera.club, identity: carriera.club + ':' + g.id, fonte: 'carriera',
-      testo: (g.nomeIntero || g.nome) + ' · da ' + nome(prima.club) + ' a ' + nome(carriera.club) });
   }
   const clip = (archivio.clips || []).filter(c => c?.url && c.duration > 0 && c.text && c.id);
   const varianteDi = list => list.length ? list[Math.abs(Math.trunc(variante)) % list.length] : null;
@@ -176,31 +172,19 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     cues.push({ id, scena: momentoPregara(da).fase, da, entro, parti, durata, priorita: 65,
       speaker: parti[0].speaker, testo: fatto?.testo || parti.map(c => c.text).join(' '), fatto, ...extra });
   };
-  const persona = g => archivio.nomi?.get(g?.identity);
   const identita = new Set(teams.flatMap(t => giocatori(t).map(g => codice(t) + ':' + g.id)));
   const fontiStorie = dati.storieLocali?.(al) ?? archivio.storiche ?? [];
   const audioStorie = new Map((archivio.storiche || []).filter(s => s.clip?.text === s.text).map(s => [s.id, s.clip]));
   // Le schede concepite per l'azione a volte indicano il portatore con
   // «questa squadra». In studio il soggetto deve capirsi a occhi chiusi.
   const daStudio = s => s?.text && !/con la calotta di questa squadra|\b(?:da|a|di) (?:il|lo|i|gli) |\b(Singapore) \1\b/iu.test(s.text);
-  const schede = fontiStorie.filter(s => daStudio(s) && dataISO(s?.storia?.data) && s.storia.data <= al && fontiWeb(s.fonti)
+  const schede = fontiStorie.filter(s => daStudio(s) && dataISO(s?.storia?.data) && s.storia.data < al && fontiWeb(s.fonti)
     && s.storia.squadre?.length && s.storia.squadre.every(c => codici.includes(c))
     && (!s.storia.giocatore || identita.has(s.storia.giocatore)));
   const storie = dossierPregara(schede, { codici, competizione, recenti: dati.episodiRecenti, variante });
   const fattoStoria = s => indica('archivio', { id: s.id, testo: s.text, fonte: s.fonti, data: s.storia.data,
-    squadre: s.storia.squadre, identity: s.storia.giocatore });
+    squadre: s.storia.squadreIncontro || s.storia.squadre, identity: s.storia.giocatore });
   const episodi = storie.map(s => ({ storia: s, fatto: fattoStoria(s), registrazione: audioStorie.get(s.id) }));
-  // Un'indiscrezione registrata ha una fonte, una data e una scadenza. La
-  // presenza del giocatore in una rosa diversa non costituisce una notizia.
-  const stagione = Number.isInteger(carriera?.anno) ? carriera.anno + '-' + String(carriera.anno + 1).slice(-2) : dati.stagione;
-  const notizie = notizieMercato.filter(c => ['notiziaConfermata', 'notiziaIndiscrezione'].includes(c.variant)
-    && codici.includes(c.teamCode) && fontiWeb(c.fonti) && dataISO(c.data) && c.data <= al
-    && (!c.stagione || !stagione || c.stagione === stagione)
-    && Array.isArray(c.subjectIds) && c.subjectIds.some(id => identita.has(id))
-    && (!c.scadenza || dataISO(c.scadenza) && al <= c.scadenza)
-    && (c.variant !== 'notiziaIndiscrezione' || c.scadenza && /indiscrezion|potrebbe|non.{0,12}confermat|secondo|accostat/i.test(c.text)));
-  const notizia = varianteDi(notizie), mercato = notizia && indica(notizia.variant === 'notiziaConfermata' ? 'trasferimento' : 'indiscrezione',
-    { testo: notizia.text, fonte: notizia.fonti, data: notizia.data, squadra: notizia.teamCode });
   // Il benvenuto è l'unico intervento privo di un fatto. Da qui in avanti
   // l'ordine è editoriale: ogni frase può proseguire attraverso i tagli del film.
   const benvenuti = clip.filter(c => c.variant === 'benvenuto'
@@ -213,44 +197,60 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   const incontro = indica('incontro', { fonte: 'partita', squadre: codici, testo: codici.map(nome).join(' – ') });
   registra('incontro', 1, 16, nomiGara, incontro, { apertura: true, priorita: 95 });
 
-  const incrocio = recenti.find(r => r.diretto), risultato = ultime.find(r => r !== incrocio);
-  const altra = ultime.find(r => risultato && r !== incrocio && r.competizione !== risultato.competizione);
-  function aggiungiRisultato(r, id, da, entro) {
-    const fase = id === 'incrocio' ? (r.rigori ? 'incrocioRigori' : 'incrocio')
-      : r.rigori ? 'serie' : id === 'risultato' ? 'recente' : 'altraGara';
-    const lettura = prendi('referto', fase);
-    const valori = r.rigori ? [r.rigoriCasa, r.rigoriOspite] : [r.golCasa, r.golOspite];
-    const cifre = valori.map((value, i) => prendi('punteggio', i ? 'secondo' : 'primo', { value }));
-    // Chi ascolta deve poter attribuire il punteggio senza guardare il cartello.
-    // Senza i nomi delle due squadre o le due cifre il referto resta in grafica.
-    registra(id, da, entro, [nomeAudio(r.casa), nomeAudio(r.ospite), lettura, ...cifre], r, { priorita: id === 'incrocio' ? 91 : 84 });
+  const incrocio = risultati[0] || documentati[0];
+  const altri = documentati.filter(r => r !== incrocio);
+  const stagioniPassate = altri.filter(r => r.stagione !== incrocio?.stagione);
+  const risultato = risultati[1] || (stagioniPassate.length ? varianteDi(stagioniPassate) : varianteDi(altri));
+  function aggiungiRisultato(r,id,da,entro) {
+    const diArchivio = Array.isArray(r.fonte);
+    // Solo il calendario giocato permette di dire «l'ultima volta». Per un
+    // archivio parziale si indica il confronto documentato e la sua stagione.
+    const recente = id === 'incrocio' && !diArchivio;
+    const fase = recente ? (r.rigori ? 'incrocioRigori' : 'incrocio') : (r.rigori ? 'serie' : 'altraGara');
+    const lettura = prendi('referto',fase);
+    const stagione = r.stagione && (diArchivio || r.quando == null) && (prendi('edizione',r.competizione+'-'+r.stagione)
+      || prendi('stagione', r.stagione.replace(/[–—]/g, '-')));
+    const valori = r.rigori ? [r.rigoriCasa,r.rigoriOspite] : [r.golCasa,r.golOspite];
+    const cifre = valori.map((value,i) => prendi('punteggio',i?'secondo':'primo',{value}));
+    let racconto;
+    if (diArchivio && variante % 2 === 0) {
+      const presa = prendi('cronacaPrecedente',r.id), inciso = presa?.referto;
+      const coincide = inciso && ['data','casa','ospite','golCasa','golOspite','rigoriCasa','rigoriOspite']
+        .every(k => (inciso[k] ?? null) === (r[k] ?? null));
+      if (coincide && (inciso.giocatori || []).every(p => {
+        const tabella = p.campo === 'parate' ? r.portieri : r.marcatori;
+        const atleta = giocatori(teams.find(t => codice(t) === p.squadra)).find(g => g.id === p.id);
+        return tabella?.some(m => m.squadra === p.squadra && identitaDaReferto(atleta,m) && m[p.campo] === p.numero);
+      })) racconto = presa;
+    }
+    const parti = racconto ? [racconto] : [nomeAudio(r.casa),nomeAudio(r.ospite),...(stagione?[stagione]:[]),lettura,...cifre];
+    registra(id,da,entro,parti,r,{priorita:recente ? 93 : id === 'incrocio' ? 90 : 79});
+    // Il nome e la coda si sentono solo dopo che è andato in voce il relativo
+    // referto. Identità e squadra impediscono di attribuire gol a un omonimo.
+    if (!r.marcatori?.length || !archivio.nomi || !cues.some(c => c.id === id)) return;
+    const convocati = r.marcatori.flatMap(m => {
+      const squadra = teams.find(t => codice(t) === m.squadra);
+      const atleta = giocatori(squadra).find(g => identitaDaReferto(g,m));
+      if (!atleta || !Number.isInteger(m.gol) || m.gol < 1
+          || racconto?.referto.giocatori?.some(p => p.squadra === m.squadra && p.id === m.id && p.campo === 'gol')) return [];
+      const identity = m.squadra + ':' + m.id;
+      const nome = archivio.nomi.get(identity), chiusura = prendi('marcatorePrecedente',String(m.gol));
+      return nome && chiusura ? [{m,atleta,identity,nome,chiusura}] : [];
+    });
+    const scelto = varianteDi(convocati);
+    if (!scelto) return;
+    const {m,atleta,identity,nome,chiusura} = scelto;
+    const fatto = indica('prestazionePrecedente',{fonte:r.fonte,idGara:r.id,data:r.data,stagione:r.stagione,
+      squadre:[r.casa,r.ospite],identity,gol:m.gol,testo:(atleta.nomeIntero || atleta.nome)+' · '+m.gol+' gol'});
+    registra(id+'-marcatore',da+.25,Math.min(entro+12,DURATA_PREGARA-.5),[nome,chiusura],fatto,
+      {dopo:id,priorita:id === 'incrocio' ? 94 : 80});
   }
-  if (incrocio) aggiungiRisultato(incrocio, 'incrocio', 6, 25);
-  if (risultato) aggiungiRisultato(risultato, 'risultato', 17, 40);
-  const esterna = (Array.isArray(dati.rumors) ? dati.rumors : []).find(n => n?.stato === 'indiscrezione' && n.da !== n.a && n.da && n.a && n.identity?.startsWith(n.da + ':') && [n.da, n.a].some(c => codici.includes(c))
-    && dataISO(n.data) && dataISO(n.scadenza) && n.data <= al && al <= n.scadenza && fontiWeb(n.fonti)
-    && teams.some(t => giocatori(t).some(g => codice(t) + ':' + g.id === n.identity)));
-  const soggetto = esterna && teams.flatMap(t => giocatori(t).map(g => ({ identity: codice(t) + ':' + g.id, nome: g.nomeIntero || g.nome })))
-    .find(g => g.identity === esterna.identity);
-  const voce = soggetto && indica('indiscrezione', { ...soggetto, squadra: esterna.a, data: esterna.data,
-    fonte: esterna.fonti, testo: 'Indiscrezione · ' + soggetto.nome + ' accostato a ' + nome(esterna.a) });
-  if (movimento) {
-    const nomeGiocatore = persona(movimento);
-    const annuncio = varianteDi(clip.filter(c => c.phase === 'mercato' && c.variant === 'confermato' && !c.text.endsWith('…')));
-    if (nomeGiocatore) registra('trasferimento', 28, DURATA_PREGARA - 9,
-      [nomeAudio(movimento.a), annuncio, nomeGiocatore], movimento, { priorita: 89 });
-  } else if (voce && persona(voce)) registra('indiscrezione', 28, DURATA_PREGARA - 9,
-    [prendi('mercato', 'indiscrezione'), persona(voce)], voce, { priorita: 88 });
-  else if (mercato) registra('notizia', 28, DURATA_PREGARA - 9,
-    [clip.find(c => c.id === notizia.id && c.text === notizia.text)], mercato, { priorita: 88 });
-  if (altra && !movimento && !mercato && !voce) aggiungiRisultato(altra, 'altraCompetizione', 36, DURATA_PREGARA - 7);
-  if (prossima) {
-    const impegno = prendi('competizione', prossima.competizione);
-    registra('calendario', DURATA_PREGARA - 16, DURATA_PREGARA - .6,
-      [prendi('calendario', 'prossima'), nomeAudio(prossima.casa), nomeAudio(prossima.ospite), ...(impegno ? [impegno] : [])],
-      prossima, { priorita: 60, facoltativo: true });
-  }
-  const registrazioni = episodi.filter(e => e.registrazione);
+  if (incrocio) aggiungiRisultato(incrocio,'incrocio',6,29);
+  if (risultato) aggiungiRisultato(risultato,'risultato',30,DURATA_PREGARA-1);
+  // Se il punteggio di quella gara è già in scaletta evitiamo un secondo
+  // racconto del medesimo referto durante la stessa presentazione.
+  const gareRaccontate = new Set(cues.filter(c => c.fatto?.tipo === 'risultato' && c.fatto.data).map(c => c.fatto.data));
+  const registrazioni = episodi.filter(e => e.registrazione && (e.fatto.identity || !gareRaccontate.has(e.fatto.data)));
   for (const [i, e] of registrazioni.slice(0, 5).entries()) {
     const da = [5, 15, 25, 37, 47][i];
     const entro = Math.min(DURATA_PREGARA - .6, da + (i === 0 ? 21 : 24));
@@ -263,18 +263,12 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     if (variante) registra('classifica', 36, DURATA_PREGARA - 3,
       [prendi('classifica', variante)], classifica, { priorita: 87 });
   }
-  if (pronostico) {
-    const previsione = pronostico.favorita ? prendi('pronostico', 'favorita', { teamCode: pronostico.favorita }) : prendi('pronostico', 'equilibrio');
-    registra('pronostico', DURATA_PREGARA - 12, DURATA_PREGARA - .35, [previsione], pronostico, { priorita: 55 });
-  }
-
   // Il cartello contiene solo colonne del referto. La frase incisa e la sua
   // durata appartengono alla voce e non entrano nella sovrimpressione.
   const campi = {
-    forma: ['righe','gare','competizione','nomeCompetizione'], marcatori: ['righe','torneo','fonte'],
-    risultato: ['casa','ospite','golCasa','golOspite','rigori','rigoriCasa','rigoriOspite','diretto'],
+    forma: ['righe','gare','competizione','nomeCompetizione','diretto'], marcatori: ['righe','torneo','fonte','diretto'],
+    risultato: ['casa','ospite','golCasa','golOspite','rigori','rigoriCasa','rigoriOspite','diretto','stagione','data','competizione'],
     giocatore: ['squadra','identity','nome'], classifica: ['righe'],
-    calendario: ['casa','ospite','competizione'],
   };
   const cartelli = [], mostrati = new Set();
   function cartello(da, entro, opzioni) {
@@ -283,11 +277,11 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     mostrati.add(f);
     const fatto = { tipo: f.tipo };
     for (const k of campi[f.tipo]) fatto[k] = f[k];
-    if (f.tipo === 'calendario') fatto.competizione = nomiGare[f.competizione] || f.competizione;
+    if (fatto.competizione) fatto.competizione = nomiGare[f.competizione] || f.competizione;
     cartelli.push({ da, entro, fatto });
   }
   cartello(inizio.ingresso + .45, inizio.secco - .85, [incrocio, classifica, risultato, gioc[0]]);
   cartello(inizio.secco - .65, inizio.tuffo - .15, [forma, marcatori, risultato, classifica]);
-  cartello(inizio.rientro + .25, inizio.cerchio + 3.2, [altra, prossima, classifica, marcatori, gioc[0]]);
+  cartello(inizio.rientro + .25, inizio.cerchio + 3.2, [marcatori?.diretto && marcatori, risultato, classifica, marcatori, gioc[0]]);
   return { fatti, cues, cartelli };
 }

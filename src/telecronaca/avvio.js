@@ -93,7 +93,10 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     try {
       runtime.adapter.poll();
       if (!runtime.updating && !pregara) {
-        const proposta = runtime.proponiStoria(runtime.adapter.getSnapshot(), clock());
+        const contesto = runtime.adapter.getSnapshot(), ora = clock();
+        const dato = runtime.prestazioni.proponi(contesto, ora);
+        if (dato) runtime.prestazioni.prepara(dato, runtime.audio);
+        const proposta = dato || runtime.proponiStoria(contesto, ora);
         if (proposta) runtime.engine.push(proposta);
         runtime.engine.pump();
       }
@@ -117,11 +120,11 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     const generation = ++token;
     show('Caricamento delle voci…');
     loading = (async () => {
-      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, { azioniDecisive, nomiConAzione, vociSquadre }, names, nomiInterpretati, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }] = await Promise.all([
+      const [{ createCommentaryEngine }, { createCommentaryAudio }, { createCommentaryAdapter }, { snapshotMatch }, catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, { azioniDecisive, nomiConAzione, vociSquadre }, names, nomiInterpretati, { catalogoPartita, chiaveRosa }, { applicaCurazione }, { creaProposteStoriche }, schedeStoriche, audioStorico, nazionali, club, { LEGGENDE }, {creaPrestazioni}] = await Promise.all([
         import('./engine.js'), import('./audio.js'), import('./adapter.js'), import('./contesto.js'),
         import('./dati/frasi-audio-v123.json'), import('./dati/audio-v123.json'), import('./dati/diretta207.json'), import('./dati/bordovasca.json'), import('./dati/azioni-live218.json'), import('./dati/diretta-estesa218.json'), import('./dati/raccordi218.json'), import('./dati/voci-di-gara.js'), import('./dati/nomi-audio-v121.json'), import('./dati/nomi-interpretati.json'), import('./catalogo-partita.js'),
         import('./editoriale.js'), import('./storico.js'), import('./dati/schede-storiche.json'),
-        import('./dati/audio-storico.json'), import('../dati/squadre.json'), import('../dati/club.json'), import('../dati/leggende.js'),
+        import('./dati/audio-storico.json'), import('../dati/squadre.json'), import('../dati/club.json'), import('../dati/leggende.js'), import('./prestazioni.js'),
       ]);
       if (disposed || generation !== token || !preferences.enabled) return;
       const seed = globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? `${Date.now()}:${clock()}`;
@@ -130,15 +133,16 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         const selected = catalogoPartita({ catalog: catalog.default, manifest: manifest.default, diretta: diretta.default, bordovasca: bordovasca.default, azioni: azioni.default, bordocampo: bordocampo.default, raccordi: raccordi.default, azioniDecisive, vociSquadre, nomi: names.default, nomiInterpretati: nomiInterpretati.default, nomiConAzione, teams: readState()?.teams,
           schedeStoriche: schedeStoriche.default, audioStorico: audioStorico.default, nazionali: nazionali.default.squadre.map(s => s.codice),
           club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
+        const prestazioni = creaPrestazioni(selected.manifest.clips, selected.phrases);
         const punteggi = creaAttesaPunteggi(selected.manifest, selected.phrases);
         const audio = createCommentaryAudio({ differitiPerPunteggio:punteggi.ids, ...mixerTelecronaca,
           manifest: selected.manifest, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
         const engine = createCommentaryEngine({ phrases: [...applicaCurazione(selected.phrases), ...selected.storiche], clock, output: audio, onWake: requestPump,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nei timer indipendenti.
-          config: { autoPump: false, recentHistoryEpisodes: memoriaStorica.recenti, onHistoricalNote: memoriaStorica.ascoltata, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true, ...REGIA,
+          config: { onPrestazione:prestazioni.ascoltata, autoPump: false, recentHistoryEpisodes: memoriaStorica.recenti, onHistoricalNote: memoriaStorica.ascoltata, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true, ...REGIA,
             replayAnalystChance: 0.85, nameShare: 0.4, ...FREQUENZE[preferences.frequency] } });
-        return { engine, audio, punteggi, proponiStoria: creaProposteStoriche(selected.storiche), rosterKey: selected.rosterKey, matchId: null,
+        return { engine, audio, punteggi, prestazioni, proponiStoria: creaProposteStoriche(selected.storiche), rosterKey: selected.rosterKey, matchId: null,
           nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))] };
       }
       const adapter = createCommentaryAdapter({ onReplaySkipped: () => runtime?.engine.skipReplay(), now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,

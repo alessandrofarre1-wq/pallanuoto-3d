@@ -1,0 +1,8 @@
+# v2.40 — I precedenti nel prepartita e i protagonisti in vasca
+Ale ha chiesto di eliminare il pronostico, costruire una libreria sui giocatori e raccontare la prestazione di chi è in acqua.
+La presentazione usa incontri già disputati fra le due avversarie. Per il 9–9 di Savona–Brescia il cronista ricorda anche il 5–3 del Brescia ai rigori. Il nome di un marcatore può seguire il referto dopo l’ultima parola.
+L’archivio raccoglie 626 referti su 257 coppie di squadre, con 507 identità associate alle rose. Comprende 346 gare di A1, 176 di Champions, le 56 dell’Europeo di Belgrado e le 48 del Mondiale di Singapore. Tutte le fonti sono nei Crediti.
+I tabellini coprono più stagioni di club fino a dicembre 2026. Si possono confrontare i gol documentati di due convocati contro l’avversaria di oggi. La Carriera conserva i risultati del club e della nazionale al passaggio di stagione.
+Orus ha 25 nuove registrazioni per il prepartita, Algieba 16 per le prestazioni in diretta. Il gioco abbina il cognome alla doppietta, alle parate, agli assist, ai recuperi o ai muri del referto corrente.
+Nella prova Italia–Ungheria avviata dal menu, con l’Ungheria avanti 2–0, il cronista ha chiamato Batizi dopo il suo secondo gol. [Ascolta il mix della partita](../verifiche/v240/prestazione-partita.mp3) · [Tre esempi dal banco audio](../verifiche/v240/prestazioni-in-diretta.mp3)
+Verificate regia, decodifica degli MP3, date, calottine riassegnate, rigori e passaggio di stagione. La copertura dei club dipende dai referti disponibili. I risultati delle stagioni già prive di calendario nei vecchi salvataggi restano sconosciuti.

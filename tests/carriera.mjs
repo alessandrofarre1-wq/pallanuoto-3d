@@ -173,7 +173,21 @@ assert.throws(()=>registraGara(c,{ tipo:'a1', id:prima.partita.id },{ golCasa:1,
 
 // ---------- 2027-28: cambio di club, Champions ridisegnata, Europei e Olimpiadi ----------
 const seconda=c.qualificateChampions[1];
+const incontriConclusi = gareStagione(c).map(({tipo,partita:p}) => ({
+  tipo,id:p.id,casa:p.casa,ospite:p.ospite,golCasa:p.golCasa,golOspite:p.golOspite,
+  ...(p.rigoriCasa != null ? { rigoriCasa:p.rigoriCasa, rigoriOspite:p.rigoriOspite } : {})
+}));
 nuovaStagione(c,{ club:seconda });
+assert.deepEqual(c.storico[0].incontri, incontriConclusi);
+const ritornoBrescia = c.competizioni.a1.partite.find(p => [p.casa,p.ospite].includes('BRE') && [p.casa,p.ospite].includes(seconda));
+const { creaScalettaPregara } = await import('../src/telecronaca/pregara.js');
+const datiPregara = {teams:[{codice:'BRE'},{codice:seconda}], carriera:JSON.parse(JSON.stringify(c)),
+  competizione:'a1', partita:ritornoBrescia, settimana};
+const daiSalvataggi = dati => creaScalettaPregara(dati).fatti.filter(f => f.tipo==='risultato' && f.fonte==='carriera' && f.stagione==='2026-27');
+const ricordi = daiSalvataggi(datiPregara);
+assert.ok(ricordi.length >= 2 && ricordi.every(f => [f.casa,f.ospite].includes('BRE') && [f.casa,f.ospite].includes(seconda)));
+delete datiPregara.carriera.storico[0].incontri;
+assert.deepEqual(daiSalvataggi(datiPregara), [], 'Un vecchio riepilogo senza referti non permette di ricostruire risultati');
 assert.equal(c.anno,2027); assert.equal(c.stagione,2); assert.equal(c.atleta.eta,CARRIERA.eta+1); assert.equal(c.club,seconda);
 assert.deepEqual(Object.keys(c.competizioni),['a1','champions','europei','olimpiadi'],'2027-28: A1, Champions, Europei e Olimpiadi');
 const cl=c.competizioni.champions;

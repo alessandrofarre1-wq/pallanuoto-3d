@@ -670,7 +670,7 @@ export function newMatch(conPregara=false){
       partita:gara, carriera, classifica:classificaPregara(calendario,gara?.id,teams.map(t=>t.codice)),
       etichetta:partitaTorneo && torneoAttivo ? etichettaGara(torneoAttivo.tipo,partitaTorneo) : gara?.etichetta || 'Partita singola',
       stemma:bandiera, ruoli:RUOLI, allenatore:codice=>leggenda(codice)?.allenatore,
-      competizione, valutazioni:teams.map(valutazione),
+      competizione,
       storieLocali: al => storieDellaGara({ teams, al, schedeStoriche,
         nazionali: squadre.map(s => s.codice), club: club.map(s => s.codice), leggende: LEGGENDE }),
       nomeSquadra:codice=>sq(codice)?.nome||codice, settimana}, ()=>{

@@ -1,41 +1,32 @@
-// Costruisce un ordine di argomenti per la trasmissione. Le schede in ingresso
-// appartengono già alle due rose, alla loro epoca e alla data della partita.
+// Tutti i contributi provengono da un incontro documentato fra le due
+// avversarie. Una stessa gara può avere la voce del risultato e dei marcatori.
 export function dossierPregara(schede, { codici, competizione, recenti = [], variante = 0 }) {
-  const scelte = [], giocate = new Set(), fonti = new Set(), sentite = new Set(recenti);
-  const attacchi = new Set();
-  const incipit = s => s.text.toLocaleLowerCase('it').match(/[\p{L}]+/gu)?.slice(0, 3).join(' ');
-  function scegli(condizione, preferenza = () => false) {
-    let candidate = schede.filter(s => !giocate.has(s.family) && condizione(s));
-    if (!candidate.length) return null;
-    const preferisci = confronto => {
-      const prime = candidate.filter(confronto);
-      if (prime.length) candidate = prime;
+  const possibili = schede.filter(s => {
+    const coppia = s.storia.squadreIncontro || s.storia.squadre;
+    return coppia?.length === 2 && codici.every(c => coppia.includes(c));
+  });
+  const scelte = [], incontri = new Set(), fonti = new Set(), incipit = new Set();
+  const sentite = new Set(recenti);
+  const turno = Math.abs(Math.trunc(variante));
+  while (scelte.length < 5) {
+    let candidate = possibili.filter(s => !incontri.has(s.family));
+    if (!candidate.length) break;
+    const preferisci = criterio => {
+      const valide = candidate.filter(criterio);
+      if (valide.length) candidate = valide;
     };
     preferisci(s => !sentite.has(s.family));
-    preferisci(preferenza);
-    preferisci(s => !attacchi.has(incipit(s)));
-    // Una partita può offrire molti dati. Cambia fonte prima di tornare sullo
-    // stesso referto con un altro marcatore o il parziale di un altro tempo.
     preferisci(s => !fonti.has(s.fonti[0]));
-    const i = Math.abs(Math.trunc(variante)) % candidate.length, storia = candidate[i];
-    scelte.push(storia);
-    giocate.add(storia.family);
-    fonti.add(storia.fonti[0]);
-    attacchi.add(incipit(storia));
-    return storia;
+    const vuolePersona = (scelte.length + turno) % 2 === 1;
+    preferisci(s => !!s.storia.giocatore === vuolePersona);
+    preferisci(s => s.storia.competizione === competizione);
+    const attacco = s => s.text.toLocaleLowerCase('it').split(/\s+/).slice(0,3).join(' ');
+    preferisci(s => !incipit.has(attacco(s)));
+    const scelta = candidate[turno % candidate.length];
+    scelte.push(scelta);
+    incontri.add(scelta.family);
+    fonti.add(scelta.fonti[0]);
+    incipit.add(attacco(scelta));
   }
-  const entrambi = s => s.storia.squadre.length === 2;
-  const propria = (s, c) => s.storia.squadre.length === 1 && s.storia.squadre[0] === c;
-  const dato = s => s.id.startsWith('storico_dossier_');
-  const primo = codici[Math.abs(Math.trunc(variante)) % 2], secondo = codici.find(c => c !== primo);
-  // A rotazione si parte dal confronto diretto oppure dalla storia di uno
-  // dei club. Le squadre con pochi precedenti hanno lo stesso spazio in voce.
-  if (variante % 3 !== 2) scegli(entrambi, s => s.storia.competizione === competizione);
-  for (const c of [primo, secondo]) {
-    scegli(s => propria(s, c), s => variante % 3 === 0 ? dato(s) : !!s.storia.giocatore);
-  }
-  scegli(s => !!s.storia.giocatore, s => dato(s));
-  if (!scelte.some(entrambi)) scegli(entrambi);
-  for (const c of [secondo, primo]) scegli(s => propria(s, c), s => s.storia.competizione === competizione);
   return scelte;
 }

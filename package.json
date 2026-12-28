@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.38.0",
+  "version": "2.40.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -85,7 +85,7 @@
     "impianti-dati": "node tests/impianti-dati.mjs",
     "foro-pavimento": "node tests/foro-pavimento.mjs",
     "impianti": "node tests/segni-bordo.mjs && node tests/impianti.mjs",
-    "pregara": "node tests/pregara-scena.mjs && node tests/pregara-ottica.mjs && node tests/calotta-pregara.mjs && node tests/pregara-voci.mjs && node tests/pregara-bordo.mjs && node tests/pregara-partita.mjs && node tests/giuria-bordo.mjs",
+    "pregara": "node tests/precedenti-documentati.mjs && node tests/pregara-scena.mjs && node tests/pregara-ottica.mjs && node tests/calotta-pregara.mjs && node tests/pregara-voci.mjs && node tests/pregara-bordo.mjs && node tests/pregara-partita.mjs && node tests/giuria-bordo.mjs",
     "rigori-finali": "node tests/rigori-finali.mjs",
     "gameplay": "node tests/gameplay-v040.mjs",
     "centroboa": "node tests/centroboa-v041.mjs",
@@ -185,6 +185,7 @@
     "inquadratura-arbitro": "node tests/inquadratura-arbitro-v097.mjs",
     "dettaglio-palla": "node tests/dettaglio-palla-v097.mjs",
     "arbitro-dettaglio": "node tests/arbitro-dettaglio-v097.mjs",
+    "telecronaca-prestazioni": "node tests/telecronaca-prestazioni.mjs && node tests/telecronaca-prestazioni-partita.mjs",
     "telecronaca-dati": "node tests/telecronaca-dati-v101.mjs",
     "telecronaca-core": "node tests/telecronaca-core-v101.mjs",
     "telecronaca-composizioni-browser": "node tests/telecronaca-composizioni-audio-v203.mjs && node tests/telecronaca-mix-v203.mjs && node tests/telecronaca-chiusure-v203.mjs",

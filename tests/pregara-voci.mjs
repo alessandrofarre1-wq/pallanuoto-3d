@@ -22,7 +22,7 @@ const identita = 'PRO:mio', indiscrezione = { stato: 'indiscrezione', data: '202
 const prima = JSON.stringify(dati);
 const piano = creaScalettaPregara({ ...dati, rumors: [indiscrezione] }, manifest);
 assert.equal(JSON.stringify(dati), prima);
-const consentite = new Set(['dossier','saluto','squadra','competizione','mercato','precedente','referto','punteggio','risultati','pronostico','classifica','calendario']);
+const consentite = new Set(['dossier','saluto','squadra','competizione','stagione','marcatorePrecedente','cronacaPrecedente','precedente','referto','punteggio','risultati','classifica']);
 for (const frequenza of ['discreta','normale','vivace']) {
   for (let variante = 0; variante < 5; variante++) {
     const p = creaScalettaPregara({ ...dati, variante }, manifest);
@@ -72,10 +72,9 @@ ora = 2.4 + saluto.durata; termina(); avanza(ora + .25);
 assert.deepEqual(apertura, ['saluto', 'incontro']); assert.equal(stop, 0);
 regia.chiudi(); avanza(26); assert.equal(stop, 1);
 assert.deepEqual(apertura, ['saluto', 'incontro']);
-const trova = tipo => piano.fatti.find(f => f.tipo === tipo);
 const forma = piano.cartelli.find(c => c.fatto.tipo === 'forma').fatto;
-assert.equal(forma.gare, 1, 'Il campione confronta lo stesso numero di gare per entrambe');
-assert.deepEqual(forma.righe, [{ codice:'PRO', fatti:11, subiti:3 }, { codice:'BRE', fatti:5, subiti:6 }]);
+assert.equal(forma.gare, 1, 'Conta soltanto la gara diretta conclusa');
+assert.deepEqual(forma.righe, [{ codice:'PRO', fatti:6, subiti:5 }, { codice:'BRE', fatti:5, subiti:6 }]);
 const primaGara = gara('ultima', 'PRO', 'BRE', 12);
 const torneo = { tipo:'a1', partite:Array.from({ length:6 }, (_, i) => ({
   ...gara('g'+i, 'PRO', 'BRE', i+1, i, i), rigoriCasa:5, rigoriOspite:4,
@@ -99,63 +98,63 @@ for (const [i,t] of nazioni.entries()) {
   assert.equal(tabellino(senza),undefined,'Il nome uguale di un altro convocato non basta');
   assert.equal(tabellino(nazioni.map((v,lato)=>lato===i?{...v,codice:'PRO'}:v)),undefined,'I gol della nazionale non appartengono al club');
 }
-assert.ok(!piano.cartelli.some(c=>['pronostico','reparti'].includes(c.fatto.tipo) || 'valutazioni' in c.fatto));
-assert.ok(piano.cues.some(c=>c.id==='pronostico'));
-const soliValori = creaScalettaPregara({teams:[{codice:'PRO'},{codice:'BRE'}],valutazioni:[78,81]},manifest);
-assert.deepEqual(soliValori.cartelli,[]);
-assert.ok(soliValori.cues.some(c=>c.id==='pronostico'));
-assert.equal(trova('pronostico').favorita, 'PRO');
-assert.equal(trova('giocatore').identity, identita);
-assert.equal(trova('trasferimento').da, 'SAV');
-assert.ok(trova('indiscrezione').testo.startsWith('Indiscrezione'));
-assert.equal(piano.fatti.some(f => f.id === 'c2'), false);
-assert.deepEqual(piano.fatti.find(f => f.id === 'c1').reti, [4, 5]);
-assert.equal(piano.fatti.find(f => f.id === 'c1').esito, 'sconfitta');
-const recente = piano.cues.find(c => c.id === 'risultato');
-assert.equal(recente.fatto.id, 'a2');
-assert.deepEqual(recente.parti.slice(0,2).map(p=>p.teamCode),['PRO','SAV']);
-assert.equal(recente.parti[2].variant, 'recente');
-assert.deepEqual(recente.parti.slice(3).map(p => [p.voice, p.value]), [['Orus', 11], ['Orus', 3]]);
-assert.deepEqual([recente.fatto.golCasa, recente.fatto.golOspite], [11, 3]);
-const scontro = piano.cues.find(c => c.id === 'incrocio');
-assert.equal(scontro.parti[2].variant, 'incrocio');
-assert.deepEqual(scontro.parti.slice(0, 2).map(p => p.teamCode), [scontro.fatto.casa, scontro.fatto.ospite]);
-assert.deepEqual(scontro.parti.slice(3).map(p => p.value), [scontro.fatto.golCasa, scontro.fatto.golOspite]);
-assert.deepEqual(creaScalettaPregara(dati).cartelli, piano.cartelli);
-assert.equal(trova('calendario').id, 'a4');
-assert.deepEqual(piano.cues.find(c=>c.id==='calendario').parti.slice(1).map(c=>c.teamCode || c.variant), ['PRO','SAV','a1']);
-const ritorno = creaScalettaPregara({ ...dati, carriera: { ...carriera, storico: [] } }, manifest);
-const serie = ritorno.cues.find(c => c.id === 'altraCompetizione');
-assert.equal(serie.fatto.id, 'c1');
-assert.equal(serie.parti[2].variant, 'serie');
-assert.deepEqual(serie.parti.slice(3).map(c => [c.voice, c.value]), [['Orus', 5], ['Orus', 4]]);
-assert.deepEqual([serie.fatto.golCasa, serie.fatto.golOspite, serie.fatto.rigoriCasa, serie.fatto.rigoriOspite], [10, 10, 5, 4]);
-assert.equal(creaScalettaPregara({ ...dati, valutazioni: [76, 75] }).fatti.find(f => f.tipo === 'pronostico').favorita, null);
-assert.ok(!creaScalettaPregara({ teams }).fatti.some(f => f.tipo === 'risultato'));
-for (const cambi of [{ stato: 'confermato' }, { fonti: [] }, { identity: 'PRO:altro' }, { data: '2028-01-01' }, { scadenza: '2026-12-30' }]) {
-  const x = creaScalettaPregara({ ...dati, rumors: [{ ...indiscrezione, ...cambi }] });
-  assert.ok(!x.fatti.some(f => f.tipo === 'indiscrezione'));
+const escluse=new Set(['pronostico','trasferimento','indiscrezione','calendario']);
+for(const elemento of [...piano.fatti,...piano.cartelli.map(c=>c.fatto),...piano.cues.map(c=>c.fatto).filter(Boolean)]){
+  assert.ok(!escluse.has(elemento.tipo),'Contenuto estraneo nel prepartita: '+elemento.tipo);
+  if(elemento.tipo==='risultato')assert.deepEqual([elemento.casa,elemento.ospite].sort(),['BRE','PRO']);
 }
+assert.ok(!piano.fatti.some(f=>['a2','a4','c1','c2'].includes(f.id)),'Scartate partite di Recco contro Savona e Ferencváros');
+assert.deepEqual(creaScalettaPregara(dati).cartelli,piano.cartelli,'Voce disattivata, stesse informazioni');
+const scontro=piano.cues.find(c=>c.id==='incrocio');
+assert.equal(scontro.fatto.id,'a1');
+assert.deepEqual([scontro.fatto.casa,scontro.fatto.ospite,scontro.fatto.golCasa,scontro.fatto.golOspite],['BRE','PRO',5,6]);
+assert.deepEqual(scontro.parti.slice(0,2).map(p=>p.teamCode),['BRE','PRO']);
+assert.equal(scontro.parti[2].variant,'incrocio');
+assert.deepEqual(scontro.parti.slice(3).map(p=>p.value),[5,6]);
+// Due Europei fra le stesse avversarie e un Mondiale deciso ai rigori. Il
+// calendario non può anticipare il bronzo del 25 gennaio nella gara del 19.
+const nazionale=(a,b,al,competizione)=>creaScalettaPregara({teams:[{codice:a},{codice:b}],competizione,al},manifest);
+const dopoIlBronzo=nazionale('GRE','ITA','2026-01-26','europei');
+const ultimoGrecia=dopoIlBronzo.cues.find(c=>c.id==='incrocio');
+assert.equal(ultimoGrecia.fatto.id,'europei-2026-01-25-ITA-GRE');
+assert.deepEqual([ultimoGrecia.fatto.casa,ultimoGrecia.fatto.ospite,ultimoGrecia.fatto.golCasa,ultimoGrecia.fatto.golOspite],['ITA','GRE',5,12]);
+assert.ok(ultimoGrecia.fatto.fonte.some(url=>url.includes('microplustimingservices.com/')));
+const primaDelBronzo=nazionale('ITA','GRE','2026-01-25','europei').cues.find(c=>c.id==='incrocio');
+assert.equal(primaDelBronzo.fatto.id,'europei-2026-01-19-GRE-ITA');
+assert.deepEqual([primaDelBronzo.fatto.golCasa,primaDelBronzo.fatto.golOspite],[15,13]);
+const serbia=nazionale('SRB','ITA','2025-07-26','mondiali').cues.find(c=>c.id==='incrocio');
+assert.equal(serbia.fatto.id,'mondiali-2025-07-14-ITA-SRB');
+assert.deepEqual([serbia.fatto.golCasa,serbia.fatto.golOspite,serbia.fatto.rigoriCasa,serbia.fatto.rigoriOspite],[13,13,4,3]);
+assert.deepEqual(serbia.parti.filter(p=>p.phase==='punteggio').map(p=>p.value),[4,3]);
+const aiRigori={...gara('dcr','PRO','BRE',4,10,10),rigoriCasa:4,rigoriOspite:5};
+const coppaDiretta={...coppa,partite:[aiRigori,...coppa.partite]};
+const ritorno=creaScalettaPregara({...dati,carriera:{...carriera,competizioni:{a1:campionato,champions:coppaDiretta}}},manifest);
+const shootout=ritorno.cues.find(c=>c.fatto?.id==='dcr');
+assert.ok(shootout,'Precedente in altra competizione contro lo stesso avversario');
+assert.deepEqual(shootout.parti.slice(0,2).map(p=>p.teamCode),['PRO','BRE']);
+assert.deepEqual(shootout.parti.slice(3).map(p=>p.value),[4,5]);
+const senzaStoria={...dati,teams:[{codice:'RN09'},{codice:'PR07'}],valutazioni:[60,97],carriera:null,
+  partita:gara('ora','RN09','PR07',4),torneo:{tipo:'a1',partite:[
+    gara('contro-terzi','RN09','BRE',2,14,9), gara('ora','RN09','PR07',4), gara('futura','PR07','RN09',5,12,10)
+  ]}};
+const senza=creaScalettaPregara(senzaStoria,manifest);
+assert.deepEqual(senza.cues.map(c=>c.id),['saluto','incontro']);
+assert.ok(!senza.fatti.some(f=>['forma','risultato',...escluse].includes(f.tipo)));
 const server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0 } });
 let browser;
 try {
   await server.listen();
-  const { tutti } = await server.ssrLoadModule('/src/dati/rose.js');
-  const reali = manifest.clips.filter(c => c.variant === 'notiziaConfermata');
-  assert.ok(reali.length);
-  for (const notizia of reali) {
-    const atleta = tutti(notizia.teamCode).find(g => notizia.subjectIds.includes(notizia.teamCode + ':' + g.id));
-    assert.ok(atleta);
-    const ospiti = { codice: 'FTC', rosa: [], players: [] };
-    const club = { codice: notizia.teamCode, rosa: [atleta], players: [] };
-    const notiziaCon = extra => creaScalettaPregara({ teams: [club, ospiti], al: '2026-10-01', ...extra }, manifest).cues.some(c => c.parti.includes(notizia));
-    assert.ok(notiziaCon({}));
-    const muto = creaScalettaPregara({ teams: [club, ospiti], al: '2026-10-01' });
-    assert.ok(muto.fatti.some(f => f.tipo === 'trasferimento'));
-    assert.equal(muto.cues.length, 0);
-    assert.ok(!notiziaCon({ stagione: '2027-28' }));
-    assert.ok(!notiziaCon({ al: '2027-07-01' }));
-    assert.ok(!notiziaCon({ teams: [{ ...club, rosa: [] }, ospiti] }));
+  // Un tesseramento verificato resta un fatto di mercato, anche se il giocatore è convocato.
+  const {tutti}=await server.ssrLoadModule('/src/dati/rose.js');
+  const notizia=manifest.clips.find(c=>c.variant==='notiziaConfermata');
+  assert.ok(notizia);
+  const tesserato=tutti(notizia.teamCode).find(g=>notizia.subjectIds.includes(notizia.teamCode+':'+g.id));
+  assert.ok(tesserato);
+  const mercato={teams:[{codice:notizia.teamCode,rosa:[tesserato]},{codice:'FTC',rosa:[]}],al:'2026-10-01'};
+  for(const archivio of [manifest,{}]){
+    const p=creaScalettaPregara(mercato,archivio);
+    assert.ok(!p.fatti.some(f=>escluse.has(f.tipo)));
+    assert.ok(!p.cues.some(c=>c.parti.some(clip=>clip.phase==='mercato')));
   }
   const { rosa } = await server.ssrLoadModule('/src/dati/rose.js');
   assert.deepEqual(tabellino(nazioni.map(t=>({...t,rosa:rosa(t.codice)}))),marcatori,'Entrambi i marcatori sono tra i convocati predefiniti');
@@ -164,44 +163,90 @@ try {
   const db = async f => JSON.parse(await readFile(new URL('../src/'+f+'.json', import.meta.url)));
   const base = { schedeStoriche: await db('telecronaca/dati/schede-storiche'), audioStorico: await db('telecronaca/dati/audio-storico'),
     nazionali:(await db('dati/squadre')).squadre.map(s=>s.codice), club:(await db('dati/club')).club.map(c=>c.codice), leggende:LEGGENDE };
-  const domandeRegistrate = manifest.clips.filter(c=>c.phase==='dossier' && c.variant==='domanda');
-  for(const domanda of domandeRegistrate) assert.ok(base.audioStorico.clips.some(c=>c.id===domanda.scheda));
-  const ok = new Set(base.schedeStoriche.schede.map(c=>c.id));
-  for (const [a,b,tipo] of [['ITA','HUN','mondiali'],['PRO','SAV','a1'],['PRO','FTC','champions'],['RN09','PR07',null]]) {
-    const teams = [a,b].map(codice=>({codice,rosa:rosa(codice)}));
-    const selezione = selezionaSchede({...base, teams,al:'2026-12-27'});
-    const perId = new Map(selezione.clips.map(c=>[c.id,c]));
-    const storiche = selezione.storiche.map(s=>({...s,clip:perId.get(s.id)}));
-    const archivio = {clips:manifest.clips,storiche}, d={teams,competizione:tipo,al:'2026-12-27'};
-    const scelte = prova => prova.cues.filter(c=>c.episodio);
-    const prima = scelte(creaScalettaPregara(d,archivio));
-    assert.ok(prima.length >= 4);
-    assert.deepEqual(new Set(prima.flatMap(c=>c.fatto.squadre)),new Set([a,b]));
-    assert.equal(new Set(prima.map(c=>c.episodio.family)).size,prima.length,'Ogni risposta propone un episodio distinto');
-    assert.ok(prima.every(c=>ok.has(c.fatto.id) && c.parti.at(-1).id===c.fatto.id && c.parti.at(-1).text===c.fatto.testo));
-    assert.ok(prima.every(c => c.parti.length === 1 && c.parti[0].id === c.fatto.id),
-      'Il cronista apre direttamente con la registrazione del fatto verificato');
-    const scena = /riscaldamento|si tuffano|si stringe il cerchio|prima dello sprint|si danno il cinque|le mani si incontrano/i;
-    assert.ok(prima.every(c=>c.parti.every(a=>!scena.test(a.text))));
-    const storia = prima[0], emesse = [];
-    const regiaFredda = creaVociPregara({ piano: { cues: [storia] }, audio: {
-      canPlay: () => 'clip-not-ready', preparaClip: async () => {}, warm: async () => {},
-      play: p => { emesse.push(p.id); }, stop: () => {},
-    } });
-    regiaFredda.aggiorna(momentoPregara(storia.da + .01));
-    regiaFredda.aggiorna(momentoPregara(storia.entro + .01));
-    regiaFredda.chiudi();
-    assert.deepEqual(emesse, [], 'Finché il fatto non è pronto il cronista lascia libero il canale');
-    const nuova = scelte(creaScalettaPregara({...d,variante:1,episodiRecenti:prima.map(c=>c.episodio.family)},archivio));
-    assert.ok(nuova.some(c=>!prima.some(p=>p.episodio.family===c.episodio.family)));
-    const ritornata = creaScalettaPregara({...d,storieLocali:()=>storiche.filter(s=>s.storia.giocatore),
-      teams:teams.map(t=>({...t,rosa:[]}))},archivio);
-    assert.ok(!scelte(ritornata).length,'Una storia personale richiede un convocato verificato');
+  const episodi=(a,b)=>{
+    const teams=[a,b].map(codice=>({codice,rosa:rosa(codice)})), al='2026-12-27';
+    const selezione=selezionaSchede({...base,teams,al}), audio=new Map(selezione.clips.map(c=>[c.id,c]));
+    const storiche=selezione.storiche.map(s=>({...s,clip:audio.get(s.id)}));
+    return {dati:{teams,al},archivio:{clips:manifest.clips,storiche}};
+  };
+  const estrai=p=>p.cues.filter(c=>c.episodio);
+  for(const [a,b] of [['ITA','HUN'],['PRO','SAV'],['PRO','FTC'],['RN09','PR07']]){
+    const {dati,archivio}=episodi(a,b),p=creaScalettaPregara(dati,archivio);
+    if(a==='RN09'){
+      assert.deepEqual(p.cues.map(c=>c.id),['saluto','incontro']);
+      continue;
+    }
+    const scelte=estrai(p);assert.ok(scelte.length>0,a+'-'+b);
+    assert.equal(new Set(scelte.map(c=>c.episodio.family)).size,scelte.length);
+    for(const c of scelte){
+      assert.deepEqual([...c.fatto.squadre].sort(),[a,b].sort(),'Entrambe le squadre nella stessa fonte');
+      assert.ok(c.fatto.data<=dati.al && c.parti.length===1 && c.parti[0].id===c.fatto.id);
+      assert.equal(c.parti[0].text,c.fatto.testo);
+      assert.doesNotMatch(c.fatto.testo,/riscaldamento|si tuffano|si stringe il cerchio|si danno il cinque|le mani si incontrano/i);
+    }
+  }
+  const parigi=episodi('ITA','HUN'), idParigi='storico_ita_hun_parigi';
+  const storico=creaScalettaPregara({...parigi.dati,storieLocali:()=>parigi.archivio.storiche.filter(s=>s.id===idParigi)},parigi.archivio);
+  const voceVera=estrai(storico).find(c=>c.fatto.id===idParigi);assert.ok(voceVera);
+  const emesse=[];
+  const regiaFredda=creaVociPregara({piano:{cues:[voceVera]},audio:{
+    canPlay:()=>'clip-not-ready',preparaClip:async()=>{},warm:async()=>{},play:p=>emesse.push(p.id),stop:()=>{},
+  }});
+  regiaFredda.aggiorna(momentoPregara(voceVera.da+.01));regiaFredda.aggiorna(momentoPregara(voceVera.entro+.01));regiaFredda.chiudi();
+  assert.deepEqual(emesse,[]);
+  const grecia=episodi('ITA','GRE'),bruni=grecia.archivio.storiche.find(s=>s.id==='storico_ita_bruni_singapore');
+  assert.ok(bruni?.clip);
+  const conBruni=(d,scheda)=>estrai(creaScalettaPregara({...d,storieLocali:()=>[scheda]},grecia.archivio));
+  assert.deepEqual([...conBruni(grecia.dati,bruni)[0].fatto.squadre].sort(),['GRE','ITA']);
+  assert.deepEqual(conBruni(parigi.dati,bruni),[],'Le reti di Bruni alla Grecia non appartengono a Italia–Ungheria');
+  assert.deepEqual(conBruni({...grecia.dati,teams:grecia.dati.teams.map(t=>({...t,rosa:[]}))},bruni),[]);
+  assert.deepEqual(conBruni({...grecia.dati,al:'2024-01-01'},bruni),[]);
+  const schedaBruni=base.schedeStoriche.schede.find(s=>s.id===bruni.id);
+  const direttoGrecia=base.schedeStoriche.schede.find(s=>s.squadre.length===2&&s.squadre.includes('ITA')&&s.squadre.includes('GRE')&&s.episodio===schedaBruni.episodio);
+  assert.ok(direttoGrecia);
+  for(const modifica of [{data:'2025-01-01'},{episodio:'altra-partita'},{fonti:['https://esempio.test/altro-referto']}]){
+    const selezione=selezionaSchede({...base,...grecia.dati,schedeStoriche:{schede:[direttoGrecia,{...schedaBruni,...modifica}]}});
+    const diversa=selezione.storiche.find(s=>s.id===bruni.id);
+    assert.ok(diversa);
+    assert.deepEqual(conBruni(grecia.dati,diversa),[],'Un episodio personale privo di riscontro nel referto diretto resta fuori');
+  }
+  const squadreFin=['ORT','DEA'].map(codice=>({codice,rosa:rosa(codice)}));
+  const {catalogoPartita}=await import('../src/telecronaca/catalogo-partita.js');
+  const catalogo=catalogoPartita({teams:squadreFin,nomi:await db('telecronaca/dati/nomi-audio-v121'),
+    nomiInterpretati:await db('telecronaca/dati/nomi-interpretati')});
+  const perId=new Map(catalogo.manifest.clips.map(c=>[c.id,c]));
+  const nomi=new Map(catalogo.phrases.filter(p=>p.kind==='player_name'&&p.event==='pass'&&(!p.delivery||p.delivery==='ricezione'))
+    .map(p=>[p.subject.id,perId.get(p.clipId)]));
+  const refertoFin={teams:squadreFin,al:'2026-10-04',competizione:'a1'};
+  const partitaFin=creaScalettaPregara({...refertoFin,variante:1},{...manifest,nomi});
+  const interoFin=creaScalettaPregara({...refertoFin,variante:0},{...manifest,nomi}).cues.find(c=>c.id==='incrocio');
+  assert.deepEqual(interoFin.parti.map(p=>[p.phase,p.variant]),[['cronacaPrecedente','fin-65653']]);
+  const precedenteFin=partitaFin.cues.find(c=>c.id==='incrocio'),golFin=partitaFin.cues.find(c=>c.dopo===precedenteFin.id);
+  assert.equal(precedenteFin.fatto.id,'fin-65653');assert.equal(precedenteFin.fatto.data,'2026-10-03');
+  assert.ok(precedenteFin.fatto.fonte.some(url=>url.includes('federnuoto.it/')&&url.includes('65653')));
+  assert.deepEqual([precedenteFin.fatto.casa,precedenteFin.fatto.ospite,precedenteFin.fatto.golCasa,precedenteFin.fatto.golOspite],['ORT','DEA',14,12]);
+  assert.ok(precedenteFin.parti.some(p=>p.phase==='stagione'&&p.variant===precedenteFin.fatto.stagione.replace(/[–—]/g,'-')));
+  assert.equal(golFin.fatto.idGara,precedenteFin.fatto.id);
+  const retiUfficiali=new Map(precedenteFin.fatto.marcatori.filter(m=>m.id).map(m=>[m.squadra+':'+m.id,m.gol]));
+  assert.deepEqual(['ORT:euro2026_GEO_11','ORT:club-ORT-16','DEA:p_4fd0e5ad402bf04b'].map(id=>retiUfficiali.get(id)),[5,5,3]);
+  assert.equal(golFin.fatto.gol,retiUfficiali.get(golFin.fatto.identity));
+  assert.equal(golFin.parti[0].id,nomi.get(golFin.fatto.identity).id);assert.equal(golFin.parti[1].phase,'marcatorePrecedente');
+  assert.equal(golFin.parti[1].variant,String(golFin.fatto.gol));
+  // Interrompere il bollettino prima del punteggio lascia senza antecedente il richiamo al marcatore.
+  for(const motivo of ['pausa','errore']){
+    let istante=0,ascolta;
+    const dette=[],v=creaVociPregara({piano:{cues:[precedenteFin,golFin]},clock:()=>istante,audio:{
+      preparaClip:async()=>{},canPlay:()=>true,stop:()=>{},play:(_,callbacks)=>{ascolta=callbacks;},
+    },onCue:c=>dette.push(c.id)});
+    v.aggiorna(momentoPregara(precedenteFin.da+.01));
+    if(motivo==='pausa')v.pausa();else ascolta.onError();
+    istante=2000;v.aggiorna(momentoPregara(golFin.da+2));v.chiudi();
+    assert.deepEqual(dette,[precedenteFin.id]);
   }
   browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls.local[0] + 'telecronaca-demo.html');
-  const esito = await page.evaluate(async ({ piano }) => {
+  const esito = await page.evaluate(async ({ piano, storico, precedenteFin, golFin, interoFin }) => {
     const [{ createCommentaryAudio }, { creaVociPregara }] = await Promise.all([
       import('/src/telecronaca/audio.js'), import('/src/telecronaca/voci-pregara.js'),
     ]);
@@ -218,25 +263,46 @@ try {
     voci.pausa(); const pausa = audio.getMetrics();
     t('ingresso', 6.01); voci.chiudi(); t('linea', 65);
     const fine = audio.getMetrics(), primaDelReferto = emesse.length, duckIniziale = [...duck];
-    const cue = piano.cues.find(c => c.id === 'risultato');
+    const cue = storico;
     const referto = creaVociPregara({ piano: { cues: [cue] }, audio });
     await referto.pronto;
-    referto.aggiorna({ fase: 'acqua', secondi: 19 });
+    referto.aggiorna({fase:cue.scena, secondi:cue.da+.01});
     const limiteAudio = ctx.currentTime + cue.durata + 5, bloccato = performance.now() + 45000;
     while (referto.getDebug().attiva && ctx.currentTime < limiteAudio && performance.now() < bloccato) await new Promise(resolve => setTimeout(resolve, 20));
     const completa = !referto.getDebug().attiva;
-    referto.chiudi(); audio.dispose();
+    referto.chiudi();
+    const storicoEmesso=emesse.slice(primaDelReferto);
+    const attivate=[],preFin=emesse.length;
+    const fin=creaVociPregara({piano:{cues:[precedenteFin,golFin]},audio,onCue:c=>attivate.push(c.id)});
+    await fin.pronto;
+    for(const c of [precedenteFin,golFin]){
+      fin.aggiorna({fase:c.scena,secondi:c.da+.01});
+      const limite=performance.now()+45000;
+      while(fin.getDebug().attiva&&performance.now()<limite)await new Promise(r=>setTimeout(r,25));
+      if(fin.getDebug().attiva)throw Error('Riproduzione FIN incompleta: '+c.id);
+      await new Promise(r=>setTimeout(r,260));
+    }
+    const audioFin=emesse.slice(preFin);fin.chiudi();
+    const inizioIntera=emesse.length,integrale=creaVociPregara({piano:{cues:[interoFin]},audio});
+    await integrale.pronto;integrale.aggiorna({fase:interoFin.scena,secondi:interoFin.da+.01});
+    const limiteIntera=performance.now()+45000;
+    while(integrale.getDebug().attiva&&performance.now()<limiteIntera)await new Promise(r=>setTimeout(r,25));
+    if(integrale.getDebug().attiva)throw Error('Registrazione intera incompleta');
+    const audioIntero=emesse.slice(inizioIntera);integrale.chiudi();audio.dispose();
     const offline = createCommentaryAudio({ getContext: () => ctx, manifest: { clips: [] },
       rotatingCache: true, fetcher: () => { throw Error('offline'); } });
     await offline.prepare();
     const daDisco = await offline.preparaClip(cue.parti[0]), richiesteOffline = offline.getMetrics().downloads;
     offline.dispose(); await ctx.close();
     return { chiamate, emesse: emesse.slice(0, primaDelReferto), duck: duckIniziale, attiva, pausa, fine,
-      completa, daDisco, richiesteOffline, tabellino: emesse.slice(primaDelReferto) };
-  }, { piano });
+      completa, daDisco, richiesteOffline, tabellino:storicoEmesso,attivate,audioFin,audioIntero };
+  }, {piano,storico:voceVera,precedenteFin,golFin,interoFin});
   assert.equal(esito.daDisco, true); assert.equal(esito.richiesteOffline, 0);
   assert.equal(esito.completa, true, 'Referto incompleto: ' + JSON.stringify(esito.tabellino));
-  assert.deepEqual(esito.tabellino, recente.parti.map(p => p.id));
+  assert.deepEqual(esito.tabellino,[idParigi],'La clip storica di Italia–Ungheria deve essere decodificata e riprodotta fino alla fine');
+  assert.deepEqual(esito.audioIntero,interoFin.parti.map(p=>p.id),'Intero referto FIN ascoltato dalla registrazione dedicata');
+  assert.deepEqual(esito.attivate,[precedenteFin.id,golFin.id]);
+  assert.deepEqual(esito.audioFin,[...precedenteFin.parti,...golFin.parti].map(p=>p.id),'Squadre, stagione, punteggio, nome e reti del marcatore realmente avviati in ordine sul canale audio');
   assert.deepEqual(esito.chiamate, ['saluto', 'incontro']);
   assert.equal(esito.attiva.activeSources, 1); assert.equal(esito.attiva.volume, .55);
   assert.equal(esito.pausa.activeSources, 0); assert.equal(esito.fine.activeSources, 0);
@@ -257,7 +323,7 @@ try {
   const singola = { teams:[conRosa('ITA','Italia'),conRosa('HUN','Ungheria')], al:'2026-12-27' };
   const incontro = gara('oggi','PRO','BRE',4);
   const mod = { teams:[conRosa('PRO','Pro Recco'),conRosa('BRE','AN Brescia')], partita:incontro,
-    torneo:{ tipo:'a1',partite:[gara('1','PRO','BRE',1,0,10),gara('2','PRO','TRI',2,0,13),gara('3','BRE','SAV',3,12,11),incontro] } };
+    torneo:{ tipo:'a1',partite:[gara('1','PRO','BRE',1,0,10),gara('2','BRE','PRO',2,13,0),gara('3','BRE','SAV',3,12,11),incontro] } };
   const foto=process.argv.find(s=>s.startsWith('--foto-infografiche='))?.slice('--foto-infografiche='.length);
   for (const [width,height] of [[640,360],[667,375],[844,390],[1280,800]]) {
     await grafica.setViewportSize({width,height});
@@ -305,7 +371,7 @@ try {
       };
       const m = await box.evaluate(misuraCartello);
       assert.deepEqual(m.squadre,nomi);assert.ok(m.intero,'Cartello o cella fuori quadro '+width+' '+tipo+' '+m.celleFuori.join(', '));
-      if(tipo==='forma')assert.match(m.contesto,/Serie A1 · Ultime 2 gare/);
+      if(tipo==='forma'){assert.match(m.contesto,/Serie A1/);assert.match(m.contesto,/2/);assert.match(m.contesto,/dirett|precedent|scontr/i);}
       else assert.ok(m.contesto.includes(fatto.torneo) && /\b20\d{2}\b/.test(fatto.torneo));
       assert.equal(m.celle.length,labels.length);
       for(const [i,riga] of m.celle.entries()) for(const [lato,cella] of riga.entries()) {
@@ -412,5 +478,5 @@ try {
     }
   });
   await grafica.close();
-  console.log('Pregara: referti, rigori, carriera, mercato e due ingressi MP3 sul canale condiviso verificati.', esito.emesse);
+  console.log('Pregara: precedenti diretti, rigori, classifica, marcatori e MP3 storico verificati.', esito.emesse);
 } finally { await browser?.close(); await server.close(); }

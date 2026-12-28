@@ -17,6 +17,19 @@ export function storieDellaGara({ schedeStoriche, teams, nazionali, club = [], l
   const ambito = ambitoCodice(codici[0]);
   if (ambito !== ambitoCodice(codici[1])) return storiche;
   const rosa = new Set(convocatiNomi(teams).map(p => p.identity));
+  // L'episodio e la data da soli possono indicare un intero turno. Si unisce
+  // la prestazione personale solo se il referto condiviso identifica una sola
+  // coppia nell'archivio completo, prima di filtrare per la gara di oggi.
+  const duelli = new Map();
+  const chiave = (s, fonte) => [s.ambito || 'nazionale',s.competizione || '',s.episodio,s.data,fonte].join('|');
+  for (const s of schedeStoriche.schede) {
+    if (!s.episodio || !Array.isArray(s.fonti) || !Array.isArray(s.squadre) || s.squadre.length !== 2 || s.squadre[0] === s.squadre[1]) continue;
+    const coppia = [...s.squadre].sort().join('|');
+    for (const fonte of s.fonti) {
+      const k = chiave(s,fonte);
+      duelli.set(k,!duelli.has(k) || duelli.get(k) === coppia ? coppia : null);
+    }
+  }
   for (const scheda of schedeStoriche.schede) {
     const { id, squadre, giocatore, data, fonti, testo } = scheda;
     if ((scheda.ambito || 'nazionale') !== ambito || !Array.isArray(squadre) || squadre.length < 1 || squadre.length > 2 || new Set(squadre).size !== squadre.length
@@ -27,10 +40,13 @@ export function storieDellaGara({ schedeStoriche, teams, nazionali, club = [], l
       const stagione = stagioni.get(c), inizio = Number(stagione?.slice(0, 4));
       return !inizio || (scheda.stagione && scheda.stagione !== stagione) || data > (inizio + 1) + '-06-30';
     })) continue;
+    const riferimenti = new Set((scheda.episodio ? fonti : []).map(f => duelli.get(chiave(scheda,f)))
+      .filter(coppia => coppia && coppia.split('|').includes(squadre[0])));
+    const squadreIncontro = squadre.length === 2 ? squadre : riferimenti.size === 1 ? [...riferimenti][0].split('|') : null;
     storiche.push({ id, text: testo, speaker: 'analyst', event: EVENTO_STORICO, kind: EVENTO_STORICO, fonti,
       mode: 'guarded', family: 'storia:' + (scheda.episodio || id), semanticGroup: id, editorialValue: 5, editorialTier: 'preferred',
       relevance: squadre.length === 2 ? 3 : giocatore ? 2 : 1,
-      matchEligible: true, requiredFacts: [FATTO + id], storia: { squadre, giocatore: giocatore || null, data, ambito, competizione: scheda.competizione || null },
+      matchEligible: true, requiredFacts: [FATTO + id], storia: { squadre, squadreIncontro, giocatore: giocatore || null, data, ambito, competizione: scheda.competizione || null },
       ...(giocatore ? { subject: { role: 'protagonista', id: giocatore } } : {}) });
   }
   return storiche;
@@ -55,7 +71,9 @@ export function selezionaSchede(dati) {
 function pertinente(p, contesto) {
   const scheda = p.storia, teams = contesto?.teams;
   if (!scheda || teams?.length !== 2 || !squadrePresenti(scheda, teams.map(codice))) return false;
-  if (!scheda.giocatore) return true;
+  const coppia = scheda.squadreIncontro || scheda.squadre;
+  if (coppia.length === 2 && !teams.every(t => coppia.includes(codice(t)))) return false;
+  if (!scheda.giocatore) return coppia.length === 2;
   // Il cognome riguarda il portatore effettivamente inquadrato, anche quando
   // un altro uomo eredita lo stesso numero o lo stesso corpo dopo un cambio.
   const porta = contesto.ball?.holder;

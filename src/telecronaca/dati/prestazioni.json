@@ -1,0 +1,485 @@
+{
+  "model": "google/gemini-3.8-flash-tts",
+  "clips": [
+    {
+      "id": "prestazione_gol_2_01",
+      "phraseId": "prestazione_gol_2_01",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "La doppietta porta la sua firma.",
+      "campo": "gol",
+      "numero": 2,
+      "url": "./audio/telecronaca/prestazioni/prestazione_gol_2_01.mp3",
+      "duration": 1.752,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 21356,
+      "sha256": "157de57f0edc337f2fda0d17732a6805606f0e9299b91d93f1164c43616a13a4",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.23,
+        "outputIntegratedLufs": -18.0
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5825-7403-8eb5-1cd87af4ccb4",
+        "sha256": "35b589cc34b61046686a55fc506c088d87cc0b0799660bf96380ae7c3e10c0b5"
+      }
+    },
+    {
+      "id": "prestazione_gol_2_02",
+      "phraseId": "prestazione_gol_2_02",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ha già segnato due volte in questa partita.",
+      "campo": "gol",
+      "numero": 2,
+      "url": "./audio/telecronaca/prestazioni/prestazione_gol_2_02.mp3",
+      "duration": 2.16,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 26252,
+      "sha256": "f40148d69a9892946f1238d7d8113a6b72f6cd851514f37157d066f4f0e7de1f",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -16.8,
+        "outputIntegratedLufs": -18.0
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5826-7590-950e-6df63125428b",
+        "sha256": "29392acb8009590337e7bfba263a248b21e9525e2f5a613821611e3a319a8e64"
+      }
+    },
+    {
+      "id": "prestazione_gol_3_03",
+      "phraseId": "prestazione_gol_3_03",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Con tre gol ha già messo la sua firma sulla partita.",
+      "campo": "gol",
+      "numero": 3,
+      "url": "./audio/telecronaca/prestazioni/prestazione_gol_3_03.mp3",
+      "duration": 2.784,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 33740,
+      "sha256": "082ec187b7afd218963884c3324390b4154b40df90fa0453aea89bfb9464e08a",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.34,
+        "outputIntegratedLufs": -18.02
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5820-7783-a723-2fecb0276d2d",
+        "sha256": "9bd162b323845ec5eb2367343904fa0ddd9a3067cbac938501893e9b3a7f6807"
+      }
+    },
+    {
+      "id": "prestazione_gol_4_04",
+      "phraseId": "prestazione_gol_4_04",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Quattro reti personali fino a questo momento.",
+      "campo": "gol",
+      "numero": 4,
+      "url": "./audio/telecronaca/prestazioni/prestazione_gol_4_04.mp3",
+      "duration": 2.424,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 29420,
+      "sha256": "63ad8bc9caa206e5097971ee5800c1d9cf3c496fb330ba05225cc096d70f902e",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -18.12,
+        "outputIntegratedLufs": -17.99
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5825-7e40-9054-50853d923e56",
+        "sha256": "78efba8601a5c9008aec2b17ace229fd259cd1851e628b049d3c9ce68545a92b"
+      }
+    },
+    {
+      "id": "prestazione_gol_5_05",
+      "phraseId": "prestazione_gol_5_05",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "È già a cinque gol, da solo.",
+      "campo": "gol",
+      "numero": 5,
+      "url": "./audio/telecronaca/prestazioni/prestazione_gol_5_05.mp3",
+      "duration": 2.472,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 29996,
+      "sha256": "8bbe571891ca7c75a1588e9bba4963331a83d4d007ebb719064c1dbfbb6dfd2c",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.98,
+        "outputIntegratedLufs": -18.01
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5826-71b0-80b1-7bc683916b18",
+        "sha256": "d4d3e80e898e5c8f87bab96ec79d671ace5a9d6d16fd6008d76db1bd1e830d6f"
+      }
+    },
+    {
+      "id": "prestazione_parate_3_06",
+      "phraseId": "prestazione_parate_3_06",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Gli attaccanti l’hanno già trovato sulla loro strada tre volte.",
+      "campo": "parate",
+      "numero": 3,
+      "url": "./audio/telecronaca/prestazioni/prestazione_parate_3_06.mp3",
+      "duration": 3.192,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 38636,
+      "sha256": "954897b20a23dfe5b1e2cad0b36772d25cef5088dcbe8c067a3c45752fe4b7ea",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -14.48,
+        "outputIntegratedLufs": -17.86
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5821-7771-898e-e53d97369725",
+        "sha256": "8ea1b224fe5ae289302aa5364f03f09c7f278bf99b54abb84bb4e1c9f7b94a84"
+      }
+    },
+    {
+      "id": "prestazione_parate_4_07",
+      "phraseId": "prestazione_parate_4_07",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "È arrivato a quattro parate.",
+      "campo": "parate",
+      "numero": 4,
+      "url": "./audio/telecronaca/prestazioni/prestazione_parate_4_07.mp3",
+      "duration": 1.824,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 22220,
+      "sha256": "375c78b828faecc44eb5ba37ee64a0ea3f49e4884a3783da98509561e838fae6",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -16.83,
+        "outputIntegratedLufs": -18.01
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5861-7931-92a9-054cedd47e19",
+        "sha256": "74cb433f7cb6dbd122030b98e344991ebd17653936037161d09ec1108c1c30ae"
+      }
+    },
+    {
+      "id": "prestazione_parate_5_08",
+      "phraseId": "prestazione_parate_5_08",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Fin qui ha fermato cinque conclusioni.",
+      "campo": "parate",
+      "numero": 5,
+      "url": "./audio/telecronaca/prestazioni/prestazione_parate_5_08.mp3",
+      "duration": 2.64,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 32012,
+      "sha256": "70099f05fbf42a4643062f29ef39e9f19276f7748866a9a0ed81f7d696e65a19",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.84,
+        "outputIntegratedLufs": -18.0
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5862-7940-9e87-a1799a1e2fa5",
+        "sha256": "343ecf1687ba9f4fd086545a23f5c1049dcf1e9691523dc06afd0c7627ae7508"
+      }
+    },
+    {
+      "id": "prestazione_parate_6_09",
+      "phraseId": "prestazione_parate_6_09",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ha già parato sei tiri in questa partita.",
+      "campo": "parate",
+      "numero": 6,
+      "url": "./audio/telecronaca/prestazioni/prestazione_parate_6_09.mp3",
+      "duration": 2.112,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 25676,
+      "sha256": "cbc407fe03de7e39ea2a250b28433996f4c249c3d3fd0c9b89fe4398c43355eb",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.2,
+        "outputIntegratedLufs": -18.0
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5930-73c3-aa18-a3ea67410d7c",
+        "sha256": "2be62b644522451899d1592bbc65f1438f480b4f7411583de3265990118f2d33"
+      }
+    },
+    {
+      "id": "prestazione_recuperi_2_10",
+      "phraseId": "prestazione_recuperi_2_10",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ha già recuperato due palloni.",
+      "campo": "recuperi",
+      "numero": 2,
+      "url": "./audio/telecronaca/prestazioni/prestazione_recuperi_2_10.mp3",
+      "duration": 1.656,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 20204,
+      "sha256": "94fb1adccd764538f293282c3a3be6a6f6b49b6a4a22984a9e5d1ea7798e8fca",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -15.83,
+        "outputIntegratedLufs": -18.0
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5930-7db1-9767-e6489b831bbf",
+        "sha256": "b6aa1053be09662a0f7cd9ff87ea008e778b300d8d9f817a2f231cf2d02af8f5"
+      }
+    },
+    {
+      "id": "prestazione_recuperi_3_11",
+      "phraseId": "prestazione_recuperi_3_11",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Tre palloni riconquistati per i suoi.",
+      "campo": "recuperi",
+      "numero": 3,
+      "url": "./audio/telecronaca/prestazioni/prestazione_recuperi_3_11.mp3",
+      "duration": 2.112,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 25676,
+      "sha256": "28ab2686b08ebce75197e29247812ceea43d769eb92f85648f178f39bb341635",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -14.44,
+        "outputIntegratedLufs": -17.99
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5939-7621-aba4-dde7ebce060b",
+        "sha256": "3182b26225b3d01d8a96c75e59c1dac16bc946d882e1e41b3fd664d834adf849"
+      }
+    },
+    {
+      "id": "prestazione_recuperi_4_12",
+      "phraseId": "prestazione_recuperi_4_12",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Con quattro recuperi sta dando molto anche dietro.",
+      "campo": "recuperi",
+      "numero": 4,
+      "url": "./audio/telecronaca/prestazioni/prestazione_recuperi_4_12.mp3",
+      "duration": 2.784,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 33740,
+      "sha256": "b330b778dc2c8301e1e2e2f99760f503fc58338fc3eef93719b89c73a22a68f8",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -17.56,
+        "outputIntegratedLufs": -18.0
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5947-78a2-b74c-4b999b3a04a2",
+        "sha256": "df5acd1f1deeb1c9534505bed89b2714e9d92d692911ae3595c5db76f215f7c6"
+      }
+    },
+    {
+      "id": "prestazione_muri_2_13",
+      "phraseId": "prestazione_muri_2_13",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Per due volte ha murato il tiro.",
+      "campo": "muri",
+      "numero": 2,
+      "url": "./audio/telecronaca/prestazioni/prestazione_muri_2_13.mp3",
+      "duration": 1.848,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 22508,
+      "sha256": "5613a4906077ee6edd78cf840dd055b3e7fd29a52cd1e94ef0bbb44d57e6d886",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -14.54,
+        "outputIntegratedLufs": -17.97
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-594a-7c61-87db-57b11b63564a",
+        "sha256": "4a6a9fc8fe4b55175dd65ca03bd59b86829b78f20ea550008759d60e51b7155a"
+      }
+    },
+    {
+      "id": "prestazione_muri_3_14",
+      "phraseId": "prestazione_muri_3_14",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ha già sbarrato la strada a tre conclusioni.",
+      "campo": "muri",
+      "numero": 3,
+      "url": "./audio/telecronaca/prestazioni/prestazione_muri_3_14.mp3",
+      "duration": 2.232,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 27116,
+      "sha256": "34952e2380709e4d7b4a30eda44559e7c6dbf5ef2076650b30463880a9032360",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -13.15,
+        "outputIntegratedLufs": -18.01
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5954-7dc1-b078-98a8d0d252c3",
+        "sha256": "56acf79e4cf37960c291da1fe97a68c80e80635534cb44de821b74deb9ba6330"
+      }
+    },
+    {
+      "id": "prestazione_assist_2_15",
+      "phraseId": "prestazione_assist_2_15",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Ha servito l’ultimo passaggio per due dei gol della sua squadra.",
+      "campo": "assist",
+      "numero": 2,
+      "url": "./audio/telecronaca/prestazioni/prestazione_assist_2_15.mp3",
+      "duration": 3.36,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 40652,
+      "sha256": "8f77abde0dd6337dae616346a6e43b00ff32c5cb82aef75530956cc4b48e582f",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -17.65,
+        "outputIntegratedLufs": -17.88
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-5964-7fc3-b4fd-b5b0d5edad8f",
+        "sha256": "dc6a1e7060ae469b2cff9837a01ee952a1f2c91f3d237dad8948b17fe3d92454"
+      }
+    },
+    {
+      "id": "prestazione_perfetto_3_16",
+      "phraseId": "prestazione_perfetto_3_16",
+      "event": "player_performance",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Tre tiri, tre gol. Fin qui, cento per cento al tiro.",
+      "campo": "perfetto",
+      "numero": 3,
+      "url": "./audio/telecronaca/prestazioni/prestazione_perfetto_3_16.mp3",
+      "duration": 3.024,
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "bytes": 36620,
+      "sha256": "bd1407e45346dab98392c38d22f64c74338b61fa6d02535f590302c8f73f36b9",
+      "normalization": {
+        "method": "ffmpeg loudnorm two-pass",
+        "integratedLufs": -18,
+        "truePeakDbtp": -1.5,
+        "loudnessRange": 11,
+        "inputIntegratedLufs": -16.64,
+        "outputIntegratedLufs": -18.02
+      },
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd89-59c1-7103-ae32-e36206a4c5ce",
+        "sha256": "74af39ef5817988e633f8947860a26e0222492c8c46e6e6a7a45b95ae89330b0"
+      }
+    }
+  ]
+}

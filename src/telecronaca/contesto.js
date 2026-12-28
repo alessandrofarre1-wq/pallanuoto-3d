@@ -1,4 +1,5 @@
 import { passatoSottoBraccio } from '../replay-firme.js';
+import { refertoInAcqua } from './prestazioni.js';
 import { finaleTeso } from '../finale.js';
 export { dettaglioGolTecnico } from '../replay-firme.js';
 
@@ -85,7 +86,7 @@ export function snapshotMatch({game,ball,teams,stat,azione,periodLength=180,repl
     possession:team?.idx??null,
     teams:teams.map(t=>({idx:t.idx,name:t.name,code:t.codice||t.short,
       centro:centroInCampo?t.players.indexOf(centroInCampo(t)):1,
-      goalX:Number.isFinite(halfLength)&&Number.isFinite(t.dir)?halfLength*t.dir:null,players:t.players.map(snapshotPlayer)})),
+      goalX:Number.isFinite(halfLength)&&Number.isFinite(t.dir)?halfLength*t.dir:null,players:t.players.map(p=>({...snapshotPlayer(p),referto:refertoInAcqua(p)}))})),
     stats:(stat?.squadre||[]).map(s=>({shots:finite(s.tiri),goals:finite(s.gol),saves:finite(s.parate),
       exclusions:finite(s.espulsioni),penalties:finite(s.rigori),penaltyGoals:finite(s.rigoriGol),
       powerPlayAttempts:finite(s.superiorita,null),powerPlayGoals:finite(s.superioritaGol,null),steals:finite(s.palleRubate),interceptions:finite(s.intercetti)})),

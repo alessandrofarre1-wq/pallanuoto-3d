@@ -1,3 +1,4 @@
+import referti from './telecronaca/dati/precedenti-documentati.json';
 import indice from './dati/crediti-referti.json';
 
 function voce(nome, contributo, ...riferimenti) {
@@ -143,6 +144,32 @@ export const sezioniSport = [
 // Le schede di rosa e gli articoli sulle Leggende compaiono anche nelle fonti
 // della voce. Il collegamento resta nel tema più specifico, una sola volta.
 const citate = new Set(sezioniSport.flatMap(s=>s.voci.flatMap(v=>v.fonti.map(f=>f.url))));
+// Ogni rapporto consultabile dalla scheda della partita è rintracciabile
+// anche dai Crediti. Le cronache di giornata possono coprire più incontri.
+const nomiArchivio = {a1:'Serie A1 · FIN', champions:'Champions League · European Aquatics',
+  europei:'Europei · European Aquatics / Microplus', mondiali:'Mondiali · World Aquatics / Omega'};
+const annate = new Map();
+for (const gara of referti) {
+  const nome = nomiArchivio[gara.competizione] + ' · ' + gara.stagione;
+  if (!annate.has(nome)) annate.set(nome, new Map());
+  const voci = annate.get(nome);
+  for (const url of gara.fonti) {
+    if (citate.has(url)) continue;
+    if (voci.has(url)) {
+      voci.get(url).titolo = gara.data + ' · Risultati della giornata';
+    } else {
+      const tipo = /\.json$/i.test(url) ? ' · dati ufficiali' : '';
+      voci.set(url,{titolo: gara.data + ' · ' + gara.casa + ' – ' + gara.ospite + tipo, url});
+    }
+  }
+}
+for (const [nome, voci] of annate) {
+  if (!voci.size) continue;
+  for (const url of voci.keys()) citate.add(url);
+  cronaca.push({nome, contributo:'Precedenti fra le squadre e prestazioni individuali riportate nei referti.',
+    fonti:[...voci.values()].sort((a,b) => b.titolo.localeCompare(a.titolo))});
+}
+
 for (const v of indice.archivio) {
   const fonti = v.fonti.filter(f=>!citate.has(f.url));
   if (fonti.length) cronaca.push({...v,fonti});

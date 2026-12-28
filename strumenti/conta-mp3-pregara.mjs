@@ -1,7 +1,7 @@
 // Le formazioni e il calendario simulato esercitano le scalette effettive.
 // Nessun risultato o rumor di test viene installato nel gioco.
 import { creaScalettaPregara } from '../src/telecronaca/pregara.js';
-import { notizieMercato } from '../src/telecronaca/dati/mercato-pregara.js';
+import referti from '../src/telecronaca/dati/precedenti-documentati.json' with { type: 'json' };
 
 export function fileAttivabiliPregara({ categorie, manifest, nomi, al }) {
   const archivio = { clips: manifest.clips, nomi };
@@ -32,11 +32,9 @@ export function fileAttivabiliPregara({ categorie, manifest, nomi, al }) {
             [altroTipo]: { tipo:altroTipo, partite:[altra] },
           };
           const dati = { teams, competizione, variante, partita:oggi, carriera:{ competizioni },
-            settimana:(_,g) => g.turno, valutazioni:[80,variante%2?80:76],
+            settimana:(_,g) => g.turno,
             classifica:[{codice:a,posizione:1,punti:12,giocate:5},{codice:b,posizione:2,punti:12-variante,giocate:5}] };
           registra(dati);
-          registra({ ...dati, valutazioni:[80,80] });
-          registra({ ...dati, al:'2024-01-01' });
         }
       }
     }
@@ -49,18 +47,17 @@ export function fileAttivabiliPregara({ categorie, manifest, nomi, al }) {
     registra({ teams, competizione:'a1', partita:oggi,
       torneo:{tipo:'a1',partite:[gara('referto',b,a,1,v,valori[(i+1)%valori.length]),oggi]} });
   }
-  const player=teams[0].rosa.find(p=>nomi.has(a+':'+p.id));
-  const conAtleta=[{...teams[0], rosa:[{...player, carriera:true}]}, teams[1]];
-  for(let variante=0;variante<4;variante++) {
-    registra({ teams:conAtleta, variante, carriera:{ anno:2026,stagione:2,club:a,atleta:player,
-      storico:[{ anno:2025,stagione:1,club:b }] } });
-    registra({ teams:conAtleta, variante, rumors:[{stato:'indiscrezione',da:a,a:b,identity:a+':'+player.id,
-      data:al,scadenza:al,fonti:['https://example.test/fixture']}] });
-  }
-  for(const n of notizieMercato) {
-    const t=club.find(t=>t.codice===n.teamCode);
-    if (!t) continue;
-    for(let variante=0;variante<8;variante++) registra({teams:[t,club.find(s=>s!==t)],al:n.data,variante,stagione:n.stagione});
+  // Il giorno successivo a ciascun referto identifica una vera finestra in
+  // cui la regia può raccontare quella gara e un suo marcatore convocato.
+  const rose = new Map(Object.values(categorie).flat().map(t => [t.codice,t]));
+  for (const r of referti) {
+    const data = new Date((r.pubblicato > r.data ? r.pubblicato : r.data) + 'T00:00:00Z');
+    data.setUTCDate(data.getUTCDate() + 1);
+    const giorno = data.toISOString().slice(0,10);
+    const teams = [rose.get(r.casa),rose.get(r.ospite)];
+    if (giorno > al || teams.some(t => !t)) continue;
+    for (let variante = 0; variante < Math.max(1,r.marcatori?.length || 0); variante++)
+      registra({teams, al:giorno, variante, competizione:r.competizione});
   }
   return usati;
 }

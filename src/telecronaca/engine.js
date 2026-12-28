@@ -1,3 +1,4 @@
+import { EVENTO_PRESTAZIONE } from './prestazioni.js';
 import { aspettiGiaRaccontati } from './dialogo.js';
 import { createMemory } from './memoria.js';
 import { apertureDiTiroRapide, isMeaningfulPassPhrase, topicForPhrase } from './argomenti.js';
@@ -54,6 +55,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     },
     onPart: (utterance, index) => {
       memory.recordPart(utterance, index, now());
+      if(index===1&&utterance.eventType===EVENTO_PRESTAZIONE)settings.onPrestazione?.(utterance.sourceEvent,now());
       report({ reason: 'part-played', eventId: utterance.eventId, phraseId: utterance.parts[index].phraseId, text: utterance.parts[index].text });
     },
     onFinish: () => {
@@ -207,6 +209,14 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       }
     }
     const base = candidateUtterance(event, selected);
+    if(event.type===EVENTO_PRESTAZIONE){
+      const nome=byId.get(event.nome);
+      if(!output?.supportsCompositions||!nome||nome.subject?.id!==event.protagonista)return null;
+      const parti=Object.freeze([recordedPart(nome,nome.text),base]);
+      const unita=Object.freeze({...base,parts:parti,text:parti.map(p=>p.text).join(' ')});
+      // Il solo numero non identificherebbe il giocatore se il nome mancasse in cache.
+      return {selected,utterance:unita,base:unita};
+    }
     const utterance = composedUtterance(base, selected.phrase, config, time);
     let scelta = { selected, base, utterance };
     if (!config.naturalEditorial || !config.rotatePassCalls || event.type !== 'pass' || event.highlight || base.speaker !== 'play_by_play') return scelta;
@@ -359,6 +369,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), cadence, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) { delayed = true; report({ reason: wait, eventId: event.id }); break; }
           const proposta = item.pending || preparaChiamata(event, selected, pool, selectionSettings, time);
+          if(!proposta){pool=pool.filter(p=>p.id!==selected.phrase.id);continue;}
           selected = proposta.selected;
           const base = proposta.base;
           let utterance = proposta.utterance;
@@ -411,7 +422,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
               report({ reason: 'clip-warming', eventId: event.id, phraseId: selected.phrase.id });
               const failed = error => {
                 if (disposed || !queue.includes(item) || item.pending !== pending) return;
-                if (utterance.parts) item.pending = { selected, base, utterance: base, warming: false };
+                if (utterance.parts && utterance!==base) item.pending = { selected, base, utterance: base, warming: false };
                 else {
                   (item.failedClips ||= new Set()).add(selected.phrase.id);
                   item.pending = null;
@@ -521,11 +532,12 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     if (active && (settings.naturalEndings || active.parts) && isShotRelease(active.sourceEvent)
         && (isShotOutcome(prepared) || prepared.type === 'throw_in')
         && !shortShotTail(scheduler.getActive(), time)) yieldVoice('shot-outcome-interrupt', precedence(prepared));
-    if (active?.speaker === 'analyst' && context.phase === 'live'
+    if ((active?.speaker === 'analyst'||active?.sourceEvent.type===EVENTO_PRESTAZIONE) && context.phase === 'live'
         && (newRelease || (prepared.priority >= 50 && prepared.priority < 75))) {
       yieldVoice('action-interrupt', precedence(prepared));
     }
     if (prepared.type !== EVENTO_STORICO) queue = queue.filter(item => item.event.type !== EVENTO_STORICO);
+    if(prepared.type===EVENTO_PRESTAZIONE)queue=queue.filter(item=>item.event.type!==EVENTO_PRESTAZIONE);
     if (prepared.type === 'pass') queue = queue.filter(item => item.analysis || item.event.type !== 'pass');
     if (!isGoalEvent(prepared) && prepared.priority >= 75 && active?.speaker === 'analyst' && prepared.priority > active.priority) {
       yieldVoice('priority-interrupt', precedence(prepared));

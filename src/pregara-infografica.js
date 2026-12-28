@@ -91,7 +91,8 @@ export function infograficaForma(dati, fatto) {
     { etichetta: 'Segnati', valori: righe.map(r => r.fatti) },
     { etichetta: 'Subiti', valori: righe.map(r => r.subiti) },
   ];
-  const campione = gare === 1 ? 'Ultima gara' : 'Ultime ' + gare + ' gare';
+  const campione = fatto.diretto ? (gare === 1 ? 'Uno scontro diretto' : gare + ' scontri diretti')
+    : gare === 1 ? 'Ultima gara' : 'Ultime ' + gare + ' gare';
   const massimo = Math.max(1, ...misure.flatMap(m => m.valori));
   return confronto(dati, righe, 'Gol per partita', [nomeCompetizione, campione].filter(Boolean).join(' · '), misure, massimo);
 }
@@ -99,5 +100,5 @@ export function infograficaForma(dati, fatto) {
 export function infograficaMarcatori(dati, fatto) {
   const { righe, torneo } = fatto;
   const valori = righe.map(r => r.gol);
-  return confronto(dati, righe, 'Marcatori', torneo, [{ etichetta:'Gol', valori }], Math.max(1, ...valori));
+  return confronto(dati, righe, fatto.diretto ? 'Gol nei precedenti documentati' : 'Marcatori', torneo, [{ etichetta:'Gol', valori }], Math.max(1, ...valori));
 }

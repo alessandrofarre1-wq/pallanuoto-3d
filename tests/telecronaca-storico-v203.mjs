@@ -115,7 +115,13 @@ const output = { canPlay: () => true, durationMs: q => (disponibili.get(q.phrase
   play: (u, cb) => { callbacks = cb; return { stop() {} }; } };
 const makeEngine = phrases => createCommentaryEngine({ phrases, clock: () => ora, output,
   config: { naturalEditorial: true, autoPump: false, minGapMs: 0, analystGapMs: 0 } });
-const noteProva = [trova(precedente), attivo, ...selected.storiche.filter(p => p.relevance === 1).slice(0, 2)];
+const terza = selected.storiche.find(p => !p.storia.giocatore && p.family !== trova(precedente).family
+  && schedaStoricaAmmessa(p, quiete, [], ora));
+assert.ok(terza);
+const noteProva = [trova(precedente), attivo, terza];
+const estranea = selected.storiche.find(p => p.relevance === 1 && !p.storia.squadreIncontro);
+assert.ok(estranea);
+assert.equal(schedaStoricaAmmessa(estranea, quiete, [], ora), false, 'Una curiosità su una sola squadra è fuori contesto');
 const engine = makeEngine(noteProva), proponeAlMotore = creaProposteStoriche(noteProva);
 function ascolta(ctx) {
   engine.setContext(ctx);
@@ -125,13 +131,15 @@ function ascolta(ctx) {
   if (letta) callbacks.onEnd();
   return letta;
 }
-assert.equal(ascolta(quiete)?.phraseId, precedente);
+const primaNota = ascolta(quiete)?.phraseId;
+assert.ok([precedente, terza.id].includes(primaNota));
 ora += 16000; assert.equal(ascolta(quiete), null);
 const secondo = { ...quiete, period: 2, playedSeconds: 115 };
 ora += 20000; assert.equal(ascolta(secondo), null);
 ora += 50000; assert.equal(ascolta(secondo)?.phraseId, personale);
 ora += 80000; assert.equal(ascolta(secondo), null, 'una lunga pausa reale sullo stesso secondo di gioco');
-ora += 80000; assert.ok(ascolta({ ...secondo, playedSeconds: 175 }), 'seconda nota in questo tempo dopo altra azione');
+ora += 80000; assert.equal(ascolta({ ...secondo, playedSeconds: 175 })?.phraseId,
+  primaNota === precedente ? terza.id : precedente, 'Altro precedente dopo una nuova azione');
 assert.equal(engine.getMemory().stats.analyst, 3);
 engine.dispose();
 
@@ -143,7 +151,8 @@ const serie = [
   { ambito: 'club', codici: ['PRO', club.find(c => c !== 'PRO')] },
   { ambito: 'leggenda', codici: ['PR07', 'RN09'] },
 ].flatMap(({ ambito, codici }) => Array.from({ length: 96 }, (_, i) => ({
-  ...schedaCampione, id: ambito + i, squadre: [codici[i % codici.length]], ambito, data: '2006-12-10', episodio: null,
+  ...schedaCampione, id: ambito + i, squadre: codici.length === 4 && i % 4 >= 2 ? codici.slice(2) : codici.slice(0, 2),
+  ambito, data: '2006-12-10', episodio: null,
 })));
 serie.push({ ...serie.at(-1), id: 'successivo', squadre: ['PR07'], data: '2007-09-10' });
 const packEsteso = (...codici) => pack({ teams: codici.map(squadra), schedeStoriche: { schede: serie },
@@ -163,8 +172,7 @@ for (const [frequenza, tetto] of [['discreta', 4], ['normale', 8], ['vivace', 12
     }
   }
   assert.equal(ascoltate.length, tetto); assert.equal(new Set(ascoltate.map(h => h.phraseId)).size, tetto);
-  const ita = ascoltate.filter(h => h.storia.squadre[0] === 'ITA').length;
-  assert.ok(Math.abs(ita - (ascoltate.length - ita)) <= 1, 'voce a entrambe le squadre nella coppia');
+  assert.ok(ascoltate.every(h => ['ITA','HUN'].every(c => h.storia.squadre.includes(c))), 'Ogni storia appartiene alla coppia in gara');
 }
 
 // Una partita molto parlata espelle anche la prima scheda dal registro degli

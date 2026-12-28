@@ -31,7 +31,11 @@ La preparazione a connessione lenta alterna i tipi d’azione e i primi nomi del
 
 ## Presentazione della partita
 
-Nel prepartita le due voci presentano la gara e raccontano episodi documentati delle squadre e dei convocati. I cartelli mostrano i dati di gara anche ad audio spento. Curiosità e notizie di mercato si ascoltano nelle voci dei cronisti. La scelta dei fatti segue l’abbinamento e il calendario della modalità anche mentre cambiano le immagini. Il pronostico confronta le valutazioni delle due formazioni, nelle quali i titolari pesano il doppio delle riserve. Per un trasferimento servono identità, squadra e data coerenti con la partita. Una voce di mercato in carriera richiede un evento esplicito del gioco. Il salto della presentazione chiude le voci e restituisce il canale alla diretta. Una battuta iniziata prosegue attraverso gli stacchi. Prima del primo tuffo il confronto offre le medie gol delle ultime gare nella stessa competizione, fino a cinque per squadra, oppure le reti di due convocati nella stessa competizione ufficiale. Sede e anno identificano il torneo. La fase in acqua resta libera per vedere i tre gruppi. A ogni fotogramma il microfono seleziona la mano più udibile vicino all’azione. Gli ingressi leggeri e quelli energici hanno campioni distinti. Nei tuffi del prepartita l’effetto parte quando le mani del giocatore inquadrato toccano la superficie.
+Nel prepartita il benvenuto introduce le due squadre. Le curiosità di squadra riguardano un loro incontro già disputato. Per le prestazioni personali servono il referto della gara, la stessa identità nella rosa e una voce disponibile. Le più recenti gare giocate in Torneo o Carriera hanno la precedenza. Per i risultati d’archivio contano sia la data della partita sia quella di pubblicazione, se nota. Un precedente ai rigori mantiene distinti i quattro tempi e la serie. La frase sul marcatore può seguire soltanto un referto ascoltato fino alla fine.
+
+I cartelli confrontano la classifica o i gol nei precedenti delle due avversarie e rimangono disponibili a voce spenta. I gol individuali nei referti di una stagione valgono solo per il campione indicato. Se mancano dati utilizzabili la regia presenta le formazioni. La presentazione attraversa gli stacchi di camera e il salto esplicito restituisce la voce alla partita.
+
+La fase in acqua resta libera per vedere i tre gruppi. A ogni fotogramma il microfono seleziona la mano più udibile vicino all’azione. Gli ingressi leggeri e quelli energici hanno campioni distinti. Nei tuffi del prepartita l’effetto parte quando le mani del giocatore inquadrato toccano la superficie.
 
 ## Composizione delle chiamate italiane
 
@@ -175,6 +179,8 @@ Su una ricezione confermata davanti alla porta, un settore dei sostenitori avvia
 ## Precedenti e protagonisti in diretta
 
 La regia può raccontare un precedente fra le squadre in acqua, un risultato storico o una statistica del giocatore in possesso. Ogni scheda porta data, fonte e identificativi di squadra e, quando pertinente, dell’atleta. Nazionali, club moderni e Leggende hanno archivi distinti. Nei club conta la competizione in corso e per le Leggende conta anche la stagione rappresentata. Il download comprende le voci pertinenti alla gara.
+
+Durante un possesso tranquillo il cronista può indicare il nome di un atleta in acqua e una sua prestazione nella gara aperta. Il contatore viene riletto prima della seconda parte della frase. Se cambia il numero o il protagonista esce, la regia scarta il dato. Tra due interventi sullo stesso atleta passano almeno 35 secondi reali. Con una nuova gara vengono azzerati contatori e memoria delle chiamate.
 
 La storia entra durante una circolazione tranquilla o in attesa di una ripresa. Con la frequenza normale devono passare almeno 48 secondi di gioco e 45 secondi reali dalla precedente. I massimi per gara sono quattro, otto o dodici alle tre frequenze. La regia alterna le squadre, riserva spazio alla cronaca d’azione e ricorda gli ultimi 32 episodi ascoltati fra più partite.
 
