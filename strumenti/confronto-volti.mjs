@@ -2,6 +2,7 @@
 // Per il dopo, --riferimento=<misure.json del prima> mantiene uguali il volto, la posa e la tinta della pelle.
 // Con --pelle-barba esamina anche le schede della Romania e i tagli sul volto in tre quarti.
 // Con --fisici affianca tre atleti romeni in costume sul bordo alla stessa distanza dalla lente.
+// Con --piscina=scandone ripete la prova con la luce della vasca di Napoli.
 // Fotogramma della regia della presentazione. Un materiale alla volta, camera e tempo fermi.
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -13,6 +14,7 @@ const [checkout, destinazione] = process.argv.slice(2);
 assert.ok(checkout && destinazione, 'Indicare il checkout da misurare e la cartella dei risultati');
 const root = resolve(checkout), dir = resolve(destinazione);
 const pelleBarba=process.argv.includes('--pelle-barba'), fisici=process.argv.includes('--fisici');
+const piscina=process.argv.find(arg=>arg.startsWith('--piscina='))?.slice(10);
 const ref=process.argv.find(arg=>arg.startsWith('--riferimento='))?.slice(14);
 const riferimento=ref?JSON.parse(await readFile(resolve(ref),'utf8')):null;
 await mkdir(dir, {recursive:true});
@@ -25,7 +27,8 @@ try {
   const errori=[];
   page.on('pageerror', e=>errori.push(e.message));
   page.on('console', m=>{ if(m.type()==='error' && /shader|WebGLProgram/i.test(m.text())) errori.push(m.text()); });
-  await page.addInitScript(romania=>{
+  await page.addInitScript(({romania,piscina})=>{
+    if(piscina)localStorage.setItem('pallanuoto-piscina',piscina);
     if(romania) localStorage.setItem('pallanuoto-squadre','ROU,ITA');
     let ora=0, successivo, seme=319890;
     Math.random=()=>{ seme=(Math.imul(seme,1664525)+1013904223)>>>0; return seme/4294967296; };
@@ -36,7 +39,7 @@ try {
       r.render=()=>{};
       try { ora+=100; successivo(ora); } finally { r.render=originale; }
     };
-  },pelleBarba||fisici);
+  },{romania:pelleBarba||fisici,piscina});
   await page.goto(server.resolvedUrls.local[0]+'?telecronaca=0', {waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__pallanuoto.ambiente()?.pronto,null,{polling:100,timeout:120000});
   await page.evaluate(()=>{
@@ -256,6 +259,8 @@ try {
     const {immagini,...dati}=await page.evaluate(fotografa,{pelleBarba:modo==='pelle-barba',fisici:modo==='fisici',riferimento});
     if(!pelleBarba&&!fisici) await page.screenshot({path:join(uscita,'interfaccia.png'),scale:'css'});
     assert.deepEqual(errori,[]);
+    dati.piscina=await page.evaluate(()=>window.__pallanuoto.impianti.attuale());
+    if(piscina) assert.equal(dati.piscina,piscina,'La prova deve usare la luce dell’impianto scelto');
     assert.deepEqual(await page.evaluate(leggiProfili),profiliInGara,'I campioni devono restare esterni ai profili delle rose');
     assert.deepEqual(dati.viewport,[844,390]);
     if(modo==='fisici'){
