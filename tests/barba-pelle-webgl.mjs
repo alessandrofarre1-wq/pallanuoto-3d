@@ -69,3 +69,67 @@ export function misuraPeluria(T, disegna, corpo) {
   }
   return {campioni:n.slice(1),misure};
 }
+
+// Sul bordo della piscina il fondale riflesso e la luce di riempimento restano
+// visibili anche in controluce. Le mediane escludono il lampo bianco dell'acqua.
+export async function misuraIncarnatoInVasca(T,renderer,scena,avanti,disegna,atleta) {
+  const {illuminaArena}=await import('../src/grafica/illuminazione.js');
+  const luceNeutra=scena.children.find(n=>n.isHemisphereLight);
+  const mapping=renderer.toneMapping;
+  scena.remove(luceNeutra);
+  illuminaArena(renderer,scena);
+  const cielo=new T.HemisphereLight(0xd9f3ff,0x16465b,1.4);
+  const sole=new T.DirectionalLight(0xfff3dc,2.8);
+  scena.add(cielo,sole);
+  const regioni=zoneAnatomiche(T,disegna,`
+    if(y>1.245 && y<1.346 && x>.032 && x<.122 && z>.045) zona=1.;
+    if(y>1.340 && y<1.423 && x>.275 && x<.45 && z>-.06) zona=2.;`);
+  const petto=[],braccio=[];
+  for(let i=0;i<regioni.length;i+=4){
+    if(regioni[i]===1)petto.push(i);
+    if(regioni[i]===2)braccio.push(i);
+  }
+  function mediana(foto,zona){
+    return [0,1,2].map(c=>zona.map(i=>foto[i+c]).sort((a,b)=>a-b)[Math.floor(zona.length/2)]);
+  }
+  const luce={};
+  try {
+    for(const [nome,verso] of [['sole',1],['controluce',-1]]){
+      sole.position.copy(avanti).multiplyScalar(verso);sole.position.y=.9;
+      luce[nome]=[0,1,2,3,4,5,6].map(tono=>{
+        const foto=atleta(tono);
+        return {tono,petto:mediana(foto,petto),braccio:mediana(foto,braccio)};
+      });
+    }
+  }finally {
+    scena.remove(cielo,sole,scena.userData.riempimento);
+    scena.add(luceNeutra);
+    scena.userData.ambiente.dispose();
+    scena.environment=null;
+    delete scena.userData.ambiente;
+    delete scena.userData.riempimento;
+    renderer.toneMapping=mapping;
+  }
+  return {campioni:{petto:petto.length,braccio:braccio.length},luce};
+}
+
+export function verificaIncarnatoInVasca({campioni,luce}) {
+  for(const zona of ['petto','braccio']){
+    if(campioni[zona]<200)throw Error('Pelle scoperta insufficiente sul '+zona);
+    for(const [illuminazione,toni] of Object.entries(luce)){
+      const medie=toni.map(t=>t[zona]);
+      // La foto del giocatore bagnato conserva mezzitoni caldi persino sotto
+      // il riflesso azzurro. Il margine vale per le mediane, non per i lampi.
+      for(const [r,g,b] of medie.slice(0,2)){
+        const rg=r-g,rb=r-b;
+        if(rg<10 || rb<21 || rg>42 || rb>72 || g<b)
+          throw Error(`Carnagione chiara fuori gamma sul ${zona} in ${illuminazione}: sRGB ${[r,g,b]}`);
+      }
+      const luma=medie.map(([r,g,b])=>.2126*r+.7152*g+.0722*b);
+      const [,chiara,calda,olivastra,ambrata,scura,moltoScura]=luma;
+      if(luma[0]<=chiara || chiara<=calda || calda<=olivastra || chiara-olivastra<8 ||
+         olivastra<=ambrata || ambrata-scura<12 || scura-moltoScura<12 || moltoScura<35)
+        throw Error(`Incarnati indistinti sul ${zona} in ${illuminazione}: ${luma.map(Math.round)}`);
+    }
+  }
+}
