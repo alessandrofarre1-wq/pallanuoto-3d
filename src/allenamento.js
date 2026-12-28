@@ -7,8 +7,8 @@
 import { ALLENAMENTO as A } from './taratura.js';
 
 export const SFIDE=Object.freeze([
-  { id:'rigori', gruppo:'tecnica', nome:'Rigori', cosa:'Dieci tiri dai 5 metri', obiettivo:'Rilascia con l’anello stretto', tentativi:10, massimo:10, stelle:[5,7,9] },
-  { id:'porta', gruppo:'tecnica', nome:'In porta', cosa:'A due mani la parata vale 2', obiettivo:'Leggi il busto, tuffati sul verde', tentativi:10, massimo:20, stelle:[2,4,6], punti:true },
+  { id:'rigori', gruppo:'tecnica', nome:'Rigori', cosa:'Dieci tiri dai 5 metri', obiettivo:'Mira e rilascia con l’anello stretto', tentativi:10, massimo:10, stelle:[5,7,9] },
+  { id:'porta', gruppo:'tecnica', nome:'In porta', cosa:'Due mani: 2 punti', obiettivo:'Leggi il busto, tuffati sul verde', tentativi:10, massimo:20, stelle:[2,4,6], punti:true },
   { id:'finta', gruppo:'tecnica', nome:'Finta e tiro', cosa:'Tu contro il portiere, dieci volte', obiettivo:'Un gol vale 1, 2 se il portiere ha abboccato', tentativi:10, massimo:20, stelle:[6,10,14], punti:true },
   { id:'dribbling', gruppo:'tecnica', nome:'Dribbling', cosa:'Con il dribbling il gol vale 2', obiettivo:'Vai verso di lui, poi SPRINT da un lato', tentativi:10, massimo:20, stelle:[2,5,9], punti:true },
   { id:'volo', gruppo:'tecnica', nome:'Tiro al volo', cosa:'Un gol vale 1, 2 se tiri al volo', obiettivo:'PASSA, poi TIRO mentre la palla arriva', tentativi:10, massimo:20, stelle:[7,11,15], punti:true },

@@ -117,6 +117,7 @@ jobs:
       - run: npm run contatto-portiere
       - run: npm run palombella-portiere
       - run: npm run portiere-palla
+      - run: npm run due-mani
       - run: npm run gol-tiri-regole
       - run: npm run traiettorie
       - run: npm run tiro-visuale

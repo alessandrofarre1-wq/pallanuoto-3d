@@ -24,20 +24,20 @@ try{
       window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;window.__raf(window.__now);}; });
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}?telecronaca=0`);await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});return page; };
   const page=await apri(),palestra=await apri();
-  const r=await page.evaluate(async()=>{
+  const {casi:r,riviste,rivista}=await page.evaluate(async()=>{
     const H=window.__pallanuoto,St=await import('/src/stato.js'),Tiri=await import('/src/tiri.js'),{leggiCorpo,misuraGiunture,fuoriGiunture}=await import('/src/grafica/giunture.js'),{raggioVistaPalla:RP}=await import('/src/grafica/dimensioni-palla.js');
     H.renderer.render=()=>{};H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();const g=H.game,B=H.ball,A=H.teams[0],D=H.teams[1],k=D.players[0],c=A.players[4];
     g.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;for(let i=0;i<240;i++)window.__passo();
     const d=A.dir,gx=12.5*d,V=k.mesh.g.position.clone().constructor,avvisi=[];H.cronaca.ascoltatori.push((tipo,_t,n)=>{ if(tipo==='parata'&&n?.extra?.esitoConfermato)avvisi.push([n.extra.nome||null,n.dettaglio]); });
     // un tiro da «x» m, verso z,y, che ci mette «tempo» s; il portiere legge bene; «mani» decide se la tiene (basso) o se la respinge (alto)
-    const caso=(nome,{x,z=0,y=.6,tempo,mani=.02})=>{ H.replay.interrompiReplay();H.cronaca.svuota();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time,rigoriFinali:null});H.fight.active=false;for(const t of H.teams)t.contro=null;avvisi.length=0;
+    const caso=(nome,{x,z=0,y=.6,tempo,mani=.02,rivede=false})=>{ H.replay.interrompiReplay();H.cronaca.svuota();Object.assign(g,{penalty:null,after:null,state:'play',possTeam:A,possT:g.time,rigoriFinali:null});H.fight.active=false;for(const t of H.teams)t.contro=null;avvisi.length=0;
       for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0,tentativoPortiere:null,stamina:1,parataDaFesteggiare:null,grandeParata:null,fakedUntil:0,fintaLato:null,abboccaT:-9,saltoFinta:-9});
       const fuori=()=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==k){p.x=(p.team===D?1:-1)*d*(1+(i%6)*.9);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}};
       Object.assign(k,{x:gx-d*.7,z:0});Object.assign(c,{x:gx-d*x,z:0,fx:d,fz:0});H.regole.giveBall(c);
       const o={nome,passo:0,palmo:0,presa:false,dueMani:false,giunture:[],esulta:null,alza:0,tiene:null,parte:null,x0:null,avvisi:null,piano:null};let prima=null,t0=null,f0=0;
       for(let f=0;f<430;f++){ if(t0===null)fuori();g.shot=25;c.vx=c.vz=0;c.decideT=9;if(f<=40){Object.assign(c,{x:gx-d*x,z:0});k.x=gx-d*.7;k.z=k.vz=k.vx=0;}
-        if(f===40){k.fakedUntil=0;window.__caso=.02;Tiri.launch(c,gx,y,z*d,tempo,'shot',0);Object.assign(B,{distTiro:x,tipoTiro:'teso',finteTiro:0,gkZ0:0,gkVz0:0,gkFuoriPosto:0,angoloTiro:1,liberato:false,shotPower:.7});}
-        window.__passo();H.replay.interrompiReplay();if(f===41){o.piano=!!k.tentativoPortiere?.dueMani;window.__caso=mani;}const C=B.contattoPortiere;
+        if(f===40){k.fakedUntil=0;window.__caso=.02;Tiri.launch(c,gx,y,z*d,tempo,'shot',0);Object.assign(B,{distTiro:x,tipoTiro:'teso',finteTiro:0,gkZ0:0,gkVz0:0,gkFuoriPosto:0,angoloTiro:1,liberato:false,shotPower:.7});if(rivede)registraTiroReplay(c,{tipo:'shot',distanza:x});}
+        window.__passo();if(!rivede)H.replay.interrompiReplay();if(f===41){o.piano=!!k.tentativoPortiere?.dueMani;window.__caso=mani;}const C=B.contattoPortiere;
         if(f>41&&C&&t0===null){t0=C.t;f0=f;}
         if(t0!==null&&f===f0+2){window.__caso=null;Object.assign(o,{presa:!!C?.presa,dueMani:!!C.dueMani,parte:C.parte,v:+C.velocita.toFixed(1),x0:k.x});
         }
@@ -51,7 +51,10 @@ try{
         const es=M.esultanzaRegistrata;if(es?.attivo&&es.parata&&o.esulta===null)o.esulta=[+dt.toFixed(2),B.holder===k?'in mano':'al sicuro',B.holder?.team===D];
       }
       window.__caso=null;o.avvisi=avvisi.slice();o.scivola=+Math.abs(k.x-(o.x0??k.x)).toFixed(2);return o; };
-    return [caso('bloccata',{x:7,tempo:.6}),caso('bloccata di lato',{x:7.5,z:.3,y:.65,tempo:.65}),caso('respinta',{x:8.5,tempo:.42,mani:.95}),caso('da vicino',{x:3,tempo:.16}),caso('nell’angolo',{x:7,z:1.15,y:.7,tempo:.5})];
+    const {elencoHighlights}=await import('/src/highlights.js'),{registraTiroReplay}=await import('/src/replay.js');
+    const casi=[caso('bloccata',{x:7,tempo:.6}),caso('bloccata di lato',{x:7.5,z:.3,y:.65,tempo:.65}),caso('respinta',{x:8.5,tempo:.42,mani:.95}),caso('da vicino',{x:3,tempo:.16}),caso('nell’angolo',{x:7,z:1.15,y:.7,tempo:.5})];
+    H.replay.forzaRegistrazione=true;const rivista=caso('rivista',{x:9,tempo:.42,rivede:true});
+    return {casi,rivista:[rivista.v,rivista.presa,rivista.dueMani,Math.round(k.grandeParata?.valore??0)],riviste:elencoHighlights().map(a=>[a.fascia?.esito,Math.round(a.valore??a.punti??0)])};
   });
   // La sfida: il cerchio va sulla palla e lo slancio parte nel verde. La palla bloccata non cade in acqua: la tiene, la alza sopra la testa e il tentativo vale 2
   const sfida=await palestra.evaluate(async foto=>{ const H=window.__pallanuoto,g=H.game,B=H.ball,V=H.camera.position.constructor,{leggiCorpo,misuraGiunture,fuoriGiunture}=await import('/src/grafica/giunture.js'),{raggioVistaPalla:RP}=await import('/src/grafica/dimensioni-palla.js');
@@ -76,6 +79,8 @@ try{
     assert.ok(o.tiene>.8&&o.tiene<1.25,n+'la tiene davanti al petto e poi la rimette in gioco: '+o.tiene);assert.deepEqual(o.giunture,[],n+'giunture nei limiti di una persona');
     assert.ok(o.esulta&&o.esulta[1]==='al sicuro'&&o.esulta[2]&&o.esulta[0]>1&&o.esulta[0]<8,n+'esulta quando la palla è di un compagno: '+o.esulta); }
   assert.ok(respinta.dueMani&&!respinta.presa,'il tiro forte: due mani, ma respinto');assert.deepEqual(respinta.avvisi,[[null,'respinta a due mani']]);
+  if(process.argv.includes('--dettagli'))console.log(JSON.stringify([rivista,riviste]));
+  assert.ok(riviste.some(x=>x[0]==='PARATA A DUE MANI'),'è fra le azioni da rivedere a fine tempo: '+JSON.stringify(riviste));
   assert.ok(vicino.parte&&!vicino.piano&&!vicino.dueMani,'da vicino non c’è il tempo: para con una mano, la testa o il petto');assert.ok(!angolo.piano&&!angolo.dueMani,'nell’angolo ci va con una mano');
   assert.ok(sfida.presa&&sfida.dueMani,'In porta: cerchio sulla palla e slancio nel verde, bloccata a due mani '+JSON.stringify(sfida));assert.deepEqual([sfida.esiti,sfida.punti],[[2],2],'vale 2');assert.ok(sfida.avvisi.includes('rigore: Parato a due mani'),sfida.avvisi.join());
   assert.ok(sfida.passo<.1&&sfida.palmo<.07&&sfida.alza>.4,`nella serie non gli cade: la tiene e la alza sopra la testa (${sfida.alza.toFixed(2)} m)`);
