@@ -169,6 +169,17 @@ Dal quarto e dal settimo video della difesa. Solo disegno: distanza, falli e riu
 
 Prova `npm run ritorno-dorso`.
 
+## Linea del passaggio e salto per intercettare (v2.44)
+
+Dal sesto e dal quinto video della difesa. Solo disegno: chi intercetta e quanto spesso lo decide il gioco come prima (`fisica.js`).
+
+- **Copre la linea** (`LINEA_VIDEO`, `lineaPassaggio` in `grafica/pose.js`): chi è disteso su un uomo che non ha la palla ma può riceverla (palla fra 1,5 e 7 m da lui) gira le anche verso la palla, tiene una mano sulla sua spalla e alza l’altro braccio dalla parte della palla. Se la palla è dritta davanti (meno di 0,25 rad) resta com’è.
+- **Cambia lato** quando la palla gira: passa sopra le anche in 0,55 s, con le ginocchia raccolte e aperte. Il braccio che era alto scende solo a metà del passaggio, da sopra: prima passava attraverso le braccia dell’uomo.
+- **Salta sul passaggio** (`SALTA_VIDEO`, clip `salta`, `saltaVideo`): se il passaggio degli avversari passa fra 25 cm e 1,8 m da lui, davanti, ad altezza di mano, raccoglie le ginocchia, dà una gambata a rana e si allunga con la mano alla palla, avanti fino a 60 cm; poi ricade con uno schizzo e torna disteso. Una volta per passaggio. Se fra lui e la palla c’è un avversario non salta.
+- **Chi scivola via di fianco** (v2.13): il difensore resta indietro 56 cm invece di 35, perché ora il braccio dalla parte della palla è un altro e gli spazzava la mano.
+
+Numeri in partita: da 2 a 4 salti al minuto, su 25-30 passaggi. Prova `npm run salto-linea`.
+
 ## Guardia alta davanti a chi tira (v2.24)
 
 Dalle azioni di partite vere mandate da Ale («puoi vedere […] come si comporta il difensore»): chi difende su chi tira sta dritto, fra lui e la porta, con un braccio teso in alto per tutto il caricamento, e lo abbassa solo quando la palla è passata. Nel gioco il braccio saliva tardi e ricadeva subito: in una partita del computer, quando la palla partiva, la mano era sopra i 35 cm in 2 tiri su 12 (in media a 11 cm).

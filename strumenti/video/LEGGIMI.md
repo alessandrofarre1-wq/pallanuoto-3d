@@ -83,3 +83,6 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
 20. Le due mani fuori dall’acqua (v2.43), quarto video (qui `f4a.mp4`), di fianco: `chiavi_f4a.py`, `prepara_c.py f4a chiavi_f4a f4a-a`, `adatta7.py f4a a chiavi_f4a 2200`, poi
     `aggiungi-duemani.py src/grafica/dati/palla-video.js` aggiunge la clip `duemani` (una gambata, 24 fotogrammi). La gamba e il braccio dietro si vedono male: la gamba è per tre
     quarti quella davanti allo specchio, il braccio alto si dà rispetto al petto (`BRACCIO`, `AVAMBRACCIO`). Sagoma al 69%, punti a 1,4 cm.
+21. Il salto in avanti (v2.44), quinto video (qui `f5a.mp4`), di fianco: `chiavi_f5a.py`, `prepara_c.py f5a chiavi_f5a f5a-a`, `adatta7.py f5a a chiavi_f5a 2200`, poi
+    `aggiungi-salta.py src/grafica/dati/palla-video.js` aggiunge la clip `salta` (un salto, 20 fotogrammi). Sagoma al 74%, punti a 1,7 cm. La linea del passaggio (sesto video) non ha
+    una clip sua: è la posa `pressa` girata sulle anche, con le ginocchia del ritorno a dorso mentre cambia lato.
