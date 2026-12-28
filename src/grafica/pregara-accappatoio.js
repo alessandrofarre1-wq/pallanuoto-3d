@@ -60,7 +60,8 @@ function materialeSquadra(p, modello) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // Il filato segue vita, torace e braccia. La definizione della pelle appartiene al corpo.
         transformed+=scartoFormaAtleta(position,vec4(0.,0.,0.,formaAtleta.w))
-                    +scartoFisicoAtleta(position,vec3(fisicoVeste.xy,0.))+agioAccappatoio(position,gonfiaAtleta);`)
+                    +scartoFisicoAtleta(position,vec3(fisicoVeste.xy,0.))
+                    +scartoCosciaAtleta(position,fisicoVeste,true)+agioAccappatoio(position,gonfiaAtleta);`)
       .replace('#include <uv_vertex>',
       '#include <uv_vertex>\nvToppa=(uv1-vec2(.105,1.31))/vec2(.105,.068)+.5; vToppaValida=step(1.0,uv1.y);\n float lato=abs(position.x); vGiroManica=smoothstep(.13,.21,lato)*(1.-smoothstep(.42,.52,lato))*smoothstep(1.15,1.32,position.y);');
     shader.vertexShader = raccordaShaderGomito(shader.vertexShader);

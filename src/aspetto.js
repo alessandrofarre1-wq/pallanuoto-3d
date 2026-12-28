@@ -7,22 +7,27 @@
 //    numero di calottina o dalla squadra in cui gioca) → tipo 'generated'. Pelle e colore dei capelli mancanti sono scelti con
 //    probabilità per nazionalità (decisione di Ale): sono una scelta per il disegno, NON un dato sul giocatore vero.
 // Stesso giocatore = stesso aspetto in ogni partita e sessione. Cambia solo se cambiano i dati o VERSIONE_ASPETTO.
-// Vedi docs/riferimenti/aspetto-giocatori.md.
-export const VERSIONE_ASPETTO = 2;
+// Vedi docs/versioni/v232-identita-giocatori.md.
+export const VERSIONE_ASPETTO = 3;
 export const MODELLO_BASE = 'pallanuotista-v2';
 
-// toni della pelle (moltiplicano il colore dell'immagine solo sulla pelle): dal più chiaro al più scuro
+// Le sette categorie sono anche gli indici dei salvataggi. Nel GLB la pelle
+// di guance, avambracci e mani ha un albedo lineare vicino a [.78,.32,.12].
 export const PELLI = ['molto chiara', 'chiara', 'chiara calda', 'olivastra', 'ambrata', 'scura', 'molto scura'];
-export const TONI_PELLE = [[1.06, 1.0, 0.96], [1, 1, 1], [0.97, 0.91, 0.85], [0.9, 0.8, 0.68], [0.78, 0.63, 0.49], [0.6, 0.46, 0.35], [0.42, 0.3, 0.23]];
-// colori dei capelli (si vedono nelle sopracciglia e nella barba: sotto la cuffia i capelli non si vedono)
+export const TONI_PELLE = [
+  [.99,1.49,2.80], [.90,1.24,2.16], [.84,1.04,1.54], [.665,.925,1.41],
+  [.574,.685,.978], [.350,.412,.616], [.175,.211,.342]
+];
+// Tinte condivise dalle ciocche bagnate e dalla barba.
 export const CAPELLI = { nero: [0.06, 0.045, 0.035], castano_scuro: [0.15, 0.095, 0.06], castano: [0.26, 0.165, 0.095], castano_chiaro: [0.4, 0.28, 0.16],
   biondo_scuro: [0.52, 0.39, 0.23], biondo: [0.72, 0.57, 0.36], rosso: [0.5, 0.22, 0.1], grigio: [0.45, 0.44, 0.42] };
-export const BARBE = ['nessuna', 'barba_leggera', 'barba_corta', 'barba_piena'];
+export const BARBE = ['nessuna', 'barba_leggera', 'barba_corta', 'barba_piena', 'baffi', 'pizzetto'];
+export const PELURIA = ['glabro', 'petto', 'petto_addome', 'diffusa', 'arti'];
 export const CORPORATURE = ['snello', 'atletico', 'robusto'];
 export const OCCHI = ['marroni', 'nocciola', 'verdi', 'azzurri', 'grigi'];
-// Pigmento dell'iride nello spazio lineare del materiale. Resta sotto la luce dell'atlante.
-const TINTE_IRIDE = { marroni:[.042,.029,.016], nocciola:[.12,.084,.043], verdi:[.087,.13,.084],
-  azzurri:[.077,.15,.21], grigi:[.13,.14,.15] };
+// Albedo lineare della corona pigmentata. Luce e riflessi sono quelli della vasca.
+const TINTE_IRIDE = { marroni:[.114,.050,.022], nocciola:[.335,.178,.050], verdi:[.162,.258,.135],
+  azzurri:[.135,.306,.435], grigi:[.280,.306,.315] };
 
 // probabilità per nazionalità (solo per i valori mancanti)
 const GRUPPO = { ITA: 'med', ESP: 'med', GRE: 'med', HUN: 'est', ROU: 'est', SRB: 'est', CRO: 'est', MNE: 'est',
@@ -34,6 +39,10 @@ const P_CAPELLI = { med: { nero: 35, castano_scuro: 40, castano: 17, castano_chi
   mista: { nero: 12, castano_scuro: 22, castano: 24, castano_chiaro: 18, biondo_scuro: 12, biondo: 9, rosso: 3 },
   bra: { nero: 45, castano_scuro: 35, castano: 15, castano_chiaro: 5 }, asia: { nero: 90, castano_scuro: 10 } };
 const P_OCCHI = { med: [70, 15, 8, 5, 2], est: [40, 15, 15, 20, 10], mista: [45, 15, 12, 20, 8], bra: [75, 15, 5, 4, 1], asia: [95, 5, 0, 0, 0] };
+// Conserva lunghezze e sequenza delle vecchie rose. Alcuni rasati e alcune
+// ricrescite senza riferimento fotografico ricevono un taglio individuale.
+const TAGLI_BARBA = {nessuna:{nessuna:38,baffi:7,pizzetto:5},
+  barba_leggera:{barba_leggera:22,barba_corta:3,barba_piena:3,pizzetto:2}};
 const P_BARBA = [50, 30, 15, 5], P_CORPO = [25, 50, 25];
 
 // generatore deterministico (stesso seme = stessi numeri), separato da quello del gioco
@@ -55,6 +64,55 @@ function identitaVisiva(g,id) {
   return id;
 }
 
+const altezzaValida = cm => Number.isFinite(cm) && cm>=140 && cm<=235;
+const scalaDaCm = cm => Math.min(1.15,Math.max(.85,cm/192));
+
+// Nei vecchi profili il disegno comprimeva la differenza di statura al 60%.
+// I centimetri documentati permettono di recuperare anche gli estremi tagliati.
+export function scalaStatura(p) {
+  if(!p) return 1;
+  if(p.appearanceVersion===1 || p.appearanceVersion===2){
+    const fonte=p.sourceMetadata?.heightScale;
+    if(fonte?.tipo==='verified') return altezzaValida(fonte.valore)?scalaDaCm(fonte.valore):1;
+    if(Number.isFinite(p.heightScale)) return scalaDaCm(192*(1+(p.heightScale-1)/.6));
+  }
+  return Number.isFinite(p.heightScale)?Math.min(1.15,Math.max(.85,p.heightScale)):1;
+}
+
+function taglioGenerato(id) {
+  return pescaChiave(generatore(`${id}|taglio|v1`),{
+    corto:71,medio_mosso:13,medio_liscio:6,medio_riccio:3,lungo_mosso:5,lungo_liscio:2
+  });
+}
+
+function lunghezzaCiocche(p) {
+  // Nei primi profili "corto" era il segnaposto per ogni taglio senza fonte.
+  const vecchio=p.appearanceVersion<3 && p.sourceMetadata?.hairStyle?.tipo==='generated';
+  const taglio=vecchio?taglioGenerato(p.playerId):(p.hairStyle||'corto');
+  const lunghezza=String(taglio).toLowerCase().trim().split(/[ _-]/);
+  if(lunghezza.some(t=>t==='lungo'||t==='lunghi')) return 2;
+  if(lunghezza.includes('medio')||lunghezza.includes('medi')) return 1;
+  return 0;
+}
+
+function sfumaturaPelle(id) {
+  const r=generatore(`${id}|incarnato|v1`);
+  return [2*r()-1,2*r()-1,2*r()-1];
+}
+
+export function tonoPelleProfilo(p) {
+  // Le schede vecchie possono avere soltanto l'indice, o nessun dato.
+  const classe=p.skinTone;
+  if(!Number.isInteger(classe)||classe<0||classe>=TONI_PELLE.length)return TONI_PELLE[1];
+  const base=TONI_PELLE[classe];
+  if(!p.sfumaturaPelle&&!p.playerId)return base;
+  const [profondita,rosato,dorato]=p.sfumaturaPelle??sfumaturaPelle(p.playerId);
+  const ampiezza=p.sourceMetadata?.skinTone?.tipo==='verified' ? .22 : .49;
+  const vicino=TONI_PELLE[Math.max(0,Math.min(TONI_PELLE.length-1,classe+Math.sign(profondita)))];
+  const sottotono=[1+.035*rosato+.016*dorato,1-.043*rosato,1+.065*rosato-.09*dorato];
+  return base.map((v,i)=>(v+(vicino[i]-v)*Math.abs(profondita)*ampiezza)*sottotono[i]);
+}
+
 function formaAtleta(id,corporatura,indiceMassa) {
   const r=generatore(`${id}|forma|v2`);
   const mandibola=2*r()-1, zigomi=2*r()-1, naso=2*r()-1;
@@ -66,6 +124,14 @@ function formaAtleta(id,corporatura,indiceMassa) {
   return [mandibola,zigomi,naso,spalle];
 }
 
+// Il disegno dei peli corporei ha un seme proprio, indipendente da barba,
+// corporatura e nazionalità. Le varianti modulano la densità e i ciuffi.
+function peluriaAtleta(id, esplicita) {
+  const r=generatore(`${id}|peli-corpo|v1`);
+  const generata=PELURIA[pesca(r,[36,24,18,14,8])];
+  return {bodyHair:PELURIA.includes(esplicita)?esplicita:generata,variantePeluria:Math.floor(8*r())};
+}
+
 function sopraccigliaAtleta(id) {
   const r=generatore(`${id}|sopracciglia|v2`);
   return [2*r()-1,2*r()-1];
@@ -73,21 +139,27 @@ function sopraccigliaAtleta(id) {
 
 // Il ruolo è quello della scheda, anche se per un'azione il giocatore occupa un altro posto.
 // Peso e altezza informano il volume. Non permettono di dedurre la definizione dei muscoli.
-function fisicoAtleta(id,ruolo,indiceMassa) {
+function fisicoAtleta(id,ruolo,indiceMassa,corporatura) {
   const r=generatore(`${id}|fisico|v2`);
   const limita=x=>Math.max(-1,Math.min(1,x));
-  const massa=Number.isFinite(indiceMassa)?limita((indiceMassa-26)/4.5):0;
+  const massa=Number.isFinite(indiceMassa)?limita((indiceMassa-26)/4.5):({snello:-.45,robusto:.48}[corporatura]??0);
   const baseVita=[-.26,.70,-.47,-.47,-.25,-.25,.16][ruolo]??0;
   const baseVolume=[-.08,.49,-.16,-.16,.06,.06,.24][ruolo]??0;
-  const vita=limita(baseVita+.32*massa+.38*(2*r()-1));
-  const volume=limita(baseVolume+.40*massa+.43*(2*r()-1));
+  const vita=limita(baseVita+.43*massa+.46*(2*r()-1));
+  const volume=limita(baseVolume+.54*massa+.54*(2*r()-1));
   return [vita,volume,2*r()-1];
 }
 
+// Riflettanza dei peli dell'arcata, sotto la stessa luce della pelle.
+const TINTE_SOPRACCIGLIA = {
+  nero:[.022,.017,.015], castano_scuro:[.074,.039,.025], castano:[.175,.092,.057],
+  castano_chiaro:[.26,.158,.090], biondo_scuro:[.36,.246,.129], biondo:[.50,.383,.216],
+  rosso:[.34,.105,.043], grigio:[.32,.305,.286]
+};
 function tintaSopracciglia(id,colore) {
   const r=generatore(`${id}|pigmento-arcata|v2`);
-  const base=CAPELLI[colore]??CAPELLI.castano;
-  const intensita=.67+.52*r(),calore=.92+.16*r();
+  const base=TINTE_SOPRACCIGLIA[colore]??TINTE_SOPRACCIGLIA.castano;
+  const intensita=.90+.20*r(),calore=.965+.07*r();
   return [base[0]*intensita*calore,base[1]*intensita,base[2]*intensita/calore];
 }
 
@@ -98,39 +170,56 @@ export function profiloVisivo(g, codice) {
   const r = generatore(`${identita}|aspetto|v1|0`);
   const gr = GRUPPO[codice] || 'mista', D = g.aspetto || {}, fonte = D.fonte || 'documentato';
   const meta = {};
-  // altezza → scala del corpo (±5%: si vede la differenza senza rompere pose e immersione)
-  let alt = g.altezza;
-  if (alt) meta.heightScale = { tipo: 'verified', da: 'altezza', valore: alt };
-  else { alt = Math.round(192 + (r() + r() + r() - 1.5) * 8); meta.heightScale = { tipo: 'generated' }; }
-  const heightScale = Math.max(0.95, Math.min(1.05, 1 + (alt - 192) / 192 * 0.6));
+  const misurata=altezzaValida(g.altezza);
+  let alt=g.altezza;
+  if(misurata) meta.heightScale={tipo:'verified',da:'altezza',valore:alt};
+  else {
+    // Un valore corrotto in una vecchia scheda non deve risorteggiare i colori.
+    const statura=g.altezza?generatore(`${identita}|statura`):r;
+    alt=Math.round(192+(statura()+statura()+statura()-1.5)*12);
+    meta.heightScale={tipo:'generated'};
+  }
+  const heightScale=scalaDaCm(alt);
   // corporatura: dall'indice peso/altezza se c'è il peso, altrimenti generata
   let bodyBuild;
-  if (g.peso && g.altezza) { const bmi = g.peso / (g.altezza / 100) ** 2; bodyBuild = bmi < 25.5 ? 'snello' : bmi > 28.5 ? 'robusto' : 'atletico'; meta.bodyBuild = { tipo: 'derived', da: ['altezza', 'peso'], indice: Math.round(bmi * 10) / 10 }; }
+  if (g.peso && misurata) { const bmi = g.peso / (g.altezza / 100) ** 2; bodyBuild = bmi < 25.5 ? 'snello' : bmi > 28.5 ? 'robusto' : 'atletico'; meta.bodyBuild = { tipo: 'derived', da: ['altezza', 'peso'], indice: Math.round(bmi * 10) / 10 }; }
   else { bodyBuild = CORPORATURE[pesca(r, P_CORPO)]; meta.bodyBuild = { tipo: 'generated' }; }
   // pelle
+  const nomePelle=typeof D.pelle==='string'?D.pelle.trim().toLowerCase().replace(/[_-]+/g,' '):'';
   let skinTone;
-  if (D.pelle && PELLI.includes(D.pelle)) { skinTone = PELLI.indexOf(D.pelle); meta.skinTone = { tipo: 'verified', fonte }; }
+  if (PELLI.includes(nomePelle)) { skinTone = PELLI.indexOf(nomePelle); meta.skinTone = { tipo: 'verified', fonte }; }
   else { skinTone = pesca(r, P_PELLE[gr]); meta.skinTone = { tipo: 'generated', da: 'nazionalità' }; }
   // capelli (colore e taglio)
   let hairColor;
   if (D.capelli && CAPELLI_DOC[D.capelli]) { hairColor = CAPELLI_DOC[D.capelli]; meta.hairColor = { tipo: 'verified', fonte }; }
   else { hairColor = pescaChiave(r, P_CAPELLI[gr]); meta.hairColor = { tipo: 'generated', da: 'nazionalità' }; }
-  const hairStyle = D.taglio || 'corto'; meta.hairStyle = D.taglio ? { tipo: 'verified', fonte } : { tipo: 'generated' };
+  const taglioNoto=D.taglio||(D.capelli==='calvo'?'rasato':null);
+  const hairStyle=taglioNoto||taglioGenerato(identita);
+  meta.hairStyle=taglioNoto?{tipo:'verified',fonte}:{tipo:'generated'};
   // barba
-  let beardStyle;
-  if (D.barba && BARBE.includes(D.barba)) { beardStyle = D.barba; meta.beardStyle = { tipo: 'verified', fonte }; }
-  else { beardStyle = BARBE[pesca(r, P_BARBA)]; meta.beardStyle = { tipo: 'generated' }; }
+  const indiceBarba=BARBE.indexOf(D.barba);
+  // Il generatore storico consumava un'estrazione anche per i baffi che
+  // ancora non riconosceva. Manteniamo la sequenza dei successivi colori.
+  const estratta=indiceBarba<0 || indiceBarba>=P_BARBA.length ? BARBE[pesca(r,P_BARBA)] : D.barba;
+  let beardStyle=indiceBarba>=0 ? D.barba : estratta;
+  if(indiceBarba<0 && TAGLI_BARBA[estratta]){
+    beardStyle=pescaChiave(generatore(`${identita}|taglio-barba|v2`),TAGLI_BARBA[estratta]);
+  }
+  meta.beardStyle=indiceBarba>=0 ? {tipo:'verified',fonte} : {tipo:'generated'};
   // Colore leggibile nei primi piani.
   let eyeColor;
   if (D.occhi) { eyeColor = D.occhi; meta.eyeColor = { tipo: 'verified', fonte }; }
   else { eyeColor = OCCHI[pesca(r, P_OCCHI[gr])]; meta.eyeColor = { tipo: 'generated', da: 'nazionalità' }; }
   meta.formaViso={tipo:'generated'};
   const forma=formaAtleta(identita,bodyBuild,meta.bodyBuild.indice);
-  const fisico=fisicoAtleta(identita,g.ruolo,meta.bodyBuild.indice);
-  meta.fisico={tipo:'generated',da:Number.isFinite(meta.bodyBuild.indice)?['ruolo','altezza','peso']:['ruolo']};
+  const fisico=fisicoAtleta(identita,g.ruolo,meta.bodyBuild.indice,bodyBuild);
+  meta.fisico={tipo:'generated',da:Number.isFinite(meta.bodyBuild.indice)?['ruolo','altezza','peso']:['ruolo','corporatura generata']};
   const coloreArcata=CAPELLI_DOC[D.sopracciglia];
   meta.tintaSopracciglia=coloreArcata?{tipo:'verified',fonte}:{tipo:'generated',da:'colore dei capelli'};
-  return { playerId: id, modelBaseId: MODELLO_BASE, appearanceVersion: VERSIONE_ASPETTO, heightScale, bodyBuild, skinTone, eyeColor, hairColor, hairStyle, beardStyle, forma,
+  const peliCorpo=peluriaAtleta(identita,D.peluria);
+  meta.bodyHair=PELURIA.includes(D.peluria)?{tipo:'verified',fonte}:{tipo:'generated'};
+  meta.sfumaturaPelle={tipo:'generated',da:'classe di carnagione'};
+  return { playerId: id, modelBaseId: MODELLO_BASE, appearanceVersion: VERSIONE_ASPETTO, heightScale, bodyBuild, skinTone, sfumaturaPelle:sfumaturaPelle(identita), eyeColor, hairColor, hairStyle, beardStyle, ...peliCorpo, forma,
     fisico, sopracciglia:sopraccigliaAtleta(identita), tintaSopracciglia:tintaSopracciglia(identita,coloreArcata||hairColor), sourceMetadata: meta };
 }
 
@@ -143,10 +232,14 @@ export function profiliSquadra(rosa, codice) {
 
 // valori per il disegno (corpo.js)
 export function valoriDisegno(p) {
-  return { tono: TONI_PELLE[p.skinTone], capelli: CAPELLI[p.hairColor] || CAPELLI.castano, barba: BARBE.indexOf(p.beardStyle),
-    gonfia: { snello: -0.006, atletico: 0, robusto: 0.010 }[p.bodyBuild] || 0, scala: p.heightScale,
+  const peli=PELURIA.includes(p.bodyHair) && Number.isInteger(p.variantePeluria)
+    ? p : peluriaAtleta(p.playerId,p.bodyHair??(p.playerId?undefined:'glabro'));
+  const tipo=PELURIA.indexOf(peli.bodyHair);
+  const peluria=tipo>0 ? 8*tipo+Math.max(0,Math.min(7,peli.variantePeluria)) : 0;
+  return { ciocche:lunghezzaCiocche(p), peluria, tono: tonoPelleProfilo(p), capelli: CAPELLI[p.hairColor] || CAPELLI.castano, barba: Math.max(0,BARBE.indexOf(p.beardStyle)),
+    gonfia: { snello: -0.006, atletico: 0, robusto: 0.010 }[p.bodyBuild] || 0, scala: scalaStatura(p),
     forma:p.forma??formaAtleta(p.playerId,p.bodyBuild,p.sourceMetadata?.bodyBuild?.indice),
-    fisico:p.fisico??fisicoAtleta(p.playerId,undefined,p.sourceMetadata?.bodyBuild?.indice),
+    fisico:p.fisico??fisicoAtleta(p.playerId,undefined,p.sourceMetadata?.bodyBuild?.indice,p.bodyBuild),
     iride:TINTE_IRIDE[p.eyeColor]??TINTE_IRIDE.marroni, sopracciglia:p.sopracciglia??sopraccigliaAtleta(p.playerId),
     tintaSopracciglia:p.tintaSopracciglia??tintaSopracciglia(p.playerId,p.hairColor) };
 }

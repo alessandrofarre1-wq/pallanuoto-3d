@@ -1,3 +1,9 @@
+## v2.35 — Statura e aspetto degli atleti
+
+Nella v2.32 il colore aggiunto all’iride svaniva quando il disco occupava pochi pixel. I nuovi peli delle sopracciglia venivano ritagliati sul contorno di quelli fotografati. La v2.35 calcola il colore medio della pupilla e dell’iride a quella distanza e usa il contorno fotografato per ricostruire la pelle sotto i nuovi peli.
+
+Nelle versioni precedenti la statura esprimeva il 60% della differenza in centimetri, con un limite del 5%. I corpi utilizzavano sette colori di pelle e il tipo di barba cambiava soprattutto la densità su una zona comune. La v2.35 riporta in scala le altezze delle rose, disegna le ciocche sotto il bordo della calotta e distingue pelo per pelo barba e peluria sulla pelle.
+
 ## v2.32 — Aspetto individuale
 
 In precedenza tutti i giocatori avevano la stessa forma del viso. Se due compagni si assomigliavano per tinte, barba e corporatura si riassegnavano i tratti generati del secondo. Ora i lineamenti individuali permettono di mantenere il profilo della persona anche quando cambia formazione.

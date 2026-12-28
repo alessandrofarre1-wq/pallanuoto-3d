@@ -60,7 +60,7 @@ export function verificaFormaAtleta(T,renderer,corpo) {
     if(x>.083&&((z+.05)/.071)**2+((y-1.622)/.067)**2<1.02)zone.paraorecchi.push(i);
     if(x>.025&&x<.052&&y>1.635&&y<1.659&&z>.047)zone.occhi.push(i);
     if(x>.63)zone.mani.push(i);
-    if(y<.77)zone.gambe.push(i);
+    if(y<=.53)zone.gambe.push(i); // Sotto il quadricipite, ginocchio e piede restano ancorati al rig.
     if(x>.030&&x<.080&&y>1.495&&y<1.545&&z>.048)puntiTratto[0].push(i);
     if(x>.036&&x<.081&&y>1.587&&y<1.621&&z>.040)puntiTratto[1].push(i);
     if(x<.018&&y>1.575&&y<1.610&&z>.097)puntiTratto[2].push(i);
@@ -88,6 +88,7 @@ export function verificaFormaAtleta(T,renderer,corpo) {
     ['spessoreVita',0,2,1.005,1.140,0,.12,.065,.16,.014],
     ['costole',0,0,1.19,1.28,.13,.23,-.16,.16,.012],
     ['petto',1,2,1.245,1.35,.03,.17,.055,.17,.015],
+    ['coscia',1,2,.64,.79,.04,.19,-.13,.12,.008],
     ['braccio',1,2,1.32,1.46,.24,.46,-.20,.04,.008],
     ['rilievoPettorale',2,2,1.245,1.35,.035,.15,.055,.17,.006],
     ['rilievoAddome',2,2,1.04,1.19,.015,.10,.060,.16,.004],

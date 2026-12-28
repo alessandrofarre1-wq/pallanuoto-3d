@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { aggiornaColori, attaccaCorpo } from './corpo.js';
 import { VIS, rndGrafica } from '../costanti.js';
 import { scene } from './scena.js';
+import { tonoPelleProfilo } from '../aspetto.js';
 export const SKIN=[0xe2ad88,0xd59b74,0xc98d66,0xeab995,0xb97f5b];
 export const UPV=new THREE.Vector3(0,1,0), _dv=new THREE.Vector3();
 export function setSeg(m,a,b){
@@ -38,6 +39,10 @@ export function makePlayerMesh(num,team,riserva=false){
 // colori e numero di un giocatore (cambiano con la nazionale scelta e con le sostituzioni)
 export function coloraGiocatore(R,c,num,profilo){
   R.suit.color.setHex(c.costume); R.capM.color.setHex(c.calottina);
+  if(profilo){
+    const [r,g,b]=tonoPelleProfilo(profilo);
+    R.torso.material.color.setRGB(.78*r,.32*g,.12*b);
+  }
   R.profiloCostume=c.profiloCostume;
   aggiornaColori(R,c,num,profilo);
 }

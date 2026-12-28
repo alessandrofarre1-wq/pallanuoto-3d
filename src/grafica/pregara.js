@@ -1,3 +1,4 @@
+import { scalaStatura } from '../aspetto.js';
 import * as THREE from 'three';
 import { VIS } from '../scala-grafica.js';
 import { quotaBordo, SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
@@ -275,7 +276,8 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   for(const p of persone){p.riceve=0;p.direzioneRicezione=0;posizionaPregara(p,fase,progresso,secondi);}
   const scambi=fase==='acqua'?preparaScambi(squadre,progresso*DURATA_RISCALDAMENTO):[];
   for(const m of Object.values(attrezzatura))m.count=0;
-  inquadraPregara(camera,fase,progresso,scene.userData.campoInMare,fase==='rientro'||fase==='tuffo'?squadre[0]?.[0]?.x:undefined,squadre[0][0].team.dir);
+  const primo=squadre[0][0];
+  inquadraPregara(camera,fase,progresso,scene.userData.campoInMare,primo.x,primo.team.dir,scalaStatura(primo.scheda.profilo));
   if(fase==='linea')raccordaCameraContesa(dolce((progresso-.54)/.43),dt);
   animateWater(regia.acqua+secondi);
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
