@@ -1,3 +1,8 @@
+## v2.47 — Il replay del gol era uguale per tutti
+
+- Dalla v1.00 ogni gol aveva le sue tre riprese e si poteva solo saltarle una volta per una. Ora in Opzioni si sceglie Completo, Breve o Spento; il valore iniziale è quello di prima.
+- Con una ripresa sola la scritta accanto al badge è il nome della ripresa, senza «1/1».
+
 ## v2.46 — Il giro a dorso di chi difende lo facevano tutti
 
 - Dalla v2.43 chi mancava la palla con l’affondo faceva una bracciata a dorso e un giro intero, chiunque marcasse. Ale il 28/12: «sugli altri giocatori in difesa non la vedo una soluzione efficace e bella da vedere». Ora lo fa solo chi marca il centroboa in pressing (non a zona né a M) ed è rimasto dietro di lui. La scena di `ritorno-dorso` è la stessa: per il marcatore del centroboa chiede il giro come prima, per un altro difensore chiede che non si giri.

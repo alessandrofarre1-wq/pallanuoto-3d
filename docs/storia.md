@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.47 — Quanto replay dopo un gol lo scegli tu](versioni/v247-replay-a-scelta.md).
 - [v2.46 — Chi difende non fa più giravolte](versioni/v246-senza-giravolte.md).
 - [v2.45 — Chi difende si sposta senza rialzarsi](versioni/v245-spostamenti.md).
 - [v2.44 — Il salto sul passaggio e la linea coperta](versioni/v244-salto-e-linea.md).

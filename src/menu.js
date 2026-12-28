@@ -3,7 +3,7 @@ import { emettiSegnale } from './telecronaca/segnali.js';
 import schedeStoriche from './telecronaca/dati/schede-storiche.json';
 import { storieDellaGara } from './telecronaca/storico.js';
 import { dataArchivioGara } from './telecronaca/pregara.js';
-import { azzeraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
+import { azzeraReplay, impostaMisuraReplay, statoReplay, trattieniMondoReplay } from './replay.js';
 import { highlightsInCorso, richiediHighlights, saltaHighlights } from './highlights.js';
 // ================= MENU (esperienza pre-partita di WATERPOLO 7) =================
 // Schermate: home → squadre (passo 1) → impostazioni (passo 2, facoltativo) → partita. A parte: comandi, opzioni, pausa, fine.
@@ -106,6 +106,7 @@ function scegliVisuale(v){
 for(const i of IMPIANTI) $('selPiscina').add(new Option(i.nome,i.id));
 const TENDINE={ len:['selLen',v=>setPeriodLen(+v),'pallanuoto-durata'], diff:['selDiff',v=>setDiff(+v),'pallanuoto-difficolta'],
   arb:['selArb',v=>setArbitro(+v),'pallanuoto-arbitro'], visuale:['selVisuale',scegliVisuale,'pallanuoto-visuale'],
+  replay:['selReplay',impostaMisuraReplay,'pallanuoto-replay'],
   // v1.47: la piscina scelta vale per la partita veloce e si monta alla partenza (newMatch), non a ogni tocco della tendina
   piscina:['selPiscina',mostraNotaPiscina,'pallanuoto-piscina'] };
 // imposta('len','300'): sceglie un valore come farebbe il giocatore (lo usano anche le verifiche automatiche)
