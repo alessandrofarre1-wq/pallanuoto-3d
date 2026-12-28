@@ -157,6 +157,17 @@ Dal terzo video della difesa: chi è disteso e prova a rubare la palla si butta.
 
 Prova `npm run affondo`.
 
+## Due mani fuori dall’acqua e ritorno a dorso (v2.43)
+
+Dal quarto e dal settimo video della difesa. Solo disegno: distanza, falli e riuscita del contrasto non cambiano.
+
+- **Si avvicina a due mani** (`DUEMANI_VIDEO`, clip `duemani`, `avvicinaVideo` in `grafica/pose.js`): chi difende, fra 3 e 1,9 m da chi ha la palla, che gli va incontro da almeno un decimo di secondo e ce l’ha davanti, lascia lo stile libero. Gambate a rana, un braccio avanti e l’altro alto (quello che sceglie il muro), tutti e due fuori dall’acqua: così non è fallo. Una gambata ogni 1,1 m di strada. A 1,45 m, quando non nuota più, si distende su di lui (v2.41). Non se l’altro nuota via, e mai contro il portiere.
+- **Torna a dorso** (`RITORNO_VIDEO`, clip `ritorno`): al fotogramma 20 dell’affondo, se l’avversario gli dà le spalle o la mano è rimasta a più di 75 cm dalla palla. Una bracciata sopra l’acqua, 30 cm indietro, ginocchia raccolte, un giro intero e di nuovo disteso davanti a lui. Dura 1,1 s, il doppio più svelto del video, come ha chiesto Ale.
+- **La testa** resta sull’uomo all’inizio e arriva prima delle spalle, senza che il collo giri più di quanto può.
+- **Se nel gioco riparte a nuoto** a metà giro, finisce di girarsi (un po’ più svelto) e poi nuota: prima busto e gambe si torcevano.
+
+Prova `npm run ritorno-dorso`.
+
 ## Guardia alta davanti a chi tira (v2.24)
 
 Dalle azioni di partite vere mandate da Ale («puoi vedere […] come si comporta il difensore»): chi difende su chi tira sta dritto, fra lui e la porta, con un braccio teso in alto per tutto il caricamento, e lo abbassa solo quando la palla è passata. Nel gioco il braccio saliva tardi e ricadeva subito: in una partita del computer, quando la palla partiva, la mano era sopra i 35 cm in 2 tiri su 12 (in media a 11 cm).

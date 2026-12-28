@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.42.0",
+  "version": "2.43.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -233,6 +233,7 @@
     "marca-video": "node tests/marca-video-v194.mjs",
     "difesa-distesa": "node tests/difesa-distesa-v241.mjs",
     "affondo": "node tests/affondo-v242.mjs",
+    "ritorno-dorso": "node tests/ritorno-v243.mjs",
     "guardia-alta": "node tests/guardia-alta-v224.mjs",
     "raccoglie-video": "node tests/raccoglie-video-v195.mjs",
     "presa-alta": "node tests/presa-alta-v196.mjs",

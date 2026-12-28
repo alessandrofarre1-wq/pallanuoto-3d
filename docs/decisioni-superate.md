@@ -1,3 +1,12 @@
+## v2.43 — Dopo l’affondo chi difendeva restava sempre lì, e arrivava addosso a stile libero
+
+- Nella v2.42 dopo ogni affondo chi difende si raccoglieva e tornava disteso sul posto. Ora lo fa solo se la mano è arrivata a meno di 75 cm dalla palla e l’avversario non gli dà le spalle; se no torna a dorso e si gira.
+- Chi arrivava su chi ha la palla nuotava a stile libero fino a 1,5 m. Ora da 3 m in giù, se gli va incontro, ci arriva a gambate con le due mani fuori dall’acqua. Il nuoto del gioco (velocità, strada) non cambia.
+- Quando comincia un movimento nuovo sopra l’affondo si parte dalla figura che si vede (`daQuiAffondo`): prima si partiva dalla posa distesa e i piedi scattavano di 30 cm.
+- Chi smette di nuotare lascia le gambe dell’alzata in 0,42 s invece di 0,3 (`ALZA_VIDEO.esce`): verso la marcatura i piedi arrivavano a 10 m/s.
+- `palla-video-v190`: quindici clip; il ritorno a dorso è fra i movimenti che non ripetono il giro di gambe.
+- **Provato e scartato**: tornare a dorso ogni volta che la palla è dietro l’avversario. Succedeva dopo due affondi su tre, anche con la mano quasi sulla palla.
+
 ## v2.42 — Chi provava a rubare la palla alzava solo un braccio
 
 - Il contrasto si vedeva solo per un braccio alzato per 0,35 s (`fintaC`). Per chi è disteso ora è l’affondo del video; chi è dritto tiene il gesto di prima, e la palla rubata nuotando a fianco (v1.76) il suo.

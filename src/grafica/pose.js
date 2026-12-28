@@ -34,7 +34,7 @@ import { applicaIndietro } from './indietro-vista.js';
 import { fiancoVista, pesoSulFianco, saleDalFianco } from './scivolo-vista.js';
 import { lisciaArti, ARTI_LISCI } from './arti-lisci.js';
 import { CORPO_LISCIO, lisciaCorpo } from './corpo-liscio.js';
-import { AFFONDO_VIDEO, MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, accompagnaPalla, applicaPallaVideo, giroProtezione, gambeSotto } from './palla-video.js';
+import { AFFONDO_VIDEO, DUEMANI_VIDEO, MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, RITORNO_VIDEO, accompagnaPalla, applicaPallaVideo, giroProtezione, gambeSotto } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { MANO_SOPRA, VARIANTI_FINTA, gambeRanaVista, varianteFinta } from './finta-varianti-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
@@ -777,10 +777,13 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   const verso=o?versoLocale(p,o.x,o.z):0;
   // v2.41: disteso sull'avversario che ha davanti (PRESSA_VIDEO); si raddrizza quando lui carica o tira e quando il gioco gli alza un braccio
   const minaccia=p.guardiaVista?.w>0||!!o&&(o.charging||!!(o.act&&!o.act.done&&o.act.kind!=='pass'))||Math.max(J.hR[1]-J.sR[1],J.hL[1]-J.sL[1])>=PRESSA.mura;
-  const disteso=!!o&&!minaccia&&Math.abs(verso)<PRESSA.davanti[su?.disteso>.5?1:0];
-  const affondo=disteso&&ball.holder===o&&p.fintaC>game.time?p.fintaC:0;      // v2.42: prova a rubarla: l'affondo del video (AFFONDO_VIDEO) al posto della mano del gioco
+  // v2.43: chi sta tornando a dorso ed è girato finisce di girarsi, anche se l'avversario intanto carica o se ne va
+  const girato=su?.ritorno>=0&&su.ritorno<RITORNO_VIDEO.girato;
+  const disteso=girato||!!o&&!minaccia&&Math.abs(verso)<PRESSA.davanti[su?.disteso>.5?1:0];
+  const affondo=disteso&&!!o&&ball.holder===o&&p.fintaC>game.time?p.fintaC:0;      // v2.42: prova a rubarla: l'affondo del video (AFFONDO_VIDEO) al posto della mano del gioco
   if(disteso){ mani[0]=affondo&&!(su?.disteso>.5)?0:1; mani[1]=1; }
-  return {lontano:!o&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia,affondo,palla:o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null,suo:!!o&&ball.holder===o,braccio:o?(braccioMuro(p,o)==='S'?1:-1):0};
+  const lui=o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null;      // dov'è disegnata la palla che ha in mano: ball.x e ball.z sono il centro di chi la tiene
+  return {lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,affondo,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,braccio:o?(braccioMuro(p,o)==='S'?1:-1):0};
 }
 // v1.96: la palla che va dalla mano all'acqua davanti alla testa quando chi la tiene parte a nuoto (RIPARTE_MANO).
 function portaDavanti(p,V,T,gestoVista,hold,e,dt){
@@ -805,7 +808,23 @@ function portaDavanti(p,V,T,gestoVista,hold,e,dt){
 const attendeAlVolo=p=>preparaPrimaIntenzione(p)&&(!ball.sullAcqua||!!p.voloPronto);
 const calmoPerRaccogliere=p=>Math.hypot(p.vx||0,p.vz||0)<RACCOGLIE_VIDEO.calmo&&!diSpalle(p);
 // v2.42: chi si è buttato sulla palla ricade con il petto sull'acqua, davanti a sé
-function schizzoAffondo(p,R){ const s=R.corpo?.pallaVideo; if(s&&s.affondo>=AFFONDO_VIDEO.schizzo&&!s.schizzo){ s.schizzo=true; if(s.disteso>.5) evento('ricaduta',p.x+p.fx*.45,0,p.z+p.fz*.45,.5); } }
+// v2.43: e nel ritorno a dorso il braccio che passa sopra la testa batte sull'acqua dietro, dalla sua parte
+function schizzoAffondo(p,R){
+  const s=R.corpo?.pallaVideo; if(!s||s.schizzo||s.affondo<0) return;
+  const torna=s.ritorno>=0; if(torna?s.ritorno<RITORNO_VIDEO.schizzo:s.affondo<AFFONDO_VIDEO.schizzo) return;
+  s.schizzo=true; if(!(s.disteso>.5)) return;
+  if(torna) evento('ricaduta',p.x-p.fx*.35+p.fz*s.lato*.4,0,p.z-p.fz*.35-p.fx*s.lato*.4,.3); else evento('ricaduta',p.x+p.fx*.45,0,p.z+p.fz*.45,.5);
+}
+// v2.43: chi difende va incontro a chi ha la palla ferma o quasi: due mani fuori dall'acqua e gambata a rana (DUEMANI_VIDEO), non a stile libero
+function avvicinaVideo(p,dt){
+  const o=ball.holder, Z=DUEMANI_VIDEO, s=p.mesh.corpo?.pallaVideo, gia=s?.stato==='duemani', da=s?.incontroDa||0; if(s) s.incontroDa=0;
+  if(!o||o.team===p.team||o.isGK||p.isGK||o.excluded) return null;
+  const x=o.x-p.x, z=o.z-p.z, d=Math.hypot(x,z), va=((p.vx||0)*x+(p.vz||0)*z)/(d||1);
+  if(d>(gia?Z.a:Z.da[1])||!gia&&d<Z.da[0]||d<Z.vicino&&(p.oriz||0)<Z.nuota||va<Z.verso[gia?1:0]&&!(gia&&d<Z.vicino)||Math.hypot(o.vx||0,o.vz||0)>Z.fermo) return null;
+  const verso=versoLocale(p,o.x,o.z); if(!s||Math.abs(verso)>Z.davanti*(gia?1.5:1)) return null;
+  s.incontroDa=da+dt; if(!gia&&s.incontroDa<Z.attesa) return null;
+  return {va:Math.max(va,0),verso,lato:braccioMuro(p,o)==='S'?1:-1};
+}
 function azioneVideo(p,T,J,atto,altro,dt){
   const tieneLui=ball.holder===p, rp=ball.raccordoPresa;
   const fuori=altro||p.excluded||p.uscendo||game.penalty===p||T.gestoRigore||p.lottaVivaW>0||p.pesca||T.pallaInAcqua||diSpalle(p);
@@ -826,6 +845,7 @@ function azioneVideo(p,T,J,atto,altro,dt){
   const fermo=p.mesh.corpo?.pallaVideo?.stato?va<1:p.calmoVista>0.12;
   const attacco=(ball.holder?.team||(ball.state==='flight'?ball.lastTeam:null))===p.team;
   const eretto=gioca&&!tieneLui&&!pesoSulDorso(p)&&!pesoSulFianco(p)&&!T.preparaAlVolo, pronto=eretto&&!indietro, marca=eretto&&!attacco&&(!indietro||va<MARCA_VIDEO.arretra)?marcaVideo(p,T,J,atto,altro,fermo):null;
+  const duemani=eretto&&!attacco&&libero&&!indietro?avvicinaVideo(p,dt):null;
   const avanti=p.vx*p.fx+p.vz*p.fz;      // v1.92: va dove guarda, non di lato né indietro
   const restoGiro=arriva?restoGiroAllArrivo(p,manca):null;      // v2.03: chi fa il giro con la palla la prende davanti a sé; la presa si gira solo di quello che il giro non fa in tempo a fare
   // v2.07: la palla va e viene, avanzando, solo dove una finta avrebbe un motivo (finta-motivo.js): entro la distanza di tiro, verso la porta, a braccio libero
@@ -836,7 +856,7 @@ function azioneVideo(p,T,J,atto,altro,dt){
     palla:arriva||bassa?[ball.x,ball.y,ball.z]:tieneLui&&rp?[rp.x,rp.y,rp.z]:null,passa,
     // v2.11: chi difende lontano da tutti e arretra piano (segue la palla che si sposta) aspetta anche lui: prima a ogni fotogramma passava dal movimento di chi
     // marca a nessun movimento e viceversa, perché «fermo» guarda il movimento del fotogramma prima
-    aspetta:fermo&&(attacco?pronto&&libero:!!marca?.lontano),marca:marca?.lontano?null:marca,rema:Math.abs(T.scivoloVista||0),
+    aspetta:fermo&&(attacco?pronto&&libero:!!marca?.lontano),marca:marca?.lontano?null:marca,duemani,rema:Math.abs(T.scivoloVista||0),
     carica:!fuori&&tieneLui&&!!p.charging&&(!atto||atto.kind==='fake'),      // v2.14: mentre carica o finta tenendo TIRO le gambe continuano a lavorare
     alza:!altro&&(!atto||atto.kind==='pass'&&!atto.catena&&!atto.rovesciato)&&!p.charging&&!p.excluded&&!p.uscendo&&game.penalty!==p&&!T.gestoRigore&&!(p.lottaVivaW>0)&&!pesoSulDorso(p)&&!pesoSulFianco(p)};      // v1.93: anche chi passa appena smette di nuotare; v2.13: non chi è disteso di fianco
 }

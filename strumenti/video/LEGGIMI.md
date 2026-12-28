@@ -77,3 +77,9 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
 18. L’affondo sulla palla (v2.42), terzo video della difesa del 28/12 (qui `f3a.mp4`), di fianco a pelo d’acqua, da 15,6 s: `chiavi_f3a.py`, `prepara_c.py f3a chiavi_f3a f3a-a`,
     `adatta7.py f3a a chiavi_f3a 2200`, poi `aggiungi-affondo.py src/grafica/dati/palla-video.js` aggiunge la clip `affondo` (67 fotogrammi) senza toccare le altre. Il primo e
     l’ultimo fotogramma sfumano nella clip `pressa`; le gambe si lisciano (`LISCIA`), perché fra un punto letto e l’altro il piede scattava. Sagoma al 70%, punti a 0,9 cm.
+19. Il ritorno a dorso (v2.43), settimo video della difesa del 28/12 (qui `f7a.mp4`), di fianco: `chiavi_f7a.py`, `prepara_c.py f7a chiavi_f7a f7a-a`, `adatta7.py f7a a chiavi_f7a 2200`,
+    poi `aggiungi-ritorno.py src/grafica/dati/palla-video.js` aggiunge la clip `ritorno` (55 fotogrammi, un giro intero). Il palmo della bracciata era letto girato oltre mezzo
+    giro: ne torna indietro 24 gradi (`PALMO`). Sagoma al 65%, punti a 1,8 cm.
+20. Le due mani fuori dall’acqua (v2.43), quarto video (qui `f4a.mp4`), di fianco: `chiavi_f4a.py`, `prepara_c.py f4a chiavi_f4a f4a-a`, `adatta7.py f4a a chiavi_f4a 2200`, poi
+    `aggiungi-duemani.py src/grafica/dati/palla-video.js` aggiunge la clip `duemani` (una gambata, 24 fotogrammi). La gamba e il braccio dietro si vedono male: la gamba è per tre
+    quarti quella davanti allo specchio, il braccio alto si dà rispetto al petto (`BRACCIO`, `AVAMBRACCIO`). Sagoma al 69%, punti a 1,4 cm.

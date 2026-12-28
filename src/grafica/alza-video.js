@@ -8,7 +8,7 @@ import { aMeta } from './clip-video.js';
 // a quella del video. Chi si ferma di solito si gira anche verso la palla, di 85 gradi in mezzo secondo: le gambe partono da dove sono nell'acqua e
 // raggiungono il corpo già sotto, invece di girargli dietro distese come una pala. Prima girano le spalle, poi il bacino con le gambe (segue: secondi di
 // ritardo; torce: quanto al massimo, rad; bacino: la sua parte), e resta dietro la gamba dalla parte in cui si gira; esce: per passare a quello che fa dopo, fine: da quanto prima; gira: rad in un fotogramma oltre i quali si sta girando; via: se comincia un gesto; nuota: assetto oltre il quale stava nuotando.
-export const ALZA_VIDEO=Object.freeze({ ritmo:1.5, ritmoGiro:2.2, entra:0.34, esce:0.3, fine:0.12, segue:0.15, segueGiro:0.06, torce:1.3, bacino:0.65, gira:0.03, via:0.18, nuota:0.85 });
+export const ALZA_VIDEO=Object.freeze({ ritmo:1.5, ritmoGiro:2.2, entra:0.34, esce:0.42, fine:0.12, segue:0.15, segueGiro:0.06, torce:1.3, bacino:0.65, gira:0.03, via:0.18, nuota:0.85 });
 // PARTE A NUOTO (v1.97): il contrario, altrettanto frequente. Prima le gambe passavano da sotto a dietro in un quinto di secondo, distese. Nel video una
 // gamba spinge verso il fondo e indietro, le ginocchia si piegano mentre il busto va giù in avanti, poi la sforbiciata lo manda via disteso.
 // parte: fotogramma da cui comincia; dritto: assetto sotto il quale era in piedi nell'acqua; da: assetto da cui sta partendo; il petto è quello del gioco.
