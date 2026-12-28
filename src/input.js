@@ -13,6 +13,7 @@ import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
 import { alzaDito, annullaGesto, cancellaDito, appoggiaDito, leggiDitoAlzato, leggiMiraRigore, muoviDito, rigoreInMira } from './gesto-rigore.js';
 import { comandoInUso, padMosso, senzaTasti, tastoDelGioco, usaComando } from './comando-in-uso.js';
+export let comandiTV=null;
 export const keys={};
 // I campi dell'editor e le finestre di dialogo conservano frecce, spazio e scorciatoie.
 const editing=e=>!!e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="textbox"],dialog,[role="dialog"],[aria-modal="true"]');
@@ -58,7 +59,7 @@ let tiroPadDaRilasciare=false, arcadePad=null;
 // v2.29: nel rigore il grilletto destro tira e dà lo slancio al portiere, come X; anche il sinistro dà lo slancio.
 const tiroPremuto=gp=>!!gp&&(gp.buttons[2]?.pressed||!!game.arcade&&(gp.buttons[7]?.pressed||game.arcade.ruolo==='parata'&&gp.buttons[6]?.pressed));
 function primoPad(){
-  for(const pad of navigator.getGamepads?.()??[])if(pad)return pad;
+  try{for(const pad of navigator.getGamepads?.()??[])if(pad)return pad;}catch{/* API non disponibile nell’iframe. */}
   return null;
 }
 let contattoTiroRigore=null, pressioneRigore=null, toccoTiroRigore=null;
@@ -78,6 +79,7 @@ function finisciPressioneRigore(){
 export function resetInput(){
   // Il controller resta fisicamente premuto anche dopo blur/pausa. Quel tasto
   // deve tornare neutro prima di poter iniziare un nuovo tiro.
+  comandiTV?.blocca();
   tiroPadDaRilasciare=!!tiroPremuto(primoPad());
   for(const k in keys) keys[k]=false;
   for(const k in touch.btn) touch.btn[k]=false;
@@ -97,7 +99,7 @@ document.addEventListener('focusin',e=>{ if(editing(e)) resetInput(); });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) resetInput(); });
 // v1.11: mentre è aperta la prova dei tasti nelle Opzioni (prova-tasti.js) il controller non comanda il gioco: Start non riprende la
 // partita in pausa. Alla chiusura un Start ancora premuto va prima rilasciato.
-let padSospeso=false, padCambi=false;
+let padSospeso=false, padCambi=false, padTattica=false;
 export function sospendiPad(s){
   padSospeso=!!s; padStart=true;
   if(!padSospeso)tiroPadDaRilasciare=!!tiroPremuto(primoPad());
@@ -116,7 +118,7 @@ export function pollInput(){
   // a D del passaggio. Cinque Shift di fila aprono i «tasti permanenti» del sistema, che il gioco non può impedire.
   n.sprint=!!keys.KeyS; n.shoot=!!keys.KeyK; n.lob=!!keys.KeyL; n.sw=!!keys.KeyC; n.cmd=!!keys.KeyF; n.to=!!keys.KeyT;
   n.p1=!!(keys.KeyQ||keys.Digit1); n.p2=!!(keys.KeyW||keys.Digit2); n.p3=!!(keys.KeyE||keys.Digit3); n.p4=!!keys.Digit4;
-  const gp=padSospeso?null:primoPad();
+  const gp=padSospeso?null:comandiTV?comandiTV.leggi():primoPad();
   const tiroPad=!!tiroPremuto(gp), A=game.arcade;
   // chi arriva al rigore con il grilletto già premuto (SPRINT) lo deve prima lasciare
   if(A!==arcadePad){ arcadePad=A; if(tiroPad)tiroPadDaRilasciare=true; }
@@ -133,6 +135,8 @@ export function pollInput(){
     if(b(0))n.pass=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7)&&!A)n.sprint=true; if(b(5))n.precisione=true;      // v2.25: RB tenuto e X = girata di schiena, come il tiro di precisione di FIFA
     // v2.29: in porta sul rigore la levetta destra sposta il cerchio
     if(A?.ruolo==='parata'){ const rx=gp.axes[2]||0, ry=gp.axes[3]||0, rm=Math.hypot(rx,ry), k=rm>.12?Math.min(1,(rm-.12)/.8)/rm:0; leva={x:rx*k,y:ry*k}; }
+    if(comandiTV&&b(10)&&!padTattica)apriTatticaInCampo();
+    padTattica=!!b(10);
     if(b(9)&&!padStart){ padStart=true; togglePause(); } if(!b(9)) padStart=false;
     // v1.70: View è il cambio consigliato, come B sulla tastiera
     if(b(8)&&!padCambi&&['play','stop','countdown'].includes(game.state)) cambioRapido(); padCambi=!!b(8);
@@ -159,6 +163,7 @@ export function pollInput(){
 }
 addEventListener('gamepadconnected',()=>annuncia('avviso','Controller collegato',{durata:1.5}));
 addEventListener('gamepaddisconnected',()=>{
+  if(comandiTV)return; // Il bridge gestisce anche il controller del telefono.
   if(comandoInUso()==='pad'){
     if(rigoreDaTirare())resetInput();
     usaComando('dito');
@@ -353,4 +358,19 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
   $('regChiudi').addEventListener('click',chiudi); $('regChiudi').addEventListener('touchend',chiudi,{passive:false});
   $('registro').addEventListener('click',e=>{ if(e.target===$('registro')) chiudiRegistro(); });
   if(!document.body.classList.contains('touch')) $('ruotaTesto').textContent='Allarga la finestra per giocare';
+}
+
+if(window.parent!==window&&location.origin!=='null'&&['tv','telefono'].includes(new URLSearchParams(location.search).get('schermo'))){
+  import('./tv/input-gioco.js').then(({collegaInputTV})=>{
+    const televisore=new URLSearchParams(location.search).get('schermo')==='tv';
+    if(televisore)usaComando('pad');
+    comandiTV=collegaInputTV({televisore,locale:primoPad,reset:resetInput,pausa:togglePause,stato:()=>{
+      const rimessa=game.rimessaLaterale,effettiva=game.state==='stop'&&rimessa?.battitore&&ball.holder===rimessa.battitore;
+      const chiamate=$('chiamateAttacco');
+      return {fase:game.state,possesso:(effettiva?rimessa.squadra:game.possTeam)===teams[0],
+        rigore:game.arcade?.ruolo||null,palombella:document.body.classList.contains('palomba'),uscitaPortiere:document.body.classList.contains('esce-portiere'),
+        rimessa:!!effettiva,contesa:!!game.scattando,
+        chiamate:chiamate.hidden?[]:[...chiamate.querySelectorAll('[data-chiamata]')].map(b=>b.querySelector('b')?.textContent||'')};
+    }});
+  });
 }

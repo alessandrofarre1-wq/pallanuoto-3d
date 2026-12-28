@@ -1,7 +1,7 @@
 import { creaAttesaPunteggi } from './attesa-punteggi.js';
 // L'ingresso resta piccolo: catalogo, osservatori e audio si caricano soltanto
 // quando la voce viene attivata nelle Opzioni, visibili anche senza parametri URL.
-import { initAudio, getAudioContext, duckDecorative } from '../audio.js';
+import { initAudio, getAudioContext, mixerTelecronaca } from '../audio.js';
 import { isUrgentEvent } from './regia.js';
 import { memoriaEpisodi } from './storico.js';
 import { creaScalettaPregara, dataPregara } from './pregara.js';
@@ -131,7 +131,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
           schedeStoriche: schedeStoriche.default, audioStorico: audioStorico.default, nazionali: nazionali.default.squadre.map(s => s.codice),
           club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
         const punteggi = creaAttesaPunteggi(selected.manifest, selected.phrases);
-        const audio = createCommentaryAudio({ differitiPerPunteggio:punteggi.ids, getContext: getAudioContext, duck: duckDecorative,
+        const audio = createCommentaryAudio({ differitiPerPunteggio:punteggi.ids, ...mixerTelecronaca,
           manifest: selected.manifest, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
         const engine = createCommentaryEngine({ phrases: [...applicaCurazione(selected.phrases), ...selected.storiche], clock, output: audio, onWake: requestPump,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;

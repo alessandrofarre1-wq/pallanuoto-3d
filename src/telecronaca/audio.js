@@ -27,7 +27,7 @@ function localAsset(path,baseURL){
  * initAudio() nel gesto esplicito. Non tenta autonomamente resume()/unlock.
  */
 export function createCommentaryAudio({
-  getContext=()=>null,manifest={version:1,clips:[]},volume=0.8,onDebug,
+  getContext=()=>null,getOutput=ctx=>ctx.destination,manifest={version:1,clips:[]},volume=0.8,onDebug,
   fetcher=(...args)=>globalThis.fetch(...args),duck=()=>{},
   maxDecodedBytes=MAX_DECODED_BYTES,prepareTimeoutMs=45000,
   rotatingCache=false,differitiPerPunteggio,maxEncodedBytes=MAX_ENCODED_BYTES,encodedStore,
@@ -423,7 +423,7 @@ export function createCommentaryAudio({
       if(gainContext!==ctx){
         if(voiceGain) voiceGain.disconnect();
         voiceGain=ctx.createGain(); gainContext=ctx;
-        voiceGain.gain.value=gainLevel; voiceGain.connect(ctx.destination);
+        voiceGain.gain.value=gainLevel; voiceGain.connect(getOutput(ctx));
       }
       active=record;
       record.ducked=true; duck(true);

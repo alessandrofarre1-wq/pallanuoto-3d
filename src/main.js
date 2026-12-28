@@ -1,5 +1,5 @@
 import * as replay from './replay.js';
-import { aggiornaScenaSonora, sospendiScenaSonora } from './audio.js';
+import { aggiornaScenaSonora, sospendiScenaSonora, apriAudioTV, getAudioContext, initAudio } from './audio.js';
 import { collegaVoceIntervallo } from './telecronaca/voce-intervallo.js';
 import { installaTelecronaca } from './telecronaca/avvio.js';
 import './telecronaca/stile.css';
@@ -74,6 +74,7 @@ let firmaDietroMenu='';
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sospendiScenaSonora();});
 window.addEventListener('pagehide',sospendiScenaSonora);
 function loop(now){
+  input.comandiTV?.fotogramma();
   const frameMs=now-last;
   const raw=Math.min(0.1,frameMs/1000); last=now;
   const inPartita=menuEl.style.display==='none'||!!replay.statoReplay()||highlightsAttivi();
@@ -145,6 +146,8 @@ const telecronaca = installaTelecronaca({
 });
 collegaPregara(telecronaca,input.resetInput);
 collegaVoceIntervallo(telecronaca?.catturaVoceInOnda, telecronaca?.voceHighlightInCorso);
+window.__pallanuoto.apriAudioTV = apriAudioTV;
+window.__pallanuoto.audioTVLocale = { contesto:getAudioContext, attiva:initAudio };
 window.__pallanuoto.pregara = { stato: statoPregara, salta: chiudiPregara };
 if (telecronaca) window.__pallanuoto.telecronaca = telecronaca;
 requestAnimationFrame(loop);

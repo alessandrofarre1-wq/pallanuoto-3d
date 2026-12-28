@@ -11,6 +11,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.33 · Gioca sulla TV con il telefono o il gamepad](versioni/v233-gioca-sulla-tv.md)
+
 - [v2.32 — Volti e corporature dei giocatori](versioni/v232-identita-giocatori.md).
 - [v2.30 — Il tiro all’incrocio, il bordo vasca e la voce all’intervallo](versioni/v230-pregara-e-intervallo.md).
 - [v2.29 — Il rigore rifatto](versioni/v229-rigore-nuovo.md).
