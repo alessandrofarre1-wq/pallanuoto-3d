@@ -70,8 +70,9 @@ try{
   const reale=await page.evaluate(()=>{
     const H=window.__pallanuoto,s=H.game.rigoriFinali,p=H.game.penalty;
     window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyK'})); window.__step(55);
-    const carica=p.chargeT,prima=H.ball.holder===p;
-    window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyK'})); window.__step(1);
+    const carica=H.arcade.stato().potenza,prima=H.ball.holder===p;
+    // v2.29: il movimento ha sempre la stessa durata, quindi la frustata parte a braccio alto e non appena si lascia il tasto
+    window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyK'})); for(let i=0;i<30&&!p.act;i++)window.__step(1);
     const gesto=p.act?.kind;let lanciata=false,frame=0,a80=null;
     // Una respinta può essere ancora valida dopo80frame: conserva palo-gol
     // e deviazioni. Attendi l'esito fisico, al massimo4s dal rilascio, ben

@@ -95,7 +95,8 @@ for(const dir of [1,-1]){
     }
     // La porta del rigore arcade usa invece le due coordinate del mirino.
     ball.holder=portatore;portatore.charging=false;
-    game.arcade={s:portatore,fase:'mira',ruolo:'tiro',mira:{y:.45,z:0},tempoMira:0};
+    // v2.29: si mira mentre il braccio sale, quindi il movimento è già cominciato
+    game.arcade={s:portatore,fase:'mira',ruolo:'tiro',mira:{y:.45,z:0},miraVista:{y:.45,z:0},inizio:true,tenuto:0,presa:null,fischiato:true,tuffoT:0};
     comando('frecce',1,-1);aggiornaArcade(1/60);
     assert.ok(game.arcade.mira.y>.45&&game.arcade.mira.z*dir>0);
     game.arcade=null;

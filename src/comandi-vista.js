@@ -52,9 +52,10 @@ const MOMENTI={
     ['emergenza',{ touch:'Compare quando il centroboa avversario ti passa davanti: la squadra torna a chiuderlo.', tastiera:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.', pad:'Quando il centroboa avversario ti passa davanti, la squadra torna a chiuderlo.' }]
   ],
   rigori:[
-    ['tiri',{ touch:'Tocca la porta per mirare. Premi TIRO quando l’anello si stringe per essere preciso.', tastiera:'Mira con le frecce o clicca sulla porta. Premi Spazio o K quando l’anello si stringe.', pad:'Mira con la levetta sinistra. Premi X o quadrato quando l’anello si stringe.' }],
-    ['tiri','Tieni premuto per dosare la forza, poi rilascia per tirare.'],
-    ['porta',{ touch:'Tocca la porta dove vuoi tuffarti. Puoi cambiare angolo fino al tiro.', tastiera:'Sposta il cerchietto con le frecce o clicca sulla porta. Il portiere si tuffa quando parte il tiro.', pad:'Sposta il cerchietto con la levetta sinistra. Il portiere si tuffa quando parte il tiro.' }]
+    ['tiri',{ touch:'Tieni premuto: il braccio parte e non si ferma più. Con la levetta scegli l’angolo.', tastiera:'Tieni Spazio: il braccio parte e non si ferma più. Con le frecce scegli l’angolo.', pad:'Tieni R2 o X: il braccio parte e non si ferma più. Con la levetta sinistra scegli l’angolo.' }],
+    ['tiri','Rilascia quando l’anello è più stretto. Troppo tardi e la palla va fuori.'],
+    ['porta',{ touch:'Sposta il cerchio con la levetta o con il dito sulla porta.', tastiera:'Sposta il cerchio con le frecce.', pad:'Sposta il cerchio con la levetta destra.' }],
+    ['porta',{ touch:'Quando è verde tocca TUFFO, oppure alza il dito.', tastiera:'Quando è verde premi Spazio.', pad:'Quando è verde premi R2, oppure lascia la levetta.' }]
   ],
   squadra:[
     ['schemi',{ touch:'Toccane uno quando attacchi. Con il bordo oro è il momento giusto.', tastiera:'Chiamano i tre schemi in alto, nell’ordine. Con il bordo oro è il momento giusto.', pad:'Su, destra e giù chiamano i tre schemi in alto. Con il bordo oro è il momento giusto.' }],

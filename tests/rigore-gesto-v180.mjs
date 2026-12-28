@@ -1,4 +1,4 @@
-// Rigore dal punto di vista del giocatore: mira, precisione, forza e scelta del portiere.
+// Rigore dal punto di vista del giocatore (v2.29): dito, controller e tasti, un solo movimento, cerchio del portiere, corpo di chi tira.
 // Uso: node tests/rigore-gesto-v180.mjs [--misura] [--rigori=N] (--misura: più rigori, stampa le percentuali senza soglie)
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -53,7 +53,7 @@ try{
     };
   });
 
-  // Tocchi sulla porta e pressione del normale tasto in entrambi i campi, su telefono e tablet.
+  // Dito sulla porta e tasto in entrambi i campi, su telefono e tablet (v2.29: il mirino ci va alla sua velocità, solo durante il movimento).
   for(const size of [{width:844,height:390},{width:1280,height:800}]){
     console.log(`Prova della porta a ${size.width} × ${size.height}`);
     await page.setViewportSize(size);
@@ -62,39 +62,37 @@ try{
       const H=window.__pallanuoto,out=[];
       for(const dir of [-1,1])for(const umana of [0,1]){
         console.log('Rigore di prova: lato '+dir+', '+(umana?'parata':'tiro'));
-        const A=window.__rigore(0,dir,umana);if(A.tiratore)A.tiratore.attesa=2;
-        window.__passi(18);
-        const punto=H.ball3d.parent.getObjectByName('mira-sulla-porta');
+        const A=window.__rigore(0,dir,umana);if(A.tiratore){A.tiratore.attesa=.5;A.tiratore.durata=1.2;}
+        window.__passi(14);
+        const punto=H.ball3d.parent.getObjectByName('mira-sulla-porta'), anello=H.ball3d.parent.getObjectByName('anello-precisione-rigore');
         const camera=[...H.camera.matrixWorld.elements,...H.camera.projectionMatrix.elements];
-        const anello=punto.getObjectByName('anello-precisione-rigore');
         const davanti=(H.camera.position.x-A.gk.x)*A.s.team.dir<0;
         const maniInQuadro=()=>['testa','bracD','bracS','manoD','manoS'].every(nome=>{
           const p=A.gk.mesh.corpo.ossa[nome].getWorldPosition(H.camera.position.clone()).project(H.camera);
           return Math.abs(p.x)<.90&&Math.abs(p.y)<.88;
         });
-        const inAttesa=maniInQuadro(), gkZ=A.gk.z;
-        let aderente=true,fermo=true;
-        for(const [x,y] of [[-.94,.18],[.96,.72],[0,.65]]){
-          window.__punta(A,x,y);
-          aderente&&=Math.abs(A.mira.z*A.s.team.dir-x)<.06&&Math.abs(A.mira.y-y)<.035&&punto.visible&&anello.visible===(umana===0);
-          fermo&&=!A.s.act&&A.tuffoT==null&&!A.rilascio;
+        const inAttesa=maniInQuadro(), prima={visto:punto.visible,anello:anello.visible};
+        // prima del movimento il dito sceglie la meta, ma il mirino sta fermo
+        window.__punta(A,-.94,.2);window.__passi(4);
+        const fermo=!A.inizio&&A.mira.z===0&&!A.s.act&&A.tuffoT==null;
+        if(umana===0)window.__bottone('touchstart');
+        window.__finche(()=>A.inizio);
+        const tempi=[];let aderente=true;
+        for(const [x,y] of [[-.94,.2],[.6,.7]]){
+          window.__punta(A,x,y);let n=0;
+          while(n<60&&Math.hypot(A.mira.z*A.s.team.dir-x,A.mira.y-y)>.06){window.__passi(1);n++;}
+          tempi.push(n);aderente&&=n<60&&punto.visible&&anello.visible===(umana===0);
         }
+        const libero=!A.s.act&&A.tuffoT==null;
         let tuffo=true;
         if(umana===1){
-          // Anche un vecchio tasto TUFFO non deve anticipare il distacco.
-          window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyK'}));window.__passi(3);
-          window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyK'}));window.__passi(1);
-          window.__finche(()=>!!A.s.act);
-          window.__punta(A,-.96,.69);
-          const scelto={...A.mira};
-          let prima=false;
-          for(let f=0;f<120&&H.ball.holder===A.s;f++){prima||=A.tuffoT!=null;window.__passi(1);}
-          window.__passi(1);
-          tuffo=!prima&&Math.abs(gkZ)<.02&&A.tuffoT===A.lancioT
-            &&Math.abs(A.tuffoPunto.z-scelto.z)<.001&&Math.abs(A.tuffoPunto.y-scelto.y)<.001;
+          // un tocco breve non è lo slancio; il dito tenuto e poi alzato sì, dal punto dov'è il cerchio
+          const v=window.__schermo(12.5*A.s.team.dir,.69,-.7*A.s.team.dir),px=(1+v[0])*innerWidth/2,py=(1-v[1])*innerHeight/2;
+          window.__dito('touchstart',px,py);window.__passi(20);const tenuto=A.tuffoT==null,scelto={...A.mira};window.__dito('touchend',px,py);window.__passi(1);
+          tuffo=tenuto&&A.scelto&&Math.hypot(A.mira.z-scelto.z,A.mira.y-scelto.y)<.08&&Math.abs(A.mira.z*A.s.team.dir+.7)<.1&&H.ball.holder===A.s;
           window.__passi(9);tuffo&&=maniInQuadro();
-        }
-        out.push({dir,camera,ruolo:A.ruolo,aderente,fermo,davanti,inAttesa,tuffo});
+        } else window.__bottone('touchend');
+        out.push({dir,camera,ruolo:A.ruolo,prima,fermo,aderente,tempi,libero,davanti,inAttesa,tuffo});
       }
       return out;
     });
@@ -103,48 +101,65 @@ try{
       assert.deepEqual(tira.camera,para.camera,'Stesso tiratore, lato e inquadratura in entrambi i ruoli');
     }
     for(const c of casi){
-      assert.ok(c.aderente&&c.fermo,`Tocco, mira e indicatore ${size.width}: ${JSON.stringify(c)}`);
-      if(c.ruolo==='parata')assert.ok(c.davanti&&c.inAttesa&&c.tuffo,'Parata frontale al distacco: '+JSON.stringify(c));
+      const n=JSON.stringify({...c,camera:0});
+      assert.ok(c.fermo&&c.aderente&&c.libero,`Dito, mira e indicatore ${size.width}: ${n}`);
+      assert.equal(c.prima.visto,c.ruolo==='tiro','il cerchio del portiere compare solo al fischio · '+n);
+      if(c.ruolo==='parata')assert.ok(c.davanti&&c.inAttesa&&c.tuffo,'Parata frontale, slancio alzando il dito: '+n);
     }
+    // Un solo movimento: rilasciare fissa forza e precisione, la palla parte sempre fra 1,2 e 1,5 s veri dall'inizio.
     const tiri=await page.evaluate(()=>{
-      const H=window.__pallanuoto;
-      function tira(preciso,fotogrammi){
-        const A=window.__rigore(0);window.__passi(15);window.__punta(A,.83,.62);
-        const st=()=>H.arcade.stato();
-        window.__finche(()=>preciso?st().precisione>.98:st().precisione<.02);
-        const letta=st().precisione;window.__bottone('touchstart');window.__passi(1);
-        const anello=H.ball3d.parent.getObjectByName('anello-precisione-rigore');
-        const iniziale=st().precisione, scala=anello.scale.x;
-        window.__passi(fotogrammi-4);window.__punta(A,-.87,.63);window.__passi(2);
-        const fine=st().precisione, potenza=st().potenza;
-        window.__bottone('touchend');window.__passi(1);
-        const R=A.rilascio;
-        return {letta,iniziale,fine,scala,scalaFinale:anello.scale.x,potenza,r:R.r,pw:R.potenza,precisione:R.precisione,mira:R.mira,z:R.mira.z*A.s.team.dir};
+      const H=window.__pallanuoto,SPEED=1.1;
+      function tira(tenuta,fine='touchend'){
+        const A=window.__rigore(0);window.__passi(15);window.__punta(A,.83,.62);window.__bottone('touchstart');window.__finche(()=>A.inizio);
+        window.__finche(()=>A.tenuto>=tenuta*SPEED||!!A.rilascio);
+        window.__bottone(fine);window.__finche(()=>A.rilascio);const R=A.rilascio;let t=0;
+        for(let f=0;f<300&&H.ball.holder===A.s;f++){window.__passi(1);t=A.tenuto;}
+        return {t:t/SPEED,r:R.r,pw:R.potenza,precisione:R.precisione,tardi:R.tardi,z:R.mira.z*A.s.team.dir,punto:R.punto};
       }
-      const presto=tira(false,42),giusto=tira(true,42),corto=tira(true,12);
-      const A=window.__rigore(0);window.__passi(15);
-      window.__bottone('touchstart');window.__passi(22);window.__bottone('touchcancel');window.__passi(12);
-      const annullato=H.game.arcade===A&&!A.s.charging&&!A.s.act&&!A.rilascio;
-      return {presto,giusto,corto,annullato};
+      return {corto:tira(.4),presto:tira(.75),giusto:tira(.95),dopo:tira(1.12),lungo:tira(1.6),interrotto:tira(.75,'touchcancel')};
     });
-    for(const r of [tiri.presto,tiri.giusto,tiri.corto]){
-      assert.ok(Math.abs(r.letta-r.iniziale)<.02&&r.iniziale===r.fine&&r.precisione===r.fine&&r.scala===r.scalaFinale,'Precisione fissata alla pressione');
-      assert.ok(Math.abs(r.pw-r.potenza)<.001&&Math.abs(r.z+.87)<.06,'Potenza e ultima correzione di mira al rilascio');
-    }
-    assert.ok(tiri.presto.r>tiri.giusto.r+.3&&tiri.presto.scala>tiri.giusto.scala&&Math.abs(tiri.presto.pw-tiri.giusto.pw)<.001,'Stessa forza, diversa dispersione');
-    assert.ok(tiri.giusto.pw>tiri.corto.pw+.4&&Math.abs(tiri.giusto.r-tiri.corto.r)<.01,'Stessa precisione, forza diversa');
-    assert.ok(tiri.annullato,'Interruzione Android durante la carica: nessun tiro');
+    const n=JSON.stringify(tiri);
+    for(const r of Object.values(tiri))assert.ok(r.t>1.15&&r.t<1.55,'durata del gesto '+n);
+    assert.ok(tiri.corto.pw<.65&&tiri.presto.pw===1&&tiri.giusto.pw===1&&!tiri.giusto.tardi,'forza secondo il rilascio '+n);
+    assert.ok(tiri.corto.r>tiri.presto.r&&tiri.presto.r>tiri.giusto.r+.1&&tiri.dopo.r>tiri.giusto.r+.1,'anello più stretto a braccio alto, poi si riapre '+n);
+    assert.ok(tiri.lungo.tardi&&(Math.abs(tiri.lungo.punto.z)>1.5||tiri.lungo.punto.y>.9),'chi tiene premuto troppo tira fuori '+n);
+    assert.ok(tiri.interrotto.pw===1&&!tiri.interrotto.tardi,'un’interruzione del telefono vale come TIRO rilasciato '+n);
   }
 
+  // Controller (Ale): chi tira tiene R2 o X e mira con la levetta sinistra, chi para usa la levetta destra e R2, L2 oppure la lascia.
   const pad=await page.evaluate(()=>{
-    const H=window.__pallanuoto,A=window.__rigore(0);window.__passi(15);
-    const p={index:0,mapping:'standard',connected:true,axes:[-.75,-.65,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
-    window.__pad=p;window.__passi(26);p.axes=[0,0,0,0];window.__passi(2);
-    const mira={...A.mira};p.buttons[2]={pressed:true,value:1};window.__passi(36);
-    p.buttons[2]={pressed:false,value:0};window.__passi(1);window.__pad=null;
-    return {mira,z:A.rilascio?.mira.z*A.s.team.dir,pw:A.rilascio?.potenza};
+    const H=window.__pallanuoto,nuovo=()=>window.__pad={index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+    const premi=(i,v)=>{window.__pad.buttons[i]={pressed:v,value:+v};},out={tiri:[],parate:[]};
+    for(const tasto of [7,2]){
+      nuovo();premi(7,true);const A=window.__rigore(0);window.__passi(10);const daScatto=A.inizio;      // il grilletto dello scatto va prima lasciato
+      premi(7,false);window.__passi(5);premi(tasto,true);window.__passi(3);window.__pad.axes=[-.8,-.7,0,0];window.__passi(26);window.__pad.axes=[0,0,0,0];
+      window.__finche(()=>!(A.tenuto<1.04));
+      premi(tasto,false);window.__finche(()=>A.rilascio);out.tiri.push({daScatto,z:A.rilascio.mira.z*A.s.team.dir,y:A.rilascio.mira.y,pw:A.rilascio.potenza,timeout:H.game.state});
+    }
+    for(const modo of ['R2','L2','lascia']){
+      nuovo();const A=window.__rigore(1);A.tiratore.attesa=.3;A.tiratore.durata=1.2;window.__finche(()=>A.inizio);
+      window.__pad.axes=[0,0,.7,-.7];window.__finche(()=>H.arcade.stato().gambe.fase==='verde');const mira={...A.mira};
+      if(modo==='lascia'){window.__pad.axes=[0,0,.35,-.3];window.__passi(1);window.__pad.axes=[0,0,0,0];}else premi(modo==='R2'?7:6,true);
+      window.__passi(2);out.parate.push({modo,scelto:A.scelto,fase:A.tuffoGambe?.fase,z:A.mira.z*A.s.team.dir,y:A.mira.y,fermo:Math.hypot(A.mira.z-mira.z,A.mira.y-mira.y),timeout:H.game.state});
+      premi(6,false);premi(7,false);
+    }
+    window.__pad=null;return out;
   });
-  assert.ok(pad.z<-.4&&pad.mira.y>.60&&pad.pw>.4,'Stick sinistro per puntare e X per tirare: '+JSON.stringify(pad));
+  for(const r of pad.tiri)assert.ok(!r.daScatto&&r.z<-.6&&r.y>.6&&r.pw===1,'R2 o X per tirare, levetta sinistra per mirare: '+JSON.stringify(pad));
+  for(const r of pad.parate)assert.ok(r.scelto&&r.fase==='verde'&&r.z>.9&&r.y>.65&&r.fermo<.12&&r.timeout==='play','levetta destra e slancio: '+JSON.stringify(pad));
+
+  // Le qualità del portiere (Ale): Riflessi = velocità del cerchio, gambe = durata del verde, Posizione = quanto copre il cerchio stretto.
+  const qualita=await page.evaluate(()=>{
+    const H=window.__pallanuoto,prova=(chi)=>{const A=window.__rigore(1),v=A.gk.s;A.gk.s={...v,rif:70,frz:70,res:70,pos:70,...chi};A.tiratore.attesa=.3;A.tiratore.durata=1.24;A.tiratore.bersaglio={z:0,y:.5};
+      window.__finche(()=>A.inizio);window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}));window.__passi(12);const strada=Math.abs(A.mira.z);window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowRight'}));
+      let verde=0,r=9;for(let f=0;f<300&&A.tuffoT==null&&H.ball.holder===A.s;f++){window.__passi(1);const q=H.arcade.stato();r=Math.min(r,q.raggio);if(q.gambe.fase==='verde')verde++;}
+      A.gk.s=v;return {strada:+strada.toFixed(2),verde,r:+r.toFixed(3)};};
+    return {rif:[prova({rif:50}),prova({rif:95})],gambe:[prova({frz:45,res:45}),prova({frz:95,res:95})],pos:[prova({pos:50}),prova({pos:95})]};
+  });
+  { const q=qualita,n=JSON.stringify(q);
+    assert.ok(q.rif[1].strada>q.rif[0].strada*1.35,'con più Riflessi il cerchio corre di più '+n);
+    assert.ok(q.gambe[1].verde>=q.gambe[0].verde+3,'gambe più forti: il verde dura di più '+n);
+    assert.ok(q.pos[1].r>q.pos[0].r+.015,'con più Posizione il cerchio stretto copre di più '+n); }
   // Un tablet in orizzontale deve lasciare margine a palla e pali.
   // Il gioco sospende deliberatamente i passi quando il telefono viene
   // ruotato in verticale; al ritorno deve esserci ancora lo stesso rigore.
@@ -182,35 +197,40 @@ try{
   }));
   assert.deepEqual(intuito,[[0,-1],[0,1]],'il portiere può partire da entrambi i lati senza indizio laterale');
   console.log('✓ Input touch su telefono e tablet, camera dei due ruoli, controller, rotazione e intuito del portiere.');
-  // ---- D. il braccio dice dove tira ----
+  // ---- D. il corpo dice dove tira ----
   const braccio=await page.evaluate(()=>{ const H=window.__pallanuoto,out=[];
-    const gioca=(dir,mano,rif,z,y,prima,spento)=>{ window.__seme(77);const A=window.__rigore(1,dir),P=A.tiratore,s=A.s,gk=A.gk,vecchi=gk.s,m0=s.mano;gk.s={...gk.s,rif};s.mano=mano;P.bersaglio={z:z*s.team.dir,y};P.attesa=.5;P.durata=.95;if(spento)Object.defineProperty(A,'vista',{get:()=>({lato:0,alto:0,k:0}),configurable:true});
-      let n=0;while(!(s.charging&&A.tenuto>=P.durata-prima-1e-9)&&n++<400)window.__passi(1);
-      s.mesh.g.updateWorldMatrix(true,true);const v=s.ballVistaW,r={x:(v[2]-s.z)*s.team.dir,y:v[1],k:A.vista.k,fisica:(s.J[mano==='S'?'hL':'hR']).map((q,i)=>q-(i===1?s.J.hip[1]:0))};gk.s=vecchi;s.mano=m0;H.game.penalty=null;window.__passi(2);return r; };
-    for(const dir of [1,-1])for(const mano of ['D','S']){ const g=(z,y,p=.04,rif=80,spento)=>gioca(dir,mano,rif,z,y,p,spento),bs=g(-1.1,.2),as=g(-1.1,.7),bd=g(1.1,.2),ad=g(1.1,.7),no=g(1.1,.7,.04,80,true);
-      out.push({dir,mano,lato:+Math.min(bd.x-bs.x,ad.x-as.x).toFixed(3),alto:+Math.min(bs.y-as.y,bd.y-ad.y).toFixed(3),presto:+gioca(dir,mano,95,1.1,.2,.35).k.toFixed(2),lenti:+gioca(dir,mano,45,1.1,.2,.35).k.toFixed(2),nulla:+gioca(dir,mano,95,1.1,.2,.75).k.toFixed(2),
-        scarto:Math.max(...no.fisica.map((v,i)=>Math.abs(v-ad.fisica[i])))}); }
+    const gioca=(dir,mano,z,y,tempo,spento)=>{ window.__seme(77);const A=window.__rigore(1,dir),P=A.tiratore,s=A.s,m0=s.mano;s.mano=mano;P.palomba=false;P.bersaglio={z:z*s.team.dir,y};P.attesa=.5;P.durata=1.06;if(spento)Object.defineProperty(A,'vista',{get:()=>({lato:0,alto:0,torsione:0,k:0}),configurable:true});
+      let n=0;while(!(s.charging&&A.tenuto>=tempo-1e-9)&&n++<400)window.__passi(1);
+      s.mesh.g.updateWorldMatrix(true,true);const o=s.mesh.corpo.ossa,V=()=>H.camera.position.clone(),D=o.bracD.getWorldPosition(V()),S=o.bracS.getWorldPosition(V()),v=s.ballVistaW;
+      const r={x:(v[2]-s.z)*s.team.dir,y:v[1],k:A.vista.k,busto:Math.abs(Math.atan2(D.x-S.x,Math.abs(D.z-S.z)))*180/Math.PI,fisica:(s.J[mano==='S'?'hL':'hR']).map((q,i)=>q-(i===1?s.J.hip[1]:0))};s.mano=m0;H.game.penalty=null;window.__passi(2);return r; };
+    for(const dir of [1,-1])for(const mano of ['D','S']){ const lungo=mano==='D'?-1:1,g=(l,y,t=1,spento)=>gioca(dir,mano,l*1.1,y,t,spento),bs=g(-1,.2),as=g(-1,.7),bd=g(1,.2),ad=g(1,.7),no=g(1,.7,1,true);
+      const incrocio=lungo<0?as:ad, primo=lungo<0?ad:as, primoBasso=lungo<0?bd:bs;
+      out.push({dir,mano,lato:+Math.min(bd.x-bs.x,ad.x-as.x).toFixed(3),alto:+Math.min(bs.y-as.y,bd.y-ad.y).toFixed(3),incrocio:+incrocio.busto.toFixed(1),primo:+primo.busto.toFixed(1),primoBasso:+primoBasso.busto.toFixed(1),
+        inizio:+gioca(dir,mano,1.1,.2,.35).k.toFixed(2),meta:+gioca(dir,mano,1.1,.2,.85).k.toFixed(2),scarto:Math.max(...no.fisica.map((v,i)=>Math.abs(v-ad.fisica[i])))}); }
     return out; });
   for(const b of braccio){ const n=JSON.stringify(b);assert.ok(b.lato>.12,'la palla si sposta dalla parte del tiro · '+n);assert.ok(b.alto>.06,'mano bassa per il tiro alto · '+n);
-    assert.ok(b.presto>b.lenti+.25&&b.nulla<.05,'con più Riflessi si vede prima, e non troppo presto · '+n);assert.ok(b.scarto<.01,'solo disegno: la palla del gioco è la stessa · '+n); }
+    assert.ok(b.incrocio>b.primo+8&&b.incrocio>b.primoBasso+8,'busto molto ruotato = incrocio sul palo lungo, chiuso = primo palo · '+n);
+    assert.ok(b.inizio<.05&&b.meta>.6,'il corpo parla mentre il braccio sale, non al fischio · '+n);assert.ok(b.scarto<.01,'solo disegno: la palla del gioco è la stessa · '+n); }
   const N=+(process.argv.find(a=>a.startsWith('--rigori='))||'').slice(9)||(misura?100:40);
   const conti=await page.evaluate(({N})=>{ const H=window.__pallanuoto;H.senzaDisegno=true;let c0=4242;const caso=()=>(c0=c0*16807%2147483647)/2147483647,fine=()=>{window.__passi(6);H.replay?.interrompiReplay?.();};window.__seme(4242);
 
     const tira=()=>{let gol=0;for(let k=0;k<N;k++){
       const A=window.__rigore(0,k%2?1:-1);H.senzaDisegno=false;window.__passi(1);H.senzaDisegno=true;window.__passi(17);
-      window.__punta(A,(caso()<.5?1:-1)*(1+caso()*.25),caso()<.5?.22:.68);
-      window.__finche(()=>H.arcade.stato().precisione>.95);window.__bottone('touchstart');window.__passi(52);
+      window.__punta(A,(caso()<.5?1:-1)*(1+caso()*.25),caso()<.5?.22:.68);window.__bottone('touchstart');window.__passi(1);
+      const lascia=1.045+(caso()+caso()-1)*.13;window.__finche(()=>!(A.tenuto<lascia));      // più o meno 0,12 s di errore nel rilascio
       window.__bottone('touchend');if(window.__esito(0)==='gol')gol++;fine();
     }return gol/N;};
-    const para=(legge,rif)=>{ let p=0;for(let k=0;k<N;k++){ const A=window.__rigore(1,k%2?1:-1),P=A.tiratore,vecchi=A.gk.s;A.gk.s={...vecchi,rif};H.senzaDisegno=false;window.__passi(1);H.senzaDisegno=true;let visto=null,n=0,fatto=false;const pronti=18+Math.floor(caso()*12),sbaglia=caso()<.15;
-        while(H.ball.holder===A.s&&n++<500){ if(!fatto){ const v=A.vista;if(legge){ if(v.k>.5)visto??=n;if(visto!=null&&n-visto>=pronti){ fatto=true; } }else if(A.s.charging&&A.tenuto>=P.durata-.1)fatto=true;
-            if(fatto){const lato=legge?(Math.abs(v.lato)<.35?0:Math.sign(v.lato)*(sbaglia?-1:1)):(caso()<.5?1:-1);
-              window.__punta(A,lato*1.1,(legge?v.alto>0:caso()<.5)?.71:.24);}}
-          window.__passi(1); }
+    // legge: guarda il corpo e dopo 0,2-0,32 s sceglie (lato sbagliato 15 volte su 100, altezza 20); poi tocca TUFFO sul verde, quando il cerchio è arrivato
+    const tuffo=()=>{window.__bottone('touchstart');window.__passi(1);window.__bottone('touchend');};
+    const para=(legge,q)=>{ let p=0;for(let k=0;k<N;k++){ const A=window.__rigore(1,k%2?1:-1),P=A.tiratore,vecchi=A.gk.s,dir=A.s.team.dir;A.gk.s={...vecchi,rif:q,pos:q,frz:q,res:q};H.senzaDisegno=false;window.__passi(1);H.senzaDisegno=true;let n=0,fatto=false,puntato=false;
+        const b=P.bersaglio,quando=.825+(.2+.12*caso())*1.1,x=legge?(Math.abs(b.z)<.35?0:Math.sign(b.z*dir)*(caso()<.15?-1:1)):caso()<.5?1:-1,y=legge?(b.y>.45)===(caso()>.2):caso()<.5,scatto=.05+.12*caso();let verde=null;
+        while(H.ball.holder===A.s&&n++<500){ if(!puntato&&A.inizio&&A.tenuto>=quando){puntato=true;window.__punta(A,x*1.12,y?.7:.23);}
+          if(H.arcade.stato()?.gambe?.fase==='verde')verde??=A.tenuto;
+          if(!fatto&&verde!=null&&A.tenuto>=verde+scatto&&Math.hypot(A.mira.z*dir-x*1.12,A.mira.y-(y?.7:.23))<.15){fatto=true;tuffo();}else window.__passi(1); }
         if(window.__esito(1)!=='gol')p++;A.gk.s=vecchi;fine(); }return p/N; };
     return {segna:tira(),indovina:para(false,75),legge:para(true,75),leggeForte:para(true,95)}; },{N});
   console.log('percentuali '+JSON.stringify(conti));
-  if(!misura){ assert.ok(conti.segna>=.55&&conti.segna<=.95,'Ale segna circa quanto nella realtà (77-80%) '+JSON.stringify(conti));assert.ok(conti.legge>conti.indovina+.08,'leggere il braccio serve '+JSON.stringify(conti));assert.ok(conti.legge<=.8,'il portiere non le para tutte '+JSON.stringify(conti)); }
+  if(!misura){ assert.ok(conti.segna>=.55&&conti.segna<=.95,'Ale segna circa quanto nella realtà (77-80%) '+JSON.stringify(conti));assert.ok(conti.legge>conti.indovina+.08,'leggere il braccio serve '+JSON.stringify(conti));assert.ok(conti.legge<=.8&&conti.leggeForte<=.9,'il portiere non le para tutte '+JSON.stringify(conti)); }
   const allenamento=await page.evaluate(async()=>{
     const H=window.__pallanuoto,S=await import('/src/sfide.js'),viste=[];
     for(const id of ['rigori','porta']){
@@ -224,5 +244,5 @@ try{
   });
   assert.deepEqual(allenamento,[['tiro',true,true],['parata',true,true]],'le due sfide del Training Center avviano il duello con i controlli del ruolo');
   assert.deepEqual(errori,[]);
-  console.log('PASS rigore: due porte e due schermi, mira touch, precisione, potenza, parata e controller.');
+  console.log('PASS rigore: due porte e due schermi, dito, un solo movimento, cerchio del portiere, corpo di chi tira e controller.');
 }finally{await browser.close();await server.close();}

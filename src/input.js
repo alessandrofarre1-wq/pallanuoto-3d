@@ -11,7 +11,7 @@ import { ball, ctrl, game, teams } from './stato.js';
 import { avvisoChiamata, chiamaAttacco, offertaChiamate } from './chiamate-attacco.js';
 import { cambioRapido } from './panchinaVista.js';
 import { attivaEmergenza } from './emergenza-boa.js';
-import { alzaDito, annullaGesto, cancellaDito, appoggiaDito, leggiMiraRigore, muoviDito, rigoreInMira } from './gesto-rigore.js';
+import { alzaDito, annullaGesto, cancellaDito, appoggiaDito, leggiDitoAlzato, leggiMiraRigore, muoviDito, rigoreInMira } from './gesto-rigore.js';
 import { comandoInUso, padMosso, senzaTasti, tastoDelGioco, usaComando } from './comando-in-uso.js';
 export const keys={};
 // I campi dell'editor e le finestre di dialogo conservano frecce, spazio e scorciatoie.
@@ -52,17 +52,18 @@ export function aggiornaSprint(premuto,t){
 }
 export let inp={x:0,z:0}, prev={x:0,z:0}, padStart=false;
 export let inputEpoch=0;
-let ditoTiro=null, scaricoTouch=null;
+let ditoTiro=null, scaricoTouch=null, levaTouch=false;
 let faseInput=game.state;
-let tiroPadDaRilasciare=false;
+let tiroPadDaRilasciare=false, arcadePad=null;
+// v2.29: nel rigore il grilletto destro tira e dà lo slancio al portiere, come X; anche il sinistro dà lo slancio.
+const tiroPremuto=gp=>!!gp&&(gp.buttons[2]?.pressed||!!game.arcade&&(gp.buttons[7]?.pressed||game.arcade.ruolo==='parata'&&gp.buttons[6]?.pressed));
 function primoPad(){
   for(const pad of navigator.getGamepads?.()??[])if(pad)return pad;
   return null;
 }
 let contattoTiroRigore=null, pressioneRigore=null, toccoTiroRigore=null;
 function rigoreDaTirare(){
-  const A=rigoreInMira();
-  return A?.ruolo==='tiro'?A:null;
+  return rigoreInMira();
 }
 // Conserva anche un tocco completo tra due fotogrammi. Tastiera, mouse e dito
 // condividono TIRO: il rilascio di una sorgente non conclude la carica di un'altra.
@@ -77,22 +78,18 @@ function finisciPressioneRigore(){
 export function resetInput(){
   // Il controller resta fisicamente premuto anche dopo blur/pausa. Quel tasto
   // deve tornare neutro prima di poter iniziare un nuovo tiro.
-  tiroPadDaRilasciare=!!primoPad()?.buttons[2]?.pressed;
+  tiroPadDaRilasciare=!!tiroPremuto(primoPad());
   for(const k in keys) keys[k]=false;
   for(const k in touch.btn) touch.btn[k]=false;
   touch.x=touch.z=0;
   ditoTiro=scaricoTouch=contattoTiroRigore=pressioneRigore=toccoTiroRigore=null;
-  annullaGesto();
-  const A=game.arcade;
-  if(A?.ruolo==='tiro'&&A.fase==='mira'&&!A.s.act){
-    A.tenuto=0; A.precisioneFissata=null; A.indizio=null;
-    A.s.charging=false; A.s.chargeT=0;
-  }
+  annullaGesto(); levaTouch=false; if(game.arcade)game.arcade.levaSu=false;      // una pausa non è lo slancio del portiere
   if(resetJoystick) resetJoystick();
   // Un cambio di finestra non equivale al rilascio volontario di TIRO/PASSA.
   inp={x:0,z:0}; prev=inp; inputEpoch++;
   sprintGrezzo=false; tocchiSprint=[]; sprintFino=-9;
-  if(ctrl){ ctrl.charging=false; ctrl.chargeT=0; ctrl.voloPronto=false; }
+  // v2.29: il movimento del rigore non si annulla: un'interruzione vale come TIRO rilasciato (rigore-arcade.js)
+  if(ctrl){ if(!(game.arcade?.s===ctrl&&game.arcade.inizio)){ ctrl.charging=false; ctrl.chargeT=0; } ctrl.voloPronto=false; }
   document.querySelectorAll('.tb.on,.tb.scatto').forEach(b=>b.classList.remove('on','scatto'));
 }
 addEventListener('blur',resetInput);
@@ -103,7 +100,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) resetInpu
 let padSospeso=false, padCambi=false;
 export function sospendiPad(s){
   padSospeso=!!s; padStart=true;
-  if(!padSospeso)tiroPadDaRilasciare=!!primoPad()?.buttons[2]?.pressed;
+  if(!padSospeso)tiroPadDaRilasciare=!!tiroPremuto(primoPad());
 }
 export function pollInput(){
   if(faseInput==='play'&&game.state!=='play') resetInput();
@@ -120,7 +117,10 @@ export function pollInput(){
   n.sprint=!!keys.KeyS; n.shoot=!!keys.KeyK; n.lob=!!keys.KeyL; n.sw=!!keys.KeyC; n.cmd=!!keys.KeyF; n.to=!!keys.KeyT;
   n.p1=!!(keys.KeyQ||keys.Digit1); n.p2=!!(keys.KeyW||keys.Digit2); n.p3=!!(keys.KeyE||keys.Digit3); n.p4=!!keys.Digit4;
   const gp=padSospeso?null:primoPad();
-  const tiroPad=!!gp?.buttons[2]?.pressed;
+  const tiroPad=!!tiroPremuto(gp), A=game.arcade;
+  // chi arriva al rigore con il grilletto già premuto (SPRINT) lo deve prima lasciare
+  if(A!==arcadePad){ arcadePad=A; if(tiroPad)tiroPadDaRilasciare=true; }
+  let leva=null;
   if(!tiroPad)tiroPadDaRilasciare=false;
   if(tiroPad&&!tiroPadDaRilasciare)n.shoot=true;
   if(gp){
@@ -129,14 +129,17 @@ export function pollInput(){
     const am=Math.hypot(ax,az);
     if(am>0.18){ const k=Math.min(1,(am-0.18)/0.72)/am; n.x+=ax*k; n.z+=az*k; }   // zona morta radiale, risposta progressiva
     const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;
-    if(b(12))n.p1=true; if(b(15))n.p2=true; if(b(13))n.p3=true; if(b(14))n.p4=true; if(b(1))n.cmd=true; if(b(6))n.to=true;
-    if(b(0))n.pass=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7))n.sprint=true; if(b(5))n.precisione=true;      // v2.25: RB tenuto e X = girata di schiena, come il tiro di precisione di FIFA
+    if(b(12))n.p1=true; if(b(15))n.p2=true; if(b(13))n.p3=true; if(b(14))n.p4=true; if(b(1))n.cmd=true; if(b(6)&&!A)n.to=true;
+    if(b(0))n.pass=true; if(b(3))n.lob=true; if(b(4))n.sw=true; if(b(5)||b(7)&&!A)n.sprint=true; if(b(5))n.precisione=true;      // v2.25: RB tenuto e X = girata di schiena, come il tiro di precisione di FIFA
+    // v2.29: in porta sul rigore la levetta destra sposta il cerchio
+    if(A?.ruolo==='parata'){ const rx=gp.axes[2]||0, ry=gp.axes[3]||0, rm=Math.hypot(rx,ry), k=rm>.12?Math.min(1,(rm-.12)/.8)/rm:0; leva={x:rx*k,y:ry*k}; }
     if(b(9)&&!padStart){ padStart=true; togglePause(); } if(!b(9)) padStart=false;
     // v1.70: View è il cambio consigliato, come B sulla tastiera
     if(b(8)&&!padCambi&&['play','stop','countdown'].includes(game.state)) cambioRapido(); padCambi=!!b(8);
   }
-  n.x+=touch.x; n.z+=touch.z;
-  n.miraRigore=leggiMiraRigore();
+  if(A?.ruolo==='parata'){ if(touch.x||touch.z||levaTouch) leva={x:touch.x,y:touch.z}; levaTouch=!!(touch.x||touch.z); }
+  else { n.x+=touch.x; n.z+=touch.z; }
+  n.levaRigore=leva; n.miraRigore=leggiMiraRigore(); n.alzatoRigore=leggiDitoAlzato();
   for(const k of ['sprint','pass','shoot','lob','sw','cmd','to']) if(touch.btn[k]) n[k]=true;
   if(touch.btn.gk) n.lob=true;      // v1.91: PORTIERE sta dove in attacco c'è PALOMB. ed è lo stesso comando (L, Y)
   if(scaricoTouch){n.scaricoTouch=scaricoTouch;scaricoTouch=null;}
@@ -218,10 +221,12 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
   document.addEventListener('lostpointercapture',annullaPuntatore);
   document.addEventListener('touchstart',e=>{
     for(const t of e.changedTouches){
-      if(game.arcade||jid!==null) break;
+      if(jid!==null) break;
       const tg=t.target;
       if(tg!==renderer.domElement && !joy.contains(tg)) continue;
-      if(t.clientX>innerWidth*0.5) continue;
+      // v2.29: nel rigore il dito sulla porta indica il punto (gesto-rigore.js); chi para muove la levetta anche con la mano destra
+      if(game.arcade&&(e.defaultPrevented||!rigoreInMira())) continue;
+      if(t.clientX>innerWidth*0.5&&game.arcade?.ruolo!=='parata') continue;
       const semilato=joy.offsetWidth/2;
       let x=t.clientX-semilato, y=t.clientY-joy.offsetHeight/2;
       if(document.body.classList.contains('touch-tablet')){

@@ -1,7 +1,7 @@
 // Rigore v0.84 (Ale: «rigore: la palla deve partire dall'acqua e il movimento deve essere continuo, altrimenti controfallo»).
 // 1. Prima del gesto la palla disegnata sta in acqua dietro la spalla di chi tira; caricando la pesca dall'acqua e la alza.
 // 2. Carica e rilascio senza fermarsi: il tiro parte.
-// 3. Fermo a braccio carico oltre mezzo secondo: controfallo, palla al portiere avversario.
+// 3. v2.29: il movimento non si ferma mai, nemmeno tenendo premuto: la palla parte entro 1,5 s dall'inizio e va fuori, senza controfallo.
 // 4. Il computer tira sempre con un movimento continuo.
 // Uso: node tests/rigore-v084.mjs [--no-build] [--dist=cartella] [--foto]   (--foto salva due immagini in docs/immagini/, dalla v0.88 v088-rigore-*.png)
 import { GESTO } from '../src/ritmo.js';
@@ -57,26 +57,26 @@ const a = await rigore(0, true);
 prova(a.ok && a.ballY !== null && a.ballY < 0.3 && a.davanti === 1 && a.dietro < -0.15, `v0.88: prima del gesto la palla galleggia dal lato del braccio, leggermente dietro la spalla (altezza ${a.ballY} m, ${a.dietro} m dietro)`);
 if (process.argv.includes('--foto')) await foto('v088-rigore-palla-dietro.png');
 await tasto('keydown');
-const pesca = await pg.evaluate(() => { const H = window.__pallanuoto, s = H.game.penalty, y = []; for (let i = 0; i < 30; i++) { window.__salta(1); y.push(+s.ballVistaW[1].toFixed(2)); } return y; });
+const pesca = await pg.evaluate(() => { const H = window.__pallanuoto, s = H.game.penalty, y = []; for (let i = 0; i < 50; i++) { window.__salta(1); y.push(+s.ballVistaW[1].toFixed(2)); } return y; });
 if (process.argv.includes('--foto')) await foto('v088-rigore-carica.png');
 prova(pesca[0] < 0.35 && Math.max(...pesca) > 0.6, `caricando la palla viene pescata dall'acqua e alzata (da ${pesca[0]} a ${Math.max(...pesca)} m)`);
 await pg.evaluate(() => window.__salta(10));
 await tasto('keyup');
-const tiro = await pg.evaluate(() => { const H = window.__pallanuoto; window.__salta(2); return { gesto: H.ball.shooter?.act?.kind || H.game.penalty?.act?.kind || null, volo: H.ball.state, kind: H.ball.kind }; });
+const tiro = await pg.evaluate(() => { const H = window.__pallanuoto; for (let f = 0; f < 30 && !H.game.penalty?.act; f++) window.__salta(1); return { gesto: H.ball.shooter?.act?.kind || H.game.penalty?.act?.kind || null, volo: H.ball.state, kind: H.ball.kind }; });
 prova(tiro.gesto === 'shot' || (tiro.volo === 'flight' && tiro.kind === 'shot'), `carica e rilascio in un solo movimento: il tiro parte (${tiro.gesto || tiro.kind})`);
 await pg.evaluate(() => { window.__salta(120); window.__pallanuoto.replay?.interrompiReplay?.(); });
 
-// 3. fermo a braccio carico: controfallo
+// 3. TIRO tenuto: il movimento va avanti da solo
 await rigore(0, true);
 await tasto('keydown');
 const fermo = await pg.evaluate(() => { const H = window.__pallanuoto, s = H.game.penalty, gk = H.teams[1].players[0];
-  for (let i = 0; i < 60 * 1.6 && H.game.penalty; i++) window.__salta(1);
-  const r=H.game.rimessaLaterale, assegnato=!H.game.penalty&&r?.tipo==='controfallo'&&r.battitore===gk;
-  const tiro=s.act?.kind==='shot'||(H.ball.kind==='shot'&&H.ball.shooter===s);
-  for(let i=0;i<600&&r&&H.game.rimessaLaterale===r;i++)window.__salta(1);
-  return { controfallo: assegnato && H.game.state==='play' && H.ball.holder===gk, tiroLibero: !!gk.freeThrow, tiro }; });
+  const A = H.game.arcade, gol = H.teams[0].score; let t = 0;
+  for (let i = 0; i < 60 * 1.8 && H.ball.holder === s; i++) { window.__salta(1); t = A.tenuto; }
+  const tiro = H.ball.kind==='shot'&&H.ball.shooter===s, controfallo = H.game.rimessaLaterale?.tipo==='controfallo';
+  let toccata = false; for (let i = 0; i < 90; i++) { window.__salta(1); toccata ||= !!H.ball.toccoPortiere || H.ball.holder === gk && H.game.state === 'play' && i < 20; }
+  return { t: +t.toFixed(2), tiro, controfallo, tardi: A.rilascio?.tardi, gol: H.teams[0].score > gol, toccata }; });
 await tasto('keyup');
-prova(fermo.controfallo && fermo.tiroLibero && !fermo.tiro, `fermo a braccio carico oltre mezzo secondo: controfallo, palla al portiere avversario (${fermo.controfallo})`);
+prova(fermo.tiro && fermo.t < 1.7 && fermo.tardi && !fermo.controfallo && !fermo.gol && !fermo.toccata, `TIRO tenuto troppo: il movimento si conclude e la palla va fuori (${JSON.stringify(fermo)})`);
 await pg.evaluate(() => { window.__salta(60); });
 
 // 4. il computer tira con un movimento continuo
@@ -194,8 +194,8 @@ const ultimoIstante=await pg.evaluate(()=>{
   const p=g.penalty;s.tempoTiro=6.9;
   const key=tipo=>window.dispatchEvent(new KeyboardEvent(tipo,{code:'KeyK'}));
   key('keydown');window.__salta(2);key('keyup');window.__salta(1);
-  const inTempo=s.tempoTiro<7&&p.act?.kind==='shot';
-  for(let f=0;f<80&&s.fase==='tiro'&&H.ball.holder===p;f++)window.__salta(1);
+  const inTempo=s.tempoTiro<7&&H.game.arcade?.inizio;
+  for(let f=0;f<110&&s.fase==='tiro'&&H.ball.holder===p;f++)window.__salta(1);
   return inTempo&&H.ball.shooter===p&&H.ball.kind==='shot'&&g.clock===0;
 });
 prova(ultimoIstante,'serie finale: comando a meno di un decimo dal limite, raccolta e distacco effettivo a cronometro fermo');

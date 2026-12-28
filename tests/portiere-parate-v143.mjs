@@ -36,6 +36,7 @@ const {launch}=await import('../src/tiri.js');
 const {updateBall,tuffaPortiere}=await import('../src/fisica.js');
 const {inp,prev}=await import('../src/input.js');
 const {rigoreArcade,seguiArcade}=await import('../src/rigore-arcade.js');
+const {RIGORE_ARCADE}=await import('../src/taratura.js');
 const {update}=await import('../src/partita.js');
 const {gkTarget}=await import('../src/ia.js');
 const {profiloTraiettoria}=await import('../src/profili-traiettorie.js');
@@ -82,7 +83,9 @@ function prepara(dir,{z=0,y=.65,dist=6.5,vel=13,anticipo=null,avanza=.7,semeTiro
   if(anticipo!==null){
     dif.human=true;setupPenalty(att,p);gkx=gk.x;
     Object.assign(inp,{x:0,z:0,schermoX:0,schermoY:0,shoot:false});Object.assign(prev,inp);
-    assert.ok(rigoreArcade(p));G.arcade.mira={y,z:miraZ*dir};
+    assert.ok(rigoreArcade(p));
+    // v2.29: la palla parte a fine movimento, con le gambe del portiere al massimo (prima la spinta era sempre uguale)
+    Object.assign(G.arcade,{mira:{y,z:miraZ*dir},inizio:true,tenuto:RIGORE_ARCADE.culmine+RIGORE_ARCADE.coda,via:RIGORE_ARCADE.culmine});
     if(anticipo>0){
       // Sonda fisica del portiere CPU che può anticipare: la partenza in
       // ricaduta usa il medesimo gesto, indipendentemente dai comandi umani.
