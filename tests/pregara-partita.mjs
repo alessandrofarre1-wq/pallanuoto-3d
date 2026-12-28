@@ -43,28 +43,39 @@ try {
     await page.evaluate(()=>window.__pallanuoto.pausa());
     await clic('#esciPartita');
   }
-  async function verificaCameraAlVia() {
-    const prova=await page.evaluate(()=>{
+  async function verificaCameraAlVia(visuale='tv') {
+    const prova=await page.evaluate(visuale=>{
       const {game,ball,camera}=window.__pallanuoto;
-      const centro=camera.position.clone();
-      const proiettaCentro=()=>centro.set(0,.11,0).project(camera).clone();
+      const punto=camera.position.clone(),altro=punto.clone();
+      // Larghezza visibile in pixel di un metro nel punto della contesa.
+      const scala=()=>(altro.set(.5,.11,0).project(camera).x-altro.set(-.5,.11,0).project(camera).x)*innerWidth/2;
       // Il primo disegno del countdown applica l'inquadratura della partita.
       window.avanzaImmaginiPregara(1,false,1000/60);
-      const riferimento=proiettaCentro(),fov=camera.fov;
-      let scartoPx=0,scartoFov=0,via=false;
+      const riferimento=punto.set(0,.11,0).project(camera).clone(),fov=camera.fov;
+      const larga=scala();
+      let scartoPx=0,scartoFov=0,via=false,presa=0,fotogrammaPresa=-1;
       for(let i=0;i<1000;i++){
         window.avanzaImmaginiPregara(1,false,1000/60);
-        const punto=proiettaCentro();
+        punto.set(0,.11,0).project(camera);
         scartoPx=Math.max(scartoPx,Math.hypot((punto.x-riferimento.x)*innerWidth/2,(punto.y-riferimento.y)*innerHeight/2));
         scartoFov=Math.max(scartoFov,Math.abs(camera.fov-fov));
         if(game.state==='play'&&game.scattando&&document.querySelector('#cronaca .tx b')?.textContent==='Via!')via=true;
-        if(ball.holder&&game.possTeam&&!game.scattando)break;
+        if(fotogrammaPresa<0&&ball.holder&&game.possTeam&&!game.scattando){
+          fotogrammaPresa=i;
+          presa=scala();
+        }
+        if(fotogrammaPresa>=0&&(visuale==='tv'||i-fotogrammaPresa===150))break;
       }
-      return {via,presa:!!ball.holder&&!!game.possTeam&&!game.scattando,scartoPx,scartoFov};
-    });
-    assert.ok(prova.via&&prova.presa,'Attraversa il fischio di apertura e arriva alla prima presa effettiva');
-    assert.ok(prova.scartoPx<.1&&prova.scartoFov<.001,
-      `Dal conto alla rovescia alla prima presa il centro si sposta di ${prova.scartoPx} px e il campo visivo di ${prova.scartoFov}°`);
+      return {via,scartoPx,scartoFov,larghezzaAlVia:larga,larghezzaAllaPresa:presa,larghezzaDopo:scala()};
+    },visuale);
+    assert.ok(prova.via&&prova.larghezzaAllaPresa>0,'Attraversa il fischio di apertura e arriva alla prima presa effettiva');
+    if(visuale==='regia'){
+      assert.ok(prova.larghezzaAllaPresa>prova.larghezzaAlVia*1.2&&prova.larghezzaDopo<prova.larghezzaAllaPresa*.9,
+        `La Regia dinamica stringe sui due nuotatori e riapre alla conquista: ${JSON.stringify(prova)}`);
+    }else{
+      assert.ok(prova.scartoPx<.1&&prova.scartoFov<.001,
+        `Dal conto alla rovescia alla prima presa il centro si sposta di ${prova.scartoPx} px e il campo visivo di ${prova.scartoFov}°`);
+    }
   }
   await impostazioni();
   await clic('#giocaConPregara');
@@ -256,10 +267,16 @@ try {
   assert.ok(distanza<.1&&angolo<.01&&Math.abs(primaCamera.fov-ultimaCamera.fov)<.08,
     `Al passaggio alla contesa la camera è saltata di ${distanza.toFixed(2)} m e ${angolo.toFixed(3)} rad`);
   await verificaCameraAlVia();
-  await esci(); await impostazioni(); await clic('#giocaConPregara'); await clic('#pregaraSalta');
-  assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
   await esci(); await impostazioni();
-  await page.evaluate(()=>window.__pallanuoto.scegliSquadre('RN09','CNA'));
+  await page.evaluate(()=>window.__pallanuoto.imposta('visuale','regia'));
+  await clic('#giocaConPregara'); await clic('#pregaraSalta');
+  assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
+  await verificaCameraAlVia('regia');
+  await esci(); await impostazioni();
+  await page.evaluate(()=>{
+    window.__pallanuoto.imposta('visuale','tv');
+    window.__pallanuoto.scegliSquadre('RN09','CNA');
+  });
   await clic('#goBtn');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.pregara.stato()),null);

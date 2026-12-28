@@ -1,6 +1,6 @@
 ## v2.30 — Riscaldamento, segni regolamentari e stacco a fine tempo
 
-La TV seguiva il segnale dell’arbitro al fischio iniziale, poi si allargava alla prima presa. Ora apre il tempo direttamente sul campo largo e lo tiene fino al primo possesso.
+La TV seguiva il segnale dell’arbitro al fischio iniziale, poi si allargava alla prima presa. Ora apre il tempo direttamente sul campo largo e lo tiene fino al primo possesso. Prima anche la Regia dinamica restava larga durante la contesa. Adesso si avvicina seguendo i nuotatori e si riallarga quando parte la prima azione.
 
 In precedenza l’abbigliamento degli spettatori era indipendente dalla squadra per cui tifavano. Ora la maglia identifica il settore e segue le due squadre in campo.
 
