@@ -1,0 +1,89 @@
+#carrieraContenuto:has(.atleta-editor){
+  flex:1 1 0;min-height:0;max-height:850px;margin-bottom:0;
+}
+.atleta-editor{
+  display:grid;height:100%;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  gap:clamp(10px,2vw,24px);color:#f4faff;font-size:var(--t-testo);
+}
+.atleta-modello,.atleta-form{min-width:0;min-height:0;overflow:hidden;border:1px solid var(--m-linea);border-radius:var(--r)}
+.atleta-modello{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  background:radial-gradient(ellipse at 50% 30%,#38525e,#19323e 62%,#122733);
+}
+.atleta-divisa,.atleta-camera{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;
+  background:#10232e;
+}
+.atleta-divisa{border-bottom:1px solid var(--m-linea)}
+.atleta-divisa strong{font-size:var(--t-nome);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:2ch}
+.atleta-divisa label{display:flex;align-items:center;gap:6px;max-width:70%;color:var(--m-tenue);font-size:var(--t-nota)}
+.atleta-divisa select{
+  min-width:0;max-width:180px;width:100%;height:var(--a-tasto);font:700 var(--t-testo) system-ui;
+  color:#e7f3f5;border:0;background:#10232e;cursor:pointer;
+}
+.atleta-scena{position:relative;min-height:0;overflow:hidden;cursor:grab}
+.atleta-scena:active{cursor:grabbing}
+#menu .atleta-scena,#menu .atleta-scena *{touch-action:pan-y}
+.atleta-scena [role=status]{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;color:#e4f2f5}
+.atleta-scena canvas{display:block;width:100%;height:100%}
+.atleta-camera{border-top:1px solid var(--m-linea);padding-inline:2px;gap:0}
+#menu .atleta-camera .seg{display:inline-flex;border:0;align-items:center}
+#menu .atleta-camera .seg button{padding-inline:clamp(4px,1vw,12px);white-space:nowrap}
+#menu .atleta-ruota{height:var(--a-tasto);width:var(--a-tasto);color:#d8f6f7;font-size:var(--t-titolo);font-weight:750}
+.atleta-form{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#10232e;
+}
+#menu .atleta-tabs.seg{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:0;border:0;border-bottom:1px solid var(--m-linea);
+}
+#menu .atleta-tabs.seg button{padding-inline:3px}
+.atleta-opzioni{overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#506875 transparent}
+.atleta-pannello{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);padding:clamp(12px,2.4vw,27px);
+  align-content:start;
+}
+.atleta-pannello[hidden]{display:none}
+.atleta-campo,.atleta-cursore{display:flex;min-width:0;flex-direction:column;justify-content:flex-end;gap:6px;color:#c3d6df;font-weight:650}
+.atleta-campo input,.atleta-campo select{
+  height:var(--a-tasto);width:100%;padding:0 9px;border:1px solid #536e79;border-radius:var(--r);
+  background:#0b1c28;font:650 var(--t-nome) system-ui;color:#f4faff;user-select:text;-webkit-user-select:text;
+}
+.atleta-campo select{font-size:var(--t-testo)}
+.atleta-campo :disabled{opacity:.74;border-color:#374c58;color:#c7d7de}
+.atleta-palette,.atleta-cursore{grid-column:1/-1}
+.atleta-palette{border:0;min-width:0}
+.atleta-palette legend,.atleta-cursore>span{display:flex;align-items:baseline;gap:var(--s2);width:100%;font-weight:700;color:#dcebef}
+.atleta-palette output,.atleta-cursore output{margin-left:auto;color:var(--m-ciano);font-weight:650;font-size:var(--t-testo)}
+.atleta-cursore{gap:0}
+.atleta-cursore input{height:var(--a-tasto);width:100%;accent-color:var(--m-ciano)}
+#menu .atleta-cursore input{touch-action:pan-y}
+.atleta-campioni{display:flex;flex-wrap:wrap;gap:0 2px}
+.atleta-campioni label{width:var(--a-tasto);height:var(--a-tasto);position:relative;display:grid;place-items:center;cursor:pointer}
+.atleta-campioni input{position:absolute;inset:0;opacity:0;height:100%;width:100%;margin:0;cursor:pointer}
+.atleta-campioni span{pointer-events:none;width:24px;height:24px;background:var(--campione);border-radius:50%;border:1px solid #ffffff50}
+.atleta-campioni input:checked+span{outline:2px solid #e8feff;outline-offset:3px}
+.atleta-campioni input:focus-visible+span{outline:3px solid var(--m-ciano);outline-offset:3px}
+#menu .atleta-editor :is(input,select):focus-visible{outline:2px solid var(--m-ciano);outline-offset:2px}
+.atleta-azioni{display:flex;align-items:center;justify-content:flex-end;gap:var(--s2);padding:var(--s2);border-top:1px solid var(--m-linea);background:#10232e}
+#menu .atleta-azioni .m-cta{flex:1;max-width:290px;width:auto}
+#menu .atleta-azioni .azione-secondaria{height:var(--a-tasto)}
+#menu #carrieraPersonalizza{margin-top:var(--s2)}
+@media(max-height:500px) and (orientation:landscape){
+  .atleta-editor{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+  .atleta-azioni{padding:4px 8px}
+  .atleta-pannello{padding:10px 12px}
+}
+@media(max-width:680px) and (orientation:portrait){
+  .atleta-editor{grid-template-columns:1fr;grid-template-rows:minmax(190px,42%) minmax(0,1fr);gap:8px}
+  .atleta-azioni{padding:6px 8px}
+}
+@media(max-height:330px),(max-width:680px) and (orientation:portrait) and (max-height:590px){
+  #carrieraContenuto:has(.atleta-editor){flex:none;height:auto;max-height:none}
+  .atleta-editor{height:auto;align-items:start}
+  .atleta-modello{height:230px}
+  .atleta-opzioni{overflow:visible}
+  .atleta-form{grid-template-rows:auto auto auto}
+}
+@media(max-width:680px) and (orientation:portrait) and (max-height:590px){
+  .atleta-editor{grid-template-rows:auto auto}
+}

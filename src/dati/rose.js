@@ -122,7 +122,9 @@ export const listaPartita=(giocatori,n=LISTA.partita)=>sceltaLista(giocatori,n,o
 const EVENTI=['wc2026_finals','wc2026_div1','wc2026_div2','euro2026','wch2025'];
 const recente=g=>{ const k=EVENTI.indexOf((g.convocazioni||[])[0]); return k<0?EVENTI.length:k; };
 export function numeriLista(L){
-  const usati=new Set(), ordine=[...L].sort((a,b)=>(b.inRosa13?1:0)-(a.inRosa13?1:0)||recente(a)-recente(b)), senza=[];
+  // L'atleta creato gioca col numero scelto anche quando è già usato nella convocazione reale.
+  const usati=new Set(), ordine=[...L].sort((a,b)=>Number(!!b.carriera)-Number(!!a.carriera)
+    ||(b.inRosa13?1:0)-(a.inRosa13?1:0)||recente(a)-recente(b)), senza=[];
   for(const g of ordine){ const n=g.numDb??g.num;
     if(n>0&&n<=15&&!usati.has(n)){ g.num=n; g.numStimato=g.numStimatoDb||false; usati.add(n); } else senza.push(g); }
   for(const g of senza){

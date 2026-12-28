@@ -1,3 +1,7 @@
+## v2.37 — Età e aspetto iniziale in Carriera
+
+L’età iniziale era fissata a 18 anni e il gioco assegnava l’aspetto. Ora chi crea un atleta sceglie l’età e i tratti del modello. Nelle versioni precedenti la bandiera o lo stemma servivano sia per lo slip sia per la toppa. Per le squadre documentate lo slip ha ora un davanti e un retro specifici.
+
 ## v2.36 — I salti «che restano dove la mano deve essere esatta»
 
 - La v2.00 lasciava i salti dove la mano incontra la palla e dove un movimento dei video entra o esce. Ora l'ultimo passo (`corpo-liscio.js`) li copre tutti; esatti restano solo il tiro fino al rilascio, il tuffo e la parata alta.

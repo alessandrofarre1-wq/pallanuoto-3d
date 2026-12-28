@@ -60,6 +60,40 @@ try{
   prova(new Set(risultati.atlante.nazionali.map(n=>n.hash)).size===24,'24 bandiere distinte, senza celle vuote o ripetute');
   prova(risultati.atlante.bordoCintura.every(([r,g,b,a])=>r===206&&g===41&&b===57&&a===255),
     'La stampa ungherese conserva il rosso fino ai margini filtrati della cintura');
+  risultati.stampe=await pg.evaluate(()=>{
+    const H=window.__pallanuoto, ctx=H.costumi.atlante.image.getContext('2d');
+    const uguagli=(a,b)=>a.length===b.length && a.every((v,i)=>v===b[i]);
+    const pixel=(origine,misura,u,v)=>{
+      const x=Math.floor((origine[0]+u*misura[0])*ctx.canvas.width);
+      const y=Math.floor((1-origine[1]-(1-v)*misura[1])*ctx.canvas.height);
+      return Array.from(ctx.getImageData(x,y,1,1).data);
+    };
+    const verifiche=[];
+    for(const [cod,lato] of [['ITA',0],['ITA',1],['PRO',0],['PRO',1],['RN09',1]]){
+      H.scegliSquadre(lato?'HUN':cod,lato?cod:'HUN');
+      const squadra=H.teams[lato],profilo=H.costumi.profilo(cod),u=squadra.players[4].mesh.corpo.u;
+      const slip=u.uSlip.value.toArray(),misura=profilo.rettangolo.slice(2);
+      const portiere=squadra.players[0].mesh.corpo.u;
+      verifiche.push({
+        cod,lato,slip,pannello:u.uPannelloCalotta.value.toArray(),
+        assegnato:uguagli(slip,lato?profilo.slipScuro:profilo.slipChiaro)
+          && uguagli(portiere.uSlip.value.toArray(),slip)
+          && uguagli(u.uPannelloCalotta.value.toArray(),lato?profilo.pannelloScuro:profilo.pannelloChiaro),
+        portiere:portiere.uCal.value.getHex()===0xd62828 && portiere.uPannelloCalotta.value.x<0,
+        originale:uguagli(slip.slice(0,2),profilo.rettangolo.slice(0,2)) && uguagli(slip.slice(2),slip.slice(0,2)),
+        fronte:pixel(slip.slice(0,2),misura,.69,.32),retro:pixel(slip.slice(2),misura,.25,.32),
+      });
+    }
+    return verifiche;
+  });
+  const [ita,itaFuori,recco,reccoFuori,leggenda]=risultati.stampe;
+  prova(risultati.stampe.every(s=>s.assegnato&&s.portiere),'le stampe seguono la squadra e la calotta del portiere resta rossa');
+  prova(ita.fronte[1]>2*ita.fronte[0]&&ita.retro[2]>ita.retro[1]&&ita.pannello[0]>=0&&itaFuori.pannello[0]<0,
+    'Settebello: fascia verde sul davanti, retro blu e pannello tricolore sulla calotta bianca');
+  prova(recco.slip.some((v,i)=>v!==reccoFuori.slip[i])&&recco.pannello[0]>=0&&reccoFuori.pannello[0]>=0,
+    'Pro Recco: Stars e Lines si alternano in base al lato anche sullo slip del portiere');
+  prova(leggenda.originale&&leggenda.pannello[0]<0,'Rari 2009 conserva la propria divisa storica');
+
   risultati.matrice=await pg.evaluate(triangoli=>{
     const H=window.__pallanuoto,matrice=[],forme=[];
     document.getElementById('goBtn').click();window.__passi(2);

@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.37](docs/versioni/v237-atleta-carriera.md) la Carriera ha un editor 3D con anteprima del corpo della partita. L’atleta mantiene i tratti scelti in club e nazionale. Le divise documentate si basano sui cataloghi delle squadre e dei fornitori.
+
 Nella [v2.36](docs/versioni/v236-movimenti-fluidi.md) tutti i movimenti sono fluidi (Ale: «Così finalmente i movimenti (tutti) saranno fluidi»). Dopo tutte le pose un ultimo passo fa cambiare velocità per gradi a ogni parte del corpo, come un corpo vero: se un movimento ne interrompe un altro, braccia e gambe ci arrivano in un decimo di secondo. Restano esatti il tiro fino al rilascio, il tuffo e la parata alta. Scatti forti quasi spariti (gomiti da 3,7 a 0,5 al minuto), polso a rigore finito compreso. Solo disegno: partita identica (`grafica/corpo-liscio.js`, `CORPO_LISCIO`, `npm run corpo-liscio`, `npm run fluido`, `npm run sonda-fluido`).
 
 Nella [v2.35](docs/versioni/v235-colori-del-volto.md) si distinguono altezza, volume, definizione muscolare, carnagione, iridi, sopracciglia, barba e peluria di ogni atleta. Anche nelle ali leggere il torace mantiene proporzioni atletiche. Le pelli chiare mantengono il proprio sottotono in ombra. Le ciocche medie e lunghe si vedono alla nuca. I confronti mostrano i giocatori sulla stessa banchina e il volto alla scala del telefono.

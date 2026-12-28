@@ -2,14 +2,16 @@
 // Champions League se il club è qualificato, Europei a gennaio degli anni pari, Mondiali negli anni dispari e Olimpiadi nel 2028;
 // gare in ordine di calendario, giocate o simulate; fine stagione con trofei, bacheca e posti in Champions; cambio di club; carriere
 // della v1.44 che continuano nel club. Logica pura (src/carriera.js e src/tornei.js), senza disegno né partita.
+import { valoriDisegno } from '../src/aspetto.js';
+import { OPZIONI_ATLETA } from '../src/atleta-carriera.js';
 import assert from 'node:assert/strict';
 import { avviaMotoreNode } from './motore-node.mjs';
 avviaMotoreNode();
-const { CARRIERA, CLUB_CARRIERA, creaCarriera, convertiCarriera, prossimaPartita, registraGara, simulaGara, gareStagione, classificaA1, valutazione,
+const { CARRIERA, CLUB_CARRIERA, bozzaAtleta, schedaAnteprimaAtleta, aggiornaAtleta, creaCarriera, convertiCarriera, prossimaPartita, registraGara, simulaGara, gareStagione, classificaA1, valutazione,
   schedaAtleta, progressoObiettivo, nuovaStagione, totaliStagione, impegniStagione, settimana, esitiCompetizioni, stagioneTesto }=await import('../src/carriera.js');
 const { votoPartita }=await import('../src/voto.js');
 const { COMPETIZIONI, classificaGirone, creaTorneo, prossimaPartita:prossimaTorneo, simulaProssima }=await import('../src/tornei.js');
-const { RUOLI, aggiungiAtleta, togliAtleta }=await import('../src/dati/rose.js');
+const { RUOLI, aggiungiAtleta, numeriLista, togliAtleta }=await import('../src/dati/rose.js');
 const CLUB=(await import('../src/dati/club.json')).default.club, nazioneClub=Object.fromEntries(CLUB.map(c=>[c.codice,c.nazione]));
 
 // ---------- creazione ----------
@@ -30,6 +32,90 @@ assert.ok(sc.id.startsWith('carriera-')&&sc.nome==='Rossi'&&sc.num===7&&sc.mano=
 const nelClub=aggiungiAtleta(c.club,schedaAtleta(c)), inNazionale=aggiungiAtleta(c.nazionale,schedaAtleta(c));
 assert.deepEqual(nelClub.profilo,inNazionale.profilo,'aspetto stabile nelle gare del club e della nazionale');
 togliAtleta(c.club,sc.id); togliAtleta(c.nazionale,sc.id);
+
+// ---------- l'anteprima diventa il giocatore del club e della nazionale ----------
+const bozza={ ...bozzaAtleta(null,641), nome:"Nicolò", cognome:"D'Angelo", nazionale:'CAN', club:'BRE',
+  numero:7, mano:'S', ruolo:1, eta:29, altezza:204, peso:119, definizione:-57, pelle:'ambrata', occhi:'verdi',
+  capelli:'rosso', sopracciglia:'biondo', taglio:'lungo_mosso', barba:'pizzetto', peluria:'arti',
+  tatuaggi:{braccio_destro:'fasce',schiena:'ancora'}, tatuaggio:'bussola', posizioneTatuaggio:'petto_sinistro' };
+const anteprima=schedaAnteprimaAtleta(bozza), creata=creaCarriera(bozza);
+assert.equal(anteprima.eta,29); assert.equal(anteprima.altezza,204); assert.equal(anteprima.peso,119);
+assert.equal(creata.competizioni.a1.nazionale,'BRE'); assert.equal(creata.competizioni.mondiali.nazionale,'CAN');
+const caricata=JSON.parse(JSON.stringify(creata));
+for(const codice of [caricata.club,caricata.nazionale]){
+  const inGara=aggiungiAtleta(codice,schedaAtleta(caricata));
+  assert.deepEqual(inGara,anteprima,'anteprima e scheda effettiva coincidono dopo il caricamento');
+  const v=valoriDisegno(inGara.profilo);
+  assert.equal(inGara.profilo.skinTone,4); assert.equal(inGara.profilo.eyeColor,'verdi'); assert.equal(inGara.profilo.hairColor,'rosso');
+  assert.equal(v.ciocche,2); assert.equal(v.barba,5); assert.equal(inGara.profilo.bodyHair,'arti');
+  assert.equal(v.fisico[2],-.57); assert.equal(v.tatuaggio,'bussola'); assert.equal(v.posizioneTatuaggio,'petto_sinistro');
+  assert.deepEqual(v.tatuaggi,{braccio_destro:'fasce',petto_sinistro:'bussola',schiena:'ancora'});
+  assert.deepEqual(numeriLista([{num:7,numDb:7,inRosa13:true,convocazioni:['wc2026_finals']},inGara]).map(g=>g.num),[2,7]);
+  togliAtleta(codice,inGara.id);
+}
+const primaGara=prossimaPartita(caricata);
+registraGara(caricata,{tipo:primaGara.tipo,id:primaGara.partita.id},{golCasa:10,golOspite:8,prestazione:{gol:3,minuti:20}});
+const precedente=structuredClone(caricata);
+aggiornaAtleta(caricata,{ ...bozzaAtleta(caricata), seed:0, id:'altro', nazionale:'USA', club:'SAV', ruolo:0, eta:16,
+  nome:'Matteo', mano:'D', numero:4, peso:104, definizione:100, sopracciglia:'nero', tatuaggio:'onda', posizioneTatuaggio:'schiena' });
+for(const chiave of ['id','ruolo','eta','s','xp','livello']) assert.deepEqual(caricata.atleta[chiave],precedente.atleta[chiave]);
+for(const chiave of ['seed','nazionale','club','competizioni','obiettivi','storico','bacheca']) assert.deepEqual(caricata[chiave],precedente[chiave]);
+const modificata=bozzaAtleta(caricata);
+assert.equal(modificata.nome,'Matteo'); assert.equal(modificata.numero,4); assert.equal(modificata.peso,104); assert.equal(modificata.mano,'D');
+assert.deepEqual(schedaAnteprimaAtleta(modificata),schedaAtleta(caricata));
+const visivo=valoriDisegno(schedaAtleta(caricata).profilo);
+assert.notDeepEqual(visivo.tintaSopracciglia,valoriDisegno(anteprima.profilo).tintaSopracciglia);
+assert.equal(visivo.fisico[2],1); assert.equal(visivo.tatuaggio,'onda'); assert.equal(visivo.posizioneTatuaggio,'schiena');
+assert.deepEqual(visivo.tatuaggi,{braccio_destro:'fasce',petto_sinistro:'bussola',schiena:'onda'});
+assert.equal(schedaAnteprimaAtleta({...modificata,tatuaggio:'inesistente'}).profilo.tatuaggio,'onda','un input non valido conserva il motivo valido in quella zona');
+assert.deepEqual(schedaAnteprimaAtleta({...modificata,tatuaggio:'nessuno',posizioneTatuaggio:'braccio_destro'}).profilo.tatuaggi,
+  {petto_sinistro:'bussola',schiena:'onda'},'si può liberare un braccio senza rimuovere i disegni su petto e schiena');
+const singolo=structuredClone(creata);
+delete singolo.atleta.aspetto.tatuaggi;
+assert.deepEqual(schedaAtleta(singolo).profilo.tatuaggi,{petto_sinistro:'bussola'},'salvataggio con una sola sede prima della mappa');
+const copie=schedaAtleta(creata);
+copie.aspetto.tatuaggi.schiena='montagna';
+assert.equal(creata.atleta.aspetto.tatuaggi.schiena,'ancora','la scheda gara possiede una propria copia dei tatuaggi');
+assert.deepEqual(new Set(OPZIONI_ATLETA.taglio.map(taglio=>valoriDisegno(schedaAnteprimaAtleta({...bozza,taglio}).profilo).ciocche)),new Set([0,1,2]));
+// Salvataggio v2 anteriore all'editor: si può giocare, aprire la scheda, annullare, poi salvare l'aspetto.
+const legacy=structuredClone(caricata);
+delete legacy.atleta.altezza; delete legacy.atleta.peso; delete legacy.atleta.aspetto;
+legacy.atleta.eta=47;
+const intatta=JSON.stringify(legacy), primaDelCambio=schedaAtleta(legacy), daLegacy=bozzaAtleta(legacy);
+assert.equal(JSON.stringify(legacy),intatta);
+assert.equal(daLegacy.occhi,primaDelCambio.profilo.eyeColor); assert.equal(daLegacy.barba,primaDelCambio.profilo.beardStyle);
+assert.equal(schedaAnteprimaAtleta(daLegacy).eta,47);
+assert.deepEqual(valoriDisegno(schedaAnteprimaAtleta(daLegacy).profilo),valoriDisegno(primaDelCambio.profilo),'aprire una carriera vecchia conserva esattamente il modello');
+const soloNome=structuredClone(legacy);
+aggiornaAtleta(soloNome,{nome:'Davide'});
+assert.deepEqual(valoriDisegno(schedaAtleta(soloNome).profilo),valoriDisegno(primaDelCambio.profilo),'rinominare un atleta non cambia proporzioni o definizione');
+const unChiloInPiu=schedaAnteprimaAtleta({...daLegacy,peso:daLegacy.peso+1});
+assert.ok(unChiloInPiu.profilo.forma[3]>primaDelCambio.profilo.forma[3] && unChiloInPiu.profilo.forma[3]-primaDelCambio.profilo.forma[3]<.07,
+  'il primo kg modifica gradualmente le spalle dalla forma già in partita');
+aggiornaAtleta(legacy,{...daLegacy,tatuaggio:'ancora'});
+assert.equal(legacy.atleta.eta,47); assert.equal(legacy.atleta.aspetto.tatuaggio,'ancora');
+while(legacy.statoStagione!=='finita') simulaGara(legacy);
+nuovaStagione(legacy,{club:'PRO'});
+assert.equal(legacy.atleta.eta,48); assert.equal(schedaAtleta(legacy).eta,48); assert.equal(legacy.nazionale,'CAN');
+assert.equal(schedaAtleta(legacy).profilo.tatuaggio,'ancora');
+const limiti=creaCarriera({...bozza,altezza:300,peso:0,eta:12,definizione:Infinity});
+assert.equal(limiti.atleta.altezza,220); assert.equal(limiti.atleta.peso,60); assert.equal(limiti.atleta.eta,16);
+assert.ok(Number.isFinite(limiti.atleta.aspetto.definizione));
+for(const altezza of [160,163,192,218,220]){
+  assert.equal(valoriDisegno(schedaAnteprimaAtleta({...bozza,altezza}).profilo).scala,altezza/192);
+}
+for(const ruolo of [0,1,2,6]){
+  let scorso;
+  for(let peso=60;peso<=145;peso++){
+    const p=schedaAnteprimaAtleta({...bozza,ruolo,altezza:192,peso}).profilo;
+    assert.ok([p.forma[3],...p.fisico].every(k=>Math.abs(k)<=1),'estremi entro i limiti morfologici');
+    if(scorso){
+      assert.ok(p.forma[3]>scorso.forma[3] && p.fisico[0]>scorso.fisico[0] && p.fisico[1]>scorso.fisico[1],
+        `un kg in più cambia spalle, vita e muscoli a ${peso} kg nel ruolo ${ruolo}`);
+    }
+    scorso=p;
+  }
+}
 
 // ---------- calendario degli anni ----------
 assert.deepEqual(impegniStagione(2026,'ITA'),{ europei:false, estate:'mondiali' },'2026-27: Mondiali 2027');
@@ -122,6 +208,8 @@ const vecchia={ versione:1, seed:9, nazionale:'HUN', stagione:2, statoStagione:'
   atleta:{ id:'carriera-9', nome:'Gigi', cognome:'Porta', ruolo:0, mano:'D', num:1, eta:19, s:{ ...schedaAtleta(c).s }, xp:30, livello:4 },
   storico:[{ stagione:1, eta:18, nazionale:'HUN', posto:2, partite:5, gol:0, parate:40, voto:6.5, raggiunti:2, obiettivi:3, valutazione:58 }] };
 const conv=convertiCarriera(vecchia,'PRO');
+assert.equal(conv.atleta.eta,20,'dopo una stagione v1 conclusa la conversione apre un anno nuovo');
+assert.equal(convertiCarriera({...vecchia,statoStagione:'in_corso'},'PRO').atleta.eta,19);
 assert.equal(conv.versione,2); assert.equal(conv.club,'PRO'); assert.equal(conv.stagione,3,'la numerazione delle stagioni continua');
 assert.equal(conv.atleta.livello,4); assert.equal(conv.storico[0].soloNazionale,true); assert.equal(conv.obiettivi[0].id,'parate','portiere: obiettivo di parate');
 assert.ok(prossimaPartita(conv),'si riparte con la A1');

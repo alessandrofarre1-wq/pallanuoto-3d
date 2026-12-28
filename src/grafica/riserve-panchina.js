@@ -1,3 +1,5 @@
+import { applicaDivisa } from './stampe-divise.js';
+import { codiceTatuaggio } from './tatuaggi-atleta.js';
 import * as THREE from 'three';
 import { TONI_PELLE, valoriDisegno, scalaStatura } from '../aspetto.js';
 import { creaDivisePanchina } from './divise-panchina.js';
@@ -12,7 +14,11 @@ const aspetti=new WeakMap();
 const neutro=valoriDisegno({skinTone:1,hairColor:'castano',beardStyle:'nessuna',forma:[0,0,0,0]});
 function aspettoPanchina(profilo) {
   if(!profilo)return neutro;
-  if(!aspetti.has(profilo))aspetti.set(profilo,valoriDisegno(profilo));
+  if(!aspetti.has(profilo)){
+    const aspetto=valoriDisegno(profilo);
+    aspetto.codiceTatuaggio=codiceTatuaggio(aspetto);
+    aspetti.set(profilo,aspetto);
+  }
   return aspetti.get(profilo);
 }
 // Al cambio resta libero il posto del riservista già sceso in acqua. Gli
@@ -149,6 +155,7 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
           // Per il Settebello la divisa di rappresentanza è azzurra.
           l.tessuto.value.setHex(t.short==='ITA'?0x1374bd:t.costume);
           l.stemma.value.fromArray(t.profiloCostume.rettangolo);
+          applicaDivisa(t.profiloCostume,t.calottina.cal,false,l.slip.value,l.pannello.value);
           l.calotta.value.setHex(t.calottina.cal);l.inchiostro.value.set(t.calottina.testo);
         }
         costo.triangoli+=l.tri;
@@ -173,6 +180,7 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
         l.sopracciglia.set(p.sopracciglia,2*n);l.tinteSopracciglia.set(p.tintaSopracciglia,3*n);
         l.ciocche[n]=p.ciocche;
         l.fisici.set(p.fisico,3*n);
+        l.tatuaggi[n]=p.codiceTatuaggio??0;
         l.atleti[n]=g;l.posti[n]=i;
         l.orienta(n,pesi);l.mesh.setMorphAt(n,l.posa);
       }

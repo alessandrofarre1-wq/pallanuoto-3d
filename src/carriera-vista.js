@@ -2,13 +2,15 @@
 // della stagione, competizioni, obiettivi, classifica di A1, calendario, bacheca e stagioni passate), gara giocata o simulata, fine
 // stagione con il cambio di club. La logica è in carriera.js; qui solo schermate, salvataggio e gara.
 import { $ } from './hud.js';
+import { testoHtml } from './testo-html.js';
 import { bandiera } from './dati/bandiere.js';
-import { CHIAVE, RUOLI, STAT_NOMI, aggiungiAtleta, convocati, listaPartita, liste, rosa, squadra, squadre, togliAtleta, tutti } from './dati/rose.js';
+import { CHIAVE, RUOLI, STAT_NOMI, aggiungiAtleta, convocati, listaPartita, liste, rosa, squadra, togliAtleta, tutti } from './dati/rose.js';
 import { formazioni } from './giocatori.js';
 import { prestazioneDi } from './pagelle.js';
 import { teams } from './stato.js';
+import { montaEditorAtleta } from './carriera-editor.js';
 import { COMPETIZIONI, nomeFase } from './tornei.js';
-import { CARRIERA, CLUB_CARRIERA, classificaA1, convertiCarriera, creaCarriera, esitiCompetizioni, gareStagione, nuovaStagione, progressoObiettivo, prossimaPartita,
+import { CARRIERA, CLUB_CARRIERA, aggiornaAtleta, bozzaAtleta, classificaA1, convertiCarriera, creaCarriera, esitiCompetizioni, gareStagione, nuovaStagione, progressoObiettivo, prossimaPartita,
   registraGara, schedaAtleta, simulaGara, stagioneTesto, totaliStagione, valutazione } from './carriera.js';
 
 const CHIAVE_SALVA='pallanuoto-carriera';
@@ -45,32 +47,59 @@ function esitoTesto(e,c){
 }
 const sfida=p=>`<span class="carriera-sfida">${bandiera(p.casa)} ${nome(p.casa)} – ${nome(p.ospite)} ${bandiera(p.ospite)}</span>`;
 
-function disegnaCreazione(){
-  const naz=[...squadre].sort((a,b)=>a.nome.localeCompare(b.nome,'it'));
-  $('carrieraContenuto').innerHTML=`
-    <h1 class="titolo-sezione">CREA IL TUO ATLETA.</h1>
-    <form class="carriera-form" id="carrieraForm" autocomplete="off">
-      <label>Nome<input id="carNome" maxlength="18" required placeholder="Nome"></label>
-      <label>Cognome<input id="carCognome" maxlength="18" required placeholder="Cognome"></label>
-      <label>Ruolo<select id="carRuolo">${RUOLI.map((r,i)=>`<option value="${i}"${i===4?' selected':''}>${r}</option>`).join('')}</select></label>
-      <label>Mano<select id="carMano"><option value="D">Destra</option><option value="S">Sinistra</option></select></label>
-      <label>Numero<select id="carNumero">${Array.from({length:15},(_,i)=>`<option${i+1===9?' selected':''}>${i+1}</option>`).join('')}</select></label>
-      <label>Nazionale<select id="carNazionale">${naz.map(q=>`<option value="${q.codice}"${q.codice==='ITA'?' selected':''}>${q.nome}</option>`).join('')}</select></label>
-      <label>Club di Serie A1<select id="carClub">${opzioniClub('PRO')}</select></label>
-      <button type="submit" class="m-cta corta"><span><b>Inizia la carriera</b></span><i>›</i></button>
-    </form>`;
-  $('carrieraForm').onsubmit=e=>{
-    e.preventDefault();
-    carriera=creaCarriera({ nome:$('carNome').value, cognome:$('carCognome').value, ruolo:+$('carRuolo').value, mano:$('carMano').value,
-      numero:+$('carNumero').value, nazionale:$('carNazionale').value, club:$('carClub').value });
-    salvaCarriera(); disegnaCarriera();
+let smontaEditor=null;
+export function chiudiEditorCarriera(){
+  smontaEditor?.();
+  smontaEditor=null;
+}
+
+function apriEditorCarriera(modifica=false){
+  chiudiEditorCarriera();
+  const vista=$('vCarriera'), testata=vista.querySelector('header h2'), indietro=vista.querySelector('[data-home]');
+  const home=indietro.onclick;
+  const annulla=()=>{
+    if(carriera){
+      disegnaCarriera();
+      $(modifica?'carrieraPersonalizza':'carrieraNuova').focus();
+    } else {
+      home.call(indietro);
+      $('vHome').querySelector('[data-va="carriera"]').focus();
+    }
+  };
+  const uscita=e=>{ if(e.key==='Escape' && !e.isComposing && !e.repeat){ e.preventDefault(); e.stopPropagation(); annulla(); } };
+  vista.scrollTop=0;
+  testata.textContent=modifica?'Personalizza atleta':'Crea il tuo atleta';
+  vista.addEventListener('keydown',uscita);
+  indietro.onclick=annulla;
+  indietro.setAttribute('aria-label',carriera?'Torna alla carriera':'Home');
+  const smonta=montaEditorAtleta($('carrieraContenuto'),bozzaAtleta(modifica?carriera:null),{
+    modifica, annulla,
+    salva(bozza){
+      if(modifica) aggiornaAtleta(carriera,bozza);
+      else {
+        if(carriera && !window.confirm(`Sostituire la carriera di ${carriera.atleta.nome} ${carriera.atleta.cognome}? Statistiche e stagioni andranno perse.`)) return;
+        carriera=creaCarriera(bozza);
+        ultimaSimulata=null;
+      }
+      salvaCarriera(); disegnaCarriera();
+      $('carrieraPersonalizza').focus({preventScroll:true});
+    }
+  });
+  $('atleta-tab-0').focus({preventScroll:true});
+  smontaEditor=()=>{
+    vista.removeEventListener('keydown',uscita);
+    indietro.onclick=home;
+    indietro.setAttribute('aria-label','Home');
+    testata.textContent='Carriera';
+    smonta();
   };
 }
+
 // carriera della v1.44 (solo nazionale): si sceglie il club e si continua con livello, statistiche e stagioni passate
 function disegnaConversione(){
   const a=carriera.atleta;
   $('carrieraContenuto').innerHTML=`
-    <p class="soprattitolo">LA CARRIERA CONTINUA NEL CLUB</p><h1 class="titolo-sezione">${bandiera(carriera.nazionale)} #${a.num} ${a.nome} ${a.cognome}</h1>
+    <p class="soprattitolo">LA CARRIERA CONTINUA NEL CLUB</p><h1 class="titolo-sezione">${bandiera(carriera.nazionale)} #${a.num} ${testoHtml(a.nome)} ${testoHtml(a.cognome)}</h1>
     <p class="testo-tenue">Ora la carriera si gioca in un club di Serie A1: scegli il tuo.</p>
     <form class="carriera-form" id="carrieraConverti" autocomplete="off">
       <label>Club di Serie A1<select id="carClub">${opzioniClub('PRO')}</select></label>
@@ -97,7 +126,8 @@ function sezioneProssima(c,m){
 
 export function disegnaCarriera(){
   if(!$('carrieraContenuto')) return;
-  if(!carriera){ disegnaCreazione(); return; }
+  chiudiEditorCarriera();
+  if(!carriera){ apriEditorCarriera(); return; }
   if(carriera.versione===1){ disegnaConversione(); return; }
   const c=carriera, a=c.atleta, m=prossimaPartita(c); salvaCarriera();
   const chiave=CHIAVE[a.ruolo], elenco=a.ruolo===0?MOSTRATE.portiere:MOSTRATE.movimento;
@@ -105,8 +135,9 @@ export function disegnaCarriera(){
   const riga=({ tipo, partita:p })=>`<div class="calendario-riga${p.golCasa==null?'':' tua-partita'}"><span><small>${etichettaGara(tipo,p)}</small>${sfida(p)}</span><b>${risultato(p)}${p.golCasa==null?'':p.voto==null?' · s.v.':` · voto ${virgola(p.voto)}`}</b></div>`;
   $('carrieraContenuto').innerHTML=`
     <div class="torneo-intestazione"><div><p class="soprattitolo">STAGIONE ${stagioneTesto(c.anno)} · ${a.eta} ANNI · ${RUOLI[a.ruolo].toUpperCase()}</p>
-      <h1 class="titolo-sezione">#${a.num} ${a.nome} ${a.cognome}</h1>
-      <p class="carriera-squadre">${bandiera(c.club)} ${nome(c.club)} <i>·</i> ${bandiera(c.nazionale)} ${nome(c.nazionale)}</p></div>
+      <h1 class="titolo-sezione">#${a.num} ${testoHtml(a.nome)} ${testoHtml(a.cognome)}</h1>
+      <p class="carriera-squadre">${bandiera(c.club)} ${nome(c.club)} <i>·</i> ${bandiera(c.nazionale)} ${nome(c.nazionale)}</p>
+      <button type="button" class="azione-secondaria" id="carrieraPersonalizza">Personalizza atleta</button></div>
       <div class="carriera-ovr"><b>${valutazione(c)}</b><small>OVR</small></div></div>
     <div class="carriera-livello"><span>Livello ${a.livello}</span><div class="carriera-barra"><i style="width:${Math.round(100*a.xp/CARRIERA.livello)}%"></i></div><small>${a.xp}/${CARRIERA.livello} esperienza</small></div>
     <div class="carriera-stat">${elenco.map(k=>`<span class="${chiave.includes(k)?'chiave':''}"><small>${STAT_NOMI[k]||k}</small><b>${a.s[k]}</b></span>`).join('')}</div>
@@ -129,7 +160,8 @@ export function disegnaCarriera(){
     salvaCarriera(); disegnaCarriera();
   };
   if($('carrieraMercato')) $('carrieraMercato').onsubmit=e=>{ e.preventDefault(); nuovaStagione(carriera,{ club:$('carrieraClub').value }); ultimaSimulata=null; salvaCarriera(); disegnaCarriera(); };
-  $('carrieraNuova').onclick=()=>{ if(!window.confirm(`Cancellare la carriera di ${a.nome} ${a.cognome}? Statistiche e stagioni andranno perse.`)) return; carriera=null; ultimaSimulata=null; salvaCarriera(); disegnaCarriera(); };
+  $('carrieraPersonalizza').onclick=()=>apriEditorCarriera(true);
+  $('carrieraNuova').onclick=()=>apriEditorCarriera();
 }
 
 // la lista della gara: l'atleta al posto del più debole del suo gruppo (portieri o giocatori di movimento) e titolare nel suo ruolo,

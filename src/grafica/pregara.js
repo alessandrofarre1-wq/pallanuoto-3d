@@ -1,3 +1,4 @@
+import { coloriCorpoSquadra } from './colori-corpo-squadra.js';
 import { scalaStatura } from '../aspetto.js';
 import * as THREE from 'three';
 import { VIS } from '../scala-grafica.js';
@@ -29,8 +30,7 @@ const trasformazione=new THREE.Object3D(),frustum=new THREE.Frustum(),vp=new THR
 const sfera=new THREE.Sphere(new THREE.Vector3(),1.42);
 function attore(scheda,indice){
   const t=scheda.team,g=scheda.scheda,n=scheda.num=g.num;
-  const colori={costume:t.costume,profiloCostume:t.profiloCostume,calottina:scheda.isGK?0xd62828:t.calottina.cal,
-    paraorecchie:scheda.isGK?0xf2f2ee:t.calottina.cal,testo:scheda.isGK?'#fff':t.calottina.testo};
+  const colori=coloriCorpoSquadra(t,scheda.isGK);
   let R=rigDisponibili[indice];
   if(!R){
     R=rigDisponibili[indice]={g:new THREE.Group(),riserva:true,pregara:true,vecchi:[]};

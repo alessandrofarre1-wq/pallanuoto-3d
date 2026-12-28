@@ -38,7 +38,7 @@ import { apriComandi } from './comandi-vista.js';
 import { apriCrediti, sospendiCrediti } from './crediti-vista.js';
 import { avviaPregara, chiudiPregara } from './pregara.js';
 import { settimana } from './carriera.js';
-import { annullaGaraCarriera, carrieraSalvata, chiudiGaraCarriera, disegnaCarriera, etichettaGara, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
+import { annullaGaraCarriera, carrieraSalvata, chiudiEditorCarriera, chiudiGaraCarriera, disegnaCarriera, etichettaGara, garaCarriera, inizializzaCarriera } from './carriera-vista.js';
 import { pagelle } from './pagelle.js';
 import { disegnaPagelle, riquadroMigliore } from './pagelle-vista.js';
 import { disegnaRecord, recordAttuali, registraRecord, rigaNovita } from './record-vista.js';
@@ -59,6 +59,7 @@ export function vai(v,senzaStoria){
   const M=$('menu'), prima=M.dataset.vista;
   if(!senzaStoria&&prima&&prima!==v) storia.push(prima);
   if(prima==='crediti' && v!==prima)sospendiCrediti();
+  if(prima==='carriera' && v!==prima)chiudiEditorCarriera();
   M.dataset.vista=v;
   for(const [k,id] of Object.entries(VISTE)) $(id).classList.toggle('on',k===v);
   M.scrollTop=0; $(VISTE[v]).scrollTop=0;

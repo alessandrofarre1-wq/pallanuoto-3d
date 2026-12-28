@@ -1,35 +1,53 @@
-// Un solo atlante locale per le bandiere sui costumi: stessi SVG del menu, nessun oggetto 3D aggiunto.
-// Nazionali, club e formazioni storiche condividono la stessa texture 1024×1024.
+// Un solo atlante locale per slip, pannelli delle calotte e toppe degli accappatoi.
 import * as THREE from 'three';
 import { stampaCostume } from '../dati/bandiere.js';
 import dati from '../dati/squadre.json';
 import CLUB from '../dati/club.json';
 import { LEGGENDE } from '../dati/leggende.js';
+import { STAMPE_DIVISE, svgTessuto } from './stampe-divise.js';
 
-const LATO=1024, COLONNE=6;
 const elenco=[...dati.squadre,
   ...[...CLUB.club,...LEGGENDE].map(c=>({ codice:c.codice, coloriBandiera:c.colori, costume:c.colori[0].toUpperCase()==='#FFFFFF'?c.colori[1]:c.colori[0], club:true }))];
-const RIGHE=Math.ceil(elenco.length/COLONNE), LARGHEZZA=Math.floor(LATO/COLONNE), ALTEZZA=Math.floor(LATO/RIGHE);
-const DISEGNO_A=Math.min(ALTEZZA-6,106), DISEGNO_L=Math.round(DISEGNO_A*1.5);
+const disegni=new Map();
+function tessera(svg){
+  if(!disegni.has(svg))disegni.set(svg,disegni.size);
+  return disegni.get(svg);
+}
+const celle=elenco.map(s=>{
+  const toppa=tessera(stampaCostume(s.codice)), kit=STAMPE_DIVISE[s.codice];
+  const pezzo=disegno=>disegno?tessera(svgTessuto(disegno)):null;
+  const fronte=pezzo(kit?.fronte)??toppa,retro=pezzo(kit?.retro)??fronte;
+  return {toppa,fronte,retro,fronteScuro:pezzo(kit?.scura?.[0])??fronte,retroScuro:pezzo(kit?.scura?.[1])??retro,
+    calottaChiara:pezzo(kit?.calotte?.[0]),calottaScura:pezzo(kit?.calotte?.[1])};
+});
+const LATO=1024, COLONNE=Math.ceil(Math.sqrt(disegni.size/1.5));
+const RIGHE=Math.ceil(disegni.size/COLONNE), LARGHEZZA=Math.floor(LATO/COLONNE), ALTEZZA=Math.floor(LATO/RIGHE);
+const DISEGNO_A=Math.min(ALTEZZA-6,Math.floor((LARGHEZZA-10)/1.5)), DISEGNO_L=Math.round(DISEGNO_A*1.5);
 const tela=document.createElement('canvas'); tela.width=tela.height=LATO;
 const ctx=tela.getContext('2d');
-ctx.fillStyle='#fff'; ctx.fillRect(0,0,LATO,LATO);
 export const atlanteCostumi=new THREE.CanvasTexture(tela);
 atlanteCostumi.colorSpace=THREE.SRGBColorSpace; atlanteCostumi.anisotropy=4;
-// Estendiamo il colore dell’orlo nel margine di ogni cella per filtrare la stampa anche a distanza.
 const angolo=i=>[i%COLONNE*LARGHEZZA+5,Math.floor(i/COLONNE)*ALTEZZA+3];
-const profili=new Map(elenco.map((s,i)=>{ const [x,y]=angolo(i); return [s.codice,Object.freeze({
-  codice:s.codice, base:parseInt(s.costume.slice(1),16), club:!!s.club,
-  coloriBandiera:s.coloriBandiera, calottine:s.calottine,
-  rettangolo:Object.freeze([x/LATO,1-(y+DISEGNO_A)/LATO,DISEGNO_L/LATO,DISEGNO_A/LATO]),
-})]; }));
+const origine=i=>{
+  if(i==null)return [-1,-1];
+  const [x,y]=angolo(i);return [x/LATO,1-(y+DISEGNO_A)/LATO];
+};
+const profili=new Map(elenco.map((s,i)=>{
+  const c=celle[i];
+  return [s.codice,Object.freeze({
+    codice:s.codice,base:parseInt(s.costume.slice(1),16),club:!!s.club,coloriBandiera:s.coloriBandiera,calottine:s.calottine,
+    rettangolo:Object.freeze([...origine(c.toppa),DISEGNO_L/LATO,DISEGNO_A/LATO]),
+    slipChiaro:Object.freeze([...origine(c.fronte),...origine(c.retro)]),
+    slipScuro:Object.freeze([...origine(c.fronteScuro),...origine(c.retroScuro)]),
+    pannelloChiaro:Object.freeze(origine(c.calottaChiara)),pannelloScuro:Object.freeze(origine(c.calottaScura)),
+  })];
+}));
 export function profiloCostume(codice){
   const p=profili.get(codice);
   if(!p) throw new Error(`Costume della squadra non disponibile: ${codice}`);
   return p;
 }
-// Si può attendere nei controlli e nelle fotografie: la creazione dei corpi non dipende dal caricamento degli SVG.
-export const costumiPronti=Promise.all(elenco.map((s,i)=>new Promise((resolve,reject)=>{
+export const costumiPronti=Promise.all([...disegni].map(([svg,i])=>new Promise((resolve,reject)=>{
   const img=new Image();
   img.onload=()=>{
     const [x,y]=angolo(i);
@@ -41,8 +59,8 @@ export const costumiPronti=Promise.all(elenco.map((s,i)=>new Promise((resolve,re
     ctx.drawImage(tela,x,y-3,1,ALTEZZA, x-5,y-3,5,ALTEZZA);
     ctx.drawImage(tela,destra-1,y-3,1,ALTEZZA, destra,y-3,LARGHEZZA-DISEGNO_L-5,ALTEZZA);
     ctx.imageSmoothingEnabled=true;
-    atlanteCostumi.needsUpdate=true; resolve(s.codice);
+    atlanteCostumi.needsUpdate=true; resolve();
   };
-  img.onerror=()=>reject(new Error(`Bandiera sul costume non caricata: ${s.codice}`));
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(stampaCostume(s.codice));
+  img.onerror=()=>reject(new Error(`Stampa della divisa non caricata: tessera ${i}`));
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }))).then(()=>Object.freeze({ nazionali:dati.squadre.length, club:CLUB.club.length, leggende:LEGGENDE.length, larghezza:LATO, altezza:LATO, colonne:COLONNE, righe:RIGHE }));
