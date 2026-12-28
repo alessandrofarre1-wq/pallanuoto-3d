@@ -15,7 +15,7 @@ import { aggiornaGiunture, giraMondo } from './palla-video.js';
 
 // entra: s per abbassare la palla e mettersi di fianco (video 0,4); piega: fra quanti s dall'inizio il busto si inclina; esce: s per lasciare la posa se il
 // movimento si interrompe (fischio, palla persa); gira: rad/s al massimo con cui la figura si mette di fianco; inclina: rad del busto dalla verticale (video
-// 30-45 gradi); avanti e quota: m di cui il punto fra le spalle precede il punto del gioco e sua altezza (acqua al mento); mento: m fra quel punto e la testa; anche: rad di cui il bacino resta
+// 30-45 gradi); avanti e quota: m di cui il punto fra le spalle precede il punto del gioco e sua altezza (acqua al mento); anche: rad di cui il bacino resta
 // indietro rispetto alle spalle nel mettersi di fianco; testa: quanta parte del giro del corpo fa anche la testa (il resto resta verso chi lo marca);
 // collo: quanta parte di giro e inclinazione prende il collo; giro: rad, di più la testa non gira rispetto al petto; teso: quanto è disteso il braccio della palla (1 = tutto); mano: m, altezza del polso della
 // palla; libero: [m, m] di quanto il braccio libero si allunga verso chi lo marca e a che quota; rispetto: m, la mano libera non va più vicino di così
@@ -24,7 +24,7 @@ import { aggiornaGiunture, giraMondo } from './palla-video.js';
 // quanto vanno avanti (+) o indietro rispetto al petto. Vicina = quella dalla parte di chi lo marca: spinge, poi sta alta nella sforbiciata (video: una gamba
 // quasi orizzontale, l'altra a 60 gradi), poi quasi insieme a 20-45 gradi (la lontana più sotto, perché non si tocchino), poi le ginocchia vengono avanti
 // verso l'addome con gli stinchi dietro (il ginocchio piega solo nel suo verso).
-export const INDIETRO_VISTA=Object.freeze({ entra:.42, piega:Object.freeze([.06,.48]), esce:.25, gira:5.5, inclina:.64, avanti:.12, quota:-.1, mento:.14, anche:.5, testa:.4, collo:.5, giro:1.3,
+export const INDIETRO_VISTA=Object.freeze({ entra:.42, piega:Object.freeze([.06,.48]), esce:.25, gira:5.5, inclina:.64, avanti:.12, quota:-.1, anche:.5, testa:.4, collo:.5, giro:1.3,
   teso:.985, mano:0, libero:Object.freeze([.4,-.25]), rispetto:.34, palmo:.26, scansa:.5, piedi:.34, ginocchio:.12, caviglia:.15,
   gambe:Object.freeze({ k:Object.freeze([0,.25,.45,.72,1]),
     vicina:Object.freeze([[52,64,.25,0],[36,40,.16,0],[15,19,.22,.05],[22,27,.1,0],[44,54,.6,-.3]].map(Object.freeze)),
@@ -111,10 +111,13 @@ export function applicaIndietro(R,p,T,J,dt,daCapo){
   // il punto fra le spalle va avanti di poco e scende: acqua al mento
   R.g.updateWorldMatrix(true,true);
   O['brac'+sf].getWorldPosition(a); O['brac'+sl].getWorldPosition(b); a.add(b).multiplyScalar(.5);
+  // A parità di piega è il mento a sfiorare l'acqua. La distanza verticale
+  // fra spalle e testa cambia con statura e posa, anche sul fianco opposto.
+  O.testa.getWorldPosition(b);
+  const quotaSpalle=K.quota+(b.y-a.y)*(1/scalaStatura(R.profiloVoluto)-1);
   O.bacino.getWorldPosition(bacino);
   bacino.x+=mezzo.x+u.x*K.avanti*v.b-a.x; bacino.z+=mezzo.z+u.z*K.avanti*v.b-a.z;
-  // v2.35: acqua al mento a qualunque statura: a chi è più basso la testa sta più vicina alle spalle, quindi le spalle scendono meno
-  bacino.y+=mezzo.y+(K.quota+K.mento*(1-scalaStatura(R.profiloVoluto))-mezzo.y)*v.b-a.y;
+  bacino.y+=mezzo.y+(quotaSpalle-mezzo.y)*v.b-a.y;
   O.bacino.parent.worldToLocal(bacino); O.bacino.position.copy(bacino);
   R.g.updateWorldMatrix(true,true);
   // --- braccio della palla: teso sul pelo dell'acqua, dritto via da chi lo marca; la mano sotto la palla ---
