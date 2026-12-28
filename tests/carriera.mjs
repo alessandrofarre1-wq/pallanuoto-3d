@@ -184,6 +184,8 @@ const { creaScalettaPregara } = await import('../src/telecronaca/pregara.js');
 const datiPregara = {teams:[{codice:'BRE'},{codice:seconda}], carriera:JSON.parse(JSON.stringify(c)),
   competizione:'a1', partita:ritornoBrescia, settimana};
 const daiSalvataggi = dati => creaScalettaPregara(dati).fatti.filter(f => f.tipo==='risultato' && f.fonte==='carriera' && f.stagione==='2026-27');
+const reali = creaScalettaPregara(datiPregara).fatti.filter(f => f.tipo === 'risultato' && Array.isArray(f.fonte));
+assert.ok(reali.every(f => f.data < '2026-09-01'), 'La stagione già giocata in carriera ha i propri risultati');
 const ricordi = daiSalvataggi(datiPregara);
 assert.ok(ricordi.length >= 2 && ricordi.every(f => [f.casa,f.ospite].includes('BRE') && [f.casa,f.ospite].includes(seconda)));
 delete datiPregara.carriera.storico[0].incontri;

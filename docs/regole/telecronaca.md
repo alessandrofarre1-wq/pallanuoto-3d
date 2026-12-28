@@ -31,7 +31,7 @@ La preparazione a connessione lenta alterna i tipi d’azione e i primi nomi del
 
 ## Presentazione della partita
 
-Nel prepartita il benvenuto introduce le due squadre. Le curiosità di squadra riguardano un loro incontro già disputato. Per le prestazioni personali servono il referto della gara, la stessa identità nella rosa e una voce disponibile. Le più recenti gare giocate in Torneo o Carriera hanno la precedenza. Per i risultati d’archivio contano sia la data della partita sia quella di pubblicazione, se nota. Un precedente ai rigori mantiene distinti i quattro tempi e la serie. La frase sul marcatore può seguire soltanto un referto ascoltato fino alla fine.
+Nel prepartita il benvenuto introduce le due squadre. Le curiosità di squadra riguardano un loro incontro già disputato. Per le prestazioni personali servono il referto della gara, la stessa identità nella rosa e una voce disponibile. Le più recenti gare giocate in Torneo o Carriera hanno la precedenza. Dal primo settembre della Carriera la cronologia sportiva prosegue con i referti del salvataggio. Per i risultati d’archivio contano sia la data della partita sia quella di pubblicazione, se nota. Un precedente ai rigori mantiene distinti i quattro tempi e la serie. La frase sul marcatore può seguire soltanto un referto ascoltato fino alla fine.
 
 I cartelli confrontano la classifica o i gol nei precedenti delle due avversarie e rimangono disponibili a voce spenta. I gol individuali nei referti di una stagione valgono solo per il campione indicato. Se mancano dati utilizzabili la regia presenta le formazioni. La presentazione attraversa gli stacchi di camera e il salto esplicito restituisce la voce alla partita.
 
@@ -199,3 +199,9 @@ La prima voce dà il benvenuto. La seconda risponde e la coppia presenta le squa
 Sul perimetro più letture possono descrivere la stessa ricezione. La regia mantiene i fatti che rendono la chiamata specifica (boa, scarico, cambio di lato o lancio) e dà spazio alle formulazioni meno ascoltate. La formazione in acqua identifica il centroboa. Le nuove letture preregistrate di Algieba e Orus si trovano nel pacchetto della diretta e si attivano con le preferenze audio della partita.
 
 Nell’ultima azione degli highlights la regia mantiene l’immagine anche durante il caricamento della battuta associata al tiro o al suo esito. Lo stacco segue la fine effettiva del suono. La scelta «Salta» apre subito le statistiche.
+
+## Aggiornare i precedenti della Serie A1
+
+Il comando di manutenzione richiede Python 3.10 o successivo e il pacchetto Python `lxml`. Con `npm run aggiorna-referti-fin -- --check` legge il calendario ufficiale FIN della regular season maschile 2026–27 ed elenca i nuovi incontri disputati. Per i playoff, o per una stagione successiva, passa `--pagina URL` con l’indirizzo FIN della fase. Puoi indicare più fasi ripetendo l’opzione.
+
+Con `npm run aggiorna-referti-fin -- --scrivi` le aggiunte entrano in `src/telecronaca/dati/precedenti-documentati.json`. Usa le stesse opzioni di stagione e pagina della verifica. Segue il controllo locale con `node tests/precedenti-documentati.mjs`. Il gioco legge il file pubblicato con la versione. Dopo un’eventuale rettifica federale di una gara già importata, confronta il suo `fin-ID` con il tabellino e aggiorna quella riga in revisione.

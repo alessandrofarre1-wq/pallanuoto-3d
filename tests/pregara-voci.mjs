@@ -232,6 +232,7 @@ try {
   assert.equal(golFin.fatto.gol,retiUfficiali.get(golFin.fatto.identity));
   assert.equal(golFin.parti[0].id,nomi.get(golFin.fatto.identity).id);assert.equal(golFin.parti[1].phase,'marcatorePrecedente');
   assert.equal(golFin.parti[1].variant,String(golFin.fatto.gol));
+  assert.equal(golFin.parti[0].voice,golFin.parti[1].voice, 'Il telecronista completa la propria frase sul marcatore');
   // Interrompere il bollettino prima del punteggio lascia senza antecedente il richiamo al marcatore.
   for(const motivo of ['pausa','errore']){
     let istante=0,ascolta;

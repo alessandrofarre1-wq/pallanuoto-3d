@@ -188,7 +188,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         const byId = new Map(selected.manifest.clips.map(c => [c.id, c]));
         const nomi = new Map();
         for (const p of selected.phrases) {
-          if (p.kind === 'player_name' && p.event === 'pass' && (!p.delivery || p.delivery === 'ricezione')) {
+          if (p.kind === 'player_name' && p.event === 'pass' && (!p.delivery || (p.delivery === 'ricezione' && !nomi.has(p.subject.id)))) {
             nomi.set(p.subject.id, byId.get(p.clipId));
           }
         }

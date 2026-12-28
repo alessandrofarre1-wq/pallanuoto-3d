@@ -118,7 +118,13 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   const indica = (tipo, f) => { const fatto = { tipo, ...f }; fatti.push(fatto); return fatto; };
   const partita = dati.partita, competizione = dati.competizione || partita?.tipo || dati.torneo?.tipo;
   const risultati = risultatiPregara({ ...dati, partita, competizione }, codici, nome);
-  const documentati = precedentiDocumentati(codici,al).map(r => ({
+  const c = dati.carriera;
+  const inizioCarriera = Number.isInteger(c?.anno) && Number.isInteger(c.stagione) && c.stagione > 0
+    ? (c.anno - c.stagione + 1) + '-09-01' : al;
+  // Dal primo settembre della carriera sono i calendari del salvataggio a
+  // stabilire chi ha vinto. Le gare reali rimangono il passato comune.
+  const alArchivio = inizioCarriera < al ? inizioCarriera : al;
+  const documentati = precedentiDocumentati(codici,alArchivio).map(r => ({
     ...r, tipo:'risultato', diretto:true, rigori:gol(r.rigoriCasa) && gol(r.rigoriOspite),
     fonte:r.fonti, testo:[nomiGare[r.competizione] || r.competizione,r.stagione,
       nome(r.casa) + ' ' + r.golCasa + '–' + r.golOspite + ' ' + nome(r.ospite)].filter(Boolean).join(' · ')
@@ -142,7 +148,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   }
   fatti.push(...risultati,...documentati);
   const garaMarcatori = documentati.find(r => (!competizione || competizione === r.competizione) && r.marcatori?.length);
-  const refertoMarcatori = marcatoriDiretti(teams, garaMarcatori, al) || marcatoriPregara(teams, al);
+  const refertoMarcatori = marcatoriDiretti(teams, garaMarcatori, alArchivio) || marcatoriPregara(teams, alArchivio);
   const marcatori = refertoMarcatori && indica('marcatori', refertoMarcatori);
   const gioc = teams.map(t => {
     const convocati = giocatori(t);
@@ -173,12 +179,12 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
       speaker: parti[0].speaker, testo: fatto?.testo || parti.map(c => c.text).join(' '), fatto, ...extra });
   };
   const identita = new Set(teams.flatMap(t => giocatori(t).map(g => codice(t) + ':' + g.id)));
-  const fontiStorie = dati.storieLocali?.(al) ?? archivio.storiche ?? [];
+  const fontiStorie = dati.storieLocali?.(alArchivio) ?? archivio.storiche ?? [];
   const audioStorie = new Map((archivio.storiche || []).filter(s => s.clip?.text === s.text).map(s => [s.id, s.clip]));
   // Le schede concepite per l'azione a volte indicano il portatore con
   // «questa squadra». In studio il soggetto deve capirsi a occhi chiusi.
   const daStudio = s => s?.text && !/con la calotta di questa squadra|\b(?:da|a|di) (?:il|lo|i|gli) |\b(Singapore) \1\b/iu.test(s.text);
-  const schede = fontiStorie.filter(s => daStudio(s) && dataISO(s?.storia?.data) && s.storia.data < al && fontiWeb(s.fonti)
+  const schede = fontiStorie.filter(s => daStudio(s) && dataISO(s?.storia?.data) && s.storia.data < alArchivio && fontiWeb(s.fonti)
     && s.storia.squadre?.length && s.storia.squadre.every(c => codici.includes(c))
     && (!s.storia.giocatore || identita.has(s.storia.giocatore)));
   const storie = dossierPregara(schede, { codici, competizione, recenti: dati.episodiRecenti, variante });
