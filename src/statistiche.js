@@ -54,7 +54,7 @@ export function tipoDiTiro(p,ball){
 export function registraTiro(p,tipo){ const s=di(p.team); s.tiri++; tiroChiude(); if(p.scheda&&!inSerie()) p.scheda.tiriP=(p.scheda.tiriP||0)+1;      // tiri del giocatore in questa partita (consigli dei cambi, pagelle)
   { const da=p.assistDa; ultimoAssist=tipo!=='rigore'&&p.ricevutoPassaggio&&game.time-(p.ricevutoT??-99)<=ASSIST&&da&&da!==p&&da.team===p.team?{tiratore:p,compagno:da.scheda}:null; }
   const dPorta=Math.hypot(p.team.dir*12.5-p.x,p.z); ball.distTiro=dPorta; if(dPorta>8) s.tiriLontani++;
-  if(tipo!=='rigore'&&difensoriDavanti(p)===0) s.tiriSoli++; s.tiriTipo[tipo]++; s.etaPossesso+=game.time-(game.possT||0); const g=p.act?p.act.kind:'altro'; s.gesti[g]=(s.gesti[g]||0)+1; }
+  if(tipo!=='rigore'&&difensoriDavanti(p)===0) s.tiriSoli++; s.tiriTipo[tipo]++; s.etaPossesso+=game.time-(game.possT||0); const g=p.act?.aggira?'attorno':p.act?p.act.kind:'altro'; s.gesti[g]=(s.gesti[g]||0)+1; }
 // Chiamata una volta per rete con il tabellone e le statistiche già aggiornati.
 // Le pause, i time-out, lo scatto e il replay non consumano tempo di gioco.
 function leggiStoriaGol(t){

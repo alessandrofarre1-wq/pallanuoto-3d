@@ -561,7 +561,15 @@ export const DOPO_TIRO=Object.freeze({ tiene:.85, raccordo:.5, giro:3, spinta:.3
 // Ale, tiro di polso dal nuoto 0,40 s. Con TIRO toccato il tempo del dito sul tasto conta già nella carica, ma il braccio parte almeno
 // «tocco» secondi dopo il rilascio (come prima). La frusta (tesi Patumi: 166-189 ms nel tiro; 0,09 s nel passaggio, 0,11 s nel polso)
 // resta e si aggiunge dopo. Stime: la carica di un passaggio teso vero dura 0,25-0,4 s, il video di Mandić circa 0,5 s dalla presa.
-export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.15, tocco:0.04 });
+// v2.26 LA CARICA DEL TIRO (Ale: «il giocatore pur stando praticamente fermo riesce a imprimere una forza pazzesca alla palla. Il movimento dovrebbe almeno
+// portare il pallone dietro la testa per poi far partire il tiro. Stessa cosa per un tiro con le finte da fuori»). Prima dal comando allo stacco passavano
+// 0,2 s e la palla andava solo in avanti. Ora ogni tiro ha il tempo di portarla dietro la testa: «polso» il tocco di TIRO (almeno «rilascio» s dopo aver
+// alzato il dito), «tenuta» TIRO tenuto (dopo il rilascio), «tiro» il computer (base e parte a caso). Nel rallentatore di una partita vera, dal braccio alto
+// allo stacco passano circa 0,25 s, di cui 0,1 di frusta. Restano veloci il tocco sulla respinta («tocco»), la
+// seconda conclusione del computer («respinta», la palla parte entro 0,6 s dalla presa) e il tiro al volo, che si carica con la presa.
+// «potenzaPolso» (0-1): forza del tocco di TIRO e del tiro di polso del computer; era 0,42, cioè 17,1 m/s da tre metri: ora 16. «potenzaSchiena»: il
+// tocco di beduina e sciarpa, che restano com'erano.
+export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.30, rilascio:0.24, tenuta:0.20, tiro:Object.freeze([0.26,0.08]), respinta:0.20, tocco:0.04, potenzaPolso:0.30, potenzaSchiena:0.42 });
 // FINTA NELLA CARICA (v1.11, Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «attualmente il
 // giocatore che prende la palla in mano per tirare non finta»). Il computer che ha deciso di tirare con tempo e spazio (uno dei
 // «motivi», entro «lontano» m dalla porta, nessun avversario di movimento entro «spazio» m, almeno «tempo» s di possesso e di periodo,
@@ -632,6 +640,34 @@ export const FINTA_SCARICO=0.15;
 // sull'acqua da stanco + quelli che aggiunge il fiato (fiato = come TIRO_COSTUME). Chi tocca soltanto TIRO tira di polso, dal punto di sempre.
 export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.15*SPEED,
   stacco:Object.freeze({ avanti:-0.125, fuori:0.63, su:[0.50,0.10], fiato:[0.3,0.55] }) });
+
+// ESTRO (v2.25, Ale: «ci sono giocatori che hanno più estro: quindi fanno dribbling o tiri più creativi»). Da 0 a 1, dai dati veri che ci sono:
+// Precisione, Visione e Velocità (da «da» a «a») e gol segnati a partita nei tornei del database («gol» a partita vale il massimo; «poche» gare in più
+// al denominatore, perché tre partite buone non bastano). Chi non ha gare nel database (club, squadre storiche, carriera) conta solo le statistiche.
+// Su 416 giocatori di movimento il primo è Mandic (0,81), dieci arrivano a `girata`: SRB 1, ESP 5, GRE 1, HUN 3. vivace: quanto spesso il computer tenta
+// dribbling e tiri di torsione, [fisso, per l'estro]: 1 con estro 0,4. riesce: quanto l'estro aiuta un dribbling (± attorno a 0,4).
+export const ESTRO=Object.freeze({ pesi:Object.freeze({pre:0.35,vis:0.25,vel:0.15,gol:0.25}), da:60, a:90, gol:2.4, poche:4,
+  girata:0.7, vivace:Object.freeze([0.5,1.25]), riesce:0.2 });
+// GIRATA DI SCHIENA DA FUORI (v2.25, da una partita vera mandata da Ale: «è un tiro speciale», «power move», «non è così frequente»). Chi ha estro
+// (ESTRO.girata), con l'uomo attaccato alla schiena, porta la palla di lato a braccio teso e gira tutto il corpo dalla parte di quel braccio.
+// da-a: metri dalla porta; spalle: quanto deve darle la schiena (coseno); giro: rad da girare dalla parte del braccio, almeno e al massimo; addosso e
+// dietro: metri e coseno (verso la porta) dell'uomo sulla schiena; fiato: energia minima, costo: quella che toglie; carica e recupero: s del gesto.
+// fronte: [quota del gesto fino al rilascio, rad che mancano alla porta] con «t» = tutto il giro; dopo: [s dal rilascio, rad che mancano].
+// stacco: da dove parte la palla: metri dalla parte del braccio, verso la porta e sull'acqua (misurati sul modello). forza: del tiro classico; errore:
+// di mira in più; chiuso: quanto conta l'uomo addosso (la palla gli passa di lato); sorpresa: per portiere e muro; basso: quote del bersaglio, m.
+// computer: volte al secondo quando può; prova: volte al secondo che, marcato stretto davanti alla porta, si gira a portare via l'uomo, per `via` s al
+// massimo. Una volta per possesso. Rara apposta (Ale: «Non è un tiro frequentissimo. Ci vuole coraggio per farlo, soprattutto ad alti livelli»): fra
+// Spagna e Ungheria, le due squadre con più estro, circa una ogni due partite.
+export const GIRATA_TIRO=Object.freeze({ da:4.5, a:7.5, spalle:-0.35, giro:Object.freeze([2.1,3.9]), addosso:1.5, dietro:0.35, fiato:0.25, costo:0.08,
+  carica:0.48, recupero:0.62, potenza:0.9, fronte:Object.freeze([[0,'t'],[0.45,-0.10],[0.75,-0.50],[1,2.05]]), dopo:Object.freeze([[0.25,0.98],[0.60,0]]),
+  stacco:Object.freeze({ fuori:0.68, avanti:0.3, su:0.57 }), forza:0.92, errore:1.05, chiuso:0.4, sorpresa:0.24, basso:Object.freeze([0.12,0.42]), computer:0.9, prova:0.2, via:1.8 });
+// ATTORNO AL BRACCIO DEL DIFENSORE (v2.27, aggira-muro.js; dalle partite vere mandate da Ale: «serie di finte e tiro a rimbalzo»). entro: secondi
+// dall'ultima finta; da-a: metri dalla porta; davanti: a quanti metri sta l'uomo da aggirare; lato: quanto può essere spostato (+ = dalla parte del
+// braccio che tira); libero: metri senza nessuno da quella parte; stacco: dove la mano lascia la palla (metri dal corpo); braccio: a quanti metri
+// di lato dal difensore deve passare la palla per il tiro in diagonale; muro: quanto mura ancora chi è stato aggirato; chiuso: quanto pesa la sua
+// marcatura sulla mira. Misurato, stessa situazione dopo una finta, 330 tiri per tipo: gol 39% (tiro normale 34%), murati 3% (5%)
+export const AGGIRA=Object.freeze({ entro:1.3, da:4.5, a:8.5, davanti:Object.freeze([0.8,2.2]), lato:Object.freeze([-0.6,0.4]), libero:1.1,
+  stacco:Object.freeze({ fuori:0.88, avanti:0.48, su:0.49 }), braccio:0.48, muro:0.5, chiuso:0.6 });
 
 // ---------- PORTIERE (fisica.js) ----------
 // PARATA_SUP: in superiorità il portiere para meno, la difesa in cinque lascia più spazio. Reale: 52% di superiorità trasformate

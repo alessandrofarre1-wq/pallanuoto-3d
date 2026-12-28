@@ -248,10 +248,10 @@ const ripartenzaSeiPari = (falloGrave = null) => ripartenza({ 1: [17, 0.5], 2: [
 // arrivato entro 1 m (TRANSIZIONE.schierata); valgono quelle rimaste sei contro sei con la palla sempre a chi riparte (v1.74), almeno sei.
 // La regola della palla che aspetta è quella intera: chi viene da 2, 3 o 4 entra nei 7 m solo con la prima linea già ai 2 metri, salvo un
 // difensore entro 2 m da lui (TRANSIZIONE.inseguito). I posti alla fine si giudicano quando la squadra ha finito di schierarsi: se prima si
-// tira o si segna la transizione non è finita
+// tira o si segna la transizione non è finita. v2.26: trentadue ripartenze: finisce schierata una squadra su quattro, e su sedici potevano essere due sole
 {
   const buone = [];
-  for (let n = 0; n < 16; n++) { await seme(5000 + n * 131); const r = await ripartenzaSeiPari(); if (r.possessoMantenuto && r.effettivi.every(n => n === 6) && r.espulsioni.length === 0) buone.push(r); }
+  for (let n = 0; n < 32; n++) { await seme(5000 + n * 131); const r = await ripartenzaSeiPari(); if (r.possessoMantenuto && r.effettivi.every(n => n === 6) && r.espulsioni.length === 0) buone.push(r); }
   const r = buone[0], senza = r ? Object.entries(r.primo).filter(([, v]) => !v.palla) : [], posti = senza.map(([n, v]) => `${n}: ${v.posto ? v.posto.d.toFixed(1) : '-'} m`).join(', ');
   prova(buone.length >= 6 && buone.every(r => r.contro && !r.sup0) && senza.length === 5 && senza.every(([n, v]) => v.posto && IN_POSTO[n]?.(v.posto.d)),
     `ripartenza senza superiorità (${buone.length} su 16 rimaste in parità): i posti d'arrivo sono quelli indicati da Ale (${posti})`);

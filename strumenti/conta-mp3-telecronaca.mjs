@@ -153,7 +153,7 @@ const testoAutonomo = url => registro.get(url).text.normalize('NFC').toLocaleLow
 const testiAutonomi = new Set([...battute].map(testoAutonomo));
 const testiInVasca = new Set([...battuteCampo].map(testoAutonomo));
 const distintiSha=new Set([...registro.values()].map(c=>c.sha256));
-const rel={al,edizione:vecchia?'v222':'v225',cataloghiFisici:tutto.size,rose:Object.fromEntries(Object.entries(categorie).map(([nome,rose])=>[nome,rose.length])),
+const rel={al,edizione:vecchia?'v222':'v228',cataloghiFisici:tutto.size,rose:Object.fromEntries(Object.entries(categorie).map(([nome,rose])=>[nome,rose.length])),
   diretta:registro.size,contenutiAudioDistinti:distintiSha.size,perCategoria:contatori(categorieFile.values()),
   confermatiAncheNeiLogV222:presentiNeiLog('docs/verifiche/v222/diretta/partite-dopo.json.gz'),
   fondoPrudenteInVasca:inCampo.size,disponibiliFuoriDagliEventiReplay:fuoriReplay.size,soloEventoReplay:registro.size-fuoriReplay.size,

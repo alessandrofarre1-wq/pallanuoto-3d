@@ -389,7 +389,9 @@ export function gestoRilancio(R,p,manoS,F,indietro,alto,dx,dz){
 // lunghezze di braccio: [avanti lungo il tiro, su, in fuori]. Solo disegno: p.J, p.ballW e il lancio non cambiano.
 export const STACCO_TIRO=Object.freeze({
   gomito:[-0.22,0.66,0.46], alto:[-0.02,0.83,0.44], stacco:[0.34,0.85,0.34],
+  altoCarico:[-0.02,0.83,0.41],                // v2.26: con la palla portata dietro la testa la mano è più veloce e arriva allo stacco già lungo la linea
   segue:[0.56,0.76,0.28], punta:[0.78,0.58,0.18], porta:[0.86,0.46,0.10],
+  carico:{potenza:3, frena:3}, // v2.26: il tiro caricato fa più strada nello stesso tempo: accelera più dolce e dopo lo stacco rallenta a poco a poco
   parte:0.2, potenza:3.5,      // legge del tempo nella frusta: parte piano, allo stacco la mano ha la velocità massima
   accenno:[0.4,1.5],           // con il controtempo (accenna, frena, riparte: `tempoFrustaVista`) l'accenno deve vedersi: la mano parte subito
   ingresso:0.3,                // quota della frusta in cui il braccio passa dalla posa registrata a questa
@@ -424,7 +426,7 @@ function curvaStacco(P,L,tang,iStacco,l,out){
 const stPunto=[0,0,0],stPolo=[0,0,0],stPrec=[0,0,0],TANGENTE=[1,0,0],STRADA=96;
 export function staccoBraccio(R,p,T,s){
   const C=R.corpo,atto=p.act,K=STACCO_TIRO;
-  if(!atto||(atto.kind!=='shot'&&atto.kind!=='torsione')||p.isGK||T.gestoRigore||!C){if(s)s.stacco=null;return 0;}
+  if(!atto||(atto.kind!=='shot'&&atto.kind!=='torsione'&&!(atto.kind==='polso'&&eTiroCaricato(p,atto)))||p.isGK||T.gestoRigore||!C){if(s)s.stacco=null;return 0;}
   const tt=tempoFrustaVista(atto),D=atto.frusta||.175,rec=atto.recupero??.36;
   if(tt<0){s.stacco=null;return 0;}
   const lato=T.manoS?-1:1,O=C.ossa,brac=O[T.manoS?'bracS':'bracD'],avam=O[T.manoS?'avamS':'avamD'],mano=O[T.manoS?'manoS':'manoD'];
@@ -449,26 +451,28 @@ export function staccoBraccio(R,p,T,s){
     // v2.23: nell'alza e tira il corpo è inclinato di fianco: la strada del braccio ruota attorno alla linea del tiro di una quota di quell'inclinazione
     // (fianco.braccio; negativa = il braccio resta più dritto del corpo, così la palla si stacca più in alto)
     const piega=(s.alza?.piega||0)*lato*ALZA_TIRA_VISTA.fianco.braccio,cP=Math.cos(piega),sP=Math.sin(piega),su0=stV.y,fuori0=stV.dot(stR);
-    const P=[[stV.dot(stF),su0*cP+fuori0*sP,-su0*sP+fuori0*cP],K.gomito,K.alto,K.stacco,K.segue,s.alza?ALZA_TIRA_VISTA.punta:K.punta,s.alza?ALZA_TIRA_VISTA.porta:K.porta],L=[0];
+    const Q=eAggira(s,atto)?AGGIRA_STACCO:K,tang=Q.tangente||TANGENTE;
+    const P=[[stV.dot(stF),su0*cP+fuori0*sP,-su0*sP+fuori0*cP],Q.gomito,s.carica&&Q===K?K.altoCarico:Q.alto,Q.stacco,Q.segue,s.alza?ALZA_TIRA_VISTA.punta:Q.punta,s.alza?ALZA_TIRA_VISTA.porta:Q.porta],L=[0];
     for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]));
     // strada fatta lungo la curva per ogni valore del parametro: la mano segue la legge del tempo anche dove la curva, da sola, rallenterebbe
-    const N=STRADA,A=new Float32Array(N+1);curvaStacco(P,L,TANGENTE,3,0,stPrec);
-    for(let i=1;i<=N;i++){curvaStacco(P,L,TANGENTE,3,L[6]*i/N,stPunto);A[i]=A[i-1]+Math.hypot(stPunto[0]-stPrec[0],stPunto[1]-stPrec[1],stPunto[2]-stPrec[2]);stPrec[0]=stPunto[0];stPrec[1]=stPunto[1];stPrec[2]=stPunto[2];}
+    const N=STRADA,A=new Float32Array(N+1);curvaStacco(P,L,tang,3,0,stPrec);
+    for(let i=1;i<=N;i++){curvaStacco(P,L,tang,3,L[6]*i/N,stPunto);A[i]=A[i-1]+Math.hypot(stPunto[0]-stPrec[0],stPunto[1]-stPrec[1],stPunto[2]-stPrec[2]);stPrec[0]=stPunto[0];stPrec[1]=stPunto[1];stPrec[2]=stPunto[2];}
     const k3=L[3]/L[6]*N,i3=Math.min(N-1,Math.floor(k3));
-    s.stacco={atto,P,L,A,cP,sP,Aw:A[i3]+(A[i3+1]-A[i3])*(k3-i3),giro0,tt:null,peso:0,qB:new THREE.Quaternion(),qA:new THREE.Quaternion(),qM:new THREE.Quaternion()};
+    s.stacco={atto,tang,P,L,A,cP,sP,Aw:A[i3]+(A[i3+1]-A[i3])*(k3-i3),giro0,tt:null,peso:0,qB:new THREE.Quaternion(),qA:new THREE.Quaternion(),qM:new THREE.Quaternion()};
   }
   const {P,L,A}=s.stacco,Lw=s.stacco.Aw,La=A[STRADA]-Lw;
   let l,dopo=0;
-  const [parte,potenza]=atto.arrestoCarica?K.accenno:[K.parte,K.potenza];
+  const [parte,potenza]=atto.arrestoCarica?K.accenno:[K.parte,s.carica?K.carico.potenza:K.potenza];
   if(tt<=D){const u=tt/D;l=Lw*(parte*u+(1-parte)*Math.pow(u,potenza));}
   else{
     // dopo lo stacco la mano prosegue alla stessa velocità e rallenta fino a puntare la porta
-    const v0=Lw*(parte+(1-parte)*potenza)/D;dopo=tt-D;l=Lw+La*(1-Math.exp(-dopo*v0/La));
+    const v0=Lw*(parte+(1-parte)*potenza)/D;dopo=tt-D;
+    l=Lw+La*(1-(s.carica?Math.pow(Math.max(0,1-dopo*v0/(K.carico.frena*La)),K.carico.frena):Math.exp(-dopo*v0/La)));
   }
   // dalla strada fatta al parametro della curva
   let iA=0;while(iA<STRADA-1&&A[iA+1]<l)iA++;
   const passoA=A[iA+1]-A[iA];
-  curvaStacco(P,L,TANGENTE,3,L[6]*(iA+(passoA>1e-9?clamp((l-A[iA])/passoA):0))/STRADA,stPunto);
+  curvaStacco(P,L,s.stacco.tang,3,L[6]*(iA+(passoA>1e-9?clamp((l-A[iA])/passoA):0))/STRADA,stPunto);
   const lung=Math.hypot(stPunto[0],stPunto[1],stPunto[2]),riduci=lung>K.teso?K.teso/lung:1;
   {const su=stPunto[1],fuori=stPunto[2];stPunto[1]=su*s.stacco.cP-fuori*s.stacco.sP;stPunto[2]=su*s.stacco.sP+fuori*s.stacco.cP;}
   stH.copy(stS).addScaledVector(stF,stPunto[0]*riduci*Lf).addScaledVector(stR,stPunto[2]*riduci*Lf);stH.y+=stPunto[1]*riduci*Lf;
@@ -527,7 +531,7 @@ export const ALZA_TIRA_VISTA=Object.freeze({
   palmo:[[0.16,[0.3,-1,0]],[0.26,[0,-0.1,-1]],[0.36,[0.1,0.95,-0.25]],[0.58,[0.1,0.98,-0.1]],[1,[0,1,0]]], ripresa:0.72, debole:[0.25,0.6],
   polso:-0.15,                             // rad: il polso si piega solo all'indietro
   gomito:[-0.25,-0.75,0.6],                // da che parte sta il gomito lungo la strada
-  entra:0.14,                              // quota della carica in cui il braccio ha lasciato la posa di prima
+  entra:0.35,                              // quota della carica in cui il braccio ha lasciato la posa di prima
   busto:0.42, pende:0.20,                  // rad, al colmo della carica: il fianco verso la porta (oltre la ripresa) e il busto che pende indietro
   // IL CORPO GIRA ATTORNO AL DIFENSORE (Ale, sui fotogrammi segnati: «il movimento del corpo aggira l'avversario»): mentre sale si inclina dalla parte
   // del braccio che tira, sempre di più, e resta inclinato nella frusta e nella caduta. «bacino» inclina tutto il corpo (le gambe vanno dall'altra
@@ -703,6 +707,149 @@ function alzaTira(R,p,T,s){
   if(cede>0){mano.getWorldQuaternion(qc);mondo(mano,qc.slerp(atMano,ease(cede)));}
   return true;
 }
+// LA CARICA (v2.26, Ale: «il giocatore pur stando praticamente fermo riesce a imprimere una forza pazzesca alla palla. Il movimento dovrebbe almeno portare il
+// pallone dietro la testa per poi far partire il tiro. Stessa cosa per un tiro con le finte da fuori»). Dal rallentatore di una partita vera, dopo la
+// serie di finte: la palla è alta sopra la spalla; il gomito scende all'altezza della spalla e l'avambraccio si apre indietro; il petto si gira di fianco
+// alla porta, con la spalla libera avanti, e il braccio si distende dietro la testa, poco sopra l'acqua; poi il gomito guida e parte la frusta
+// (STACCO_TIRO). Prima la mano restava sopra la spalla (palla 30 cm dietro la testa) e andava solo in avanti. Vale per tiro normale, di polso e in
+// torsione; non per alza e tira, tiro al volo, rigore e tocco sulla respinta, che hanno il loro gesto. Solo disegno: p.J, p.ballW e il lancio non cambiano.
+export const CARICA_VISTA=Object.freeze({
+  // strada della mano rispetto alla spalla che tira, in lunghezze di braccio [avanti lungo il tiro, su, in fuori]: «apre» a metà carica, «dietro» al colmo
+  apre:[-0.50,0.62,0.42], dietro:[-0.84,0.36,0.36], meta:0.5,
+  corta:0.82,                              // quanto della carica piena fa il tiro di polso (tocco di TIRO)
+  bacino:0.36, tronco:0.44, fianco:0.12, pende:0.10,      // rad al colmo: anche e busto che si aprono, spalla che tira più bassa, busto un po' indietro
+  testa:0.85,                              // quanto la testa resta girata verso la porta
+  torna:0.8,                               // quota della frusta in cui il corpo torna di fronte
+  gomito:[-0.25,-0.80,0.55], polso:-0.15, palmo:[0.05,0.98,-0.15], libero:0.55,
+  scioglie:0.8,                            // quota della frusta in cui palmo e avambraccio tornano quelli della ripresa, che tiene la palla fino allo stacco
+  entra:0.35,                              // quota della carica in cui il braccio lascia la posa di prima (la strada parte comunque dalla mano com'è)
+  gira:0.7,                                // e quella in cui il polso passa alla presa della carica
+  ritardo:0.2,                             // e quanto ci mette l'avambraccio a girarsi (quota della carica)
+  minima:0.12                              // secondi di carica sotto cui il gesto è un tocco (respinta) e resta com'era
+});
+// ATTORNO AL BRACCIO DEL DIFENSORE (v2.27, aggira-muro.js). Dallo stesso rallentatore, il tiro che chiude la serie di finte: davanti c'è un braccio alto; il
+// gomito scende a quota spalla, l'avambraccio cade in fuori e il braccio si allarga quasi teso, poco sopra l'acqua, mentre il busto si inclina da
+// quella parte; frusta di lato con il gomito avanti, la palla parte all'altezza della testa, mezzo metro in fuori, e scende sull'acqua. La carica è
+// quella di sempre (`caricaTiro`) con un'altra strada; «inclina» (rad) resta fino allo stacco e si scioglie in «raddrizza» secondi.
+export const AGGIRA_VISTA=Object.freeze({...CARICA_VISTA,
+  apre:[-0.12,0.42,0.72], dietro:[-0.52,0.06,0.80], bacino:0.26, tronco:0.36, fianco:0, pende:0.04, testa:0.8, inclina:0.90, raddrizza:0.30,
+  gomito:[-0.35,-0.85,0.25], palmo:[0.25,0.90,-0.30]
+});
+// la frusta di lato: stessi punti di STACCO_TIRO, più bassi e in fuori; allo stacco la mano scende appena, verso il punto del rimbalzo
+const AGGIRA_STACCO=Object.freeze({ gomito:[-0.20,0.26,0.78], alto:[0.12,0.42,0.80], stacco:[0.42,0.42,0.68], segue:[0.64,0.28,0.52], punta:[0.76,0.12,0.48], porta:[0.72,-0.04,0.54], tangente:[0.97,-0.12,-0.10] });
+const eAggira=(s,a)=>!!s.carica&&!!a?.aggira;
+export function eTiroCaricato(p,a){
+  if(!a)return false;
+  if(a.caricaVista===undefined)a.caricaVista=!p.isGK&&(a.kind==='shot'||a.kind==='torsione'||a.kind==='polso')&&!a.primaIntenzione&&!eAlzaTira(p,a)&&a.caricaRigore==null&&a.wind>=CARICA_VISTA.minima;
+  return a.caricaVista;
+}
+const caF=new THREE.Vector3(),caPunto=[0,0,0];
+function caricaTiro(R,p,T,s){
+  const C=R.corpo,atto=p.act,K=atto?.aggira?AGGIRA_VISTA:CARICA_VISTA;
+  if(!atto||T.gestoRigore||!C?.schiena?.length||!eTiroCaricato(p,atto)){s.carica=null;return;}
+  // la strada parte dalla mano com'è: entra da sola con la carica, senza aspettare il peso della ripresa. Chi è ancora disteso a nuoto si carica meno
+  const D=atto.frusta||.175,tt=tempoFrustaVista(atto),peso=1-ease(T.oriz||0);
+  if(s.carica?.atto!==atto)s.carica={atto,P0:null};
+  const lato=T.manoS?-1:1,L=T.manoS?'S':'D',O=C.ossa,tronco=C.schiena[0];
+  // v2.27: attorno al difensore tutto il corpo si inclina dalla parte del braccio, fino allo stacco; poi si raddrizza
+  if(K.inclina){
+    const w=peso*(tt<0?ease(clamp(atto.t/Math.max(.05,atto.wind-(atto.arrestoCarica||0)))):tt<D?1:1-ease((tt-D)/K.raddrizza));
+    atAvanti.set(p.fx,0,p.fz);
+    if(w>1e-4&&atAvanti.lengthSq()>1e-6){
+      atAvanti.normalize();O.testa.getWorldQuaternion(atTesta);
+      O.bacino.getWorldQuaternion(qc);mondo(O.bacino,qc.premultiply(qd.setFromAxisAngle(atAvanti,lato*K.inclina*.5*w)));
+      tronco.getWorldQuaternion(qc);mondo(tronco,qc.premultiply(qd.setFromAxisAngle(atAvanti,lato*K.inclina*.5*w)));
+      O.testa.getWorldQuaternion(qc);mondo(O.testa,qc.slerp(atTesta,.75));
+    }
+  }
+  if(tt>=D)return;
+  const quanto=(atto.kind==='polso'?K.corta:1)*peso;
+  const u=tt<0?clamp(atto.t/Math.max(.05,atto.wind-(atto.arrestoCarica||0))):1;
+  atAvanti.set(p.fx,0,p.fz);if(!(atAvanti.lengthSq()>1e-6))return;atAvanti.normalize();atAsse.set(-atAvanti.z,0,atAvanti.x);
+  // IL CORPO: anche e busto si aprono di fianco alla porta mentre la palla va indietro; nella frusta tornano di fronte prima del braccio
+  const corpo=quanto*(tt<0?ease(u):1-ease(tt/(D*K.torna)));
+  if(corpo>1e-4){
+    O.testa.getWorldQuaternion(atTesta);
+    O.bacino.getWorldQuaternion(qc);mondo(O.bacino,qc.premultiply(qd.setFromAxisAngle(up,-lato*K.bacino*corpo)));
+    tronco.getWorldQuaternion(qc);
+    mondo(tronco,qc.premultiply(qd.setFromAxisAngle(up,-lato*K.tronco*corpo)).premultiply(qd.setFromAxisAngle(atAsse,K.pende*corpo)).premultiply(qd.setFromAxisAngle(atAvanti,lato*K.fianco*corpo)));
+    O.testa.getWorldQuaternion(qc);mondo(O.testa,qc.slerp(atTesta,K.testa));
+    braccioLibero(C,p,T.manoS,K.libero*corpo);
+  }
+  // IL BRACCIO: nel primo tratto della frusta lascia il posto a staccoBraccio, che parte dalla mano com'è qui
+  const cede=tt<0?0:tt/(D*STACCO_TIRO.ingresso);
+  if(cede>=1)return;
+  const brac=O['brac'+L],avam=O['avam'+L],mano=O['mano'+L],polso=s.polsi?.[L];
+  brac.getWorldPosition(atS);avam.getWorldPosition(atE);mano.getWorldPosition(atH);mano.getWorldQuaternion(atMano);
+  const L1=atS.distanceTo(atE),L2=atE.distanceTo(atH),Lf=L1+L2;
+  if(atto.miraTiroZ!=null&&p.team)caF.set(12.5*p.team.dir-atS.x,0,atto.miraTiroZ-atS.z).normalize();else caF.copy(atAvanti);
+  atR.set(-caF.z,0,caF.x).multiplyScalar(lato);
+  const A=s.carica;
+  if(!A.P0){
+    atV.copy(atH).sub(atS);A.P0=[atV.dot(caF)/Lf,atV.y/Lf,atV.dot(atR)/Lf];
+    // da che parte sta il gomito all'inizio: da lì passa a quella della carica, senza saltarci
+    atP.copy(atE).sub(atS);atV.normalize();atP.addScaledVector(atV,-atP.dot(atV));
+    if(atP.length()>.03){atP.normalize();A.polo=[atP.dot(caF),atP.y,atP.dot(atR)];}else A.polo=K.gomito;
+    // e dove guarda il palmo che tiene la palla
+    if(polso){atN.copy(polso.normale).applyQuaternion(atMano);A.guarda=[atN.dot(caF),atN.y,atN.dot(atR)];}
+  }
+  // una curva sola dalla mano com'era, per «apre», fino a «dietro»: parte e arriva da ferma
+  const k=ease(u),v=1-k,m=K.meta,B=q=>A.P0[q]+(K.dietro[q]-A.P0[q])*quanto;
+  for(let q=0;q<3;q++){const a0=A.P0[q],a2=B(q),via=a0+(K.apre[q]-a0)*quanto,a1=(via-(1-m)*(1-m)*a0-m*m*a2)/(2*m*(1-m));caPunto[q]=v*v*a0+2*v*k*a1+k*k*a2;}
+  atH.copy(atS).addScaledVector(caF,caPunto[0]*Lf).addScaledVector(atR,caPunto[2]*Lf);atH.y+=caPunto[1]*Lf;
+  atV.copy(atH).sub(atS);const d=Math.max(1e-4,Math.min(atV.length(),Lf*.97));atV.normalize();atH.copy(atS).addScaledVector(atV,d);
+  const lungo=(L1*L1-L2*L2+d*d)/(2*d),alto=Math.sqrt(Math.max(0,L1*L1-lungo*lungo));
+  const kp=ease(u/.45),polo=q=>A.polo[q]+(K.gomito[q]-A.polo[q])*kp;
+  atP.set(0,0,0).addScaledVector(caF,polo(0)).addScaledVector(atR,polo(2));atP.y+=polo(1);
+  atP.addScaledVector(atV,-atP.dot(atV));if(atP.lengthSq()<1e-8)atP.set(0,-1,0).addScaledVector(atV,atV.y);atP.normalize();
+  atW.copy(atS).addScaledVector(atV,lungo).addScaledVector(atP,alto);
+  atQ1.copy(brac.quaternion);atQ2.copy(avam.quaternion);atQ3.copy(mano.quaternion);
+  atE.sub(atS).normalize();atV.copy(atW).sub(atS).normalize();
+  brac.getWorldQuaternion(qc);mondo(brac,qc.premultiply(qd.setFromUnitVectors(atE,atV)));
+  avam.getWorldPosition(atE);mano.getWorldPosition(atV).sub(atE).normalize();atW.copy(atH).sub(atE).normalize();
+  avam.getWorldQuaternion(qc);mondo(avam,qc.premultiply(qd.setFromUnitVectors(atV,atW)));
+  if(polso&&tt<0){
+    // il palmo resta sotto la palla (dita indietro) mentre il braccio va dietro
+    mano.quaternion.copy(polso.neutra).multiply(qd.setFromAxisAngle(polso.asse,K.polso));
+    const km=ease(u/K.gira),guarda=q=>A.guarda[q]+(K.palmo[q]-A.guarda[q])*km;
+    atD.set(0,0,0).addScaledVector(caF,guarda(0)).addScaledVector(atR,guarda(2));atD.y+=guarda(1);
+    mano.getWorldQuaternion(atQ4);atN.copy(polso.normale).applyQuaternion(atQ4);
+    atN.addScaledVector(atW,-atN.dot(atW));atD.addScaledVector(atW,-atD.dot(atW));
+    // con l'avambraccio quasi verticale il verso è incerto (forte): il giro arriva a poco a poco, non tutto in un fotogramma
+    const forte=clamp((atD.length()-.25)/.35);let giro=0;
+    if(forte>0&&atN.lengthSq()>1e-6){atN.normalize();atD.normalize();giro=Math.atan2(atV.crossVectors(atN,atD).dot(atW),atN.dot(atD))*forte;}
+    A.ruota=A.ruota===undefined?giro:A.ruota+(giro-A.ruota)*(1-Math.exp(-(u-A.uPrima)/K.ritardo));A.uPrima=u;
+    avam.getWorldQuaternion(qc);mondo(avam,qc.premultiply(qd.setFromAxisAngle(atW,A.ruota)));
+  }
+  const entra=ease(u/K.entra)*peso;
+  if(entra<1){brac.quaternion.copy(qa.copy(atQ1).slerp(brac.quaternion,entra));avam.quaternion.copy(qa.copy(atQ2).slerp(avam.quaternion,entra));}
+  if(tt<0){const e=ease(u/K.gira)*peso;if(e<1)mano.quaternion.copy(qa.copy(atQ3).slerp(mano.quaternion,e));}
+  if(tt<0){
+    // quanto palmo e avambraccio sono girati rispetto alla ripresa: nella frusta tornano a poco a poco (sciogliCarica)
+    mano.getWorldQuaternion(A.palmo||(A.palmo=new THREE.Quaternion())).multiply(qd.copy(atMano).invert());
+    A.giro=giroAvambraccio(avam,atQ2,atW);
+  }else mondo(mano,atMano);
+}
+// di quanto l'avambraccio è girato su se stesso rispetto a come lo teneva la ripresa (`prima`, locale), portata sulla stessa direzione
+const gaQ=new THREE.Quaternion(),gaP=new THREE.Quaternion(),gaV=new THREE.Vector3();
+function giroAvambraccio(avam,prima,asse){
+  avam.getWorldQuaternion(gaQ);avam.parent.getWorldQuaternion(gaP).multiply(prima);
+  // rotazione fra le due nel mondo, e la sua parte attorno all'asse dell'avambraccio
+  gaQ.multiply(gaP.invert());const d=gaV.set(gaQ.x,gaQ.y,gaQ.z).dot(asse),g=2*Math.atan2(d,gaQ.w);
+  return Math.atan2(Math.sin(g),Math.cos(g));
+}
+// Nella frusta il braccio segue staccoBraccio; il palmo e l'avambraccio, girati sotto la palla nella carica, tornano a quelli della ripresa entro
+// `scioglie` della frusta: prima giravano tutti nel primo fotogramma
+function sciogliCarica(C,p,T,s){
+  const A=s.carica,atto=p.act;if(!A?.palmo||!atto)return;
+  const D=atto.frusta||.175,tt=tempoFrustaVista(atto);if(tt<0)return;
+  const w=1-ease(tt/(D*CARICA_VISTA.scioglie));if(w<1e-4)return;
+  const L=T.manoS?'S':'D',avam=C.ossa['avam'+L],mano=C.ossa['mano'+L];
+  mano.getWorldQuaternion(atQ4);
+  avam.getWorldPosition(atE);mano.getWorldPosition(atW).sub(atE).normalize();
+  avam.getWorldQuaternion(qc);mondo(avam,qc.premultiply(qd.setFromAxisAngle(atW,A.giro*w)));
+  mondo(mano,atQ4.premultiply(qd.identity().slerp(A.palmo,w)));
+}
 function abbassaEstremo(osso,figlio,y){
   osso.getWorldPosition(a);figlio.getWorldPosition(b);if(b.y<=y)return false;
   const L=a.distanceTo(b),old=b.sub(a).normalize(),dy=Math.max(-1,Math.min(1,(y-a.y)/L)),h=Math.hypot(old.x,old.z);
@@ -758,7 +905,8 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   const finta=!!(gestoFinta&&p.charging&&memoria.hold);
   // Anche il rilascio diretto da una tenuta ha un polso già orientato. La
   // frusta deve partire da quella posa prima di raggiungere la clip del tiro.
-  const rilascioTenuta=s.caricava&&!p.charging&&(kind==='shot'||kind==='torsione');
+  const polsoCaricato=kind==='polso'&&!!atto&&eTiroCaricato(p,atto);      // v2.26: anche il tocco di TIRO passa dalla ripresa, con la carica corta
+  const rilascioTenuta=s.caricava&&!p.charging&&(kind==='shot'||kind==='torsione'||polsoCaricato);
   // La tenuta umana usa Plask e il passaggio usa la posa procedurale già
   // calcolata in muoviCorpo. Un solo raccordo, dall'ultimo disegno fino alla
   // frusta del nuovo gesto, evita che la dissolvenza della clip (0,12 s)
@@ -791,7 +939,7 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   s.tenutaFinta=finta;
   s.caricava=!!(p.charging&&memoria.hold);
   s.eraFinta=!!gestoFinta;
-  const attivo=((kind==='shot'||kind==='torsione')&&(p.charging||atto&&(atto.wind>=.06||memoria.caricaIngresso>.4))||finta)&&!p.isGK;
+  const attivo=((kind==='shot'||kind==='torsione'||polsoCaricato)&&(p.charging||atto&&(atto.wind>=.06||memoria.caricaIngresso>.4))||finta)&&!p.isGK;
   if(attivo){
     if(!s.attivo){
       s.eta=0;s.ingressoPrima=atto?.primaIntenzione==='sopraSpalla';
@@ -805,6 +953,8 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     }
     // v1.06: nel tiro diretto la posa caricata entra in tutta la carica del gioco (da 0,10 a 0,30 s; prima sempre 0,10 s)
     s.eta+=Math.max(0,dt);s.peso=ease(s.eta/(s.ingressoTenuta&&!s.ingressoPrima?FINTA_MOVIMENTO.ingresso:Math.min(.30,Math.max(.10,atto?.wind||0))));
+    // v2.26: lasciando TIRO presto (il tocco) la ripresa entra insieme alla carica, che comincia lì
+    if(s.ingressoTenuta&&!p.charging&&atto&&eTiroCaricato(p,atto))s.peso=Math.max(s.peso,ease(atto.t/(atto.wind+atto.frusta*.3)));
     const precedente=s.tempo;
     // La finta parte e torna alla medesima carica: il corpo non passa più da
     // Plask al procedurale e viceversa due volte per ciclo.
@@ -917,14 +1067,14 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
     }else s.uscita=null;
   }
   if(atto?.primaIntenzione==='sopraSpalla'&&attivo&&C.schiena.length)caricaFionda(R,C,p,T.manoS,atto);
-  else if(atto?.costume>0&&attivo&&C.schiena.length)caricaFionda(R,C,p,T.manoS,atto,COSTUME_VISTA,atto.costume*pesoCostume(atto));
+  else if(atto?.costume>0&&attivo&&C.schiena.length&&!eTiroCaricato(p,atto))caricaFionda(R,C,p,T.manoS,atto,COSTUME_VISTA,atto.costume*pesoCostume(atto));
   // (senza gesto T.costume vale solo per l'alza e tira tenuto da chi gioca: stesso braccio libero, così al rilascio non scatta)
   // la posa da cui ripartire al rilascio è quella di prima del braccio libero: il gesto lo rimette, e due volte farebbe un salto (come per alzaTira)
   s.primaAlzaPresa=!atto&&T.costume>0&&attivo;
   if(s.primaAlzaPresa)for(const n of s.nodi)if(n.uscitaFinta)(n.primaAlza||(n.primaAlza=new THREE.Quaternion())).copy(n.osso.quaternion);
   if(T.costume>0&&attivo)braccioLibero(C,p,T.manoS,T.costume*(!atto||atto.alzaTira?ALZA_TIRA_VISTA.libero+(1-ALZA_TIRA_VISTA.libero)*(atto?spazioAlza(atto):T.alzaSpazio??1):1));
   // v1.49: anche la torsione (prima solo il tiro normale) scarica la carica fino a trovarsi di fronte alla porta e non gira oltre
-  if(atto?.kind==='shot'||atto?.kind==='torsione')s.tiroFrontale=atto;
+  if(atto?.kind==='shot'||atto?.kind==='torsione'||polsoCaricato)s.tiroFrontale=atto;
   else if(attivo||atto||reset)s.tiroFrontale=null;
   if(s.tiroFrontale&&C.schiena.length){
     const tiro=s.tiroFrontale;
@@ -939,11 +1089,12 @@ export function applicaTiroRegistrato(R,p,T,J,memoria,dt){
   if(a.y>max){a.y=max;O.bacino.parent.worldToLocal(a);pv.copy(a);}
   if(s.uscita)pv.lerp(s.bacinoInizioTiro,1-ease(atto.t/Math.max(.01,Math.min(.18,atto.wind+atto.frusta))));
   s.bacinoPrecedente.copy(pv);
-  if(!alzaTira(R,p,T,s)&&atto&&!atto.done)s.esceAlza=false;
+  if(!alzaTira(R,p,T,s)){if(atto&&!atto.done)s.esceAlza=false;caricaTiro(R,p,T,s);}
   staccoBraccio(R,p,T,s);
+  if(s.carica)sciogliCarica(C,p,T,s);
   accompagnaBraccio(R,p,T,s,memoria,dt);
   indirizzaRilascio(C,p,T,memoria);
-  if(s.alza){const l=T.manoS?'S':'D';polsoGuida(O['avam'+l],O['mano'+l],!T.manoS);}
+  if(s.alza||s.carica){const l=T.manoS?'S':'D';polsoGuida(O['avam'+l],O['mano'+l],!T.manoS);}
   for(const [thigh,knee,foot,toe,fq,tq]of [[O.cosciaD,O.gambaD,O.piedeD,O.puntaD,s.footD,s.toeD],[O.cosciaS,O.gambaS,O.piedeS,O.puntaS,s.footS,s.toeS]]){
     foot.getWorldQuaternion(fq);toe.getWorldQuaternion(tq);
     const c1=abbassaEstremo(thigh,knee,-.10),c2=abbassaEstremo(knee,foot,-.12);

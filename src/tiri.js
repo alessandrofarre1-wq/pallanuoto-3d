@@ -10,7 +10,8 @@ import { faseSmarcamento } from './smarcamento.js';
 import { staccoDi, staccoServibile, vaRovesciato } from './gesti-acqua.js';
 import { scivoloDi, scivoloServibile } from './scivolo-fianco.js';
 import { giroCompiuto, penalitaRitorno, premioGiro, registraCircolazione } from './ritmo-attacco.js';
-import { ALZA_TIRA, FINTA_DIETRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
+import { aggiraMuro, paloAggira, staccoAggira } from './aggira-muro.js';
+import { AGGIRA, ALZA_TIRA, CARICHE, FINTA_DIETRO, GIRATA_TIRO, PASSAGGI_SCOPO, POSIZIONE_BOA, RESPINTA, RITMO_ATTACCO } from './taratura.js';
 import { controllaInterferenza, tiroLiberoVietato } from './regole.js';
 import { annuncia } from './cronaca.js';
 import { FINTA_AMPIEZZA, FINTA_RITMO, FINTE, FIRMA, firma, firmaFinta, scegliFinta, stileFinta, versoFinta } from './finte.js';
@@ -50,11 +51,11 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   const passo=kind==='pass'?1:GESTO;
   const rovesciato=kind==='pass'&&vaRovesciato(p,aim);      // v1.84: verso chi sta dietro si lancia senza raddrizzarsi e senza girarsi
   if(rovesciato){ wind=Math.max(wind,ROVESCIATO.carica); p.team.rovesciatoT=game.time; }
-  else if(kind!=='colonnello'&&kind!=='schizzo') wind+=(kind==='pass'?0.4:1)*ALZATA*(p.oriz||0)*passo;
+  else if(kind!=='colonnello'&&kind!=='schizzo'&&kind!=='girataTiro') wind+=(kind==='pass'?0.4:1)*ALZATA*(p.oriz||0)*passo;
   // v1.06 (GIRO_TIRO, Ale: «il giocatore che tira vicino alla porta ha ancora quel movimento di rotazione prima di tirare»): nel tiro il
   // corpo si gira verso il bersaglio a velocità naturale (fisica.js) e la carica aspetta il giro oltre GIRO_TIRO.libero, che fa il busto
   // nel gesto. Prima chi era di spalle vicino alla porta si girava di 180° in 0,2 s e tirava.
-  if(kind!=='pass'&&kind!=='fake'){ const ax=aim[0]-p.x, az=aim[1]-p.z, l=Math.hypot(ax,az)||1;
+  if(kind!=='pass'&&kind!=='fake'&&kind!=='girataTiro'){ const ax=aim[0]-p.x, az=aim[1]-p.z, l=Math.hypot(ax,az)||1;
     wind=Math.max(wind,(Math.acos(clamp((p.fx*ax+p.fz*az)/l,-1,1))-GIRO_TIRO.libero)/GIRO_TIRO.velocita*passo); }
   // "frusta" = tempo dal braccio caricato al rilascio. Dati riportati nella tesi Patumi (Melchiorri 2015): 166 ms per i
   // professionisti, 189 ms per i semi-professionisti: chi tira meglio rilascia prima. Passaggio e finta sono gesti più corti.
@@ -82,7 +83,7 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
     if(st.ferma) ferma=FINTA_DIETRO.ferma;
     recupero=(FINTA_MOVIMENTO.recupero+A.ritorno*largo)*cadenza+ferma;
   }
-  const frusta = kind==='fake'?(FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo)*cadenza:kind==='pass' ? (rovesciato?ROVESCIATO.frusta:0.09) : kind==='polso' ? 0.11 : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
+  const frusta = kind==='fake'?(FINTA_MOVIMENTO.frusta+FINTA_AMPIEZZA.accenno*largo)*cadenza:kind==='pass' ? (rovesciato?ROVESCIATO.frusta:0.09) : kind==='polso' ? (wind>=CARICHE.respinta?0.15:0.11) : 0.189-0.023*clamp((p.st.sht-0.7)/0.3,0,1);
   let pronto;
   if(kind==='fake'){
     // strumenti e prove possono fissare anche il lato (window.__formaFinta.lato: 0 avanti e indietro, 1 di lato attraverso il corpo,
@@ -107,7 +108,9 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   if(suRigore)wind=Math.max(wind,.56*(1-Math.min(1,caricaRigore/.65)));
   p.act={t:0,passo,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,rovesciato,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0,
     // v2.23: tiro diretto di chi ha il tiro libero = alza e tira, con il suo gesto e il suo punto di stacco (puntoStacco)
-    alzaTira:!!p.freeThrow&&!p.isGK&&caricaRigore==null&&(kind==='shot'||kind==='torsione')}; p.charging=false; p.chargeT=0;
+    alzaTira:!!p.freeThrow&&!p.isGK&&caricaRigore==null&&(kind==='shot'||kind==='torsione'),
+    // v2.27: dopo le finte, con un uomo davanti, il braccio gli gira attorno largo e basso (aggira-muro.js)
+    aggira:kind==='shot'&&!p.freeThrow&&!p.isGK&&!suRigore&&wind>=CARICHE.tenuta&&aggiraMuro(p)}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
   else if(ultima)ultimaFinta.delete(p);
   // La mira appartiene al gesto, distinta da aim che orienta tutto il busto.
@@ -177,6 +180,11 @@ export function updateRecuperi(dt){
 // fuori dalla parte del braccio e più in basso, perché tutto il corpo è inclinato da quella parte (ALZA_TIRA.stacco in taratura.js).
 export function puntoStacco(p){
   const W=p.ballW,a=p.act||(rilascio?.p===p?rilascio.a:null);
+  if(W&&a?.giroTiro){      // v2.25: nella girata di schiena esce di lato, a braccio teso (GIRATA_TIRO.stacco)
+    const G=GIRATA_TIRO.stacco,x=goalX(p.team)-p.x,l=Math.hypot(x,p.z)||1,gx=x/l,gz=-p.z/l,v=a.giroTiro.verso;
+    return [p.x+gx*G.avanti+gz*v*G.fuori,G.su,p.z+gz*G.avanti-gx*v*G.fuori];
+  }
+  if(W&&a?.aggira) return staccoAggira(p);
   if(!W||!a?.alzaTira||a.kind==='pass')return W||null;
   const S=ALZA_TIRA.stacco,f=clamp(((p.stamina??1)-S.fiato[0])/(S.fiato[1]-S.fiato[0]),0,1);
   const l=Math.hypot(p.fx,p.fz)||1,fx=p.fx/l,fz=p.fz/l,fuori=(p.mano==='S'?-1:1)*S.fuori;
@@ -184,7 +192,7 @@ export function puntoStacco(p){
 }
 export function launch(p,tx,ty,tz,t,kind,giriVoluti){
   ball.tiroReplay=null; ball.raccordoPresa=null;
-  ball.varianteTiro=null; ball.sottoBraccioConfermato=false; ball.tracciaSottoBraccio=null;
+  ball.varianteTiro=null; ball.aggirato=false; ball.sottoBraccioConfermato=false; ball.tracciaSottoBraccio=null;
   ball.tentativoPortiere=null; ball.contattoPortiere=null; ball.parataRegistrata=false; ball.parataDaRegistrare=null;
   ball.costoTentativoPortiere=false; ball.deviataInPorta=false;
   ball.revisioneTiro=(ball.revisioneTiro||0)+1;
@@ -645,13 +653,16 @@ export function doShoot(p,power,lob,aimZ,o){
   // personale; la direzione manuale conserva la stessa scala e priorità.
   // Su rigore la potenza non impone sempre la stessa quadrella alta: restano
   // disponibili bersagli bassi e alti, con la medesima velocità e precisione.
-  const forte=game.penalty!==p&&!lob&&power>=T.forteDa&&!o.speciale&&!o.polso&&!o.torsione&&!o.tapIn;
+  const forte=game.penalty!==p&&!lob&&power>=T.forteDa&&!o.speciale&&!o.polso&&!o.torsione&&!o.tapIn&&!o.girata;
   // o.mira (v1.18, rigore arcade): punto già deciso sulla linea di porta, errore compreso (l'anello del mirino, rigore-arcade.js)
-  let az = o.mira ? o.mira.z : aimZ!=null ? clamp(aimZ*1.28,-1.28,1.28) : -Math.sign(gk.z||(rnd()-0.5))*(forte?T.quadrellaZ+rnd()*T.quadrellaLarghezza:0.85+rnd()*0.38);
+  const aggira=!!p.act?.aggira&&!lob&&!o.mira&&!o.tapIn&&!o.volo;      // v2.27: attorno al braccio del difensore, con il rimbalzo
+  let az = o.mira ? o.mira.z : aimZ!=null ? clamp(aimZ*1.28,-1.28,1.28) : aggira ? paloAggira(p)*(0.85+rnd()*0.38) : -Math.sign(gk.z||(rnd()-0.5))*(forte?T.quadrellaZ+rnd()*T.quadrellaLarghezza:0.85+rnd()*0.38);
   let ay = o.mira ? o.mira.y : lob ? 0.55 : forte?T.quadrellaY+rnd()*T.quadrellaAltezza:0.15+rnd()*0.55;
   // TIRO BASSO CHE RIMBALZA (Berlino 2018: in parità i tiri bassi e quelli che toccano l'acqua davanti alla porta rendono di più;
   // il tiro alto senza rimbalzo segna il 31%): il computer lo sceglie una volta su cinque nei tiri classici in parità
-  if(!lob&&aimZ==null&&!o.speciale&&!o.tapIn&&!game.penalty&&!manUp(p.team)&&rnd()<0.2) { ay=P.raggioUrti-T.rimbalzoImmersione; o.rimbalzo=true; }
+  if(o.girata) ay=GIRATA_TIRO.basso[0]+rnd()*(GIRATA_TIRO.basso[1]-GIRATA_TIRO.basso[0]);      // v2.25: palla bassa accanto a chi marca
+  else if(aggira){ ay=P.raggioUrti-T.rimbalzoImmersione; o.rimbalzo=true; }
+  else if(!lob&&aimZ==null&&!o.speciale&&!o.tapIn&&!game.penalty&&!manUp(p.team)&&rnd()<0.2) { ay=P.raggioUrti-T.rimbalzoImmersione; o.rimbalzo=true; }
   else if(o.rimbalzo&&!lob)ay=P.raggioUrti-T.rimbalzoImmersione;
   const d=Math.hypot(gx-p.x,az-p.z);
   let press=99; for(const o of other(t).players){ if(!o.excluded&&!o.isGK&&game.time>=o.stunUntil) press=Math.min(press,dist(o,p)); }
@@ -666,7 +677,8 @@ export function doShoot(p,power,lob,aimZ,o){
   // QUANTO È LIBERO CHI TIRA. Un difensore davanti con il braccio alto (tra il tiratore e la porta) rende il tiro molto più
   // difficile; chi tira subito dopo aver ricevuto, senza nessuno addosso, è stato "liberato" dal passaggio e tira meglio.
   const dPorta=Math.hypot(gx-p.x,p.z), q=situazioneTiro(p);
-  const errBase=(1+0.75*q.marcato)*(q.liberato?0.8:1)*(1+Math.max(0,dPorta-7)*0.3)*1.08*0.27*MIRA.globale*(1+(1-p.stamina)*1.3)*(classico?1:1.3)*mira(p.s.pre)*(1+clamp(1.4-press,0,1)*0.9*(1.45-0.9*elev))*(o.volo?1.15:1)*(p.fakeUntil>game.time?0.65:1);
+  const chiuso=o.girata?GIRATA_TIRO.chiuso:aggira?AGGIRA.chiuso:1;
+  const errBase=(1+0.75*q.marcato*chiuso)*(q.liberato?0.8:1)*(1+Math.max(0,dPorta-7)*0.3)*1.08*0.27*MIRA.globale*(1+(1-p.stamina)*1.3)*(o.girata?GIRATA_TIRO.errore:classico?1:1.3)*mira(p.s.pre)*(1+clamp(1.4-press,0,1)*0.9*(1.45-0.9*elev)*chiuso)*(o.volo?1.15:1)*(p.fakeUntil>game.time?0.65:1);
   // Mano: dal lato destro della vasca tira meglio un mancino, dal sinistro un destro (angolo migliore sulla porta)
   // MIRA CONTRO FORZA (Berlino 2018: in parità i gol sono stati tirati in media più piano dei tiri sbagliati): oltre l'80% della
   // forza la mira peggiora un poco (fino a +35% di errore al massimo); il rigore è escluso
@@ -676,7 +688,7 @@ export function doShoot(p,power,lob,aimZ,o){
   // errore di lato × PALOMBELLA.errore e in lunghezza (troppo lunga sopra la traversa, troppo corta in mano al portiere che rientra)
   // con il fattore PALOMBELLA.erroreAlto al posto di 0,35. Prima con il portiere fuori dai pali entrava quasi sempre.
   // Velocità al rilascio, 22,8 ± 2,4 m/s a tutta forza per il tiro classico.
-  const vMax=(22.8+(p.s.pot-75)*0.16)*(classico?1:tipo==='colonnello'?0.9:tipo==='schizzo'?0.82:0.85);
+  const vMax=(22.8+(p.s.pot-75)*0.16)*(classico?1:o.girata?GIRATA_TIRO.forza:tipo==='colonnello'?0.9:tipo==='schizzo'?0.82:0.85);
   const spd = vMax*(0.5+0.5*power)*(0.75+0.25*p.stamina)*(o.torsione?0.92:1);
   const W0=puntoStacco(p),origine=W0?{x:W0[0],y:Math.max(0.3,W0[1]),z:W0[2]}:{x:p.x+p.fx*0.25,y:1,z:p.z+p.fz*0.25};
   const gestoOrdinario=(tipo==='shot'||tipo==='polso') && !lob && !game.penalty && !o.mira && !o.volo && !o.speciale && !o.torsione && !o.tapIn;      // v1.34: il tap-in non è un tiro teso
@@ -724,7 +736,7 @@ export function doShoot(p,power,lob,aimZ,o){
   if(!p.isGK){ const s=diSchiena(p.act?.kind||tipo),l=Math.hypot(gx-p.x,az-p.z)||1; p.dopoTiro={t:0,ora:game.time,atto:p.act||null,fx:s?p.fx:(gx-p.x)/l,fz:s?p.fz:(az-p.z)/l}; }      // v1.77: il corpo resta lì (fisica.js, DOPO_TIRO)
   const profilo=profiloTraiettoria({...origine,gx,ay,az,velocita:spd,lob,rimbalzo:!!o.rimbalzo,gkX:gk.x});
   launch(p,profilo.tx,profilo.ty,profilo.tz,profilo.t,'shot',profilo.giri);
-  ball.varianteTiro=variante;
+  ball.varianteTiro=variante; ball.aggirato=aggira;
   if(tiroTeso){
     ball.tracciaSottoBraccio={revisione:ball.revisioneTiro,dir:t.dir,punto:[ball.x,ball.y,ball.z]};
   }
@@ -739,7 +751,7 @@ export function doShoot(p,power,lob,aimZ,o){
   if(profilo.rimbalzo&&ball.raccordoVista)ball.raccordoVista.durata=.08;
   // sorpresa per portiere e muro: il polso parte senza caricare (ancora di più dopo una finta); con la torsione il portiere
   // si sposta verso il primo palo e la palla va sull'altro
-  ball.sorpresa = o.tapIn ? 0.1 : o.polso ? (o.dopoFinta?0.26:0.15) : o.torsione ? 0.08 : o.volo ? 0.06 : o.speciale==='schizzo' ? 0.14 : o.speciale==='colonnello' ? 0.1 : 0;
+  ball.sorpresa = o.girata ? GIRATA_TIRO.sorpresa : o.tapIn ? 0.1 : o.polso ? (o.dopoFinta?0.26:0.15) : o.torsione ? 0.08 : o.volo ? 0.06 : o.speciale==='schizzo' ? 0.14 : o.speciale==='colonnello' ? 0.1 : 0;
   // FIRMA (v0.55, finte.js): la finta personale chiusa con il suo seguito tipico spiazza un po' di più portiere e muro
   { const seguito=lob?'lob':o.tapIn?null:o.polso?'polso':o.volo||o.speciale?null:'shot'; ball.firma=!!seguito&&firma(p,seguito); if(ball.firma){ ball.sorpresa+=FIRMA.sorpresa; p.ultimaFintaT=-9; } }
   ball.elevazione=elev;

@@ -20,6 +20,8 @@ import { camera } from './grafica/scena.js';
 import { direzioneSulCampo } from './grafica/direzione-camera.js';
 import { ALZA_TIRA, CARICHE, PRESA, RADDOPPIO } from './taratura.js';
 import { annullaGiro, giroDopo, miraDaGiro } from './giro-ricezione.js';
+import { girataPossibile, tiraGirata } from './girata-tiro.js';
+import { comandoInUso } from './comando-in-uso.js';
 export let tapT=-9, pendingQuick=null;
 // v0.75: il tocco tira di polso; tenere prepara e finta, lasciare tira.
 export const TIRO_POLSO=TIRO_COMANDO.polso;
@@ -39,7 +41,7 @@ function annullaTiroTenuto(){
   if(tiroTenuto){
     const p=tiroTenuto.p;
     if(p.act===tiroTenuto.act||!p.act){p.act=null;p.fintaPronto=0;}
-    p.charging=false; p.chargeT=0;
+    p.charging=false; p.chargeT=0; p.girataPronta=false;
   }
   tiroTenuto=null;
 }
@@ -90,37 +92,43 @@ function verificaIntenzione(){
 // interrompe per un vecchio rilascio. Finta e tiro condividono la stessa tenuta.
 function aggiornaTiroTenuto(p,dt,passa,lob,dopoGiro=false){
   if((pressed('shoot')||dopoGiro&&inp.shoot)&&tiroLecito(p)&&(!p.act||p.act.done)){
+    // v2.25 GIRATA DI SCHIENA (girata-tiro.js): con il controller RB tenuto e X, subito; con il dito e la tastiera un tocco di TIRO quando è oro
+    const girata=girataPossibile(p), pad=comandoInUso()==='pad';
+    if(girata&&pad&&inp.precisione){ annullaTiroTenuto(); tapT=game.time; tiraGirata(p,Math.abs(inp.z)>.3?inp.z:null); return true; }
     tiroTenuto={p,possT:game.possT,epoch:inputEpoch,numero:p.num,scheda:p.scheda,avvio:occasioneControfuga(p),
       prossimaFinta:game.time+TIRO_COMANDO.primaFinta/GESTO,act:null,
       // v1.13 ALZA E TIRA (ALZA_TIRA): con il tiro libero da fuori i 6 m il tiro diretto è un solo movimento (niente finte)
-      alzaTira:!!p.freeThrow&&!tiroLiberoVietato(p),t0:game.time};
-    p.act=null;p.fintaPronto=0;p.charging=true;p.chargeT=0;p.mira0=0;
+      alzaTira:!!p.freeThrow&&!tiroLiberoVietato(p),t0:game.time,girata:girata&&!pad};
+    p.girataPronta=girata&&!pad;p.act=null;p.fintaPronto=0;p.charging=true;p.chargeT=0;p.mira0=0;
   }
   if(!tiroTenuto)return false;
   if(tiroTenuto.p!==p)return false;
   if(!tenutaValida(tiroTenuto)||passa||lob||pressed('cmd')||(!inp.shoot&&!released('shoot'))){ annullaTiroTenuto();return false; }
   const c=tiroTenuto,aimZ=Math.abs(inp.z)>.3?inp.z:null;
+  if(p.chargeT>=TIRO_POLSO)p.girataPronta=false;      // tenuto: è il tiro di sempre
   p.charging=true;p.chargeT=Math.min(TIRO_COMANDO.carica,p.chargeT+(inp.shoot?Math.max(0,dt)*GESTO:0));      // v1.57: la carica corre con i gesti
   if(!p.mira0&&aimZ!==null)p.mira0=Math.sign(aimZ);
   if(released('shoot')){
     const carica=p.chargeT,kind=shotKind(p),dopoFinta=game.time<(p.fintaFino||0);
     if(p.act===c.act)p.act=null;
-    tiroTenuto=null;p.voloPronto=false;pendingQuick=null;tapT=game.time;
+    tiroTenuto=null;p.girataPronta=false;p.voloPronto=false;pendingQuick=null;tapT=game.time;
     // v0.94: il tocco conserva schizzo/colonnello dalla controfuga iniziale;
     // altrimenti, dentro l'area, sceglie la palombella con il portiere fuori.
     // TIRO tenuto prepara sempre il tiro normale; PALOMB. è la scelta esplicita.
     if(carica<TIRO_POLSO){
+      if(c.girata){ p.charging=false; p.chargeT=0; if(girataPossibile(p)&&tiraGirata(p,aimZ)) return true; p.charging=true; p.chargeT=carica; }
       const scelta=sceltaTiroArea(p,{avvio:c.avvio});
       if(scelta==='lob'){ palombella(p,aimZ); return true; }
       if(scelta){ tiroSpeciale(p,scelta,aimZ); return true; }
       // Il polso rimane utile vicino alla porta: meno potenza, stessa mira.
-      const pw=.42;p.chargeT=pw*TIRO_COMANDO.carica;
+      // Beduina, sciarpa e girata hanno il loro gesto: tempi e forza di prima.
+      const schiena=diSchiena(kind),pw=schiena?CARICHE.potenzaSchiena:CARICHE.potenzaPolso;p.chargeT=pw*TIRO_COMANDO.carica;
       // v1.11 (CARICHE): il tempo del dito sul tasto conta nella carica, che dura almeno CARICHE.polso (prima sempre 0,04 s dopo il rilascio)
-      startAct(p,diSchiena(kind)?kind:'polso',Math.max(CARICHE.tocco,CARICHE.polso-carica),()=>doShoot(p,pw,false,aimZ,{polso:true,dopoFinta}),null,miraComandoZ(aimZ));
+      startAct(p,schiena?kind:'polso',schiena?Math.max(CARICHE.tocco,.15-carica):Math.max(CARICHE.rilascio,CARICHE.polso-carica),()=>doShoot(p,pw,false,aimZ,{polso:true,dopoFinta}),null,miraComandoZ(aimZ));
     }else{
       const pw=Math.min(1,carica/TIRO_COMANDO.carica);
       const torsione=kind==='shot'&&((p.mira0&&aimZ!==null&&Math.sign(aimZ)!==p.mira0)||inp.sprint);
-      startAct(p,torsione?'torsione':kind,0,()=>doShoot(p,pw,false,aimZ,{torsione}),null,miraComandoZ(aimZ));
+      startAct(p,torsione?'torsione':kind,diSchiena(kind)||c.alzaTira?0:CARICHE.tenuta,()=>doShoot(p,pw,false,aimZ,{torsione}),null,miraComandoZ(aimZ));
     }
     return true;
   }
@@ -173,7 +181,7 @@ export function humanControl(p,dt){
   const hasBall = ball.holder===p;
   verificaIntenzione();
   let passa=pressed('pass'), lob=pressed('lob'), ix=inp.x, iz=inp.z;
-  if(hasBall&&inp.toccoSprint&&!giroDopo(p)) iniziaScarto(p,ix,iz);      // v1.84: dribbling o sforbiciata (v2.03: non mentre finisce il giro con la palla)
+  if(hasBall&&inp.toccoSprint&&!giroDopo(p)&&!(inp.precisione&&girataPossibile(p))) iniziaScarto(p,ix,iz);      // v1.84: dribbling o sforbiciata (v2.03: non mentre finisce il giro con la palla)
   const scarico=inp.scaricoTouch;
   if(scarico?.p===p&&scarico.possT===game.possT&&tiroTenuto?.p===p&&released('shoot')){
     const mira=direzioneSulCampo(camera,scarico.x,scarico.y,{});

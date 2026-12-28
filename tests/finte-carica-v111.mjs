@@ -86,7 +86,8 @@ for (const frame of [1, 3, 9]) {
     return a ? { kind: a.kind, wind: +a.wind.toFixed(3), tenuto: +(g.time - a.t - t0).toFixed(3) } : null;
   }, frame));
 }
-prova(tocchi.every(x => x?.kind === 'polso' && x.wind >= 0.04 - 1e-6 && x.wind <= 0.15 + 1e-6 && x.tenuto + x.wind >= 0.15 - 1 / 60 - 1e-6 && x.tenuto + x.wind <= 0.15 + 2 / 60 + 1e-6 || x?.kind === 'polso' && x.tenuto >= 0.11 && Math.abs(x.wind - 0.04) < 1e-6),
+// v2.26 (Ale: «il movimento dovrebbe almeno portare il pallone dietro la testa»): 0,30 s in tutto e almeno 0,24 dal rilascio (prima 0,15 e 0,04)
+prova(tocchi.every(x => x?.kind === 'polso' && x.wind >= 0.24 - 1e-6 && x.wind <= 0.30 + 1e-6 && x.tenuto + x.wind >= 0.30 - 1 / 60 - 1e-6 && (x.tenuto + x.wind <= 0.30 + 2 / 60 + 1e-6 || Math.abs(x.wind - 0.24) < 1e-6)),
   `giocatore: TIRO toccato, il tempo sul tasto conta nella carica (${tocchi.map(x => x && `tenuto ${x.tenuto} s + carica ${x.wind} s`).join('; ')})`);
 
 // 2. FINTA NELLA CARICA del computer

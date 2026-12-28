@@ -43,6 +43,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   - Passaggio rovesciato (`ROVESCIATO`, `ROVESCIATO_VISTA`): il braccio va sopra la testa, busto e nuoto non si girano; arriva fino a 7 m, un po’ meno preciso e meno forte, sempre alla mano. Raro dalla v1.89: 147 a partita erano troppi (Ale).
   - Chi passa guarda il compagno (v1.89, `frontePassaggio`, `PASSAGGI.guarda`): vicino alla porta il corpo resta verso la porta se il compagno è entro 60° dal petto, altrimenti gira quanto basta per averlo lì. Busto e testa fanno il resto.
   - Stacco sul dorso (`STACCO`, `DORSO`): il centroboa spinge con le gambe a circa 1,9 m/s guardando la palla; il contatto con il marcatore non lo frena.
+  - Girata di schiena da fuori (v2.25, dalle partite vere; `GIRATA_TIRO`, disegno `girataTiro` e `GIRATA_VISTA` in `grafica/schiena-vista.js`): la mano prende la palla sull’acqua, la porta di lato a braccio quasi teso, poco sopra la spalla, con il palmo verso la porta e il gomito alto; l’altro braccio si apre in alto; il corpo esce fino al costume e gira da una parte sola, quella del braccio che tira, sotto la palla ferma; la palla parte a circa 60 cm d’acqua, di lato a chi marca, con il petto ancora a 105-130° dalla porta; poi il corpo finisce il giro e il braccio scende davanti, lontano dalla testa del difensore. L’avambraccio segue il gomito disegnato (`avambraccioNaturale` in `grafica/corpo.js`, solo per questo gesto). Prova `npm run girata-tiro`.
   - Mezza rotazione (`MEZZA_ROTAZIONE`): 0,5 s, solo se il marcatore non è fra il centroboa e la porta.
 - Due modi di passare (v0.79, Ale; `tipoPassaggio`, `PASSAGGI`): morbido sull'acqua 0,3 m davanti al compagno (6,5-9 m/s, errore
   ×0,6) nella circolazione tranquilla con la linea libera; alto e teso alla mano (11-15,5 m/s) con l'uomo in più, negli ultimi 8 s,
@@ -102,7 +103,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   indietro, palla quasi ferma 0,14 s: il portiere abbocca una volta e mezza più spesso, salta fino a 22 cm nel disegno e ricade in
   0,6 s, per 0,9 s para 0,4 in meno); solo polso (braccio alto, accenno sull’articolazione fra mano e avambraccio). Negli stili di Ale il braccio del marchio
   vale in ogni finta (`braccioFisso`). Nove stili nelle 24 rose, dal 7 al 14% dei giocatori. CARICHE da dritti: passaggio del
-  computer 0,15 s (dal nuoto 0,25), del giocatore 0,15 s, tiro di polso 0,15 s (prima 0,08, 0,18, 0,05 e 0,04). Il tocco di TIRO del
+  computer 0,15 s (dal nuoto 0,25), del giocatore 0,15 s, tiro di polso 0,15 s (prima 0,08, 0,18, 0,05 e 0,04; il tiro di polso 0,30 dalla v2.26). Il tocco di TIRO del
   giocatore non finta (confermato da Ale l'8/12). Prova `npm run finte-carica`, foglio `npm run finte-stili`.
   v1.13 (Ale, 8/12: «secondo me il tiro fintato è più frequente, a volte capita che si finta e poi si passa la palla anziché tirare ma
   non saprei come gestirla»): quote della finta nella carica circa ×1,4 (dietro la testa 95, mezza 75, larga, a raffica e mista 70, di
@@ -456,6 +457,30 @@ Ale, con una foto del replay: «Si ripropone ogni tanto questo avvitamento a des
 Richiesta di Ale: dopo il tiro il corpo non si chiude né a destra né a sinistra, al massimo va in avanti. Vale per ogni tiro verso la porta: normale, tenuta di TIRO, torsione, tiro di polso, al volo, rigore, palombella, colonnello e schizzo. Beduina, sciarpa e rovesciata, tirate di spalle, conservano il loro gesto. Dal rilascio in poi le spalle e le anche disegnate si fermano di fronte alla porta, con un margine di circa 3° (`chiusuraFrontale` e `ancheFrontali` in `grafica/tiro-plask-vista.js`). Nei tiri procedurali la torsione del busto al rilascio è quella del tiro normale, 0,035 rad (`TIRO_AVANTI` in `grafica/pose.js`). La mano che tira accompagna verso la porta e resta dal suo lato del corpo. Il giro di tutto il giocatore verso la palla, quando il gesto è finito (0,37 s dopo il rilascio), resta una regola di gioco e va verso l’apertura. A fine rigore la posa registrata non riaffiora più se chi tira aveva già tirato in azione.
 
 Nel tiro al volo dal perimetro (`TIRO_FIONDA`) la mano va incontro al pallone come nella v1.43. Al contatto continua indietro con la palla per tutta la carica del gioco: il braccio ruota fino a 0,62 rad attorno all’asse delle spalle e la spalla che tira arretra di 0,30 rad, solo verso l’apertura. Così la mano arriva a circa 46 cm dietro la linea delle spalle, contro i 22 della carica registrata. Dal culmine il braccio torna in avanti senza fermarsi e a metà frusta è di nuovo sulla posa registrata. Tempi del gioco, punto di rilascio e partita restano quelli di prima. `npm run tiro-avanti` misura i 24 tiri dopo il rilascio e i quattro tiri al volo ricevuti da un passaggio.
+
+## Il tiro attorno al braccio del difensore nella v2.27
+
+Dallo stesso video della v2.26 (Ale: «serie di finte e tiro a rimbalzo»). Non ha un comando: è il tiro dopo le finte quando davanti c’è qualcuno da aggirare, per chi gioca e per il computer.
+
+- **Quando** (`aggiraMuro` in `aggira-muro.js`, `AGGIRA` in `taratura.js`): almeno una finta da non più di 1,3 s, fra 4,5 e 8,5 m dalla porta, un difensore non spiazzato da 0,8 a 2,2 m davanti e nessuno dalla parte del braccio fino a 1,1 m. Mai con il tiro libero, in rigore o nel tocco di TIRO. Se manca una di queste cose il tiro è quello caricato della v2.26.
+- **Il gesto** (`AGGIRA_VISTA` e `AGGIRA_STACCO` in `grafica/tiro-plask-vista.js`, dentro `caricaTiro` e `staccoBraccio`): il corpo si inclina di circa 20° dalla parte del braccio che tira (nel tiro normale pende di 26° dall’altra), il braccio si allarga basso con la palla sul palmo, 44-52 cm dietro la testa, poi la frusta va di lato. Testa verso la porta.
+- **La palla** parte da dove la mano la lascia: circa 88 cm in fuori e 50 dall’acqua (nel tiro normale 32 e 88). Passa a più di 30 cm dal braccio alzato del difensore e tocca l’acqua a circa un metro dalla porta; da meno di 6 m non rimbalza e resta bassa.
+- **Dove**: se chi gioca non sceglie con la levetta, accanto al braccio dalla parte del palo vicino, oppure in diagonale quando il portiere sta da quella parte e la palla passa lo stesso di lato al difensore (`paloAggira`).
+- **Quanto rende** (stessa situazione, 330 tiri per tipo): 39 gol su 100 contro 34 del tiro normale dopo la finta; murato 3 volte contro 5. Il muro vale la metà (`AGGIRA.muro`) e l’uomo davanti disturba meno la mira (`AGGIRA.chiuso`).
+- Prova `npm run aggira-muro` (destro, mancino, vicino, lontano, computer e i quattro casi in cui non deve scattare; `-- --misura` per i numeri).
+
+## La carica del tiro nella v2.26
+
+Richiesta di Ale: «A me il tiro attuale del gioco non piace. Soprattutto quello sotto porta dove in pratica il giocatore pur stando praticamente fermo riesce a imprimere una forza pazzesca alla palla. Il movimento dovrebbe almeno portare il pallone dietro la testa per poi far partire il tiro. Stessa cosa per un tiro con le finte da fuori». Modello: il rallentatore di una partita vera, dopo una serie di finte. Vale per tiro normale, di polso (il tocco di TIRO) e in torsione, di chi gioca e del computer.
+
+- **La palla**: dalla mano com’è, sopra la spalla, il gomito scende all’altezza della spalla, l’avambraccio si apre indietro e la palla va dietro la testa in una curva sola, poco sopra l’acqua: 57-67 cm dietro (49-55 nel tocco), prima da 6 a 53. Poi solo in avanti, sempre nella mano. Punti `apre` e `dietro` di `CARICA_VISTA` in `grafica/tiro-plask-vista.js` (`caricaTiro`), rispetto alla spalla che tira, in lunghezze di braccio.
+- **Il corpo**: anche e busto si aprono di fianco alla porta mentre la palla va indietro, la spalla libera va avanti di 29-35 cm e il braccio libero si allunga sull’acqua; la testa resta verso la porta. Nella frusta il corpo torna di fronte prima del braccio, poi vale lo stacco della v2.20.
+- **Il gomito**: in fondo alla carica il braccio è lungo indietro (circa 150°, mai dritto), nella frusta si piega a 105-110° e sta davanti alla mano, allo stacco è di nuovo quasi disteso. La mano fa più strada nello stesso tempo, quindi accelera più dolce e dopo lo stacco rallenta a poco a poco (`STACCO_TIRO.carico`).
+- **I tempi** (`CARICHE` in `taratura.js`, dell’orologio del gesto): tocco di TIRO 0,30 s dalla pressione e almeno 0,24 dal rilascio, TIRO tenuto 0,20 dopo il rilascio, computer 0,26-0,34, anche dopo una finta; la sua seconda conclusione da oltre 2,2 m 0,20 (`respinta`), così la palla parte entro 0,6 s dalla presa. Dal comando allo stacco passano circa 0,3 s veri; prima 0,15-0,18 con TIRO.
+- **La forza**: il tocco di TIRO e il tiro di polso del computer sono un po’ più piani (`potenzaPolso` 0,30, era 0,42: 16 m/s invece di 17,5).
+- **Restano come prima**: alza e tira, tiro al volo, rigore, palombella, beduina, sciarpa, girata e il tocco sulla respinta entro 2,2 m, che hanno il loro gesto. Con più di 0,12 s di carica un tiro nuovo passa da solo di qui (`eTiroCaricato`).
+- Il polso resta dentro la guida delle giunture (`polsoGuida`) e l’avambraccio si gira a poco a poco, nella carica (`ritardo`) e nella frusta (`sciogliCarica`): nella prima stesura girava tutto in un fotogramma. La spalla di chi tiene la palla ferma supera la guida fino a 26° da prima di questa versione: non è peggiorata, resta da sistemare quando si ripassa quella posa.
+- Prova `npm run tiro-caricato` (destro e mancino: tocco, tenuto, dopo le finte, computer, respinta; `-- --misura` per i numeri).
 
 ## Lo stacco della palla nella v2.20
 

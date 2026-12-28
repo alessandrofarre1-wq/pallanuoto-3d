@@ -93,7 +93,7 @@ for(const lato of ['D','S']){
  const p={fx:1,fz:0,uid:1,num:5,scheda:{},charging:true,act:null,isGK:false},T={manoS,oriz:0,alzataTiro:1};
  let totale,avambraccio,rimasto,prima,giroIniziale,maxPassoPreparazione=0;
  for(let f=0;f<=126;f++){
-  if(f===91){p.charging=false;p.act={kind:'shot',t:0,wind:.18,frusta:.18};}
+  if(f===91){p.charging=false;p.act={kind:'shot',t:0,wind:.18,frusta:.18,caricaVista:false};}      // v2.26: qui solo il palmo della ripresa; la carica ha il suo (tests/tiro-caricato-v226.mjs)
   if(p.act){p.act.t=(f-90)/100;p.act.done=f>=126;}
   J.sR=[0,.45,.2];J.sL=[0,.45,-.2];
   applicaTiroRegistrato(R,p,T,J,{gameTime:f/100,hold:!p.act?.done,carica:1,caricaIngresso:1},.01);
@@ -127,12 +127,14 @@ console.log('Presa GLB al tiro (gradi):',JSON.stringify(misuraPresa));
 
 // Confronta la posa neutra e quella mirata allo stesso istante: il movimento
 // della clip è identico nei campioni e si può misurare la sola guida del polso.
-function campionaMira(lato,dir,kind,scelta,rilascio=null){
+function campionaMira(lato,dir,gesto,scelta,rilascio=null){
  const R=model(true),C=R.corpo,mano=C.ossa['mano'+lato],indice=mano.getObjectByName(lato==='D'?'rightHandIndex3':'leftHandIndex3');
  R.g.rotation.y=dir===1?0:Math.PI;
  const T={manoS:lato==='S',oriz:0,alzataTiro:1};
  const J=Object.fromEntries(['hip','chest','head','sR','sL','eR','eL','hR','hL','kR','kL','fR','fL'].map(k=>[k,[0,0,0]]));
- const atto={kind,latoTiroZ:scelta,wind:kind==='torsione'?0:.18,frusta:kind==='polso'?.11:.18,t:0,done:false};
+ // tempi del gioco: tocco di TIRO (v2.26: carica .24, frusta .15) e tocco sulla respinta (.04 e .11, senza carica)
+ const [wind,frusta]={torsione:[0,.18],polso:[.24,.15],respinta:[.04,.11]}[gesto]||[.18,.18],kind=gesto==='respinta'?'polso':gesto;
+ const atto={kind,latoTiroZ:scelta,wind,frusta,t:0,done:false};
  const p={fx:dir,fz:0,team:{dir},uid:4,num:5,scheda:{},charging:false,act:atto};
  const radice=C.ossa.bacino.position.clone(),base=C.tiroRegistrato.nodi.map(n=>n.osso.quaternion.clone());
  const campioni=[];
@@ -159,7 +161,7 @@ function campionaMira(lato,dir,kind,scelta,rilascio=null){
  return campioni;
 }
 let massimoMira=0,mezzaMira=0,passoMira=0;
-for(const lato of ['D','S'])for(const dir of [1,-1])for(const kind of ['shot','polso','torsione']){
+for(const lato of ['D','S'])for(const dir of [1,-1])for(const kind of ['shot','polso','respinta','torsione']){
  const senza=campionaMira(lato,dir,kind,null),centro=campionaMira(lato,dir,kind,0);
  if(kind==='shot') {
   const chiusura=senza.filter(f=>f.dal>=0);

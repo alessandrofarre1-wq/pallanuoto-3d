@@ -41,6 +41,7 @@ for(const manoS of [false,true]){
   assert.ok(indice,'dito indice');
   for(let i=0;i<=fine;i++){
     atto.t=i*DT;atto.done=i>=stacco;
+    J.sR=[0,.45,.2];J.sL=[0,.45,-.2];      // le spalle del gioco, ricalcolate a ogni fotogramma (il disegno le riscrive)
     applicaTiroRegistrato(R,p,T,J,{gameTime:2+atto.t,hold:!atto.done,carica:1,caricaIngresso:1},DT);
     R.g.updateMatrixWorld(true);
     const S=P(brac),E=P(avam),H=P(mano),M=misuraGiunture(leggiCorpo(C));
@@ -76,8 +77,8 @@ for(const manoS of [false,true]){
   ok(presa>12,'prima dello stacco le dita tengono la palla ('+lato+'): '+presa.toFixed(0));
   ok(Math.max(...dopo)<8,'a palla partita le dita sono aperte ('+lato+'): '+Math.max(...dopo).toFixed(0));
   // 6. guida delle giunture: nella frusta la spalla non gira su se stessa più del suo limite o di quanto girava già nella posa caricata della
-  // ripresa, e nessun'altra giuntura del braccio che tira esce dai limiti dalla frusta alla fine del gesto
-  const giro0=Math.abs(Q[inizio].gira)||0,tetto=Math.max(GIUNTURE.spalla.gira,giro0)+GIUNTURE.margine;      // la tolleranza della guida
+  // ripresa (v2.26: letta prima della carica, che porta la palla dietro la testa a braccio quasi disteso), e nessun'altra giuntura del braccio che tira esce dai limiti dalla frusta alla fine del gesto
+  const giro0=Math.abs(Q[0].gira)||0,tetto=Math.max(GIUNTURE.spalla.gira,giro0)+GIUNTURE.margine;      // la tolleranza della guida
   let giroMassimo=0;
   for(let i=inizio;i<=fine;i++){
     if(Number.isFinite(Q[i].gira))giroMassimo=Math.max(giroMassimo,Math.abs(Q[i].gira));

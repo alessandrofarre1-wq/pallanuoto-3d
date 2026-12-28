@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { CARICHE } from '../src/taratura.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});
@@ -148,7 +149,7 @@ try{
     assert.equal(s.gesto,'polso',canale+': tocco e rilascio avviano il polso');assert.equal(s.finte,0);
     await frame(24);s=await stato();
     assert.equal(s.lanci.length,1,canale+': un solo tiro reale');assert.equal(s.lanci[0].kind,'shot');
-    assert.equal(s.lanci[0].potenza,.42);assert.ok(s.lanci[0].libera&&s.lanci[0].velocita>10,canale+': palla lanciata davvero');
+    assert.equal(s.lanci[0].potenza,CARICHE.potenzaPolso);assert.ok(s.lanci[0].libera&&s.lanci[0].velocita>10,canale+': palla lanciata davvero');
 
     await prepara();const prima=await stato();await premi(canale,true);await frame(12);s=await stato();
     assert.ok(s.carica>0&&s.carica<.9,canale+': preparazione progressiva');

@@ -11,7 +11,10 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
-- [v2.25 — Le voci della partita](versioni/v225-telecronaca-in-diretta.md).
+- [v2.28 — Le voci della partita](versioni/v228-telecronaca-in-diretta.md).
+- [v2.27 — Finte e tiro a rimbalzo attorno al braccio](versioni/v227-attorno-al-braccio.md).
+- [v2.26 — Ogni tiro si carica dietro la testa](versioni/v226-tiro-caricato.md).
+- [v2.25 — La girata di schiena da fuori e i giocatori con estro](versioni/v225-girata-di-schiena.md).
 - [v2.24 — Difensore e portiere mentre l’avversario tira](versioni/v224-difesa-sul-tiro.md).
 - [v2.23 — L’alza e tira dalle partite vere](versioni/v223-alza-tira.md).
 - [v2.22 — La voce di chi tira, segna e para](versioni/v222-telecronaca-in-vasca.md).

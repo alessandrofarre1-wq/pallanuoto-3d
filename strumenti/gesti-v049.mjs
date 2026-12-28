@@ -76,7 +76,11 @@ try{
    const dalGioco=righe.filter(x=>x.tipo==='shot'&&x.mano===mano),dalVideo=righe.filter(x=>x.tipo==='shot+video'&&x.mano===mano);
    dalGioco.forEach((x,i)=>{if(x.t>=.5&&x.fase!=='riposo')for(const k of ['torso','elbow','wrist'])assert.ok(Math.abs(x[k]-dalVideo[i][k])<1.5,`tiro dal video uguale a quello del gioco dal braccio carico alla chiusura: ${k} ${mano} a ${x.t.toFixed(2)} s, ${x[k].toFixed(1)} e ${dalVideo[i][k].toFixed(1)}`);});
    const tiro=misure['shot'+mano],nuoto=misure['nuoto'+mano];
-   assert.ok(tiro.carica.elbow>=55&&tiro.carica.elbow<=115,'gomito piegato in carica '+mano);
+   // v2.26 (Ale: «portare il pallone dietro la testa»): in fondo alla carica il braccio è lungo indietro, mai dritto; nella frusta il gomito si piega e
+   // sta davanti alla mano, poi si apre. Prima il gomito restava a 99° dalla carica allo stacco
+   assert.ok(tiro.carica.elbow>=55&&tiro.carica.elbow<=155,`in fondo alla carica il braccio è lungo ma non dritto ${mano}: ${tiro.carica.elbow}`);
+   const frusta=dalGioco.filter(x=>x.fase==='carica'&&x.t>tiro.carica.t).map(x=>x.elbow);
+   assert.ok(Math.min(...frusta)>=55&&Math.min(...frusta)<=115,`gomito piegato nella frusta ${mano}: ${Math.min(...frusta)}`);
    assert.ok(Math.max(...tiro.torsione.map(Math.abs))>=25,'torace distinto dal bacino '+mano);
    assert.ok(tiro.polsoConSegno[1]-tiro.polsoConSegno[0]>=25,'polso articolato '+mano);
    assert.ok(nuoto.gomito[0]<100&&nuoto.gomito[1]>140,'recupero piegato e ingresso esteso '+mano);

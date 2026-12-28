@@ -1,5 +1,5 @@
 // Fatti della stessa conclusione, condivisi dalla fascia replay e dall'annuncio del gol.
-const gesti = {beduina:'BEDUINA', schizzo:'SCHIZZO', colonnello:'COLONNELLO', rovesciata:'ROVESCIATA', sciarpa:'SCIARPA'};
+const gesti = {beduina:'BEDUINA', schizzo:'SCHIZZO', colonnello:'COLONNELLO', rovesciata:'ROVESCIATA', sciarpa:'SCIARPA', girataTiro:'GIRATA'};
 const controtempi = {
   controtempoRitmo: 'Lascia partire il tiro in controtempo!',
   controtempoLato: 'Tiro sul lato che il portiere sta lasciando.',
