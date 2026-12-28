@@ -535,6 +535,8 @@ pose, i movimenti dei video, la molla degli arti e le esultanze. Vale per tutti,
 - Fuori dal regime esatto braccio e avambraccio non vanno più svelti di `massimo`: chi passava e ripartiva a nuoto muoveva il gomito a 17 m/s.
 - La mano **vuota** (`vuota`: palla partita, nessuna in arrivo) ha un limite suo, più stretto: a rigore finito il polso girava di 30 gradi in un fotogramma. Con la palla
   in mano no: provato, la palla passava davanti alla faccia e il polso si piegava troppo.
+- Chi si alza dal nuoto e prende la palla parte dalle braccia che si vedevano (`fisse` in `palla-video.js`). Non chi la aspetta per tirarla al volo: il braccio è già
+  alzato e parte subito, se no la palla gli passa a 29 cm dal centro della testa invece di 39 (`npm run scivolo-fianco`).
 - La palla in mano è disegnata dopo, sul palmo: segue la mano. `p.J`, `p.ballW` e la partita non cambiano.
 - Chi si alza dal nuoto per prendere la palla muove le braccia insieme al corpo (`alzata` in `palla-video.js`), partendo dalle braccia che si vedevano (`fisse`); il
   braccio che il gioco alza a murare resta sempre quello del gioco.

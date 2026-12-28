@@ -217,7 +217,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   if(attivo&&stato!==s.stato){
     const nuovo=s.peso===0&&!s.soloGambe||!s.stato;      // dalle sole gambe si mescola come da ogni altro movimento: le gambe non saltano
     if(!nuovo){for(let i=0;i<s.pose.length;i++)s.da[i].copy(s.pose[i]);s.daOrma.set(s.orma);}
-    s.mix=nuovo?1:0;s.durata=K.mescola[stato];if(nuovo){s.psi=s.resto=0;s.parte=true;}
+    s.mix=nuovo?1:0;s.durata=K.mescola[stato];if(nuovo){s.psi=s.resto=0;s.parte=!T.preparaAlVolo&&!(T.saleVolo>0);if(!s.parte)s.viva=1;}
     if(stato==='tiene'||stato==='aspetta'||stato==='marca'){if(stato==='tiene'){s.protetta=protegge;s.avanti=0;s.pompa=pompa;}if(!nuovo)s.fase=faseVicina(s,stato!=='tiene'?stato:protegge>.5?'protetta':'fronte',lato<0)-(stato==='tiene'&&protegge>.5?V.fase:0);}
     else s.f=0;
     s.stato=stato;
@@ -322,7 +322,8 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   R.g.updateWorldMatrix(true,true);
   for(const nodo of s.nodi)nodo.osso.getWorldQuaternion(s.gioco[nodo.index]);
   // v2.36: un movimento che entra parte dalle braccia che si vedevano, tenute ferme (`fisse`, rispetto alla figura). Prima partiva dalla posa del nuoto, che
-  // intanto continuava a cambiare: la differenza passava il mezzo giro e il braccio faceva il giro lungo in tre fotogrammi. Chi smette torna alla posa di adesso
+  // intanto continuava a cambiare: la differenza passava il mezzo giro e il braccio faceva il giro lungo in tre fotogrammi. Chi smette torna alla posa di adesso.
+  // Non chi aspettava la palla per tirarla al volo: il braccio è già alzato e parte subito, da fermo la palla gli passava a 29 cm dal centro della testa
   if(s.parte){s.parte=false;s.viva=0;qf.copy(base).invert();for(const nodo of s.nodi)if(BRACCIO.test(nodo.nome))s.fisse[nodo.index].copy(qf).multiply(s.gioco[nodo.index]);}
   else s.viva=corpo&&pesoBraccia<1?s.viva:corpo?1:verso(s.viva,1,dt/V.esce);
   // Il braccio lasciato al gioco (`mani` a 0: quello alzato a murare) è sempre quello di adesso
