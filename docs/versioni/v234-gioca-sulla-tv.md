@@ -1,4 +1,4 @@
-# v2.33 · Gioca sulla TV
+# v2.34 · Gioca sulla TV
 
 Apri **Gioca sulla TV** nel browser del televisore e inquadra il QR. Puoi anche inserire il codice di otto caratteri. Sul telefono si usano touch o gamepad, oppure si collega un gamepad direttamente a una TV compatibile.
 Con WebGL2 la vasca viene disegnata sulla TV. In assenza di WebGL2 il telefono trasmette vasca, tabellone e audio di gioco via WebRTC. La risoluzione in questo caso dipende dal telefono.
