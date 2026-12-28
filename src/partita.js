@@ -164,7 +164,7 @@ function aggiornaMovimentiSuFallo(dt){
 export function aggiornaRigoriFinali(dt){
   const serie=game.rigoriFinali;
   if(serie.fase==='attesa'){
-    if(game.arcade) seguiArcade();
+    if(game.arcade) seguiArcade(dt);
     aggiornaGiocoFermo(dt);
     if(ball.state==='dead') updateBall(dt);
     serie.attesa-=dt;
@@ -175,7 +175,7 @@ export function aggiornaRigoriFinali(dt){
   if(!s){ concludiRigoreFinale(false,'fuori'); return; }
   serie.tempoTiro+=dt; game.penT=serie.tempoTiro;
   updateActs(dt);
-  seguiArcade();      // v1.18: rigore con il mirino anche nella serie finale (rigore-arcade.js)
+  seguiArcade(dt);      // v1.18: rigore con il mirino anche nella serie finale (rigore-arcade.js)
   if(serie.fase!=='tiro') return;
   // Solo il gesto e il volo della palla avanzano: cronometri, espulsioni, cambi e recupero restano fermi.
   for(const p of allPlayers){ p.vx=p.vz=0; p.oriz=Math.max(0,(p.oriz||0)-dt/0.25); }
@@ -275,7 +275,7 @@ function passo(dt){
   for(let i=0;i<4;i++) if(pressed('p'+(i+1))) callPlay(i);
   updateActs(dt);
   if(game.state!=='play') return;
-  seguiArcade();      // v1.18: rigore con il mirino (rigore-arcade.js)
+  seguiArcade(dt);      // v1.18: rigore con il mirino (rigore-arcade.js)
   if(game.penalty){
     const s=game.penalty;
     if(ball.holder!==s) game.penalty=null;
@@ -283,7 +283,7 @@ function passo(dt){
       game.penT+=dt;
       for(const p of allPlayers) if(!p.excluded) movePlayer(p,0,0,false,dt);
       if(rigoreArcade(s)){
-        if(aggiornaArcade(dt,{scaduto:'tira'})==='controfallo'){ controfalloRigore(s); chiudiArcade(); return; }
+        aggiornaArcade(dt,{scaduto:'tira'});      // v2.29: il movimento non si ferma mai, quindi niente controfallo
       } else if(s.team.human){
         setCtrl(s);
         if(inp.shoot){ s.charging=true; s.chargeT=Math.min(0.9,s.chargeT+dt); }

@@ -21,11 +21,17 @@ Dopo due campioni visibili il portiere stima dove e quando incontrerà il pallon
 
 Se ha già accorciato l'angolo e vede che il pallone scenderà a portata, può prendere una spinta ulteriore verso il tiratore fino a 68 cm, secondo il tempo disponibile. Il contatto prima dello schizzo richiede che mano e pallone si incontrino davvero. Altrimenti la fisica dell'acqua decide il rimbalzo e inizia la lettura del nuovo volo. Dopo la raccolta la palla può ripartire dalla mano in aria. Per registrare un nuovo schizzo occorrono un nuovo contatto con l’acqua e la successiva risalita. Per un portiere impegnato su una palombella rimane possibile una conclusione alle sue spalle.
 
-### Rigori dai cinque metri (v2.02)
+### Rigori dai cinque metri (v2.29, `RIGORE_ARCADE`)
 
-La camera guarda la porta da dietro il tiratore in entrambi i ruoli. Il portiere controllato dal giocatore aspetta sulla linea a mani basse. Il suo cerchietto indica dove vuole tuffarsi. Può cambiare scelta fino al distacco del pallone. Al distacco parte la spinta. Il tempo passato sullo stesso settore permette al portiere di prepararsi sulla linea. Una correzione di lato o altezza all’ultimo istante richiede il suo tempo di reazione. Il tiratore del computer sceglie il proprio bersaglio prima di conoscere la decisione di chi para.
+La camera guarda la porta da dietro il tiratore in entrambi i ruoli e dopo l'esito resta lì 0,6 s. Il portiere controllato dal giocatore aspetta sulla linea a mani basse.
 
-Contro un tiratore umano, il portiere del computer coglie un indizio su lato e altezza dopo 0,24 s di carica. Può anticipare o reagire al volo. Un tuffo angolato si esegue a una mano. Per una presa a due mani occorrono un bersaglio raggiungibile da entrambe e il contatto effettivo con la palla. Una respinta può restare in gioco. [Prova di partita](../../tests/rigore-arcade-v118.mjs)
+- **Cerchio**: raggio da 31 cm a 20-23,5 (`cerchioMinimo`, più largo con più Posizione); si sposta a 2,2-4,6 m/s secondo i Riflessi. Se la palla passa dentro il cerchio la mano si corregge verso la palla, fuori va dove si era scelto.
+- **Gambe**: la spinta cresce dal fischio; il verde comincia 0,26 s prima che la palla lasci la mano e dura 0,16-0,38 s secondo Forza, Resistenza e fiato (`elevazione`); poi in 0,3 s il portiere ricade. Il corpo sale e scende davvero.
+- **Slancio**: dato presto arriva poco lontano e in basso con il braccio lento (salva tiri piazzati e palombelle), nel verde arriva all'incrocio con il braccio più veloce, nel calo parte in ritardo e con le braccia più basse. Senza conferma parte al distacco della palla, senza la spinta in più del verde.
+- **Lettura**: chi tira gira il busto verso il palo lontano (tanto = incrocio, poco = primo palo) fra 0,4 e 0,75 s dal via; le spalle dicono anche alto o basso. Il tiratore del computer sceglie prima di sapere cosa fa chi para: angolo alto, filo d'acqua, piazzato o palombella.
+- **Portiere del computer**: intuisce lato e altezza dalle stesse cose, 35-50% e 50-60% secondo i Riflessi, a volte resta al centro.
+
+Un tuffo angolato si esegue a una mano. Per una presa a due mani occorrono un bersaglio raggiungibile da entrambe e il contatto effettivo con la palla. Una respinta può restare in gioco. Prove: `npm run rigore-arcade`, `npm run rigore-gesto`.
 
 ## Deviazione ancora in gioco nella v1.37
 

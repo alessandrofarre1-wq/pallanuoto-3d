@@ -249,41 +249,52 @@ const miraTiro = new THREE.SpriteMaterial({depthTest:false,transparent:true,map:
 export const mirino = new THREE.Sprite(miraTiro);
 mirino.name='mira-sulla-porta';
 mirino.scale.set(0.8,0.8,1); mirino.renderOrder=6; mirino.visible=false; scene.add(mirino);
-// Il bersaglio del rigore resta leggibile anche contro i pali e sull’acqua.
-// La tacca di direzione mantiene la dimensione sullo schermo; il secondo anello
-// appartiene solo al tiratore e segue la precisione fino alla pressione di TIRO.
-function simboloRigore(pieno,bordo){
-  const map=canvasTex(64,64,ctx=>{
-    ctx.beginPath(); ctx.arc(32,32,24,0,Math.PI*2);
-    ctx.strokeStyle='#0a1c29'; ctx.lineWidth=bordo; ctx.stroke();
-    if(pieno){ ctx.fillStyle='#fff'; ctx.fill(); }
-    else { ctx.strokeStyle='#fff'; ctx.lineWidth=7; ctx.stroke(); }
+// Rigore (v2.29, Ale). Chi para vede un cerchio trasparente grande quanto la zona che copre: azzurro finché le gambe caricano, verde quando la
+// spinta è piena, giallo e poi rosso quando ricade. Chi tira vede un punto e l'anello largo quanto può sbagliare. Misure in metri sulla porta.
+const CERCHIO=.84;      // parte del disegno occupata dal cerchio
+function simboloRigore({pieno=0,linea=7,bordo=13,misura=128,fisso=false}){
+  const map=canvasTex(misura,misura,ctx=>{
+    const c=misura/2, raggio=misura*CERCHIO/2-(fisso?0:linea/2);
+    ctx.beginPath(); ctx.arc(c,c,raggio,0,Math.PI*2);
+    if(pieno){ ctx.fillStyle=`rgba(255,255,255,${pieno})`; ctx.fill(); }
+    ctx.strokeStyle='rgba(8,24,36,.75)'; ctx.lineWidth=bordo; ctx.stroke();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=linea; ctx.stroke();
   });
-  return new THREE.SpriteMaterial({map,transparent:true,sizeAttenuation:false,
-    depthTest:false,depthWrite:false,toneMapped:false,fog:false});
+  return new THREE.SpriteMaterial({map,transparent:true,sizeAttenuation:!fisso,depthTest:false,depthWrite:false,toneMapped:false,fog:false});
 }
-const puntoRigore=simboloRigore(true,10), cerchioRigore=simboloRigore(false,16);
-const precisioneRigore=new THREE.Sprite(simboloRigore(false,12));
+const puntoRigore=simboloRigore({pieno:1,linea:10,bordo:22,misura:64,fisso:true}), cerchioRigore=simboloRigore({pieno:.3,linea:11,bordo:19});
+const precisioneRigore=new THREE.Sprite(simboloRigore({linea:7,bordo:13}));
 precisioneRigore.name='anello-precisione-rigore';
 precisioneRigore.layers.set(1); precisioneRigore.renderOrder=7; precisioneRigore.visible=false;
-mirino.add(precisioneRigore);
+scene.add(precisioneRigore);
+export const COLORI_RIGORE=Object.freeze({ bianco:0xeaf8ff, azzurro:0x5cc8ff, verde:0x2dff72, giallo:0xffd23a, rosso:0xff4a3d });
+const daColore=new THREE.Color(), aColore=new THREE.Color();
+export function coloreGambe(g,colore=daColore){
+  if(!g||g.fase==='carica')return colore.setHex(COLORI_RIGORE.bianco).lerp(aColore.setHex(COLORI_RIGORE.azzurro),g?Math.min(1,g.stretto*1.4):0);
+  return g.fase==='verde'?colore.setHex(COLORI_RIGORE.verde):colore.setHex(COLORI_RIGORE.giallo).lerp(aColore.setHex(COLORI_RIGORE.rosso),g.calo);
+}
 export function aggiornaMirinoRigore(A){
+  precisioneRigore.visible=false;
   if(!A){
     if(mirino.material!==miraTiro){ mirino.material=miraTiro; mirino.layers.set(0); }
-    precisioneRigore.visible=false;
     return;
   }
-  const para=A.ruolo==='parata', diametro=para?18:8;
+  const para=A.ruolo==='parata', pixel=2/(renderer.domElement.clientHeight*camera.projectionMatrix.elements[5]);
   mirino.visible=true;
   mirino.layers.set(1); mirino.material=para?cerchioRigore:puntoRigore;
   mirino.position.set(A.gx,A.mira.y,A.mira.z);
-  mirino.scale.setScalar(2*diametro/(renderer.domElement.clientHeight*camera.projectionMatrix.elements[5]));
-  precisioneRigore.visible=!para;
-  if(!para){
-    const anello=14+26*(1-A.precisione);
-    precisioneRigore.scale.setScalar(anello/diametro);
-    precisioneRigore.material.color.setHex(A.carica?0xffdb82:0xffffff);
+  if(para){
+    mirino.scale.setScalar(2*A.raggio/CERCHIO);
+    coloreGambe(A.gambe,cerchioRigore.color);
+    return;
   }
+  mirino.scale.setScalar(12*pixel);
+  // mai più piccolo di 11 px di raggio: attorno al punto si deve vedere
+  const minimo=11*pixel*camera.position.distanceTo(mirino.position);
+  precisioneRigore.visible=true;
+  precisioneRigore.position.copy(mirino.position);
+  precisioneRigore.scale.setScalar(2*Math.max(minimo,A.raggio)/CERCHIO);
+  precisioneRigore.material.color.setHex(A.tardi?COLORI_RIGORE.rosso:A.precisione>.8?0xffdb82:0xffffff);
 }
 export const passMark = new THREE.Mesh(new THREE.TorusGeometry(0.4,0.035,6,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.6}));
 passMark.rotation.x=Math.PI/2; scene.add(passMark);

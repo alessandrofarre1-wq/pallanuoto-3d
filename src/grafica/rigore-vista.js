@@ -53,23 +53,20 @@ function puntoMano(u) {
     +durata*k*(1-k)*(tangenti[fine-1][i]*(1-k)-tangenti[fine][i]*k));
 }
 
-// indizio (v1.80, rigore-arcade.js): { lato, alto, k } dove tirerà il computer, visto da dietro. Le spalle si girano e si spostano da quella
-// parte e la testa le segue; per un tiro alto gomito e mano si abbassano, per uno basso la mano sale.
+// indizio (v2.29, rigore-arcade.js): { lato, alto, torsione, k } dove tirerà il computer, visto da dietro. La torsione delle spalle è quella
+// che ha indicato Ale: busto molto ruotato = incrocio sul palo lungo, busto chiuso = primo palo o filo d'acqua. Le spalle si spostano anche
+// un poco dalla parte del tiro; per un tiro alto gomito e mano si abbassano, per uno basso la mano sale.
+const TORSIONE=[.04,.62];      // rad: busto chiuso, busto molto ruotato
 export function posaRigore(V,T,tenuto,atto,braccio,braccioSup,avambraccio,indizio=null) {
   const lato=T.manoS?-1:1, segno=s=>s>0?'R':'L';
   const u=avanzamentoRigore(tenuto,atto), recupero=atto?atto.t-atto.wind-atto.frusta:0;
   const peso=1-morbida((recupero-.13)/.23);
   T['morbido'+segno(lato)]=0;
-  // Spalle quasi frontali al fischio. Il gomito arretra caricando e il busto
-  // torna in asse mentre il braccio passa sopra la spalla.
-  const dritto=-lato*(.05+.28*morbida((u-.15)/.47))*(1-morbida((u-.65)/.35));
-  // Spalla e braccio suggeriscono il lato durante la raccolta. Al comando
-  // la scapola rientra per al più 0,55 rad/s, qualunque sia la durata della
-  // frustata. Mano e gomito conservano l'indizio leggibile dal portiere.
+  // Spalle quasi frontali al fischio. Il gomito arretra caricando e il busto torna in asse mentre il braccio passa sopra la spalla: la
+  // torsione che si legge nel caricamento si scioglie nella frustata, senza lasciare il corpo girato dopo il tiro.
   const segnale=(indizio?.k||0)*peso, verso=(indizio?.lato||0)*segnale, alto=(indizio?.alto||0)*segnale;
-  const accenno=.16*(atto?(indizio?.scaricoSpalla??verso):verso);
-  const t=atto?.t||0, rientro=.55*(t-.05*(1-Math.exp(-t/.05)));
-  const ang=dritto-Math.sign(accenno)*Math.max(0,Math.abs(accenno)-rientro);
+  const carico=.28+segnale*(TORSIONE[0]+(TORSIONE[1]-TORSIONE[0])*(indizio?.torsione||0)-.28);
+  const ang=-lato*(.05+carico*morbida((u-.15)/.47))*(1-morbida((u-.65)/.35));
   const cx=(V.sR[0]+V.sL[0])/2, cz=(V.sR[2]+V.sL[2])/2;
   for (const s of [1,-1]) {
     const sp=V['s'+segno(s)];
@@ -78,7 +75,7 @@ export function posaRigore(V,T,tenuto,atto,braccio,braccioSup,avambraccio,indizi
     sp[2]+=.075*verso; sp[1]-=.05*verso*s;
   }
   T.gestoRigore=true;
-  T.torsioneVista=ang*.6*peso; T.testaGiro=-dritto;
+  T.torsioneVista=ang*.6*peso; T.testaGiro=-ang;
   const spalla=V['s'+segno(lato)], libera=V['s'+segno(-lato)];
   const [x,y,z]=puntoMano(u), alzata=morbida((u-.16)/.32);
   const polso=[spalla[0]+x,y+spalla[1]*alzata-(alto>0?.13:.05)*alto*alzata,spalla[2]+z*lato+.07*verso];

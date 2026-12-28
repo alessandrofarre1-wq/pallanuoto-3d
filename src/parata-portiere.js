@@ -87,6 +87,7 @@ const partenza=t=>t.piano?t.parte??Math.max(t.reazione,t.arrivo-durataGesto(t)-L
 const letturaGk=gk=>({posizione:clamp((pesata(gk.s?.pos??70)-40)/59,0,1),stamina:clamp(gk.stamina??1,0,1)});
 // v1.77: la palombella si guarda per tutto il volo. Finché il braccio è giù sceglie il punto migliore; poi il corpo resta lì e la mano
 // continua a seguire la palla.
+const MANI=new Set(['hR','hL']),GOMITI=new Set(['eR','eL']);
 function seguiPalombella(t,gk,B){
   const tempo=Math.max(0,(B.flightT||0)-t.voloInizio);
   if(t.parte===undefined&&tempo>=partenza(t))t.parte=tempo;
@@ -99,7 +100,9 @@ function disegnaTentativo(t,gk,B){
   const tempo=Math.max(0,(B.flightT||0)-t.voloInizio),n=Math.hypot(gk.fx||0,gk.fz||0);
   const c=n>1e-9?gk.fx/n:-(gk.team?.dir||1),s=n>1e-9?gk.fz/n:0;t.fx=c;t.fz=s;
   if(t.inAttesaLettura){
-    for(const key of GIUNTI)for(let i=0;i<3;i++)t.giunti[key][i]=t.giuntiInizio[key][i];
+    const su=t.rialzo||0;      // v2.29, solo nel rigore: la gambata alza il busto, le mani restano sull'acqua
+    for(const key of GIUNTI)for(let i=0;i<3;i++)t.giunti[key][i]=t.giuntiInizio[key][i]+(i===1&&su?su*(MANI.has(key)?.25:GOMITI.has(key)?.6:1):0);
+    if(t.rialzo!==undefined)t.lift=t.liftAttesa+su;
     aggiornaSagoma(t,gk);return;
   }
   // Un'anticipazione sbagliata porta peso e braccio sul lato letto male:

@@ -891,36 +891,43 @@ export const PRESSING_CONSUMO=0.008;
 // serie finale il rigore è sbagliato). Prima si poteva tenere la carica fino a 7 s.
 // Mezzo secondo vero del dito, qualunque sia il ritmo della partita (v1.57).
 export const RIGORE_TIRO={ fermo:0.5*SPEED };
-// CINQUE METRI. Nelle rilevazioni internazionali la conversione è circa il 77–80%
-// (Lupo e altri, Int. J. Perf. Analysis in Sport 11(2), 2011). I parametri
-// interattivi sono tarature di gioco: dispersione in metri, velocità del
-// mirino in metri per secondo di simulazione, un ciclo visivo in 1,5 s reali.
-// TIRO aggancia la precisione alla pressione e dosa la potenza fino al rilascio.
-// Il portiere sceglie un angolo e parte quando il pallone lascia la mano.
-// - Portiere (Ale: «se alza le mani troppo presto non riesce a muoversi verso il punto in cui dovrebbe impattare la palla, se si muove
-//   troppo tardi semplicemente non para»; fisica.js tuffaPortiere): aspetta con le mani basse; parte con la reazione e la velocità
-//   di braccio dei portieri (PARATA_PORTIERE); disteso resta al massimo «tenuta» s, poi in «ricaduta» s torna con le mani alte
-//   («maniAlte» m) entro «vicino» m dal corpo. Un tuffo ben preparato verso il centro consente la seconda mano.
-//   Il bonus «presaDueMani» richiede che entrambe le sfere dei palmi tocchino il pallone nell'istante dell'urto.
-// - La CPU intuisce settore laterale e altezza durante la carica con probabilità intuitoLato/intuitoAltezza
-//   secondo i Riflessi. Può coprire il centro con «alCentro» e anticipare la carica piena di «anticipo» s.
-//   Se il tiratore la sorprende, legge il volo da due posizioni visibili come su azione.
-//   Misura v1.18 (sonda, Ale che tira negli angoli a PRONTO senza guardare il portiere): con il lato indovinato e il tuffo in anticipo
-//   il portiere para circa 6 volte su 10; con intuitoLato 0,45-0,6 Ale segnava il 50-73%, con 0,35-0,5 l'82% su 140 tiri.
-export const RIGORE_ARCADE={ anello:0.55, minimo:0.08, precisione:1, stanchezza:0.8, periodoPrecisione:1.5*SPEED, miraLaterale:2.8, miraVerticale:1.15,
+// CINQUE METRI (v2.29, richiesta di Ale). Nelle rilevazioni internazionali la conversione è circa il 77–80% (Lupo e altri, Int. J. Perf.
+// Analysis in Sport 11(2), 2011). Tempi scritti in secondi veri e moltiplicati per SPEED: valgono qualunque sia il ritmo della partita.
+// - Chi tira fa un solo movimento, che non si ferma e non si annulla. Premuto TIRO la palla sale e il braccio va indietro: al «culmine»
+//   è nel punto più alto, poi parte la frustata («frusta», in secondi del gesto); «coda» s dopo il culmine la palla lascia la mano. La forza
+//   è piena a «piena» s. L'anello di precisione è largo all'inizio («anello» m di raggio), stretto al culmine («minimo») e si riapre in
+//   «riapre» s. Rilasciare fissa forza e precisione; chi tiene premuto oltre «limite» s perde la coordinazione e tira fuori. In tutto
+//   1,2 s, dentro gli 1,2-1,5 che ha chiesto Ale.
+// - Il portiere muove un cerchio sulla porta (raggio in metri): da «cerchio» si stringe a «cerchioMinimo», circa due palloni di diametro; con
+//   una buona Posizione (secondo valore) resta un po' più largo, quindi copre di più. La velocità «cursore» dipende dai Riflessi.
+// - «Bicicletta»: la spinta cresce da «spinta» a 1 e il corpo sale di «rialzo» m; il verde comincia «verdePrima» s prima che la palla lasci la
+//   mano e dura «verde» s secondo le gambe (Forza, Resistenza e fiato: elevazione in tiri.js); poi in «calo» s il portiere ricade. Il tuffo
+//   dato presto arriva a «portata»[0] m di lato e «quota»[0] m di altezza, quello nel verde a [1]; «mano» = velocità del braccio con spinta
+//   minima, piena e nel verde; chi parte nel calo parte «tardi» s dopo e con le braccia più basse di «abbassa» m. Una palla che vola
+//   per almeno «lenta» s (piazzata o palombella) lascia arrivare più lontano anche chi è partito presto. Chi non conferma parte quando la
+//   palla lascia la mano, con le gambe già pronte («pronto» s) ma senza la spinta in più del verde.
+// - Se la palla passa dentro il cerchio la mano si corregge verso la palla a «corregge» m/s; fuori dal cerchio va dove si era scelto.
+// - La CPU in porta intuisce lato e altezza guardando il braccio, con probabilità intuitoLato/intuitoAltezza secondo i Riflessi, e parte
+//   «anticipo» s prima che la palla lasci la mano. La CPU che tira sceglie fra angolo alto, filo d'acqua, tiro piazzato e palomba («tiri»).
+export const RIGORE_ARCADE={
+  culmine:0.95*SPEED, coda:0.25*SPEED, frusta:0.18, limite:1.25*SPEED, piena:0.72*SPEED, riapre:0.24*SPEED, fuori:[0.4,0.75],
+  anello:0.55, minimo:0.08, precisione:1, stanchezza:0.8, miraLaterale:2.8, miraVerticale:1.15, miraDito:3.6,
   larghezza:1.42, alto:0.84, basso:0.14,
-  attesa:[0.9,2.4], ritmo:0.14,
-  angoli:0.8, sopraTesta:0.1, angoloZ:[1.0,1.25], angoloBasso:[0.15,0.3], angoloAlto:[0.6,0.78], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52],
-  sopraZ:0.25, sopraY:[0.72,0.84],
+  cerchio:0.31, cerchioMinimo:[0.2,0.235], cursore:[2.2,4.6],
+  spinta:0.45, verdePrima:0.26*SPEED, verde:[0.16*SPEED,0.38*SPEED], calo:0.3*SPEED,
+  portata:[0.4,1.3], quota:[0.4,0.95], lenta:[0.165,0.215], mano:[0.6,1.1,1.15], pronto:0.04, tardi:0.1, abbassa:0.3, corregge:2.6,
+  rialzo:0.13, leva:0.72, levaFerma:0.2, levaPremuta:0.45, tocco:180,
+  attesa:[0.75*SPEED,1.5*SPEED], fischioTiro:0.3*SPEED, ritardoTiro:[0,0.2*SPEED],
+  tiri:{ alto:0.34, basso:0.33, piazzato:0.15, palomba:0.06 },
+  angoloZ:[1.08,1.3], angoloBasso:[0.14,0.25], angoloAlto:[0.65,0.8], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52], sopraZ:0.25, sopraY:[0.7,0.8],
+  forte:[0.82,1], piano:[0.25,0.45],
   // v1.60: tenuta 0,25 → 0,34. Il tuffo arriva 0,09 s prima (PARATA_PORTIERE), la ricaduta resta allo stesso istante.
   // v1.63: reazione al tuffo comandato, i valori di prima (nelle azioni ora dipende di più dai Riflessi: PARATA_PORTIERE).
   reazione:[0.05,0.08],
   tenuta:0.34, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75,
-  // v1.80: quanto prima del tiro il braccio del computer dice dove va, da Riflessi bassi ad alti (s): spalle, gomito e mano. Misura con chi
-  // reagisce come una persona (0,3-0,5 s, lato sbagliato 15 volte su 100), 60 rigori per ogni valore: con Riflessi 60, 75, 85 e 95 ne para il
-  // 35, 37, 48 e 55%; con [0,50, 0,62] il 48-57% per tutti; a indovinare circa il 25%, nella realtà non ne entrano 20-23 su 100
-  leggi:[0.42,0.55],
-  intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6],  alCentro:0.1, anticipo:[[-0.2,0.45],[-0.1,0.4]] };
+  // il corpo di chi tira parla da «da» a «a» s dopo il fischio
+  leggi:[0.4*SPEED,0.75*SPEED],
+  intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6], alCentro:0.1, anticipo:[[-0.05,0.2],[0.0,0.28]] };
 // SCHIERAMENTO DEL RIGORE (v0.90, Ale; regole.js setupPenalty): vicino al tiratore, sulla linea dei 6 metri, «difensori» difensori e al
 // massimo «attaccanti» attaccanti; gli altri a coppie affiancate a metà campo, a «meta» m dalla linea di metà campo nella metà di chi
 // tira, su corsie fino a «larghezza» m dal centro. Prima tutti sulla linea dei 6 metri.

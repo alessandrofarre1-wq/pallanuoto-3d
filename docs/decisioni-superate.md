@@ -8,6 +8,15 @@ I segni regolamentari erano parallelepipedi sovrapposti alla griglia. Adesso il 
 
 La pausa e l’ultima sigla prima delle statistiche si aprivano a un istante fisso. Ora aspettano la registrazione già iniziata. Durante l’ingresso e l’incrocio la distanza della camera dalle file dei giocatori tiene conto dello spazio occupato dalla prima fila degli spettatori.
 
+## v2.29 — Il cerchietto e la precisione bloccata alla pressione
+
+- Dalla v2.02 chi tirava spostava un cerchietto con calma, bloccava la precisione premendo TIRO e dosava la forza tenendolo; una sosta a carica piena era controfallo. Chi parava sceglieva solo il punto e il tuffo partiva da solo. Ale: «Rifammi l'esperienza del rigore … unico movimento continuo di caricamento e tiro», con il cerchio del portiere, i colori della bicicletta e la conferma. Ora il movimento dura sempre uguale (`culmine`, `coda` in `RIGORE_ARCADE`) e il tuffo dipende dal momento della conferma.
+- **Controfallo nel rigore di chi gioca**: non può più succedere, perché il movimento non si ferma. Tenendo premuto troppo la palla va fuori. `RIGORE_TIRO.fermo` resta per i rigori fra due squadre del computer.
+- **Provato e scartato**: il corpo fermo mentre il braccio sale (toglieva uno scatto del polso di 31° all'inizio della frustata, ma chi tirava non usciva più dall'acqua): ora la frustata comincia più tardi e dura sempre 0,18 s del gesto.
+- Il cerchio che si restringe di più con una buona Posizione, scritto nella richiesta, avrebbe dato meno margine: la richiesta chiedeva anche «un margine di parata più generoso», e ha vinto questo.
+- Prove riscritte sulla nuova regola: `rigore-arcade-v118`, `rigore-gesto-v180`; adattate `rigore-v084` (tenendo TIRO la palla va fuori, prima controfallo), `rigori-finali`, `portiere-parate-v143` e `comandi-visuali` (la scena mette il movimento già cominciato).
+- Stelle di «In porta» 2/3/5 → 2/4/6, misurate con `strumenti/sonda-sfide.mjs`: a caso 1,5 parate su 10, discreta 3, pratica 5,5.
+
 ## v2.28 — Conteggio delle battute pronunciate in partita
 
 La v2.22 pubblicava sia la disponibilità degli MP3 sia il numero di frasi componibili. Per verificare la quantità di battute richieste da Ale ora si contano i testi autonomi diversi che la regia può selezionare fuori dai replay. Le misure conservano anche i conteggi delle singole registrazioni e delle chiamate effettivamente ascoltate. [Verifica](verifiche/v225/README.md).

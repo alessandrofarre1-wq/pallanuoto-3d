@@ -1,4 +1,5 @@
-// Il rigore da cinque metri: inquadratura comune, precisione alla pressione, forza al rilascio, parata al distacco.
+// Il rigore da cinque metri (v2.29): un solo movimento per chi tira, forza e precisione al rilascio; cerchio e spinta delle gambe per chi para.
+// Decisioni superate: docs/decisioni-superate.md, v2.29.
 // Uso: node tests/rigore-arcade-v118.mjs [--no-build] [--foto=cartella]
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
@@ -69,64 +70,60 @@ const a0 = await pg.evaluate(() => { const H = window.__pallanuoto, avviato = wi
     fov: +H.camera.fov.toFixed(1), centro: window.__schermo(gx, 0.45, 0), pali: [window.__schermo(gx, 0.45, -1.5), window.__schermo(gx, 0.45, 1.5)],
     tiratore: window.__schermo(s.x, 0.3, s.z), mira: window.__schermo(gx, A.mira.y, A.mira.z) }; });
 prova(a0.avviato && a0.ruolo === 'tiro' && a0.fase === 'mira' && a0.ctrl, `A1. rigore di Ale: si gioca dai cinque metri (${a0.ruolo}, ${a0.fase})`);
-prova(a0.classe && a0.levetta && a0.passa && a0.sprint && a0.cambia && a0.tiro && /^TIRO · Tieni premuto$/.test(a0.etichetta), `A2. resta solo TIRO («${a0.etichetta}»)`);
+prova(a0.classe && !a0.levetta && a0.passa && a0.sprint && a0.cambia && a0.tiro && /^TIRO · $/.test(a0.etichetta), `A2. restano la levetta e TIRO («${a0.etichetta}»)`);
 const largo = Math.abs(a0.pali[1].x - a0.pali[0].x);
 prova(a0.fov < 30 && Math.abs(a0.centro.x) < 0.25 && Math.abs(a0.centro.y) < 0.5 && largo > 0.5 && Math.abs(a0.tiratore.x) < 1 && Math.abs(a0.tiratore.y) < 1,
   `A3. inquadratura sulla porta: porta al centro (${a0.centro.x}, ${a0.centro.y}), larga ${largo.toFixed(2)} dello schermo, tiratore in vista, fov ${a0.fov}`);
 await foto('rigore-tiro-mira');
 await conPunto('Tiratore, prima di caricare');
-const a1 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.arcade, gx = A.s.team.dir * 12.5, c = window.__schermo(gx, .45, 0), punto = () => { const p = window.__schermo(gx, A.mira.y, A.mira.z); return { z: +Math.abs(A.mira.z).toFixed(2), y: +A.mira.y.toFixed(2), dx: +(p.x - c.x).toFixed(3) }; };
-  window.__tasto('keydown', 'ArrowRight'); window.__salta(32); const destra = punto(); window.__tasto('keydown', 'ArrowUp'); window.__salta(17); const alto = punto();
-  window.__tasto('keyup', 'ArrowRight'); window.__tasto('keyup', 'ArrowUp'); window.__salta(5); return { destra, alto, resta: punto(), ancora: H.game.penalty === A.s && !A.s.act }; });
-prova(a1.ancora && a1.destra.dx > 0.1 && a1.destra.z > 1 && Math.abs(a1.destra.y-.45)<.01 && a1.alto.dx > 0.1 && a1.alto.y > .6 && a1.resta.y === a1.alto.y && a1.resta.z === a1.alto.z,
-  `A4. le frecce scelgono l'angolo come sullo schermo: destra → destra, destra e su → alto a destra (${JSON.stringify(a1)})`);
-const a2 = await pg.evaluate(() => {
-  const H=window.__pallanuoto, stato=()=>H.arcade.stato();
-  window.__tasto('keydown','ArrowLeft');window.__salta(4);window.__tasto('keyup','ArrowLeft');
-  window.__tasto('keydown','ArrowDown');window.__salta(4);window.__tasto('keyup','ArrowDown');
-  for(let f=0;f<120&&stato().precisione<.98;f++)window.__salta(1);
-  window.__tasto('keydown','KeyK');window.__salta(1);
-  const iniziale=stato().precisione;
-  window.__salta(26);const meta=stato().potenza;
-  window.__salta(28);window.__conDisegno();
-  const b=document.querySelector('.tb[data-b="shoot"]'), barra=document.querySelector('#forzaRigore');
-  return {iniziale,fine:stato().precisione,meta,forza:stato().potenza,pronto:stato().pronto,
-    indicatore:barra.value,etichetta:b.querySelector('small').textContent,oro:b.classList.contains('massimo')};
-});
-prova(a2.iniziale>.97&&a2.iniziale===a2.fine&&a2.meta>.4&&a2.meta<.6&&a2.forza===1,
-  `A5. precisione fissata a ${a2.iniziale.toFixed(2)}, potenza da ${a2.meta.toFixed(2)} a ${a2.forza}`);
-prova(a2.pronto&&a2.indicatore===100&&a2.etichetta==='100%'&&a2.oro,'A6. potenza piena sulla barra e sul tasto');
+// Si mira solo mentre il braccio sale. Un fotogramma vale 1/60 di secondo di gioco: il culmine arriva a 1,045.
+const a1 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.arcade, gx = A.s.team.dir * 12.5, c = window.__schermo(gx, .45, 0), st = H.arcade.stato,
+    punto = () => { const p = window.__schermo(gx, A.mira.y, A.mira.z); return { z: +Math.abs(A.mira.z).toFixed(2), y: +A.mira.y.toFixed(2), dx: +(p.x - c.x).toFixed(3) }; };
+  window.__tasto('keydown', 'ArrowRight'); window.__salta(20); const fermo = punto(); window.__tasto('keydown', 'KeyK'); window.__salta(2);
+  const largo = st().raggio; window.__salta(26); const destra = punto(); window.__tasto('keydown', 'ArrowUp'); window.__salta(13); const alto = punto();
+  window.__tasto('keyup', 'ArrowRight'); window.__tasto('keyup', 'ArrowUp'); window.__salta(3); const meta = st(), aMeta = { precisione: meta.precisione, potenza: meta.potenza, raggio: meta.raggio };
+  for (let f = 0; f < 60 && A.tenuto < 1.03; f++) window.__salta(1); window.__conDisegno();
+  const b = document.querySelector('.tb[data-b="shoot"]'), barra = document.querySelector('#forzaRigore'), x = st();
+  return { fermo, destra, alto, resta: punto(), largo, aMeta, stretto: x.raggio, precisione: x.precisione, potenza: x.potenza, indicatore: barra.value, visibile: !barra.hidden,
+    etichetta: b.querySelector('small').textContent, oro: b.classList.contains('massimo'), ancora: H.game.penalty === A.s && !A.s.act, carica: A.s.charging }; });
+prova(a1.fermo.z === 0 && a1.ancora && a1.carica && a1.destra.dx > 0.1 && a1.destra.z > 1 && Math.abs(a1.destra.y-.45)<.01 && a1.alto.dx > 0.1 && a1.alto.y > .6 && a1.resta.y === a1.alto.y && a1.resta.z === a1.alto.z,
+  `A4. le frecce scelgono l'angolo solo durante il movimento, come sullo schermo (${JSON.stringify([a1.fermo, a1.destra, a1.alto])})`);
+prova(a1.largo > .5 && a1.aMeta.raggio > a1.stretto + .1 && a1.stretto < .16 && a1.precisione > .95 && a1.aMeta.precisione < .6,
+  `A5. l'anello va da ${a1.largo.toFixed(2)} a ${a1.stretto.toFixed(2)} m e si stringe quando il braccio è nel punto più alto`);
+prova(a1.potenza === 1 && a1.aMeta.potenza < 1 && a1.indicatore === 100 && a1.visibile && a1.etichetta === '100%' && a1.oro, 'A6. potenza piena sulla barra e sul tasto');
 await foto('rigore-tiro-pronto');
 await conPunto('Tiratore, dopo lo spostamento e la carica');
 const a3 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.arcade, s = A.s;
   // il portiere del computer lontano dalla linea del tiro: si misura dove entra la palla
   const gk = H.teams[1].players[0]; gk.z = -Math.sign(A.mira.z) * 1.2;
-  window.__tasto('keyup', 'KeyK'); window.__salta(1);
+  window.__tasto('keyup', 'KeyK'); for (let f = 0; f < 5 && !A.rilascio; f++) window.__salta(1);
   const R = A.rilascio, d = Math.hypot(R.punto.z - R.mira.z, R.punto.y - R.mira.y);
   let volo = false; for (let i = 0; i < 30 && !volo; i++) { window.__salta(1); volo = H.ball.state === 'flight' && H.ball.shooter === s; }
   H.renderer.domElement.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,changedTouches:[]}));      // v1.70: qui si tira con la tastiera, che toglie i tasti; il dito sull'acqua li rimette
   window.__salta(3); window.__conDisegno();      // il pannello si aggiorna ogni 0,05 s
   const fov = +H.camera.fov.toFixed(1), fase = H.game.arcade?.fase || null, classe = document.body.classList.contains('rigore-arcade');
-  const crossZ = H.ball.crossZ, esito = window.__esito(0); window.__salta(3);
-  return { gesto: volo, r: +R.r.toFixed(3), d: +d.toFixed(3), punto: R.punto, crossZ, fov, fase, classe, esito, fovDopo:H.camera.fov,
+  const crossZ = H.ball.crossZ, esito = window.__esito(0); window.__salta(3); const resta = H.camera.fov < 30; window.__salta(40);
+  return { gesto: volo, resta, r: +R.r.toFixed(3), d: +d.toFixed(3), punto: R.punto, crossZ, fov, fase, classe, esito, fovDopo:H.camera.fov,
     passa: getComputedStyle(document.querySelector('.tb[data-b="pass"]')).display !== 'none' }; });
 prova(a3.gesto && a3.d <= a3.r + 1e-6 && Math.abs(a3.crossZ - a3.punto.z) < 1e-6, `A7. al rilascio il tiro resta entro la dispersione prevista (${a3.d} m dal punto scelto, massimo ${a3.r} m)`);
 const scarto = a3.esito.piano ? Math.hypot(a3.esito.piano.z - a3.punto.z, a3.esito.piano.y - a3.punto.y) : null;
 prova(scarto !== null && scarto < 0.3, `A8. la palla arriva sulla linea di porta nel punto scelto (scarto ${scarto?.toFixed(2)} m, ${a3.esito.gol ? 'gol' : 'non gol'})`);
-prova(a3.fov<30 && a3.fase==='volo' && a3.classe && a3.fovDopo>30 && a3.passa, `A9. la regia segue il volo fino all’esito e poi torna in campo (fov ${a3.fov}) e tornano gli altri tasti`);
+prova(a3.fov<30 && a3.fase==='volo' && a3.classe && a3.resta && a3.fovDopo>30 && a3.passa, `A9. la regia segue il volo, resta un attimo sull’esito e poi torna in campo (fov ${a3.fov}) e tornano gli altri tasti`);
 await pg.evaluate(() => { window.__salta(60); window.__pallanuoto.replay?.interrompiReplay?.(); });
-const a4 = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rigore(0); const s = H.game.penalty, gk = H.teams[1].players[0];
-  window.__tasto('keydown', 'KeyK'); for (let i = 0; i < 60 * 1.6 && H.game.penalty; i++) window.__salta(1); window.__tasto('keyup', 'KeyK');
-  const r=H.game.rimessaLaterale, assegnato=!H.game.penalty&&r?.tipo==='controfallo'&&r.battitore===gk;
-  const tiro=s.act?.kind==='shot'||(H.ball.kind==='shot'&&H.ball.shooter===s), arcade=!!H.game.arcade;
-  for(let i=0;i<600&&r&&H.game.rimessaLaterale===r;i++)window.__salta(1);
-  return { controfallo: assegnato && H.game.state==='play' && H.ball.holder===gk && !!gk.freeThrow, tiro, arcade }; });
-prova(a4.controfallo && !a4.tiro && !a4.arcade, `A10. fermo con TIRO tenuto oltre la carica piena: controfallo, palla al portiere (${a4.controfallo})`);
+// v2.29: il movimento non si ferma più, quindi niente controfallo. Chi non lascia il tasto perde la coordinazione e tira fuori.
+const a4 = await pg.evaluate(() => { const H = window.__pallanuoto, out = [];
+  for (const su of [false, true]) { window.__rigore(0); const A = H.game.arcade, s = A.s; window.__tasto('keydown', 'KeyK'); if (su) window.__tasto('keydown', 'ArrowUp'); else window.__tasto('keydown', 'ArrowRight');
+    let t = 0; for (let i = 0; i < 150 && H.ball.holder === s; i++) { window.__salta(1); t = A.tenuto; }
+    window.__tasto('keyup', 'KeyK'); window.__tasto('keyup', 'ArrowUp'); window.__tasto('keyup', 'ArrowRight');
+    const e = window.__esito(0); out.push({ su, t: +t.toFixed(2), tardi: A.rilascio?.tardi, tiro: H.ball.shooter === s, gol: e.gol, parata: !!e.parata, controfallo: H.game.rimessaLaterale?.tipo === 'controfallo' });
+    window.__salta(150); H.replay?.interrompiReplay?.(); }
+  return out; });
+prova(a4.every(e => e.tardi && e.tiro && !e.gol && !e.parata && !e.controfallo && e.t < 1.75), `A10. TIRO tenuto troppo: il movimento si conclude e la palla va fuori, senza controfallo (${JSON.stringify(a4)})`);
 await pg.evaluate(() => window.__salta(60));
 const a5 = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rigore(0); const s = H.game.penalty; let tiro = false, t = 0;
-  for (let i = 0; i < 60 * 8 && !tiro; i++) { window.__salta(1); tiro = H.ball.shooter === s && H.ball.kind === 'shot' && H.ball.state === 'flight'; t = H.game.penT; }
+  for (let i = 0; i < 60 * 9.5 && !tiro; i++) { window.__salta(1); tiro = H.ball.shooter === s && H.ball.kind === 'shot' && H.ball.state === 'flight'; t = H.game.penT; }
   return { tiro, t: +t.toFixed(2) }; });
-prova(a5.tiro && a5.t > 7, `A11. senza toccare nulla, dopo 7 s il tiro parte da solo (${a5.t} s)`);
+prova(a5.tiro && a5.t > 7, `A11. senza toccare nulla, dopo 7 s il movimento parte da solo (${a5.t} s)`);
 await pg.evaluate(() => { window.__salta(150); window.__pallanuoto.replay?.interrompiReplay?.(); });
 
 // ---------------- B. para Ale ----------------
@@ -137,22 +134,34 @@ const b0 = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rig
   const mani = T ? [T.giunti.hR[1], T.giunti.hL[1]].map(v => +v.toFixed(3)) : null, spalle = T ? +T.giunti.sR[1].toFixed(3) : null;
   return { ruolo: A?.ruolo, ctrl: H.ctrl === gk, manuale: gk.portiereManuale, nascosto:getComputedStyle(b).display==='none', etichetta: b.querySelector('b').textContent + ' · ' + b.querySelector('small').textContent,
     ancora: H.ball.holder === A.s, fov: +H.camera.fov.toFixed(1), frontale:(H.camera.position.x-A.gk.x)*A.s.team.dir<0, tiratore:window.__schermo(A.s.x,.45,A.s.z), portiere:window.__schermo(A.gk.x,.45,A.gk.z), attesa: !!T?.arcade && !!T?.inAttesaLettura, mani, spalle }; });
-prova(b0.ruolo==='parata'&&b0.ctrl&&b0.manuale&&b0.nascosto,'B1. l’unico comando del portiere è la mira');
+prova(b0.ruolo==='parata'&&b0.ctrl&&b0.manuale&&!b0.nascosto&&b0.etichetta==='TUFFO · ',`B1. il portiere ha la levetta e il tasto «${b0.etichetta}»`);
 prova(b0.ancora&&b0.frontale&&[b0.tiratore,b0.portiere].every(q=>Math.abs(q.x)<.9&&Math.abs(q.y)<.9),
   'B2. portiere di fronte e tiratore in quadro');
 prova(b0.attesa && b0.mani && b0.mani.every(y => y < b0.spalle - 0.02), `B3. il portiere aspetta con le mani basse sull'acqua (mani ${b0.mani}, spalle ${b0.spalle})`);
 await foto('rigore-parata');
-await conPunto('Portiere, scelta del tuffo');
+// Il cerchio c'è dal fischio: si stringe, da azzurro diventa verde poco prima che la palla parta e poi giallo e rosso.
+const cerchio = await pg.evaluate(() => { const H = window.__pallanuoto; window.__rigore(1); const A = H.game.arcade, mir = H.ball3d.parent.getObjectByName('mira-sulla-porta');
+  A.tiratore.durata = 1.2; window.__conDisegno(); const prima = mir.visible, serie = [];
+  // il tiro resta in mano: si guarda tutta la corsa delle gambe
+  for (let f = 0; f < 240 && H.ball.holder === A.s; f++) { window.__salta(1); if (!A.inizio) continue; if (f % 4 === 0) window.__conDisegno(); const st = H.arcade.stato(), c = mir.material.color;
+    serie.push({ t: A.tenuto, fase: st.gambe.fase, r: st.raggio, visto: f % 4 ? null : { v: mir.visible, d: mir.scale.x, verde: c.g > .8 && c.r < .4, azzurro: c.b > c.r } }); if (A.tuffoT != null) break; }
+  const verde = serie.filter(q => q.fase === 'verde');
+  return { prima, primo: serie[0], ultimo: serie.at(-1), stringe: serie.every((q, i) => !i || q.r <= serie[i - 1].r + 1e-9), inizioVerde: verde[0]?.t, disegni: serie.filter(q => q.visto).map(q => ({ fase: q.fase, r: q.r, ...q.visto })), stacco: 1.2 + .275 }; });
+prova(!cerchio.prima && cerchio.disegni.every(d => d.v && Math.abs(d.d * .84 / 2 - d.r) < .02 && (d.fase === 'verde' ? d.verde : d.fase !== 'carica' || d.azzurro && !d.verde)),
+  'B2a. il cerchio compare al fischio, è grande quanto la zona coperta e cambia colore con le gambe');
+prova(cerchio.primo.r > .3 && cerchio.ultimo.r < .24 && cerchio.stringe && cerchio.stacco - cerchio.inizioVerde > .2 && cerchio.stacco - cerchio.inizioVerde < .32,
+  `B2b. il cerchio passa da ${(cerchio.primo.r * 200).toFixed(0)} a ${(cerchio.ultimo.r * 200).toFixed(0)} cm e diventa verde ${(cerchio.stacco - cerchio.inizioVerde).toFixed(2)} s prima che la palla parta`);
+await pg.evaluate(() => { window.__salta(150); window.__pallanuoto.replay?.interrompiReplay?.(); });
 // B0 osserva solo l'attesa. Il suo tiratore sarà anche il primo a battere nella serie:
 // chiudiamo la scena attraverso il motore prima di chiedergli un nuovo rigore.
 await pg.evaluate(()=>{
   const H=window.__pallanuoto;
-  H.game.penalty=null;
+  window.__rigore(1);H.game.penalty=null;
   window.__salta(1);
   if(H.game.arcade||H.teams[0].players[0].portiereManuale)throw new Error('B0: rigore ancora aperto');
 });
 
-// mira: 'giusto' sul bersaglio del tiratore, 'lato' sul lato opposto
+// mira: 'giusto' sul bersaglio del tiratore, 'lato' sul lato opposto, 'verde' = giusto e slancio dato con il cerchio verde, 'presto' appena parte il braccio
 const serie = (n, mira = 'giusto', confronto = null) => pg.evaluate(({ n, mira, confronto }) => { const H = window.__pallanuoto, out = [];
   const disegno=H.senzaDisegno; H.senzaDisegno=true;
   for (let k = 0; k < n; k++) {
@@ -167,8 +176,9 @@ const serie = (n, mira = 'giusto', confronto = null) => pg.evaluate(({ n, mira, 
     const ingresso=confronto?{piano:structuredClone(P),seme:window.__semeRigore()}:null;
     if(mira==='centrale'||mira==='inAsse')P.bersaglio={z:mira==='inAsse'?0:(k%2?1:-1)*.12,y:.74};
     A.mira.z = mira === 'lato' ? -P.bersaglio.z : P.bersaglio.z; A.mira.y = P.bersaglio.y;
-    let partito=false, ctrlDopo=null, intento=null, anticipato=false;
+    let partito=false, ctrlDopo=null, intento=null, anticipato=false, fase=null;
     for (let i = 0; i < 60 * 6; i++) {
+      if(A.tuffoT==null&&(mira==='verde'&&H.arcade.stato().gambe?.fase==='verde'||mira==='presto'&&A.tenuto>.6)){ window.__tasto('keydown','KeyK');window.__salta(1);window.__tasto('keyup','KeyK');fase=A.tuffoGambe?.fase; }
       if(H.ball.holder===A.s&&A.tuffoT!=null)anticipato=true;
       window.__salta(1);
       const gesto=gk.tuffoArcade;
@@ -191,7 +201,7 @@ const serie = (n, mira = 'giusto', confronto = null) => pg.evaluate(({ n, mira, 
       if (partito && intento) break;
     }
     let due = false; const e = window.__esito(1); if (H.ball.contattoPortiere?.dueMani) due = true;
-    out.push({ ingresso,partito, automatico:!anticipato&&A.tuffoT!=null&&A.tuffoT===A.lancioT, ctrlDopo, due, intento, bloccata: due && H.ball.holder === gk, gol: e.gol, parata: !!e.parata && !e.gol });
+    out.push({ ingresso,partito, fase, scelto:!!A.scelto, automatico:!anticipato&&A.tuffoT!=null&&A.tuffoT===A.lancioT, ctrlDopo, due, intento, bloccata: due && H.ball.holder === gk, gol: e.gol, parata: !!e.parata && !e.gol });
     window.__salta(150); H.replay?.interrompiReplay?.(); window.__salta(5);
     out.at(-1).chiuso = !H.game.arcade && !gk.portiereManuale;
   }
@@ -199,16 +209,19 @@ const serie = (n, mira = 'giusto', confronto = null) => pg.evaluate(({ n, mira, 
 const conta = (l, k) => l.filter(x => x[k]).length, segni = l => l.map(x => (x.gol ? 'G' : x.bloccata ? 'B' : x.parata ? 'P' : 'F')).join(' ');
 const giusto=await serie(10,'giusto',[]),piani=giusto.map(x=>x.ingresso);
 const lato=await serie(6,'lato',piani),tutti=[...giusto,...lato];
-console.log('  Tuffi sul punto giusto: '+segni(giusto)+'; dalla parte opposta: '+segni(lato));
+const verde=await serie(10,'verde',piani),presto=await serie(10,'presto',piani);
+console.log('  Punto giusto senza conferma: '+segni(giusto)+'; con il cerchio verde: '+segni(verde)+'; troppo presto: '+segni(presto)+'; dalla parte opposta: '+segni(lato));
 prova(lato.every((r,i)=>r.ingresso.seme===piani[i].seme&&JSON.stringify(r.ingresso.piano)===JSON.stringify(piani[i].piano)),
   'B. i due lati si confrontano sugli stessi tiri');
-prova(tutti.every(x=>x.partito&&x.automatico),'B4. su ogni tiro la spinta parte esattamente al distacco della palla');
-prova(conta(giusto,'parata')>=7,`B5. ${conta(giusto,'parata')} parate su 10 indicando il punto del tiro`);
+prova(tutti.every(x=>x.partito&&x.automatico&&!x.scelto),'B4. senza conferma lo slancio parte da solo, quando la palla lascia la mano');
+prova(verde.every(x=>x.scelto&&x.fase==='verde')&&conta(verde,'gol')===0&&presto.every(x=>x.scelto&&x.fase==='carica')&&conta(presto,'gol')>=3,
+  `B4b. slancio nel verde sul punto giusto: ${conta(verde,'gol')} gol su 10; troppo presto: ${conta(presto,'gol')} su 10`);
+prova(conta(giusto,'parata')>=6,`B5. ${conta(giusto,'parata')} parate su 10 indicando il punto del tiro senza conferma`);
 const angolati=giusto.filter(x=>Math.abs(x.intento?.lato)>.65);
 prova(angolati.length>=3&&angolati.every(x=>!x.intento.dueMani&&!x.due&&x.intento.latoMano===Math.sign(x.intento.lato)),
   `B6a. sui ${angolati.length} tuffi negli angoli usa la mano del lato scelto`);
 prova(conta(lato, 'gol') >= 5, `B10. lato sbagliato: ${conta(lato, 'gol')} gol su 6`);
-prova(tutti.every(x => x.ctrlDopo !== false && x.chiuso), 'B11. il comando resta al portiere durante il volo, poi il gioco torna al controllo normale');
+prova([...tutti,...verde,...presto].every(x => x.ctrlDopo !== false && x.chiuso), 'B11. il comando resta al portiere durante il volo, poi il gioco torna al controllo normale');
 
 // tira Ale negli angoli a piena potenza contro il portiere del computer (riferimento reale: 77-80% di rigori segnati; con 140 tiri della
 // sonda l'82%). Su 30 tiri si accetta dal 57% al 93%: il portiere non le para tutte e Ale non le segna tutte.
@@ -216,8 +229,9 @@ const a6 = await pg.evaluate(() => { const H = window.__pallanuoto, out = [],dis
   for (let k = 0; k < 30; k++) {
     window.__rigore(0); const A = H.game.arcade, t = H.teams[0], prima = t.score;
     A.mira.z = (caso() < 0.5 ? -1 : 1) * (1 + caso() * 0.25); A.mira.y = caso() < 0.5 ? 0.2 + caso() * 0.1 : 0.62 + caso() * 0.14;
-    for(let f=0;f<120&&H.arcade.stato().precisione<.98;f++)window.__salta(1);
-    window.__tasto('keydown', 'KeyK'); window.__salta(54); window.__tasto('keyup', 'KeyK');
+    // lascia il tasto attorno al punto più alto del braccio, con un decimo di errore
+    const lascia = 1.045 + (caso() + caso() - 1) * .1;
+    window.__tasto('keydown', 'KeyK'); for (let f = 0; f < 90 && A.tenuto < lascia; f++) window.__salta(1); window.__tasto('keyup', 'KeyK');
     const e = window.__esito(0), P = A.portiere;
     out.push({ gol: e.gol, tuffo: A.tuffoT != null, segno: (P.centro ? 'm' : P.lato ? (P.altezza ? 'L' : 'l') : 'x') + (e.gol ? 'G' : e.parata ? 'P' : 'F') });
     window.__salta(150); H.replay?.interrompiReplay?.();
@@ -255,11 +269,11 @@ const linea = await pg.evaluate(() => {
     for (let tentativo = 0; tentativo < 5; tentativo++) {
       window.__rigore(0);
       const s = H.game.penalty, arco = H.game.arcade;
-      window.__tasto('keydown', tentativo % 2 ? 'ArrowLeft' : 'ArrowRight');
       window.__salta(30);
+      window.__tasto('keydown', 'KeyK'); window.__tasto('keydown', tentativo % 2 ? 'ArrowLeft' : 'ArrowRight');
+      window.__salta(28);
       window.__tasto('keyup', tentativo % 2 ? 'ArrowLeft' : 'ArrowRight');
-      window.__salta(12);
-      window.__tasto('keydown', 'KeyK'); window.__salta(57);
+      window.__salta(32);
       const tenuto = arco.tenuto;
       window.__tasto('keyup', 'KeyK');
       if (!window.__esito(att.idx).gol) continue;
@@ -285,5 +299,5 @@ prova(linea && linea.tenuto > .9 && Number.isFinite(linea.raccolta) && linea.ril
 
 prova(!errori.length, 'nessun errore nella pagina' + (errori.length ? ': ' + errori.slice(0, 2).join(' | ') : ''));
 await browser.close(); await new Promise(r => server.httpServer.close(r));
-console.log(ok ? '\nRigore arcade v1.18: tutte le prove superate' : '\nRigore arcade v1.18: prove NON superate');
+console.log(ok ? '\nRigore v2.29: tutte le prove superate' : '\nRigore v2.29: prove NON superate');
 process.exit(ok ? 0 : 1);
