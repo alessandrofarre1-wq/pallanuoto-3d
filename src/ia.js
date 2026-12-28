@@ -35,7 +35,7 @@ import { giroDopo } from './giro-ricezione.js';
 import { bersaglioScivolo, faseScivolo, guardaScivolo, provaScivolo } from './scivola-indietro.js';
 import { avanzaControZona, dentroDoppio, doppio, postoDoppio, schemaControDifesa } from './lettura-difesa.js';
 import { trattieneDueMani } from './decisione-parata.js';
-import { CIRCOLAZIONE, CONTROFUGA, LETTURA_DIFESA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
+import { CIRCOLAZIONE, CONTROFUGA, RETROPASSAGGIO, LETTURA_DIFESA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
 // 6v4 è riconosciuto; i posti della superiorità restano quelli esistenti del 6v5.
@@ -1304,6 +1304,19 @@ export function aiTarget(p){
   // palla contesa (sprint iniziale): solo il più vicino va sulla palla, gli altri risalgono la propria corsia fino alla posizione di ruolo
   return {x:-t.dir*FORM[p.i][0]*0.8, z:KICK_Z[p.i]*t.dir, sprint:true};   // palla contesa: ci si ferma a metà campo
 }
+// v2.32 (Ale: «quando viene fischiato controfallo i giocatori, tutti, sia attacco sia difesa, già si muovono per impostare l'azione successiva»):
+// a gioco fermo ognuno va dove andrebbe se la palla fosse già di chi la riceverà. Il possesso vero cambia solo alla ripresa.
+export function bersagliDopoControfallo(r,dt){
+  const posti=new Map(),b=r.battitore,poss=game.possTeam,{state,holder}=ball;if(!b)return posti;
+  game.possTeam=r.squadra;ball.state='held';ball.holder=b;
+  try{
+    const dif=other(r.squadra);
+    for(const p of dif.players){ const a=uomoDi(p); if(p.excluded||!a)continue; const k=Math.min(1,dt*(2+2*p.st.def)); p.lagX+=(a.x-p.lagX)*k; p.lagZ+=(a.z-p.lagZ)*k; }
+    aggiornaDifesa(dif,dt);
+    for(const p of allPlayers)if(p!==b&&!p.excluded&&!p.uscendo)posti.set(p,aiTarget(p));
+  }finally{ game.possTeam=poss;ball.state=state;ball.holder=holder; }
+  return posti;
+}
 // ORDINE E SPAZI (v1.30, Ale: «non è possibile che i giocatori si ammucchino sulla palla, nelle partite di pallanuoto c'è ordine ...
 // se non c'è spazio per muoversi non c'è azione. Tutti gli schemi per avere un esito positivo hanno bisogno di spazio»; «i 3 metri vanno
 // bene»; SPAZI in taratura.js). A uomini pari, ad attacco schierato, chi non fa lo schema in corso resta ad almeno SPAZI.portatore m da
@@ -1395,6 +1408,15 @@ export function aggiornaDifesa(t,dt){
   // Mondiali 2009 (Lupo et al. 2012): pressing 40-60% del tempo, zone 30-65%, zona a M 6-9%: la zona arriva spesso nella seconda
   // parte dell'azione, la zona a M solo alla fine (vogliaEmme)
   if(inDifficolta||rnd()<dt*0.7) passaAZona(t,finale&&emme()?3:1,true);
+}
+// RETROPASSAGGIO AL PORTIERE (v2.32, RETROPASSAGGIO in taratura.js): marcato nella propria metà e senza un compagno libero, si ricomincia da lui.
+function retropassaggio(p){
+  const t=p.team,R=RETROPASSAGGIO,k=t.players.find(q=>q.isGK),d=k?dist(p,k):0;
+  if(!k||k.excluded||p.isGK||manUp(t)||p.act&&!p.act.done||t.retroT===game.possT||ball.holdTime<R.presa||game.shot<8||Math.abs(goalX(t)-p.x)<=R.metà||d<R.da||d>R.a||openness(p)>=R.stretto)return false;
+  if(openness(k)<R.largo||!laneClear(p,k.x,k.z,t,.8)||passLaneRisk(p,k)>R.rischio)return false;
+  const m=bestPassTarget(p,false);if(m&&openness(m)>=R.libero)return false;
+  t.retroT=game.possT;if(rnd()>=R.quante)return false;      // una sola occasione per azione, e non sempre
+  aiPass(p,k);return true;
 }
 // finte personali (v0.55, finte.js): il ritmo tra una finta e l'altra e il seguito dipendono dallo stile del giocatore
 function contestoFintaAlCentro(p,boa){
@@ -1832,6 +1854,7 @@ export function aiCarrier(p,dt){
   // (tira solo con le regole di sempre), restando dov'è finché lo cerca
   const scivolo=!p.isGK&&(!p.act||p.act.done)?faseScivolo(p):null;
   if(scivolo){ p.target=bersaglioScivolo(p); if(scivolo==='torna') guardaScivolo(p,sceltaDopoScivolo(p)); if(scivolo!=='passa'||passaDopoScivolo(p)) return; }
+  if(retropassaggio(p)) return;      // v2.32
   if(cercaFallo(p,piano)) return;      // v1.20 (SBLOCCO.fallo): trattenuto di continuo, lascia la palla e si prende il fallo
   // v1.34 (RESPINTA): la respinta ripresa sotto porta si tira subito, anche dal centroboa in lotta
   if((!p.act||p.act.done)&&sullaRespinta(p,Math.hypot(gx-p.x,p.z))){ p.target={x:p.x,z:p.z}; return; }

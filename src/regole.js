@@ -35,7 +35,7 @@ import { leggiRigore } from './decisione-rigore.js';
 import { chiudiDirottata, provaFianco } from './palla-a-fianco.js';
 import { giroAllaPresa } from './giro-ricezione.js';
 import { scivoloDietro } from './scivola-indietro.js';
-import { ANTICIPO, ARBITRI, ESPULSIONI, FINTA_DIETRO, INDIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ANTICIPO, ARBITRI, CONTROFALLO, ESPULSIONI, FINTA_DIETRO, INDIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
 export { RIGORE_TIRO };
 export { battiScadenza } from './scadenza-possesso.js';
 export { ANTICIPO, ARBITRI, ESPULSIONI, INTERFERENZA, RIGORI };
@@ -466,6 +466,9 @@ export function restituisciSuControfallo(autore,vittima=null,designato=null){
   r.raccoglitore=scegliRaccoglitore(r,ball);
   r.battitore=scegliRicevente(r);
   if(!r.raccoglitore||r.raccoglitore===r.battitore)r.fase='recupera';
+  // v2.32: la controfuga di chi ha preso palla comincia al fischio (bersagliDopoControfallo in ia.js), non alla ripresa
+  for(const q of allPlayers)q.cut=null;
+  squadra.apre=null;squadra.contro=Math.abs(goalX(squadra)-r.punto.x)>CONTROFALLO.ripartenza?{t0:game.time,fino:game.time+CONTRO.durata,schema:rnd()<.5?'base':'apertura2'}:null;
   fight.active=false;
   ball.afterShot=false;ball.daTiro=false;ball.inRete=false;ball.tiroLiberoPer=null;ball.parataDaRegistrare=null;
   if(origine){ origine.act=null; origine.charging=false; origine.chargeT=0; }
@@ -474,7 +477,10 @@ export function restituisciSuControfallo(autore,vittima=null,designato=null){
   deadBall(.9,()=>{
     const p=r.battitore;
     ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};
-    giveBall(p,true);p.freeThrow=true;
+    // Il passaggio al portiere è già la battuta: riceve a gioco aperto. Chi la batte da sé ha il tiro libero.
+    const contro=squadra.contro;
+    giveBall(p,true);p.freeThrow=!r.lanciatore;
+    if(contro&&!manUp(squadra)){ Object.assign(contro,{t0:game.time,fino:game.time+CONTRO.durata}); squadra.contro=contro; if(squadra.apre)squadra.apre.possT=game.possT; if(squadra.defPlay===3)squadra.fugaFino=game.time+5; }
   },r.fermi,r);
   const trattenuti=[...new Set([...r.fermi,origine].filter(Boolean))];
   aggiornaGiocoFermo(0,false,trattenuti);

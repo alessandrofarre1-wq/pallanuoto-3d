@@ -30,7 +30,7 @@ import { latoTiroAlPortiere } from './tiro-comando.js';
 import { profiloTraiettoria } from './profili-traiettorie.js';
 import { bracciaAbboccate } from './parata-portiere.js';
 import { confermaSottoBraccio, finestraControtempo, miraSottoBraccio, osservaScivolamento, pausaControtempo } from './varianti-tiro.js';
-import { ACQUA, CENTRO_ATTESA, ENTRATA, ERRORE_PASSAGGIO, GIRO_RICEZIONE, GIRO_TIRO, LETTURA_DIFESA, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, ROVESCIATO, SMARCAMENTO, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ACQUA, CENTRO_ATTESA, RETROPASSAGGIO, ENTRATA, ERRORE_PASSAGGIO, GIRO_RICEZIONE, GIRO_TIRO, LETTURA_DIFESA, MIRA, OCCASIONE_PALESE, PALOMBELLA, PASSAGGI, PRESA, ROVESCIATO, SMARCAMENTO, ZONA_EMME, SERVIZIO_BOA as S, TRAIETTORIE_TIRO as T, pesata } from './taratura.js';      // numeri del bilanciamento
 export { ERRORE_PASSAGGIO };
 import { paloCoperto } from './muro.js';
 import { sceltaInAcqua } from './passaggio-acqua.js';
@@ -478,8 +478,7 @@ function servibileDoppio(p){
 export function humanPassTarget(p,ix,iz,{camera=null}={}){
   const il=Math.hypot(ix,iz);
   if(il<0.3)return passaggioChiamato(p,passabileUmano)||destinatarioEntrata(p,passabileUmano)||staccoServibile(p)||scivoloServibile(p)||p.team.doppio&&liberatoDalloSchema(p)||bestPassTarget(p,false,{assistita:true});
-  // Il proprio portiere si sceglie solo nella propria metà campo e se non c'è nessun altro nella direzione.
-  const gx=goalX(p.team), versoPorta=((gx-p.x)*ix+(-p.z)*iz)/((Math.hypot(gx-p.x,p.z)||1)*il), inAttacco=Math.abs(gx-p.x)<12.5;
+  const gx=goalX(p.team), versoPorta=((gx-p.x)*ix+(-p.z)*iz)/((Math.hypot(gx-p.x,p.z)||1)*il), inAttacco=Math.abs(gx-p.x)<RETROPASSAGGIO.metà;
   let miraX=ix/il,miraZ=iz/il;
   if(camera){
     // input.js ruota la levetta sul piano dell'acqua per il nuoto. Qui si
@@ -489,7 +488,7 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
     miraX=passanteVista.x/il;miraZ=passanteVista.z/il;
     passanteVista.set(p.x,.2,p.z).project(camera);
   }
-  let best=null, bs=-1e9, portiere=null, angoloBest=0, distanzaBest=0;
+  let best=null, bs=-1e9, portiere=null, angoloPortiere=9, angoloBest=0, distanzaBest=0;
   const vicini=[],sup=manUp(p.team),centro=sup?null:centroAttacco(p.team);
   for(const m of p.team.players){
     if(m===p||m.excluded||m.uscendo) continue;
@@ -502,7 +501,8 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
       c=(sx*miraX+sz*miraZ)/sl;
     }
     if(c<0.35) continue;
-    if(m.isGK&&!setteControSei(p.team)){ if(!inAttacco&&c>0.8) portiere=m; continue; }
+    // v2.32 (Ale: «che si possa fare un retro passaggio al portiere»): si sceglie puntandolo, come un compagno (RETROPASSAGGIO)
+    if(m.isGK&&!setteControSei(p.team)){ angoloPortiere=Math.acos(clamp(c,-1,1)); if(angoloPortiere<RETROPASSAGGIO.cono*Math.PI/180&&d<=RETROPASSAGGIO.lungo) portiere=m; continue; }
     const boa=centro===m||(sup&&paloUomo(m));
     // v0.79 (Ale: «troppi passaggi sbagliati»): conta la direzione della levetta (MIRA_PASSAGGIO). Prima un compagno più vicino o
     // più libero spostato di 25-30°, o il centroboa entro 60° verso la porta, vinceva su quello puntato
@@ -515,6 +515,7 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
   // all'ala opposta. Nel solo cono ambiguo si serve il compagno più vicino.
   // Non è una precedenza alla boa: vale per ogni atleta e non sostituisce
   // un puntamento chiaramente distinto, neppure per evitare un intercetto.
+  if(portiere&&!inAttacco&&best&&angoloPortiere<angoloBest-RETROPASSAGGIO.scarto*Math.PI/180) return portiere;
   if(best){
     // v1.19 (consegna, punto 09): per il centroboa in parità il cono è più largo (conoBoa, scartoBoa). Con 10° la boa puntata con
     // ±10° di errore riceveva il 77% delle volte e un compagno in fila dietro di lui la rubava nel 33% (strumenti/sonda-mira-boa.mjs,
