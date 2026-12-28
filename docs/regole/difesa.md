@@ -132,6 +132,21 @@ Chi marca un avversario che scivola all’indietro con la palla protetta lo segu
 
 Chi marca un giocatore che scivola di fianco per il tiro al volo guardava la palla: resta dov’era per 1,3 − 0,45 × Difesa secondi (`SCIVOLO_FIANCO.reagisce`, circa 0,9 s per i difensori delle nazionali più forti; per lo stacco del centroboa 0,4 − 0,25 × Difesa), poi lo insegue. Non vale per il giocatore comandato da chi gioca. Nel video chi marca collabora: il tempo non si può misurare, è scelto perché il tiro al volo ci sia. Quando e come si scivola: [attacco](attacco.md).
 
+## Disteso sull’uomo (v2.41)
+
+Dal primo video della difesa mandato da Ale il 28/12: la posizione di base di chi fa pressing è **quasi distesa**, con le anche alte, una mano sulla spalla dell’avversario e l’altro braccio teso fuori dall’acqua per fermare passaggio o tiro. Prima chi difendeva stava dritto con un braccio alzato a metà.
+
+È solo disegno (`PRESSA_VIDEO` in `grafica/palla-video.js`, `PRESSA` e `marcaVideo` in `grafica/pose.js`, clip `pressa`): posti, muro e contrasti restano quelli di prima e la partita è identica.
+
+- **Chi**: ogni difensore con un avversario davanti entro 1,5 m (1,9 se lo sta già marcando), non solo chi marca il portatore: il corpo non si alza e si abbassa a ogni passaggio. Fra due vicini sceglie chi ha la palla o chi stava già marcando (`resta`, 35 cm di vantaggio).
+- **Braccio alto**: esce quando il suo uomo ha la palla da 0,3 s (`attesa`) e resta 0,25 s dopo che l’ha lasciata. È quello della parte del palo coperto (`braccioMuro`), lo stesso che poi mura.
+- **Quando si raddrizza**: l’avversario carica, tira o finta (guardia alta, v2.24), oppure il gioco alza il braccio a murare: in 0,28 s. Se l’avversario gli passa di lato (oltre 1,4 rad, 1,8 se è già disteso) si raddrizza con calma, in 0,6 s. Le anche risalgono in 0,55 s.
+- **Mano e distanza**: le spalle vanno fin dove la mano arriva alla spalla dell’avversario (da 25 cm indietro a 30 avanti, `sporge`), così non gli finisce addosso.
+- **Si sposta da disteso** finché non parte davvero a nuoto (`nuota`), e si volta al massimo a 3,2 rad/s: i piedi sono a un metro dalle spalle e un giro svelto li farebbe volare.
+- **Le sue braccia passano sopra quelle dell’avversario**, che remano lì davanti (almeno 12 cm fra gli assi). Se l’altro si spinge via di fianco toglie subito le mani e resta un po’ indietro.
+
+Numeri in partita: chi marca il portatore è disteso nell’80% dei fotogrammi circa, con il braccio alto in uno su due. Prova `npm run difesa-distesa`.
+
 ## Guardia alta davanti a chi tira (v2.24)
 
 Dalle azioni di partite vere mandate da Ale («puoi vedere […] come si comporta il difensore»): chi difende su chi tira sta dritto, fra lui e la porta, con un braccio teso in alto per tutto il caricamento, e lo abbassa solo quando la palla è passata. Nel gioco il braccio saliva tardi e ricadeva subito: in una partita del computer, quando la palla partiva, la mano era sopra i 35 cm in 2 tiri su 12 (in media a 11 cm).

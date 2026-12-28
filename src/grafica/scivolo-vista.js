@@ -21,7 +21,7 @@ import { JK, L1, L2, ik } from './pose.js';
 // al secondo, al massimo, con cui lo fa; vede: metri entro cui chi lo marca conta; petto: unità del corpo che la mano di sopra tiene sempre davanti al
 // proprio petto.
 export const FIANCO_VISTA=Object.freeze({ entra:.45, esce:.5, presto:.34, piega:1.08, perno:.35, su:.06, testa:.95, calcio:.9, rema:.03, schizzo:.55, sale:.17,
-  largo:.40, sposta:.2, scansa:3, vede:2.2, petto:.17 });
+  largo:.48, sposta:.3, scansa:5, vede:2.2, petto:.17 });
 const morbida=k=>k*k*(3-2*k);
 // direzioni delle gambe nel sistema del giocatore (x avanti, y su, z a destra), per lato = +1 (scivola verso la sua destra); a sinistra allo specchio
 const COSCIA_SOPRA=[.16,-.26,.95], GAMBA_SOPRA=[.10,-.22,.97], COSCIA_SOTTO=[.30,-.70,.62], RACCOLTA=[-.80,-.25,-.45], CALCIO=[-.08,-.80,.52];

@@ -19,7 +19,7 @@ try{
   const r=await page.evaluate(async()=>{
     const H=window.__pallanuoto,St=await import('/src/stato.js'),G=H.game,B=H.ball,V=H.allPlayers[0].mesh.g.position.constructor;H.renderer.render=()=>{};
     H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
-    const OSSA=['piedeD','piedeS','gambaD','gambaS','bacino'],visti=new Map(),alzate=[];let ultimo=-9,alto=-9,cade=0,forbice=0,spalle=0,guardate=0,lontane=0;
+    const OSSA=['piedeD','piedeS','gambaD','gambaS','bacino'],visti=new Map(),alzate=[];let ultimo=-9,alto=-9,cade=0,forbice=0,spalle=0,distese=0,guardate=0,lontane=0;
     for(let i=0;i<60*110;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play')continue;const salto=i!==ultimo+1;ultimo=i;
       for(const p of H.allPlayers){
@@ -30,7 +30,7 @@ try{
         if(!m.a&&m.o>.9&&o<=.9)m.a={t:0,max:0,peso:0,atto:p.act?.kind||null};
         if(m.a){const a=m.a;a.t++;a.max=Math.max(a.max,d[0],d[1]);a.peso=Math.max(a.peso,L.peso);
           if(L.peso>.05){alto=Math.max(alto,q[0].y,q[1].y);
-            const s=O.bracD.getWorldPosition(new V()).add(O.bracS.getWorldPosition(new V())).multiplyScalar(.5),g=p.mesh.g,J=p.giuntiVista,f=g.localToWorld(new V((J.sL[0]+J.sR[0])/2,(J.sL[1]+J.sR[1])/2,(J.sL[2]+J.sR[2])/2));{const via=Math.hypot(s.x-f.x,s.z-f.z);spalle=Math.max(spalle,via);guardate++;if(via>.06)lontane++;}}
+            const s=O.bracD.getWorldPosition(new V()).add(O.bracS.getWorldPosition(new V())).multiplyScalar(.5),g=p.mesh.g,J=p.giuntiVista,f=g.localToWorld(new V((J.sL[0]+J.sR[0])/2,(J.sL[1]+J.sR[1])/2,(J.sL[2]+J.sR[2])/2));{const U=p.mesh.corpo.pallaVideo,via=Math.max(0,Math.hypot(s.x-f.x,s.z-f.z)-Math.abs(U.avantiPressa));/* v2.41: chi difende disteso avanza con le spalle per arrivare all'uomo (PRESSA_VIDEO.sporge); se riparte voltandosi gira attorno al bacino, che sta più lontano dalle spalle */if(U.disteso>0)distese=Math.max(distese,via);else spalle=Math.max(spalle,via);guardate++;if(via>.06)lontane++;}}
           // a metà: un piede ancora dietro al bacino quasi alla sua altezza, l'altro ginocchio sceso sotto
           if(a.t===20&&L.peso===1){const su=[0,1].map(k=>q[4].y-q[k].y),gin=[2,3].map(k=>q[4].y-q[k].y);if(Math.min(...su)<.32&&Math.max(...gin)>.24)a.forbice=true;a.meta=true;}
           if(a.t>=42||o>.95&&a.t>3){alzate.push(a);m.a=null;}}
@@ -38,7 +38,7 @@ try{
       }
     }
     const el=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))],piedi=alzate.map(a=>a.max),meta=alzate.filter(a=>a.meta);
-    return {alzate:alzate.length,col:alzate.filter(a=>a.peso===1).length/alzate.length,tiri:alzate.filter(a=>a.atto==='shot'&&a.peso>0).length,mediana:el(piedi,.5),p90:el(piedi,.9),forbice:meta.filter(a=>a.forbice).length/meta.length,meta:meta.length,alto,cade,spalle,lontane:lontane/guardate};
+    return {alzate:alzate.length,col:alzate.filter(a=>a.peso===1).length/alzate.length,tiri:alzate.filter(a=>a.atto==='shot'&&a.peso>0).length,mediana:el(piedi,.5),p90:el(piedi,.9),forbice:meta.filter(a=>a.forbice).length/meta.length,meta:meta.length,alto,cade,spalle,distese,lontane:lontane/guardate};
   });
   console.log('OK '+Object.entries(r).map(([k,v])=>`${k} ${(+v).toFixed(2)}`).join(' · '));
   assert.ok(r.alzate>120,`in due minuti ci si alza dal nuoto molte volte: ${r.alzate}`);
@@ -49,6 +49,6 @@ try{
   assert.ok(r.alto<-.2,`i piedi restano sott'acqua: ${r.alto.toFixed(2)} m`);
   assert.ok(r.cade<6.5,`il corpo non cade in un fotogramma: ${r.cade.toFixed(1)} m/s`);
   // v2.36: chi parte o si ferma di colpo ci arriva in qualche fotogramma, con la velocità che cambia per gradi (corpo-liscio.js)
-  assert.ok(r.spalle<.12&&r.lontane<.004,`le spalle restano dove le mette il gioco: al massimo ${(r.spalle*100).toFixed(1)} cm, oltre 6 in ${(r.lontane*1000).toFixed(1)} fotogrammi su mille`);
+  assert.ok(r.spalle<.12&&r.distese<.15&&r.lontane<.004,`le spalle restano dove le mette il gioco: al massimo ${(r.spalle*100).toFixed(1)} cm (${(r.distese*100).toFixed(1)} chi difendeva disteso), oltre 6 in ${(r.lontane*1000).toFixed(1)} fotogrammi su mille`);
   assert.deepEqual(errori,[]);console.log('OK SI ALZA DAL NUOTO COME NEL VIDEO');
 }finally{await browser.close();await server.close();}

@@ -89,7 +89,8 @@ for(const [nome,{lancio,q}] of Object.entries(r)){
   }else{
     const w=Math.max(...q.map(e=>e.w));
     assert.ok(q.length>60&&w===0,`${nome}: il braccio non va in guardia (${w.toFixed(2)})`);
-    assert.ok(Math.max(...q.filter(e=>e.i>=0).map(alta))<.45,`${nome}: resta a metà: ${cm(Math.max(...q.filter(e=>e.i>=0).map(alta)))} cm`);
+    // v2.41: chi difende disteso tiene il braccio teso fuori dall'acqua (46 cm), sotto quello della guardia che ferma il tiro
+    assert.ok(Math.max(...q.filter(e=>e.i>=0).map(alta))<.52,`${nome}: resta a metà: ${cm(Math.max(...q.filter(e=>e.i>=0).map(alta)))} cm`);
     esiti.push(`${nome}: niente guardia`);
   }
 }

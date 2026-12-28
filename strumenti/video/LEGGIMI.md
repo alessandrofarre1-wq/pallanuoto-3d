@@ -71,3 +71,6 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
     da che parte va lo stinco) riporta coscia, stinco e piede attorno alla coscia, e lo stesso per la punta del piede tirata troppo su. Attenzione agli assi: le
     clip sono in «x avanti, y su, z a destra», lo scheletro del gioco in «x sinistra, y su, z avanti». Prima ancora rimette le gambe una accanto all’altra
     (`scrocia`): dopo la gambata a rana la lettura le incrociava; ogni gamba gira intera attorno alla sua anca, con l’angolo lisciato nel tempo.
+17. Chi difende disteso (v2.41), primo video della difesa del 28/12 (qui `f1a.mp4`), di fianco a pelo d’acqua, da 33,7 s: `chiavi_f1a.py`, `prepara_c.py f1a chiavi_f1a f1a-a`,
+    `adatta7.py f1a a chiavi_f1a 2200`, poi `aggiungi-pressa.py src/grafica/dati/palla-video.js` aggiunge la clip `pressa` (un giro di gambe, 19 fotogrammi) senza toccare le
+    altre. Servono i punti di tutte e due le anche: quella che non si vede si dà come dubbio (`'?'`). Chi si allena è una donna: la sagoma combacia al 71%, i punti a 0,9 cm.
