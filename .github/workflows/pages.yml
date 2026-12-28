@@ -117,7 +117,6 @@ jobs:
       - run: npm run contatto-portiere
       - run: npm run palombella-portiere
       - run: npm run portiere-palla
-      - run: npm run due-mani
       - run: npm run gol-tiri-regole
       - run: npm run traiettorie
       - run: npm run tiro-visuale
@@ -271,6 +270,7 @@ jobs:
       - run: npm run rigore -- --no-build
       - run: npm run rigore-arcade -- --no-build
       - run: npm run rigore-gesto
+      - run: npm run due-mani
       - run: npm run portiere-nuota
       - run: npm run rilancio-portiere
       - uses: actions/upload-artifact@v4
