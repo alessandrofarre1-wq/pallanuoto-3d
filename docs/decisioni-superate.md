@@ -2,9 +2,10 @@
 
 - La v2.00 lasciava i salti dove la mano incontra la palla e dove un movimento dei video entra o esce. Ora l'ultimo passo (`corpo-liscio.js`) li copre tutti; esatti restano solo il tiro fino al rilascio, il tuffo e la parata alta.
 - Il passo misura ogni parte **nella vasca**, non rispetto all'osso prima: provato il contrario, un busto che si inclinava trascinava le braccia. Anche `sonda-fluido` ora misura nella vasca.
-- **Provati e scartati**: gesto esatto anche nei passaggi (il gomito peggiorava); un limite al giro del gomito dentro `gomitoSenzaSalti` (rompeva finte, tiro attorno al braccio e tiro caricato senza guadagno); smettere subito a gesto finito per tutti i gesti (la mano perdeva la palla nelle finte e nella raccolta).
+- **Provati e scartati**: gesto esatto anche nei passaggi (il gomito peggiorava); un limite al giro del gomito dentro `gomitoSenzaSalti` (rompeva finte, tiro attorno al braccio e tiro caricato senza guadagno); smettere subito a gesto finito e un polso più lento anche con la palla in mano (la palla passava davanti alla faccia nella raccolta, il polso si piegava troppo nelle finte): la stretta sul polso vale solo a mano vuota.
 - Le braccia di chi si alza dal nuoto per una palla alta aspettavano il corpo dritto: ora salgono con lui.
 - `alza-video-v193` e `parte-video-v197` volevano le spalle disegnate a meno di 6 cm da quelle del gioco in ogni fotogramma. Ora fino a 12 cm per un attimo, e oltre 6 solo in quattro fotogrammi su mille: è lo spazio in cui il corpo recupera uno scatto.
+- `finte-video-v210`: piedi sempre sotto i 48 cm d'acqua (prima 50): nella raffica ora salgono fino a 49,6.
 - `fluido-v199`: soglie più strette e soglie nuove per i salti forti.
 
 ## v2.35 — Statura e aspetto degli atleti

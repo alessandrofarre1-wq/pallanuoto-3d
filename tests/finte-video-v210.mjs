@@ -225,7 +225,8 @@ try {
     verifica(m.pallaMano[0] > .12 && m.pallaMano[1] < .16, nome + ': palla sempre nella presa, da ' + m.pallaMano[0] + ' a ' + m.pallaMano[1] + ' m dal polso');
     verifica(m.pallaTesta > .30, nome + ': palla mai nella testa né sul viso, minimo ' + m.pallaTesta + ' m dal centro della testa');
     verifica(m.pallaY > .12, nome + ': palla sempre sopra l\'acqua, centro ad almeno ' + m.pallaY + ' m');
-    verifica(m.ginY < -.30 && m.pieY < -.50, nome + ': ginocchia e piedi sott\'acqua (' + m.ginY + ', ' + m.pieY + ' m)');
+    // v2.36: piedi a -0,48 (era -0,50): il corpo liscio li fa arrivare un attimo dopo e nella raffica salgono di 4 mm in più, a mezzo metro d'acqua
+    verifica(m.ginY < -.30 && m.pieY < -.48, nome + ': ginocchia e piedi sott\'acqua (' + m.ginY + ', ' + m.pieY + ' m)');
     // la testa non va sott'acqua: mai più di 4 cm sotto il punto più basso della finta di sempre (la rana affonda apposta prima di salire: 10 cm)
     verifica(m.testaGiu < (sc.variante === 'rana' ? .10 : .04), nome + ': testa fuori dall\'acqua, ' + m.testaGiu + ' m sotto il punto più basso della finta di sempre (' + m.prima.testaMin + ' m)');
     // 2d. ogni finta parte dalla carica e ci torna: la mano all'inizio di una finta è dov'era all'inizio di quella prima

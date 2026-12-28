@@ -11,13 +11,13 @@
 import * as THREE from 'three';
 // scatto: di quanto può cambiare in un sessantesimo di secondo la velocità con cui ogni pezzo cambia direzione (rad/s); giro: lo stesso per il giro su se stesso;
 // bacinoMetri: per la posizione del bacino (m/s). Si moltiplicano per `libero`, `gesto` o `esatto` secondo il regime, e per `frena` (il bacino `bacinoFrena`)
-// quando il pezzo rallenta: fermarsi è più facile che partire. carico: da quale parte del caricamento del tiro si diventa esatti; lascia: s per smettere di essere
-// esatti quando la palla è partita; dopo: s per tornare liberi a gesto finito; chiude, chiudeGesto, chiudeEsatto: prontezza con cui si chiude la distanza rimasta (1/s); massimo: velocità oltre cui braccio,
-// avambraccio e mano non vanno fuori dal regime esatto (rad/s: 22 = gomito a circa 7 m/s); torna: velocità massima con cui si chiude la distanza rimasta (rad/s);
+// quando il pezzo rallenta: fermarsi è più facile che partire. carico: da quale parte del caricamento del tiro si diventa esatti; dopo: s per scendere di un
+// regime a gesto finito; chiude, chiudeGesto, chiudeEsatto: prontezza con cui si chiude la distanza rimasta (1/s); massimo: velocità oltre cui braccio e
+// avambraccio non vanno fuori dal regime esatto (rad/s: 22 = gomito a circa 7 m/s); vuota: scatto e massimo della mano senza palla, che non deve incontrarla; torna: velocità massima con cui si chiude la distanza rimasta (rad/s);
 // salto: metri in un fotogramma oltre i quali il giocatore è stato rimesso a posto e si riparte da capo; tempo: s senza disegno oltre i quali si riparte
-export const CORPO_LISCIO=Object.freeze({ libero:0.8, gesto:1.6, esatto:4, carico:0.5, dopo:0.4, lascia:0.12, frena:1.5, chiude:25, chiudeGesto:28, chiudeEsatto:45, salto:0.5, tempo:0.2, bacinoMetri:0.8, bacinoFrena:1.2, giro:16,
-  scatto:Object.freeze({ bacino:2, schiena:2, testa:4, brac:7, avam:9, mano:8, coscia:5, gamba:7, piede:20 }),
-  massimo:Object.freeze({ brac:22, avam:34, mano:14 }), torna:14 });
+export const CORPO_LISCIO=Object.freeze({ libero:0.8, gesto:1.6, esatto:4, carico:0.5, dopo:0.4, frena:1.5, chiude:25, chiudeGesto:28, chiudeEsatto:45, salto:0.5, tempo:0.2, bacinoMetri:0.8, bacinoFrena:1.2, giro:16,
+  scatto:Object.freeze({ bacino:2, schiena:2, testa:4, brac:7, avam:9, mano:16, coscia:5, gamba:7, piede:20 }),
+  massimo:Object.freeze({ brac:22, avam:34 }), vuota:Object.freeze({ scatto:8, massimo:14 }), torna:14 });
 const D=CORPO_LISCIO, UNO=1/60;
 // pezzo, famiglia e pezzo dove finisce (dà la direzione; mani e piedi non ne hanno e contano per intero). Dal bacino in fuori: chi viene prima porta chi viene dopo
 const PEZZI=[['bacino','bacino','schiena0'],['schiena0','schiena','schiena1'],['schiena1','schiena','schiena2'],['schiena2','schiena','testa'],['testa','testa',null],
@@ -30,7 +30,7 @@ const vettore=(q,v)=>{const s=q.w<0?-1:1,l=Math.hypot(q.x,q.y,q.z);if(l<1e-9)ret
 const rotazione=(v,q,k=1)=>{const a=v.length()*k;if(Math.abs(a)<1e-9)return q.set(0,0,0,1);const s=Math.sin(a/2)*k/a;return q.set(v.x*s,v.y*s,v.z*s,Math.cos(a/2));};
 const osso=(C,nome)=>nome?.startsWith('schiena')?C.schiena[+nome.at(-1)]:C.ossa[nome];
 const nuovo=C=>({ora:-1,gesto:0,primo:true,figura:new THREE.Vector3(),
-  pezzi:PEZZI.map(([nome,famiglia,fine])=>({osso:osso(C,nome),fine:osso(C,fine)||null,scatto:D.scatto[famiglia],massimo:D.massimo[famiglia]||Infinity,
+  pezzi:PEZZI.map(([nome,famiglia,fine])=>({osso:osso(C,nome),fine:osso(C,fine)||null,mano:famiglia==='mano',scatto:D.scatto[famiglia],massimo:D.massimo[famiglia]||Infinity,
     chiesta:new THREE.Quaternion(),prima:new THREE.Quaternion(),va:new THREE.Vector3(),scarto:new THREE.Vector3(),torna:new THREE.Vector3(),attivo:false})).filter(z=>z.osso),
   dove:new THREE.Vector3(),va:new THREE.Vector3(),scarto:new THREE.Vector3(),torna:new THREE.Vector3()});
 // quanto del cambio di velocità «x» è possibile (1 = tutto)
@@ -45,8 +45,8 @@ function chiudi(scarto,torna,dt,w,lim,top=Infinity){
   if(x<1||y>top){if(y>top)torna.multiplyScalar(top/y);scarto.copy(c).addScaledVector(torna,dt);}
 }
 const nullo=z=>z.scarto.lengthSq()<1e-8&&z.torna.lengthSq()<1e-6;
-// R: figura del giocatore; ora: tempo del disegno; gesto: regime (0 libero, 1 gesto, 2 esatto); daCapo: la scena è cambiata di colpo
-export function lisciaCorpo(R,dt,ora,{gesto=0,daCapo=false}={}){
+// R: figura del giocatore; ora: tempo del disegno; gesto: regime (0 libero, 1 gesto, 2 esatto); vuota: le mani non tengono e non aspettano la palla; daCapo: la scena è cambiata di colpo
+export function lisciaCorpo(R,dt,ora,{gesto=0,vuota=false,daCapo=false}={}){
   const C=R.corpo,S=C.liscio||(C.liscio=nuovo(C)),bacino=C.ossa.bacino;
   R.g.updateWorldMatrix(true,true);figura.setFromMatrixPosition(R.g.matrixWorld);
   // tempo fermo (pausa, scheda aperta): il corpo resta com'è, con lo scarto che aveva
@@ -59,7 +59,7 @@ export function lisciaCorpo(R,dt,ora,{gesto=0,daCapo=false}={}){
     return false;
   }
   if(!fermo){
-    S.gesto=Math.max(gesto,S.gesto-dt/(S.gesto>1?D.lascia:D.dopo));const g=Math.min(1,S.gesto),h=Math.max(0,S.gesto-1);
+    S.gesto=Math.max(gesto,S.gesto-dt/D.dopo);const g=Math.min(1,S.gesto),h=Math.max(0,S.gesto-1);
     const w=D.chiude+(D.chiudeGesto-D.chiude)*g+(D.chiudeEsatto-D.chiudeGesto)*h,colpo=D.libero+(D.gesto-D.libero)*g+(D.esatto-D.gesto)*h,k=Math.min(3,dt/UNO);
     // il bacino, che porta tutto il corpo: posizione nella vasca
     d.subVectors(posto,S.dove).divideScalar(dt);e.subVectors(d,S.va);
@@ -68,22 +68,23 @@ export function lisciaCorpo(R,dt,ora,{gesto=0,daCapo=false}={}){
     if(nullo(S)){S.scarto.set(0,0,0);S.torna.set(0,0,0);}else chiudi(S.scarto,S.torna,dt,w,D.bacinoMetri*k*colpo);
     for(const z of S.pezzi){
       qa.copy(z.prima).invert().premultiply(z.chiesta);vettore(qa,d).divideScalar(dt);e.subVectors(d,z.va);
-      const lim=k*colpo*(d.lengthSq()<z.va.lengthSq()?D.frena:1);let tutto=true;
+      const sola=vuota&&z.mano,forza=sola?Math.min(colpo,D.gesto):colpo,scatto=sola?D.vuota.scatto:z.scatto,massimo=sola?D.vuota.massimo:h<1?z.massimo:Infinity;
+      const lim=k*forza*(d.lengthSq()<z.va.lengthSq()?D.frena:1);let tutto=true;
       if(z.fine){
         // la parte lungo il pezzo è il giro su se stesso; il resto è la direzione
         asse.setFromMatrixPosition(z.fine.matrixWorld).sub(via.setFromMatrixPosition(z.osso.matrixWorld)).normalize();
-        const su=e.dot(asse),x=quota(Math.abs(su),D.giro*lim);e.addScaledVector(asse,-su);const y=quota(e.length(),z.scatto*lim);
+        const su=e.dot(asse),x=quota(Math.abs(su),D.giro*lim);e.addScaledVector(asse,-su);const y=quota(e.length(),scatto*lim);
         tutto=x===1&&y===1;e.multiplyScalar(y).addScaledVector(asse,su*x);
-      }else {const y=quota(e.length(),z.scatto*lim);tutto=y===1;e.multiplyScalar(y);}
+      }else {const y=quota(e.length(),scatto*lim);tutto=y===1;e.multiplyScalar(y);}
       // nemmeno più svelto di quanto un braccio può andare: nei passaggi, quando chi ha passato riparte a nuoto, il gomito arrivava a 17 m/s; a tiro finito il
       // polso girava di 30 gradi in un fotogramma
-      if(d.length()>z.massimo&&h<1){const v=c.addVectors(z.va,e),l=v.length();if(l>z.massimo){e.addScaledVector(v,z.massimo/l-1);tutto=false;}}
+      if(d.length()>massimo){const v=c.addVectors(z.va,e),l=v.length();if(l>massimo){e.addScaledVector(v,massimo/l-1);tutto=false;}}
       if(tutto)z.va.copy(d);
       else {
         // il pezzo ha fatto solo il giro possibile: lo scarto è quello che manca per arrivare alla posa chiesta
         z.va.add(e);rotazione(z.va,qb,dt);rotazione(z.scarto,qc).multiply(qb).multiply(qa.invert());vettore(qc,z.scarto);
       }
-      z.attivo=!nullo(z);if(z.attivo)chiudi(z.scarto,z.torna,dt,w,z.scatto*k*colpo,h<1?D.torna:Infinity);else {z.scarto.set(0,0,0);z.torna.set(0,0,0);}
+      z.attivo=!nullo(z);if(z.attivo)chiudi(z.scarto,z.torna,dt,w,scatto*k*forza,sola||h<1?D.torna:Infinity);else {z.scarto.set(0,0,0);z.torna.set(0,0,0);}
     }
   }
   S.dove.copy(posto);let tocca=S.scarto.lengthSq()>0;

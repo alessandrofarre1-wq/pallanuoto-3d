@@ -530,10 +530,10 @@ pose, i movimenti dei video, la molla degli arti e le esultanze. Vale per tutti,
   giro su sé stesso (`giro`) hanno limiti separati.
 - **Tre misure** (`gesto` passato da `pose.js`): 0 corpo libero; 1 gesto (passaggio, carica, presa, palla in arrivo, scivolata del portiere,
   braccio alzato a murare, marcatore che cambia lato); 2 esatto, quando mano e palla
-  devono arrivare insieme (tuffo e parata alta, tiro e finta dalla metà del caricamento a quando la palla parte). Partita la palla si smette in `lascia` secondi, poi si torna
-  severi in `dopo`.
-- Fuori dal regime esatto braccio, avambraccio e mano non vanno più svelti di `massimo`: chi passava e ripartiva a nuoto muoveva il gomito a 17 m/s, e a rigore finito il
-  polso girava di 30 gradi in un fotogramma (ora lo scatto è di 5-13).
+  devono arrivare insieme (tuffo e parata alta, tiro e finta dalla metà del caricamento). Dopo un gesto si torna severi in `dopo` secondi a misura.
+- Fuori dal regime esatto braccio e avambraccio non vanno più svelti di `massimo`: chi passava e ripartiva a nuoto muoveva il gomito a 17 m/s.
+- La mano **vuota** (`vuota`: palla partita, nessuna in arrivo) ha un limite suo, più stretto: a rigore finito il polso girava di 30 gradi in un fotogramma. Con la palla
+  in mano no: provato, la palla passava davanti alla faccia e il polso si piegava troppo.
 - La palla in mano è disegnata dopo, sul palmo: segue la mano. `p.J`, `p.ballW` e la partita non cambiano.
 - Chi si alza dal nuoto per prendere la palla muove le braccia insieme al corpo (`alzata` in `palla-video.js`), partendo dalle braccia che si vedevano (`fisse`); il
   braccio che il gioco alza a murare resta sempre quello del gioco.
