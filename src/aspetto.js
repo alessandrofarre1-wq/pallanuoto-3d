@@ -239,10 +239,15 @@ export function valoriDisegno(p) {
     ? p : peluriaAtleta(p.playerId,p.bodyHair??(p.playerId?undefined:'glabro'));
   const tipo=PELURIA.indexOf(peli.bodyHair);
   const peluria=tipo>0 ? 8*tipo+Math.max(0,Math.min(7,peli.variantePeluria)) : 0;
+  // La mesh neutra ha già una corporatura da pallanuotista. Le coordinate
+  // della scheda sono tratti individuali, non percentuali di volume:
+  // sul torace si sommano larghezza delle spalle, coste e muscoli.
+  const [mandibola,zigomi,naso,spalle]=p.forma??formaAtleta(p.playerId,p.bodyBuild,p.sourceMetadata?.bodyBuild?.indice);
+  const [vita,muscoli,definizione]=p.fisico??fisicoAtleta(p.playerId,undefined,p.sourceMetadata?.bodyBuild?.indice,p.bodyBuild);
   return { ciocche:lunghezzaCiocche(p), peluria, tono: tonoPelleProfilo(p), capelli: CAPELLI[p.hairColor] || CAPELLI.castano, barba: Math.max(0,BARBE.indexOf(p.beardStyle)),
-    gonfia: { snello: -0.006, atletico: 0, robusto: 0.010 }[p.bodyBuild] || 0, scala: scalaStatura(p),
-    forma:p.forma??formaAtleta(p.playerId,p.bodyBuild,p.sourceMetadata?.bodyBuild?.indice),
-    fisico:p.fisico??fisicoAtleta(p.playerId,undefined,p.sourceMetadata?.bodyBuild?.indice,p.bodyBuild),
+    gonfia: p.bodyBuild==='robusto' ? .003 : 0, scala: scalaStatura(p),
+    forma:[mandibola,zigomi,naso,spalle*(spalle<0 ? .12 : .52)],
+    fisico:[vita*(vita<0 ? .23 : .47),muscoli*(muscoli<0 ? .17 : .43),definizione],
     iride:TINTE_IRIDE[p.eyeColor]??TINTE_IRIDE.marroni, sopracciglia:p.sopracciglia??sopraccigliaAtleta(p.playerId),
     tintaSopracciglia:p.tintaSopracciglia??tintaSopracciglia(p.playerId,p.hairColor) };
 }
