@@ -22,6 +22,7 @@ import { guidaRigore, statoArcade } from './rigore-arcade.js';
 import { comandoInUso, senzaTasti } from './comando-in-uso.js';
 import { statoSfida } from './sfide.js';
 import { momentoFianco } from './palla-a-fianco.js';
+import { girataPossibile } from './girata-tiro.js';
 export const $ = id => document.getElementById(id);
 let tacKey='', schedaVista=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
@@ -82,7 +83,10 @@ export function updateHUD(){
       (!ctrl.act||ctrl.act.done||ctrl.act.kind==='fake')?ctrl.qte:null, el=$('qte'), b=document.querySelector('.tb[data-b="lob"]');
     // v1.91: stesso posto e stesso comando in difesa, quando un avversario è scappato: il portiere esce sulla palla in acqua (uscita-portiere.js)
     const esce=!q&&uscitaOfferta(teams[0]), oro=esce&&uscitaGiusta(teams[0]), tasto=comandoInUso()==='pad'?'Y':'L';
-    const t=q?`Palombella!<small>(${tasto}) · il portiere è fuori dai pali</small>`:esce?`Fai uscire il portiere<small>(${tasto})</small>`:"";
+    // v2.25: TIRO oro quando un tocco fa la girata di schiena (girata-tiro.js); con tastiera e controller la pillola dice il tasto
+    const gira=!q&&!esce&&!!ctrl?.team.human&&!game.autoplay&&(girataPossibile(ctrl)||!!ctrl.girataPronta), tiro=document.querySelector('.tb[data-b="shoot"]');
+    if(tiro&&tiro.classList.contains('premi')!==gira) tiro.classList.toggle('premi',gira);
+    const t=q?`Palombella!<small>(${tasto}) · il portiere è fuori dai pali</small>`:esce?`Fai uscire il portiere<small>(${tasto})</small>`:gira?`Girata<small>(${comandoInUso()==='pad'?'RB + X':'Spazio'})</small>`:"";
     if(el.dataset.t!==t){ el.dataset.t=t; el.innerHTML=t; el.classList.toggle('on',!!t); }
     if(document.body.classList.contains('esce-portiere')!==esce) document.body.classList.toggle('esce-portiere',esce);
     if(document.body.classList.contains('esce-ora')!==oro) document.body.classList.toggle('esce-ora',oro);      // oro: il portiere arriva primo
@@ -136,11 +140,11 @@ export function updateHUD(){
   }
   { const btn=document.querySelector('.tb[data-b="shoot"]'), carica=!!(ctrl&&ctrl.team.human&&!ctrl.excluded&&ctrl.charging&&ball.holder===ctrl&&game.state==='play'), pot=carica?prontezzaTiro(ctrl):0;
     const max=carica&&pot>=1, recente=ctrl&&ctrl.effettoTiro&&game.time-ctrl.effettoTiro.inizio>=0&&game.time-ctrl.effettoTiro.inizio<0.65?ctrl.effettoTiro:null;
-    const nomi={beduina:'BEDUINA',sciarpa:'SCIARPA',rovesciata:'ROVESCIATA',schizzo:'SCHIZZO',colonnello:'COLONNELLO',lob:'PALOMBELLA'};
+    const nomi={beduina:'BEDUINA',sciarpa:'SCIARPA',rovesciata:'ROVESCIATA',schizzo:'SCHIZZO',colonnello:'COLONNELLO',lob:'PALOMBELLA',girataTiro:'GIRATA'};
     // v0.88: dentro l'area la scritta dice che tiro sceglierà TIRO (palombella con il portiere fuori dai pali, con un tocco schizzo o
     // colonnello in controfuga); altrimenti il tocco è il polso
     const scelta=ctrl&&ball.holder===ctrl&&game.state==='play'?sceltaTiroArea(ctrl):null;
-    const label=carica?(max?'PRONTO':'Rilascia'):recente&&(nomi[recente.tipo]||recente.forza>=0.98)?(nomi[recente.tipo]||'POTENTE'):scelta==='lob'?'palombella':scelta?'tocco: '+scelta:'tocco: polso';
+    const label=carica?(max?'PRONTO':'Rilascia'):recente&&(nomi[recente.tipo]||recente.forza>=0.98)?(nomi[recente.tipo]||'POTENTE'):scelta==='lob'?'palombella':scelta?'tocco: '+scelta:btn?.classList.contains('premi')?'tocco: girata':'tocco: polso';
     const AR=statoArcade(), arcade=!!AR&&(AR.fase==='mira'||(AR.fase==='volo'&&ball.kind==='shot'));
     const para=arcade&&AR.ruolo==='parata';
     const scegli=arcade&&game.state==='play'&&AR.fase==='mira'&&(para?!AR.tuffo:!AR.s.act);

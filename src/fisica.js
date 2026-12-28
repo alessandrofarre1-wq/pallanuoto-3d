@@ -16,6 +16,7 @@ import { blockR } from './ia.js';
 import { anticipoBattuto, autoBatti, controllaAutoBattuta, cornerThrow, giveBall, goalScored, goalThrow, sfondamento, sideOut } from './regole.js';
 import { active, allPlayers, ball, fight, game, goalX, other, ownGoalX, teams, ctrl } from './stato.js';
 import { diSchiena, preparaPrimaIntenzione, shotKind } from './tiri.js';
+import { fronteGirata } from './girata-tiro.js';
 import { fuoriPerCambio, zonaCambi } from './corsia-cambi.js';
 import { FIRMA, FINTA_LATO, fintaLatoAttiva } from './finte.js';
 import { difensoreCentro, leggiCentro, passoGirata } from './centroboa.js';
@@ -117,9 +118,11 @@ export function movePlayer(p,dx,dz,sprint,dt){
     // lasciare fermo il corpo invece di proteggere il pallone.
     tfx=p.x-p.pressatoDa.x; tfz=p.z-p.pressatoDa.z;
   }
+  else if(hold&&p.viaGirata&&!gestoAttivo){ tfx=p.x-goalX(p.team); tfz=p.z; }      // v2.25: porta via l'uomo sulla schiena, poi la girata
   // La chiusura del braccio resta visibile, ma un gesto già rilasciato non trattiene il fronte contro la levetta.
   else if(p.act?.aim&&(gestoAttivo||staFintando||!moving)){ tfx=p.act.aim[0]-p.x; tfz=p.act.aim[1]-p.z; }
   else if(p.turnedUntil>game.time&&!moving){ tfx=goalX(p.team)-p.x; tfz=-p.z; }
+  else if(p.charging&&p.girataPronta){ tfx=p.fx; tfz=p.fz; }      // v2.25: un tocco farà la girata, finché non si sa resta di schiena
   else if(p.charging){ tfx=goalX(p.team)-p.x; tfz=-p.z; if(diSchiena(shotKind(p))){ tfx=-tfx; tfz=-tfz; } }
   // v1.82: chi raccoglie un passaggio dall'acqua non gira il corpo dietro agli ultimi centimetri della palla (il centroboa perderebbe le spalle alla porta)
   else if(ball.sullAcqua&&ball.target===p&&ball.state==='flight'&&Math.hypot(ball.x-p.x,ball.z-p.z)<ACQUA.fronte){ tfx=p.fx; tfz=p.fz; }
@@ -232,6 +235,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
     const resto=Math.atan2(Math.sin(voluto-ang),Math.cos(voluto-ang)), passo=Math.min(16,tiroGira?GIRO_TIRO.velocita:Infinity)*dt;
     na=ang+clamp(resto,-passo,passo);
   }
+  { const g=fronteGirata(p); if(g!==null) na=g; }      // v2.25: nella girata di schiena il corpo segue il gesto (girata-tiro.js)
   p.fx=Math.cos(na); p.fz=Math.sin(na);
 }
 // Appoggio in acqua. Una forte sovrapposizione può coinvolgere più corpi

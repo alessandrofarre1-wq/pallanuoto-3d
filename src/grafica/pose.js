@@ -39,7 +39,7 @@ import { posaManoFianco } from './palla-a-fianco-vista.js';
 import { angoloRovesciato, bracciaSulDorso, giroRovesciato, pesoSulDorso, posaScarto, sollevaRovesciato, ROVESCIATO_VISTA } from './gesti-acqua-vista.js';
 import { accompagnaPresaRigore, posaRigore } from './rigore-vista.js';
 import { palmoFinta } from './mano-finta.js';
-import { faseSchiena, gestoSchiena, palmoDaGomito, posaSchiena } from './schiena-vista.js';
+import { faseSchiena, gestoSchiena, GIRATA_VISTA, palmoDaGomito, posaSchiena, quotaGirata } from './schiena-vista.js';
 import { chiudiSpintaCentro, lottaViva } from './lotta-vista.js';
 import { applicaDuello } from './duello-video.js';
 import { bracciaDavanti } from './bracciata-vista.js';
@@ -269,6 +269,8 @@ function specchia(J){
   J.manoS=true;
 }
 //</POSE>
+// Girata di schiena da fuori (v2.25): il corpo lo gira girata-tiro.js, il gesto si disegna in schiena-vista.js. Fuori dal blocco qui sopra, che resta com'era.
+THROW.girataTiro={K:[0.10,0.02,0.52],R:[0.46,0.02,0.24],F:[0.36,-0.10,0.24],lift:0.24,tw0:0,tw1:-0.3,ind:0};
 // IL CORPO GIRA SENZA STRAPPI (v1.99, Ale 26/12: «il movimento deve essere sempre fluido»). Nel gioco il fronte parte e si ferma di colpo (da fermo a 600 gradi
 // al secondo in un fotogramma) e ogni tanto gira da una parte e subito dall'altra; braccia e gambe, lontane dall'asse, lo fanno vedere come uno scatto. Il corpo
 // disegnato segue quel fronte come una molla smorzata: parte piano, arriva piano, e un cambio di idea di un decimo di secondo quasi non si vede. Chi ha la palla,
@@ -612,7 +614,7 @@ export const TIRO_AVANTI=Object.freeze({ tiri:Object.freeze(['shot','torsione','
 // v1.60 (Ale: «rimane con le braccia alzate un sacco di tempo in modo innaturale»; fotogrammi di Serbia–Italia 2026): mentre
 // l'avversario carica o finta il portiere resta basso, petto in avanti e mani aperte sull'acqua; sale solo quando la palla parte.
 // Prima saliva subito (su 0,2) con le braccia spalancate e alte (mano 0,12 / 0,36 / 0,40) e le teneva così per tutta la carica.
-export const PREPARA_GK={ su:0.15, mano:[0.22,-0.02,0.40], entro:10, tiri:['shot','torsione','polso','lob','beduina','sciarpa','rovesciata','colonnello','schizzo'] };
+export const PREPARA_GK={ su:0.15, mano:[0.22,-0.02,0.40], entro:10, tiri:['shot','torsione','polso','lob','beduina','sciarpa','rovesciata','colonnello','schizzo','girataTiro'] };
 // ACCOMPAGNAMENTO dopo il rilascio (v0.55, Ale: «non gli sta dando uno schiaffo, è un accompagnamento»): la mano continua verso il
 // bersaglio con il braccio quasi disteso, all'altezza del petto, palmo verso la porta e dita che puntano dove va la palla; poi
 // scende piano (rientra). Prima la mano finiva sotto la spalla e attraverso il corpo con il palmo in giù. Solo disegno.
@@ -889,7 +891,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
   T.morbidoR=T.morbidoL=1-0.75*(T.oriz||0);
   T.torsioneVista=Math.sin(p.phase)*0.06*e;
   if(!p.charging&&!p.act){ p.alzaTenuta=0; p.alzaSchizzo=false; }      // v2.23: la salita dell'alza e tira tenuto vale solo per il gesto che segue subito
-  T.alzataTiro=0;T.saleVolo=0;T.costume=0;T.pendeAlza=0;T.alzaSpazio=null;T.rilancio=0;T.accompagna=0;T.preparaAlVolo=false;T.gambeFinta=null;T.fintaVelocita=0;
+  T.pronR=T.pronL=undefined;T.alzataTiro=0;T.saleVolo=0;T.costume=0;T.pendeAlza=0;T.alzaSpazio=null;T.rilancio=0;T.accompagna=0;T.preparaAlVolo=false;T.gambeFinta=null;T.fintaVelocita=0;
   portaDavanti(p,V,T,gestoVista,hold,e,dt);
   const arrivoPresa=p.isGK&&hold&&!p.act&&!p.charging&&ball.contattoPortiere?.parte==='mano'?game.time-ball.contattoPortiere.t:Infinity;
   const chiusura=arrivoPresa>=0?1-ease(clamp(arrivoPresa/.24,0,1)):0;
@@ -1266,6 +1268,12 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       if(c>0.45&&!a.costumeSchizzo){ a.costumeSchizzo=true; evento('costume',p.x-p.fx*0.22,0,p.z-p.fz*0.22,clamp(quotaCostume(p,a),0.3,1),-p.fx,-p.fz); } }
     T.alzataTiro=Math.max(k,T.saleVolo);      // corpo.js lascia salire il bacino fin quasi al pelo dell'acqua (le gambe restano sotto)
   }
+  // v2.25 GIRATA DI SCHIENA: il corpo esce fino alla vita mentre si apre il braccio della palla, con un ventaglio d'acqua dalla parte dell'altro
+  if(kind==='girataTiro'&&a){
+    const q=quotaGirata(sv.u)*rampa(p.stamina??1,GIRATA_VISTA.fiato);
+    if(q>0){ for(const j of JK) V[j][1]+=GIRATA_VISTA.su*q; T.alzataTiro=Math.max(T.alzataTiro||0,q); T.costume=Math.max(T.costume||0,GIRATA_VISTA.costume*q); }
+    if(sv.u>GIRATA_VISTA.schizzo&&!a.schizzoGirata){ a.schizzoGirata=true; const v=a.giroTiro?.verso||1; evento('costume',p.x+p.fz*v*0.35,0,p.z-p.fx*v*0.35,0.6,p.fz*v,-p.fx*v); }
+  }
   // v2.23 ALZA E TIRA TENUTO: chi gioca tiene TIRO con il tiro libero (niente finte: è già il gesto). Mentre tiene, il corpo sale fino al costume
   // come nel gesto del computer; se lascia subito sale nella frusta. Solo disegno.
   if(!a&&tenutaAlzaTira(p,T)){
@@ -1321,11 +1329,11 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     // una pesca già cominciata continua anche se la carica del giocatore diventa un gesto (tocco breve di TIRO)
     const inCorso=p.pesca&&game.time-p.pesca.t0<p.pesca.D*1.35;
     if(!inCorso) p.pesca=gestoId&&kind!=='colonnello'&&kind!=='schizzo'&&hold&&(p.davantiVista||0)>0.5&&p.pallaDavantiLocale
-      ? { t0:game.time, D:a?Math.min(PESCA.durata,0.8*Math.max(0.05,a.wind)):PESCA.durata, Pl:p.pallaDavantiLocale.slice() } : null; }
+      ? { t0:game.time, D:a?Math.min(PESCA.durata,(kind==='girataTiro'?0.62:0.8)*Math.max(0.05,a.wind)):PESCA.durata, Pl:p.pallaDavantiLocale.slice() } : null; }
   if(p.pesca){
     const pe=p.pesca, u=(game.time-pe.t0)/pe.D;
     if(u<1.35&&hold){
-      const sopra=add3(pe.Pl,[-0.03,0.07,0.03*lato]), sotto=add3(pe.Pl,[-0.07,-0.05,0.04*lato]), su=add3(V['s'+suff],locale(PESCA.spalla));
+      const sopra=add3(pe.Pl,[-0.03,0.07,0.03*lato]), sotto=add3(pe.Pl,[-0.07,-0.05,0.04*lato]), su=kind==='girataTiro'?target:add3(V['s'+suff],locale(PESCA.spalla));
       const giu=[0.3,-1,0], palmoSu=[0.2,1,0.1*lato];
       let h, nn;
       if(u<PESCA.arriva){ h=sopra; nn=giu; }
@@ -1336,11 +1344,16 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       const pesoRaccolta=pe.presa&&a?.kind==='sciarpa'
         ?1-ease(clamp(a.t/(a.wind+.25*a.frusta),0,1)):1;
       const w=(1-ease(clamp((u-1)/0.35,0,1)))*pesoRaccolta;
-      mano=mix3(mano,h,w); nM=mix3(nM,nn,w); hintM=mix3(hintM,[-0.1,0.2,lato],w); flex=flex*(1-w)+0.1*w;
+      if(kind==='girataTiro'){
+        // v2.25: nella girata la mano passa sopra la palla e la aggancia dall'altra parte, con il gomito alto e il palmo verso la porta
+        const davanti=add3(pe.Pl,[0.08,0.01,0.05*lato]), k=ease(clamp((u-0.15)/(PESCA.sotto-0.15),0,1)), g=ease(clamp((u-PESCA.sotto)/(1-PESCA.sotto),0,1));
+        mano=mix3(mano,u<PESCA.sotto?mix3(sopra,davanti,k):mix3(davanti,su,g),w);
+        flex=flex*(1-w)+0.2*w;
+      } else { mano=mix3(mano,h,w); nM=mix3(nM,nn,w); hintM=mix3(hintM,[-0.1,0.2,lato],w); flex=flex*(1-w)+0.1*w; }
       T.pescaPalla=pescaPalla(u)*pesoRaccolta; T.pescaPl=pe.Pl; T.pescaGesto=true;
     } else p.pesca=null;
   }
-  braccio(lato,mano,hintM,nM,flex);
+  braccio(lato,mano,hintM,nM,flex); if(kind==='girataTiro')T['pron'+suff]=sv.pron;
   // Il braccio libero sostiene il sollevamento, senza duplicare il gesto di tiro.
   if(kind!=='schizzo'){
     const libero=-lato, sl=V[libero>0?'sR':'sL'];
@@ -1360,7 +1373,10 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       appoggio[0]+=w*(-0.07+0.03*Math.sin(rema)); appoggio[2]+=libero*w*(0.13+0.03*Math.cos(rema));
       appoggio[1]=Math.min(appoggio[1],appoggio[1]*(1-w)-0.035*w);
     }
-    braccio(libero,appoggio,[0,-1,libero*0.65],palmo,0.28,(1-e*0.7)*carica*(1-rientra));
+    // v2.25: nella girata di schiena il braccio libero si apre e si piega accanto alla testa (nel sistema del busto, dalla sua parte)
+    if(sv?.libero){ const c=Math.cos(twist), n=Math.sin(twist), v=[sv.libero[0],sv.libero[2]*libero], su=clamp(sv.libero[1]/0.25,0,1);
+      braccio(libero,[sl[0]+v[0]*c+v[1]*n,sl[1]+sv.libero[1],sl[2]-v[0]*n+v[1]*c],[-0.15,0.25-0.55*ease(clamp(sv.u/0.45,0,1))-0.5*ease(clamp((sv.u-1)/0.6,0,1)),libero],mix3([0,-1,libero*0.1],[0.7,-0.3,-0.5*libero],su),0.2,1); }
+    else braccio(libero,appoggio,[0,-1,libero*0.65],palmo,0.28,(1-e*0.7)*carica*(1-rientra));
   }
   // v1.09: il resto della rotazione della protezione gira spalle, braccia e testa come nella palla protetta (stesso segno, bacino al
   // GIRO_BACINO_VISTA), fino a zero al rilascio

@@ -32,15 +32,16 @@ const TASTI={
 // Una frase uguale per tutti è un testo; se cambia con il comando è { touch, tastiera, pad }; se manca, per quel comando la riga non serve.
 const MOMENTI={
   attacco:[
-    ['nuota',{ touch:'Trascina il pollice sulla metà sinistra dello schermo per nuotare.' }],
-    ['tiro',{ touch:'Tocca per un tiro rapido. Tieni premuto per fintare e caricare, poi solleva il dito.', tastiera:'Premi per un tiro rapido. Tieni premuto per fintare e caricare, poi lascia.', pad:'Premi per un tiro rapido. Tieni premuto per fintare e caricare, poi lascia.' }],
+    ['nuota',{ touch:'Per nuotare trascina il pollice nella metà sinistra.' }],
+    ['tiro',{ touch:'Tocca per un tiro rapido. Tieni premuto per fintare e caricare, poi lascia.', tastiera:'Premi per un tiro rapido. Tieni premuto per fintare e caricare, poi lascia.', pad:'Premi per un tiro rapido. Tieni premuto per fintare e caricare, poi lascia.' }],
     ['tiro','Premilo mentre arriva un passaggio per tirare al volo.'],
+    ['tiro',{ touch:'Quando è oro toccalo: ti giri e tiri.', tastiera:'Se compare «Girata» premi e lascia: ti giri e tiri.', pad:'Se compare «Girata» tieni RB e premi X: ti giri e tiri.' }],
     ['passa',{ touch:'Indica il compagno con la levetta. Durante una finta scivola con il pollice da TIRO a PASSA.', tastiera:'Indica il compagno con le frecce.', pad:'Indica il compagno con la levetta.' }],
     ['sprint','Ogni tocco allunga lo scatto.'],
-    ['sprint',{ touch:'Con la palla, davanti a un avversario parte il dribbling dal lato della levetta; con uno alle spalle, la sforbiciata.', tastiera:'Con la palla, davanti a un avversario parte il dribbling dal lato delle frecce; con uno alle spalle, la sforbiciata.', pad:'Con la palla, davanti a un avversario parte il dribbling dal lato della levetta; con uno alle spalle, la sforbiciata.' }],
+    ['sprint',{ touch:'Con un avversario davanti parte il dribbling dal lato della levetta; con uno alle spalle, la sforbiciata.', tastiera:'Con un avversario davanti parte il dribbling dal lato delle frecce; con uno alle spalle, la sforbiciata.', pad:'Con un avversario davanti parte il dribbling dal lato della levetta; con uno alle spalle, la sforbiciata.' }],
     ['lob',{ touch:'Compare quando il portiere è lontano dai pali.', tastiera:'Solo quando il portiere è lontano dai pali.', pad:'Solo quando il portiere è lontano dai pali.' }],
-    ['entrata',{ tastiera:'Punta un compagno con le frecce: nuota verso la porta e gli puoi passare la palla.', pad:'Punta un compagno con la levetta: nuota verso la porta e gli puoi passare la palla.' }],
-    ['girata',{ tastiera:'Se ha la palla ed è spalle alla porta, si gira.', pad:'Se ha la palla ed è spalle alla porta, si gira.' }]
+    ['entrata',{ tastiera:'Punta un compagno con le frecce: nuota verso la porta e riceve.', pad:'Punta un compagno con la levetta: nuota verso la porta e riceve.' }],
+    ['girata',{ tastiera:'Con la palla, spalle alla porta, si gira.', pad:'Con la palla, spalle alla porta, si gira.' }]
   ],
   difesa:[
     ['contrasta','Disturba chi ha la palla. Il terzo tocco di fila è fallo.'],

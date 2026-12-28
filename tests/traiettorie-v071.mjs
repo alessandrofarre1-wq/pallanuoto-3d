@@ -111,8 +111,8 @@ caso=.5;game.penalty=null;teams[0].dir=1;teams[1].dir=-1;p.x=4.5;p.fx=1;p.ballW=
 const ia=await readFile(new URL('../src/ia.js',import.meta.url),'utf8');
 const aiSource=ia.slice(ia.indexOf('export function aiShoot('),ia.indexOf('export function aiPass(')).replace('export ','');
 let finte=0;
-const ai=new Function('fintaDi','startAct','doFake','ball','game','doShoot','shotKind','rnd',aiSource+'\nreturn aiShoot;')(
-  ()=>({wind:.17,pausa:[.35,.6]}),tiro.startAct,q=>{finte++;q.fakeCount++;q.ultimaFintaT=game.time;},ball,game,tiro.doShoot,()=> 'shot',()=>.5);
+const ai=new Function('fintaDi','startAct','doFake','ball','game','doShoot','shotKind','rnd','vivacita',aiSource+'\nreturn aiShoot;')(
+  ()=>({wind:.17,pausa:[.35,.6]}),tiro.startAct,q=>{finte++;q.fakeCount++;q.ultimaFintaT=game.time;},ball,game,tiro.doShoot,()=> 'shot',()=>.5,()=>1);
 ball.holder=p;ball.state='held';p.fakeCount=0;p.act=null;ai(p,.4,true);
 assert.equal(p.act.kind,'fake','CPU prepara almeno una finta personale');
 // v1.57: updateActs riceve secondi di gioco, wind e frusta sono secondi del gesto (GESTO)

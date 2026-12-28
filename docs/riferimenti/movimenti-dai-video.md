@@ -108,7 +108,10 @@ finte con tiro a rimbalzo. Nel progetto non entra nessun fotogramma: solo quello
 - **Difensore** (v2.24: nel gioco il braccio teso in alto su chi carica, tira o finta, fino a palla passata; non su chi tiene soltanto la palla, e non ancora il secondo difensore): molto vicino, fra chi tira e la porta, dritto, con un braccio teso in alto dalla parte del braccio di chi tira per
   tutto il caricamento e per tutte le finte; lo abbassa solo quando la palla è passata. Un secondo difensore arriva con il braccio già alto. Lontano dalla palla i
   difensori tengono gli attaccanti sulla linea dei 2 metri.
-- La girata di schiena da fuori non è ancora stata letta.
+- **Girata di schiena da fuori** (nel gioco dalla v2.25, tiro speciale di chi ha estro; un mancino): nuota via dalla porta con l’uomo sulla schiena e la palla bassa dalla parte del
+  braccio che tira. L’altro braccio si apre in alto e di lato, il corpo esce fino alla vita; il braccio che tira va teso di lato, poco sopra la spalla, e resta lì mentre il
+  corpo gli gira sotto; la mano sta dietro la palla, palmo verso la porta e gomito alto. La palla parte a circa 60 cm d’acqua con il petto ancora di fianco alla porta
+  (circa 100°), passando di lato al difensore. Poi il braccio va verso la porta e in basso e il corpo finisce il giro.
 
 ## Nuoto, ricezione da dietro e giro (26/12)
 Un attaccante nuota, il passaggio gli arriva da dietro. Si gira con il petto verso chi guarda e la testa all’indietro, allunga il braccio in alto e indietro mentre

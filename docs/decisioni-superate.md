@@ -1,3 +1,11 @@
+## v2.25 — La girata di schiena non era nel gioco; estro uguale per tutti
+
+- **Chi fa i tiri speciali.** Ale, alla domanda «chi la può fare?»: «Solo i campioni»; poi «ci sono giocatori che hanno più estro». Dalla v2.25 l’estro (`estro.js`) sostituisce una soglia su potenza e forza pensata all’inizio, e il computer prova dribbling e torsione da 0,5 a 1,75 volte tanto (prima la stessa probabilità per tutti).
+- **Frequenza.** Ale: «Non è un tiro frequentissimo. Ci vuole coraggio per farlo, soprattutto ad alti livelli». Il computer la prova 0,2 volte al secondo nelle poche occasioni buone (provati 0,12 e 0,35).
+- **`marca-video`**: la prova chiedeva i piedi di chi marca almeno 30 cm sott’acqua in ogni fotogramma, un numero preso da una partita sola. Nella partita di adesso (cambiata perché cambiano i dribbling del computer) un difensore si allontana appoggiandosi sul dorso, movimento che c’era già, e per cinque fotogrammi un piede arriva a 20 cm. Ora: 30 cm in 99 fotogrammi su 100 e mai meno di 15.
+- **`attacco-parita`**: otto partite invece di quattro, stesse soglie. La quota di passaggi al centroboa di una partita va dall’1 al 21%: sui quattro semi di prima dava 5,8% (minimo 8), ma su altre otto partite è 13,2% con la v2.25 e 11,5% con la v2.24. Sulle otto partite della prova (57-64) è 8,1%, su tutte e dodici 10,4% (prima 11,2).
+- **Schermata Comandi**: per fare posto alla girata senza più parole, accorciate le frasi di nuoto, tiro, dribbling, entrata e girata del centroboa.
+
 ## v2.24 — Il braccio del difensore saliva tardi e ricadeva subito; il portiere aspettava la palla alla quota dell’attesa
 
 Ale, sulle azioni di partite vere: «puoi vedere oltre all'attaccante e al tiro: 1) come si comporta il portiere 2) come si comporta il difensore».
