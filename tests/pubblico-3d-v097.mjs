@@ -354,7 +354,7 @@ const nazionali=JSON.parse(await fs.readFile(new URL('../src/dati/squadre.json',
 const italia=nazionali.find(s=>s.codice==='ITA'),ungheria=nazionali.find(s=>s.codice==='HUN');
 const totale=camera({pos:[0,28,64],look:[0,1,0],fov:66});
 function leggiTribuna(casa,ospite,piena) {
-  squadre[0].schedaSquadra=casa;squadre[1].schedaSquadra=ospite;
+  squadre[0].profiloCostume=casa;squadre[1].profiloCostume=ospite;
   pubblico.prepara(totale,180,{triangoli:0,chiamate:0},'alta',piena);
   const persone=[];
   pubblico.root.traverseVisible(mesh=>{

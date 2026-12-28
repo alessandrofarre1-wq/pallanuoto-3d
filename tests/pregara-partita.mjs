@@ -54,6 +54,11 @@ try {
     return { punteggio:H.teams.map(t=>t.score), tempo:[H.game.time,H.game.period,H.game.clock,H.game.shot,H.game.timer],
       atleti:H.allPlayers.map(p=>[p.scheda.id,p.num,p.x,p.z,p.stamina]), palla:[H.ball.x,H.ball.y,H.ball.z,H.ball.state] };
   });
+  await page.waitForFunction(()=>{
+    window.avanzaImmaginiPregara(1,true);
+    return window.__pallanuoto.ambiente().folla?.tifoserie?.length===2;
+  },null,{polling:100,timeout:60000});
+  assert.deepEqual(await page.evaluate(()=>window.__pallanuoto.ambiente().folla.tifoserie.map(f=>f.codice)),['ITA','HUN']);
   const prima=await partita(), misure=[];
   let inizio=0;
   for (const [indice, fase] of FASI_PREGARA.entries()) {

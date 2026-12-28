@@ -140,7 +140,7 @@ export function creaPubblico3D(scene,manifest,caricati,squadre=[],maschere=null)
     appoggi=posti.filter(p=>p.seduto&&p.tipo===3);postiSuiLati=null;dueTribune=null;apertura=piena;
   }
   function adattaTribune(entrambiILati){
-    const nuovaCasa=squadre[0]?.schedaSquadra,nuoviOspiti=squadre[1]?.schedaSquadra;
+    const nuovaCasa=squadre[0]?.profiloCostume,nuoviOspiti=squadre[1]?.profiloCostume;
     if(dueTribune===entrambiILati && casa===nuovaCasa && ospite===nuoviOspiti)return;
     if(casa!==nuovaCasa || ospite!==nuoviOspiti){
       casa=nuovaCasa;ospite=nuoviOspiti;palette=paletteTifoserie(casa,ospite);

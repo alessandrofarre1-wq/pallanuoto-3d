@@ -7,8 +7,8 @@ import CLUB from '../dati/club.json';
 import { LEGGENDE } from '../dati/leggende.js';
 
 const LATO=1024, COLONNE=6;
-const elenco=[...dati.squadre.map(s=>({ codice:s.codice, costume:s.costume })),
-  ...[...CLUB.club,...LEGGENDE].map(c=>({ codice:c.codice, costume:c.colori[0].toUpperCase()==='#FFFFFF'?c.colori[1]:c.colori[0], club:true }))];
+const elenco=[...dati.squadre,
+  ...[...CLUB.club,...LEGGENDE].map(c=>({ codice:c.codice, coloriBandiera:c.colori, costume:c.colori[0].toUpperCase()==='#FFFFFF'?c.colori[1]:c.colori[0], club:true }))];
 const RIGHE=Math.ceil(elenco.length/COLONNE), LARGHEZZA=Math.floor(LATO/COLONNE), ALTEZZA=Math.floor(LATO/RIGHE);
 const DISEGNO_A=Math.min(ALTEZZA-6,106), DISEGNO_L=Math.round(DISEGNO_A*1.5);
 const tela=document.createElement('canvas'); tela.width=tela.height=LATO;
@@ -20,6 +20,7 @@ atlanteCostumi.colorSpace=THREE.SRGBColorSpace; atlanteCostumi.anisotropy=4;
 const angolo=i=>[i%COLONNE*LARGHEZZA+5,Math.floor(i/COLONNE)*ALTEZZA+3];
 const profili=new Map(elenco.map((s,i)=>{ const [x,y]=angolo(i); return [s.codice,Object.freeze({
   codice:s.codice, base:parseInt(s.costume.slice(1),16), club:!!s.club,
+  coloriBandiera:s.coloriBandiera, calottine:s.calottine,
   rettangolo:Object.freeze([x/LATO,1-(y+DISEGNO_A)/LATO,DISEGNO_L/LATO,DISEGNO_A/LATO]),
 })]; }));
 export function profiloCostume(codice){
