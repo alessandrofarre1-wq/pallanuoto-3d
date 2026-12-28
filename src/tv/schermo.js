@@ -18,8 +18,26 @@ let webglLocale;
 let tv = false, graficaSulTelefono = false, collegata = false;
 let sessione, frame, controller, trasmissione, avvioVideo, ultimoStato, audioLocale, verificaGioco, padVideo;
 let codice, generazione = 0, prossimoTentativo;
+let dettagliVisibili = false, misureCorrenti;
+const dettagli = el('misure-video');
+function mostraMisure() {
+  let presenti = false;
+  for (const riga of dettagli.children) {
+    const chiave = riga.dataset.misura, valore = misureCorrenti?.[chiave];
+    riga.hidden = !Number.isFinite(valore);
+    if (!riga.hidden) {
+      const testo = chiave === 'fps' ? valore.toLocaleString('it-IT', {maximumFractionDigits:1}) + ' fps'
+        : valore < 1 ? '<1 ms' : Math.round(valore) + ' ms';
+      riga.querySelector('dd').textContent = testo;
+      presenti = true;
+    }
+  }
+  dettagli.hidden = !presenti;
+}
 
 function mostra(area) {
+  dettagliVisibili = false;
+  dettagli.hidden = true;
   for (const sezione of [invito, partita, video, comandi]) sezione.hidden = sezione !== area;
   opzioni.hidden = area === invito;
 }
@@ -36,6 +54,7 @@ function mandaAlGioco(messaggio) {
   frame?.contentWindow?.postMessage({ ...messaggio, waterpoloTV: 1 }, location.origin);
 }
 function chiudiControlli() {
+  misureCorrenti = null;
   clearTimeout(verificaGioco);
   audioLocale?.chiudi();
   audioLocale = null;
@@ -197,6 +216,10 @@ function creaSessione() {
         controller?.aggiorna(dato);
       }
     }),
+    misureVideo:attiva(misure => {
+      misureCorrenti = misure;
+      if (dettagliVisibili) mostraMisure();
+    }),
     filmato:attiva(stream => { if (tv && graficaSulTelefono) riceviVideo(video, stream); })
   });
 }
@@ -282,6 +305,8 @@ opzioni.onclick = () => {
     sessione?.invia({tipo:'sospendi'});
   }
   pannello('Collegamento', tv && !collegata ? 'Gamepad collegato alla TV.' : 'Telefono e TV collegati.', '', ['riprova','scollega']);
+  dettagliVisibili = tv && graficaSulTelefono && collegata;
+  if (dettagliVisibili) mostraMisure();
   el('riprova').textContent = 'Torna alla partita';
   prossimoTentativo = () => {
     if (tv) {

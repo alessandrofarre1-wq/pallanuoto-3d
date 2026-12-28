@@ -10,6 +10,8 @@ Lascia **Telefono (consigliata)** per disegnare la partita sul telefono. La TV r
 Su un televisore con prestazioni adeguate puoi scegliere **Televisore** prima di collegare il telefono per eseguire il motore 3D sul televisore. Con un gamepad associato direttamente alla TV puoi anche scegliere **Gioca solo con il gamepad della TV**.
 I due browser devono poter raggiungere via Internet il servizio di abbinamento PeerJS. È preferibile usare lo stesso Wi-Fi. Per ospitare il servizio su un proprio PeerServer, impostare `VITE_TV_SEGNALE` al suo indirizzo HTTPS durante la build. WebRTC riceve il video del canvas e il mix della partita, senza accesso a videocamera e microfono.
 
+Durante la diretta il telefono disegna la vasca fino a 30 volte al secondo e continua a leggere il gamepad a ogni aggiornamento dello schermo. La TV può mostrare i dati del collegamento. Il mittente usa i tempi di codifica, l’attesa di invio, il ritorno della rete e i ritardi del decoder per regolare il formato video. Il ricevitore chiede al browser una coda breve e, se possibile, mantiene acceso lo schermo. In modalità 3D locale il dettaglio automatico parte al massimo da 720p e adatta il disegno al tempo impiegato. [Misure della diretta](../verifiche/v239/sonda-diretta.md)
+
 ## Avviso di installazione e Crediti dalla v2.16
 
 Su telefono e tablet il gioco attende 10 secondi. Se si sta scegliendo una squadra, guardando il prepartita o giocando, l’avviso aspetta che si torni sulla Home. La X ricorda la scelta nel browser. In **Informazioni** si può riaprire la guida adatta a Safari, Chrome o Samsung Internet. Solo un tocco sul pulsante di installazione può aprire la richiesta del browser.

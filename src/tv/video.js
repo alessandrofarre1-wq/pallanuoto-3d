@@ -1,6 +1,7 @@
 import './video.css';
 import {leggiMenuVideo,montaMenuVideo} from './menu-video.js';
 import stileTV from './video.css?url';
+import {FPS_DIRETTA} from './cadenza.js';
 
 const testi={
   attesa:'Collegamento alla partita…',
@@ -50,21 +51,55 @@ function attendiGioco(frame,signal){
   });
 }
 
+// Il gamepad non genera tocchi sul telefono. Il sistema può revocare il
+// blocco quando l'app passa in secondo piano o entra in risparmio energetico.
+function mantieniSchermoAcceso(doc){
+  const api=doc.defaultView.navigator.wakeLock;
+  if(!api?.request)return;
+  let sentinella,inAttesa=false,chiusa=false,cambiVisibilita=0;
+  function cambiaVisibilita(){cambiVisibilita++;void acquisisci();}
+  async function acquisisci(){
+    if(chiusa||doc.visibilityState!=='visible'||inAttesa||(sentinella&&!sentinella.released))return;
+    inAttesa=true;
+    const prima=cambiVisibilita;
+    try{
+      const nuova=await api.request('screen');
+      if(chiusa)await nuova.release();
+      else sentinella=nuova;
+    }catch{/* La partita continua anche se il browser nega il blocco. */}
+    finally{
+      inAttesa=false;
+      if(cambiVisibilita!==prima)void acquisisci();
+    }
+  }
+  doc.addEventListener('visibilitychange',cambiaVisibilita);
+  void acquisisci();
+  return ()=>{
+    chiusa=true;
+    doc.removeEventListener('visibilitychange',cambiaVisibilita);
+    if(sentinella&&!sentinella.released)void sentinella.release().catch(()=>{});
+  };
+}
+
 export async function creaTrasmissione(frame,inviaStato,{signal}={}){
   if(typeof RTCPeerConnection!=='function')throw Error('Per trasmettere serve WebRTC. Apri il collegamento sul telefono in Safari o Chrome aggiornato.');
   inviaStato(statoVuoto());
   const gioco=await attendiGioco(frame,signal), canvas=gioco.renderer.domElement;
   if(typeof canvas.captureStream!=='function')throw Error('Questo browser non può trasmettere la vasca. Aggiorna il browser del telefono o usa una TV con WebGL2.');
-  let stream,audio,timer,chiusa=false,ultimo='';
+  let stream,audio,timer,rilasciaSchermo,fineCadenza,chiusa=false,ultimo='';
   const origine=frame.contentWindow,doc=frame.contentDocument;
+  const avvisoRotazione=doc.getElementById('ruota'),verticale=origine.matchMedia('(orientation:portrait)');
   const eventiMenu=['focusin','input','change','pointerdown'];
   let pianificato=false;
   function chiudi(){
     if(chiusa)return;
     chiusa=true;
     clearInterval(timer);
+    fineCadenza?.();
+    rilasciaSchermo?.();
     signal?.removeEventListener('abort',chiudi);
     origine.removeEventListener('pagehide',chiudi);
+    origine.removeEventListener('resize',pianifica);
     for(const evento of eventiMenu)doc.removeEventListener(evento,pianifica,true);
     for(const traccia of stream?.getVideoTracks()||[])traccia.stop();
     audio?.chiudi();
@@ -77,19 +112,23 @@ export async function creaTrasmissione(frame,inviaStato,{signal}={}){
   function aggiorna(){
     if(chiusa)return;
     const stato=statoPartita(gioco);
-    stato.menu=leggiMenuVideo(doc);
+    if(verticale.matches&&avvisoRotazione?.getClientRects().length)stato.ruota=true;
+    else stato.menu=leggiMenuVideo(doc);
     const firma=JSON.stringify(stato);
     if(firma!==ultimo){inviaStato(stato);ultimo=firma;}
   }
   try{
     if(signal?.aborted)throw new DOMException('Collegamento annullato','AbortError');
-    try{stream=canvas.captureStream(30);}
+    try{stream=canvas.captureStream(FPS_DIRETTA);}
     catch{throw Error('La vasca non può essere condivisa da questo browser. Riapri il gioco in Safari o Chrome aggiornato sul telefono.');}
     if(!stream.getVideoTracks().length)throw Error('La vasca non produce una traccia video. Riapri il gioco sul telefono e riprova.');
+    fineCadenza=gioco.avviaFotogrammiTV?.(stream.getVideoTracks()[0]);
     audio=gioco.apriAudioTV();
     stream.addTrack(audio.traccia);
     signal?.addEventListener('abort',chiudi,{once:true});
     origine.addEventListener('pagehide',chiudi,{once:true});
+    origine.addEventListener('resize',pianifica);
+    rilasciaSchermo=mantieniSchermoAcceso(frame.ownerDocument);
     for(const evento of eventiMenu)doc.addEventListener(evento,pianifica,true);
     aggiorna();
     timer=setInterval(aggiorna,250);
@@ -128,8 +167,8 @@ function monta(elemento){
 export function aggiornaVideo(elemento,dati){
   if(dati?.tipo!=='video-stato')return;
   const {tabellone,gara,tempo,stato,navigazione}=monta(elemento);
-  navigazione.aggiorna(dati.menu);
-  stato.textContent=testi[dati.fase]||'';
+  navigazione.aggiorna(dati.ruota?null:dati.menu);
+  stato.textContent=dati.ruota?'Ruota il telefono in orizzontale':testi[dati.fase]||'';
   stato.hidden=!stato.textContent||!navigazione.menu.hidden;
   tabellone.hidden=['attesa','menu'].includes(dati.fase);
   if(tabellone.hidden)return;

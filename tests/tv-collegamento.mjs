@@ -87,6 +87,15 @@ try {
         assert.equal(await tv.locator('iframe').count(),0);
         await tv.locator('.tv-diretta-tabellone').waitFor();
         assert.equal(await tv.evaluate(() => window.contestiTV),0,'la TV decodifica il video senza aprire contesti 3D');
+        const misure = tv.locator('#misure-video');
+        assert.ok(await misure.isHidden());
+        await tv.locator('#esci-tv').click();
+        await misure.waitFor({timeout:45000});
+        assert.match(await misure.locator('[data-misura=fps] dd').innerText(), /^\d+(?:,\d)? fps$/);
+        const letture = await misure.locator('[data-misura]:visible').allInnerTexts();
+        console.log('Misure mostrate sulla TV', letture.map(t => t.replace(/\s+/g,' ')).join(', '));
+        await tv.locator('#riprova').click();
+        assert.ok(await misure.isHidden());
         await telefono.close();
         await attendi(tv, () => document.querySelector('#stato').textContent.includes('Telefono scollegato'));
         assert.ok(await tv.locator('#qr').isVisible());
@@ -147,8 +156,9 @@ try {
       throw e;
     } finally { await mobile.close(); await schermo.close(); }
   }
-  if (!process.argv.includes('--solo-ricezione')) await coppia(false);
-  if (!pubblico) await coppia(true);
+  const soloRicezione = process.argv.includes('--solo-ricezione');
+  if (!soloRicezione) await coppia(false);
+  if (!pubblico || soloRicezione) await coppia(true);
 } finally {
   await browser?.close();
   await vite?.close();

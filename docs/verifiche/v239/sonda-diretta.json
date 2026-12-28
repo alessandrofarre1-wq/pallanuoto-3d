@@ -1,0 +1,292 @@
+{
+  "ambiente": {
+    "chromium": "153.0.8010.12",
+    "sorgente": "1280x720 a 30 fps",
+    "reteLimitata": "ponte UDP, 950 kbit/s in invio, 2 Mbit/s in ritorno, 35 ms per tratta, coda massima 120 ms",
+    "quotaCpu": "2 vCPU condivise tra sorgente, ricevitore e ponte",
+    "riscaldamentoSecondi": 2.5,
+    "sessioni": "2 contesti Chromium distinti sulla stessa macchina",
+    "audioSonda": false
+  },
+  "misure": [
+    {
+      "giro": 1,
+      "rete": "locale",
+      "politica": "prima",
+      "secondi": 12,
+      "tocchi": 40,
+      "tocchiVisti": 40,
+      "inputVideoMs": {
+        "mediana": 105.6,
+        "p95": 137.2
+      },
+      "inputDisegnoMs": {
+        "mediana": 40.9,
+        "p95": 50.9
+      },
+      "disegnoVideoMs": {
+        "mediana": 65.7,
+        "p95": 98.2
+      },
+      "rttDatiMs": {
+        "mediana": 3.1,
+        "p95": 8.6
+      },
+      "uscitaKbitS": 1809,
+      "pacchettiScartati": 0,
+      "fpsPresentati": 27.7,
+      "intervalliOltre100ms": 1,
+      "massimoIntervalloMs": 116.7,
+      "larghezzeRicevute": [
+        640
+      ],
+      "quadriIlleggibili": 0,
+      "limiteCodifica": "bandwidth"
+    },
+    {
+      "giro": 1,
+      "rete": "locale",
+      "politica": "dopo",
+      "secondi": 12,
+      "tocchi": 38,
+      "tocchiVisti": 38,
+      "inputVideoMs": {
+        "mediana": 89.6,
+        "p95": 262.2
+      },
+      "inputDisegnoMs": {
+        "mediana": 40.9,
+        "p95": 129.1
+      },
+      "disegnoVideoMs": {
+        "mediana": 49.2,
+        "p95": 133.1
+      },
+      "rttDatiMs": {
+        "mediana": 5.2,
+        "p95": 46.8
+      },
+      "uscitaKbitS": 1282,
+      "pacchettiScartati": 0,
+      "fpsPresentati": 27,
+      "intervalliOltre100ms": 9,
+      "massimoIntervalloMs": 266.7,
+      "larghezzeRicevute": [
+        320,
+        480,
+        640,
+        960
+      ],
+      "quadriIlleggibili": 0,
+      "limiteCodifica": "bandwidth"
+    },
+    {
+      "giro": 1,
+      "rete": "limitata",
+      "politica": "prima",
+      "secondi": 12,
+      "tocchi": 39,
+      "tocchiVisti": 39,
+      "inputVideoMs": {
+        "mediana": 186.6,
+        "p95": 262.1
+      },
+      "inputDisegnoMs": {
+        "mediana": 40.7,
+        "p95": 51.6
+      },
+      "disegnoVideoMs": {
+        "mediana": 147.8,
+        "p95": 216
+      },
+      "rttDatiMs": {
+        "mediana": 81.7,
+        "p95": 123.8
+      },
+      "uscitaKbitS": 547,
+      "pacchettiScartati": 0,
+      "fpsPresentati": 28,
+      "intervalliOltre100ms": 7,
+      "massimoIntervalloMs": 183.3,
+      "larghezzeRicevute": [
+        320,
+        480
+      ],
+      "quadriIlleggibili": 0,
+      "limiteCodifica": "bandwidth"
+    },
+    {
+      "giro": 1,
+      "rete": "limitata",
+      "politica": "dopo",
+      "secondi": 12,
+      "tocchi": 41,
+      "tocchiVisti": 41,
+      "inputVideoMs": {
+        "mediana": 240.5,
+        "p95": 409.1
+      },
+      "inputDisegnoMs": {
+        "mediana": 40.8,
+        "p95": 62.3
+      },
+      "disegnoVideoMs": {
+        "mediana": 199.2,
+        "p95": 365.6
+      },
+      "rttDatiMs": {
+        "mediana": 97.3,
+        "p95": 152.4
+      },
+      "uscitaKbitS": 777,
+      "pacchettiScartati": 3,
+      "fpsPresentati": 26.9,
+      "intervalliOltre100ms": 8,
+      "massimoIntervalloMs": 233.3,
+      "larghezzeRicevute": [
+        480
+      ],
+      "quadriIlleggibili": 0,
+      "limiteCodifica": "bandwidth"
+    },
+    {
+      "giro": 2,
+      "rete": "locale",
+      "politica": "dopo",
+      "secondi": 12,
+      "tocchi": 39,
+      "tocchiVisti": 39,
+      "inputVideoMs": {
+        "mediana": 96.7,
+        "p95": 256
+      },
+      "inputDisegnoMs": {
+        "mediana": 39.9,
+        "p95": 165.5
+      },
+      "disegnoVideoMs": {
+        "mediana": 64.9,
+        "p95": 149
+      },
+      "rttDatiMs": {
+        "mediana": 6.7,
+        "p95": 71.2
+      },
+      "uscitaKbitS": 1223,
+      "pacchettiScartati": 0,
+      "fpsPresentati": 26.1,
+      "intervalliOltre100ms": 11,
+      "massimoIntervalloMs": 350,
+      "larghezzeRicevute": [
+        320,
+        480,
+        640,
+        960
+      ],
+      "quadriIlleggibili": 0,
+      "limiteCodifica": "bandwidth"
+    },
+    {
+      "giro": 2,
+      "rete": "locale",
+      "politica": "prima",
+      "secondi": 12,
+      "tocchi": 38,
+      "tocchiVisti": 38,
+      "inputVideoMs": {
+        "mediana": 119.7,
+        "p95": 277.7
+      },
+      "inputDisegnoMs": {
+        "mediana": 43.9,
+        "p95": 117.5
+      },
+      "disegnoVideoMs": {
+        "mediana": 73.6,
+        "p95": 160.2
+      },
+      "rttDatiMs": {
+        "mediana": 10.5,
+        "p95": 44.2
+      },
+      "uscitaKbitS": 1684,
+      "pacchettiScartati": 0,
+      "fpsPresentati": 25.5,
+      "intervalliOltre100ms": 9,
+      "massimoIntervalloMs": 266.7,
+      "larghezzeRicevute": [
+        640
+      ],
+      "quadriIlleggibili": 0,
+      "limiteCodifica": "bandwidth"
+    },
+    {
+      "giro": 2,
+      "rete": "limitata",
+      "politica": "dopo",
+      "secondi": 12,
+      "tocchi": 30,
+      "tocchiVisti": 29,
+      "inputVideoMs": {
+        "mediana": 202.4,
+        "p95": 1239.1
+      },
+      "inputDisegnoMs": {
+        "mediana": 38.9,
+        "p95": 685.9
+      },
+      "disegnoVideoMs": {
+        "mediana": 166,
+        "p95": 793.6
+      },
+      "rttDatiMs": {
+        "mediana": 117,
+        "p95": 336.1
+      },
+      "uscitaKbitS": 463,
+      "pacchettiScartati": 0,
+      "fpsPresentati": 19,
+      "intervalliOltre100ms": 24,
+      "massimoIntervalloMs": 816.6,
+      "larghezzeRicevute": [
+        640
+      ],
+      "quadriIlleggibili": 0,
+      "limiteCodifica": "bandwidth"
+    },
+    {
+      "giro": 2,
+      "rete": "limitata",
+      "politica": "prima",
+      "secondi": 12,
+      "tocchi": 28,
+      "tocchiVisti": 28,
+      "inputVideoMs": {
+        "mediana": 845.2,
+        "p95": 1461.8
+      },
+      "inputDisegnoMs": {
+        "mediana": 53.5,
+        "p95": 335.6
+      },
+      "disegnoVideoMs": {
+        "mediana": 767.9,
+        "p95": 1339
+      },
+      "rttDatiMs": {
+        "mediana": 131.4,
+        "p95": 412.8
+      },
+      "uscitaKbitS": 549,
+      "pacchettiScartati": 16,
+      "fpsPresentati": 14.4,
+      "intervalliOltre100ms": 32,
+      "massimoIntervalloMs": 499.9,
+      "larghezzeRicevute": [
+        640
+      ],
+      "quadriIlleggibili": 0,
+      "limiteCodifica": "bandwidth"
+    }
+  ]
+}

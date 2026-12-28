@@ -5,6 +5,30 @@ import {fileURLToPath} from 'node:url';
 import {setTimeout as aspetta} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
+import {campionaRicezione,preferisciDiretta} from '../src/tv/riproduzione.js';
+
+// Il suggerimento RTC non deve impedire la riproduzione sui vecchi televisori.
+const standard={jitterBufferTarget:35,playoutDelayHint:.2}, vecchio={playoutDelayHint:.2}, automatico={};
+const solaLettura={get jitterBufferTarget(){return null;},playoutDelayHint:.2};
+preferisciDiretta({getReceivers:()=>[standard,vecchio,automatico,solaLettura]});
+preferisciDiretta();
+assert.deepEqual([standard,vecchio,automatico,solaLettura.playoutDelayHint],
+  [{jitterBufferTarget:0,playoutDelayHint:.2},{playoutDelayHint:0},{},0]);
+
+const prima={id:'video',type:'inbound-rtp',kind:'video',timestamp:0,framesReceived:0,framesDecoded:0,framesDropped:0,
+  totalDecodeTime:0,jitterBufferDelay:0,jitterBufferEmittedCount:0,transportId:'trasporto'};
+function campione(modifiche,buffer){
+  const stats=new Map([['video',{...prima,timestamp:1500,framesReceived:45,framesDecoded:45,totalDecodeTime:.3,
+    jitterBufferEmittedCount:45,jitterBufferDelay:.9,...modifiche}],['trasporto',{selectedCandidatePairId:'coppia'}],['coppia',{currentRoundTripTime:.036}]]);
+  return campionaRicezione(stats,prima,buffer);
+}
+assert.deepEqual(campione({},20).misure,{fps:30,bufferMs:20,rttMs:36});
+assert.equal(campione({},20).livello,0);
+assert.equal(campione({framesReceived:2,framesDecoded:2,totalDecodeTime:.03},20).livello,0,'una sorgente poco attiva non sovraccarica il decoder');
+assert.equal(campione({totalDecodeTime:1.2},20).livello,1);
+assert.equal(campione({framesDecoded:25,framesDropped:20},20).livello,2);
+assert.equal(campione({jitterBufferDelay:9},40).livello,2);
+assert.equal(campione({framesReceived:0,framesDecoded:0},20).misure,undefined);
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const vite=await createServer({root,logLevel:'error',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});
@@ -54,16 +78,28 @@ try{
   const tv=await dispositivo(['--disable-webgl']);
   await tv.setViewportSize({width:1280,height:720});
   assert.equal(await tv.evaluate(()=>document.createElement('canvas').getContext('webgl2')),null);
-  await tv.evaluate(()=>{
+  await tv.evaluate(async()=>{
+    const {preferisciDiretta,osservaRicezione}=await import('/src/tv/riproduzione.js');
     const pannello=document.querySelector('main');
     window.pc.ondatachannel=({channel})=>{channel.onmessage=e=>window.mod.aggiornaVideo(pannello,JSON.parse(e.data));};
-    window.pc.ontrack=({streams})=>{if(!window.ricezione)window.ricezione=window.mod.riceviVideo(pannello,streams[0]);};
+    window.pc.ontrack=({streams})=>{
+      preferisciDiretta(window.pc);
+      window.diagnostica??=osservaRicezione(window.pc,(_livello,misure)=>{window.ultimoCampione=misure;});
+      if(!window.ricezione)window.ricezione=window.mod.riceviVideo(pannello,streams[0]);
+    };
     window.rileva=async function(){
       const valori=[...(await window.pc.getStats()).values()].filter(s=>s.type==='inbound-rtp');
       return {video:valori.find(x=>x.kind==='video')?.framesDecoded||0,energia:valori.find(x=>x.kind==='audio')?.totalAudioEnergy||0};
     };
   });
   const offerta=await telefono.evaluate(async()=>{
+    const blocco=window.provaBlocco={richieste:0,rilasci:0,sentinella:null};
+    Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{async request(tipo){
+      if(tipo!=='screen')throw Error('Tipo di wake lock inatteso');
+      blocco.richieste++;
+      if(blocco.richieste===2)throw new DOMException('Risparmio energetico','NotAllowedError');
+      return blocco.sentinella={released:false,async release(){this.released=true;blocco.rilasci++;}};
+    }}});
     const iframe=document.createElement('iframe');iframe.src='./?schermo=telefono';iframe.allow='autoplay; gamepad';
     document.querySelector('main').append(iframe);
     window.audioTelefono=window.mod.gestisciAudioTVLocale(iframe);
@@ -82,6 +118,15 @@ try{
   await telefono.evaluate(risposta=>window.pc.setRemoteDescription(risposta),risposta);
   await tv.getByText('Scegli la partita sul telefono.',{exact:false}).waitFor();
   console.log('Collegamento WebRTC e menu TV');
+  assert.deepEqual(await telefono.evaluate(async()=>{
+    const b=window.provaBlocco,ritorno=()=>document.dispatchEvent(new Event('visibilitychange'));
+    ritorno(); // Già acquisito: nessun duplicato.
+    const iniziali=b.richieste;
+    await b.sentinella.release(); // Il sistema lo ha revocato mentre l'app era in background.
+    ritorno();await Promise.resolve(); // Un rifiuto temporaneo lascia proseguire la diretta.
+    ritorno();await Promise.resolve();
+    return [iniziali,b.richieste,b.rilasci,b.sentinella.released];
+  }),[1,3,1,false]);
   const gioco=telefono.frames().find(f=>f.parentFrame());
   await gioco.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000});
   // Il pad è collegato al telefono. Solo il canale dati può portare alla TV
@@ -118,6 +163,13 @@ try{
   await selezionato('Gioca');await premi(0);
   await selezionato('Salta il prepartita');
   assert.equal(await menu.evaluate(e=>e.classList.contains('tv-menu-compatto')),true);
+  const orientamento=tv.getByText('Ruota il telefono in orizzontale',{exact:true});
+  await telefono.setViewportSize({width:360,height:640});
+  await gioco.locator('#ruota').waitFor();
+  await orientamento.waitFor();await menu.waitFor({state:'hidden'});
+  await telefono.setViewportSize({width:640,height:360});
+  await gioco.locator('#ruota').waitFor({state:'hidden'});
+  await orientamento.waitFor({state:'hidden'});await selezionato('Salta il prepartita');
   // Se Chromium ha già autorizzato l'audio, riproduce il caso di un telefono
   // che richiede un primo tocco. Il pulsante pubblicato usa il contesto già negoziato.
   await gioco.evaluate(async()=>{const c=window.__pallanuoto.audioTVLocale.contesto();if(c.state==='running')await c.suspend();});
@@ -142,6 +194,10 @@ try{
     }
     return {toni:toni.size,acqua:acqua/(pixels.length/4),larghezza:video.videoWidth,altezza:video.videoHeight};
   }),d=>d.toni>=8&&d.acqua>.12,'immagine della vasca decodificata durante la partita',30000);
+  const bufferRicezione=await tv.evaluate(()=>window.pc.getReceivers().map(r=>
+    'jitterBufferTarget' in r?r.jitterBufferTarget:'playoutDelayHint' in r?r.playoutDelayHint:null));
+  assert.equal(bufferRicezione.length,2);
+  assert.ok(bufferRicezione.every(v=>v===0||v===null));
   console.log('La TV decodifica i fotogrammi');
   const avvia=tv.locator('.tv-diretta-audio');
   const audioTVBloccato=await avvia.isVisible();
@@ -208,11 +264,16 @@ try{
   await misuraQuando(energia,e=>e>e1+.001,'audio della voce con gli effetti spenti',25000);
   console.log('Voce della partita ricevuta');
   const dati=await tv.evaluate(()=>window.rileva());
-  await tv.evaluate(()=>window.ricezione.chiudi());
+  await tv.waitForFunction(()=>window.ultimoCampione?.fps!=null);
+  await tv.evaluate(()=>{window.diagnostica.chiudi();window.ricezione.chiudi();});
   assert.equal(await tv.locator('video').count(),0);
   assert.deepEqual(await telefono.evaluate(()=>{
     window.audioTelefono.chiudi();window.mandata.chiudi();window.mandata.chiudi();return window.mandata.stream.getTracks().map(t=>t.readyState);
   }),['ended','ended']);
+  assert.deepEqual(await telefono.evaluate(()=>{
+    document.dispatchEvent(new Event('visibilitychange'));
+    const b=window.provaBlocco;return [b.richieste,b.rilasci,b.sentinella.released];
+  }),[3,2,true]);
   // Un nuovo documento TV parte dal menu senza alcun gesto reale nel gioco.
   // Il comando remoto avvia la partita anche dove il browser sospende l'audio.
   await telefono.close();

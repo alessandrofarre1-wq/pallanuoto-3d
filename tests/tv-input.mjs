@@ -11,7 +11,7 @@ try {
   const errori=[];
   let page,gioco;
   async function apri(schermo){
-    page=await browser.newPage({viewport:{width:980,height:550},hasTouch:schermo==='telefono'});
+    page=await browser.newPage({viewport:schermo==='telefono'?{width:852,height:393}:{width:980,height:550},deviceScaleFactor:schermo==='telefono'?3:1,hasTouch:schermo==='telefono'});
     page.on('pageerror',e=>errori.push(e.message));
     await page.route('**/host-prova-tv',r=>r.fulfill({contentType:'text/html',body:`<style>body{margin:0}iframe{width:100%;height:100%;position:fixed;inset:0;border:0}</style>
       <iframe src="./index.html?schermo=${schermo}&telecronaca=0"></iframe><script>
@@ -24,8 +24,8 @@ try {
       const attese=new Map();let id=0,tempo=performance.now();
       window.requestAnimationFrame=cb=>{attese.set(++id,cb);return id;};
       window.cancelAnimationFrame=i=>attese.delete(i);
-      window.passoTV=(n=1)=>{for(let i=0;i<n;i++){
-        const giro=[...attese.values()];attese.clear();tempo+=1000/60;for(const cb of giro)cb(tempo);
+      window.passoTV=(n=1,hz=60)=>{for(let i=0;i<n;i++){
+        const giro=[...attese.values()];attese.clear();tempo+=1000/hz;for(const cb of giro)cb(tempo);
       }};
       window.padLocale=null;
       Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>window.padLocale?[window.padLocale]:[]});
@@ -181,6 +181,27 @@ try {
   await new Promise(f=>setTimeout(f,710));await passi(2);
   assert.ok(await gioco.evaluate(()=>window.__pallanuoto.inp.schermoX>.4),'Il pad TV inattivo lascia continuare la nuotata con il dito');
   await dito('touchEnd');await passi(2);assert.equal(await gioco.evaluate(()=>window.__pallanuoto.inp.schermoX),0);
+  // 120 aggiornamenti come su un display ProMotion. Intercettiamo solo la draw
+  // finale per contare il lavoro inviato alla GPU senza misurare gli FPS del PC.
+  const carico=await gioco.evaluate(()=>{
+    const h=window.__pallanuoto;
+    h.senzaDisegno=false;
+    let disegni=0,catture=0,letture=0;
+    h.renderer.render=()=>{++disegni;};
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{++letture;return [];}});
+    window.passoTV(120,120);
+    const locale=disegni;
+    disegni=letture=0;
+    const chiudi=h.avviaFotogrammiTV({requestFrame(){++catture;}});
+    window.passoTV(120,120);
+    chiudi();
+    return {locale,disegni,catture,letture};
+  });
+  assert.equal(carico.locale,120);
+  assert.equal(carico.disegni,30);
+  assert.equal(carico.catture,30);
+  assert.ok(carico.letture>=120,'la lettura del pad continua anche nei passi senza disegno');
+  console.log('Disegni della vasca in un secondo a 120 Hz simulati:',carico);
   assert.deepEqual(errori,[]);
   console.log('Controller TV: selezione della squadra, prepartita, nuoto, tocco tra fotogrammi, pausa, tattica, timeout, riconnessione, focus evidenziato, pad locale e ritorno al touch durante lo streaming verificati.');
 }finally{await browser.close();await server.close();}

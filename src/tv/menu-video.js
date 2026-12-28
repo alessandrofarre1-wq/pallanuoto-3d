@@ -26,10 +26,10 @@ function valore(campo){
 }
 
 export function leggiMenuVideo(doc){
-  if(!doc.documentElement.classList.contains('controllo-tv'))return;
+  const scelta=doc.activeElement;
+  if(!scelta?.hasAttribute('data-tv-fuoco')||!doc.documentElement.classList.contains('controllo-tv'))return;
   const vista=vistaAperta(doc);
-  const scelta=vista?.querySelector('[data-tv-fuoco]');
-  if(!scelta||scelta!==doc.activeElement)return;
+  if(!vista?.contains(scelta))return;
   const titolo=nomiVista[vista.id]||vista.getAttribute('aria-label')||
     doc.getElementById(vista.getAttribute('aria-labelledby'))?.textContent||vista.querySelector('h2,#intervalloTitolo .soprattitolo')?.textContent||'Menu';
   const scheda={titolo:pulisci(titolo),scelta:nome(scelta),valore:valore(scelta),direzioni:{}};

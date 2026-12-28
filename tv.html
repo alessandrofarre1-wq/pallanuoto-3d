@@ -23,6 +23,11 @@
     <section class="pannello" id="invito" aria-labelledby="titolo">
       <div class="istruzioni"><h1 id="titolo">Gioca sulla TV</h1><p id="istruzione">Inquadra il QR con il telefono. Puoi usare il touch o il gamepad già collegato.</p>
         <p id="stato" role="status" aria-live="polite">Apertura del collegamento…</p>
+        <dl id="misure-video" hidden aria-label="Misure della diretta">
+          <div data-misura="fps"><dt>Video decodificato</dt><dd></dd></div>
+          <div data-misura="bufferMs"><dt>Attesa media nel buffer video</dt><dd></dd></div>
+          <div data-misura="rttMs"><dt>Rete, andata e ritorno</dt><dd></dd></div>
+        </dl>
         <div class="azioni"><button id="pad-locale" type="button" hidden>Gioca solo con il gamepad della TV</button><button id="riprova" type="button" hidden>Riprova</button><button id="scollega" type="button" class="secondario" hidden>Termina il collegamento</button></div>
         <label id="scelta-grafica" hidden>Grafica con il telefono collegato
           <select id="grafica-abbinata"><option value="telefono">Telefono (consigliata)</option><option value="tv">Televisore</option></select>

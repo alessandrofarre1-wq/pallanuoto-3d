@@ -276,3 +276,7 @@ input {
 #home-tv p { max-width:22em; font-size:clamp(1rem,2.1vw,1.8rem); margin:0 0 1.4em; }
 #home-tv a { display:inline-flex; align-items:center; min-height:44px; padding:.7em 1.15em; border-radius:.55rem;
   color:#0c1e27; background:#ffcf53; font-weight:750; text-decoration:none; }
+
+#misure-video {display:flex;flex-wrap:wrap;gap:.7em 1.5em;margin:1.1em 0}
+#misure-video dt {font-size:.85em;color:#c0dae4}
+#misure-video dd {margin:0;font-size:1.25em;font-weight:700;font-variant-numeric:tabular-nums}
