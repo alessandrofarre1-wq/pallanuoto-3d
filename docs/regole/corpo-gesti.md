@@ -129,6 +129,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   marca, busto inclinato dalla parte della palla, palla a braccio teso sulla mano appena sopra l’acqua, testa dritta verso l’avversario (girata al massimo di 1,3 rad
   rispetto al petto), mano libera sull’acqua verso di lui, gambe sotto con una sforbiciata (lo stinco piega solo nel verso del ginocchio, la gamba lontana scende con la
   vicina); al ritorno ginocchia sotto il corpo e palla di nuovo alta, già girato verso il compagno. La palla non va mai sott’acqua. Prova: `npm run scivola-indietro`.
+  Dalla v2.35, con le stature vere, le spalle di chi è più basso scendono meno (`mento`): l’acqua arriva al mento a tutti e la testa resta fuori almeno 4 cm.
 - Tre regole del disegno dalla v2.11: un passaggio annullato al rilascio e rifatto subito si mescola dalla posa di adesso, come a ogni cambio di movimento
   (`palla-video.js`); chi difende lontano da tutti e arretra piano aspetta come gli altri, senza cambiare movimento a ogni fotogramma (`azioneVideo`); la palla che non è
   nella mano (sull’acqua davanti a chi nuota, o pescata) resta a 28 cm dal centro della testa disegnata, e durante un gesto questa guardia si spegne in 0,12 s
