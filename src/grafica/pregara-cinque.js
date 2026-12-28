@@ -26,7 +26,8 @@ export function quadroSaluto(progresso) {
 export function camminaSulBordo(p, x, z, direzione, secondi, incontro) {
   const variante = (p.i+p.team.idx) % CAMMINI_REGISTRATI.length;
   const clip = CAMMINI_REGISTRATI[variante];
-  const ritmo = incontro ? 1.30*clip.durata/clip.distanza : 1;
+  const velocita=incontro?1.30:1.28+.014*Math.sin(p.i*2.4+p.team.idx);
+  const ritmo=velocita*clip.durata/clip.distanza;
   const fase = incontro ? raccordiPiedi[incontro.tipo][incontro.attore][variante][Number(incontro.tempo>0)]/60
     : (p.i*.381+p.team.idx*.243) % clip.durata;
   const inizio = campionaCammino(variante, fase);

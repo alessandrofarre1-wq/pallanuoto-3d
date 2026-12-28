@@ -1,6 +1,7 @@
 // REGIA DEGLI HIGHLIGHTS (v1.59). Due lavori: durante la partita osserva i tiri e mette da parte le immagini dei gol, delle parate più
 // difficili, dei pali e dei tiri fuori di poco; a fine tempo le monta, una ripresa per azione, con la fascia del replay e la voce
 // della telecronaca. Legge soltanto: palla, portieri e cronometri non ne risentono.
+import { attendiFineBattuta, attendiVoceHighlight } from './telecronaca/voce-intervallo.js';
 import { ball, game, teams } from './stato.js';
 import { HL } from './costanti.js';
 import { ascoltatori } from './cronaca.js';
@@ -122,7 +123,7 @@ const VISTE=Object.freeze({
   tempo:Object.freeze({gol:'bordo',parata:'porta',palo:'porta',traversa:'porta',quasi:'bordo'}),
   partita:Object.freeze({gol:'porta',parata:'bordo',palo:'bordo',traversa:'bordo',quasi:'porta'}),
 });
-let aSchermo=null;      // { id, inizio, durata, info, tagliato, tiro, esito, detto }
+let aSchermo=null;
 
 const PREMIO='Migliore in acqua';
 const premiata=(q,i)=>!!q.premio&&i===q.azioni.length-1;
@@ -132,7 +133,7 @@ function prossima(q){
     const a=q.azioni[q.indice], info={...a.info,vista:VISTE[q.tipo][a.fatti.tipo]};
     if(!a.clip.valida||!richiamaDepositoReplay(a.clip,info)) continue;
     const R=ripreseReplay()[0], e=a.clip.eventi;
-    aSchermo={id:q.id,inizio:q.eta,durata:R.secondi,info,tagliato:false,tiro:istanteSchermoReplay(e.rilascio),esito:istanteSchermoReplay(e.gol),detto:0};
+    aSchermo={idVoce:`${q.id}:${q.indice}`,inizio:q.eta,durata:R.secondi,info,tagliato:false,tiro:istanteSchermoReplay(e.rilascio),esito:istanteSchermoReplay(e.gol),detto:0};
     // v1.67: l'ultima azione della partita è il premio del migliore in acqua, con il suo voto
     mostraReplay(premiata(q,q.indice)?{...a.fascia,badge:'MIGLIORE IN ACQUA',esito:`${a.fascia.esito} · VOTO ${votoTesto(q.premio.voto)}`}:a.fascia,'highlights',q.azioni.map((_,i)=>({inizio:i/q.azioni.length})));
     return true;
@@ -144,7 +145,8 @@ function fine(){ aSchermo=null; chiudiHighlights(); nascondiReplay(); resetInput
 // La voce segue le immagini: chi tira o come tira prima, l'esito quando si vede.
 function racconta(q,t){
   const s=aSchermo, a=q.azioni[q.indice];
-  const parla=momento=>emettiSegnale('highlight',{id:`${q.id}:${q.indice}`,momento,tipo:a.fatti.tipo,fatti:a.fatti,...a.voce,anticipo:Math.max(0,s.esito-t)*1000});
+  const parla=momento=>emettiSegnale('highlight',{id:s.idVoce,momento,ultimo:q.indice===q.azioni.length-1,
+    tipo:a.fatti.tipo,fatti:a.fatti,...a.voce,anticipo:Math.max(0,s.esito-t)*1000});
   if(s.detto<1&&t>=s.tiro-0.55){ s.detto=1; parla('tiro'); }
   if(s.detto<2&&t>=s.esito-0.05){ s.detto=2; parla('esito'); }
 }
@@ -163,8 +165,22 @@ export function presentaHighlights(draw){
   }
   let t=q.eta-aSchermo.inizio;
   const ultima=q.indice>=q.azioni.length-1, premio=premiata(q,q.indice+1);      // la sigla annuncia il premio e chiude il filmato
-  if(!aSchermo.tagliato&&t>=aSchermo.durata-(ultima||premio?HIGHLIGHTS.sigla:HIGHLIGHTS.stacco/2)){ aSchermo.tagliato=true; if(ultima||premio) siglaReplay(premio?PREMIO:''); else staccoHighlights(); }
-  if(t>=aSchermo.durata){ if(!prossima(q)){ fine(); return false; } t=0; }
+  // L'ultima ripresa continua fino all'ultimo fotogramma. Quando la voce
+  // conclude parte la sigla, che copre lo stacco verso le statistiche.
+  const alloStacco=t>=aSchermo.durata-(ultima||premio?HIGHLIGHTS.sigla:HIGHLIGHTS.stacco/2);
+  if(!aSchermo.tagliato&&alloStacco){
+    if(ultima) racconta(q,t);
+    // Prima l'esito, anche se cade nell'ultimo fotogramma. L'MP3 può
+    // essere pronto al pump successivo o attendere la cache e la decodifica.
+    if(!ultima || (aSchermo.detto===2 && !attendiVoceHighlight(aSchermo.idVoce) && !attendiFineBattuta(aSchermo))){
+      aSchermo.tagliato=true;
+      if(ultima) aSchermo.fine=t+HIGHLIGHTS.sigla;
+      if(ultima||premio) siglaReplay(premio?PREMIO:''); else staccoHighlights();
+    }
+  }
+  if(aSchermo.tagliato && t>=(aSchermo.fine??aSchermo.durata) && !(ultima&&attendiFineBattuta(q))){
+    if(!prossima(q)){ fine(); return false; } t=0;
+  }
   racconta(q,t);
   const k=Math.min(1,t/aSchermo.durata);
   if(!disegnaClipReplay(k,aSchermo.info,draw)){ fine(); return false; }

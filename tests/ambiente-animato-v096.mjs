@@ -66,6 +66,7 @@ try{
   const {preparaReazionePanchina,disegnaReazionePanchina}=await import('/src/grafica/panchina-replay.js');
   const {preparaPubblico}=await import('/src/grafica/ambiente-animato.js'),{stimacostoScena}=await import('/src/grafica/limiti-disegno.js');
   const {aggiornaSeduti}=await import('/src/grafica/riserve-panchina.js');
+  const {chiediCambio,aggiornaPanchina}=await import('/src/panchina.js');
   applicaSquadre('ITA','CRO');
   // Vestire una riserva aggiunge soltanto l'indumento. A ogni fotogramma
   // il corpo, dal collo alle dita, deve deformarsi esattamente come in costume.
@@ -85,6 +86,7 @@ try{
     const aggiunti=vestito.index.array.subarray(corpo.index.count);
     verifica(aggiunti.length>0&&aggiunti.every(i=>i>=corpo.attributes.position.count),'soltanto stoffa oltre il corpo originale');
   }
+  let riservaPerCambio;
   const risultati=[];
   for(const [idx,direzione] of [[0,1],[1,-1],[0,-1]]){
    // Invertiamo le porte con una nuova rosa e il secondo portiere sul
@@ -136,6 +138,12 @@ try{
       for(let i=0;i<gruppo.count;i++){
         gruppo.getMorphAt(i,m);pose.push([...m.morphTargetInfluences]);
         const numero=valori.getW(i);
+        if(idx===0 && numero>0){
+          // Confrontiamo i valori realmente consegnati al lotto, inclusa
+          // la tinta dell'arcata che può differire dalla barba.
+          riservaPerCambio={numero,fisico:[...u.fisici.value.slice(3*i,3*i+3)],
+            tinta:[...u.tinteSopracciglia.value.slice(3*i,3*i+3)]};
+        }
         numeriDisegnati.push({numero:Math.abs(numero),portiere:numero<0,colore:(numero<0?u.calottaPortierePanca:u.calottaPanca).value.getHex()});
       }
     }
@@ -154,7 +162,14 @@ try{
    r.ripristino=prima===posizioni()&&H.ambiente().panchina.squadra===null;
    risultati.push(r);
   }
-  const t=H.teams[0],posti=Array(5).fill(null);aggiornaSeduti(posti,t);
+  const t=H.teams[0],g=t.rosa.find(g=>g.num===riservaPerCambio.numero),p=t.players.find(p=>!p.isGK);
+  if(!chiediCambio(t,p,g,true))throw Error('Cambio della riserva appena inquadrata');
+  aggiornaPanchina(0,true);
+  const coerente=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-6);
+  if(p.scheda!==g||!coerente(riservaPerCambio.fisico,p.mesh.corpo.u.uFisicoAtleta.value.toArray())||
+    !coerente(riservaPerCambio.tinta,p.mesh.corpo.u.uTintaSopracciglia.value.toArray()))
+    throw Error('Tinta delle sopracciglia o corporatura cambiate passando dalla panchina al campo');
+  const posti=Array(5).fill(null);aggiornaSeduti(posti,t);
   const iniziali=posti.slice();t.cambio={entra:iniziali[0]};aggiornaSeduti(posti,t,{visibile:true,num:iniziali[1].num});
   return {risultati,cambio:!posti.includes(iniziali[0])&&!posti.includes(iniziali[1])&&iniziali.slice(2).every((g,i)=>posti[i+2]===g)};
  },!!out);

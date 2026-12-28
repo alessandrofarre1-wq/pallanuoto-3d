@@ -110,7 +110,7 @@ export const valutazione=c=>ovr(c.atleta.s,c.atleta.ruolo);
 /** La scheda dell'atleta nel formato delle rose (dati/rose.js), per metterlo nella lista del club o della nazionale. */
 export function schedaAtleta(c){
   const a=c.atleta;
-  return { id:a.id, num:a.num, numDb:a.num, nome:a.cognome, nomeIntero:`${a.nome} ${a.cognome}`, nomeCompleto:`${a.cognome.toUpperCase()} ${a.nome}`,
+  return { id:a.id, num:a.num, numDb:a.num, nazione:c.nazionale, nome:a.cognome, nomeIntero:`${a.nome} ${a.cognome}`, nomeCompleto:`${a.cognome.toUpperCase()} ${a.nome}`,
     ruolo:a.ruolo, ruoli:[a.ruolo], mano:a.mano, s:{...a.s}, ovr:valutazione(c), carriera:true, inRosa13:true, convocazioni:['wc2026_finals'] };
 }
 

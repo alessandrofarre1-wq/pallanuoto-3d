@@ -9,6 +9,10 @@
 - `duello-video-v198`: dopo 220 s senza un salto intero è la prova a far partire il passaggio che lo provoca; in partita ne capitano da zero a tre ogni 5 minuti, prima e dopo questa versione.
 - Prove adattate alla regola: `controfallo-v143`, `gioco-fermo-v050` (autore e vittima fermi dopo 0,2 s e in movimento dopo 0,5), `fallo-ripresa-v094` (tiro libero solo a chi batte da sé), `finta-v055` (la levetta verso la propria porta passa al portiere).
 
+## v2.32 — Aspetto individuale
+
+In precedenza tutti i giocatori avevano la stessa forma del viso. Se due compagni si assomigliavano per tinte, barba e corporatura si riassegnavano i tratti generati del secondo. Ora i lineamenti individuali permettono di mantenere il profilo della persona anche quando cambia formazione.
+
 ## v2.31 — La parata a due mani che non si vedeva mai
 
 - Le due mani esistevano solo se la seconda era entro 1,2 cm dalla palla, e nei rigori con `RIGORE_ARCADE.presaDueMani` (tolto): in tre partite zero volte su 39 parate. Ora è una scelta del portiere con le sue regole (`DUE_MANI`).
@@ -17,8 +21,19 @@
 - «In porta»: una parata vale 1, a due mani 2. Le stelle restano 2/4/6: su 160 rigori di chi legge il corpo le due mani sono capitate 4 volte.
 - `portiere-v071`: nella parata a due mani il contatto poteva segnare la mano lontana. Conta quella dalla parte della palla.
 - `finte-motivo-v207`: la prova giocava i tempi uno dopo l'altro senza azzerare la gara, e i cronometri del tempo prima restavano negli atleti: la v2.31 sembrava tirare un quinto in meno della v2.29. Azzerando ogni tempo le due versioni sono uguali (211 e 210 tiri, 31 e 26 finte in 24 tempi). Le soglie «una finta per tempo» e «8% di tiri fintati» venivano dalla misura sporca: su 144 tempi puliti il gioco, v2.29 compresa, dà 1,14 e 7,6%. Ora la prova usa 48 tempi e chiede almeno 0,75 e 5%.
+- `raccoglie-video-v195`: chi, finita la presa, riparte a nuoto non viene più misurato con le regole della presa (31 fotogrammi dopo la palla passava a 35 cm dal viso, durante la nuotata). Lo scatto della mano in quella ripartenza (10,8 m/s) è vero e va nella v2.33.
 - `duello-video-v198`: il salto del marcatore può capitare tardi o finire tagliato. La prova va avanti finché ne vede uno intero (al massimo 11 minuti di gioco); le soglie sul gesto restano quelle.
 - `portiere-video-v185`: il controllo «petto verso il campo» salta i pochi fotogrammi in cui il portiere si gira perché parte a nuoto verso una respinta lontana (con il nuovo ordine dei tiri la prova ci passava per la prima volta).
+
+## v2.30 — Riscaldamento, segni regolamentari e stacco a fine tempo
+
+La TV seguiva il segnale dell’arbitro al fischio iniziale, poi si allargava alla prima presa. Ora apre il tempo direttamente sul campo largo e lo tiene fino al primo possesso. Prima anche la Regia dinamica restava larga durante la contesa. Adesso si avvicina seguendo i nuotatori e si riallarga quando parte la prima azione.
+
+In precedenza l’abbigliamento degli spettatori era indipendente dalla squadra per cui tifavano. Ora la maglia identifica il settore e segue le due squadre in campo.
+
+I segni regolamentari erano parallelepipedi sovrapposti alla griglia. Adesso il pigmento segue la pietra o il legno della banchina. Nel riscaldamento il tiro inquadrato si chiudeva sulla mano del portiere. Ora il pallone entra dopo il contatto con l’incrocio.
+
+La pausa e l’ultima sigla prima delle statistiche si aprivano a un istante fisso. Ora aspettano la registrazione già iniziata. Durante l’ingresso e l’incrocio la distanza della camera dalle file dei giocatori tiene conto dello spazio occupato dalla prima fila degli spettatori.
 
 ## v2.29 — Il cerchietto e la precisione bloccata alla pressione
 

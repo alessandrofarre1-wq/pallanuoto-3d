@@ -49,13 +49,19 @@ const cast=squadre.map(preparaFiguranti),tutti=cast.flat();
 const capitani=cast.map(gruppo=>gruppo.find(p=>p.capitano));
 assert.deepEqual(capitani.map(p=>[p.scheda.nomeIntero,p.scheda.num]),[['Luca Terrosu',3],['Luca Terrosu',3]]);
 assert.equal(tutti.length,26);
-let tempo=0,palloni=0,aBraccia=0;
+let tempo=0,palloni=0,aBraccia=0,inRete=0;
 const ultimoScambio=[];
 
 for(const {fase,durata} of FASI_PREGARA){
   for(let f=0;f<=120;f++){
     const u=f/120,t=tempo+u*durata;
     for(const p of tutti){posizionaPregara(p,fase,u,t);assert.ok([p.x,p.z,p.fx,p.fz].every(Number.isFinite));}
+    if(['ingresso','secco','presentazione'].includes(fase)){
+      for(const squadra of cast)for(const [i,p] of squadra.entries()){
+        assert.ok(p.z>13.85,'Piedi nel corridoio libero oltre le tavolette');
+        if(i)assert.ok(Math.hypot(p.x-squadra[i-1].x,p.z-squadra[i-1].z)>.80,'Il compagno attraversa la fila');
+      }
+    }
     if(fase==='tuffo'&&f===60)for(const squadra of cast){
       const alternaGesti=squadra.some((_,i)=>{
         const vicini=squadra.slice(i,i+4).filter(p=>p.tuffo!==null);
@@ -99,9 +105,14 @@ for(const {fase,durata} of FASI_PREGARA){
           assert.ok(Math.hypot(p.x-vicino.x,p.z-vicino.z)>1,'Nessuna intersezione fra le tre stazioni');
         assert.ok(scambi.some(r=>passaggi.includes(r.da)&&passaggi.includes(r.aChi)));
         const condotto=scambi.find(r=>r.inPorta&&r.da.team===portiere.team);
-        if(condotto){assert.ok(arco.includes(condotto.da));assert.equal(condotto.aChi,portiere);}
+        if(condotto){assert.ok(arco.includes(condotto.da));assert.equal(condotto.aChi,condotto.gol?null:portiere);}
       }
       for(const r of scambi){
+        if(r.gol){
+          assert.equal(r.aChi,null);assert.equal(r.da.tiene,r.gol.eta<=0);
+          if(r.gol.eta<=0)aBraccia++;else if(r.gol.eta<=.28)palloni++;else inRete++;
+          continue;
+        }
         assert.notEqual(r.da,r.aChi);assert.equal(r.da.team,r.aChi.team);
         if(r.volo>0&&r.volo<1){palloni++;assert.equal(r.aChi.tiene,false);assert.equal(r.da.tiene,false);}
         else{aBraccia++;assert.ok(r.da.tiene||r.aChi.tiene);}
@@ -221,7 +232,7 @@ for(const formato of [4/3,16/10,19.5/9])for(const dir of [1,-1]){
     if(i===1)assert.ok(tiratore.tiene);
     if(i===2)assert.ok(tiratore.act?.kind==='shot'&&tiratore.tiene&&!tiratore.act.done);
     if(i===3)assert.ok(tiratore===scambio.da&&scambio.inPorta&&scambio.volo>0&&scambio.volo<1);
-    if(i===4)assert.ok(scambio.aChi===gruppo.portiere&&scambio.aChi.tiene);
+    if(i===4)assert.ok(scambio.gol&&scambio.volo===1&&!gruppo.portiere.tiene&&gruppo.portiere.tuffoSulTiro>.85);
     inquadraPregara(camera,'acqua',t/11,false,undefined,dir);
     for(const p of [tiratore,gruppo.portiere]){
       const schermo=new Vector3(p.x,.65,p.z).project(camera);
@@ -229,12 +240,98 @@ for(const formato of [4/3,16/10,19.5/9])for(const dir of [1,-1]){
     }
   }
 }
-assert.equal(palloni+aBraccia,4*121);
+const { GOL_PREGARA:gol, traiettoriaGolPregara }=await import('../src/grafica/pregara-esercizi.js');
+const { GW, GH }=await import('../src/costanti.js');
+const { raggioVistaPalla:raggio }=await import('../src/grafica/dimensioni-palla.js');
+for(const verso of [-1,1]){
+  const stacco=new Vector3(verso*(HL-4.5),1.25,2.1),punto=new Vector3();
+  const campiona=t=>traiettoriaGolPregara(punto,stacco,verso,t,.074);
+  assert.ok(campiona(0).distanceTo(stacco)<1e-8);
+  function distanzeTelaio(t){
+    campiona(t);
+    const x=Math.max(0,Math.abs(verso*punto.x-HL)-.04);
+    // Fino al fondo del profilato, il punto più vicino è sulla faccia
+    // interna o sul suo spigolo anteriore a 4 cm dalla linea di porta.
+    return [Math.hypot(x,GW-Math.abs(punto.z)),Math.hypot(x,GH-punto.y)];
+  }
+  for(const distanza of distanzeTelaio(gol.contatto))assert.ok(Math.abs(distanza-raggio)<1e-8,'Sfera tangente ai due spigoli interni');
+  for(let f=-70;f<=70;f++)
+    for(const distanza of distanzeTelaio(gol.contatto+f/2000))assert.ok(distanza>=raggio-1e-8,'Il pallone interseca il telaio');
+  const ingresso=campiona(gol.contatto-.005).clone(),urto=campiona(gol.contatto).clone(),uscita=campiona(gol.contatto+.005).clone();
+  assert.ok(ingresso.z>urto.z&&uscita.z>urto.z&&uscita.y<urto.y,'Il legno devia la sfera verso dentro e in basso');
+  campiona(gol.linea);
+  assert.ok(Math.abs(punto.x-verso*HL)<1e-7);
+  let prima=punto.clone();
+  for(let f=1;f<=120;f++){
+    campiona(gol.linea+f/60);
+    assert.ok(verso*punto.x>HL&&verso*punto.x<HL+.8&&Math.abs(punto.z)<GW-raggio,'Il pallone resta nella rete');
+    assert.ok(punto.distanceTo(prima)<.14,'Il pallone cambia posizione di colpo');
+    prima.copy(punto);
+  }
+  assert.ok(Math.abs(punto.y-.074)<1e-8);
+}
+assert.equal(palloni+aBraccia+inRete,4*121);
 assert.ok(palloni>100&&aBraccia>240);
 assert.equal(JSON.stringify(squadre),originali,'La coreografia deve lasciare intatti gli oggetti dei convocati');
+// Il totale di apertura stabilisce il luogo. Gli estremi della traversa,
+// l'acqua a metà campo e le sedute opposte restano leggibili anche su tablet.
+for(const formato of [4/3,19.5/9]){
+  const camera=new PerspectiveCamera(45,formato,.1,300);
+  const dentro=(x,y,z,margine)=>{
+    const punto=new Vector3(x,y,z).project(camera);
+    return Math.max(Math.abs(punto.x),Math.abs(punto.y))<margine && punto.z>-1 && punto.z<1;
+  };
+  for(const mare of [false,true])for(const u of [0,.5,1]){
+    inquadraPregara(camera,'tribuna',u,mare);
+    const porta=mare?HL:-HL;
+    assert.ok([-1.5,1.5].every(z=>dentro(porta,.8,z,.94)) && dentro(0,0,0,.94) && dentro(0,3,-19,.94),
+      'La piscina, una porta intera e la tribuna opposta devono entrare nella stessa apertura');
+    assert.ok(camera.position.y<6 && camera.position.z<15,'La lente resta sotto il tetto e davanti ai gradoni');
+  }
+  for(const dir of [1,-1]){
+    const gruppo=preparaFiguranti({...casa,dir});
+    for(const t of [.2,2.4,4.9]){
+      inquadraPregara(camera,'acqua',t/11,false,undefined,dir);
+      for(const p of gruppo.eserciziAcqua.passaggi){
+        posizionaPregara(p,'acqua',t/11,19+t);
+        assert.ok(dentro(p.x,.82,p.z,.86),'Sono visibili tutte le ricezioni del gruppo di palleggio');
+      }
+    }
+    for(const t of [6.6,7.94,8.22,8.64]){
+      inquadraPregara(camera,'acqua',t/11,false,undefined,dir);
+      assert.ok([-1.5,1.5].every(z=>dentro(-dir*HL,.8,z,.94)) && dentro(-dir*(HL+.55),.45,-1.36,.94),
+        'La traversa e la profondità della rete devono restare visibili durante il tiro');
+    }
+  }
+  for(const fase of ['cerchio','linea']){
+    const durata=fase==='cerchio'?9:8;
+    // Da 4,32 s della linea il renderer raccorda alla regia realmente scelta per la partita.
+    for(let frame=0;frame<=(fase==='cerchio'?9:4.32)*30;frame++){
+      const t=frame/30,u=t/durata;
+      inquadraPregara(camera,fase,u);
+      const sette=cast[fase==='cerchio'&&u<.45?1:0].filter(p=>p.titolare);
+      for(const p of sette){
+        posizionaPregara(p,fase,u,t);
+        assert.ok(dentro(p.x,.57,p.z,.94),'La ripresa del cerchio e della sua apertura tiene in campo tutte le calotte');
+      }
+    }
+  }
+}
 const normali=postiTridimensionali(),pieni=postiTridimensionali(true);
 assert.equal(normali.length,130);assert.ok(pieni.length>490);
-assert.equal(new Set(postiSuDueTribune(pieni).map(p=>[p.x,p.y,p.z,p.ry].join())).size,pieni.length);
+const dueTribune=postiSuDueTribune(pieni);
+assert.equal(new Set(dueTribune.map(p=>[p.x,p.y,p.z,p.ry].join())).size,pieni.length);
+// Anche con le due tribune piene (Scandone e Monumentale), il corridoio
+// di ripresa deve lasciare la prima fila, comprese le ginocchia, dietro la lente.
+const primaFilaSud=Math.min(...dueTribune.filter(p=>p.z>0).map(p=>p.z));
+for(const {fase,durata} of FASI_PREGARA.filter(f=>['ingresso','presentazione','cinque'].includes(f.fase))){
+  const camera=new PerspectiveCamera(45,16/9,.1,100),verso=new Vector3();
+  for(let f=0;f<=durata*60;f++){
+    inquadraPregara(camera,fase,f/(durata*60));
+    assert.ok(camera.position.z<primaFilaSud-1 && camera.getWorldDirection(verso).z<0,
+      `La camera attraversa la prima fila durante ${fase} a ${f/60} s`);
+  }
+}
 for(let tipo=0;tipo<4;tipo++)assert.ok(pieni.filter(p=>p.tipo===tipo).length<=160);
 // Le misure usano i sette secondi visibili, compresi i compagni in attesa
 // e quelli che riprendono il passo davanti alla coppia seguente.

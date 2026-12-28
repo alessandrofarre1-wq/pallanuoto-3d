@@ -44,6 +44,10 @@ export function postiSuDueTribune(posti){
     const sud=i%2===1, fila=nord[(Math.floor(i/2)*37+(sud?11:0))%nord.length];
     const r=Math.round((fila.y-.3)/.52)-1;
     const dalCampo=17.9+r*.82+(p.seduto?.19+bacino[p.tipo]:.10);
-    return {x:fila.x,y:fila.y,z:sud?dalCampo:-dalCampo,ry:sud?Math.PI:0};
+    // Le due gradinate mantengono il settore di casa verso x negativo.
+    // Chi è neutrale o accompagna la tifoseria avversaria mantiene la scelta.
+    const cambiaSettore=(p.x<0)!==(fila.x<0);
+    const squadra=cambiaSettore && p.squadra<2?1-p.squadra:p.squadra;
+    return {x:fila.x,y:fila.y,z:sud?dalCampo:-dalCampo,ry:sud?Math.PI:0,squadra};
   });
 }

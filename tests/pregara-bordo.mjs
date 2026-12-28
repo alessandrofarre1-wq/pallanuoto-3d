@@ -265,6 +265,55 @@ try {
         }
         if(!preso||raccordo>.10||frusta<.55||frusta>1.65)throw Error('Presa e rilascio del tiro con '+tiratore.mano+': '+JSON.stringify({preso,raccordo,frusta}));
       }
+      if(!conFoto){
+        const { leggiCorpo, misuraGiunture, fuoriGiunture }=await import('/src/grafica/giunture.js');
+        const { FASI_PREGARA }=await import('/src/pregara-tempi.js');
+        const { QUOTA_PIANO_VASCA }=await import('/src/grafica/profilo-bordo.js');
+        const indiciPiedi=usati.filter(i=>rif.getY(i)<.12);
+        for(const esercizio of ['ingresso','secco','presentazione']){
+          for(const atleta of preparaFiguranti(squadra).slice(0,3)){
+            atleta.mesh=rig;
+            for(let f=0;f<=60;f++){
+              const u=f/60, t=11+5*u;
+              posizionaPregara(atleta,esercizio,u,t);
+              animaFigurante(atleta,t,1/12);rig.g.updateMatrixWorld(true);
+              let basso=Infinity;
+              for(const i of indiciPiedi){
+                pelle.getVertexPosition(i,v).applyMatrix4(pelle.matrixWorld);
+                if(v.z<SEMILARGHEZZA_VASCA+1.05)throw Error('Piede sopra la tavoletta del campo');
+                basso=Math.min(basso,v.y);
+              }
+              if(Math.abs(basso-QUOTA_PIANO_VASCA)>.015)throw Error('Piede lontano dal piano vasca: '+esercizio);
+              if(esercizio==='secco'&&f>3){
+                const fuori=fuoriGiunture(misuraGiunture(leggiCorpo(rig.corpo)));
+                if(fuori.length)throw Error('Giunture nel riscaldamento '+atleta.gesto+': '+JSON.stringify(fuori));
+              }
+            }
+          }
+        }
+        const durata=FASI_PREGARA.find(s=>s.fase==='presentazione').durata;
+        const saluta=preparaFiguranti(squadra)[6],mano=indice?'S':'D';
+        saluta.mesh=rig;saluta.mano=mano;
+        const osso=rig.corpo.ossa['mano'+mano],presa=rig.corpo.prese[mano];
+        let prima=null,tenuta=0;
+        for(let f=0;f<=durata*30;f++){
+          const t=indice*durata/2+f/60;
+          posizionaPregara(saluta,'presentazione',t/durata,t);
+          animaFigurante(saluta,t,1/60);
+          const misure=misuraGiunture(leggiCorpo(rig.corpo));
+          const errori=fuoriGiunture(misure).filter(v=>v.quale.endsWith(mano)&&/^(polso|avambraccio|gomito|spalla)/.test(v.quale));
+          if(errori.length)throw Error('Saluto al pubblico, '+mano+' a '+t+' s: '+JSON.stringify(errori));
+          const q=osso.getWorldQuaternion(osso.quaternion.clone());
+          if(prima&&prima.angleTo(q)>9*Math.PI/180)throw Error('Scatto nella rotazione della mano '+mano+' a '+t+' s');
+          prima=q;
+          if(saluta.saluto<.99)continue;
+          const palmo=rig.corpo.normaliPrese[mano].clone().applyQuaternion(presa.getWorldQuaternion(q.clone()));
+          if(palmo.x*saluta.fx+palmo.z*saluta.fz<.85)throw Error('Il palmo non guarda la tribuna');
+          if(misure['gomito'+mano]<50||misure['gomito'+mano]>105)throw Error('Saluto a braccio rigido');
+          tenuta++;
+        }
+        if(tenuta<45)throw Error('Il cenno non resta leggibile durante la presentazione');
+      }
       return {fasi,immagini,nome:atleta.scheda.nome,regia};
     }, { conFoto:Boolean(cartella), sceneBordo, indice });
     const misure=process.argv.find(arg=>arg.startsWith('--dati='))?.slice(7);

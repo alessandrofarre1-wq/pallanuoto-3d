@@ -12,6 +12,38 @@ const registrazioni=new Map(), attive=new Set();
 const SUONI_DI_FONDO=new Set(['pubblico-fondo','tensione','incitamento','applauso','esultanza','gol','tuffo','bracciata-1','bracciata-2','bracciata-3','bracciata-4','bracciata-5']);
 let caricamento=null, busAmbiente=null, busPalla=null, voceAttiva=false;
 export const getAudioContext=()=>actx;
+let uscita=null;
+const trasmissioni=new Set();
+function preparaContesto(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!actx&&AC)actx=new AC();
+  return actx;
+}
+export function uscitaAudio(){
+  if(!uscita){
+    uscita=actx.createGain();
+    uscita.connect(actx.destination);
+  }
+  return uscita;
+}
+// La traccia esiste anche prima del primo tocco. initAudio sblocca poi lo stesso
+// contesto: non serve rinegoziare la chiamata e la gara mantiene il suo mixer.
+export function apriAudioTV(){
+  const ctx=preparaContesto();
+  if(!ctx?.createMediaStreamDestination)throw Error('Questo browser non può trasmettere il suono. Aggiorna il browser del telefono o prova un altro dispositivo.');
+  const destinazione=ctx.createMediaStreamDestination(), [traccia]=destinazione.stream.getAudioTracks();
+  if(!traccia)throw Error('La traccia audio del telefono non è disponibile. Riapri il collegamento in Safari o Chrome aggiornato.');
+  const master=uscitaAudio();
+  master.connect(destinazione);
+  if(!trasmissioni.size)master.disconnect(ctx.destination);
+  trasmissioni.add(destinazione);
+  return {traccia,chiudi(){
+    if(!trasmissioni.delete(destinazione))return;
+    master.disconnect(destinazione);
+    traccia.stop();
+    if(!trasmissioni.size)master.connect(ctx.destination);
+  }};
+}
 function inizioDelSuono(buffer){
   const dati=buffer.getChannelData(0);
   let picco=0;
@@ -33,7 +65,7 @@ export function caricaEffetti(){
 function nuovoBus(volumeDuranteLaVoce){
   const bus=actx.createGain();
   bus.gain.value=voceAttiva?volumeDuranteLaVoce:1;
-  bus.connect(actx.destination);
+  bus.connect(uscitaAudio());
   return bus;
 }
 function canaleEffetto(nome){
@@ -53,6 +85,9 @@ export function duckDecorative(attiva){
   sfumaDuranteLaVoce(busAmbiente,.15,attiva);
   sfumaDuranteLaVoce(busPalla,.48,attiva);
 }
+// Le voci registrate e gli effetti confluiscono nella stessa uscita anche quando
+// la destinazione cambia a frase già iniziata.
+export const mixerTelecronaca=Object.freeze({getContext:getAudioContext,getOutput:uscitaAudio,duck:duckDecorative});
 const TONI=[1,.986,1.012,.994,1.018];
 let giroToni=0;
 function suona(nome,{volume=1,tono=1,ritardo=0,diretto=false,salita=0,salta=0,pan=0,loop=false}={}){
@@ -60,7 +95,7 @@ function suona(nome,{volume=1,tono=1,ritardo=0,diretto=false,salita=0,salta=0,pa
   if(!r||!puoSuonare())return null;
   const fonte=actx.createBufferSource(),livello=actx.createGain();
   const stereo=pan&&actx.createStereoPanner?actx.createStereoPanner():null;
-  const suono={fonte,livello},dest=diretto?actx.destination:canaleEffetto(nome);
+  const suono={fonte,livello},dest=diretto?uscitaAudio():canaleEffetto(nome);
   fonte.buffer=r.buffer; fonte.loop=loop;
   fonte.playbackRate.value=loop?1:tono*TONI[giroToni++%TONI.length];
   const da=actx.currentTime+ritardo,ampiezza=VOLUME[nome]*volume;
@@ -86,7 +121,7 @@ function sfuma(v,secondi){
   v.fonte.stop(t+secondi);
 }
 export function initAudio(){
-  try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)actx=new AC();}actx?.resume?.()?.catch(()=>{});}
+  try{preparaContesto()?.resume?.()?.catch(()=>{});}
   catch{return;}
   caricaEffetti();
 }
