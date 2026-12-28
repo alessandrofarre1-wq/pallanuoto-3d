@@ -403,6 +403,7 @@ jobs:
       - run: npm run marca-video
       - run: npm run difesa-distesa
       - run: npm run affondo
+      - run: npm run ritorno-dorso
       - run: npm run guardia-alta
       - run: npm run raccoglie-video
       - run: npm run presa-alta

@@ -306,7 +306,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   1,1 rad (3 rad/s); se è alle spalle (da 1,6 a 2,3 rad) torna verso la palla. Le mani arrivano sul suo busto quando sono a meno di 0,6 m, al massimo a 2,2 m/s,
   e non ci entrano. Ogni braccio che il gioco tiene sopra la spalla (muro, mano verso la palla, contrasto) resta del gioco; se il corpo salta a murare la posa sale
   con lui. Vale anche per chi arretra sotto 1 m/s. No per lotta al centro, gesti, espulso, cambio volante, rigore, chi va sul dorso. Prova: `npm run marca-video`.
-  Dalla v2.41 davanti all’avversario il corpo è quasi disteso (clip `pressa`, `PRESSA_VIDEO`): vedi «Disteso sull’uomo» in `difesa.md`. Dalla v2.42 chi prova a rubare la palla da disteso si butta (clip `affondo`, `AFFONDO_VIDEO`). Dritto resta quando l’altro tira.
+  Dalla v2.41 davanti all’avversario il corpo è quasi disteso (clip `pressa`, `PRESSA_VIDEO`): vedi «Disteso sull’uomo» in `difesa.md`. Dalla v2.42 chi prova a rubare la palla da disteso si butta (clip `affondo`, `AFFONDO_VIDEO`). Dalla v2.43 ci arriva a due mani fuori dall’acqua (clip `duemani`) e, se manca la palla, torna a dorso e si gira (clip `ritorno`). Dritto resta quando l’altro tira.
 - Parte a nuoto v1.97 (`PARTE_VIDEO` in `grafica/alza-video.js`, clip `parte`): primo video, 17,45-18,7 s. Una gamba spinge verso il fondo e indietro, le ginocchia
   si raccolgono mentre il busto va giù in avanti, poi la sforbiciata. Comincia quando l’assetto passa 0,1 venendo da dritto (sotto 0,2), dalla posa in cui il
   corpo è, a 1,4 volte il video; il petto è quello della bracciata del gioco. Se cambia idea le gambe si fermano dove sono. No con un gesto, come `alza`.
