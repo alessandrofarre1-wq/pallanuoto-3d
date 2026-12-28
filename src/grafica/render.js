@@ -43,7 +43,8 @@ let camLargo=0,mostraArbitro=0,vistaArcade=false,ultimaVisuale='tv';
 // inquadratura del rigore arcade: dietro il tiratore (distanza dalla porta, altezza, spostamento dal lato del braccio), punto guardato e
 // apertura verticale in gradi (in verticale quasi doppia)
 // (testa e braccio del tiratore in basso, porta al centro; v1.18)
-const RIGORE_VISTA={ distanza:9.2, altezza:1.23, lato:0.55, guarda:-.12, fov:26 };
+const RIGORE_VISTA={ distanza:9.2, altezza:1.23, lato:0.55, guarda:-.12, fov:26, resta:.6 };
+const codaRigore={gx:0,s:null,resta:0};
 const _wv=new THREE.Vector3(), _wq=new THREE.Quaternion();
 const ORO_PREPARA=new THREE.Color(0xb98e36), ORO_PRONTO=new THREE.Color(0xffe49a);
 const TOUCH='ontouchstart' in window || navigator.maxTouchPoints>0 || window.matchMedia?.('(any-pointer: coarse)').matches;
@@ -174,13 +175,16 @@ export function render(dt,now){
   // Preparazione del tiro: lo stesso anello sul pelo dell'acqua si schiarisce
   // fino al pronto e resta stabile mentre si tiene premuto, anche durante le finte.
   const AR=statoArcade(), arcade=!!AR&&(AR.fase==='mira'||(AR.fase==='volo'&&ball.kind==='shot'));
+  // v2.29: dopo la parata, il gol o il palo la camera resta un attimo sulla porta, prima di tornare in campo
+  if(arcade)Object.assign(codaRigore,{gx:AR.gx,s:AR.s,resta:RIGORE_VISTA.resta});
+  else codaRigore.resta=game.state==='menu'||game.state==='countdown'?0:Math.max(0,codaRigore.resta-dt);
   const prepara=!arcade&&!!(ctrl&&ctrl.team.human&&!ctrl.excluded&&ball.holder===ctrl&&ctrl.charging&&game.state==='play');
   const prontezza=prepara?prontezzaTiro(ctrl):0;
   ring.visible=prepara;
   ring.material.color.lerpColors(ORO_PREPARA,ORO_PRONTO,prontezza);
   ring.scale.setScalar(1+0.1*prontezza);
   if(prepara) ring.position.set(ctrl.x,0.055,ctrl.z);
-  freccia.visible=!!ctrl&&ctrl.team.human&&!game.autoplay&&!ctrl.excluded&&game.state!=='menu'&&!arcade;
+  freccia.visible=!!ctrl&&ctrl.team.human&&!game.autoplay&&!ctrl.excluded&&game.state!=='menu'&&!arcade&&!codaRigore.resta;
   if(freccia.visible) ctrl.mesh.spr.getWorldPosition(freccia.position);
   // mirino: mentre il giocatore controllato carica o esegue un tiro, mostra il punto della porta a cui mira
   mirino.visible=false;
@@ -215,7 +219,7 @@ export function render(dt,now){
     const c=ball.holder; passMark.visible=true; passMark.position.set(c.x+c.fx*FIANCO.palla,0.05,c.z+c.fz*FIANCO.palla);
     passMark.material.color.setHex(0xfacc15); passMark.material.opacity=1; passMark.scale.setScalar(.9);
   }
-  applicaCamera(dt,arcade,AR);
+  applicaCamera(dt,arcade||codaRigore.resta>0,arcade?AR:codaRigore);
   // v2.29: chi para vede il cerchio dal fischio all'esito, con il colore del momento in cui è partito; chi tira fino alla frustata
   const scegli=arcade&&game.state==='play'&&(AR.ruolo==='parata'?AR.inizio:AR.fase==='mira'&&!AR.s.act);
   aggiornaMirinoRigore(scegli?AR:null);

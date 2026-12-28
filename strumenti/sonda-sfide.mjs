@@ -151,20 +151,21 @@ async function lavora(){
               }
             }
           }else if(A?.fase==='mira'){
-            const err=[.32,.14,.06][mano];
-            P||={z:(c()<.5?-1:1)*[.6,1.05,1.2][mano]+gauss()*err*.5,y:(c()<.5?[.35,.24,.2]:[.55,.66,.74])[mano],inizio:ora+.4+c()*.5,tieni:.9+gauss()*err*1.3,ritardo:.02+gauss()*err*.9};
+            // v2.29, un solo movimento: si preme, si mira mentre il braccio sale e si lascia a braccio alto (1,045 s), con l'errore della mano
+            const err=[.32,.14,.06][mano],d=A.s.team.dir,st=H.arcade.stato();
+            P||={x:(c()<.5?-1:1)*[.8,1.05,1.15][mano]+gauss()*err*.4,y:c()<.5?.24:.7,inizio:ora+.4+c()*.5,lascia:1.045+gauss()*err*.8};
+            const verso=(x,y)=>{ const dx=x-A.mira.z*d,dy=y-A.mira.y;tieni('ArrowRight',dx>.06);tieni('ArrowLeft',dx<-.06);tieni('ArrowUp',dy>.04);tieni('ArrowDown',dy<-.04);return Math.hypot(dx,dy)<.16; };
             if(id!=='porta'){
-              // v1.80: la direzione tenuta al rilascio è l'angolo della porta (il gesto del dito fa lo stesso, gesto-rigore.js)
-              const d=A.s.team.dir;tieni('ArrowRight',P.z*d>0);tieni('ArrowLeft',P.z*d<0);tieni('ArrowUp',P.y>.45);
-              tieni('KeyK',ora>P.inizio&&ora<P.inizio+P.tieni);
+              verso(P.x,P.y);tieni('KeyK',ora>P.inizio&&(!A.inizio||A.tenuto<P.lascia));
             }else{
-              // in porta: prima volta e discreta tirano a indovinare intorno al rilascio; chi ha pratica legge il braccio (A.vista) in 0,3-0,5 s,
-              // sbagliando lato 15 volte su 100
-              const v=A.vista,d=A.s.team.dir; P.sbaglia??=c()<.15; P.caso??=c()<.5?-1:1; P.reazione??=.33+c()*.22;
-              if(mano===2){ if(v.k>.5&&P.via===undefined){ P.via=ora+P.reazione;P.lato=Math.abs(v.lato)<.35?0:Math.sign(v.lato)*(P.sbaglia?-1:1);P.su=v.alto>0; } }
-              else{ P.lato=P.caso;P.su=P.y>.45;if(A.s.charging&&P.via===undefined) P.via=ora+A.tiratore.durata+P.ritardo; }
-              const pronto=P.via!==undefined&&ora>P.via-.05;tieni('ArrowRight',pronto&&P.lato>0);tieni('ArrowLeft',pronto&&P.lato<0);tieni('ArrowUp',pronto&&P.lato&&P.su);
-              tieni('KeyK',P.via!==undefined&&ora>P.via&&ora<P.via+.1);
+              // in porta: prima volta e discreta tirano a indovinare; chi ha pratica legge il corpo (pieno a 0,825 s) in 0,2-0,35 s, sbagliando lato
+              // 15 volte su 100 e altezza 20. Il tuffo: a caso, vicino al verde, nel verde
+              P.reazione??=.2+c()*.15;P.sbaglia??=c()<.15;P.su??=mano===2?(A.tiratore.bersaglio.y>.45)===(c()>.2):c()<.5;
+              const b=A.tiratore.bersaglio.z*d,x=mano===2?(Math.abs(b)<.35?0:Math.sign(b)*(P.sbaglia?-1:1)*1.12):P.x;
+              const via=mano===2?.825+P.reazione:.3,arrivato=A.inizio&&A.tenuto>via&&verso(x,P.su?.7:.23);
+              P.scatto??=mano===0?.7+c()*.8:null;P.dopo??=.06+c()*.12+(mano===1?gauss()*.12:0);
+              if(st.gambe?.fase==='verde')P.verde??=A.tenuto;
+              tieni('KeyK',!!A.inizio&&(mano===0?A.tenuto>P.scatto:P.verde!==undefined&&A.tenuto>P.verde+P.dopo&&(mano===1||arrivato)));
             }
           }else for(const k of [...giu]) tieni(k,false);
         }

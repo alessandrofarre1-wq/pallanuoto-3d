@@ -102,13 +102,13 @@ const a3 = await pg.evaluate(() => { const H = window.__pallanuoto, A = H.game.a
   H.renderer.domElement.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,changedTouches:[]}));      // v1.70: qui si tira con la tastiera, che toglie i tasti; il dito sull'acqua li rimette
   window.__salta(3); window.__conDisegno();      // il pannello si aggiorna ogni 0,05 s
   const fov = +H.camera.fov.toFixed(1), fase = H.game.arcade?.fase || null, classe = document.body.classList.contains('rigore-arcade');
-  const crossZ = H.ball.crossZ, esito = window.__esito(0); window.__salta(3);
-  return { gesto: volo, r: +R.r.toFixed(3), d: +d.toFixed(3), punto: R.punto, crossZ, fov, fase, classe, esito, fovDopo:H.camera.fov,
+  const crossZ = H.ball.crossZ, esito = window.__esito(0); window.__salta(3); const resta = H.camera.fov < 30; window.__salta(40);
+  return { gesto: volo, resta, r: +R.r.toFixed(3), d: +d.toFixed(3), punto: R.punto, crossZ, fov, fase, classe, esito, fovDopo:H.camera.fov,
     passa: getComputedStyle(document.querySelector('.tb[data-b="pass"]')).display !== 'none' }; });
 prova(a3.gesto && a3.d <= a3.r + 1e-6 && Math.abs(a3.crossZ - a3.punto.z) < 1e-6, `A7. al rilascio il tiro resta entro la dispersione prevista (${a3.d} m dal punto scelto, massimo ${a3.r} m)`);
 const scarto = a3.esito.piano ? Math.hypot(a3.esito.piano.z - a3.punto.z, a3.esito.piano.y - a3.punto.y) : null;
 prova(scarto !== null && scarto < 0.3, `A8. la palla arriva sulla linea di porta nel punto scelto (scarto ${scarto?.toFixed(2)} m, ${a3.esito.gol ? 'gol' : 'non gol'})`);
-prova(a3.fov<30 && a3.fase==='volo' && a3.classe && a3.fovDopo>30 && a3.passa, `A9. la regia segue il volo fino all’esito e poi torna in campo (fov ${a3.fov}) e tornano gli altri tasti`);
+prova(a3.fov<30 && a3.fase==='volo' && a3.classe && a3.resta && a3.fovDopo>30 && a3.passa, `A9. la regia segue il volo, resta un attimo sull’esito e poi torna in campo (fov ${a3.fov}) e tornano gli altri tasti`);
 await pg.evaluate(() => { window.__salta(60); window.__pallanuoto.replay?.interrompiReplay?.(); });
 // v2.29: il movimento non si ferma più, quindi niente controfallo. Chi non lascia il tasto perde la coordinazione e tira fuori.
 const a4 = await pg.evaluate(() => { const H = window.__pallanuoto, out = [];

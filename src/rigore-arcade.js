@@ -267,5 +267,5 @@ export function statoArcade(){
   const precisione=tira?A.presa?.precisione??(A.inizio?precisioneA(A.tenuto):0):null;
   return { ruolo:A.ruolo, fase:A.fase, s, gk:A.gk, mira:A.mira, inizio:A.inizio, tuffo:A.tuffoT!=null, carica:movimento, precisione, gambe:g,
     raggio:tira?raggioAnello(s,precisione):A.raggio??(g?raggioCerchio(A,g):RA.cerchio),
-    potenza:tira?A.presa?.potenza??(A.inizio?potenzaA(A.tenuto):0):0, tardi:tira&&(A.presa?.tardi||A.tenuto>RA.culmine+.1), gx:goalX(s.team) };
+    potenza:tira?A.presa?.potenza??(A.inizio?potenzaA(A.tenuto):0):0, tardi:tira&&(A.presa?A.presa.tardi:A.tenuto>RA.culmine+.1), gx:goalX(s.team) };
 }
