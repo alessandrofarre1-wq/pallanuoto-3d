@@ -528,10 +528,18 @@ pose, i movimenti dei video, la molla degli arti e le esultanze. Vale per tutti,
   anche lì per gradi.
 - Ogni pezzo si misura **nella vasca**, come lo vede chi guarda, non rispetto all'osso prima: un busto che si inclina non trascina le braccia. La direzione del pezzo e il
   giro su sé stesso (`giro`) hanno limiti separati.
-- **Tre misure** (`gesto` passato da `pose.js`): 0 corpo libero; 1 gesto (passaggio, carica, presa, palla in arrivo, scivolata del portiere); 2 esatto, quando mano e palla
-  devono arrivare insieme (tuffo e parata alta, tiro e finta dalla metà del caricamento). Dopo un gesto si torna severi in `dopo` secondi.
-- Fuori dal tiro, braccio e avambraccio non vanno più svelti di `massimo`: chi passava e ripartiva a nuoto muoveva il gomito a 17 m/s.
+- **Tre misure** (`gesto` passato da `pose.js`): 0 corpo libero; 1 gesto (passaggio, carica, presa, palla in arrivo, scivolata del portiere,
+  braccio alzato a murare, marcatore che cambia lato); 2 esatto, quando mano e palla
+  devono arrivare insieme (tuffo e parata alta, tiro e finta dalla metà del caricamento a quando la palla parte). Partita la palla si smette in `lascia` secondi, poi si torna
+  severi in `dopo`.
+- Fuori dal regime esatto braccio, avambraccio e mano non vanno più svelti di `massimo`: chi passava e ripartiva a nuoto muoveva il gomito a 17 m/s, e a rigore finito il
+  polso girava di 30 gradi in un fotogramma (ora lo scatto è di 5-13).
 - La palla in mano è disegnata dopo, sul palmo: segue la mano. `p.J`, `p.ballW` e la partita non cambiano.
+- Chi si alza dal nuoto per prendere la palla muove le braccia insieme al corpo (`alzata` in `palla-video.js`), partendo dalle braccia che si vedevano (`fisse`); il
+  braccio che il gioco alza a murare resta sempre quello del gioco.
+- **Quanto**: salti forti al minuto per giocatore (`npm run sonda-fluido`), prima → dopo: testa 1,1 → 0,4; bacino 2,0 → 0,2; gomiti 3,7 → 0,5; ginocchia 0,8 → 0; mani
+  1,4 → 0,2; piedi 0,2 → 0. Quelli leggeri che restano sono quasi tutti gesti veri con la palla. Costa 0,4 millesimi di secondo a fotogramma per 14 giocatori.
+- Prove: `npm run corpo-liscio` (il passo da solo) e `npm run fluido` (soglie in partita, anche per i salti forti).
 - Presa alta (`palla-video.js`): le braccia salgono insieme al corpo invece di aspettare che sia dritto, e il movimento parte dalle braccia che si vedevano; prima la mano
   arrivava alla palla a 25 m/s. Una palla al limite fra presa alta e raccolta non fa più smettere e ricominciare il movimento (margine 25 cm).
 - Misura: `npm run sonda-fluido` guarda i punti nella vasca (prima rispetto al giocatore, e uno spostamento di tutta la figura non si vedeva); soglie in `npm run fluido`.

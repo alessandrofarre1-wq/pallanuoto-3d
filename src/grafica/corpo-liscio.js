@@ -11,13 +11,13 @@
 import * as THREE from 'three';
 // scatto: di quanto può cambiare in un sessantesimo di secondo la velocità con cui ogni pezzo cambia direzione (rad/s); giro: lo stesso per il giro su se stesso;
 // bacinoMetri: per la posizione del bacino (m/s). Si moltiplicano per `libero`, `gesto` o `esatto` secondo il regime, e per `frena` (il bacino `bacinoFrena`)
-// quando il pezzo rallenta: fermarsi è più facile che partire. carico: da quale parte del caricamento del tiro si diventa esatti; dopo: s per scendere di un
-// regime a gesto finito; chiude, chiudeGesto, chiudeEsatto: prontezza con cui si chiude la distanza rimasta (1/s); massimo: velocità oltre cui braccio e
-// avambraccio non vanno fuori dal regime esatto (rad/s: 22 = gomito a circa 7 m/s); torna: velocità massima con cui si chiude la distanza rimasta (rad/s);
+// quando il pezzo rallenta: fermarsi è più facile che partire. carico: da quale parte del caricamento del tiro si diventa esatti; lascia: s per smettere di essere
+// esatti quando la palla è partita; dopo: s per tornare liberi a gesto finito; chiude, chiudeGesto, chiudeEsatto: prontezza con cui si chiude la distanza rimasta (1/s); massimo: velocità oltre cui braccio,
+// avambraccio e mano non vanno fuori dal regime esatto (rad/s: 22 = gomito a circa 7 m/s); torna: velocità massima con cui si chiude la distanza rimasta (rad/s);
 // salto: metri in un fotogramma oltre i quali il giocatore è stato rimesso a posto e si riparte da capo; tempo: s senza disegno oltre i quali si riparte
-export const CORPO_LISCIO=Object.freeze({ libero:0.8, gesto:1.6, esatto:4, carico:0.5, dopo:0.4, frena:1.5, chiude:25, chiudeGesto:28, chiudeEsatto:45, salto:0.5, tempo:0.2, bacinoMetri:0.8, bacinoFrena:1.2, giro:16,
-  scatto:Object.freeze({ bacino:2, schiena:2, testa:4, brac:7, avam:9, mano:16, coscia:5, gamba:7, piede:20 }),
-  massimo:Object.freeze({ brac:22, avam:34 }), torna:14 });
+export const CORPO_LISCIO=Object.freeze({ libero:0.8, gesto:1.6, esatto:4, carico:0.5, dopo:0.4, lascia:0.12, frena:1.5, chiude:25, chiudeGesto:28, chiudeEsatto:45, salto:0.5, tempo:0.2, bacinoMetri:0.8, bacinoFrena:1.2, giro:16,
+  scatto:Object.freeze({ bacino:2, schiena:2, testa:4, brac:7, avam:9, mano:8, coscia:5, gamba:7, piede:20 }),
+  massimo:Object.freeze({ brac:22, avam:34, mano:14 }), torna:14 });
 const D=CORPO_LISCIO, UNO=1/60;
 // pezzo, famiglia e pezzo dove finisce (dà la direzione; mani e piedi non ne hanno e contano per intero). Dal bacino in fuori: chi viene prima porta chi viene dopo
 const PEZZI=[['bacino','bacino','schiena0'],['schiena0','schiena','schiena1'],['schiena1','schiena','schiena2'],['schiena2','schiena','testa'],['testa','testa',null],
@@ -59,7 +59,7 @@ export function lisciaCorpo(R,dt,ora,{gesto=0,daCapo=false}={}){
     return false;
   }
   if(!fermo){
-    S.gesto=Math.max(gesto,S.gesto-dt/D.dopo);const g=Math.min(1,S.gesto),h=Math.max(0,S.gesto-1);
+    S.gesto=Math.max(gesto,S.gesto-dt/(S.gesto>1?D.lascia:D.dopo));const g=Math.min(1,S.gesto),h=Math.max(0,S.gesto-1);
     const w=D.chiude+(D.chiudeGesto-D.chiude)*g+(D.chiudeEsatto-D.chiudeGesto)*h,colpo=D.libero+(D.gesto-D.libero)*g+(D.esatto-D.gesto)*h,k=Math.min(3,dt/UNO);
     // il bacino, che porta tutto il corpo: posizione nella vasca
     d.subVectors(posto,S.dove).divideScalar(dt);e.subVectors(d,S.va);
@@ -74,9 +74,10 @@ export function lisciaCorpo(R,dt,ora,{gesto=0,daCapo=false}={}){
         asse.setFromMatrixPosition(z.fine.matrixWorld).sub(via.setFromMatrixPosition(z.osso.matrixWorld)).normalize();
         const su=e.dot(asse),x=quota(Math.abs(su),D.giro*lim);e.addScaledVector(asse,-su);const y=quota(e.length(),z.scatto*lim);
         tutto=x===1&&y===1;e.multiplyScalar(y).addScaledVector(asse,su*x);
-        // nemmeno più svelto di quanto un braccio può andare: nei passaggi, quando chi ha passato riparte a nuoto, il gomito arrivava a 17 m/s
-        if(d.length()>z.massimo&&h<1){const v=c.addVectors(z.va,e),l=v.length();if(l>z.massimo){e.addScaledVector(v,z.massimo/l-1);tutto=false;}}
       }else {const y=quota(e.length(),z.scatto*lim);tutto=y===1;e.multiplyScalar(y);}
+      // nemmeno più svelto di quanto un braccio può andare: nei passaggi, quando chi ha passato riparte a nuoto, il gomito arrivava a 17 m/s; a tiro finito il
+      // polso girava di 30 gradi in un fotogramma
+      if(d.length()>z.massimo&&h<1){const v=c.addVectors(z.va,e),l=v.length();if(l>z.massimo){e.addScaledVector(v,z.massimo/l-1);tutto=false;}}
       if(tutto)z.va.copy(d);
       else {
         // il pezzo ha fatto solo il giro possibile: lo scarto è quello che manca per arrivare alla posa chiesta
