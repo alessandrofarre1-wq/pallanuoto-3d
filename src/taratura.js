@@ -924,7 +924,7 @@ export const RIGORE_ARCADE={
   // v1.60: tenuta 0,25 → 0,34. Il tuffo arriva 0,09 s prima (PARATA_PORTIERE), la ricaduta resta allo stesso istante.
   // v1.63: reazione al tuffo comandato, i valori di prima (nelle azioni ora dipende di più dai Riflessi: PARATA_PORTIERE).
   reazione:[0.05,0.08],
-  tenuta:0.34, ricaduta:0.25, vicino:0.45, maniAlte:0.85, presaDueMani:0.75,
+  tenuta:0.34, ricaduta:0.25, vicino:0.45, maniAlte:0.85,
   // il corpo di chi tira parla da «da» a «a» s dopo il fischio
   leggi:[0.4*SPEED,0.75*SPEED],
   intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6], alCentro:0.1, anticipo:[[-0.05,0.2],[0.0,0.28]] };
@@ -1039,9 +1039,9 @@ export const PARATA_PORTIERE = {
   // Prima0,41 assegnava direttamente la parata. Ora è solo la lettura giusta:
   // servono anche reazione, portata e impatto. Con0,41:210/240rigori in gol.
   letturaRigore: 0.7,
-  // v1.60: presa a due mani se la seconda mano è entro 1,2 cm dalla palla. Il portiere ora guarda sempre la palla, i palmi non sono mai
+  // v1.60: presa a due mani se la seconda mano è entro 1,2 cm dalla palla (v2.31: 8 cm). Il portiere ora guarda sempre la palla, i palmi non sono mai
   // perfettamente alla pari (prima serviva il contatto nello stesso istante).
-  secondaMano: 0.012,
+  secondaMano: 0.08,
   // v1.60: chi abbocca a una finta alza le braccia di scatto («su» s), le tiene alte fino a «tiene» e a «fino» è di nuovo basso.
   abbocca:Object.freeze({ su:0.1, tiene:0.5, fino:0.75 }),
   // v1.60: 1,07 → 1,02. Il portiere copre meglio la porta anche quando legge tardi, quindi legge bene un po' meno spesso.
@@ -1054,6 +1054,21 @@ export const PARATA_PORTIERE = {
   // nessuno è perfetto, da Riflessi 40 a 99. Prima da oltre 7,5 m parava tutto, angoli compresi. Stime di gioco, non misure.
   imparabile:Object.freeze({ corpo:0.35, quota:0.6, da:2.4, a:4.6, resta:0.06, tetto:[0.84,0.97] }),
 };
+
+// PARATA A DUE MANI (v2.31, Ale: «una vera e propria umiliazione per chi subisce e una goduria per chi para»). Prima non succedeva mai (zero su 39
+// parate in tre partite). Regola di Ale: «il portiere la può bloccare o semplicemente parare a due mani con una respinta. E non tutti i tiri devono essere
+// parati a due mani, perché è vero che la palla si trova un muro più grande davanti ma è anche vero che il movimento è più lento».
+// Ci va chi ha letto il tiro, è fermo, ha la palla a meno di «lato» m di fianco e il tempo di arrivarci: le braccia ci mettono «lento» volte il tempo di
+// una mano sola e, quando arriva la palla, devono aver fatto almeno «arrivo» della strada. Se il tempo c'è lo fa «quante» volte secondo la Posizione (40-99).
+// Se no para come sempre, con una mano, la testa o il petto (Ale: «è normale che il portiere pari con la testa e a volte anche con il petto»). «avanti» = quanto le tiene davanti
+// alle spalle (unità del corpo; una mano sola 0,24): più vicine, la palla gli arrivava su testa o petto prima che sui palmi.
+// Bloccata o respinta: conta la velocità della palla quando arriva alle mani. «presa» = probabilità di tenerla fra le due «velocita» (m/s). I tiri veri
+// partono a 80-90 km/h, qualcuno sfiora i 100 (Ale), cioè 22-28 m/s, e arrivano un po' più lenti: a quella velocità la si respinge quasi sempre.
+// Nel rigore è di chi para: slancio nel verde con il cerchio a meno di «rigore.lato» m dal portiere; con la palla a meno di «rigore.centro» m dal centro
+// del cerchio è più facile tenerla («rigore.aiuto»). «mostra» = secondi in cui tiene la palla bloccata davanti al petto; «frena» = velocità che gli resta.
+// Stime di gioco: nessuna statistica pubblica separa le parate a due mani.
+export const DUE_MANI=Object.freeze({ lato:0.6, arrivo:0.75, quante:Object.freeze([0.75,1]), lento:1.12, avanti:0.3, presa:Object.freeze([0.9,0.1]), velocita:Object.freeze([10,22]),
+  rigore:Object.freeze({ lato:0.7, centro:0.16, aiuto:0.25 }), mostra:0.8, frena:0.35 });
 
 // v1.06, LETTURA DEL PORTIERE — ipotesi progettuale, non misura scientifica.
 // Due posizioni visibili distanti almeno un passo a60Hz stimano il volo.

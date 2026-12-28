@@ -1,7 +1,7 @@
 // Sagoma e tentativo del portiere: stessi punti per urti e disegno.
 // Nessuna lettura del rig, della qualità grafica o del caso: il sorteggio è un input.
 import { G, HL, VIS } from './costanti.js';
-import { PARATA_PORTIERE as P, PALOMBELLA_PORTIERE as L, pesata } from './taratura.js';
+import { DUE_MANI, PARATA_PORTIERE as P, PALOMBELLA_PORTIERE as L, pesata } from './taratura.js';
 import { pianoPalombella } from './palombella-portiere.js';
 import { tempoReazione } from './decisione-parata.js';
 
@@ -146,7 +146,7 @@ function disegnaTentativo(t,gk,B){
     const k=arrivo,z=attiva?lz+(due?.09*lato:0):S[2]+.40*lato;
     const inizio=t.giuntiInizio,px=inizio?inizio[mano][0]-inizio[spalla][0]:.14,
       py=inizio?inizio[mano][1]-inizio[spalla][1]:.34,pz=inizio?inizio[mano][2]-inizio[spalla][2]:.36*lato;
-    const avanti=attiva?(uscita?.46:t.piano?clamp((dx*c+dz*s)/VIS,.02,.42):.24):(uscita?.32:.12),quota=attiva?ly:Math.min(S[1]-.06,.14);
+    const avanti=attiva?(uscita?.46:t.piano?clamp((dx*c+dz*s)/VIS,.02,.42):t.dueMani?DUE_MANI.avanti:.24):(uscita?.32:.12),quota=attiva?ly:Math.min(S[1]-.06,.14);
     punto(H,S[0]+px+(avanti-S[0]-px)*k,S[1]+py+(quota-S[1]-py)*k,S[2]+pz+(z-S[2]-pz)*k);
     braccio(S,H,J[gomito],lato);
   }
@@ -212,7 +212,7 @@ export function stimaArrivoPortiere(gk,B,fronte=.35){
 }
 // In partita B è lo snapshot ricostruito dalle due osservazioni visibili,
 // non la palla viva con velocità e destinazione note al simulatore.
-export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false,consentiDueMani=true,ricaduta=false,ingannato=true,spiazzato=false,tempi}){
+export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0,precedente=null,osservazioneAssorbita=0,lob=false,consentiDueMani=true,largoDueMani=0,ricaduta=false,ingannato=true,spiazzato=false,tempi}){
   let {residuo,bersaglio}=stimaArrivoPortiere(gk,B);
   const rif=clamp((pesata(gk.s?.rif??70)-40)/59,0,1),stamina=clamp(gk.stamina??1,0,1);
   const valido=precedente?.attiva&&precedente.gid===gk.uid&&precedente.num===gk.num&&precedente.scheda===gk.scheda&&
@@ -240,7 +240,10 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
   const latoMano=distLato<.035?(gk.mano==='S'?-1:1):Math.sign(laterale)*(successo||lob||!ingannato?1:-1);
   const velocitaLaterale=-(gk.vx||0)*s+(gk.vz||0)*c;
   const stabile=Math.abs(velocitaLaterale)<.95&&ritardoFinta<.055&&stamina>.40;
-  const dueMani=!ricaduta&&consentiDueMani&&successo&&!uscita&&distLato<.49&&stabile&&residuo>.15&&caso/probabilita<.46;
+  // v2.31 (Ale: «una goduria per chi para»): va con tutte e due le mani chi è dietro la palla, fermo e con il tempo per farlo; più spesso chi ha più
+  // Posizione. Nel rigore lo decide chi para: slancio nel verde con il cerchio non troppo verso il palo («largoDueMani»).
+  const dueMani=!ricaduta&&consentiDueMani&&successo&&!uscita&&(largoDueMani?distLato<largoDueMani:distLato<DUE_MANI.lato&&stabile&&
+    caso/probabilita<DUE_MANI.quante[0]+(DUE_MANI.quante[1]-DUE_MANI.quante[0])*clamp((pesata(gk.s?.pos??70)-40)/59,0,1));
   const t={gid:gk.uid,num:gk.num,scheda:gk.scheda,attiva:true,time,timeInizio:time,tempoVolo:Math.max(0,B.flightT||0),
     probabilita:clamp(Number.isFinite(probabilita)?probabilita:0,0,1),riuscita:caso<clamp(Number.isFinite(probabilita)?probabilita:0,0,1),lob:!!lob,ingannato:!!ingannato,spiazzato:!!spiazzato,
     gesto,latoMano,dueMani,ricaduta,passoUscita:uscita?passo:0,aperturaUscita:apertura,xUscita:valido?precedente.xUscita:gk.x,
@@ -264,7 +267,7 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
   const mani=[t.giunti.hR.slice(),t.giunti.hL.slice()],riuscita=t.riuscita;
   t.riuscita=true;disegnaTentativo(t,gk,{...B,flightT:t.voloInizio+10});
   const strada=Math.max(...['hR','hL'].map((k,i)=>Math.hypot(...t.giunti[k].map((v,j)=>v-mani[i][j]))))*VIS;
-  t.durataBraccio=Math.max(P.durataMinima,1.25*strada/P.velocitaMano);t.riuscita=riuscita;
+  t.durataBraccio=Math.max(P.durataMinima,1.25*strada/P.velocitaMano)*(dueMani?DUE_MANI.lento:1);t.riuscita=riuscita;
   // Chi legge tardi esita: quando la palla passa ha fatto al massimo «fattoTardi» del gesto, anche su un tiro lento.
   // Sulla palla addosso non c'è un lato da leggere: resta il riflesso.
   if(t.spiazzato)t.reazione+=P.spiazzato.ritardo;
@@ -273,6 +276,9 @@ export function creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta=0
     t.reazione+=esita*Math.max(P.ritardoLettura,residuo-P.fattoTardi*durataGesto(t)-t.reazione);
   }
   limitaVelocita(t,gk,B);
+  // v2.31: con due mani solo se fanno in tempo ad arrivare; altrimenti para come sa, con una mano o con il corpo
+  if(dueMani&&!largoDueMani&&residuo<partenza(t)+DUE_MANI.arrivo*durataGesto(t))
+    return creaTentativoPortiere(gk,B,{probabilita,caso,time,ritardoFinta,precedente,osservazioneAssorbita,lob,consentiDueMani:false,ricaduta,ingannato:arguments[2].ingannato,spiazzato:arguments[2].spiazzato,tempi});
   disegnaTentativo(t,gk,B);copiaSfere(t.sfere,t.sferePrima);return t;
 }
 

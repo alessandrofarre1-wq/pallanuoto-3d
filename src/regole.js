@@ -159,7 +159,8 @@ export function confermaParata(){
   if(ball.inRete||ball.parataRegistrata)return;
   ball.parataRegistrata=true;
   registraParata(tocco.att,tocco.portiere);
-  annuncia('parata','Parata!',{p:tocco.portiere,dettaglio:tocco.dettaglio,extra:{esitoConfermato:true}});
+  // v2.31: la palla bloccata con due mani ha il suo nome nella notifica; la respinta a due mani lo dice accanto
+  annuncia('parata','Parata!',{p:tocco.portiere,dettaglio:tocco.dettaglio,extra:{esitoConfermato:true,nome:tocco.dettaglio==='a due mani!'?'Parata a due mani!':null}});
 }
 export function giveBall(p,ripresaPosizionale=false){
   const scattoOsservato=haOsservatori()&&!!game.scattando;
@@ -414,6 +415,7 @@ export function concludiRigoreFinale(gol,esito){
   const serie=game.rigoriFinali;
   if(!serie || !registraRigoreFinale(serie,gol,esito)) return false;
   if(!gol)confermaParata();
+  const dueMani=!gol&&esito==='parata'&&!!ball.contattoPortiere?.dueMani; serie.tentativi.at(-1).dueMani=dueMani;      // v2.31: nella sfida «In porta» vale 2
   const tiro=serie.tentativi.at(-1), p=teams[tiro.squadra].players.find(q=>q.num===tiro.num);
   game.penalty=null; game.after=null; game.state='play';
   ball.state='dead'; ball.holder=null; ball.inUscita=false;
@@ -421,7 +423,7 @@ export function concludiRigoreFinale(gol,esito){
   for(const q of allPlayers){ q.act=null; q.charging=false; q.chargeT=0; }
   whistle(gol?0.35:0.18);
   const parato=serie.sola&&!gol&&esito==='parata';
-  annuncia('rigore',gol?serie.sola?'Gol':'Gol ai rigori':parato?'Parato':esito==='tempo'?'Rigore non eseguito':esito==='controfallo'?'Controfallo':'Rigore non trasformato',{
+  annuncia('rigore',gol?serie.sola?'Gol':'Gol ai rigori':parato?dueMani?'Parato a due mani':'Parato':esito==='tempo'?'Rigore non eseguito':esito==='controfallo'?'Controfallo':'Rigore non trasformato',{
     p,dettaglio:serie.sola?(esito==='tempo'?'Sette secondi scaduti':esito==='controfallo'?'movimento interrotto':''):`${esito==='tempo'?'Sette secondi scaduti · ':esito==='controfallo'?'movimento interrotto · ':''}serie ${serie.gol[0]} – ${serie.gol[1]}${serie.terminati?' · vince '+teams[serie.vincitore].short:''}`,durata:1.8});
   return true;
 }

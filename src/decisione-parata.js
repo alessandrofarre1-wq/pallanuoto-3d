@@ -1,4 +1,4 @@
-import { PARATA_PORTIERE as P } from './taratura.js';
+import { DUE_MANI, PARATA_PORTIERE as P } from './taratura.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -37,6 +37,12 @@ export function probabilitaTentativo(o){
   const I=P.imparabile;
   return clamp(prob,0,I.tetto[0]+(I.tetto[1]-I.tetto[0])*R)*(1-(1-I.resta)*imparabilita(o));
 }
+
+// v2.31: con le due mani sulla palla un tiro lento resta lì, uno forte viene respinto (DUE_MANI)
+export const presaConDueMani=v=>{ const [a,b]=DUE_MANI.velocita,k=clamp((v-a)/(b-a),0,1); return DUE_MANI.presa[0]+(DUE_MANI.presa[1]-DUE_MANI.presa[0])*k; };
+
+// Il portiere che l'ha bloccata con due mani se la porta al petto prima di rimetterla in gioco (ia.js e due-mani-vista.js)
+export const trattieneDueMani=(p,ball,time)=>{ const c=ball.contattoPortiere; return ball.holder===p&&!!c?.dueMani&&!!c.presa&&c.chi===p.uid&&time-c.t<DUE_MANI.mostra; };
 
 // Un colpo su torace, testa o braccio è una respinta. Una presa pulita richiede
 // la mano sulla palla, velocità compatibile e tempo: anche il polso da vicino

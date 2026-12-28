@@ -292,6 +292,8 @@ function allungaBraccio(R,C,s,lato,peso,tuffo,corpo){
     }
   }else raddrizzaPolso(avam,mano,medio,V.polso);
 }
+// v2.31: porta un palmo su un punto (mondo) con lo stesso braccio della parata, gomito in basso e polso dritto (due-mani-vista.js)
+export function portaPalmo(R,lato,punto,peso){ const C=R.corpo,s=C?.portiereVideo;if(!s)return;meta.copy(punto);allungaBraccio(R,C,s,lato,peso,0,false); }
 // Dita: unite e distese quando la mano rema, aperte e distese nella mano che va sulla palla (come nel video, da 28,6 s).
 const maniForma={chiusura:{D:{altre:0,indice:0,forma:'pugno'},S:{altre:0,indice:0,forma:'pugno'}},base:'rema',sistema:null};
 const visuali={hip:'bacino',head:'testa',sR:'bracD',sL:'bracS',eR:'avamD',eL:'avamS',hR:'manoD',hL:'manoS',kR:'gambaD',kL:'gambaS',fR:'piedeD',fL:'piedeS'};

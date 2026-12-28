@@ -34,6 +34,7 @@ import { aggiornaScivolo, attesaScivolo, chiamaScivolo, daScivolo, scivoloDi, sc
 import { giroDopo } from './giro-ricezione.js';
 import { bersaglioScivolo, faseScivolo, guardaScivolo, provaScivolo } from './scivola-indietro.js';
 import { avanzaControZona, dentroDoppio, doppio, postoDoppio, schemaControDifesa } from './lettura-difesa.js';
+import { trattieneDueMani } from './decisione-parata.js';
 import { CIRCOLAZIONE, CONTROFUGA, LETTURA_DIFESA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
@@ -1815,7 +1816,7 @@ export function aiCarrier(p,dt){
   if((!p.act||p.act.done)&&provaTimeoutFinale(p))return;
   if(p.isGK && !setteControSei(t)){
     p.target={x:p.x,z:p.z};
-    if(p.act) return;
+    if(p.act||trattieneDueMani(p,ball,game.time)) return;      // v2.31: bloccata a due mani, se la porta al petto e poi la rimette in gioco
     // apertura (v0.54): appena il ricevente è arrivato al suo posto e libero, il portiere gliela dà subito
     if(ball.holdTime>0.3&&lanciaInAcqua(p)) return;
     if(t.contro&&ball.holdTime>0.45){ const m=lancioLungo(p); if(m){ aiPass(p,m); return; } }      // v0.91: seconda apertura, lancio lungo

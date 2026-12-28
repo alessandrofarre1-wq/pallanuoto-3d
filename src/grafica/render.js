@@ -8,6 +8,7 @@ import { HL, clamp } from '../costanti.js';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
 import { updateRig } from './pose.js';
 import { presaDellaPalla } from './presa-palla.js';
+import { pallaBloccataInSerie } from './due-mani-vista.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
 import { animateWater, aggiornaFreccia, aggiornaMirinoRigore, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
@@ -96,7 +97,7 @@ export function render(dt,now){
     const palleggio=game.rimessaLaterale?.fase==='autobattuta'?game.rimessaLaterale.palleggio:autoU;
     if(palleggio>=0&&palleggio<1){ball3d.position.y+=.14*4*palleggio*(1-palleggio);by=ball3d.position.y;}
   }
-  else { by=ball.y; ball3d.position.set(ball.x,ball.y,ball.z); }
+  else { const m=pallaBloccataInSerie(); if(m)ball3d.position.fromArray(m);else ball3d.position.set(ball.x,ball.y,ball.z); by=ball3d.position.y; }      // v2.31: nella serie resta fra le mani di chi l'ha bloccata
   // Durante la restituzione il tempo di gara è fermo. Lo scarto fra il
   // palmo disegnato e l’origine della traiettoria si spegne sul tempo di volo.
   const ripresa=game.rimessaLaterale;

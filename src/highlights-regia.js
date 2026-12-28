@@ -17,7 +17,7 @@ registraLiberatore(a=>liberaDepositoReplay(a.clip));
 // ---------- osservazione ----------
 // Le immagini si fissano poco dopo l'esito (così si vedono anche la respinta e la reazione), quando l'archivio le contiene ancora.
 const DOPO=0.68, STESSA_AZIONE=2.4, DOPPIA=2.6;
-const ESITO={ gol:'GOL', parata:'PARATA', doppia:'DOPPIA PARATA', rigore:'RIGORE PARATO', palo:'PALO', traversa:'TRAVERSA', quasi:'FUORI DI POCO' };
+const ESITO={ gol:'GOL', parata:'PARATA', doppia:'DOPPIA PARATA', dueMani:'PARATA A DUE MANI', rigore:'RIGORE PARATO', rigoreDueMani:'RIGORE PARATO A DUE MANI', palo:'PALO', traversa:'TRAVERSA', quasi:'FUORI DI POCO' };
 let tiroVisto=null, tiro=null, attesa=null, legno=null, confermati=new WeakSet(), ultimaParata=null, prima={x:0,y:0,z:0};
 
 export function azzeraOsservatoreHighlights(){
@@ -51,7 +51,7 @@ function nuovoTiro(t){
 }
 function esito(tipo,t,extra={}){
   const g=gara(), fatti={tipo,...g,distanza:tiro.replay.distanza,rigore:tiro.replay.rigore,...extra.fatti};
-  const p=extra.chi||tiro.chi, sigla=tipo==='parata'?(fatti.rigore?'rigore':fatti.doppia?'doppia':'parata'):tipo;
+  const p=extra.chi||tiro.chi, sigla=tipo==='parata'?(fatti.rigore?fatti.dueMani?'rigoreDueMani':'rigore':fatti.dueMani?'dueMani':fatti.doppia?'doppia':'parata'):tipo;
   const nuovo={t,fatti,contatto:extra.contatto||null,confermata:tipo!=='parata'||confermati.has(extra.contatto),
     info:{...tiro.camera,esito:t},fascia:didascalia(g,p,p.team.short,ESITO[sigla]),
     voce:{...tiro.voce,portiere:tipo==='parata'?snapshotPlayer(p):null}};
@@ -79,7 +79,7 @@ export function osservaPerHighlights(){
       tiro.contatto=c;
       const quando=t-Math.max(0,game.time-c.t), doppia=!!ultimaParata&&ultimaParata.gk===tiro.gk&&quando-ultimaParata.t<DOPPIA;
       const fatti={doppia,velocita:c.velocita,volo:quando-tiro.t,tuffo:Math.abs(c.punto[2]-tiro.gkZ),
-        altezza:c.punto[1],laterale:Math.abs(c.punto[2]),trattenuta:ball.state==='held'&&ball.holder===tiro.gk};
+        altezza:c.punto[1],laterale:Math.abs(c.punto[2]),dueMani:!!c.dueMani,trattenuta:ball.state==='held'&&ball.holder===tiro.gk};
       esito('parata',quando,{chi:tiro.gk,contatto:c,fatti});
       // v1.82: quanto vale questa parata, per l'esultanza del portiere (grafica/esultanza-portiere.js)
       tiro.gk.grandeParata={t:c.t,contatto:c,valore:valutaAzione({tipo:'parata',...gara(),rigore:tiro.replay.rigore,...fatti})};

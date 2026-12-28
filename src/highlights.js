@@ -36,7 +36,8 @@ export function valutaAzione(f){
     +14*entro(0.75-(f.volo??1),0,0.45)             // tempo di reazione corto
     +10*entro(f.velocita??0,12,20)
     +10*entro(f.laterale??0,0.7,1.35)              // palla vicina al palo
-    +6*entro(f.altezza??0,0.45,0.8);               // sotto la traversa
+    +6*entro(f.altezza??0,0.45,0.8)                // sotto la traversa
+    +(f.dueMani?(f.trattenuta?26:8)*entro(f.velocita??0,7,14):0);      // v2.31: a due mani, e molto di più se la blocca
   if(f.tipo==='palo'||f.tipo==='traversa') return 54+m+8*entro(f.velocita??0,12,20)+6*entro(f.distanza??0,5,9);
   if(f.tipo==='quasi') return 40+m+18*(1-entro(f.scartoPorta??1,0,HIGHLIGHTS.quasi))+6*entro(f.velocita??0,12,20);
   return 0;

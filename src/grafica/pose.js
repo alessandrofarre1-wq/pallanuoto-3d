@@ -28,6 +28,7 @@ import { applicaTiroRegistrato, gestoRilancio, COSTUME_VISTA, eAlzaTira, tenutaA
 import { RILANCIO_PORTIERE, rilancioPortiere, braccioRilancio, liberoRilancio } from './rilancio-portiere.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { applicaPortiereVideo } from './portiere-video.js';
+import { applicaDueMani } from './due-mani-vista.js';
 import { giroPresaVista, restoGiroAllArrivo, testaGiroPresa } from './giro-vista.js';
 import { applicaIndietro } from './indietro-vista.js';
 import { fiancoVista, pesoSulFianco, saleDalFianco } from './scivolo-vista.js';
@@ -1519,7 +1520,7 @@ export function updateRig(p,dt,t){
       R.g.position.y+=.19*peso;R.g.updateWorldMatrix(true,false);
       incontraPalmoCambio(R,p,cinque,peso,dt);
     }
-    aggiornaMani(R.corpo.mani,p,T,dtG); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dtG);
+    aggiornaMani(R.corpo.mani,p,T,dtG,R.corpo); applicaTiroRegistrato(R,p,T,Jv,gestoVista,dtG);
     presaFintaPolso(R.corpo,p,T,gestoVista,stile,dtG);
     if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria,prepara:preparaPortiere(p)});
@@ -1528,6 +1529,7 @@ export function updateRig(p,dt,t){
       applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0});      // v1.98: il centroboa seduto e il marcatore di fianco
       gambeRanaVista(R,T);      // v2.10: gambata a rana nella finta fatta con l'addome
       if(p.scivoloDietro||p.scivoloV)applicaIndietro(R,p,T,Jv,dt,nuovaVista); }      // v2.11: scivolamento all'indietro con la palla protetta (indietro-vista.js)
+    T.dueMani=p.isGK?applicaDueMani(R,p,Jv,dt):null;      // v2.31: la tiene davanti al petto con tutte e due le mani; se rilancia la lascia per gradi alla mano che tira
     // v2.00: ultimo passo, braccia e gambe libere seguono come una molla (arti-lisci.js). Braccia esatte per chi ha la palla o sta per riceverla, fa un gesto,
     // para o esulta; gambe esatte quando sono per intero quelle di un movimento copiato dai video. Vale anche a gioco fermo: al fischio niente scatto
     { const esatto=!!cinque||tuffo||!!reazioneEsultanza(p), C=R.corpo, video=p.isGK?C.portiereVideo?.peso>=1:C.pallaVideo?.pesoGambe>=ARTI_LISCI.video&&!(T.gambeFinta?.peso>0.001);      // v2.14: la gambata a rana della finta con l'addome resta con la molla, come quando sotto le gambe erano ferme
@@ -1573,6 +1575,7 @@ export function updateRig(p,dt,t){
       const a=p.ballVistaW;
       for(let i=0;i<3;i++)a[i]+=(T.puntoPallaParata[i]-a[i])*T.chiusuraPortiere;
     }
+    if(T.dueMani){ const a=p.ballVistaW; for(let i=0;i<3;i++)a[i]+=(T.dueMani.punto[i]-a[i])*T.dueMani.peso; }
     // palla in acqua sotto la mano (centroboa con il difensore dietro): galleggia, un terzo sotto il pelo
     if(T.pallaInAcqua>0){ const a=p.ballVistaW; a[1]+=(Math.max(a[1],BRV*0.35)-a[1])*T.pallaInAcqua; }
     // pesca (v0.63): finché la mano non l'ha raccolta la palla resta dov'era, in acqua davanti alla testa

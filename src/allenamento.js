@@ -7,8 +7,8 @@
 import { ALLENAMENTO as A } from './taratura.js';
 
 export const SFIDE=Object.freeze([
-  { id:'rigori', gruppo:'tecnica', nome:'Rigori', cosa:'Dieci tiri dai 5 metri', obiettivo:'Segna più rigori che puoi', tentativi:10, massimo:10, stelle:[5,7,9] },
-  { id:'porta', gruppo:'tecnica', nome:'In porta', cosa:'Dieci rigori da parare', obiettivo:'Leggi il busto e tuffati sul verde', tentativi:10, massimo:10, stelle:[2,4,6] },
+  { id:'rigori', gruppo:'tecnica', nome:'Rigori', cosa:'Dieci tiri dai 5 metri', obiettivo:'Tieni TIRO, mira e rilascia con l’anello stretto', tentativi:10, massimo:10, stelle:[5,7,9] },
+  { id:'porta', gruppo:'tecnica', nome:'In porta', cosa:'Una parata vale 1, 2 se è a due mani', obiettivo:'Leggi il busto, tuffati sul verde', tentativi:10, massimo:20, stelle:[3,6,9], punti:true },
   { id:'finta', gruppo:'tecnica', nome:'Finta e tiro', cosa:'Tu contro il portiere, dieci volte', obiettivo:'Un gol vale 1, 2 se il portiere ha abboccato', tentativi:10, massimo:20, stelle:[6,10,14], punti:true },
   { id:'dribbling', gruppo:'tecnica', nome:'Dribbling', cosa:'Con il dribbling il gol vale 2', obiettivo:'Vai verso di lui, poi SPRINT da un lato', tentativi:10, massimo:20, stelle:[2,5,9], punti:true },
   { id:'volo', gruppo:'tecnica', nome:'Tiro al volo', cosa:'Un gol vale 1, 2 se tiri al volo', obiettivo:'PASSA, poi TIRO mentre la palla arriva', tentativi:10, massimo:20, stelle:[7,11,15], punti:true },
@@ -48,6 +48,8 @@ const GOL={
   centro:S=>S.dallaBoa?[2]:[0,'non è passata dalla boa'],
   emme:S=>S.gesto?.metri<A.emme.vicino?[2]:[1,'da lontano'],
 };
+/** v2.31: quanto vale un rigore della serie in «Rigori» (chi tira) e in «In porta» (chi para; con due mani, bloccata o respinta, il doppio). */
+export const valoreRigore=(id,r)=>id==='porta'?r.gol?0:r.dueMani?2:1:+r.gol;
 export const valoreGol=(S,portiere)=>GOL[S.id]?.(S,portiere)[0]??1;
 /** Al posto del punteggio della partita, la scritta «GOL!» dice quanto vale nella sfida (regole.js, goalScored). */
 export function esitoGolSfida(S,portiere,squadra=0){

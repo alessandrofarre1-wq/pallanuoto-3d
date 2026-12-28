@@ -192,7 +192,7 @@ export function creaPubblico3D(scene,manifest,caricati){
       stato=contesto==='ampioVantaggio'?2:3;
       durata=stato===2?2.3:contesto==='decisivo'||contesto==='pareggio'?5:4;
     }
-    else if(tipo==='parata'&&testo==='Parata!'){stato=2;durata=1.8;}
+    else if(tipo==='parata'&&testo==='Parata!'){stato=n.extra?.nome?3:2;durata=n.extra?.nome?3:1.8;}      // v2.31: bloccata a due mani, la tribuna si alza
     else if(tipo==='ripresa'&&testo==='Via!'){stato=4;durata=2;}
     else return;
     const squadra=n.squadra??n.p?.team;

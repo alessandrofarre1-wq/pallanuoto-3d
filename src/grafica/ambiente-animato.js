@@ -58,7 +58,7 @@ export async function preparaAmbienteAnimato(scene,semiVascaZ){
     if(tipo==='gol'&&n?.squadra?.rosa)panchine?.gol(n.squadra,n.extra?.contestoGol,teams[0].score+teams[1].score,game.period,comparsePerReplay,n.extra?.emozioneGol);
     if(['gol','fallo','espulsione','parata','rigore','fine','timeout'].includes(tipo))chiudiAttesaTribuna();
     if(tipo==='espulsione')ondataTribuna(.65);
-    if(tipo==='fine'||tipo==='parata'&&n?.titolo!=='Muro!')applauso(tipo==='fine'||tifo.acceso()?1:.75);      // v1.66: applausi veri
+    if(tipo==='fine'||tipo==='parata'&&n?.titolo!=='Muro!')applauso(tipo==='fine'||tifo.acceso()||n?.extra?.nome?1:.75);      // v1.66: applausi veri
     folla.evento(tipo,testo,n);arbitro.evento(tipo,n?.titolo||testo,n);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)chiudiAttesaTribuna();});

@@ -9,7 +9,7 @@ import { QUOTA_GALLEGGIA, RAGGIO, passoPalla } from './palla.js';
 import { contattoPortiere } from './contatto-portiere.js';
 import { avanzaTentativoPortiere, bracciaAbboccate, concludiTentativoPortiere, creaAttesaPortiere, creaTentativoPortiere, stimaArrivoPortiere } from './parata-portiere.js';
 import { osservaPallaPortiere } from './lettura-portiere.js';
-import { probabilitaPresa, probabilitaTentativo, tempoReazione } from './decisione-parata.js';
+import { presaConDueMani, probabilitaPresa, probabilitaTentativo, tempoReazione } from './decisione-parata.js';
 import { pianoPalombella, probabilitaPalombella } from './palombella-portiere.js';
 import { velocitaDeviata } from './deviazione-tiro.js';
 import { blockR } from './ia.js';
@@ -27,7 +27,7 @@ import { aggiornaGiro, giroDopo, giroInVolo } from './giro-ricezione.js';
 import { fronteScivolo, passoScivolo, scivoloDietro } from './scivola-indietro.js';
 import { fronteSulDorso, frontePassaggio, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
 import { fronteFianco, scivoloDi, suFianco } from './scivolo-fianco.js';
-import { AGGIRA, ACQUA, GIRO_RICEZIONE, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SCIVOLO_FIANCO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { AGGIRA, DUE_MANI, ACQUA, GIRO_RICEZIONE, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SCIVOLO_FIANCO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -361,9 +361,9 @@ export function maniBassePortiere(gk){
   gk.tentativoPortiere=t; gk.tuffoArcade=null; return t;
 }
 // v2.29: velocita = quanto spingono le gambe nel momento dello slancio, ritardo = chi parte mentre ricade, tenuta = quanto resta disteso
-export function tuffaPortiere(gk,[x,y,z],{dueMani:consentiDueMani=false,preparazione=0,velocita=1,ritardo=0,tenuta=RA.tenuta}={}){
+export function tuffaPortiere(gk,[x,y,z],{dueMani:consentiDueMani=false,largoDueMani=0,centro=null,preparazione=0,velocita=1,ritardo=0,tenuta=RA.tenuta}={}){
   const precedente=gk.tentativoPortiere?.attiva?gk.tentativoPortiere:null;
-  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,time:tempoPortieri,precedente,tempi:RA.reazione,osservazioneAssorbita:preparazione}),{tuffo:true,zPartenza:gk.z,tenuta});
+  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,largoDueMani,time:tempoPortieri,precedente,tempi:RA.reazione,osservazioneAssorbita:preparazione}),{tuffo:true,zPartenza:gk.z,tenuta,centro});
   t.durataBraccio/=velocita; t.reazione+=ritardo;
   gk.tentativoPortiere=t; gk.tuffoArcade=t; return t;
 }
@@ -483,8 +483,8 @@ function toccoPortiere(gk,prima,px,py,pz,dt){
   ball.x=hit.punto[0]+n[0]*.001;ball.y=hit.punto[1]+n[1]*.001;ball.z=hit.punto[2]+n[2]*.001;
   ball.saveChecked=true;ball.afterShot=true;ball.toccoDifesa=def;ball.toccoPortiere=true;ball.ignora=gk;
   ball.raccordoVista=null;
-  ball.contattoPortiere={parte:hit.parte,latoMano:hit.indice===24?1:hit.indice===25?-1:0,t:game.time,punto:hit.punto.slice(),normale:n.slice(),velocita:v};
-  // Due mani effettivamente a contatto: il rigore conserva la sua probabilità di presa.
+  ball.contattoPortiere={chi:gk.uid,parte:hit.parte,latoMano:hit.indice===24?1:hit.indice===25?-1:0,t:game.time,punto:hit.punto.slice(),normale:n.slice(),velocita:v};
+  // Due mani effettivamente a contatto (v2.31, DUE_MANI): bloccata o respinta secondo la velocità; nel rigore aiuta il cerchio centrato sulla palla.
   const altraMano=t.dueMani&&hit.parte==='mano'?(hit.indice===24?25:24):0;
   let dueMani=false;
   if(altraMano){
@@ -495,15 +495,18 @@ function toccoPortiere(gk,prima,px,py,pz,dt){
     const r=RAGGIO+a.raggio+u*(b.raggio-a.raggio);
     dueMani=dx*dx+dy*dy+dz*dz<=(r+PARATA_PORTIERE.secondaMano)**2;
   }
-  const presa=dueMani&&t.arcade?RA.presaDueMani:probabilitaPresa({parte:hit.parte,velocita:v,distanza:ball.distTiro||6,tempoVolo:prima+dt*hit.t});
+  const centrata=t.centro&&Math.hypot(hit.punto[2]-t.centro.z,hit.punto[1]-t.centro.y)<=DUE_MANI.rigore.centro;
+  ball.contattoPortiere.dueMani=dueMani;
+  const presa=dueMani?presaConDueMani(v)+(centrata?DUE_MANI.rigore.aiuto:0):probabilitaPresa({parte:hit.parte,velocita:v,distanza:ball.distTiro||6,tempoVolo:prima+dt*hit.t});
   if(presa>0&&rnd()<presa){
     ball.parataDaRegistrare={att,portiere:gk,dettaglio:dueMani?'a due mani!':undefined};
-    ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};giveBall(gk);if(ball.contattoPortiere)ball.contattoPortiere.dueMani=dueMani;
+    ball.contattoPortiere.presa=true;ball.raccordoPresa={x:ball.x,y:ball.y,z:ball.z,t:game.time};giveBall(gk);
+    if(dueMani){gk.vx*=DUE_MANI.frena;gk.vz*=DUE_MANI.frena;}      // la palla in mano lo ferma: prima scivolava ancora un metro e mezzo
     concludiTentativoPortiere(t,tempoPortieri);return true;
   }
   if(normale<0){const k=(1+PARATA_PORTIERE.restituzione)*normale;ball.vx-=k*n[0];ball.vy-=k*n[1];ball.vz-=k*n[2];}
   ball.vy=Math.max(.25,ball.vy);ball.wx*=.4;ball.wz*=.4;ball.kind='rebound';ball.pickupCD=.18;
-  ball.parataDaRegistrare={att,portiere:gk,dettaglio:'respinta'};
+  ball.parataDaRegistrare={att,portiere:gk,dettaglio:dueMani?'respinta a due mani':'respinta'};
   concludiTentativoPortiere(t,tempoPortieri);return true;
 }
 
