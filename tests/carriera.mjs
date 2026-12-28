@@ -9,7 +9,7 @@ const { CARRIERA, CLUB_CARRIERA, creaCarriera, convertiCarriera, prossimaPartita
   schedaAtleta, progressoObiettivo, nuovaStagione, totaliStagione, impegniStagione, settimana, esitiCompetizioni, stagioneTesto }=await import('../src/carriera.js');
 const { votoPartita }=await import('../src/voto.js');
 const { COMPETIZIONI, classificaGirone, creaTorneo, prossimaPartita:prossimaTorneo, simulaProssima }=await import('../src/tornei.js');
-const { RUOLI }=await import('../src/dati/rose.js');
+const { RUOLI, aggiungiAtleta, togliAtleta }=await import('../src/dati/rose.js');
 const CLUB=(await import('../src/dati/club.json')).default.club, nazioneClub=Object.fromEntries(CLUB.map(c=>[c.codice,c.nazione]));
 
 // ---------- creazione ----------
@@ -27,6 +27,9 @@ const v0=valutazione(c);
 assert.ok(v0>=50&&v0<=62,`atleta giovane con valutazione bassa (${v0})`);
 const sc=schedaAtleta(c);
 assert.ok(sc.id.startsWith('carriera-')&&sc.nome==='Rossi'&&sc.num===7&&sc.mano==='S'&&sc.ruolo===4,'scheda nel formato delle rose');
+const nelClub=aggiungiAtleta(c.club,schedaAtleta(c)), inNazionale=aggiungiAtleta(c.nazionale,schedaAtleta(c));
+assert.deepEqual(nelClub.profilo,inNazionale.profilo,'aspetto stabile nelle gare del club e della nazionale');
+togliAtleta(c.club,sc.id); togliAtleta(c.nazionale,sc.id);
 
 // ---------- calendario degli anni ----------
 assert.deepEqual(impegniStagione(2026,'ITA'),{ europei:false, estate:'mondiali' },'2026-27: Mondiali 2027');

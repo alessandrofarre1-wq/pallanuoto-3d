@@ -8,7 +8,7 @@
 //    probabilità per nazionalità (decisione di Ale): sono una scelta per il disegno, NON un dato sul giocatore vero.
 // Stesso giocatore = stesso aspetto in ogni partita e sessione. Cambia solo se cambiano i dati o VERSIONE_ASPETTO.
 // Vedi docs/riferimenti/aspetto-giocatori.md.
-export const VERSIONE_ASPETTO = 1;
+export const VERSIONE_ASPETTO = 2;
 export const MODELLO_BASE = 'pallanuotista-v2';
 
 // toni della pelle (moltiplicano il colore dell'immagine solo sulla pelle): dal più chiaro al più scuro
@@ -20,6 +20,9 @@ export const CAPELLI = { nero: [0.06, 0.045, 0.035], castano_scuro: [0.15, 0.095
 export const BARBE = ['nessuna', 'barba_leggera', 'barba_corta', 'barba_piena'];
 export const CORPORATURE = ['snello', 'atletico', 'robusto'];
 export const OCCHI = ['marroni', 'nocciola', 'verdi', 'azzurri', 'grigi'];
+// Pigmento dell'iride nello spazio lineare del materiale. Resta sotto la luce dell'atlante.
+const TINTE_IRIDE = { marroni:[.042,.029,.016], nocciola:[.12,.084,.043], verdi:[.087,.13,.084],
+  azzurri:[.077,.15,.21], grigi:[.13,.14,.15] };
 
 // probabilità per nazionalità (solo per i valori mancanti)
 const GRUPPO = { ITA: 'med', ESP: 'med', GRE: 'med', HUN: 'est', ROU: 'est', SRB: 'est', CRO: 'est', MNE: 'est',
@@ -41,10 +44,58 @@ function pescaChiave(r, tab) { const k = Object.keys(tab); return k[pesca(r, k.m
 const CAPELLI_DOC = { nero: 'nero', castano_scuro: 'castano_scuro', castano: 'castano', castano_chiaro: 'castano_chiaro', biondo_scuro: 'biondo_scuro',
   biondo: 'biondo', rosso: 'rosso', grigio: 'grigio', brizzolato: 'grigio', calvo: 'castano' };
 
-// profilo visivo di una scheda della rosa. tentativo > 0 = rigenerare i soli valori generati (per evitare doppioni nella squadra)
-export function profiloVisivo(g, codice, tentativo = 0) {
+// Le schede dei club senza un id federale hanno come id di gioco la posizione
+// in rosa. Per il disegno il nome completo resta utilizzabile anche dopo un trasferimento.
+function identitaVisiva(g,id) {
+  if(g.idAspetto)return g.idAspetto;
+  const nome=g.nomeCompleto||g.nomeIntero||g.nome;
+  if(nome&&!g.senzaNome&&(!g.id||(g.club&&String(id).startsWith('club-')))){
+    return `nome|${g.nazione||''}|${nome.normalize('NFC').trim().toLowerCase()}`;
+  }
+  return id;
+}
+
+function formaAtleta(id,corporatura,indiceMassa) {
+  const r=generatore(`${id}|forma|v2`);
+  const mandibola=2*r()-1, zigomi=2*r()-1, naso=2*r()-1;
+  const variazione=2*r()-1;
+  const baseSpalle={snello:-.60,atletico:0,robusto:.60}[corporatura]??0;
+  const spalle=Number.isFinite(indiceMassa)
+    ? Math.max(-.84,Math.min(.84,(indiceMassa-26)/4.5))+.16*variazione
+    : baseSpalle+.40*variazione;
+  return [mandibola,zigomi,naso,spalle];
+}
+
+function sopraccigliaAtleta(id) {
+  const r=generatore(`${id}|sopracciglia|v2`);
+  return [2*r()-1,2*r()-1];
+}
+
+// Il ruolo è quello della scheda, anche se per un'azione il giocatore occupa un altro posto.
+// Peso e altezza informano il volume. Non permettono di dedurre la definizione dei muscoli.
+function fisicoAtleta(id,ruolo,indiceMassa) {
+  const r=generatore(`${id}|fisico|v2`);
+  const limita=x=>Math.max(-1,Math.min(1,x));
+  const massa=Number.isFinite(indiceMassa)?limita((indiceMassa-26)/4.5):0;
+  const baseVita=[-.26,.70,-.47,-.47,-.25,-.25,.16][ruolo]??0;
+  const baseVolume=[-.08,.49,-.16,-.16,.06,.06,.24][ruolo]??0;
+  const vita=limita(baseVita+.32*massa+.38*(2*r()-1));
+  const volume=limita(baseVolume+.40*massa+.43*(2*r()-1));
+  return [vita,volume,2*r()-1];
+}
+
+function tintaSopracciglia(id,colore) {
+  const r=generatore(`${id}|pigmento-arcata|v2`);
+  const base=CAPELLI[colore]??CAPELLI.castano;
+  const intensita=.67+.52*r(),calore=.92+.16*r();
+  return [base[0]*intensita*calore,base[1]*intensita,base[2]*intensita/calore];
+}
+
+export function profiloVisivo(g, codice) {
   const id = g.id || `${codice}-${g.num}-${g.nomeCompleto || g.nome}`;
-  const r = generatore(`${g.idAspetto || id}|aspetto|v${VERSIONE_ASPETTO}|${tentativo}`);
+  const identita=identitaVisiva(g,id);
+  // La nuova forma usa un seme separato dai colori e dalle stature della v1.
+  const r = generatore(`${identita}|aspetto|v1|0`);
   const gr = GRUPPO[codice] || 'mista', D = g.aspetto || {}, fonte = D.fonte || 'documentato';
   const meta = {};
   // altezza → scala del corpo (±5%: si vede la differenza senza rompere pose e immersione)
@@ -69,33 +120,33 @@ export function profiloVisivo(g, codice, tentativo = 0) {
   let beardStyle;
   if (D.barba && BARBE.includes(D.barba)) { beardStyle = D.barba; meta.beardStyle = { tipo: 'verified', fonte }; }
   else { beardStyle = BARBE[pesca(r, P_BARBA)]; meta.beardStyle = { tipo: 'generated' }; }
-  // occhi (salvati per i primi piani futuri; in partita non si vedono)
+  // Colore leggibile nei primi piani.
   let eyeColor;
   if (D.occhi) { eyeColor = D.occhi; meta.eyeColor = { tipo: 'verified', fonte }; }
   else { eyeColor = OCCHI[pesca(r, P_OCCHI[gr])]; meta.eyeColor = { tipo: 'generated', da: 'nazionalità' }; }
-  return { playerId: id, modelBaseId: MODELLO_BASE, appearanceVersion: VERSIONE_ASPETTO, heightScale, bodyBuild, skinTone, eyeColor, hairColor, hairStyle, beardStyle,
-    sourceMetadata: meta };
+  meta.formaViso={tipo:'generated'};
+  const forma=formaAtleta(identita,bodyBuild,meta.bodyBuild.indice);
+  const fisico=fisicoAtleta(identita,g.ruolo,meta.bodyBuild.indice);
+  meta.fisico={tipo:'generated',da:Number.isFinite(meta.bodyBuild.indice)?['ruolo','altezza','peso']:['ruolo']};
+  const coloreArcata=CAPELLI_DOC[D.sopracciglia];
+  meta.tintaSopracciglia=coloreArcata?{tipo:'verified',fonte}:{tipo:'generated',da:'colore dei capelli'};
+  return { playerId: id, modelBaseId: MODELLO_BASE, appearanceVersion: VERSIONE_ASPETTO, heightScale, bodyBuild, skinTone, eyeColor, hairColor, hairStyle, beardStyle, forma,
+    fisico, sopracciglia:sopraccigliaAtleta(identita), tintaSopracciglia:tintaSopracciglia(identita,coloreArcata||hairColor), sourceMetadata: meta };
 }
 
-// profili di una squadra: niente doppioni evidenti (stessa pelle, capelli, barba e corporatura). Si cambiano solo i valori
-// generati, in ordine di id (non di caricamento); i valori documentati non si toccano mai.
+// La geometria individuale distingue anche compagni con la stessa pelle, barba e
+// corporatura. Il profilo di una persona è identico nel club e nella nazionale.
 export function profiliSquadra(rosa, codice) {
-  const visti = new Set();
-  // v0.86: prima chi era nella rosa di 13 usata fino alla v0.85 (inRosa13), così il loro aspetto non cambia; poi gli altri disponibili
-  // Le identità condivise da più stagioni fissano il volto prima di differenziare i compagni.
-  for (const g of [...rosa].sort((a, b) => Number(!!b.idAspetto) - Number(!!a.idAspetto) || (b.inRosa13 ? 1 : 0) - (a.inRosa13 ? 1 : 0) || String(a.id || a.num).localeCompare(String(b.id || b.num)))) {
-    // v1.46: nei club ogni giocatore ha l'aspetto della sua nazionalità (g.nazione); nelle nazionali è la squadra stessa
-    const naz = g.nazione || codice;
-    let p = profiloVisivo(g, naz), k = 0;
-    const firma = q => `${q.skinTone}|${q.hairColor}|${q.beardStyle}|${q.bodyBuild}`;
-    while (!g.idAspetto && visti.has(firma(p)) && k < 8) p = profiloVisivo(g, naz, ++k);
-    visti.add(firma(p)); g.profilo = p;
-  }
+  for (const g of rosa) g.profilo=profiloVisivo(g,g.nazione||codice);
   return rosa;
 }
 
 // valori per il disegno (corpo.js)
 export function valoriDisegno(p) {
   return { tono: TONI_PELLE[p.skinTone], capelli: CAPELLI[p.hairColor] || CAPELLI.castano, barba: BARBE.indexOf(p.beardStyle),
-    gonfia: { snello: -0.006, atletico: 0, robusto: 0.010 }[p.bodyBuild] || 0, scala: p.heightScale };
+    gonfia: { snello: -0.006, atletico: 0, robusto: 0.010 }[p.bodyBuild] || 0, scala: p.heightScale,
+    forma:p.forma??formaAtleta(p.playerId,p.bodyBuild,p.sourceMetadata?.bodyBuild?.indice),
+    fisico:p.fisico??fisicoAtleta(p.playerId,undefined,p.sourceMetadata?.bodyBuild?.indice),
+    iride:TINTE_IRIDE[p.eyeColor]??TINTE_IRIDE.marroni, sopracciglia:p.sopracciglia??sopraccigliaAtleta(p.playerId),
+    tintaSopracciglia:p.tintaSopracciglia??tintaSopracciglia(p.playerId,p.hairColor) };
 }
