@@ -894,15 +894,18 @@ export const RIGORE_TIRO={ fermo:0.5*SPEED };
 // CINQUE METRI (v2.29, richiesta di Ale). Nelle rilevazioni internazionali la conversione è circa il 77–80% (Lupo e altri, Int. J. Perf.
 // Analysis in Sport 11(2), 2011). Tempi scritti in secondi veri e moltiplicati per SPEED: valgono qualunque sia il ritmo della partita.
 // - Chi tira fa un solo movimento, che non si ferma e non si annulla. Premuto TIRO la palla sale e il braccio va indietro: al «culmine»
-//   è nel punto più alto e parte la frustata («frusta», in secondi del gesto), «coda» s dopo la palla lascia la mano. La forza è piena a «piena» s, l'anello di precisione è
-//   largo all'inizio («anello» m di raggio), stretto al culmine e si riapre in «riapre» s. Rilasciare fissa forza e precisione; chi tiene
-//   premuto oltre «limite» s perde la coordinazione e tira fuori. In tutto 1,2-1,5 s, quello che Ale ha chiesto.
+//   è nel punto più alto, poi parte la frustata («frusta», in secondi del gesto); «coda» s dopo il culmine la palla lascia la mano. La forza
+//   è piena a «piena» s. L'anello di precisione è largo all'inizio («anello» m di raggio), stretto al culmine («minimo») e si riapre in
+//   «riapre» s. Rilasciare fissa forza e precisione; chi tiene premuto oltre «limite» s perde la coordinazione e tira fuori. In tutto
+//   1,2 s, dentro gli 1,2-1,5 che ha chiesto Ale.
 // - Il portiere muove un cerchio sulla porta (raggio in metri): da «cerchio» si stringe a «cerchioMinimo», circa due palloni di diametro; con
-//   una buona Posizione resta un po' più largo («posizione»), quindi copre di più. La velocità «cursore» dipende dai Riflessi.
-// - «Bicicletta»: la spinta cresce da «spinta» a 1; il verde comincia «verdePrima» s prima che la palla lasci la mano e dura «verde» s
-//   secondo le gambe (Forza, Resistenza e fiato: elevazione in tiri.js); poi in «calo» s il portiere ricade. Il tuffo dato presto arriva a
-//   «portata»[0] m di lato e «quota»[0] m di altezza, quello nel verde a [1]; «mano» = velocità del braccio con spinta minima, piena e nel verde;
-//   chi parte nel calo parte «tardi» s dopo e con le braccia più basse di «abbassa» m.
+//   una buona Posizione (secondo valore) resta un po' più largo, quindi copre di più. La velocità «cursore» dipende dai Riflessi.
+// - «Bicicletta»: la spinta cresce da «spinta» a 1 e il corpo sale di «rialzo» m; il verde comincia «verdePrima» s prima che la palla lasci la
+//   mano e dura «verde» s secondo le gambe (Forza, Resistenza e fiato: elevazione in tiri.js); poi in «calo» s il portiere ricade. Il tuffo
+//   dato presto arriva a «portata»[0] m di lato e «quota»[0] m di altezza, quello nel verde a [1]; «mano» = velocità del braccio con spinta
+//   minima, piena e nel verde; chi parte nel calo parte «tardi» s dopo e con le braccia più basse di «abbassa» m. Una palla che vola
+//   per almeno «lenta» s (piazzata o palombella) lascia arrivare più lontano anche chi è partito presto. Chi non conferma parte quando la
+//   palla lascia la mano, con le gambe già pronte («pronto» s) ma senza la spinta in più del verde.
 // - Se la palla passa dentro il cerchio la mano si corregge verso la palla a «corregge» m/s; fuori dal cerchio va dove si era scelto.
 // - La CPU in porta intuisce lato e altezza guardando il braccio, con probabilità intuitoLato/intuitoAltezza secondo i Riflessi, e parte
 //   «anticipo» s prima che la palla lasci la mano. La CPU che tira sceglie fra angolo alto, filo d'acqua, tiro piazzato e palomba («tiri»).
