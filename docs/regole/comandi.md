@@ -2,6 +2,8 @@
 
 Negli ultimi 2 s di possesso puoi puntare la levetta verso un angolo libero vicino alla porta avversaria e toccare PASSA. Se punti un compagno sulla stessa linea gli passi la palla. Allo zero puoi anche lasciarla in acqua. Dopo il recupero su sirena usa PASSA per servire un compagno, oppure dai una nuova spinta alla levetta per battere sul posto. Se aspetti senza dare comandi, dopo 3 s dalla presa il giocatore si batte la palla sul posto. Se stai mirando con D hai fino a 4 s per rilasciare.
 
+Per tornare dal portiere (v2.32) punta la levetta verso di lui e tocca PASSA: nella tua metà conta chi è puntato meglio fra lui e i compagni, oltre metà vasca solo se da quella parte non c'è nessun altro (`RETROPASSAGGIO`).
+
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 

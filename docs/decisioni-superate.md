@@ -4,6 +4,9 @@
 - Autore e vittima fermi 0,3 s (prima 0,55). Chi riceve il passaggio non ha più il tiro libero, perché il passaggio è già la battuta; chi batte da sé lo ha ancora.
 - «Mai al proprio portiere in attacco» (v0.94 e seguenti) e «il portiere solo se non c'è nessun altro nella direzione»: ora si sceglie puntandolo.
 - **Provato e scartato**: il computer che torna dal portiere ogni volta che è marcato senza compagni liberi (10 volte in una partita corta): 3 volte su 10.
+- `p.pesca` (la palla tirata su dall'acqua) finiva solo con la palla ancora in mano o con un gesto nuovo: chi la perdeva prima restava «occupato», senza i movimenti dei video e senza la molla delle braccia. Ora finisce quando la palla non è più sua.
+- Nel salto e nel passaggio con le anche il punto d'arrivo seguiva la palla senza limiti: ora si sposta al massimo a 4,2 rad/s (`arrivo` in `duello-video.js`).
+- `duello-video-v198`: dopo 220 s senza un salto intero è la prova a far partire il passaggio che lo provoca; in partita ne capitano da zero a tre ogni 5 minuti, prima e dopo questa versione.
 - Prove adattate alla regola: `controfallo-v143`, `gioco-fermo-v050` (autore e vittima fermi dopo 0,2 s e in movimento dopo 0,5), `fallo-ripresa-v094` (tiro libero solo a chi batte da sé).
 
 ## v2.31 — La parata a due mani che non si vedeva mai

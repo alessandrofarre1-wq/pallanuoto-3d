@@ -26,10 +26,15 @@ try{
     const dist=([p1,q1],[p2,q2])=>{const d1=q1.clone().sub(p1),d2=q2.clone().sub(p2),r=p1.clone().sub(p2),a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b,cl=x=>Math.max(0,Math.min(1,x));
       let s=den>1e-9?cl((b*f-c*e)/den):0,t=(b*s+f)/e;if(t<0){t=0;s=cl(-c/a);}else if(t>1){t=1;s=cl((b-c)/a);}return p1.clone().addScaledVector(d1,s).distanceTo(p2.clone().addScaledVector(d2,t));};
     let lotta=0,insieme=0,misti=0,dentro=0,ultimo=-9,cambi=0,anche=0,era=null,alto=-9,sopra=9,ginocchia=[-9,-9],scambi=0,primaGin=0,testaPrima=null;const mira=[],palmo=[],su=[],disteso=[],testaVicina=[],schiena=[],collo=[],ginocchio=[],mani=[],piedi=[],visti=new Map(),nuovo=()=>({cosce:[],gomito:[],testa:[],dietro:[],scatto:[],spalle:[],mani:[],dentro:0,n:0,volte:0,fuori:0,gravi:0,peggio:0,incrocio:0}),DUE={anche:nuovo(),salto:nuovo()};
-    // v2.31: se in 220 s il salto non si è ancora visto per intero si va avanti (al massimo 11 minuti): in una partita vera non capita a comando
+    // v2.31: se in 220 s il salto non si è ancora visto per intero si va avanti (al massimo 11 minuti). v2.32: da lì in poi lo provoca la prova, perché in una
+    // partita ci sono da zero a tre salti ogni 5 minuti: con il marcatore finito dietro, chi ha la palla la passa al compagno dall'altra parte (un passaggio vero)
+    const {startAct,doPass}=await import('/src/tiri.js'),{CARICHE}=await import('/src/taratura.js');
+    const parte=(b,d,x,z,lato)=>{const bx=x-b.x,bz=z-b.z,l=Math.hypot(bx,bz)||1,a=Math.atan2(d.z-b.z,d.x-b.x)-Math.atan2(bz/l,bx/l-.8*b.team.dir);return {davanti:Math.cos(a),fianco:Math.sin(a)*lato};};
+    const provoca=(b,d)=>{const h=H.ball.holder,s=d.mesh.corpo.duello;if(!h||h===b||h.isGK||h.team!==b.team||h.act||h.charging||s.stato!=='fianco'||s.mix<1||parte(b,d,H.ball.x,H.ball.z,s.lato).davanti>.1)return;
+      const m=h.team.players.find(q=>q!==h&&q!==b&&!q.isGK&&!q.excluded&&parte(b,d,q.x,q.z,s.lato).fianco<-.5&&parte(b,d,q.x,q.z,s.lato).davanti<.1);if(m)startAct(h,'pass',CARICHE.passaggio,()=>doPass(h,m),[m.x,m.z]);};
     for(let i=0;i<60*220||(DUE.salto.n<40||era==='salto')&&i<60*660;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play'||!F.active){era=null;visti.clear();continue;}const salto=i!==ultimo+1;ultimo=i;
-      const b=F.boa,d=F.def,B=b?.mesh?.corpo,M=d?.mesh?.corpo;if(!B||!M)continue;const sb=B.duello,sd=M.duello;
+      const b=F.boa,d=F.def,B=b?.mesh?.corpo,M=d?.mesh?.corpo;if(!B||!M)continue;if(i>60*220&&DUE.salto.n<40)provoca(b,d);const sb=B.duello,sd=M.duello;
       if(sd.stato==='cambio'&&era!=='cambio')cambi++;if(DUE[sd.stato]&&era!==sd.stato)DUE[sd.stato].volte++;era=sd.stato;
       if((d.lottaVivaW||0)<.6)continue;
       b.mesh.g.updateWorldMatrix(true,true);d.mesh.g.updateWorldMatrix(true,true);const pb=pezzi(b),pd=pezzi(d);
