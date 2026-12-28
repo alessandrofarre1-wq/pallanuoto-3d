@@ -877,7 +877,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
       else { const u=ease(r.w); T.oriz=(T.oriz||0)*(1-u); for(const [key,q] of Object.entries(r.giunti)){ const v=V[key]; for(let i=0;i<3;i++)v[i]+=(q[i]-v[i])*u; } } } }
   const e=T.oriz||0, hold=ball.holder===p, lato=T.manoS?-1:1;
   gestoVista.protezioneDisegnata=0;      // v1.09: la rotazione della protezione davvero disegnata in questo fotogramma (gesto-vista.js)
-  // v2.32: chi perde la palla mentre la tira su dall'acqua non la sta più raccogliendo. Prima quel ricordo restava fino al suo gesto dopo, anche per minuti, e gli
+  // v2.33: chi perde la palla mentre la tira su dall'acqua non la sta più raccogliendo. Prima quel ricordo restava fino al suo gesto dopo, anche per minuti, e gli
   // toglieva i movimenti dei video (il marcatore disteso di fianco al centroboa) e le braccia che seguono come una molla (arti-lisci.js)
   if(p.pesca&&!hold) p.pesca=null;
   // PRESA_ACQUA: alla presa di una palla bassa davanti, la pesca parte dal punto della presa (sistema del giocatore, unità del corpo)

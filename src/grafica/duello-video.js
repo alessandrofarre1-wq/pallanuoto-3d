@@ -144,7 +144,7 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
         s.lato=-s.lato;s.via0=s.via;s.arrivo=null;passa(s,davanti?'anche':salta?'salto':'cambio',s.lato<0);}
       // verso delle gambe, contato da «lontano dal centroboa»: così il corpo gira sempre al largo e non gli passa mai sopra
       const via=angolo(A.campo+s.lato*gambe(A.dove*s.lato<-Math.PI/2?Math.PI:A.dove*s.lato)-A.lui),meta=clamp(via,-D.largo,D.largo),gira=D.gira[CAMBI[s.stato]?1:0]*dt;
-      // v2.32: nel passaggio con le anche e nel salto anche il punto d'arrivo si sposta per gradi: se un passaggio lo portava dall'altra parte a metà del
+      // v2.33: nel passaggio con le anche e nel salto anche il punto d'arrivo si sposta per gradi: se un passaggio lo portava dall'altra parte a metà del
       // movimento, il corpo girava di 40 gradi in un fotogramma
       const arrivo=s.arrivo=s.arrivo==null?meta:s.arrivo+clamp(meta-s.arrivo,-gira,gira);
       if(s.giro===null||s.peso===0)s.via=meta;

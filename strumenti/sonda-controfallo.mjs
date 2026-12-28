@@ -1,4 +1,4 @@
-// Sonda (v2.32): che cosa succede dopo un controfallo e i passaggi indietro al portiere. Partite computer contro computer: chi batte, quanto
+// Sonda (v2.33): che cosa succede dopo un controfallo e i passaggi indietro al portiere. Partite computer contro computer: chi batte, quanto
 // dura la ripresa, di quanto si spostano intanto le due squadre verso la porta che attaccano o difendono, come finisce l'azione che nasce.
 // Uso: node strumenti/sonda-controfallo.mjs [--partite=4] [--tempo=240] [--seme=71] [--radice=<copia del progetto>]
 import path from 'node:path';

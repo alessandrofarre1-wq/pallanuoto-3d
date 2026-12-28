@@ -6,4 +6,4 @@ Highlights di fine tempo: ha la precedenza sulle parate normali, con la sua scri
 Training center, In porta: una parata a due mani vale 2; stelle uguali (2, 4 e 6).
 Numeri: in 6 partite 82 parate, 4 bloccate e 2 respinte a due mani; le parate in tutto sono quante prima.
 Verifiche: lint, la prova nuova `due-mani` e quelle su portiere, tiro, rigori, sfide, menu, telecronaca, replay e gesti. Due prove corrette (`finte-motivo`, che misurava male, e `duello-video`): il perché in `docs/decisioni-superate.md`.
-Non fatto: i movimenti ancora a scatti, che sono il lavoro della v2.33.
+Non fatto: i movimenti ancora a scatti, che sono il lavoro della v2.34.

@@ -88,7 +88,7 @@ export function provaControfalli(prepara,numeroCasuale){
   assert.deepEqual(allPlayers.map(punto),atleti,nome+' nessun corpo spostato al fischio');
   assert.ok(ball.holder?.team!==dif,nome+' difesa ancora senza palla');
   assert.ok(r.raccoglitore===vicino,nome+' raccoglie il difensore più vicino alla palla');
-  // v2.32 (Ale: «la palla venga passata principalmente al portiere»): batte chi raccoglie, passandola al portiere; lontano da lui la batte chi ha subito il fallo
+  // v2.33 (Ale: «la palla venga passata principalmente al portiere»): batte chi raccoglie, passandola al portiere; lontano da lui la batte chi ha subito il fallo
   const batte=dist(gk,r.punto)<=CONTROFALLO.portiere?gk:marcatore;
   assert.ok(r.battitore===batte,nome+' la palla va al portiere, che è vicino');
   assert.ok(!ball.holder,nome+' l\'attaccante lascia la palla al fischio');
@@ -124,7 +124,7 @@ export function provaControfalli(prepara,numeroCasuale){
   assert.ok((ball.holder.x-puntoFallo.x)*dif.dir<=1e-5,nome+' battuta sul punto o dietro');
   assert.ok(dist(ball.holder,ball)<.8,nome+' contatto reale alla ripresa');
   assert.equal(game.shot,SHOT_CLOCK,nome+' possesso nuovo');
-  assert.ok(dif.contro?.schema,nome+' la controfuga cominciata al fischio continua (v2.32)');
+  assert.ok(dif.contro?.schema,nome+' la controfuga cominciata al fischio continua (v2.33)');
   assert.ok(frame>1&&passoPalla<.48&&passoCorpi<.16,nome+' nessun trasferimento in un fotogramma '+JSON.stringify([frame,passoPalla,passoCorpi,scatto]));
   if(vicino!==batte)assert.ok(raccolta&&fasi.has('prepara')&&fasi.has('volo'),nome+' il più vicino passa a chi batte');
   else assert.ok(!r.lanciatore,nome+' il più vicino è chi batte: raccoglie e batte lui');

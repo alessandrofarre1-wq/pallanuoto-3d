@@ -38,7 +38,7 @@ export function liberaLaStrada(r,p){
 export function scegliRaccoglitore(r,palla){
   return r.squadra.players.filter(disponibilePerBattuta).reduce((a,p)=>!a||dist(p,palla)<dist(a,palla)?p:a,null);
 }
-// v2.32 (Ale: «la palla venga passata principalmente al portiere e non a un compagno»): chi raccoglie batte il fallo passandola al portiere, che
+// v2.33 (Ale: «la palla venga passata principalmente al portiere e non a un compagno»): chi raccoglie batte il fallo passandola al portiere, che
 // è dietro il punto del fallo. Solo se è lontano (CONTROFALLO.portiere) la batte chi ha subito il fallo. Prima il portiere la riceveva
 // soltanto quando il fallo lo designava o non c'era un difensore che lo aveva subito. Se è uscito
 // molto oltre il punto del fallo (CONTROFALLO.oltre) non può batterla in fretta; se è appena oltre arretra e la riceve lì.

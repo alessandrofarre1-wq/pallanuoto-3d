@@ -26,7 +26,7 @@ try{
     const dist=([p1,q1],[p2,q2])=>{const d1=q1.clone().sub(p1),d2=q2.clone().sub(p2),r=p1.clone().sub(p2),a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b,cl=x=>Math.max(0,Math.min(1,x));
       let s=den>1e-9?cl((b*f-c*e)/den):0,t=(b*s+f)/e;if(t<0){t=0;s=cl(-c/a);}else if(t>1){t=1;s=cl((b-c)/a);}return p1.clone().addScaledVector(d1,s).distanceTo(p2.clone().addScaledVector(d2,t));};
     let lotta=0,insieme=0,misti=0,dentro=0,ultimo=-9,cambi=0,anche=0,era=null,alto=-9,sopra=9,ginocchia=[-9,-9],scambi=0,primaGin=0,testaPrima=null;const mira=[],palmo=[],su=[],disteso=[],testaVicina=[],schiena=[],collo=[],ginocchio=[],mani=[],piedi=[],visti=new Map(),nuovo=()=>({cosce:[],gomito:[],testa:[],dietro:[],scatto:[],spalle:[],mani:[],dentro:0,n:0,volte:0,fuori:0,gravi:0,peggio:0,incrocio:0}),DUE={anche:nuovo(),salto:nuovo()};
-    // v2.31: se in 220 s il salto non si è ancora visto per intero si va avanti (al massimo 11 minuti). v2.32: da lì in poi lo provoca la prova, perché in una
+    // v2.31: se in 220 s il salto non si è ancora visto per intero si va avanti (al massimo 11 minuti). v2.33: da lì in poi lo provoca la prova, perché in una
     // partita ci sono da zero a tre salti ogni 5 minuti: con il marcatore finito dietro, chi ha la palla la passa al compagno dall'altra parte (un passaggio vero)
     const {startAct,doPass}=await import('/src/tiri.js'),{CARICHE}=await import('/src/taratura.js');
     const parte=(b,d,x,z,lato)=>{const bx=x-b.x,bz=z-b.z,l=Math.hypot(bx,bz)||1,a=Math.atan2(d.z-b.z,d.x-b.x)-Math.atan2(bz/l,bx/l-.8*b.team.dir);return {davanti:Math.cos(a),fianco:Math.sin(a)*lato};};

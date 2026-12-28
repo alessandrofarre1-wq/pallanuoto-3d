@@ -87,7 +87,7 @@ function aggiornaRimessaLaterale(r,dt){
   // Durante la raccolta la levetta resta disponibile, i contrasti e i tiri no.
   const manuale=p=>p===ctrl&&p.team.human&&!game.autoplay&&Math.hypot(inp.x,inp.z)>.1;
   const fermi=controfallo?new Set(allPlayers.filter(p=>fermoAlControfallo(r,p))):null;
-  const posti=controfallo?bersagliDopoControfallo(r,dt):null;      // v2.32: tutti ripartono al fischio
+  const posti=controfallo?bersagliDopoControfallo(r,dt):null;      // v2.33: tutti ripartono al fischio
   for(const p of allPlayers){
     if(fermi?.has(p)){
       // Il portatore conclude solo il gesto della restituzione. La remata

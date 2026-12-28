@@ -1304,7 +1304,7 @@ export function aiTarget(p){
   // palla contesa (sprint iniziale): solo il più vicino va sulla palla, gli altri risalgono la propria corsia fino alla posizione di ruolo
   return {x:-t.dir*FORM[p.i][0]*0.8, z:KICK_Z[p.i]*t.dir, sprint:true};   // palla contesa: ci si ferma a metà campo
 }
-// v2.32 (Ale: «quando viene fischiato controfallo i giocatori, tutti, sia attacco sia difesa, già si muovono per impostare l'azione successiva»):
+// v2.33 (Ale: «quando viene fischiato controfallo i giocatori, tutti, sia attacco sia difesa, già si muovono per impostare l'azione successiva»):
 // a gioco fermo ognuno va dove andrebbe se la palla fosse già di chi la riceverà. Il possesso vero cambia solo alla ripresa.
 export function bersagliDopoControfallo(r,dt){
   const posti=new Map(),b=r.battitore,poss=game.possTeam,{state,holder}=ball;if(!b)return posti;
@@ -1409,7 +1409,7 @@ export function aggiornaDifesa(t,dt){
   // parte dell'azione, la zona a M solo alla fine (vogliaEmme)
   if(inDifficolta||rnd()<dt*0.7) passaAZona(t,finale&&emme()?3:1,true);
 }
-// RETROPASSAGGIO AL PORTIERE (v2.32, RETROPASSAGGIO in taratura.js): marcato nella propria metà e senza un compagno libero, si ricomincia da lui.
+// RETROPASSAGGIO AL PORTIERE (v2.33, RETROPASSAGGIO in taratura.js): marcato nella propria metà e senza un compagno libero, si ricomincia da lui.
 function retropassaggio(p){
   const t=p.team,R=RETROPASSAGGIO,k=t.players.find(q=>q.isGK),d=k?dist(p,k):0;
   if(!k||k.excluded||p.isGK||manUp(t)||p.act&&!p.act.done||t.retroT===game.possT||ball.holdTime<R.presa||game.shot<8||Math.abs(goalX(t)-p.x)<=R.metà||d<R.da||d>R.a||openness(p)>=R.stretto)return false;
@@ -1854,7 +1854,7 @@ export function aiCarrier(p,dt){
   // (tira solo con le regole di sempre), restando dov'è finché lo cerca
   const scivolo=!p.isGK&&(!p.act||p.act.done)?faseScivolo(p):null;
   if(scivolo){ p.target=bersaglioScivolo(p); if(scivolo==='torna') guardaScivolo(p,sceltaDopoScivolo(p)); if(scivolo!=='passa'||passaDopoScivolo(p)) return; }
-  if(retropassaggio(p)) return;      // v2.32
+  if(retropassaggio(p)) return;      // v2.33
   if(cercaFallo(p,piano)) return;      // v1.20 (SBLOCCO.fallo): trattenuto di continuo, lascia la palla e si prende il fallo
   // v1.34 (RESPINTA): la respinta ripresa sotto porta si tira subito, anche dal centroboa in lotta
   if((!p.act||p.act.done)&&sullaRespinta(p,Math.hypot(gx-p.x,p.z))){ p.target={x:p.x,z:p.z}; return; }

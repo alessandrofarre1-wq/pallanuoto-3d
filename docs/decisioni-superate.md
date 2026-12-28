@@ -1,4 +1,4 @@
-## v2.32 — Il controfallo battuto da chi l'ha subito, con tutti fermi ad aspettare
+## v2.33 — Il controfallo battuto da chi l'ha subito, con tutti fermi ad aspettare
 
 - Dalla v1.50 il difensore più vicino passava la palla a chi aveva subito il fallo e solo a volte al portiere (5 volte su 30 nelle misure). Intanto le due squadre restavano dov'erano: marcavano il proprio uomo fino alla ripresa. Ora la palla va al portiere e i tredici vanno già ai posti dell'azione dopo.
 - Autore e vittima fermi 0,3 s (prima 0,55). Chi riceve il passaggio non ha più il tiro libero, perché il passaggio è già la battuta; chi batte da sé lo ha ancora.

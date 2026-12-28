@@ -501,7 +501,7 @@ export function humanPassTarget(p,ix,iz,{camera=null}={}){
       c=(sx*miraX+sz*miraZ)/sl;
     }
     if(c<0.35) continue;
-    // v2.32 (Ale: «che si possa fare un retro passaggio al portiere»): si sceglie puntandolo, come un compagno (RETROPASSAGGIO)
+    // v2.33 (Ale: «che si possa fare un retro passaggio al portiere»): si sceglie puntandolo, come un compagno (RETROPASSAGGIO)
     if(m.isGK&&!setteControSei(p.team)){ angoloPortiere=Math.acos(clamp(c,-1,1)); if(angoloPortiere<RETROPASSAGGIO.cono*Math.PI/180&&d<=RETROPASSAGGIO.lungo) portiere=m; continue; }
     const boa=centro===m||(sup&&paloUomo(m));
     // v0.79 (Ale: «troppi passaggi sbagliati»): conta la direzione della levetta (MIRA_PASSAGGIO). Prima un compagno più vicino o

@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.32.0",
+  "version": "2.33.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -242,7 +242,7 @@
     "sonda-scivolo": "node strumenti/sonda-scivolo.mjs",
     "esultanza-portiere": "node tests/esultanza-portiere-v182.mjs",
     "portiere-palla": "node tests/portiere-palla-v177.mjs",
-    "controfallo-portiere": "node tests/controfallo-portiere-v232.mjs",
+    "controfallo-portiere": "node tests/controfallo-portiere-v233.mjs",
     "sonda-controfallo": "node strumenti/sonda-controfallo.mjs",
     "due-mani": "node tests/due-mani-v231.mjs",
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",

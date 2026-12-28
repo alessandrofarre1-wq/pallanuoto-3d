@@ -1,7 +1,7 @@
-// v2.32 (Ale: «si possa fare un retro passaggio al portiere»; «per il controfallo la palla venga passata principalmente al portiere e non a un compagno»;
+// v2.33 (Ale: «si possa fare un retro passaggio al portiere»; «per il controfallo la palla venga passata principalmente al portiere e non a un compagno»;
 // «i giocatori, tutti, sia attacco sia difesa, già si muovono per impostare l'azione successiva»; «almeno un giocatore … deve battere il fallo»).
 // Nella pagina vera, senza disegno: passaggio indietro di chi gioca e del computer, controfallo sotto porta e lontano dal portiere, nei due versi.
-// Uso: node tests/controfallo-portiere-v232.mjs [--dettagli]
+// Uso: node tests/controfallo-portiere-v233.mjs [--dettagli]
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

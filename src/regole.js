@@ -466,7 +466,7 @@ export function restituisciSuControfallo(autore,vittima=null,designato=null){
   r.raccoglitore=scegliRaccoglitore(r,ball);
   r.battitore=scegliRicevente(r);
   if(!r.raccoglitore||r.raccoglitore===r.battitore)r.fase='recupera';
-  // v2.32: la controfuga di chi ha preso palla comincia al fischio (bersagliDopoControfallo in ia.js), non alla ripresa
+  // v2.33: la controfuga di chi ha preso palla comincia al fischio (bersagliDopoControfallo in ia.js), non alla ripresa
   for(const q of allPlayers)q.cut=null;
   squadra.apre=null;squadra.contro=Math.abs(goalX(squadra)-r.punto.x)>CONTROFALLO.ripartenza?{t0:game.time,fino:game.time+CONTRO.durata,schema:rnd()<.5?'base':'apertura2'}:null;
   fight.active=false;

@@ -327,6 +327,6 @@ Il computer usa gli stessi gesti di chi gioca (`gesti-acqua.js`), con le stesse 
 
 Senza palla e entro 5 m il centroboa aspetta di spalle alla porta (`frontePalla` in `fisica.js`, `POSIZIONE_BOA.spalle`): si gira verso la palla solo quando il passaggio è per lui. In superiorità resta come prima. Ad azione costruita chi ha la palla preferisce il compagno da cui la boa si serve, se il marcatore gli copre la linea (`latoAperto` in `tiri.js`, `POSIZIONE_BOA.lato`): la palla va dal lato che la boa apre. Prova `npm run manuale-boa`. Confronto completo con i due manuali e sezioni ancora da fare in `docs/riferimenti/manuali-fin-e-majoni.md`.
 
-## Passaggio indietro al portiere (v2.32, `RETROPASSAGGIO`)
+## Passaggio indietro al portiere (v2.33, `RETROPASSAGGIO`)
 
 Ale: «che si possa fare un retro passaggio al portiere». Il computer lo usa nella propria metà quando chi ha la palla è marcato entro 1,3 m, nessun compagno è libero (1,6 m), il portiere è libero (3 m), da 3,5 a 15 m, e la linea è pulita: una sola occasione per azione, colta 3 volte su 10. Mai con l'uomo in più né con meno di 8 s. Chi gioca lo fa puntando il portiere con la levetta e PASSA (`corpo-gesti.md`).
