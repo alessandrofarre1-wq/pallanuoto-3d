@@ -50,7 +50,7 @@
 .tvp-analogico::before { content: ''; position: absolute; inset: 14%; border: 1px solid #385764; border-radius: 50%; }
 .tvp-manopola { z-index: 1; width: 42%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #a1c9ca;
   background: radial-gradient(circle at 36% 26%,#76989c,#52787f 58%,#43626c); box-shadow: 0 4px 8px #06141c66, inset 0 0 0 4px #66888c; }
-.tvp-analogico.in-uso { border-color: var(--tvp-acqua); }
+.tvp-analogico.in-uso, .tvp-analogico.tvp-leva-pad { border-color: var(--tvp-acqua); }
 .tvp-legenda { color: var(--tvp-tenue); font-size: .88em; }
 .tvp-precisione { min-height: 34px; padding: 6px 13px; font-size: .85em !important; border-radius: 20px; background: #19333e; }
 .tvp-azioni { display: grid; align-content: center; justify-content: center; }
@@ -61,6 +61,10 @@
 .tvp-tasto.tvp-passa { color: #073631; background: var(--tvp-acqua); border-color: #b7eee5; box-shadow: 0 3px 0 #528d87; }
 .tvp-tasto.tvp-sprint::before { content: '»'; font-size: 1.4em; line-height: .8; color: var(--tvp-acqua); }
 .tvp-tasto.premuto, .tv-pad button:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #ecffff88; }
+.tv-pad .tvp-pad-premuto {
+  transform: translateY(2px); outline: 3px solid var(--tvp-oro); outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px #342f28; background: #fff3bb; color: #242214;
+}
 .tvp-servizi { display: flex; justify-content: center; align-items: end; gap: 7px; padding-top: 6px; border-top: 1px solid #b5eef324; }
 .tvp-servizi .tvp-tasto { min-height: 40px; font-size: .92em; border-radius: 30px; }
 .tvp-altro::after { content: '⌃'; font-size: 1.12em; color: var(--tvp-acqua); }

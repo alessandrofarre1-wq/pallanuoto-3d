@@ -1,5 +1,5 @@
-// Due dispositivi, collegati davvero con QR/codice e WebRTC. Nessun input diretto
-// nell’iframe: i comandi partono dai pulsanti che vede chi tiene il telefono.
+// Due dispositivi con WebGL2 e un collegamento WebRTC reale: per impostazione
+// iniziale disegna il telefono. Il renderer TV è una scelta esplicita nella lobby.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -34,15 +34,17 @@ try {
     const mobile = await browser.newContext({ viewport:{width:844,height:390}, isMobile:true, hasTouch:true });
     let gioco, tv, telefono;
     try {
-      if (video) await schermo.addInitScript(() => {
+      await schermo.addInitScript(() => {
         const get = HTMLCanvasElement.prototype.getContext;
+        window.contestiTV = 0;
         HTMLCanvasElement.prototype.getContext = function(tipo,...args) {
-          return tipo.startsWith('webgl') ? null : get.call(this,tipo,...args);
+          if (tipo.includes('webgl')) ++window.contestiTV;
+          return get.call(this,tipo,...args);
         };
       });
       tv = await schermo.newPage();
       telefono = await mobile.newPage();
-      console.log(video ? 'Abbinamento con la TV senza WebGL2' : 'Abbinamento con la TV che esegue il gioco');
+      console.log(video ? 'Abbinamento con la TV che riceve il video' : 'Abbinamento con la TV che esegue il gioco');
       tv.setDefaultTimeout(20000);
       telefono.setDefaultTimeout(20000);
       const errori = [];
@@ -51,6 +53,8 @@ try {
       await tv.goto(base + '/tv.html');
       await attendi(tv, () => document.querySelector('#stato').textContent === 'In attesa del telefono.');
       const codice = (await tv.locator('#codice').innerText()).replace(/\s/g, '');
+      assert.equal(await tv.locator('#grafica-abbinata').inputValue(), 'telefono');
+      assert.equal(await tv.evaluate(() => window.contestiTV), 0);
       console.log('Codice attivo sul server di abbinamento');
       assert.match(codice,/^[2-9A-HJ-NP-Z]{8}$/);
       assert.ok(await tv.locator('#qr').evaluate(c => c.getContext('2d').getImageData(0,0,c.width,c.height).data.includes(0)));
@@ -59,15 +63,17 @@ try {
         await telefono.locator('#codice-tv').fill(codice);
         await telefono.getByRole('button',{name:'Collega il telefono'}).click();
       } else {
+        await tv.locator('#grafica-abbinata').selectOption('tv');
+        assert.equal(await tv.locator('#grafica-abbinata').inputValue(), 'tv');
         await telefono.goto(base + '/tv.html#pad=' + codice);
       }
       const disegna = video ? telefono : tv;
       await disegna.locator('#partita-tv iframe').waitFor({timeout:35000});
       gioco = await (await disegna.locator('#partita-tv iframe').elementHandle()).contentFrame();
-      await attendi(gioco, () => window.__pallanuoto?.modelloPronto);
+      await gioco.waitForFunction(() => window.__pallanuoto?.modelloPronto, null, {timeout:120000});
       console.log('Modello caricato sul dispositivo che disegna la vasca');
       if (video) {
-        await tv.getByText('Scegli la partita sul telefono.',{exact:false}).waitFor();
+        await tv.locator('#video-tv video').waitFor({state:'attached'});
         await gioco.locator('#vHome [data-va=squadre]').tap();
         await gioco.locator('#vSquadre .m-cta').tap();
         await gioco.locator('#goBtn').tap();
@@ -80,7 +86,22 @@ try {
         await attendi(tv, () => document.querySelector('video').currentTime > .1);
         assert.equal(await tv.locator('iframe').count(),0);
         await tv.locator('.tv-diretta-tabellone').waitFor();
-        console.log('TV senza WebGL2: codice manuale, tracce audio/video e fotogrammi decodificati.');
+        assert.equal(await tv.evaluate(() => window.contestiTV),0,'la TV decodifica il video senza aprire contesti 3D');
+        const misure = tv.locator('#misure-video');
+        assert.ok(await misure.isHidden());
+        await tv.locator('#esci-tv').click();
+        await misure.waitFor({timeout:45000});
+        assert.match(await misure.locator('[data-misura=fps] dd').innerText(), /^\d+(?:,\d)? fps$/);
+        const letture = await misure.locator('[data-misura]:visible').allInnerTexts();
+        console.log('Misure mostrate sulla TV', letture.map(t => t.replace(/\s+/g,' ')).join(', '));
+        await tv.locator('#riprova').click();
+        assert.ok(await misure.isHidden());
+        await telefono.close();
+        await attendi(tv, () => document.querySelector('#stato').textContent.includes('Telefono scollegato'));
+        assert.ok(await tv.locator('#qr').isVisible());
+        assert.equal(await tv.locator('#grafica-abbinata').inputValue(), 'telefono');
+        assert.equal((await tv.locator('#codice').innerText()).replace(/\s/g,''), codice);
+        console.log('TV con WebGL2 disponibile: codice manuale, audio/video dal telefono e zero contesti 3D sul televisore.');
       } else {
         assert.equal(await telefono.locator('iframe').count(),0);
         await gioco.evaluate(() => {
@@ -119,7 +140,11 @@ try {
         await telefono.close();
         await attendi(tv, () => document.querySelector('#stato').textContent.includes('Telefono scollegato'));
         await attendi(gioco, () => window.__pallanuoto.game.state === 'paused');
-        console.log('TV con WebGL2: controller sul telefono, menu, prepartita, tiro e pausa allo scollegamento.');
+        await tv.locator('#pad-locale').click();
+        assert.ok(await tv.locator('#partita-tv iframe').isVisible());
+        // Il frame originale contiene ancora la stessa partita in pausa.
+        assert.equal(await gioco.evaluate(() => window.__pallanuoto.game.state), 'paused');
+        console.log('Grafica TV su richiesta, menu, prepartita, tiro e passaggio al gamepad locale dopo lo scollegamento.');
       }
       assert.deepEqual(errori,[]);
     } catch (e) {
@@ -131,8 +156,9 @@ try {
       throw e;
     } finally { await mobile.close(); await schermo.close(); }
   }
-  if (!process.argv.includes('--solo-ricezione')) await coppia(false);
-  if (!pubblico) await coppia(true);
+  const soloRicezione = process.argv.includes('--solo-ricezione');
+  if (!soloRicezione) await coppia(false);
+  if (!pubblico || soloRicezione) await coppia(true);
 } finally {
   await browser?.close();
   await vite?.close();

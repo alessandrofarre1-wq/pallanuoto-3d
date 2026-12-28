@@ -13,9 +13,6 @@
 <script>
 if (window.top !== window) {
   document.documentElement.classList.add('gioco-incorporato');
-} else if (!new URLSearchParams(location.search).has('gioco') &&
-    /Smart[- ]?TV|Tizen.+TV|Web[O0]S|NetCast|BRAVIA|CrKey|Android TV|HbbTV/i.test(navigator.userAgent)) {
-  location.replace(new URL('./tv.html', location.href));
 }
 </script>
 <meta name="application-name" content="WATERPOLO 7">
@@ -460,6 +457,6 @@ if (window.top !== window) {
 </div>
 
 <script type="module" src="./src/installazione.js"></script>
-<script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/avvio-gioco.js"></script>
 </body>
 </html>

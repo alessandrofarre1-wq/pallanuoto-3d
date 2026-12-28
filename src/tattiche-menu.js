@@ -174,6 +174,11 @@ export function inizializzaEditor({apri,torna}){
     modificata(); bozza[chiave]=numerico?Number($(id).value):$(id).value; dopoModifica();
   };
   const svg=$('schemaPiscina');
+  svg.onclick=event=>{
+    const marker=event.target.closest('[data-schema-ruolo]');
+    if(!marker||Number(marker.dataset.schemaRuolo)===ruolo)return;
+    ruolo=Number(marker.dataset.schemaRuolo);aggiornaPosizione();
+  };
   svg.onpointerdown=event=>{
     const marker=event.target.closest('[data-schema-ruolo]'); if(!marker) return;
     event.preventDefault(); ruolo=Number(marker.dataset.schemaRuolo); trascinamento=event.pointerId;
@@ -185,8 +190,10 @@ export function inizializzaEditor({apri,torna}){
   svg.onpointercancel=svg.onlostpointercapture=lascia;
   svg.onkeydown=event=>{
     const marker=event.target.closest('[data-schema-ruolo]'); if(!marker) return;
+    if(['Enter',' '].includes(event.key)){
+      event.preventDefault(); marker.dispatchEvent(new MouseEvent('click',{bubbles:true})); return;
+    }
     ruolo=Number(marker.dataset.schemaRuolo);
-    if(['Enter',' '].includes(event.key)){ event.preventDefault(); aggiornaPosizione(); return; }
     if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) return;
     event.preventDefault(); const [d,z]=bozza[fase][ruolo-1], passo=event.shiftKey?.5:.1;
     sposta(d+(event.key==='ArrowUp'?-passo:event.key==='ArrowDown'?passo:0),z+(event.key==='ArrowLeft'?-passo:event.key==='ArrowRight'?passo:0));
