@@ -37,6 +37,18 @@ export const formaAtletaGLSL = `
     // Il riferimento all'atlante rimane fermo quando si serrano gli occhi.
     return scarto * (1.-smoothstep(1.618,1.635,riposo.y));
   }
+  // Sezione intorno al femore del GLB; il ginocchio e il piede mantengono
+  // la cinematica. Sulla falda dell'accappatoio conta il contorno esterno.
+  vec3 scartoCosciaAtleta(vec3 p,vec3 fisico,bool veste) {
+    if(p.y<=.53 || p.y>=.87) return vec3(0.);
+    float x=p.x+.004,lato=abs(x);
+    float peso=smoothstep(.53,.65,p.y)*(1.-smoothstep(.755,.87,p.y));
+    float asseX=.139-.057*smoothstep(.53,.885,p.y);
+    float asseZ=-.020+.007*smoothstep(.53,.84,p.y);
+    vec3 sezione=vec3((x-sign(x)*asseX)*smoothstep(.004,.045,lato)*.165,0.,(p.z-asseZ)*.180);
+    if(veste)sezione=vec3(x*.072,0.,(p.z-asseZ)*.145);
+    return sezione*(.72*fisico.y+.28*fisico.x)*peso*(.36+.64*smoothstep(.016,.107,lato));
+  }
   // Forma del tronco nella T-pose HD. La scala sul bacino e sulle costole
   // agisce anche dietro: un atleta compatto riempie il costume sui fianchi.
   vec3 scartoFisicoAtleta(vec3 p, vec3 fisico) {
@@ -46,21 +58,22 @@ export const formaAtletaGLSL = `
     float anche=smoothstep(.78,.855,p.y)*(1.-smoothstep(.935,1.035,p.y));
     float vita=smoothstep(.896,1.023,p.y)*(1.-smoothstep(1.075,1.356,p.y));
     float coste=smoothstep(1.065,1.246,p.y)*(1.-smoothstep(1.372,1.455,p.y));
-    vec3 scarto=fisico.x*tronco*vec3(x*(.120*anche+.206*vita+.081*coste),0.,
-                                    z*(.080*anche+.168*vita+.073*coste));
+    vec3 scarto=fisico.x*tronco*vec3(x*(.115*anche+.238*vita+.088*coste),0.,
+                                    z*(.090*anche+.206*vita+.082*coste));
 
     float trapezio=1.326+.050*smoothstep(-.125,.025,p.z);
     float petto=smoothstep(1.096,1.241,p.y)*(1.-smoothstep(trapezio,1.454,p.y));
-    scarto.x+=fisico.y*tronco*x*.082*petto;
-    scarto.z+=fisico.y*tronco*z*(.101+.061*smoothstep(-.125,.025,p.z))*(petto+.20*coste);
+    float centroPetto=1.-smoothstep(.085,.160,lato);
+    scarto.x+=fisico.y*tronco*x*(.087+.022*centroPetto)*petto;
+    scarto.z+=fisico.y*tronco*z*(.099+.069*smoothstep(-.125,.025,p.z)+.037*centroPetto)*(petto+.20*coste);
     // Il deltoide e il braccio aumentano di diametro intorno al proprio
     // asse. Il gomito sfuma verso l'avambraccio e il palmo rimane nel bind.
     float braccio=smoothstep(.125,.234,lato)*(1.-smoothstep(.40,.52,lato))
                  *smoothstep(1.245,1.32,p.y)*(1.-smoothstep(1.462,1.492,p.y));
     float spalla=1.-smoothstep(.26,.55,lato);
     float asseY=1.382+.015*spalla;
-    scarto.y+=fisico.y*braccio*(p.y-asseY)*.21;
-    scarto.z+=fisico.y*braccio*(p.z+.059)*.19;
+    scarto.y+=fisico.y*braccio*(p.y-asseY)*.245;
+    scarto.z+=fisico.y*braccio*(p.z+.059)*.225;
     scarto.x+=fisico.y*braccio*spalla*sign(x)*.006;
 
     float davanti=smoothstep(.018,.083,p.z);
