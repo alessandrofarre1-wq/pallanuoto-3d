@@ -20,6 +20,8 @@ try{
     window.__step=n=>{const R=window.__pallanuoto.renderer,draw=R.render;R.render=()=>{};try{for(let i=0;i<n;i++)window.__raf(++window.__f*1000/60);}finally{R.render=draw;}};
   });
   const page=await context.newPage(),errori=[];
+  // Ogni ricaricamento nel browser di prova ricompila il modello e i materiali via SwiftShader.
+  page.setDefaultNavigationTimeout(120000);
   page.on('pageerror',e=>{errori.push(e.message);console.error(e.stack);});
   page.on('dialog',d=>d.accept());
   const scatta=async nome=>{if(foto){await page.evaluate(()=>{window.__raf(++window.__f*1000/60);});await page.screenshot({path:`${out}/${nome}.png`,timeout:120000,fullPage:true});}};
@@ -34,14 +36,27 @@ try{
   await page.fill('#carNome','Mario');await page.fill('#carCognome','Rossi');
   await page.selectOption('#carRuolo','4');await page.selectOption('#carMano','S');await page.selectOption('#carNumero','7');
   await page.selectOption('#carNazionale','ITA');await page.selectOption('#carClub','BRE');
+  await page.fill('#carEta','27');
+  await page.getByRole('tab',{name:'Corpo',exact:true}).click();
+  await page.locator('#carDefinizione').press('End');
+  await page.getByRole('tab',{name:'Tatuaggi',exact:true}).click();
+  await page.selectOption('#carPosizioneTatuaggio','schiena');
+  await page.selectOption('#carTatuaggio','bussola');
+  await page.selectOption('#carPosizioneTatuaggio','braccio_destro');
+  await page.selectOption('#carTatuaggio','ancora');
+  await page.waitForFunction(()=>document.querySelector('#atletaScena canvas') && !document.querySelector('#atletaScena [role=status]'),null,attendi);
   await scatta('creazione');
-  await page.locator('#carrieraForm button[type=submit]').click();
+  await page.locator('#carrieraForm button[type=submit]').click({timeout:90000});
   assert.equal(await page.locator('#carrieraGioca').count(),1,'centro carriera con la prossima gara');
   let testo=await contenuto();
-  assert.match(testo,/STAGIONE 2026-27 · 18 ANNI · POSIZIONE 2/);assert.match(testo,/Mario Rossi/);assert.match(testo,/SERIE A1 · GIORNATA 1 DI 26/);
+  assert.match(testo,/STAGIONE 2026-27 · 27 ANNI · POSIZIONE 2/);assert.match(testo,/Mario Rossi/);assert.match(testo,/SERIE A1 · GIORNATA 1 DI 26/);
   assert.match(testo,/Serie A1.*Champions League.*Mondiali/s,'la stagione: A1, Champions e Mondiali con la nazionale');
   const prima=await salvata();
   assert.equal(prima.versione,2);assert.equal(prima.club,'BRE');assert.equal(prima.atleta.cognome,'Rossi');
+  assert.equal(prima.atleta.aspetto.tatuaggio,'ancora');
+  assert.equal(prima.atleta.aspetto.posizioneTatuaggio,'braccio_destro');
+  assert.deepEqual(prima.atleta.aspetto.tatuaggi,{braccio_destro:'ancora',schiena:'bussola'});
+  assert.equal(prima.atleta.aspetto.definizione,100);
   const g1=prima.competizioni.a1.partite.find(p=>p.turno===1&&(p.casa==='BRE'||p.ospite==='BRE'));
   await scatta('centro');
   // gara 1 di A1: nel club, titolare nel suo ruolo, nella piscina della squadra di casa
@@ -53,12 +68,18 @@ try{
   await page.locator('#goBtn').click();
   const inAcqua=await page.evaluate(id=>{
     const H=window.__pallanuoto,p=H.teams[0].players.find(q=>q.scheda?.id===id);
-    return { codice:H.teams[0].codice, avversario:H.teams[1].codice, titolare:!!p, posto:p?.i, num:p?.num, mano:p?.mano, torneo:H.game.torneoMatch, nome:p?.name, piscina:H.impianti.attuale() };
+    const corpo=p?.mesh.corpo;
+    return { calottina:corpo?.num, inchiostro:corpo?.u.uTatuaggio.value, definizione:corpo?.u.uFisicoAtleta.value.z,
+      costume:corpo?.costume.codice, codice:H.teams[0].codice, avversario:H.teams[1].codice, titolare:!!p, posto:p?.i, num:p?.num, mano:p?.mano, torneo:H.game.torneoMatch, nome:p?.name, piscina:H.impianti.attuale() };
   },prima.atleta.id);
   assert.equal(inAcqua.codice,'BRE','il club dell’atleta');
   assert.equal(inAcqua.avversario,g1.casa==='BRE'?g1.ospite:g1.casa);
   assert.ok(inAcqua.titolare,'l’atleta è titolare');
   assert.equal(inAcqua.posto,4,'nel posto del suo ruolo (mezzo destro)');
+  assert.equal(inAcqua.num,7);assert.equal(inAcqua.calottina,7,'numero assegnato alla calottina del modello in acqua');
+  assert.equal(inAcqua.costume,'BRE');assert.equal(inAcqua.definizione,1,'la geometria in acqua riceve la definizione scelta');
+  // L'uniforme del materiale in acqua ha una cifra in base 8 per ciascuna delle cinque sedi.
+  assert.equal(inAcqua.inchiostro,3*8 + 2*8**4,'il corpo in acqua disegna sia l’ancora sul braccio destro sia la bussola sulla schiena');
   assert.equal(inAcqua.nome,'Rossi');assert.equal(inAcqua.mano,'S');
   assert.equal(inAcqua.torneo?.carriera,true,'gara di competizione: sul pareggio i rigori');
   assert.equal(inAcqua.piscina,IMPIANTO_CLUB[g1.casa]);
@@ -96,6 +117,29 @@ try{
   await page.locator('#rigioca').click();
   assert.equal(await page.locator('#menu').getAttribute('data-vista'),'carriera');
   assert.match(await contenuto(),/SERIE A1 · GIORNATA 2 DI 26/);
+  // L'editor dopo la riapertura opera sulla stessa carriera, senza ricreare gare o azzerare il voto.
+  await page.reload();
+  await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,attendi);
+  await page.locator('#vHome [data-va="carriera"]').click();
+  await page.locator('#carrieraPersonalizza').click();
+  await page.getByRole('tab',{name:'Tatuaggi',exact:true}).click();
+  assert.equal(await page.inputValue('#carTatuaggio'),'ancora');assert.equal(await page.inputValue('#carPosizioneTatuaggio'),'braccio_destro');
+  await page.selectOption('#carTatuaggio','fulmine');
+  await page.locator('#atletaAnnulla').click();
+  assert.deepEqual(await salvata(),dopo,'annullando rimane tutto il salvataggio della gara');
+  await page.locator('#carrieraPersonalizza').click();
+  await page.getByRole('tab',{name:'Tatuaggi',exact:true}).click();
+  assert.equal(await page.inputValue('#carTatuaggio'),'ancora','la bozza annullata non riappare');
+  await page.selectOption('#carTatuaggio','nessuno');
+  await page.selectOption('#carPosizioneTatuaggio','schiena');
+  assert.equal(await page.inputValue('#carTatuaggio'),'bussola','il secondo motivo è indipendente');
+  await page.selectOption('#carTatuaggio','onda');
+  await page.getByRole('tab',{name:'Corpo',exact:true}).click();
+  await page.locator('#carDefinizione').press('Home');
+  await page.locator('#carrieraForm button[type=submit]').click({timeout:90000});
+  const attesa=structuredClone(dopo);
+  Object.assign(attesa.atleta.aspetto,{tatuaggi:{schiena:'onda'},tatuaggio:'onda',posizioneTatuaggio:'schiena',definizione:-100});
+  assert.deepEqual(await salvata(),attesa,'solo le tre scelte cambiano nel salvataggio');
   // simulata: niente voto, si passa alla prima gara di Champions
   await page.locator('#carrieraSimula').click();
   testo=await contenuto();
@@ -110,7 +154,7 @@ try{
   await scatta('mercato');
   await page.locator('#carrieraStagione').click();
   testo=await contenuto();
-  assert.match(testo,/STAGIONE 2027-28 · 19 ANNI/);assert.match(await page.locator('.carriera-squadre').textContent(),/Savona/);
+  assert.match(testo,/STAGIONE 2027-28 · 28 ANNI/);assert.match(await page.locator('.carriera-squadre').textContent(),/Savona/);
   assert.match(testo,/Europei/,'2027-28: gli Europei di gennaio');assert.match(testo,/Olimpiadi/,'e le Olimpiadi d’estate');
   assert.match(testo,/Stagioni passate/);
   const seconda=await salvata();
@@ -135,5 +179,5 @@ try{
   const convertita=await salvata();
   assert.equal(convertita.versione,2);assert.equal(convertita.club,'PRO');assert.equal(convertita.stagione,3);
   assert.deepEqual(errori,[]);
-  console.log('PASS carriera nel menu: creazione con il club, gara di A1 da titolare nella piscina di casa, pareggio ai rigori con voto 8, gara simulata, stagione finita e cambio di club, partita singola pulita, carriera v1.44 nel club');
+  console.log('PASS carriera nel menu: anteprima 3D, tatuaggio e definizione sul corpo in gara, ricaricamento e modifica conservano la carriera, gara di A1 da titolare nella piscina di casa, pareggio ai rigori con voto 8, gara simulata, stagione finita e cambio di club, partita singola pulita, carriera v1.44 nel club');
 }finally{await browser.close();await server.close();}

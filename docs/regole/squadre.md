@@ -26,6 +26,10 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   almeno 9 con un portiere), ognuna con la sua valutazione; la scheda della squadra e il confronto usano la valutazione.
 - Mondiali (24 disponibili, 16 estratte per fasce, la scelta di Ale sempre dentro) ed Europei (16), campagna salvata tra le gare,
   bacheca e premiazione.
+- Dalla v2.37, in Carriera si sceglie l’età iniziale (16–45 anni), insieme a club, nazionale, ruolo, mano forte e calottina.
+  Nel centro Carriera si può riaprire l’editor, provare le modifiche sul modello e salvarle. Lo stesso profilo veste club e nazionale.
+  Altezza, peso e definizione sono parametri distinti. La tinta delle sopracciglia è indipendente dai capelli.
+  Il numero scelto dall’utente ha precedenza fra i convocati. La stagione determina l’età corrente e il mercato determina il club.
 - Carriera del giocatore (v1.44, Ale 20/12: «Cominciamo a mettere su una versione base e poi ci costruiamo sopra»; scelte: da
   giocatore, nazionali di oggi, atleta da creare, stagione con calendario, crescita, obiettivi e voto; `carriera.js`, `CARRIERA`,
   schermate in `carriera-vista.js`). Atleta con nome, cognome, ruolo, mano, numero e nazionale; 18 anni; 62 nelle tre statistiche
@@ -66,8 +70,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   valutazione; gli altri hanno statistiche stimate per ruolo dal livello del club (`57 + (livello − 60) × 0,72` più il profilo del
   ruolo, come `rosaSupplementare`), mano destra, nessun valore inventato per il singolo. Livello: 68 alla prima della A1 2025-26, −1
   a posizione, 56 alle neopromosse; in Champions 67/65/63/61 per posizione nel girone; vale il più alto. Forza del club =
-  1,298 × valutazione dei 14 − 19,4 (retta delle nazionali), fra 55 e 95. Aspetto dei giocatori dalla loro nazionalità; costume con
-  lo stemma del club (colore, triangolo, cerchio e sigla) nell’atlante delle bandiere 1024 × 1024 (6 × 9 celle). Hannover senza rosa
+  1,298 × valutazione dei 14 − 19,4 (retta delle nazionali), fra 55 e 95. Le divise documentate hanno la propria stampa. Per gli altri club l’atlante condiviso da 1024 × 1024 conserva lo stemma del gioco. Hannover senza rosa
   pubblicata: 3 nomi veri dalla nazionale tedesca e posti «Waspo N» (`senzaNome`) da completare. `squadre` resta solo le 24 nazionali
   (partita singola, Mondiali ed Europei invariati); `squadra(codice)` e `tutti(codice)` valgono anche per i club.
 - Serie A1 (`COMPETIZIONI.a1`, formato `campionato`): andata e ritorno con il metodo del cerchio, 26 giornate e 182 gare; niente pareggi,

@@ -26,6 +26,22 @@ export const CAPELLI = { nero: [0.06, 0.045, 0.035], castano_scuro: [0.15, 0.095
 export const BARBE = ['nessuna', 'barba_leggera', 'barba_corta', 'barba_piena', 'baffi', 'pizzetto'];
 export const PELURIA = ['glabro', 'petto', 'petto_addome', 'diffusa', 'arti'];
 export const CORPORATURE = ['snello', 'atletico', 'robusto'];
+export const TATUAGGI = ['nessuno','onda','bussola','ancora','fulmine','montagna','fasce'];
+export const ZONE_TATUAGGIO = ['braccio_sinistro','braccio_destro','petto_sinistro','petto_destro','schiena'];
+// Accetta anche le schede con il solo motivo attivo. Ogni zona ha al massimo un disegno.
+export function tatuaggiAtleta(aspetto){
+  const disegni={};
+  for(const zona of ZONE_TATUAGGIO){
+    const motivo=aspetto.tatuaggi?.[zona];
+    if(TATUAGGI.indexOf(motivo)>0) disegni[zona]=motivo;
+  }
+  const zona=aspetto.posizioneTatuaggio??'braccio_sinistro', motivo=aspetto.tatuaggio;
+  if(ZONE_TATUAGGIO.includes(zona)&&TATUAGGI.includes(motivo)){
+    if(motivo==='nessuno') delete disegni[zona];
+    else disegni[zona]=motivo;
+  }
+  return disegni;
+}
 export const OCCHI = ['marroni', 'nocciola', 'verdi', 'azzurri', 'grigi'];
 // Albedo lineare della corona pigmentata. Luce e riflessi sono quelli della vasca.
 const TINTE_IRIDE = { marroni:[.114,.050,.022], nocciola:[.335,.178,.050], verdi:[.162,.258,.135],
@@ -68,11 +84,16 @@ function identitaVisiva(g,id) {
 
 const altezzaValida = cm => Number.isFinite(cm) && cm>=140 && cm<=235;
 const scalaDaCm = cm => Math.min(1.15,Math.max(.85,cm/192));
+const scalaScelta = cm => Math.min(220,Math.max(160,cm))/192;
+const morfologiaValida = o => o && altezzaValida(o.altezza) && Number.isFinite(o.peso) && o.peso>0
+  && ['spalle','vita','volume','definizione'].every(k=>Number.isFinite(o[k]) && Math.abs(o[k])<=1);
 
 // Nei vecchi profili il disegno comprimeva la differenza di statura al 60%.
 // I centimetri documentati permettono di recuperare anche gli estremi tagliati.
 export function scalaStatura(p) {
   if(!p) return 1;
+  const statura=p.sourceMetadata?.heightScale;
+  if(statura?.tipo==='personalizzato' && Number.isFinite(statura.valore)) return scalaScelta(statura.valore);
   if(p.appearanceVersion===1 || p.appearanceVersion===2){
     const fonte=p.sourceMetadata?.heightScale;
     if(fonte?.tipo==='verified'){
@@ -176,16 +197,18 @@ export function profiloVisivo(g, codice) {
   const r = generatore(`${identita}|aspetto|v1|0`);
   const gr = GRUPPO[codice] || 'mista', D = g.aspetto || {}, fonte = D.fonte || 'documentato';
   const meta = {};
+  const personalizzato=g.carriera&&D.fonte==='editor carriera';
+  const tipoFonte=personalizzato?'personalizzato':'verified';
   let alt=Number(g.altezza);
   const misurata=altezzaValida(alt);
-  if(misurata) meta.heightScale={tipo:'verified',da:'altezza',valore:alt};
+  if(misurata) meta.heightScale={tipo:tipoFonte,da:'altezza',valore:alt};
   else {
     // Un valore corrotto in una vecchia scheda non deve risorteggiare i colori.
     const statura=g.altezza?generatore(`${identita}|statura`):r;
     alt=Math.round(192+(statura()+statura()+statura()-1.5)*12);
     meta.heightScale={tipo:'generated'};
   }
-  const heightScale=scalaDaCm(alt);
+  const heightScale=personalizzato&&misurata?scalaScelta(alt):scalaDaCm(alt);
   // corporatura: dall'indice peso/altezza se c'è il peso, altrimenti generata
   let bodyBuild;
   if (g.peso && misurata) { const bmi = g.peso / (g.altezza / 100) ** 2; bodyBuild = bmi < 25.5 ? 'snello' : bmi > 28.5 ? 'robusto' : 'atletico'; meta.bodyBuild = { tipo: 'derived', da: ['altezza', 'peso'], indice: Math.round(bmi * 10) / 10 }; }
@@ -193,15 +216,15 @@ export function profiloVisivo(g, codice) {
   // pelle
   const nomePelle=typeof D.pelle==='string'?D.pelle.trim().toLowerCase().replace(/[_-]+/g,' '):'';
   let skinTone;
-  if (PELLI.includes(nomePelle)) { skinTone = PELLI.indexOf(nomePelle); meta.skinTone = { tipo: 'verified', fonte }; }
+  if (PELLI.includes(nomePelle)) { skinTone = PELLI.indexOf(nomePelle); meta.skinTone = { tipo: tipoFonte, fonte }; }
   else { skinTone = pesca(r, P_PELLE[gr]); meta.skinTone = { tipo: 'generated', da: 'nazionalità' }; }
   // capelli (colore e taglio)
   let hairColor;
-  if (D.capelli && CAPELLI_DOC[D.capelli]) { hairColor = CAPELLI_DOC[D.capelli]; meta.hairColor = { tipo: 'verified', fonte }; }
+  if (D.capelli && CAPELLI_DOC[D.capelli]) { hairColor = CAPELLI_DOC[D.capelli]; meta.hairColor = { tipo: tipoFonte, fonte }; }
   else { hairColor = pescaChiave(r, P_CAPELLI[gr]); meta.hairColor = { tipo: 'generated', da: 'nazionalità' }; }
   const taglioNoto=D.taglio||(D.capelli==='calvo'?'rasato':null);
   const hairStyle=taglioNoto||taglioGenerato(identita);
-  meta.hairStyle=taglioNoto?{tipo:'verified',fonte}:{tipo:'generated'};
+  meta.hairStyle=taglioNoto?{tipo:tipoFonte,fonte}:{tipo:'generated'};
   // barba
   const indiceBarba=BARBE.indexOf(D.barba);
   // Il generatore storico consumava un'estrazione anche per i baffi che
@@ -211,21 +234,46 @@ export function profiloVisivo(g, codice) {
   if(indiceBarba<0 && TAGLI_BARBA[estratta]){
     beardStyle=pescaChiave(generatore(`${identita}|taglio-barba|v2`),TAGLI_BARBA[estratta]);
   }
-  meta.beardStyle=indiceBarba>=0 ? {tipo:'verified',fonte} : {tipo:'generated'};
+  meta.beardStyle=indiceBarba>=0 ? {tipo:tipoFonte,fonte} : {tipo:'generated'};
   // Colore leggibile nei primi piani.
   let eyeColor;
-  if (D.occhi) { eyeColor = D.occhi; meta.eyeColor = { tipo: 'verified', fonte }; }
+  if (D.occhi) { eyeColor = D.occhi; meta.eyeColor = { tipo: tipoFonte, fonte }; }
   else { eyeColor = OCCHI[pesca(r, P_OCCHI[gr])]; meta.eyeColor = { tipo: 'generated', da: 'nazionalità' }; }
   meta.formaViso={tipo:'generated'};
-  const forma=formaAtleta(identita,bodyBuild,meta.bodyBuild.indice);
-  const fisico=fisicoAtleta(identita,g.ruolo,meta.bodyBuild.indice,bodyBuild);
+  // Per i giocatori reali restano le proporzioni tarate sulle misure documentate.
+  // Una misura dell'editor varia per ogni chilo, anche agli estremi del cursore.
+  const indiceBase=personalizzato?26:meta.bodyBuild.indice;
+  const forma=formaAtleta(identita,bodyBuild,indiceBase);
+  const fisico=fisicoAtleta(identita,g.ruolo,indiceBase,bodyBuild);
+  const origine=personalizzato&&morfologiaValida(D.morfologiaOrigine)?D.morfologiaOrigine:null;
+  let gonfiaScelta;
+  if(personalizzato&&misurata&&Number.isFinite(g.peso)){
+    const indiceOrigine=origine?origine.peso/(origine.altezza/100)**2:26;
+    const scarto=g.peso/(alt/100)**2-indiceOrigine;
+    // Un indice di massa superiore o inferiore di 7 punti percorre il 71% della
+    // distanza residua dal limite della mesh. L'avvicinamento non ha un gradino.
+    const massa=scarto/Math.hypot(7,scarto);
+    const adatta=base=>base+massa*(massa<0?1+base:1-base);
+    const rilievoBase=origine?(indiceOrigine>28.5?.003:0):.001;
+    gonfiaScelta=rilievoBase+massa*(massa<0?rilievoBase:.003-rilievoBase);
+    forma[3]=adatta(origine?.spalle??forma[3]);
+    fisico[0]=adatta(origine?.vita??.88*fisico[0]);
+    fisico[1]=adatta(origine?.volume??.88*fisico[1]);
+  }
   meta.fisico={tipo:'generated',da:Number.isFinite(meta.bodyBuild.indice)?['ruolo','altezza','peso']:['ruolo','corporatura generata']};
+  if(Number.isFinite(D.definizione)){
+    fisico[2]=origine&&Math.round(100*origine.definizione)===D.definizione?origine.definizione:Math.max(-1,Math.min(1,D.definizione/100));
+    meta.definizione={tipo:'personalizzato',fonte};
+  }
   const coloreArcata=CAPELLI_DOC[D.sopracciglia];
-  meta.tintaSopracciglia=coloreArcata?{tipo:'verified',fonte}:{tipo:'generated',da:'colore dei capelli'};
+  meta.tintaSopracciglia=coloreArcata?{tipo:tipoFonte,fonte}:{tipo:'generated',da:'colore dei capelli'};
   const peliCorpo=peluriaAtleta(identita,D.peluria);
-  meta.bodyHair=PELURIA.includes(D.peluria)?{tipo:'verified',fonte}:{tipo:'generated'};
+  meta.bodyHair=PELURIA.includes(D.peluria)?{tipo:tipoFonte,fonte}:{tipo:'generated'};
   meta.sfumaturaPelle={tipo:'generated',da:'classe di carnagione'};
+  const tatuaggi=tatuaggiAtleta(D);
+  const posizioneTatuaggio=ZONE_TATUAGGIO.includes(D.posizioneTatuaggio)?D.posizioneTatuaggio:'braccio_sinistro';
   return { playerId: id, modelBaseId: MODELLO_BASE, appearanceVersion: VERSIONE_ASPETTO, heightScale, bodyBuild, skinTone, sfumaturaPelle:sfumaturaPelle(identita), eyeColor, hairColor, hairStyle, beardStyle, ...peliCorpo, forma,
+    ...(gonfiaScelta!=null?{gonfiaScelta}:{}), tatuaggi, posizioneTatuaggio, tatuaggio:tatuaggi[posizioneTatuaggio]??'nessuno',
     fisico, sopracciglia:sopraccigliaAtleta(identita), tintaSopracciglia:tintaSopracciglia(identita,coloreArcata||hairColor), sourceMetadata: meta };
 }
 
@@ -247,8 +295,9 @@ export function valoriDisegno(p) {
   // sul torace si sommano larghezza delle spalle, coste e muscoli.
   const [mandibola,zigomi,naso,spalle]=p.forma??formaAtleta(p.playerId,p.bodyBuild,p.sourceMetadata?.bodyBuild?.indice);
   const [vita,muscoli,definizione]=p.fisico??fisicoAtleta(p.playerId,undefined,p.sourceMetadata?.bodyBuild?.indice,p.bodyBuild);
-  return { ciocche:lunghezzaCiocche(p), peluria, tono: tonoPelleProfilo(p), capelli: CAPELLI[p.hairColor] || CAPELLI.castano, barba: Math.max(0,BARBE.indexOf(p.beardStyle)),
-    gonfia: p.bodyBuild==='robusto' ? .003 : 0, scala: scalaStatura(p),
+  return { tatuaggi:p.tatuaggi??tatuaggiAtleta(p), tatuaggio:p.tatuaggio??'nessuno', posizioneTatuaggio:p.posizioneTatuaggio??'braccio_sinistro',
+    ciocche:lunghezzaCiocche(p), peluria, tono: tonoPelleProfilo(p), capelli: CAPELLI[p.hairColor] || CAPELLI.castano, barba: Math.max(0,BARBE.indexOf(p.beardStyle)),
+    gonfia: p.gonfiaScelta??(p.bodyBuild==='robusto' ? .003 : 0), scala: scalaStatura(p),
     forma:[mandibola,zigomi,naso,spalle*(spalle<0 ? .12 : .52)],
     fisico:[vita*(vita<0 ? .23 : .47),muscoli*(muscoli<0 ? .17 : .43),definizione],
     iride:TINTE_IRIDE[p.eyeColor]??TINTE_IRIDE.marroni, sopracciglia:p.sopracciglia??sopraccigliaAtleta(p.playerId),

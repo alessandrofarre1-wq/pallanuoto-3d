@@ -1,3 +1,4 @@
+import { fontiDivise } from './crediti-divise.js';
 import { sezioniSport } from './crediti-sport.js';
 
 const progetto = 'https://github.com/alessandrofarre1-wq/pallanuoto-3d/blob/main/';
@@ -100,7 +101,7 @@ const produzione = [
 ];
 
 const perArgomento = new Map();
-for (const { titolo, voci } of [...sezioniSport, ...produzione]) {
+for (const { titolo, voci } of [...sezioniSport, ...produzione, ...fontiDivise]) {
   if (!perArgomento.has(titolo)) perArgomento.set(titolo, []);
   perArgomento.get(titolo).push(...voci);
 }
