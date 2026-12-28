@@ -158,16 +158,26 @@ Dal terzo video della difesa: chi è disteso e prova a rubare la palla si butta.
 
 Prova `npm run affondo`.
 
-## Due mani fuori dall’acqua e ritorno a dorso (v2.43)
+## Due mani fuori dall’acqua e ritorno a dorso (v2.43, dalla v2.46 solo sul centroboa)
 
 Dal quarto e dal settimo video della difesa. Solo disegno: distanza, falli e riuscita del contrasto non cambiano.
 
 - **Si avvicina a due mani** (`DUEMANI_VIDEO`, clip `duemani`, `avvicinaVideo` in `grafica/pose.js`): chi difende, fra 3 e 1,9 m da chi ha la palla, che gli va incontro da almeno un decimo di secondo e ce l’ha davanti, lascia lo stile libero. Gambate a rana, un braccio avanti e l’altro alto (quello che sceglie il muro), tutti e due fuori dall’acqua: così non è fallo. Una gambata ogni 1,1 m di strada. A 1,45 m, quando non nuota più, si distende su di lui (v2.41). Non se l’altro nuota via, e mai contro il portiere.
-- **Torna a dorso** (`RITORNO_VIDEO`, clip `ritorno`): al fotogramma 20 dell’affondo, se l’avversario gli dà le spalle o la mano è rimasta a più di 75 cm dalla palla. Una bracciata sopra l’acqua, 30 cm indietro, ginocchia raccolte, un giro intero e di nuovo disteso davanti a lui. Dura 1,1 s, il doppio più svelto del video, come ha chiesto Ale.
+- **Torna a dorso** (`RITORNO_VIDEO`, clip `ritorno`): dalla v2.46 solo chi marca il centroboa, in pressing, quando è dietro di lui (`torna` in `marcaVideo`); gli altri dopo l’affondo si raccolgono e restano sull’uomo. Al fotogramma 20 dell’affondo, se l’avversario gli dà le spalle o la mano è rimasta a più di 75 cm dalla palla. Una bracciata sopra l’acqua, 30 cm indietro, ginocchia raccolte, un giro intero e di nuovo disteso davanti a lui. Dura 1,1 s, il doppio più svelto del video, come ha chiesto Ale.
 - **La testa** resta sull’uomo all’inizio e arriva prima delle spalle, senza che il collo giri più di quanto può.
 - **Se nel gioco riparte a nuoto** a metà giro, finisce di girarsi (un po’ più svelto) e poi nuota: prima busto e gambe si torcevano.
 
 Prova `npm run ritorno-dorso`.
+
+## Chi difende non fa giravolte (v2.46)
+
+Ale il 28/12: la giravolta per non perdere la marcatura non è efficace né bella; al massimo per chi marca il centroboa. Solo disegno (`GIRO_MARCA`, `fronteMarca` in `grafica/pose.js`): il fronte del gioco (`p.fx`, `p.fz`) resta quello, il corpo sceglie da che parte arrivarci.
+
+- **Vicino al suo uomo** (2,2 m, non a nuoto): non gli dà mai le spalle, si ferma al massimo di fianco (105 gradi) e per cambiare lato passa davanti a lui.
+- **Altrove**: ricorda per circa 2 secondi quanto si è già girato e fra le due parti prende quella con cui il giro totale è più piccolo. Tre mezzi giri dalla stessa parte non fanno più un giro intero.
+- **Quando non vale**: portiere, chi attacca, il marcatore nel duello al centro, chi esce.
+
+Prova `npm run senza-giravolte` (due partite vere: tempo di spalle, giri interi, nessuno scatto).
 
 ## Linea del passaggio e salto per intercettare (v2.44)
 

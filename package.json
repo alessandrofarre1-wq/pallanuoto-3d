@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.45.0",
+  "version": "2.46.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -238,6 +238,7 @@
     "difesa-distesa": "node tests/difesa-distesa-v241.mjs",
     "affondo": "node tests/affondo-v242.mjs",
     "ritorno-dorso": "node tests/ritorno-v243.mjs",
+    "senza-giravolte": "node tests/senza-giravolte-v246.mjs",
     "salto-linea": "node tests/salto-linea-v244.mjs",
     "sposta": "node tests/sposta-v245.mjs",
     "guardia-alta": "node tests/guardia-alta-v224.mjs",

@@ -213,6 +213,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // Rotazione continua: remata rapida in verticale e curva breve da distesi, senza scatti di orientamento.
   if(p.cinqueCambio){tfx=p.cinqueCambio.altro.x-p.x;tfz=p.cinqueCambio.altro.z-p.z;}
   const ang=Math.atan2(p.fz,p.fx), dest=Math.atan2(tfz,tfx);
+  p.fronteVoluto=dorso||fianco?null:dest;      // v2.46: dove finirà di girarsi. Lo legge solo il disegno di chi marca (fronteMarca, pose.js), per scegliere da che parte girare
   let diff=dest-ang; while(diff>Math.PI) diff-=2*Math.PI; while(diff<-Math.PI) diff+=2*Math.PI;
   if(p.giroRuotaPossT===game.possT&&p.giroRuotaUntil>game.time&&p.turnedUntil>game.time&&Math.abs(diff)>Math.PI-.25&&p.giroVerso)diff=Math.abs(diff)*p.giroVerso;
   const o=p.oriz||0, veloce=clamp(sp/1.4,0,1);

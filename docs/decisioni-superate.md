@@ -1,3 +1,11 @@
+## v2.46 — Il giro a dorso di chi difende lo facevano tutti
+
+- Dalla v2.43 chi mancava la palla con l’affondo faceva una bracciata a dorso e un giro intero, chiunque marcasse. Ale il 28/12: «sugli altri giocatori in difesa non la vedo una soluzione efficace e bella da vedere». Ora lo fa solo chi marca il centroboa in pressing (non a zona né a M) ed è rimasto dietro di lui. La scena di `ritorno-dorso` è la stessa: per il marcatore del centroboa chiede il giro come prima, per un altro difensore chiede che non si giri.
+- Il corpo disegnato di chi difende seguiva sempre il fronte del gioco, che gira dalla parte più corta. Ora sceglie da che parte girarsi (`fronteMarca`); il fronte del gioco non cambia.
+- `alza-video-v193`: chi si è appena alzato e si sposta di lato da disteso ha la gamba quasi in orizzontale (v2.45); i suoi piedi si contano a parte, sempre a più di 8 cm sotto il pelo dell’acqua, come già in `marca-video`. Per tutti gli altri restano 20 cm.
+- **Provato e scartato**: vietare solo il passaggio alle spalle dell’uomo. Le giravolte restavano 9-11 al minuto, perché tre mezzi giri dalla stessa parte ne fanno uno intero; serve anche ricordare quanto si è già girato.
+- **Provato e scartato**: fermare il corpo di fianco all’uomo appena il gioco vuole girarlo di spalle. Chi si sposta indietro restava più dritto; ora segue il gioco finché può.
+
 ## v2.45 — Chi difende disteso pedalava sul posto anche mentre si spostava
 
 - Nelle v2.41-v2.44 la posa di chi è disteso era la stessa da fermo e in movimento, busto a 42-47 gradi e un giro di gambe solo un po’ più svelto. Ora si distende secondo dove va e di lato le gambe sono quelle del video.
