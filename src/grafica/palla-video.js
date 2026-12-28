@@ -142,7 +142,7 @@ export function preparaPallaVideo(R,C){
   for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
   return {alza:preparaAlza(nodi),nodi,pose:q(),altra:q(),terza:q(),disteso:0,alto:0,suo:0,via:9,lato:1,latoDa:0,avantiPressa:0,affondo:-1,affondoPeso:0,affondoDi:0,ritorno:-1,arrivata:9,anuoto:0,linea:0,passaLato:false,salto:null,saltaAlto:false,incontroDa:0,affondoMano:new THREE.Vector3(),da:q(),gioco:q(),fisse:q(),viva:1,mondo:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),daOrma:new Float32Array(6),
-    chi:null,scheda:null,stato:null,f:0,mix:1,psi:0,resto:0,peso:0,gambe:0,anche:0,protetta:0,avanti:0,pompa:1,fase:0,mani:[1,1],tocca:[new THREE.Vector3(),new THREE.Vector3()],toccaV:[new THREE.Vector3(),new THREE.Vector3()],gomiti:[{asse:new THREE.Vector3(),vivo:false},{asse:new THREE.Vector3(),vivo:false}],su:0,sale:0,quota:0,rema:0};
+    chi:null,scheda:null,stato:null,f:0,mix:1,psi:0,resto:0,peso:0,gambe:0,anche:0,protetta:0,avanti:0,pompa:1,fase:0,mani:[1,1],tocca:[new THREE.Vector3(),new THREE.Vector3()],toccaV:[new THREE.Vector3(),new THREE.Vector3()],gomiti:[{asse:new THREE.Vector3(),vivo:false},{asse:new THREE.Vector3(),vivo:false}],su:0,sale:0,quota:0,rema:0,collo:0};
 }
 // Mescola due pose. La mano si mescola rispetto al suo avambraccio: ognuno per la sua strada, a metà il polso si piegava fino a 140 gradi.
 const mani=[new THREE.Quaternion(),new THREE.Quaternion()];
@@ -359,7 +359,7 @@ export function gambeSotto(R,sullaClip=false){
 }
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false,carica=false,duemani=null,salta=null}={}){
   const C=R.corpo,s=C?.pallaVideo,V=PALLA_VIDEO,K=CATENA_VIDEO,W=RACCOGLIE_VIDEO,A=ALTA_VIDEO;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.soloGambe=false;s.sotto=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.breve=s.arrivava=false;s.sale=s.cede=0;s.disteso=s.alto=s.suo=s.avantiPressa=s.linea=0;s.passaLato=false;s.salto=null;s.affondo=s.ritorno=-1;s.anuoto=0;s.affondoPeso=0;s.via=9;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.soloGambe=false;s.sotto=0;s.collo=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.breve=s.arrivava=false;s.sale=s.cede=0;s.disteso=s.alto=s.suo=s.avantiPressa=s.linea=0;s.passaLato=false;s.salto=null;s.affondo=s.ritorno=-1;s.anuoto=0;s.affondoPeso=0;s.via=9;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
   const lato=p.mano==='S'?-1:1;
   // da che parte arriva la palla alta: di fianco dalla parte della mano la prende come nel quarto video, da davanti come nel primo
   let presa='prende',fianco=0;
@@ -530,7 +530,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
     nodo.osso.quaternion.copy(qp).multiply(aMeta(s.strada[nodo.index],s.gioco[nodo.index],qa,peg)).normalize();
   }
   // v2.44: con il braccio alto o su un fianco le spalle restano a pelo d'acqua ma la testa scendeva di 3 cm: il collo si raddrizza, come fa chi nuota a testa alta
-  const sulCollo=mov==='marca'?PRESSA_VIDEO.collo*ease(s.disteso)*(1-Math.max(0,s.affondoPeso))*peso:0,collo=O.testa.parent;
+  s.collo=verso(s.collo,mov==='marca'?ease(s.disteso)*(1-(s.affondo<0?0:s.affondoPeso)):0,dt/PRESSA_VIDEO.scende);const sulCollo=PRESSA_VIDEO.collo*ease(s.collo)*peso,collo=O.testa.parent;      // piano: gli altri movimenti non raddrizzano il collo
   if(sulCollo>0){R.g.updateWorldMatrix(true,true);u1.subVectors(O.testa.getWorldPosition(a),collo.getWorldPosition(b)).normalize();u2.copy(u1).lerp(SU,sulCollo).normalize();giraMondo(collo,direzioneMondo.setFromUnitVectors(u1,u2));}
   // la testa resta dritta e guarda dove guardava: la porta con un avversario vicino, la palla che arriva, il compagno a cui passa
   O.testa.parent.getWorldQuaternion(qp).invert();if(s.ritorno>=0)qt.premultiply(qf.setFromAxisAngle(SU,capoRitorno(s)*peso));O.testa.quaternion.copy(qp.multiply(qt)).normalize();
