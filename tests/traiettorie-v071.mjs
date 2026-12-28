@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import { latoTiroAlPortiere } from '../src/tiro-comando.js';
 import { profiloTraiettoria } from '../src/profili-traiettorie.js';
 import { P } from '../src/fisica-palla/parametri.js';
-import { FIRMA, FINTA_AMPIEZZA, FINTA_LATO, FINTA_RITMO, GIRO_TIRO, MIRA, PALOMBELLA, RESPINTA, RITMO_ATTACCO, TRAIETTORIE_TIRO as T, pesata } from '../src/taratura.js';
+import { FIRMA, FINTA_AMPIEZZA, FINTA_LATO, FINTA_RITMO, GIRO_TIRO, MIRA, PALOMBELLA, RESPINTA, RITMO_ATTACCO, TRAIETTORIE_TIRO as T, pesata,CARICHE } from '../src/taratura.js';
 import { FINTA_MOVIMENTO, cadenzaFinta } from '../src/finta-movimento.js';
 import { emettiSegnale, haOsservatori } from '../src/telecronaca/segnali.js';
 import { snapshotPlayer, snapshotShot } from '../src/telecronaca/contesto.js';
@@ -75,6 +75,8 @@ const contesto={ball,game,teams,allPlayers,clamp,dist,other,goalX,P,T,FIRMA,ALZA
   emettiSegnale,haOsservatori,snapshotPlayer,snapshotShot,
   // Scene di tiro senza fallo/autobattuta né circolazione precedente: le
   // relative regole sono coperte dalle suite ripresa/ritmo v0.94.
+  // v2.27: nessun difensore da aggirare in queste scene; il caso vero è in tests/aggira-muro-v227.mjs.
+  CARICHE,aggiraMuro:()=>false,
   tiroLiberoVietato:()=>false,controllaInterferenza:()=>false,penalitaRitorno:()=>0,registraCircolazione:()=>{},
   fintaDi:()=>({largo:.5}),firmaFinta:()=>({largo:.5,verso:'avanti',piegato:false}),versoFinta:()=>'avanti',profiloTraiettoria:o=>{profiloScelto=profiloTraiettoria(o);return profiloScelto;},velocitaDiLancio:H.velocitaDiLancio,rnd:()=>caso,gauss:()=>0,
   azioneAperta:()=>null,tipoDiTiro:()=> 'fuori',registraTiro:()=>{},registraTiroReplay:()=>{},paloCoperto:()=>0,postoPortiere:()=>0,manUp:()=>false,firma:()=>false};

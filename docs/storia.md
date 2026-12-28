@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.27 — Finte e tiro a rimbalzo attorno al braccio](versioni/v227-attorno-al-braccio.md).
 - [v2.26 — Ogni tiro si carica dietro la testa](versioni/v226-tiro-caricato.md).
 - [v2.25 — La girata di schiena da fuori e i giocatori con estro](versioni/v225-girata-di-schiena.md).
 - [v2.24 — Difensore e portiere mentre l’avversario tira](versioni/v224-difesa-sul-tiro.md).
