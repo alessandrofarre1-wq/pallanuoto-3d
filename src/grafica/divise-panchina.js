@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { atlanteSopracciglia } from './sopracciglia.js';
+import { atlanteSopracciglia, caricaSopracciglia } from './sopracciglia.js';
 import { formaAtletaGLSL } from './forma-atleta.js';
 import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
 
@@ -17,7 +17,10 @@ export const vestibilitaAccappatoio=`
   }`;
 let atletaPanchina;
 export function caricaAtletaPanchina() {
-  atletaPanchina ??= new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/panchina-atleta.glb?anatomia=1').catch(errore=>{
+  atletaPanchina ??= Promise.all([
+    new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/panchina-atleta.glb?anatomia=1'),
+    caricaSopracciglia(),
+  ]).then(([atleta])=>atleta).catch(errore=>{
     atletaPanchina=null;
     console.warn('Caricamento atleta in panchina',errore);
     return null;
@@ -133,7 +136,7 @@ export function creaDivisePanchina(atleta,bandiere) {
       Object.assign(sh.uniforms,{
         basiViso:{value:basiViso},basiBusto:{value:basiBusto},
         trattiSopracciglia:{value:sopracciglia},tinteSopracciglia:{value:tinteSopracciglia},fisici:{value:fisici},
-        uAtlanteSopracciglia:{value:atlanteSopracciglia()},
+        uAtlanteSopracciglia:{value:atlanteSopracciglia},
         tessutoPanca:tessuto,toppaPanca:stemma,bandierePanca:{value:bandiere},atletaPanca:{value:modelli[dettaglio].pelle},
         rugositaVeste:{value:stoffa.roughness},manicheLunghe:{value:abito==='accappatoio'},
         numeriPanca:{value:numeri},calottaPanca:calotta,testoPanca:inchiostro,

@@ -9,7 +9,7 @@ import FUMETTO from './modelli/pallanuotista.js';
 import riservaIndici from './modelli/riserva-indici.json';
 import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
-import { atlanteSopracciglia } from './sopracciglia.js';
+import { atlanteSopracciglia, caricaSopracciglia } from './sopracciglia.js';
 import { formaAtletaGLSL } from './forma-atleta.js';
 import { preparaLuceGomito, raccordaShaderGomito } from './gomito-atleta.js';
 import { preparaMani } from './mani.js';
@@ -28,11 +28,12 @@ export let modelloPronto=false;
 // Il corpo di tutti i giocatori è il pallanuotista del concept (modelli/pallanuotista.glb): un solo modello, ricolorato per
 // squadra, numero e tono della pelle. Se non si carica restano i manichini semplici di modello.js.
 let baseF=null;
-new GLTFLoader().load(FUMETTO.url,g=>{
+new GLTFLoader().loadAsync(FUMETTO.url).then(async g=>{
+  await caricaSopracciglia();
   preparaFumetto(g.scene);
   for(const f of inAttesa) f();
   inAttesa.length=0; modelloPronto=true;
-},undefined,e=>console.error('Modello dei giocatori non caricato: restano i manichini semplici',e));
+}).catch(e=>console.error('Modello dei giocatori non caricato: restano i manichini semplici',e));
 // pelle: cinque toni (moltiplicano il colore dell'immagine solo sulla pelle), scelti dal giocatore
 const TONI=[[1,1,1],[1.04,0.96,0.9],[0.86,0.72,0.6],[0.62,0.47,0.36],[0.42,0.3,0.23]].map(t=>new THREE.Vector3(...t));
 function preparaFumetto(scena){
@@ -93,7 +94,7 @@ function attaccaFumetto(R,colori,num,seme){
   // disperde in profondità; le parti emerse conservano la luce della sala.
   if(R.pregara)mat.defines.ASSORBIMENTO_RIPRESA='2.8';
   const u={ uCal:{value:new THREE.Color()}, uCos:{value:new THREE.Color()}, uCostumi:{value:atlanteCostumi}, uBandiera:{value:new THREE.Vector4()}, uTono:{value:TONI[seme%TONI.length].clone()}, uLuce:{value:FUMETTO.luceBlu},
-    uCapelli:{value:new THREE.Vector3(0.15,0.095,0.06)}, uBarba:{value:0}, uGonfia:{value:0}, uFisicoAtleta:{value:new THREE.Vector3()}, uTintaSopracciglia:{value:new THREE.Vector3(.15,.095,.06)}, uFormaAtleta:{value:new THREE.Vector4(0,0,0,0)}, uIride:{value:new THREE.Vector3(.042,.029,.016)}, uSopracciglia:{value:new THREE.Vector2()}, uAtlanteSopracciglia:{value:atlanteSopracciglia()} };      // aspetto del giocatore (src/aspetto.js)
+    uCapelli:{value:new THREE.Vector3(0.15,0.095,0.06)}, uBarba:{value:0}, uGonfia:{value:0}, uFisicoAtleta:{value:new THREE.Vector3()}, uTintaSopracciglia:{value:new THREE.Vector3(.15,.095,.06)}, uFormaAtleta:{value:new THREE.Vector4(0,0,0,0)}, uIride:{value:new THREE.Vector3(.042,.029,.016)}, uSopracciglia:{value:new THREE.Vector2()}, uAtlanteSopracciglia:{value:atlanteSopracciglia} };      // aspetto del giocatore (src/aspetto.js)
   mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,u);
     sh.vertexShader=preparaLuceGomito(raccordaShaderGomito(sh.vertexShader),baseF.indiciBraccia).replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float cavitaAtleta; uniform vec4 uFormaAtleta; uniform vec3 uFisicoAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+formaAtletaGLSL)
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvZona=_zona; vNum=_numero; vQuota=position.y; vBocca=_bocca; vCavita=cavitaAtleta; vRiposo=position;')
