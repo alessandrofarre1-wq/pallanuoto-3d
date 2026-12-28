@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { aggiornaCioccheInquadratura } from './ciocche-atleta.js';
 
 // Il corpo completo rimane nella scena. Cambia soltanto il limite usato dal
 // normale frustum culling di Three, senza scorrere i vertici deformati ogni frame.
@@ -198,7 +199,7 @@ function numeroIstanze(o, geometria) {
  * Include sfondo, gruppi, drawRange, istanze e doppio passaggio trasparente.
  * Il riflesso dell'acqua non esegue altri render sul profilo iPhone (DPR <= 1.5).
  */
-export function stimacostoScena(scene, camera, { escludi = new Set() } = {}) {
+export function stimacostoScena(scene, camera, { escludi = new Set(), altezzaCSS = globalThis.innerHeight } = {}) {
   scene.updateMatrixWorld();
   camera.updateWorldMatrix(true, false);
   proiezione.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -227,6 +228,9 @@ export function stimacostoScena(scene, camera, { escludi = new Set() } = {}) {
   }
   function visita(o) {
     if (o.visible === false || escludi.has(o) || o.userData.pubblico3D || o.userData.panchina3D) return;
+    // La stima e il render devono usare gli stessi indici, anche dopo un cambio
+    // o dopo che il replay ha ripristinato il taglio di capelli del giocatore.
+    if (o.userData.cioccheAtleta && altezzaCSS>0) aggiornaCioccheInquadratura(o,camera,altezzaCSS);
     if (o.layers.test(camera.layers) && (o.isMesh || o.isSprite || o.isLine || o.isPoints) && interseca(o, camera)) {
       if (Array.isArray(o.material)) {
         for (const gruppo of o.geometry?.groups || []) aggiungi(o, o.material[gruppo.materialIndex], gruppo);

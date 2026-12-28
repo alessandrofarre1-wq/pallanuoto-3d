@@ -42,6 +42,7 @@ const altezze=[171,192,205].map(altezza=>profiloVisivo({id:'statura',altezza},'I
 for(const [i,cm] of [171,192,205].entries()){
   const scala=valoriDisegno(altezze[i]).scala;
   assert.equal(scala,cm/192);
+  assert.equal(profiloVisivo({id:'statura',altezza:String(cm)},'ITA').heightScale,scala);
   const scalaPrecedente=Math.max(.95,Math.min(1.05,1+(cm-192)/192*.6));
   assert.equal(valoriDisegno({...altezze[i],appearanceVersion:2,heightScale:scalaPrecedente}).scala,scala);
 }

@@ -103,7 +103,13 @@ function simula({riserva,foto}){
       H.imposta('visuale',modo);
       for(let i=0;i<60;i++) passo(i===59);
       const {calls,triangles}=R.info.render;
-      viste.push({modo,calls,triangles,livello:H.ambiente().folla.profilo,corpi:H.allPlayers.filter(p=>p.mesh.corpo).length});
+      const ciocche=H.allPlayers.map(p=>p.mesh.corpo.u.uCiocche);
+      const tagli=ciocche.map(u=>u.value);
+      for(const u of ciocche) u.value=2;
+      R.info.reset();H.__ridisegna();
+      const tutteLunghe={calls:R.info.render.calls,triangles:R.info.render.triangles};
+      ciocche.forEach((u,i)=>{u.value=tagli[i];});
+      viste.push({modo,calls,triangles,tutteLunghe,livello:H.ambiente().folla.profilo,corpi:H.allPlayers.filter(p=>p.mesh.corpo).length});
     }
   }
   const dpr=R.getPixelRatio();
@@ -129,7 +135,7 @@ try{
   browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const risultati={};
   let riferimento;
-  for(const modo of ['auto','fluida','bilanciata','alta']){
+  for(const modo of ['alta','auto','fluida','bilanciata']){
     const page=await browser.newPage({viewport,hasTouch:true,isMobile:true,deviceScaleFactor:2});
     const errori=[];
     page.on('pageerror',e=>errori.push(e.message));
@@ -185,7 +191,10 @@ try{
     if(modo==='alta'){
       risultati[modo].viste=r.viste;
       assert.equal(r.viste.length,4);
-      for(const v of r.viste) assert(v.calls>0 && v.calls<100 && v.triangles>0 && v.triangles<150000 && v.corpi===14 && v.livello==='alta',JSON.stringify(v));
+      for(const v of r.viste){
+        assert(v.corpi===14 && v.livello==='alta',JSON.stringify(v));
+        for(const quadro of [v,v.tutteLunghe]) assert(quadro.calls>0 && quadro.calls<100 && quadro.triangles>0 && quadro.triangles<150000,JSON.stringify(v));
+      }
     }
     risultati[modo].arena=r.campioni.filter(c=>c.fase==='diretta').at(-1);
     assert(risultati[modo].arena.spettatori>0,'Pubblico 3D presente in Arena');
