@@ -255,11 +255,11 @@ function applicaCamera(dt,arcade,AR,stato=game){
   } else {
     const q=quadro||inseguiTV(ball,{portrait:camera.aspect<1,piccolo,touch:TOUCH,
       scatto:stato.scattando||stato.state==='countdown',apertura:camLargo,segnale:mostraArbitro});
-    // v1.64: il quadro della TV è già ammorbidito. Il secondo raccordo serve solo quando cambia chi lo calcola (scatto iniziale, uscita dal
+    // v1.64: il quadro della TV è già ammorbidito. Il secondo raccordo serve solo quando cambia chi lo calcola (uscita dal
     // rigore, verticale): lo scarto di quel momento si riassorbe, poi la camera è esattamente dove la vuole la regia. Prima restava
     // sempre acceso e la teneva in ritardo di un terzo di secondo.
     const tipo=visuale==='tv'?(quadro?'ferma':'insegue'):visuale;
-    if(taglio)raccordoTV.peso=0;
+    if(taglio || stato.state==='countdown')raccordoTV.peso=0;
     else if(tipo!==raccordoTV.tipo){
       raccordoTV.peso=1;raccordoTV.pos.copy(camPos).sub(_cv.fromArray(q.pos));raccordoTV.look.copy(camLook).sub(_cv.fromArray(q.look));raccordoTV.fov=camera.fov-q.fov;
     }

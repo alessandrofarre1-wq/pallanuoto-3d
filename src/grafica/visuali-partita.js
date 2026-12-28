@@ -164,10 +164,14 @@ function larghezzaAzione(game,ball){
   return z;
 }
 function quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova){
-  if(aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando){ r.tv=null; return null; }
+  if(aspect<1||game.state==='menu'){ r.tv=null; return null; }
+  const contesa=game.state==='countdown'||game.scattando;
   const T=TV_FERMA,M=misuraTV(r,aspect,altezza,alto,basso),z=larghezzaAzione(game,ball);
-  if(nuova||!r.tv)r.tv={x:{x:0,v:0},z:{x:M.ampio.cz,v:0},d:{x:M.ampio.d,v:0},largo:0,ampio:true,soglia:T.stringi,verso:0,meta:0};
-  const S=r.tv,t=game.possTeam,passa=ball.state==='flight'&&ball.kind==='pass';
+  // Dal primo fotogramma del tempo la TV larga contiene le due linee di fondo.
+  // Il fischio e la presa a metà vasca appartengono alla stessa inquadratura.
+  if(nuova||!r.tv||(contesa&&!r.tv.contesa))r.tv={x:{x:0,v:0},z:{x:M.ampio.cz,v:0},d:{x:M.ampio.d,v:0},largo:0,ampio:true,soglia:T.stringi,verso:0,meta:0};
+  r.tv.contesa=contesa;
+  const S=r.tv,t=contesa?null:game.possTeam,passa=ball.state==='flight'&&ball.kind==='pass';
   // Nel fallo in attacco la palla torna dal lato del battitore: si guarda subito là. Su un passaggio conta dove arriva.
   const contro=game.rimessaLaterale?.tipo==='controfallo'?game.rimessaLaterale.punto:null;
   const x=contro?contro.x:passa&&ball.target?ball.target.x:ball.x;

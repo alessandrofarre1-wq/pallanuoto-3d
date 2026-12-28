@@ -163,7 +163,19 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]]){
   game.state='play';const iniziale=inquadraPartita(r,'porta',s).pos.slice();
   teams[0].dir=-1;teams[1].dir=1;assert.deepEqual(inquadraPartita(r,'porta',s).pos,iniziale);
   game.state='countdown';assert.equal(asse(inquadraPartita(r,'porta',s)),-1,'guarda la vasca dal nuovo lato fisico');
-  assert.equal(inquadraPartita(r,'tv',s),null);
+  game.possTeam=null;game.scattando=true;
+  Object.assign(ball,{state:'free',holder:null,target:null,kind:null,x:0,y:.11,z:0});
+  const tvLarga=()=>inquadraPartita(r,'tv',s);
+  const linea=structuredClone(tvLarga());
+  for(const fondo of [-12.5,12.5])visibile(linea,s,fondo,.8,0);
+  game.state='play';
+  for(let i=0;i<180;i++){
+    game.time+=dt;
+    assert.deepEqual(tvLarga(),linea,'dal fischio allo scatto la TV mantiene il campo largo');
+  }
+  game.scattando=false;game.possT=game.time;game.possTeam=teams[0];
+  Object.assign(ball,{state:'held',holder:teams[0].players[1],x:.12,z:-.05});
+  assert.deepEqual(tvLarga(),linea,'anche la prima presa è dentro la stessa inquadratura');
 }
 // Tre giocatori davanti e due passaggi di fila (ala → appoggio arretrato →
 // opposto) nello stesso possesso: la porta attaccata deve restare un riferimento.

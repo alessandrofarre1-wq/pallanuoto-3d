@@ -43,6 +43,29 @@ try {
     await page.evaluate(()=>window.__pallanuoto.pausa());
     await clic('#esciPartita');
   }
+  async function verificaCameraAlVia() {
+    const prova=await page.evaluate(()=>{
+      const {game,ball,camera}=window.__pallanuoto;
+      const centro=camera.position.clone();
+      const proiettaCentro=()=>centro.set(0,.11,0).project(camera).clone();
+      // Il primo disegno del countdown applica l'inquadratura della partita.
+      window.avanzaImmaginiPregara(1,false,1000/60);
+      const riferimento=proiettaCentro(),fov=camera.fov;
+      let scartoPx=0,scartoFov=0,via=false;
+      for(let i=0;i<1000;i++){
+        window.avanzaImmaginiPregara(1,false,1000/60);
+        const punto=proiettaCentro();
+        scartoPx=Math.max(scartoPx,Math.hypot((punto.x-riferimento.x)*innerWidth/2,(punto.y-riferimento.y)*innerHeight/2));
+        scartoFov=Math.max(scartoFov,Math.abs(camera.fov-fov));
+        if(game.state==='play'&&game.scattando&&document.querySelector('#cronaca .tx b')?.textContent==='Via!')via=true;
+        if(ball.holder&&game.possTeam&&!game.scattando)break;
+      }
+      return {via,presa:!!ball.holder&&!!game.possTeam&&!game.scattando,scartoPx,scartoFov};
+    });
+    assert.ok(prova.via&&prova.presa,'Attraversa il fischio di apertura e arriva alla prima presa effettiva');
+    assert.ok(prova.scartoPx<.1&&prova.scartoFov<.001,
+      `Dal conto alla rovescia alla prima presa il centro si sposta di ${prova.scartoPx} px e il campo visivo di ${prova.scartoFov}°`);
+  }
   await impostazioni();
   await clic('#giocaConPregara');
   await page.waitForFunction(()=>{
@@ -232,11 +255,16 @@ try {
   const angolo=2*Math.acos(Math.min(1,Math.abs(primaCamera.rot.reduce((s,v,i)=>s+v*ultimaCamera.rot[i],0))));
   assert.ok(distanza<.1&&angolo<.01&&Math.abs(primaCamera.fov-ultimaCamera.fov)<.08,
     `Al passaggio alla contesa la camera è saltata di ${distanza.toFixed(2)} m e ${angolo.toFixed(3)} rad`);
+  await verificaCameraAlVia();
   await esci(); await impostazioni(); await clic('#giocaConPregara'); await clic('#pregaraSalta');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
-  await esci(); await impostazioni(); await clic('#goBtn');
+  await esci(); await impostazioni();
+  await page.evaluate(()=>window.__pallanuoto.scegliSquadre('RN09','CNA'));
+  await clic('#goBtn');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.game.state),'countdown');
   assert.equal(await page.evaluate(()=>window.__pallanuoto.pregara.stato()),null);
+  assert.deepEqual(await page.evaluate(()=>window.__pallanuoto.teams.map(t=>t.codice)),['RN09','CNA']);
+  await verificaCameraAlVia();
   assert.deepEqual(errors,[]);
   assert.deepEqual(audio,[],'Con telecronaca spenta la presentazione non scarica voci');
   if(foto)writeFileSync(join(foto,'misure.json'),JSON.stringify(misure,null,2)+'\n');

@@ -1,5 +1,7 @@
 ## v2.30 — Riscaldamento, segni regolamentari e stacco a fine tempo
 
+La TV seguiva il segnale dell’arbitro al fischio iniziale, poi si allargava alla prima presa. Ora apre il tempo direttamente sul campo largo e lo tiene fino al primo possesso.
+
 In precedenza l’abbigliamento degli spettatori era indipendente dalla squadra per cui tifavano. Ora la maglia identifica il settore e segue le due squadre in campo.
 
 I segni regolamentari erano parallelepipedi sovrapposti alla griglia. Adesso il pigmento segue la pietra o il legno della banchina. Nel riscaldamento il tiro inquadrato si chiudeva sulla mano del portiere. Ora il pallone entra dopo il contatto con l’incrocio.
