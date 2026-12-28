@@ -133,7 +133,7 @@ export function creaDivisePanchina(atleta,bandiere) {
       Object.assign(sh.uniforms,{
         basiViso:{value:basiViso},basiBusto:{value:basiBusto},
         trattiSopracciglia:{value:sopracciglia},tinteSopracciglia:{value:tinteSopracciglia},fisici:{value:fisici},
-        uAtlanteSopracciglia:{value:atlanteSopracciglia},
+        uAtlanteSopracciglia:{value:atlanteSopracciglia()},
         tessutoPanca:tessuto,toppaPanca:stemma,bandierePanca:{value:bandiere},atletaPanca:{value:modelli[dettaglio].pelle},
         rugositaVeste:{value:stoffa.roughness},manicheLunghe:{value:abito==='accappatoio'},
         numeriPanca:{value:numeri},calottaPanca:calotta,testoPanca:inchiostro,
