@@ -121,6 +121,7 @@ jobs:
       - run: npm run traiettorie
       - run: npm run tiro-visuale
       - run: npm run rig-mani
+      - run: npm run corpo-liscio
       - run: npm run rimesse
       - run: npm run rigori-regole
       - run: npm run limiti-disegno

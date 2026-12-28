@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.36 — Tutti i movimenti fluidi](versioni/v236-movimenti-fluidi.md).
 - [v2.35 — Corporature, capelli e dettagli del volto in vasca](versioni/v235-colori-del-volto.md).
 - [v2.34 · Gioca sulla TV con il telefono o il gamepad](versioni/v234-gioca-sulla-tv.md)
 - [v2.33 — Controfallo e palla al portiere](versioni/v233-controfallo-portiere.md).

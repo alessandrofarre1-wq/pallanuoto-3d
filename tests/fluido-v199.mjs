@@ -36,12 +36,16 @@ assert.equal(esito.status,0,'la sonda dei movimenti arriva in fondo');
 const r=JSON.parse(fs.readFileSync(file,'utf8')),M=r.movimenti;
 // [che cosa, valore, numero della v1.98 (stessa partita, 240 s), soglia]
 // v2.00: soglie più strette per gomiti, ginocchia e piedi (prima 320, 130 e 75; in nuotata 330 e 60), dopo arti-lisci.js: i valori sono 69, 45, 25, 23 e 10
+// v2.36: dopo corpo-liscio.js i salti forti (tre volte tanto: oltre 3 m/s in un fotogramma per testa e bacino, 9 per gomiti e ginocchia, 13,5 per mani e piedi)
+// sono quasi spariti: 0,2 · 0,1 · 0,4 · 0 · 0 · 0 al minuto. Accanto alla soglia c'è il numero della v2.35 (240 s). Più strette anche le altre soglie
 const righe=[
-  ['salti della testa al minuto',r.salti.testa,133,40],
-  ['salti del bacino al minuto',r.salti.bacino,181,90],
-  ['salti dei gomiti al minuto',r.salti.gomito,508,130],
-  ['salti delle ginocchia al minuto',r.salti.ginocchio,207,85],
-  ['salti dei piedi al minuto',r.salti.piede,120,50],
+  ['salti della testa al minuto',r.salti.testa,133,30],
+  ['salti del bacino al minuto',r.salti.bacino,181,60],
+  ['salti dei gomiti al minuto',r.salti.gomito,508,95],
+  ['salti delle ginocchia al minuto',r.salti.ginocchio,207,60],
+  ['salti dei piedi al minuto',r.salti.piede,120,35],
+  ...[['della testa','testa',1.1,.8],['del bacino','bacino',2,.8],['dei gomiti','gomito',3.7,1.5],['delle ginocchia','ginocchio',.8,.5],['delle mani','mano',1.4,.8],['dei piedi','piede',.2,.5]]
+    .map(([chi,punto,prima,soglia])=>[`salti forti ${chi} al minuto`,r.forti[punto],prima,soglia,'v2.35']),
   ['su e giù della testa al secondo',r.inversioni.testa,7.1,5.8],
   ['su e giù del bacino al secondo',r.inversioni.bacino,6.9,5.8],
   ['strappi nel giro del corpo al minuto',r.giro.strappi,34,16],
@@ -53,7 +57,7 @@ mov('nuoto',3,m=>[['salti del bacino al minuto',m.salti.bacino,28,40],['salti de
 mov('palla marca',1,m=>[['su e giù della testa al secondo',m.inversioni.testa,17.5,9.5],['salti della testa al minuto',m.salti.testa,412,45]]);
 mov('duello def fianco',.3,m=>[['su e giù della testa al secondo',m.inversioni.testa,16,10.5],['salti della testa al minuto',m.salti.testa,1498,60]]);
 mov('portiere scivolata',.2,m=>[['salti della testa al minuto',m.salti.testa,864,80]]);
-for(const [testo,valore,prima,soglia] of righe)console.log(`${testo}: ${(+valore).toFixed(1)} (v1.98: ${prima}; soglia ${soglia})`);
+for(const [testo,valore,prima,soglia,di='v1.98'] of righe)console.log(`${testo}: ${(+valore).toFixed(1)} (${di}: ${prima}; soglia ${soglia})`);
 assert.ok(M.nuoto?.minuti>=3&&M['palla marca']?.minuti>=1,'nella partita si nuota e si marca abbastanza a lungo per misurare');
 for(const [testo,valore,,soglia] of righe)assert.ok(valore<soglia,`${testo}: ${(+valore).toFixed(1)}, soglia ${soglia}`);
 console.log('PASS movimenti fluidi: niente saltellamento nei dati dei video, meno salti e strappi in partita');

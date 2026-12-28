@@ -85,7 +85,7 @@ export function preparaPallaVideo(R,C){
   const nodi=nodiClip(dati,R,C);
   for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
-  return {alza:preparaAlza(nodi),nodi,pose:q(),altra:q(),da:q(),gioco:q(),mondo:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),daOrma:new Float32Array(6),
+  return {alza:preparaAlza(nodi),nodi,pose:q(),altra:q(),da:q(),gioco:q(),fisse:q(),viva:1,mondo:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),daOrma:new Float32Array(6),
     chi:null,scheda:null,stato:null,f:0,mix:1,psi:0,resto:0,peso:0,gambe:0,anche:0,protetta:0,avanti:0,pompa:1,fase:0,mani:[1,1],tocca:[new THREE.Vector3(),new THREE.Vector3()],toccaV:[new THREE.Vector3(),new THREE.Vector3()],gomiti:[{asse:new THREE.Vector3(),vivo:false},{asse:new THREE.Vector3(),vivo:false}],su:0,sale:0,quota:0,rema:0};
 }
 // Mescola due pose. La mano si mescola rispetto al suo avambraccio: ognuno per la sua strada, a metà il polso si piegava fino a 140 gradi.
@@ -217,7 +217,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   if(attivo&&stato!==s.stato){
     const nuovo=s.peso===0&&!s.soloGambe||!s.stato;      // dalle sole gambe si mescola come da ogni altro movimento: le gambe non saltano
     if(!nuovo){for(let i=0;i<s.pose.length;i++)s.da[i].copy(s.pose[i]);s.daOrma.set(s.orma);}
-    s.mix=nuovo?1:0;s.durata=K.mescola[stato];if(nuovo)s.psi=s.resto=0;
+    s.mix=nuovo?1:0;s.durata=K.mescola[stato];if(nuovo){s.psi=s.resto=0;s.parte=!T.preparaAlVolo&&!(T.saleVolo>0);if(!s.parte)s.viva=1;}
     if(stato==='tiene'||stato==='aspetta'||stato==='marca'){if(stato==='tiene'){s.protetta=protegge;s.avanti=0;s.pompa=pompa;}if(!nuovo)s.fase=faseVicina(s,stato!=='tiene'?stato:protegge>.5?'protetta':'fronte',lato<0)-(stato==='tiene'&&protegge>.5?V.fase:0);}
     else s.f=0;
     s.stato=stato;
@@ -230,6 +230,10 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   s.peso=verso(s.peso,corpo?1:0,Math.max(svelta,dt/(corpo?PRESE[stato]?K.prende.entra:V.entra:gesto?clamp(gesto*(s.stato==='tiene'?V.gesto:V.volo),V.esce,1):V.esce)));
   s.anche=verso(s.anche,corpo?1:0,dt/V.gambe);s.gambe=verso(s.gambe,attivo?1:0,dt/(!attivo&&gesto?V.spinta:V.gambe));
   const nuota=1-ease((T.oriz||0)/assetto(s.stato)),peso=ease(s.peso)*nuota,pesoGambe=ease(s.gambe)*nuota,pesoAnche=ease(s.anche)*nuota;
+  // v2.36: chi si alza dal nuoto per prendere la palla muove le braccia da subito, insieme al corpo che si raddrizza. Prima aspettavano che fosse quasi dritto e
+  // poi la mano saliva dall'acqua alla palla in tre o quattro fotogrammi (20-25 m/s)
+  s.alzata=verso(s.alzata??assetto(s.stato),s.stato==='prende'||s.stato==='alta'?1:assetto(s.stato),dt/V.entra);
+  const pesoBraccia=ease(Math.min(s.peso,clamp(1-(T.oriz||0)/s.alzata)));
   // chi smette di nuotare si alza come nel video (v1.93): busto e gambe, sotto a quello che fanno le braccia
   const L=s.alza;R.g.getWorldQuaternion(L.base).multiply(qf.setFromAxisAngle(SU,-s.psi*peso));
   L.giroAtteso=p.giroPV?p.giroPV.dir:0;      // v2.03: il giro con la palla (giro-vista.js) dice alle gambe da che parte si gira
@@ -317,12 +321,19 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   // direzioni lontane quasi mezzo giro la più corta cambia da un fotogramma all'altro
   R.g.updateWorldMatrix(true,true);
   for(const nodo of s.nodi)nodo.osso.getWorldQuaternion(s.gioco[nodo.index]);
+  // v2.36: un movimento che entra parte dalle braccia che si vedevano, tenute ferme (`fisse`, rispetto alla figura). Prima partiva dalla posa del nuoto, che
+  // intanto continuava a cambiare: la differenza passava il mezzo giro e il braccio faceva il giro lungo in tre fotogrammi. Chi smette torna alla posa di adesso.
+  // Non chi aspettava la palla per tirarla al volo: il braccio è già alzato e parte subito, da fermo la palla gli passava a 29 cm dal centro della testa
+  if(s.parte){s.parte=false;s.viva=0;qf.copy(base).invert();for(const nodo of s.nodi)if(BRACCIO.test(nodo.nome))s.fisse[nodo.index].copy(qf).multiply(s.gioco[nodo.index]);}
+  else s.viva=corpo&&pesoBraccia<1?s.viva:corpo?1:verso(s.viva,1,dt/V.esce);
+  // Il braccio lasciato al gioco (`mani` a 0: quello alzato a murare) è sempre quello di adesso
+  if(s.viva<1)for(const nodo of s.nodi)if(BRACCIO.test(nodo.nome)){const gioco=s.gioco[nodo.index];qa.copy(gioco);gioco.copy(base).multiply(s.fisse[nodo.index]).slerp(qa,Math.max(ease(s.viva),1-ease(s.mani[nodo.nome.endsWith('_r')?0:1])));}
   // v2.23: nell'alza e tira tutto il corpo è inclinato di fianco attorno alla linea del tiro (tiro-plask-vista.js). Le gambe del video qui si scrivono
   // rispetto alla vasca: senza questo restavano dritte sotto un bacino inclinato di 40° e l'anca si apriva fino a 50° oltre la guida delle giunture
   const pende=T.pendeAlza||0;if(pende)qPende.setFromAxisAngle(avantiPende.set(p.fx||1,0,p.fz||0).normalize(),pende);
   for(const nodo of s.nodi){
     if(nodo.index===TESTA||nodo.index===COLLO)continue;
-    const braccio=BRACCIO.test(nodo.nome),peg=nodo.gamba?pesoGambe:nodo.nome==='pelvis'?pesoAnche:braccio?peso*ease(s.mani[nodo.nome.endsWith('_r')?0:1])*(nodo.nome.endsWith(libera)?1-s.rema:1):peso;
+    const braccio=BRACCIO.test(nodo.nome),peg=nodo.gamba?pesoGambe:nodo.nome==='pelvis'?pesoAnche:braccio?pesoBraccia*ease(s.mani[nodo.nome.endsWith('_r')?0:1])*(nodo.nome.endsWith(libera)?1-s.rema:1):peso;
     if(nodo.avam>=0){      // la mano segue l'avambraccio appena mosso: fra le due pose il polso resta fra i loro due angoli
       const av=s.nodi.find(x=>x.index===nodo.avam);qa.copy(s.pose[nodo.avam]).multiply(av.riposo).invert().multiply(qf.copy(s.pose[nodo.index]).multiply(nodo.riposo));
       nodo.osso.quaternion.copy(aMeta(s.strada[nodo.index],nodo.osso.quaternion,qa,peg)).normalize();continue;
