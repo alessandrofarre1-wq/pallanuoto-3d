@@ -63,7 +63,7 @@ function disegnaScena(){
   preparaGiuria(camera,altezza);
   aggiornaLimitiGiocatori(allPlayers,comparsePerReplay);
   aggiornaOmbreAcqua(allPlayers,comparsePerReplay);
-  preparaPubblico(camera,altezza,stimacostoScena(scene,camera));
+  preparaPubblico(camera,altezza,stimacostoScena(scene,camera,{altezzaCSS:altezza}));
   renderer.render(scene,camera);
 }
 export function render(dt,now){

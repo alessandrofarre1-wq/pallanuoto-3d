@@ -19,7 +19,7 @@ import { preparaPortiereVideo } from './portiere-video.js';
 import { preparaPallaVideo } from './palla-video.js';
 import { preparaDuello } from './duello-video.js';
 import { valoriDisegno } from '../aspetto.js';
-import { materialeNumeroECiocche, unisciNumeroECiocche } from './ciocche-atleta.js';
+import { aggiornaStileCiocche, geometrieNumeroECiocche, numeroECiocche } from './ciocche-atleta.js';
 import { atlanteCostumi, profiloCostume } from './costumi.js';
 import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
 
@@ -71,7 +71,7 @@ function preparaFumetto(scena){
     indiciBraccia[giunto]=indice;
   }
   baseF={ scena, geometriaRiserva, indiciBraccia, scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material,
-    indiciNumero:g.index.count, numeroGeo:unisciNumeroECiocche(g,invTesta) };
+    numeri:geometrieNumeroECiocche(g,invTesta) };
 }
 function numeroCuffia(tex,num,colore){
   const c=tex.image, x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);
@@ -225,16 +225,8 @@ function attaccaFumetto(R,colori,num,seme){
   const tex=new THREE.CanvasTexture(Object.assign(document.createElement('canvas'),{width:128,height:128})); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   K.texNum=tex;
   u.uCiocche={value:0};
-  // Gli attributi sono condivisi; il conteggio dei triangoli è individuale
-  // anche quando il sistema di dettaglio misura il costo prima del render.
-  const numeroGeo=new THREE.BufferGeometry();
-  numeroGeo.setIndex(baseF.numeroGeo.index);
-  for(const [nome,at] of Object.entries(baseF.numeroGeo.attributes))numeroGeo.setAttribute(nome,at);
-  numeroGeo.setDrawRange(0,baseF.indiciNumero);
-  const n=new THREE.Mesh(numeroGeo,materialeNumeroECiocche(tex,u.uCiocche,u.uCapelli));
-  K.numeroGeo=numeroGeo;
-  // Il replay ripristina lo stesso uniforme della diretta prima del disegno.
-  n.onBeforeRender=()=>numeroGeo.setDrawRange(0,u.uCiocche.value>0 ? Infinity : baseF.indiciNumero);
+  const n=numeroECiocche(baseF.numeri,tex,u.uCiocche,u.uCapelli);
+  K.numeroCiocche=n;
   n.renderOrder=2; K.ossa.testa.add(n);
   R.g.add(radice);
   K.mani=preparaMani(radice);
@@ -281,7 +273,7 @@ export function aggiornaColori(R,colori,num,profilo){
 function applicaAspetto(K,profilo){
   const v=valoriDisegno(profilo);
   K.u.uCiocche.value=v.ciocche;
-  K.numeroGeo.setDrawRange(0,v.ciocche>0 ? Infinity : baseF.indiciNumero);
+  aggiornaStileCiocche(K.numeroCiocche);
   K.u.uFisicoAtleta.value.fromArray(v.fisico); K.u.uTintaSopracciglia.value.fromArray(v.tintaSopracciglia);
   K.u.uSopracciglia.value.fromArray(v.sopracciglia); K.u.uFormaAtleta.value.fromArray(v.forma); K.u.uIride.value.fromArray(v.iride);
   K.u.uTono.value.set(...v.tono); K.u.uCapelli.value.set(...v.capelli); K.u.uBarba.value=v.barba; K.u.uPeluria.value=v.peluria; K.u.uGonfia.value=v.gonfia;

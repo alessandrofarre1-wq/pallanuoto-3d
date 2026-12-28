@@ -73,7 +73,10 @@ export function scalaStatura(p) {
   if(!p) return 1;
   if(p.appearanceVersion===1 || p.appearanceVersion===2){
     const fonte=p.sourceMetadata?.heightScale;
-    if(fonte?.tipo==='verified') return altezzaValida(fonte.valore)?scalaDaCm(fonte.valore):1;
+    if(fonte?.tipo==='verified'){
+      const cm=Number(fonte.valore);
+      return altezzaValida(cm)?scalaDaCm(cm):1;
+    }
     if(Number.isFinite(p.heightScale)) return scalaDaCm(192*(1+(p.heightScale-1)/.6));
   }
   return Number.isFinite(p.heightScale)?Math.min(1.15,Math.max(.85,p.heightScale)):1;
@@ -170,8 +173,8 @@ export function profiloVisivo(g, codice) {
   const r = generatore(`${identita}|aspetto|v1|0`);
   const gr = GRUPPO[codice] || 'mista', D = g.aspetto || {}, fonte = D.fonte || 'documentato';
   const meta = {};
-  const misurata=altezzaValida(g.altezza);
-  let alt=g.altezza;
+  let alt=Number(g.altezza);
+  const misurata=altezzaValida(alt);
   if(misurata) meta.heightScale={tipo:'verified',da:'altezza',valore:alt};
   else {
     // Un valore corrotto in una vecchia scheda non deve risorteggiare i colori.

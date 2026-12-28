@@ -49,13 +49,17 @@ function anelli(angolo,lunghezza,raggio,curva,riccio,sezioni,media) {
 }
 
 const geometrie=new Map();
-function cioccheRiposo(lontana=false) {
-  if(geometrie.has(lontana))return geometrie.get(lontana);
+function cioccheRiposo(dettaglio='vicino') {
+  if(geometrie.has(dettaglio))return geometrie.get(dettaglio);
+  const tv=dettaglio==='tv', lontana=dettaglio==='lontano';
   const posizioni=[], medie=[], uv=[], indici=[];
-  const lati=lontana?3:4;
+  const lati=tv||lontana?3:4;
   for(const [numero,[angolo,lunghezza,raggio,curva,riccio]] of ciocche.entries()){
+    // In ripresa TV si conservano i tre ricci e i ciuffi che disegnano il
+    // bordo della nuca. La loro posizione coincide con quella del primo piano.
+    if(tv && !riccio && raggio<.0079)continue;
     if(lontana && !riccio && raggio<.006)continue;
-    const sezioni=lontana?(riccio?6:3):(riccio?13:5);
+    const sezioni=tv?(riccio?4:2):lontana?(riccio?6:3):(riccio?13:5);
     const inizio=posizioni.length/3;
     const lungo=anelli(angolo,lunghezza,raggio,curva,riccio,sezioni,false);
     const medio=anelli(angolo,lunghezza,raggio,curva,riccio,sezioni,true);
@@ -81,17 +85,21 @@ function cioccheRiposo(lontana=false) {
   geometria.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   geometria.setAttribute('accorciaCiocca',new THREE.Float32BufferAttribute(medie,3));
   geometria.computeVertexNormals();
-  geometrie.set(lontana,geometria);
+  geometrie.set(dettaglio,geometria);
   return geometria;
 }
 
 // Le ciocche condividono la chiamata di disegno del numero sul modello vivo.
-export function unisciNumeroECiocche(numero,inversaTesta) {
-  const capelli=cioccheRiposo().clone().applyMatrix4(inversaTesta);
+export function geometrieNumeroECiocche(numero,inversaTesta) {
   const rotazione=new THREE.Matrix3().setFromMatrix4(inversaTesta);
-  capelli.attributes.accorciaCiocca.applyMatrix3(rotazione);
   numero.setAttribute('accorciaCiocca',new THREE.Float32BufferAttribute(new Float32Array(3*numero.attributes.position.count),3));
-  return mergeGeometries([numero,capelli]);
+  function unisci(dettaglio){
+    const capelli=cioccheRiposo(dettaglio).clone().applyMatrix4(inversaTesta);
+    capelli.attributes.accorciaCiocca.applyMatrix3(rotazione);
+    return mergeGeometries([numero,capelli]);
+  }
+  numero.computeBoundingSphere();
+  return [numero,unisci('tv'),unisci('vicino')];
 }
 
 export const luceCapelli = `
@@ -105,7 +113,8 @@ export const luceCapelli = `
   }
 `;
 
-export function materialeNumeroECiocche(texture,stile,pigmento){
+const selezioni=new WeakMap(), centroCalotta=new THREE.Vector3();
+export function numeroECiocche(varianti,texture,stile,pigmento){
   const mat=new THREE.MeshStandardMaterial({map:texture,transparent:true,roughness:.55,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false});
   mat.onBeforeCompile=sh=>{
     sh.uniforms.stileChioma=stile;sh.uniforms.tintaChioma=pigmento;
@@ -118,7 +127,34 @@ export function materialeNumeroECiocche(texture,stile,pigmento){
         }`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(uvRiccio.x>1.5)roughnessFactor=.36;');
   };
-  return mat;
+  const mesh=new THREE.Mesh(varianti[0],mat);
+  mesh.userData.cioccheAtleta=true;
+  selezioni.set(mesh,{varianti,stile,dettaglio:2});
+  return mesh;
+}
+
+export function aggiornaStileCiocche(mesh){
+  const {varianti,stile,dettaglio}=selezioni.get(mesh);
+  mesh.geometry=varianti[stile.value>0 ? dettaglio : 0];
+}
+
+// Le matrici sono quelle aggiornate dalla regia prima del conteggio dei
+// triangoli. La proiezione include il ritaglio ottico e lo zoom del replay.
+export function aggiornaCioccheInquadratura(mesh,camera,altezzaCSS){
+  const selezione=selezioni.get(mesh);
+  if(!selezione)return;
+  if(selezione.stile.value>0 && altezzaCSS>0){
+    const testa=selezione.varianti[0].boundingSphere;
+    centroCalotta.copy(testa.center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+    const profondita=camera.isPerspectiveCamera ? Math.max(camera.near,-centroCalotta.z) : 1;
+    const diametro=testa.radius*mesh.matrixWorld.getMaxScaleOnAxis()*camera.projectionMatrix.elements[5]*altezzaCSS/profondita;
+    // Sotto otto pixel il singolo ciuffo è largo una frazione di pixel.
+    // L'isteresi mantiene stabile la scelta durante la nuotata e gli zoom.
+    const vicino=selezione.dettaglio===2 ? 36 : 44;
+    const largo=selezione.dettaglio===0 ? 9 : 7;
+    selezione.dettaglio=diametro>=vicino ? 2 : diametro>=largo ? 1 : 0;
+  }
+  aggiornaStileCiocche(mesh);
 }
 
 // Nelle sei pose della panchina le ciocche ruotano con la testa. Traslazione
@@ -132,7 +168,7 @@ export function ciocchePanchina(giocatore,lontana) {
     const d=punto.distanceToSquared(riferimento);
     if(d<distanza){indice=i;distanza=d;ancora.copy(punto);}
   }
-  const sorgente=cioccheRiposo(lontana), g=sorgente.clone(), corto=g.attributes.accorciaCiocca;
+  const sorgente=cioccheRiposo(lontana?'lontano':'vicino'), g=sorgente.clone(), corto=g.attributes.accorciaCiocca;
   const n=corto.count;
   const zona=new THREE.Float32BufferAttribute(new Float32Array(4*n),4);
   const disegno=new THREE.Float32BufferAttribute(new Float32Array(4*n),4);
