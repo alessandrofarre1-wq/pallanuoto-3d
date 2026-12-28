@@ -42,7 +42,7 @@ export function formazioneValida(R,F){
 export function applicaSquadre(codA,codB){
   [codA,codB].forEach((cod,k)=>{
     const t=teams[k], sq=squadra(cod), R=rosa(cod);
-    Object.assign(t,{ codice:cod, name:sq.nome, short:cod, forza:sq.forza, costume:parseInt(sq.costume.slice(1),16), profiloCostume:profiloCostume(cod), calottina:k===0?BIANCA:BLU, rosa:R, subs:0, usciti:new Set() });
+    Object.assign(t,{ codice:cod, schedaSquadra:sq, name:sq.nome, short:cod, forza:sq.forza, costume:parseInt(sq.costume.slice(1),16), profiloCostume:profiloCostume(cod), calottina:k===0?BIANCA:BLU, rosa:R, subs:0, usciti:new Set() });
     t.css=t.calottina.css; t.color=t.calottina.cal;
     // un mancino titolare gioca sul lato destro (ala destra = 2, mezzo destro = 4): se sta a sinistra si scambia con il destro
     const posto=[0,1,2,3,4,5,6];

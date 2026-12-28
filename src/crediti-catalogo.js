@@ -40,7 +40,7 @@ const produzione = [
         fonte('A Man Diving in a Swimming Pool', 'https://www.pexels.com/video/a-man-diving-in-a-swimming-pool-6011929/')),
       voce('Riprese di riferimento di Alessandro Farre', 'La sequenza rilevata con Plask ha guidato caricamento e rilascio del tiro. Altri filmati mostrano le falcate mentre si finta e gli scambi fra le posizioni 2, 3 e 4.',
         fonte('Plask', 'https://plask.ai/'), documento('Dal movimento registrato al tiro in gioco', 'docs/versioni/v074-tiro-plask.md')),
-      voce('Spectator Crowd Complete · Pubblico e arbitri', 'Dal pacchetto fornito al progetto provengono i modelli degli spettatori sugli spalti e degli arbitri a bordo vasca.',
+      voce('Spectator Crowd Complete · Pubblico, arbitri e giuria', 'I modelli del pacchetto fornito al progetto animano le tribune e gli arbitri. Per la giuria sono stati adattati tre adulti, seduti al referto, al portatile e alla console dei cronometri.',
         documento('Adattamento degli spettatori per il gioco', 'docs/versioni/v097-pubblico-tridimensionale.md'),
         documento('Provenienza del modello dell’arbitro', 'public/modelli/arbitro-corpo-originale.audit.json')),
     ],

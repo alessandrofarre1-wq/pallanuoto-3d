@@ -21,14 +21,13 @@ export function preparaAccappatoi() {
     });
   }).catch(errore => {
     caricamento = null;
-    console.warn('Accappatoi del prepartita', errore);
+    throw errore;
   });
   return caricamento;
 }
 
-export function indossaAccappatoio(p, fase) {
-  if (fase === 'presentazione' || fase === 'cinque') return true;
-  return fase === 'ingresso' && (p.i*3+p.team.idx)%5 < 3;
+export function indossaAccappatoio(_p, fase) {
+  return fase === 'ingresso' || fase === 'presentazione' || fase === 'cinque';
 }
 
 function materialeSquadra(squadra, modello) {
@@ -41,16 +40,25 @@ function materialeSquadra(squadra, modello) {
     shader.uniforms.bandieraPregara = {value:atlanteCostumi};
     shader.uniforms.stemmaPregara = {value:rettangolo};
     shader.vertexShader = shader.vertexShader.replace('#include <common>',
-      '#include <common>\n\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vToppa;').replace('#include <uv_vertex>',
-      '#include <uv_vertex>\nvToppa=(uv1-vec2(.105,1.31))/vec2(.105,.068)+.5;');
+      '#include <common>\n\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vToppa; varying float vToppaValida; varying float vGiroManica;').replace('#include <uv_vertex>',
+      '#include <uv_vertex>\nvToppa=(uv1-vec2(.105,1.31))/vec2(.105,.068)+.5; vToppaValida=step(1.0,uv1.y);\n float lato=abs(position.x); vGiroManica=smoothstep(.13,.21,lato)*(1.-smoothstep(.42,.52,lato))*smoothstep(1.15,1.32,position.y);');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>',
-      '#include <common>\nuniform sampler2D bandieraPregara; uniform vec4 stemmaPregara; varying vec2 vToppa;')
+      '#include <common>\nuniform sampler2D bandieraPregara; uniform vec4 stemmaPregara; varying vec2 vToppa; varying float vToppaValida; varying float vGiroManica;')
       .replace('#include <map_fragment>', `#include <map_fragment>
-        vec3 filato=texture2D(map,vMapUv).rgb;
-        if(all(greaterThanEqual(vToppa,vec2(0.))) && all(lessThanEqual(vToppa,vec2(1.))))
+        // Il capo Rodin ha una piega scura impressa nella posa originale.
+        // Il deltoide mobile riceve l'ombra della sua superficie attuale.
+        vec3 filato=sampledDiffuseColor.rgb;
+        vec3 trama=mix(filato,vec3(0.73)+0.20*filato,vGiroManica);
+        diffuseColor.rgb=diffuse*trama;
+        if(vToppaValida>.999 && all(greaterThanEqual(vToppa,vec2(0.))) && all(lessThanEqual(vToppa,vec2(1.))))
           diffuseColor.rgb=filato*texture2D(bandieraPregara,stemmaPregara.xy+vToppa*stemmaPregara.zw).rgb;
-        else diffuseColor.rgb=mix(diffuseColor.rgb,filato,.045*smoothstep(.52,.92,filato.r));
-      `);
+        else diffuseColor.rgb=mix(diffuseColor.rgb,trama,.045*smoothstep(.52,.92,trama.r));
+      `)
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+        roughnessFactor=mix(roughnessFactor,.88,.85*vGiroManica);`)
+      .replace('#include <normal_fragment_maps>',`vec3 normaleStoffa=normal;
+        #include <normal_fragment_maps>
+        normal=normalize(mix(normal,normaleStoffa,0.94*vGiroManica));`);
   };
   materiali.set(chiave,tessuto);
   return tessuto;

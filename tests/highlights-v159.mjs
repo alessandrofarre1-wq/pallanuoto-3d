@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { attendiArchivio } from '../strumenti/confronto-telecronaca/attendi-archivio.mjs';
 import { avanzaCompressione, byteCompressione, creaCompressione, espandi } from '../src/grafica/replay-deposito.js';
 
 // Le costanti del gioco leggono il caso da window: qui basta una finestra vuota
@@ -47,11 +48,12 @@ const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',p
 await server.listen();
 let browser;
 try{
-  browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
   const context=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});
   const page=await context.newPage(), errors=[];
   page.setDefaultTimeout(180000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{ if(m.type()==='error')errors.push(m.text()); });
   await page.addInitScript(()=>{
+    localStorage.setItem('waterpolo7-telecronaca-v1',JSON.stringify({enabled:false,volume:.8,frequency:'normale'}));
     let seed=23;window.__rndUsati=0;window.__rnd=()=>{window.__rndUsati++;seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
     window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
     window.__frame=()=>{window.__now+=1000/60;window.__raf(window.__now);};
@@ -77,14 +79,14 @@ try{
 
   await finche(80,true,'D.HL.highlightsAttivi()','a fine tempo partono gli highlights');
   const partenza=await page.evaluate(()=>{ const D=window.__hl,s=D.HL.sequenzaHighlights(),d=D.A.diagnosticaReplay();
-    D.prima=D.mondo();return {tipo:s.tipo,periodo:s.periodo,azioni:s.azioni.map(a=>({tipo:a.fatti.tipo,valore:a.valore,fascia:a.fascia,periodo:a.periodo})),bytes:d.deposito.bytes,textures:d.textures,stato:D.G.state,menu:document.getElementById('menu').style.display}; });
+    D.prima=D.mondo();return {inizio:window.__now,tipo:s.tipo,periodo:s.periodo,azioni:s.azioni.map(a=>({tipo:a.fatti.tipo,valore:a.valore,fascia:a.fascia,periodo:a.periodo})),bytes:d.deposito.bytes,textures:d.textures,stato:D.G.state,menu:document.getElementById('menu').style.display}; });
   assert.equal(partenza.tipo,'tempo');assert.equal(partenza.periodo,1);assert.equal(partenza.stato,'countdown');assert.equal(partenza.menu,'none','prima il filmato, poi le statistiche');
   assert.ok(partenza.azioni.length>=2&&partenza.azioni.length<=5);assert.ok(partenza.azioni.every(a=>a.periodo===1));
   assert.ok(partenza.bytes<16*1024*1024,`memoria ${partenza.bytes}`);assert.ok(partenza.textures<=32);
   // Una ripresa per azione, disegnata davvero: soggetto, punteggio e minuto nella fascia, limiti dell'iPhone rispettati
   const viste=new Map();let massimo={calls:0,tri:0},fotogrammi=0;
-  while(fotogrammi<1500){
-    const r=await page.evaluate(()=>{ const D=window.__hl;D.gpu=false;if(!D.fino(40,true,()=>false)&&!D.HL.highlightsAttivi())return null;
+  while(fotogrammi<1500 && viste.size<partenza.azioni.length){
+    const r=await page.evaluate(()=>{ const D=window.__hl;D.gpu=false;D.fino(40,true,()=>{const q=D.HL.sequenzaHighlights();return q&&q.indice===q.azioni.length-1;});if(!D.HL.highlightsAttivi())return null;
       D.gpu=true;D.scenaPrima=D.scena();window.__frame();D.gpu=false;const s=D.HL.sequenzaHighlights();if(!s||s.indice<0)return {attesa:true};
       const I=D.W.renderer.info.render,o=document.getElementById('replayOverlay');
       return {i:s.indice,vista:D.A.ultimaRegiaReplay()?.vista,calls:I.calls,tri:I.triangles,serie:o.dataset.serie,testo:o.innerText,uguale:D.scena()===D.scenaPrima,mondo:D.mondo()===D.prima,barra:o.querySelector('[role=progressbar], #replayProgresso')?.outerHTML.slice(0,200)}; });
@@ -97,7 +99,62 @@ try{
   }
   assert.equal(viste.size,partenza.azioni.length,'si vedono tutte le azioni scelte');
   assert.ok(massimo.calls<100&&massimo.tri<150000,`limiti iPhone: ${JSON.stringify(massimo)}`);
-  const secondi=fotogrammi/60;assert.ok(secondi<21,`durata ${secondi.toFixed(1)} s`);
+  // L'ultima parata è registrata durante una partita vera. Tratteniamo il turno
+  // del browser fino alla fine prevista delle immagini: il timer della regia
+  // dovrà trovare ancora l'azione a schermo quando potrà avviare l'MP3.
+  await page.evaluate(async()=>{
+    const {initAudio,getAudioContext}=await import('/src/audio.js');
+    initAudio();await getAudioContext().resume();
+    await window.__hl.H.telecronaca.setEnabled(true);
+  });
+  await attendiArchivio(page);
+  const finaleVoce=await page.evaluate(async()=>{
+    const D=window.__hl,tc=D.H.telecronaca;
+    const q=D.HL.sequenzaHighlights(),id=q.id+':'+q.indice,inizio=window.__now;
+    const previsto=D.A.ripreseReplay()[0].secondi;
+    const suoni=[],originale=AudioBufferSourceNode.prototype.start;
+    const idEvento=()=>tc.getDebug().events.findLast(e=>e.context.highlight?.id===id && e.type==='save')?.id;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      const attiva=tc.getDebug().engine?.active;
+      if(attiva && attiva.eventId===idEvento() && this.buffer){
+        const campioni=this.buffer.getChannelData(0);
+        let picco=0;
+        for(let i=0;i<campioni.length;i+=16)picco=Math.max(picco,Math.abs(campioni[i]));
+        const suono={durata:this.buffer.duration,picco,prima:this.context.currentTime,inizioReplay:D.HL.highlightsAttivi()};
+        suoni.push(suono);
+        this.addEventListener('ended',()=>{suono.dopo=this.context.currentTime;suono.fineReplay=D.HL.highlightsAttivi();},{once:true});
+      }
+      return originale.apply(this,args);
+    };
+    try{
+      D.fino(Math.ceil((previsto+.10)*60),true,()=>false);
+      const evento=idEvento(),inAttesa=D.HL.sequenzaHighlights()===q;
+      if(!evento)throw Error('Manca la chiamata della parata finale: '+JSON.stringify(tc.getDebug().events.slice(-4)));
+      if(!inAttesa)throw Error('Le immagini sono finite mentre il commento della parata era ancora in attesa');
+      // Riprende la normale alternanza fra disegno, selezione, decodifica e audio.
+      // Il buffer e i callback di WebAudio avanzano con il tempo reale.
+      const limite=Date.now()+20000;
+      let esito,mondoFermo=true;
+      while(D.G.state!=='paused' && Date.now()<limite){
+        await new Promise(resolve=>setTimeout(resolve,16));
+        window.__frame();
+        if(D.HL.highlightsAttivi())mondoFermo&&=D.mondo()===D.prima;
+        if(!esito)esito=tc.getDebug().engine?.log.find(e=>e.eventId===evento && e.reason==='ended');
+      }
+      if(!esito || !suoni.length)throw Error('La registrazione del replay non è terminata: '+JSON.stringify({evento,suoni,log:tc.getDebug().engine?.log.slice(-18)}));
+      return {inizio,inAttesa,mondoFermo,suoni,menu:D.G.state,frase:esito.phraseId};
+    }finally{
+      AudioBufferSourceNode.prototype.start=originale;
+      await tc.setEnabled(false);
+    }
+  });
+  assert.equal(finaleVoce.menu,'paused');
+  assert.ok(finaleVoce.mondoFermo);
+  assert.ok(finaleVoce.suoni.every(s=>s.inizioReplay && s.fineReplay && s.picco>.01 && s.dopo-s.prima>=s.durata-.2),
+    'Il suono deve arrivare alla durata del buffer prima delle statistiche: '+JSON.stringify(finaleVoce));
+  console.log('Ultima parata fino a fine MP3:',JSON.stringify(finaleVoce));
+  const secondi=(finaleVoce.inizio-partenza.inizio)/1000;
+  assert.ok(secondi<21,`durata ${secondi.toFixed(1)} s prima della chiusura`);
   await finche(1,true,"D.G.state==='paused'",'poi si aprono le statistiche');
   assert.match(await page.locator('#intervalloTitolo').innerText(),/FINE 1° TEMPO/);
   assert.equal(await page.evaluate(()=>document.body.classList.contains('replay')),false,'la fascia del replay si chiude');

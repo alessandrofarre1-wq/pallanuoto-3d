@@ -2,7 +2,6 @@ import { SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
 // Scena 3D: piscina, acqua, schiuma, corde, porte, palla, telecamera
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HL } from '../costanti.js';
 import { coloriStamina, fasciaStamina } from '../colori-stamina.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { ONDE_VASCA, sottAcqua, tempoAcqua } from './sottacqua.js';
@@ -202,17 +201,6 @@ export function contatto(i,x,z,ang,lungo,largo,forza,vel){
 }
 // corde di delimitazione con i colori delle zone
 creaCorde(scene,PX,PZ);
-{
-  const mtx=new THREE.Matrix4();
-  const mk=[[HL,0xffffff],[HL-2,0xe11d2a],[HL-5,0xe11d2a],[HL-6,0xfacc15],[0,0xffffff],[-HL,0xffffff],[-HL+2,0xe11d2a],[-HL+5,0xe11d2a],[-HL+6,0xfacc15]];
-  // Stessi 18 segni e colori, inviati insieme anziché come 18 oggetti.
-  const segni=new THREE.InstancedMesh(new THREE.BoxGeometry(0.35,0.06,0.9),new THREE.MeshLambertMaterial({color:0xffffff}),mk.length*2);
-  let segno=0;
-  for(const [x,c] of mk) for(const zs of [-PZ-0.6,PZ+0.6]){
-    segni.setMatrixAt(segno,mtx.makeTranslation(x,0.34,zs)); segni.setColorAt(segno++,new THREE.Color(c));
-  }
-  scene.add(segni);
-}
 // porte
 export function makeGoal(sign){
   return creaPorta(scene,sign);

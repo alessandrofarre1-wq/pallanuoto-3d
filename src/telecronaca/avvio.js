@@ -276,6 +276,12 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   if (preferences.enabled) activate(); else show('Spenta');
   return Object.freeze({
     ready: () => loading || Promise.resolve(), poll,
+    catturaVoceInOnda: () => runtime?.audio.catturaVoceInOnda(),
+    voceHighlightInCorso(id) {
+      if(!runtime || !preferences.enabled || !preferences.volume || document.hidden
+        || innerHeight>innerWidth || getAudioContext()?.state!=='running')return false;
+      return runtime.engine.highlightInAttesa(id) || runtime.audio.voceHighlightInOnda(id);
+    },
     apriVociPregara, aggiornaVociPregara, pausaVociPregara, chiudiVociPregara,
     setEnabled(enabled) { toggle.checked = !!enabled; changeEnabled(); return loading || Promise.resolve(); },
     getDebug() { return { available: true, preferences: { ...preferences }, status, events: events.slice(), errors: errors.slice(),

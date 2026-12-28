@@ -1,3 +1,11 @@
+## v2.30 — Riscaldamento, segni regolamentari e stacco a fine tempo
+
+In precedenza l’abbigliamento degli spettatori era indipendente dalla squadra per cui tifavano. Ora la maglia identifica il settore e segue le due squadre in campo.
+
+I segni regolamentari erano parallelepipedi sovrapposti alla griglia. Adesso il pigmento segue la pietra o il legno della banchina. Nel riscaldamento il tiro inquadrato si chiudeva sulla mano del portiere. Ora il pallone entra dopo il contatto con l’incrocio.
+
+La pausa e l’ultima sigla prima delle statistiche si aprivano a un istante fisso. Ora aspettano la registrazione già iniziata. Durante l’ingresso e l’incrocio la distanza della camera dalle file dei giocatori tiene conto dello spazio occupato dalla prima fila degli spettatori.
+
 ## v2.28 — Conteggio delle battute pronunciate in partita
 
 La v2.22 pubblicava sia la disponibilità degli MP3 sia il numero di frasi componibili. Per verificare la quantità di battute richieste da Ale ora si contano i testi autonomi diversi che la regia può selezionare fuori dai replay. Le misure conservano anche i conteggi delle singole registrazioni e delle chiamate effettivamente ascoltate. [Verifica](verifiche/v225/README.md).

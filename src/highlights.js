@@ -1,3 +1,4 @@
+import { attendiFineBattuta } from './telecronaca/voce-intervallo.js';
 import { emettiSegnale } from './telecronaca/segnali.js';
 // HIGHLIGHTS (v1.59, Ale: «Sarebbe bello avere alla fine di ogni tempo un replay con gli highlights (tipo i gol, le parate più
 // spettacolari, i "quasi" gol)»). Qui stanno le scelte: quali azioni valgono, quante se ne tengono e in che ordine si rivedono.
@@ -122,6 +123,7 @@ export function avanzaHighlights(dt,occupato=false){
   if(occupato&&(richiesta.pazienza-=dt)>0) return false;
   richiesta.attesa-=dt;
   if(richiesta.attesa>0) return false;
+  if(richiesta.tipo==='partita' && attendiFineBattuta(richiesta)) return false;
   sequenza={id:++progressivo,...richiesta,indice:-1,eta:0,salta:false}; richiesta=null;
   return true;
 }

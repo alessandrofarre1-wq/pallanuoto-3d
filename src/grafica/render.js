@@ -19,7 +19,7 @@ import { bersaglioBattutaScadenza } from '../battuta-scadenza.js';
 import { comparseVisibili,comparsePerReplay } from '../panchina.js';
 import { FIANCO, TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
 import { prontezzaTiro } from '../tiro-comando.js';
-import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro} from './ambiente-animato.js';
+import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro,preparaGiuria} from './ambiente-animato.js';
 import {aggiornaLimitiGiocatori,stimacostoScena} from './limiti-disegno.js';
 import {inseguiTV} from './inquadratura-arbitro.js';
 import { creaRegiaPartita, inquadraPartita, preferenzeCamera } from './visuali-partita.js';
@@ -59,6 +59,7 @@ function disegnaScena(){
   const altezza=renderer.domElement.clientHeight||innerHeight;
   aggiornaDettaglioPalla(ball3d,camera,altezza);
   preparaArbitro(camera,altezza);
+  preparaGiuria(camera,altezza);
   aggiornaLimitiGiocatori(allPlayers,comparsePerReplay);
   aggiornaOmbreAcqua(allPlayers,comparsePerReplay);
   preparaPubblico(camera,altezza,stimacostoScena(scene,camera));

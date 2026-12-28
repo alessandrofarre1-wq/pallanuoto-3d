@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {postiSuDueTribune,postiTridimensionali} from './posti-pubblico.js';
 export {postiTridimensionali};
-import {abitoPubblico,materialePubblico} from './materiale-pubblico.js';
+import {abitoPubblico,materialePubblico,paletteTifoserie} from './materiale-pubblico.js';
 const UP=new THREE.Vector3(0,1,0),UNIT=new THREE.Vector3(1,1,1);
 const BUDGET_TRI=149500,MAX_VICINI=40;
 const PRIMO_PIANO_PX=38;
@@ -40,7 +40,7 @@ function preparaGPU(asset,geometria,capacita,comuni){
   const g=geometria.clone();
   for(const nome of ['aFase','aSeduto','aSquadra','aVariante'])g.setAttribute(nome,new THREE.InstancedBufferAttribute(new Float32Array(capacita),1).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('aAbito',new THREE.InstancedBufferAttribute(new Float32Array(capacita*4),4).setUsage(THREE.DynamicDrawUsage));
-  const materiale=materialePubblico(asset.materiale,asset.dati,asset.altezza,true);
+  const materiale=materialePubblico(asset.materiale,asset.dati,asset.altezza,true,asset.maschere);
   const applicaTessuto=materiale.onBeforeCompile;
   materiale.onBeforeCompile=sh=>{
     applicaTessuto(sh);
@@ -97,11 +97,12 @@ function preparaGPU(asset,geometria,capacita,comuni){
       #endif
     `).replace('#include <begin_vertex>','#include <begin_vertex>\n transformed=(posa*vec4(transformed,1.)).xyz;');
   };
-  materiale.customProgramCacheKey=()=>'tifosi-tessuto-palette-v131';
+  const chiaveTessuto=materiale.customProgramCacheKey();
+  materiale.customProgramCacheKey=()=>chiaveTessuto+'-palette';
   const mesh=new THREE.InstancedMesh(g,materiale,capacita);mesh.count=0;mesh.frustumCulled=false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);return mesh;
 }
-export function creaPubblico3D(scene,manifest,caricati){
+export function creaPubblico3D(scene,manifest,caricati,squadre=[],maschere=null){
   const root=new THREE.Group();root.name='Pubblico 3D — GLB di Ale';root.userData.pubblico3D=true;scene.add(root);
   const comuni={uTempo:{value:0},uInizio:{value:-100},uPrimaInizio:{value:0},uEvento:{value:0},uPrima:{value:0},uSquadra:{value:-1},uSquadraPrima:{value:-1},uOrigine:{value:0},uPrimaOrigine:{value:0},uTurno:{value:0},uPrimaTurno:{value:0}};
   const originariPartita=postiTridimensionali();
@@ -123,38 +124,38 @@ export function creaPubblico3D(scene,manifest,caricati){
     for(const c of dati.clips)if(c.bounds)tuttePose.union(new THREE.Box3(new THREE.Vector3(...c.bounds.min),new THREE.Vector3(...c.bounds.max)));
     originale.geometry.computeBoundingBox();
     const altezza=originale.geometry.boundingBox.max.y;
-    const asset={dati,gltf,palette,livelli,materiale,altezza,gruppi,tuttePose,baseMatrix:originale.nodo.matrixWorld.clone(),bind:new THREE.Matrix4().fromArray(dati.bindMatrix),bindInv:new THREE.Matrix4().fromArray(dati.bindMatrixInverse),batches:[],pool:[]};
+    const asset={dati,gltf,palette,livelli,materiale,maschere,altezza,gruppi,tuttePose,baseMatrix:originale.nodo.matrixWorld.clone(),bind:new THREE.Matrix4().fromArray(dati.bindMatrix),bindInv:new THREE.Matrix4().fromArray(dati.bindMatrixInverse),batches:[],pool:[]};
     for(const nome of ['far180-profile','far300-profile','mid1200']){
       const livello=livelli.find(l=>l.nome===nome),mesh=preparaGPU(asset,livello.geometry,Math.max(posti.length,160),comuni);
       mesh.name='Tifosi 3D '+dati.nome+' '+nome;root.add(mesh);asset.batches.push({nome,livello,mesh,posti:[],caricati:[]});
     }
     return asset;
   });
-  function vestiPosti(elenco){
-    for(const p of elenco){
-      const a=assets[p.tipo];
-      p.abito=abitoPubblico(p,p.id,a.dati);
-      p.matriceModello=new THREE.Matrix4().multiplyMatrices(p.matrice,a.baseMatrix);
-    }
-  }
-  vestiPosti(posti);
-  let dueTribune=false,postiSuiLati,originariPregara,postiPregara,apertura=false;
+  let casa,ospite,palette=null;
+  let dueTribune,postiSuiLati,originariPregara,postiPregara,apertura=false;
   function cambiaPubblico(piena){
     if(piena===apertura)return;
-    if(piena&&!postiPregara){originariPregara=postiTridimensionali(true);postiPregara=preparaPosti(originariPregara);vestiPosti(postiPregara);}
+    if(piena&&!postiPregara){originariPregara=postiTridimensionali(true);postiPregara=preparaPosti(originariPregara);}
     posti=piena?postiPregara:postiPartita;postiOriginari=piena?originariPregara:originariPartita;
     appoggi=posti.filter(p=>p.seduto&&p.tipo===3);postiSuiLati=null;dueTribune=null;apertura=piena;
   }
   function adattaTribune(entrambiILati){
-    if(dueTribune===entrambiILati) return;
+    const nuovaCasa=squadre[0]?.schedaSquadra,nuoviOspiti=squadre[1]?.schedaSquadra;
+    if(dueTribune===entrambiILati && casa===nuovaCasa && ospite===nuoviOspiti)return;
+    if(casa!==nuovaCasa || ospite!==nuoviOspiti){
+      casa=nuovaCasa;ospite=nuoviOspiti;palette=paletteTifoserie(casa,ospite);
+    }
     dueTribune=entrambiILati;
     if(dueTribune) postiSuiLati??=postiSuDueTribune(postiOriginari);
     const destinazioni=dueTribune?postiSuiLati:postiOriginari;
     const q=new THREE.Quaternion(), pos=new THREE.Vector3();
     for(const [i,p] of posti.entries()){
-      const {x,y,z,ry}=destinazioni[i];Object.assign(p,{x,y,z,ry});
+      const {x,y,z,ry,squadra}=destinazioni[i];Object.assign(p,{x,y,z,ry,squadra});
       p.centro.set(x,y+1.1,z);p.matrice.compose(pos.set(x,y,z),q.setFromAxisAngle(UP,ry),UNIT);
-      p.matriceModello.multiplyMatrices(p.matrice,assets[p.tipo].baseMatrix);
+      const asset=assets[p.tipo];
+      p.matriceModello??=new THREE.Matrix4();
+      p.matriceModello.multiplyMatrices(p.matrice,asset.baseMatrix);
+      p.abito=abitoPubblico(p,i,asset.dati,palette,p.abito);
     }
     // I batch possono contenere gli stessi oggetti-persona nel nuovo
     // impianto: per questo cambio ricarica una volta le matrici in GPU.
@@ -165,7 +166,7 @@ export function creaPubblico3D(scene,manifest,caricati){
     const mesh=model.getObjectByName(originale.node),daTogliere=[];
     model.traverse(o=>{if(o.isMesh&&o!==mesh)daTogliere.push(o);});for(const o of daTogliere)o.removeFromParent();
     mesh.frustumCulled=false;
-    mesh.material=materialePubblico(asset.materiale,asset.dati,asset.altezza,false);
+    mesh.material=materialePubblico(asset.materiale,asset.dati,asset.altezza,false,asset.maschere);
     const obj=new THREE.Group();obj.add(model);root.add(obj);obj.visible=false;
     const mixer=new THREE.AnimationMixer(model),azioni=asset.gltf.animations.map(c=>mixer.clipAction(c).setLoop(THREE.LoopRepeat,Infinity));
     return {obj,mesh,mixer,azioni,usato:false};
@@ -334,5 +335,6 @@ export function creaPubblico3D(scene,manifest,caricati){
     datiUltimi={profilo,figuraMaggiorePx,limiteTriangoli:limite,persone:posti.length,visibili:visibili.length,triangoli:totale,chiamate,qualitaRidotta:ridotti,budgetEsclusi:esclusi.length,massimoPixelEscluso:Math.max(0,...esclusi.map(e=>e.px)),viciniSemplificati:visibili.filter(e=>livelli.indexOf(e.desiderato)>=3&&livelli.indexOf(e.nome)<3).length,base:costoBase,livelli:Object.fromEntries(livelli.map(n=>[n,visibili.filter(e=>e.nome===n).length])),massimoPixelRidotto:Math.max(0,...visibili.filter(e=>e.nome!==e.desiderato).map(e=>e.px))};
     if(chiamate+costoBase.chiamate>=100)throw Error('Budget chiamate pubblico superato');
   }
-  return {root,evento,attesa,tifo,aggiorna,prepara,diagnosi:()=>({...datiUltimi,tempo,evento:comuni.uEvento.value,tipo:'personaggi-3d'})};
+  return {root,evento,attesa,tifo,aggiorna,prepara,diagnosi:()=>({...datiUltimi,tempo,evento:comuni.uEvento.value,tipo:'personaggi-3d',
+    tifoserie:palette?.map(t=>({codice:t.codice,principale:t.principale.getHex(),secondo:t.secondo?.getHex()??null}))??[]})};
 }

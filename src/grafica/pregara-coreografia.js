@@ -1,4 +1,4 @@
-import { SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
+import { QUOTA_PIANO_VASCA, SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
 // Coordinate in metri della vasca reale. I gruppi si preparano nella propria metà;
 // il corridoio positivo è il bordo libero, di fronte alle panchine e alla tribuna.
 import { HL } from '../costanti.js';
@@ -10,11 +10,11 @@ import { camminaSulBordo, passoDelSaluto } from './pregara-cinque.js';
 
 import { preparaCerchio, raccogliESchiera } from './pregara-cerchio.js';
 const bordo = SEMILARGHEZZA_VASCA;
+const durataPresentazione=FASI_PREGARA.find(f=>f.fase==='presentazione').durata;
 const durataCerchio=FASI_PREGARA.find(f=>f.fase==='cerchio').durata;
 const durataLinea=FASI_PREGARA.find(f=>f.fase==='linea').durata;
 export const limita = v => Math.max(0, Math.min(1, v));
 export const dolce = v => { const k = limita(v); return k * k * (3 - 2 * k); };
-const mix = (a,b,u) => a+(b-a)*u;
 const orienta = (p,dx,dz) => { const l=Math.hypot(dx,dz)||1; p.fx=dx/l; p.fz=dz/l; };
 export function preparaFiguranti(t) {
   const titolari=t.players.filter(p=>p.scheda);
@@ -28,7 +28,7 @@ export function preparaFiguranti(t) {
   return atleti;
 }
 function fila(p) { return -p.team.dir*(.8+p.i*.90); }
-const postoPresentazione=(p)=>[fila(p),bordo+.67+p.team.idx*.89];
+const postoPresentazione=(p)=>[fila(p),bordo+1.57+p.team.idx*.18];
 // Il posto più vicino alla camera lascia acqua e pedana libere ai due lati.
 // Chi ha già finito attraversa il fondo dell'inquadratura verso la stazione successiva.
 function scenaAlBordo(p, fase, u, lato) {
@@ -55,13 +55,22 @@ export function posizionaPregara(p,fase,u,t){
   const verso=p.team.dir,lato=-verso, onda=Math.sin(t*2.6+p.uid)*.025;
   const [xFila,zFila]=postoPresentazione(p);
   p.tiene=false;p.gesto='fermo';p.secco=true;p.registrazione=null;p.rotazioneIncontro=0;p.tuffo=null;p.act=null;p.oriz=0;
-  p.faseNuotoCerchio=null;p.riceve=0;p.direzioneRicezione=0;
+  p.faseNuotoCerchio=null;p.tuffoSulTiro=0;p.riceve=0;p.direzioneRicezione=0;
   p.x=xFila;p.z=zFila;p.quota=.31;p.visibile=true;p.vx=p.vz=0;p.fx=0;p.fz=-1;
   if(fase==='tribuna'){p.visibile=false;return;}
   if(fase==='ingresso'){
-    camminaSulBordo(p,xFila,bordo+.85+.07*Math.sin(p.i),verso,(u-1)*5);
+    // Nel corridoio libero oltre le tavolette ogni atleta mantiene il suo
+    // appoggio registrato e la distanza dal compagno che lo precede.
+    p.quota=QUOTA_PIANO_VASCA;
+    const posto=lato*(.88+1.02*p.i);
+    camminaSulBordo(p,posto,bordo+1.65+.08*Math.sin(2.4*p.i),verso,(u-1)*5);
   }else if(fase==='secco'){
-    p.z=bordo+.85;p.gesto=['spalle','ginocchia','torsione'][p.i%3];orienta(p,.18*verso,-1);
+    const secondaFila=p.i%2,versoCompagno=secondaFila?verso:-verso;
+    p.quota=QUOTA_PIANO_VASCA;
+    p.x=lato*(1.15+p.i*1.03+.04*Math.sin(p.i*2.7));
+    p.z=bordo+1.65+.54*secondaFila+.07*Math.sin(p.i*1.8);
+    p.gesto=['spalle','ginocchia','torsione'][(p.i+p.team.idx)%3];
+    orienta(p,versoCompagno*(.75+.16*Math.cos(p.i)),secondaFila?-.72:.48);
   }else if(fase==='tuffo'){
     scenaAlBordo(p,fase,u,lato);
   }else if(fase==='rientro'){
@@ -72,9 +81,10 @@ export function posizionaPregara(p,fase,u,t){
     p.quota=onda;
     stazioneAcqua(p,u*DURATA_RISCALDAMENTO);
   }else if(fase==='presentazione'){
-    const chiamata=2*u-p.team.idx,attesa=.12+((p.i*7+2)%13)*.045;
-    p.gesto='saluto';p.saluto=dolce((chiamata-attesa)/.21)*(1-dolce((chiamata-attesa-.30)/.24));
-    p.z=mix(bordo+.66,zFila,dolce(u/.2));orienta(p,.11*verso,1);
+    const tempoFila=(2*u-p.team.idx)*durataPresentazione/2;
+    p.tempoSaluto=tempoFila-.18-((p.i*7+2)%13)*.075;
+    p.gesto='saluto';p.saluto=dolce(p.tempoSaluto/.84)*(1-dolce((p.tempoSaluto-2.15)/.95));
+    p.quota=QUOTA_PIANO_VASCA;orienta(p,.11*verso,1);
   }else if(fase==='cinque'){
     passoDelSaluto(p,u);
   }else if(fase==='cerchio'||fase==='linea'){

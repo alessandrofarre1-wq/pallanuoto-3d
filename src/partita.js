@@ -1,3 +1,4 @@
+import { attendiFineBattuta } from './telecronaca/voce-intervallo.js';
 import { miraComandoZ } from './tiro-comando.js';
 // ================= CICLO DI GIOCO =================
 import { sirena, whistle } from './audio.js';
@@ -219,6 +220,7 @@ function chiudiPeriodoSeFinito(){
       const finito=game.period; game.period++; game.clock=PERIOD_LEN; kickoff();
       if(menuTempiAttivo()){ game.menuTempi={tipo:'tempo'}; richiediHighlights('tempo',finito); }
     });
+    game.intervalloDopoStop=true;
   } else if(game.torneoMatch&&teams[0].score===teams[1].score) avviaRigoriFinali();
   else endMatch();
   return true;
@@ -251,7 +253,14 @@ function passo(dt){
     aggiornaPanchina(dt,!!game.cambiLiberi);      // dopo un gol o nel time-out i cambi si fanno subito; su un fallo il cambio volante continua
     if(!rimessa&&ball.state==='dead')updateBall(dt);
     game.timer=Math.max(0,game.timer-dt);
-    if(game.timer<=0&&pronta){ const f=game.after; game.after=null; game.rimessaLaterale=null; game.fermoFallo=null; game.state='play'; game.cambiLiberi=false; if(f) f(); }
+    if(game.timer<=0&&pronta){
+      const riprendi=game.after;
+      if(game.intervalloDopoStop && riprendi && menuTempiAttivo() && attendiFineBattuta(riprendi)) return;
+      game.intervalloDopoStop=false;
+      game.after=null; game.rimessaLaterale=null; game.fermoFallo=null;
+      game.state='play'; game.cambiLiberi=false;
+      riprendi?.();
+    }
     return;
   }
   // --- gioco attivo ---

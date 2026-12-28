@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GH, GW, HL, HW, LARGHEZZA_POZZETTO, rndGrafica } from '../costanti.js';
+import { atlanteGiuria, creaTavoloGiuria, FINITURE_GIURIA } from './tavolo-giuria.js';
+import { shaderSegniCampo } from './segni-campo.js';
 import { sottAcqua } from './sottacqua.js';
 import { ombraPensilina } from './ombra-pensilina.js';
 import { CIMASA, GRIGLIA, QUOTA_PIANO_VASCA } from './profilo-bordo.js';
@@ -17,7 +19,7 @@ const FINITURE_ARENA={
   parapetto:[22,.38], pubblico0:[4,.025], pubblico1:[4,.025], accesso:[12,.18],
   acciaio:[58,1.50], scuro:[12,.20], schermo:[42,.70], giallo:[14,.25],
   teli:[4,.035], tappeto:[3,.045], seduta:[34,.90], schienale:[34,.90], tavolo:[18,.35],
-  ufficiale:[5,.06], pelle:[14,.25], scala:[8,.13], cartelloni:[16,.28],
+  ...FINITURE_GIURIA, pelle:[14,.25], scala:[8,.13], cartelloni:[16,.28],
 };
 function unisci(pezzi){
   const g=mergeGeometries(pezzi); pezzi.forEach(p=>p.dispose()); return g;
@@ -214,15 +216,7 @@ function atlanteArena(pubblicoPacchetto){
       x.fillStyle='#fff'; x.textAlign='center'; x.font='bold 35px sans-serif'; x.fillText('OFFICIALS',128,169);
       x.fillStyle='#24b7cd'; x.fillRect(0,209,256,12);
     });
-    cella('ufficiale',2,2,()=>{
-      x.fillStyle='#203a51'; x.fillRect(96,164,25,85); x.fillRect(132,164,25,85);
-      x.fillStyle='#f4f6ec'; x.beginPath(); x.moveTo(43,72); x.lineTo(213,72); x.lineTo(177,171); x.lineTo(79,171); x.fill();
-      x.strokeStyle='#deb18a'; x.lineWidth=20; x.lineCap='round'; x.beginPath(); x.moveTo(53,87); x.lineTo(21,143); x.moveTo(203,87); x.lineTo(235,139); x.stroke();
-      x.fillStyle='#deb18a'; x.beginPath(); x.ellipse(128,43,35,21,0,0,7); x.fill();
-      x.fillStyle='#24374a'; x.beginPath(); x.ellipse(128,27,36,9,0,Math.PI,7); x.fill();
-      x.fillStyle='#1994a7'; x.fillRect(123,76,10,74); x.fillStyle='#172f41'; x.fillRect(130,111,20,28);
-    });
-    celle.pelle=[638,552,4,4];
+    cella('attrezzaturaGiuria',2,2,()=>atlanteGiuria(x,celle));
     cella('scala',3,2,()=>{
       x.fillStyle='#a6b6bf'; x.fillRect(0,0,256,256); x.fillStyle='#f5eac0'; x.fillRect(0,0,256,28);
       x.fillStyle='#dce5e8'; x.fillRect(0,28,256,12); x.fillStyle='#728b9e'; x.fillRect(0,220,256,36);
@@ -289,7 +283,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   const {tex,celle}=atlanteArena(pubblicoPacchetto), pezzi=[],proiettanoOmbra=[],pedate=[],sedili=[];
   const mezzoX=PX+12,mezzoZ=PZ+16;
   const poltrone=[0x3e718c,0x68a6ab,0x59899e].map(c=>new THREE.Color(c));
-  function pezzo(g,cella,x,y,z,rx=0,ry=0,rz=0){
+  function pezzo(g,cella,x,y,z,rx=0,ry=0,rz=0,bordoCampo=false){
     const piano=g.type==='PlaneGeometry', wP=g.parameters?.width, hP=g.parameters?.height;
     // Ogni elemento della panchina è già una sedia separata. In tribuna una
     // striscia di scocche da 52 cm coincide con i posti in posti-pubblico.js.
@@ -317,6 +311,9 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     }
     g.setAttribute('aRettangolo',new THREE.Float32BufferAttribute(rettangoli,4));
     g.setAttribute('aFinitura',new THREE.BufferAttribute(finiture,2));
+    const segni=new Uint8Array(uv.count);
+    if(bordoCampo)segni.fill(1);
+    g.setAttribute('aBordoCampo',new THREE.BufferAttribute(segni,1));
     const p=g.attributes.position, luce=new Float32Array(p.count*3),uvOmbra=new Float32Array(p.count*2);
     const orizzontale=piano&&Math.abs(rx+Math.PI/2)<.01;
     const pavimento=orizzontale&&y<=.37;
@@ -355,21 +352,18 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     index.splice(18,6);g.setIndex(index);pezzo(g,c,x,y,z,0,ry);
   };
   const piano=(w,d,c,x,y,z)=>pezzo(new THREE.PlaneGeometry(w,d),c,x,y,z,-Math.PI/2);
-  function ufficiale(x,z,seduto=false){
-    // Volumi bassi e statici, fusi nell'arena: gli ufficiali restano riconoscibili
+  function arbitroStatico(x,z){
+    // Arbitri di bordo nella variante priva del pacchetto animato, fusi nell'arena,
     // anche dal retro, senza nuovi modelli o chiamate per ciascuna persona.
-    const busto=seduto?1.24:1.43, testa=busto+.32;
+    const busto=1.43, testa=busto+.32;
     scatola(.35,.42,.23,'cimasa',x,busto,z);
     pezzo(new THREE.SphereGeometry(.115,8,4),'pelle',x,testa,z);
     for(const s of [-1,1]){
       const braccio=new THREE.BoxGeometry(.095,.32,.095);
-      pezzo(braccio,'cimasa',x+s*.205,busto-.07,z+(seduto?.08:0),seduto?-.7:0,0,-s*.10);
-      pezzo(new THREE.SphereGeometry(.055,5,3),'pelle',x+s*.22,busto-.23,z+(seduto?.18:0));
-      if(seduto){
-        scatola(.13,.14,.34,'scuro',x+s*.095,.96,z+.10);
-        scatola(.12,.45,.13,'scuro',x+s*.095,.67,z+.21);
-      }else scatola(.13,.69,.15,'scuro',x+s*.095,.88,z);
-      scatola(.14,.09,.25,'scuro',x+s*.095,.365,z+(seduto?.25:.045));
+      pezzo(braccio,'cimasa',x+s*.205,busto-.07,z,0,0,-s*.10);
+      pezzo(new THREE.SphereGeometry(.055,5,3),'pelle',x+s*.22,busto-.23,z);
+      scatola(.13,.69,.15,'scuro',x+s*.095,.88,z);
+      scatola(.14,.09,.25,'scuro',x+s*.095,.365,z+.045);
     }
     pezzo(new THREE.PlaneGeometry(.055,.23),'tappeto',x,busto+.005,z+.118);
   }
@@ -385,7 +379,7 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.computeVertexNormals();
-    pezzo(g,'cimasa',x,0,z,0,ry);
+    pezzo(g,'cimasa',x,0,z,0,ry,0,x===0);
   }
   for(const s of [-1,1]){
     piano(PX*2+14.6,7,'bordo',0,QUOTA_PIANO_VASCA,s*(PZ+3.8));
@@ -526,20 +520,12 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
     pezzo(new THREE.PlaneGeometry(.7,.76),'tavolo',x-s*3.0,1.04,z-.23,-.13);
     scatola(.055,.63,.07,'acciaio',x-s*3.0,.63,z-.36);
   }
-  scatola(3.2,0.12,0.82,'cimasa',0,1.02,-PZ-1.7);
-  scatola(3.0,0.62,0.10,'tavolo',0,0.69,-PZ-1.27);
-  for(const x of [-1.25,1.25]) scatola(0.12,0.64,0.6,'parapetto',x,0.63,-PZ-1.7);
-  for(const x of [-1.0,0,1.0]){
-    ufficiale(x,-PZ-2.03,true);
-    scatola(.43,.28,.055,'scuro',x,1.19,-PZ-1.65);
-    piano(.47,.28,'acciaio',x,1.09,-PZ-1.50);
-    piano(.24,.31,'teli',x+.30,1.088,-PZ-1.43);
-  }
+  creaTavoloGiuria(PZ,{pezzo,scatola,piano});
   for(const s of [-1,1]){
     // Targa luminosa della lunghezza di gara, arretrata rispetto alle corde.
     scatola(.55,.75,.08,'scuro',s*(PX+.84),.70,-7.85);
     pezzo(new THREE.PlaneGeometry(.46,.44),'schermo',s*(PX+.79),.84,-7.85,0,-s*Math.PI/2);
-    if(!pubblicoPacchetto)ufficiale(s*5.6,-PZ-1.05);
+    if(!pubblicoPacchetto)arbitroStatico(s*5.6,-PZ-1.05);
     // Proiettori sulle spalle delle tribune, con pannelli chiari nell'atlante:
     // silhouette sportiva senza aggiungere luci o passaggi di render.
     const inizioProiettore=pezzi.length;
@@ -561,20 +547,27 @@ export function creaArena(scene,PX,PZ,{pubblicoPacchetto=false}={}){
   m.onBeforeCompile=sh=>{
     sh.uniforms.uVascaArena={value:new THREE.Vector2(PX,PZ)};
     sh.uniforms.uMappaArena={value:new THREE.Vector2(2*mezzoX,2*mezzoZ)};
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n attribute vec4 aRettangolo; varying vec4 vRettangolo;\n attribute vec2 aFinitura; varying vec2 vFinitura;')
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n attribute vec4 aRettangolo; varying vec4 vRettangolo;\n attribute vec2 aFinitura; varying vec2 vFinitura;\n attribute float aBordoCampo; varying float vAscissaSegno;')
       .replace('#include <begin_vertex>',`#include <begin_vertex>
         vRettangolo=aRettangolo; vFinitura=aFinitura;
+        vAscissaSegno=aBordoCampo>0.5 ? position.x : 1000.0;
         // I cartelloni corti alle testate sono larghi metà del lato lungo.
         if(aRettangolo.z>0.9 && abs(normal.x)>0.9) vMapUv.x*=0.5;`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
       varying vec4 vRettangolo; varying vec2 vFinitura;
-      uniform vec2 uVascaArena; uniform vec2 uMappaArena;`)
+      uniform vec2 uVascaArena; uniform vec2 uMappaArena;
+      varying float vAscissaSegno;
+      ${shaderSegniCampo}`)
       .replace('#include <map_fragment>',`
         // Gradiente prima di fract: ai bordi delle scocche, i mipmap leggono
         // la scala della fila anziché il salto fra fine e inizio tessera.
         vec4 sampledDiffuseColor=textureGrad(map,vRettangolo.xy+fract(vMapUv)*vRettangolo.zw,
           dFdx(vMapUv)*vRettangolo.zw,dFdy(vMapUv)*vRettangolo.zw);
         diffuseColor*=sampledDiffuseColor;
+        float pixelSegno=max(fwidth(vAscissaSegno),0.0001);
+        if(vAscissaSegno<999.0){
+          diffuseColor.rgb=dipingiSegniCampo(diffuseColor.rgb,sampledDiffuseColor.r,vAscissaSegno,pixelSegno);
+        }
         float bagnato=0.0;
         // Prima tessera dell'atlante, riservata alla pietra calpestabile.
         if(vRettangolo.x<0.01 && vRettangolo.y>0.7){

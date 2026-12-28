@@ -4,6 +4,11 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { DURATA_PREGARA, FASI_PREGARA } from '../src/pregara.js';
+import { raggioVistaPalla } from '../src/grafica/dimensioni-palla.js';
+import { GW, GH } from '../src/misure-campo.js';
+
+globalThis.window ??= {};
+const { GOL_PREGARA }=await import('../src/grafica/pregara-esercizi.js');
 
 const foto = process.argv.find(a => a.startsWith('--foto='))?.slice(7);
 if (foto) mkdirSync(foto, { recursive: true });
@@ -20,10 +25,10 @@ try {
     let ora = 0, prossimo;
     performance.now = () => ora;
     window.requestAnimationFrame = fn => { prossimo = fn; return 1; };
-    window.avanzaImmaginiPregara = (n, disegna=false) => {
+    window.avanzaImmaginiPregara = (n, disegna=false, passoMs=100) => {
       const H = window.__pallanuoto, render = H.renderer.render;
       if (!disegna) H.renderer.render = () => {};
-      try { for (let i=0;i<n;i++) { ora+=100; prossimo(ora); } }
+      try { for (let i=0;i<n;i++) { ora+=passoMs; prossimo(ora); } }
       finally { H.renderer.render=render; }
     };
   });
@@ -63,7 +68,7 @@ try {
         const pixel=foto.hidden?null:foto.getContext('2d').getImageData(foto.width>>1,foto.height>>1,1,1).data;
         return {id:attivo.id,visibile:!attivo.hidden,opacita:+attivo.style.opacity,pixel:pixel?Array.from(pixel):null};
       },inizio);
-      assert.equal(transizione.id,fase.fase==='presentazione'?'pregaraVelatura':'pregaraRaccordo');
+      assert.equal(transizione.id,['tuffo','presentazione','cinque','rientro','cerchio'].includes(fase.fase)?'pregaraVelatura':'pregaraRaccordo');
       assert.ok(transizione.visibile && transizione.opacita>0 && transizione.opacita<1);
       if(transizione.pixel)assert.ok(transizione.pixel[3]>0 && transizione.pixel.slice(0,3).some(c=>c>0));
     }
@@ -75,6 +80,29 @@ try {
       const fase=H.pregara.stato()?.fase, info=H.renderer.info.render;
       let root=H.ball3d; while(root.parent)root=root.parent;
       const attori=root.getObjectByName('Pregara').children.filter(o=>o.userData.pregaraNumero&&o.visible);
+      if(fase==='acqua'||fase==='cerchio'){
+        const menischi=root.getObjectByName('Contatti d’acqua · pregara'),scie=root.getObjectByName('Scie e impatti · pregara');
+        if(!menischi?.visible || menischi.material!==H.effetti.contatti.material || scie?.material!==H.effetti.schiuma.material)
+          throw Error('Spalle e scie devono seguire la superficie animata della vasca');
+        if(fase==='acqua' && !scie.count)throw Error('Mancano le increspature nello scatto e nel palleggio');
+        const busti=attori.map(g=>{
+          const bacino=g.getObjectByName('pelvis').getWorldPosition(H.camera.position.clone());
+          const testa=g.getObjectByName('head').getWorldPosition(H.camera.position.clone());
+          return {bacino,asse:testa.sub(bacino)};
+        });
+        const m=menischi.instanceMatrix.array,punto=H.camera.position.clone(),scarto=punto.clone();
+        for(let i=0;i<menischi.count;i++){
+          const k=16*i;
+          punto.set(m[k+12],0,m[k+14]);
+          const tocca=busti.some(({bacino,asse})=>{
+            scarto.subVectors(punto,bacino);
+            const fra=Math.max(0,Math.min(1,scarto.dot(asse)/asse.lengthSq()));
+            return scarto.addScaledVector(asse,-fra).length()<.13;
+          });
+          if(Math.abs(m[k+13]-.016)>.002 || !tocca)
+            throw Error('Un contatto affiora lontano dal busto o dalla superficie');
+        }
+      }
       let primiPiani=0;
       const panca=root.getObjectByName('Riserve 0 primo piano');
       const vestiti=attori.filter(o=>{
@@ -121,8 +149,10 @@ try {
       assert.equal(dato.cartello,'marcatori','I marcatori delle due nazionali vengono da una competizione documentata');
       assert.ok(dato.testo.includes('2025') || dato.testo.includes('2026'));
     }
-    if(fase.fase==='ingresso')assert.ok(dato.accappatoi>0&&dato.accappatoi<dato.visibili);
-    if(fase.fase==='presentazione'||fase.fase==='cinque')assert.equal(dato.accappatoi,dato.visibili);
+    if(['ingresso','presentazione','cinque'].includes(fase.fase)){
+      assert.ok(dato.visibili>0);
+      assert.equal(dato.accappatoi,dato.visibili,'Tutti i convocati in quadro vestono l’accappatoio in '+fase.fase);
+    }
     if(fase.fase==='presentazione')assert.equal(dato.nomi,7);
     if(fase.fase==='cinque'||fase.fase==='presentazione')assert.ok(dato.primiPiani>0,'corpo HD con veste da primo piano durante '+fase.fase);
     assert.ok(dato.chiamate<100 && dato.triangoli<150000,'budget mobile in '+fase.fase);
@@ -134,10 +164,33 @@ try {
       writeFileSync(join(foto,String(indice+1).padStart(2,'0')+'-'+fase.fase+'.jpg'),Buffer.from(scatto.data,'base64'));
     }
     if(fase.fase==='acqua'){
-      await page.evaluate(target=>{
-        while(window.__pallanuoto.pregara.stato().secondi<target)window.avanzaImmaginiPregara(1);
-      },inizio+7.94);
-      assert.ok(await page.locator('#pregaraGrafica').isHidden(),'Il cartello lascia vedere il rilascio del tiro');
+      const volo=await page.evaluate(({inizio,gol,raggio,GW,GH})=>{
+        const H=window.__pallanuoto;
+        let root=H.ball3d;while(root.parent)root=root.parent;
+        const palloni=root.getObjectByName('Palloni delle stazioni di riscaldamento');
+        const matrice=palloni.matrix.clone(),p=H.camera.position.clone(),risultato={urto:null,prima:null,dopo:null,ricaduta:null,fermo:null,tiroVisibile:true};
+        const momenti={prima:gol.contatto-.05,urto:gol.contatto,dopo:gol.contatto+.05,ricaduta:gol.acqua+.04,fermo:2.6};
+        while(H.pregara.stato().secondi<inizio+gol.rilascio+2.7){
+          const eta=H.pregara.stato().secondi-inizio-gol.rilascio;
+          window.avanzaImmaginiPregara(1,false,eta>-.11&&eta<gol.rete+.08?5:50);
+          if(eta>=0&&eta<gol.acqua&&!document.getElementById('pregaraGrafica').hidden)risultato.tiroVisibile=false;
+          palloni.getMatrixAt(1,matrice);p.setFromMatrixPosition(matrice);
+          for(const [fase,t] of Object.entries(momenti)){
+            const scarto=Math.abs(eta-t);
+            if(!risultato[fase]||scarto<risultato[fase].scarto){
+              const davanti=Math.max(0,Math.abs(Math.abs(p.x)-gol.lineaPorta)-.04);
+              risultato[fase]={x:Math.abs(p.x),y:p.y,z:p.z,scarto,
+                dalPalo:Math.hypot(davanti,GW+p.z)-raggio,dallaTraversa:Math.hypot(davanti,GH-p.y)-raggio};
+            }
+          }
+        }
+        return risultato;
+      },{inizio,gol:GOL_PREGARA,raggio:raggioVistaPalla,GW,GH});
+      assert.ok(Math.max(Math.abs(volo.urto.dalPalo), Math.abs(volo.urto.dallaTraversa))<.035,'Il pallone disegnato tocca l’incrocio');
+      assert.ok(volo.prima.z>volo.urto.z&&volo.dopo.z>volo.urto.z&&volo.dopo.y<volo.urto.y,'Deviazione del pallone verso la rete');
+      assert.ok(volo.dopo.x>GOL_PREGARA.lineaPorta&&volo.ricaduta.x>volo.dopo.x,'Ingresso del pallone nella porta reale');
+      assert.ok(volo.ricaduta.y<.15&&volo.fermo.y<.15&&Math.abs(volo.ricaduta.x-volo.fermo.x)<.015&&Math.abs(volo.ricaduta.z-volo.fermo.z)<.015,'Palla ferma in rete fino alla chiusura del piano');
+      assert.ok(volo.tiroVisibile,'Il cartello lascia vedere tiro e gol');
     }
     inizio+=fase.durata;
   }

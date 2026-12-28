@@ -94,6 +94,56 @@ function legatura(x, y, z) {
   const out = principali.map(([i,w]) => [i,w/peso]);
   cache.set(chiave,out); return out;
 }
+// Il trasferimento dalla posa A alla T può comprimere tre anelli della
+// manica contro l'omero. Si raccordano sulla superficie continua del tessuto
+// nella posa naturale: vertici duplicati per l'UV ricevono lo stesso punto.
+function raccordaDeltoide(primitive,pos,js,ws){
+  const coordinate=pos.getArray(),normali=primitive.getAttribute('NORMAL').getArray();
+  const triangoli=primitive.getIndices().getArray(),mappa=new Map(),unici=[],id=[];
+  const morbida=(a,b,x)=>{const u=limita((x-a)/(b-a));return u*u*(3-2*u);};
+  for(let i=0;i<pos.getCount();i++){
+    const bind=new Vector3().fromArray(coordinate,3*i);
+    const chiave=bind.toArray().map(c=>Math.round(c*1e5)).join('/');
+    if(!mappa.has(chiave)){
+      const m=trasforma(js.subarray(4*i,4*i+4),ws.subarray(4*i,4*i+4));
+      const x=Math.abs(bind.x);
+      const peso=morbida(.12,.21,x)*(1-morbida(.36,.50,x))*morbida(1.19,1.36,bind.y);
+      mappa.set(chiave,unici.length);
+      unici.push({p:bind.clone().applyMatrix4(m),inversa:m.invert(),peso,vicini:new Set(),n:new Vector3()});
+    }
+    id.push(mappa.get(chiave));
+  }
+  for(let i=0;i<triangoli.length;i+=3)for(let k=0;k<3;k++){
+    const a=id[triangoli[i+k]],b=id[triangoli[i+(k+1)%3]];
+    if(a!==b){unici[a].vicini.add(b);unici[b].vicini.add(a);}
+  }
+  // Il secondo passaggio restituisce parte del volume al primo. Collo,
+  // ascella, gomito e polsini rimangono vincoli del cartamodello.
+  for(let it=0;it<6;it++)for(const passo of [.58,-.53]){
+    const correzioni=unici.map(({p,peso,vicini})=>{
+      if(!peso||!vicini.size)return null;
+      const media=new Vector3();let somma=0;
+      for(const j of vicini){
+        const q=unici[j].p,w=1/Math.max(.018,p.distanceTo(q));
+        media.addScaledVector(q,w);somma+=w;
+      }
+      return media.divideScalar(somma).sub(p).multiplyScalar(passo*peso);
+    });
+    unici.forEach((v,i)=>{if(correzioni[i])v.p.add(correzioni[i]);});
+  }
+  for(let i=0;i<triangoli.length;i+=3){
+    const a=unici[id[triangoli[i]]],b=unici[id[triangoli[i+1]]],c=unici[id[triangoli[i+2]]];
+    const n=b.p.clone().sub(a.p).cross(c.p.clone().sub(a.p));
+    a.n.add(n);b.n.add(n);c.n.add(n);
+  }
+  for(let i=0;i<id.length;i++){
+    const {p,n,peso,inversa}=unici[id[i]];if(!peso)continue;
+    p.clone().applyMatrix4(inversa).toArray(coordinate,3*i);
+    const base=new Vector3().fromArray(normali,3*i);
+    base.lerp(n.clone().transformDirection(inversa),peso).normalize().toArray(normali,3*i);
+  }
+}
+
 for (const node of scena.listChildren().filter(n => n.getMesh())) {
   const primitive = node.getMesh().listPrimitives()[0], pos = primitive.getAttribute('POSITION');
   const js = new Uint16Array(pos.getCount()*4), ws = new Float32Array(js.length);
@@ -126,6 +176,7 @@ for (const node of scena.listChildren().filter(n => n.getMesh())) {
     punto.lerp(naturale,manica).toArray(asseManica,3*i);
     n.lerp(nNaturale,manica).normalize().toArray(normali,3*i);
   }
+  raccordaDeltoide(primitive,pos,js,ws);
   const temporanei=target.listAttributes();
   primitive.removeTarget(target);target.dispose();
   for(const accessore of temporanei)accessore.dispose();

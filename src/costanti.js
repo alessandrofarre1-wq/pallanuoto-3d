@@ -2,10 +2,7 @@
 // ================= COSTANTI =================
 export const LARGHEZZA_POZZETTO = 1.7; // metri dietro il fondo, sul lato delle panchine
 export const G = 9.8;          // gravità
-export const HL = 12.5;        // metà lunghezza campo: 25 m tra le linee di porta (art. 1.2)
-export const HW = 10;          // metà larghezza campo (20 m)
-export const GW = 1.5;         // metà larghezza porta (3 m)
-export const GH = 0.9;         // altezza traversa sull'acqua
+export { HL, HW, GW, GH } from './misure-campo.js';
 export { VIS } from './scala-grafica.js';
 export const BRV = 0.15;       // quota storica della posa; raggio fisico in fisica-palla/parametri
 export const SHOT_CLOCK = 28, SHOT_RESET = 18, EXCL_TIME = 18;  // artt. 4.1.1, 8.12, 9.3

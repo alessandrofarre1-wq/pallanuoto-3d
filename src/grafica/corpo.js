@@ -17,7 +17,7 @@ import { preparaPallaVideo } from './palla-video.js';
 import { preparaDuello } from './duello-video.js';
 import { valoriDisegno } from '../aspetto.js';
 import { atlanteCostumi, profiloCostume } from './costumi.js';
-import { cavitaAtleta, superficiePelle } from './rilievo-atleta.js';
+import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
 
 const SPALLE=0.40;                       // distanza tra le spalle nel sistema di pose.js: da qui si ricava la scala del modello
 const inAttesa=[];
@@ -80,6 +80,9 @@ function attaccaFumetto(R,colori,num,seme){
     roughness:0.49, metalness:0, clearcoat:0.42, clearcoatRoughness:0.26,
     envMapIntensity:0.80,
   });
+  // Nei primi piani del prepartita il contrasto di costume e pelle si
+  // disperde in profondità; le parti emerse conservano la luce della sala.
+  if(R.pregara)mat.defines.ASSORBIMENTO_RIPRESA='2.8';
   const u={ uCal:{value:new THREE.Color()}, uCos:{value:new THREE.Color()}, uCostumi:{value:atlanteCostumi}, uBandiera:{value:new THREE.Vector4()}, uTono:{value:TONI[seme%TONI.length].clone()}, uLuce:{value:FUMETTO.luceBlu},
     uCapelli:{value:new THREE.Vector3(0.15,0.095,0.06)}, uBarba:{value:0}, uGonfia:{value:0} };      // aspetto del giocatore (src/aspetto.js)
   mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,u);
@@ -87,7 +90,7 @@ function attaccaFumetto(R,colori,num,seme){
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvZona=_zona; vNum=_numero; vQuota=position.y; vBocca=_bocca; vScuro=_scuro; vCavita=cavitaAtleta; vRiposo=position;\n'
         // corporatura: busto, braccia e gambe un po\' più pieni o più asciutti (non testa, mani e piedi)
         +'{ float massa=(1.0-smoothstep(1.36,1.44,position.y))*smoothstep(0.08,0.22,position.y)*(1.0-smoothstep(0.55,0.70,abs(position.x))); transformed+=normal*uGonfia*massa; }');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uCal; uniform vec3 uCos; uniform sampler2D uCostumi; uniform vec4 uBandiera; uniform vec3 uTono; uniform float uLuce; uniform vec3 uCapelli; uniform float uBarba; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vScuro; varying float vCavita; varying vec3 vRiposo;\n'+superficiePelle)
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uCal; uniform vec3 uCos; uniform sampler2D uCostumi; uniform vec4 uBandiera; uniform vec3 uTono; uniform float uLuce; uniform vec3 uCapelli; uniform float uBarba; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vScuro; varying float vCavita; varying vec3 vRiposo;\n'+superficiePelle+orloCostume+bordoCalotta)
       .replace('#include <map_fragment>',`#include <map_fragment>
         vec3 finitura=vec3(0.0,1.0,0.0); // scarto di rugosità, intensità del velo d'acqua, scarto di rugosità del velo
         float altezzaDettaglio=0.0;
@@ -96,8 +99,12 @@ function attaccaFumetto(R,colori,num,seme){
           // dentro cuffia e costume tutto prende il colore di squadra: il blu tiene le sue luci e ombre, il 7 dipinto (bianco) e il
           // suo bordo vengono coperti a tinta piena
           float blu=smoothstep(0.04,0.15,c.b-max(c.r,c.g)*0.9), num=smoothstep(0.15,0.4,vNum), ombra=mix(1.0,clamp(lum/uLuce,0.3,1.6),blu*(1.0-num));
-          float zb=step(0.5,vZona.z), alto=step(1.2,vQuota);
-          float zc=max(step(0.5,vZona.x),num*alto), zs=max(step(0.5,vZona.y),num*(1.0-alto));
+          vec2 calotta=superficiCalotta(c,vRiposo);
+          float zc=calotta.x, guscio=calotta.y, zb=step(.5,vZona.z), zs=coperturaCostume(c,vQuota);
+          // La depressione segue le forature fotografate, anche quando il
+          // giocatore gira la testa. La conchiglia rimane bianca in entrambe le divise.
+          float fori=1.-smoothstep(.035,.36,lum);
+          c=mix(c,vec3(.982,.990,1.)*lum*(1.-.32*fori),guscio);
           // Due cuciture seguono la curvatura della calotta nella posa di riposo.
           // La trama sparisce appena la cucitura diventa più piccola di un pixel.
           float improntaCuffia=fwidth(vRiposo.x);
@@ -108,14 +115,15 @@ function attaccaFumetto(R,colori,num,seme){
           c=mix(c,uCal*ombra*(1.0-0.22*cucitura)*(1.0-.17*vCavita),zc);
           // Bandiera grande su davanti e dietro, solidale al tessuto mentre bacino e gambe si muovono.
           // Coordinate dalla posa di riposo: non cambiano con altezza, mano dominante, lato o sostituzioni.
-          if(zs>0.5){
+          float pelle=(1.-zc)*(1.-guscio)*(1.-zb)*smoothstep(.25,.45,(mx-mn)/max(mx,.001));
+          diffuseColor.rgb=mix(c,pelleAtleta(c*uTono,vCavita),pelle);
+          if(zs>0.0){
             vec2 uvCostume=clamp(vec2((vRiposo.x+0.175)/0.35,(vRiposo.y-0.83)/0.19),0.0,1.0);
             uvCostume.x=mix(1.0-uvCostume.x,uvCostume.x,step(-0.015,vRiposo.z));
             vec3 bandieraCostume=texture2D(uCostumi,uBandiera.xy+uvCostume*uBandiera.zw).rgb;
-            c=bandieraCostume*ombra*(1.0-.22*vCavita);
+            diffuseColor.rgb=mix(diffuseColor.rgb,bandieraCostume*mix(1.0,ombra,.24)*(1.0-.22*vCavita),zs);
           }
-          float pelle=(1.0-max(zc,zs))*(1.0-zb)*smoothstep(0.25,0.45,(mx-mn)/max(mx,0.001));
-          diffuseColor.rgb=mix(c,pelleAtleta(c*uTono,vCavita),pelle);
+          pelle*=1.0-zs;
           // La pelle di braccia e spalle restituisce un riflesso concentrato;
           // cuffia e slip in tessuto lo allargano. La plastica dei paraorecchie
           // rimane più lucida. Le maschere sono le stesse della tinta del GLB.
@@ -139,8 +147,8 @@ function attaccaFumetto(R,colori,num,seme){
           // sulle pieghe e sulle palpebre. Le stampe del costume restano piatte.
           float vicino=1.-smoothstep(.002,.012,max(improntaCuffia,fwidth(vQuota)));
           altezzaDettaglio=vicino*(pelle*.0032*sqrt(max(lum,0.))-.0010*cucitura*zc+.0024*cornea);
-          float paraorecchie=zb*(1.0-num)*smoothstep(1.56,1.61,vQuota)*smoothstep(0.065,0.09,abs(vRiposo.x));
-          finitura=mix(finitura,vec3(-0.12,0.96,-0.065),paraorecchie);
+          altezzaDettaglio+=.00095*guscio*(1.-fori);
+          finitura=mix(finitura,vec3(-.12,.96,-.065),guscio);
           // sopracciglia del colore dei capelli del giocatore (sotto la cuffia i capelli non si vedono)
           { float sc=smoothstep(0.3,0.7,vScuro); float l=dot(c,vec3(0.3,0.5,0.2)); diffuseColor.rgb=mix(diffuseColor.rgb,uCapelli*(0.55+1.6*l),sc*0.9); }
           // barba (1 leggera, 2 corta, 3 piena): puntini scuri sulla pelle di mento, mascella e baffi, dalla posizione a riposo

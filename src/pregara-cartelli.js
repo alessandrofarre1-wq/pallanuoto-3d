@@ -30,7 +30,9 @@ function apertura(dati) {
     if (posto) riga.append(elemento('small', 'ptv-classifica', posto.posizione + 'ª · ' + posto.punti + ' pt'));
     return riga;
   });
-  return [elemento('div', 'ptv-occhiello', contesto), ...righe];
+  const incontro = elemento('div', 'ptv-incontro');
+  incontro.append(...righe);
+  return [elemento('div', 'ptv-occhiello', contesto), incontro];
 }
 
 function formazione(dati, lato) {

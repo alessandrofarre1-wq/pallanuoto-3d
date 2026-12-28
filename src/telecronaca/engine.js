@@ -563,6 +563,10 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   }
   return Object.freeze({
     push, setContext, pump, reset, clear, skipReplay,
+    highlightInAttesa(id) {
+      const time=now();
+      return queue.some(({event}) => event.highlight===id && time<event.expiresAt);
+    },
     setEnabled(value) { if (disposed) return; enabled = !!value; if (!enabled) clear('disabled'); },
     setPaused(value) { if (disposed) return; paused = !!value; if (paused) clear('paused'); },
     configure(next = {}) {
