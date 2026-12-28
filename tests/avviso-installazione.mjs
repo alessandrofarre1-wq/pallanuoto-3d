@@ -8,7 +8,7 @@ export async function verificaAvvisoMobile(browser, root) {
   const origine = 'https://installazione.test';
   const memoria = 'waterpolo7-avviso-installazione';
   const html = (await readFile(join(root,'index.html'),'utf8')).replace(
-    '<script type="module" src="./src/main.js"></script>', '');
+    '<script type="module" src="./src/avvio-gioco.js"></script>', '');
   async function pagina(userAgent, piattaforma, viewport, opzioni={}) {
     const contesto = await browser.newContext({userAgent, viewport, isMobile:true, hasTouch:true});
     const pg = await contesto.newPage();

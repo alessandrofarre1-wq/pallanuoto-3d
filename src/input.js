@@ -59,7 +59,7 @@ let tiroPadDaRilasciare=false, arcadePad=null;
 // v2.29: nel rigore il grilletto destro tira e dà lo slancio al portiere, come X; anche il sinistro dà lo slancio.
 const tiroPremuto=gp=>!!gp&&(gp.buttons[2]?.pressed||!!game.arcade&&(gp.buttons[7]?.pressed||game.arcade.ruolo==='parata'&&gp.buttons[6]?.pressed));
 function primoPad(){
-  try{for(const pad of navigator.getGamepads?.()??[])if(pad)return pad;}catch{/* API non disponibile nell’iframe. */}
+  try{for(const pad of navigator.getGamepads?.()??[])if(pad&&pad.connected!==false)return pad;}catch{/* API non disponibile nell’iframe. */}
   return null;
 }
 let contattoTiroRigore=null, pressioneRigore=null, toccoTiroRigore=null;
@@ -126,7 +126,7 @@ export function pollInput(){
   if(!tiroPad)tiroPadDaRilasciare=false;
   if(tiroPad&&!tiroPadDaRilasciare)n.shoot=true;
   if(gp){
-    if(padMosso(gp)) passaA('pad');
+    if(!comandiTV&&padMosso(gp)) passaA('pad');
     const ax=gp.axes[0]||0, az=gp.axes[1]||0;
     const am=Math.hypot(ax,az);
     if(am>0.18){ const k=Math.min(1,(am-0.18)/0.72)/am; n.x+=ax*k; n.z+=az*k; }   // zona morta radiale, risposta progressiva
@@ -365,8 +365,7 @@ const schermoCollegato = window.parent && window.parent !== window && window.loc
 if (schermoCollegato === 'tv' || schermoCollegato === 'telefono') {
   import('./tv/input-gioco.js').then(({collegaInputTV})=>{
     const televisore = schermoCollegato === 'tv';
-    if(televisore)usaComando('pad');
-    comandiTV=collegaInputTV({televisore,locale:primoPad,reset:resetInput,pausa:togglePause,stato:()=>{
+    comandiTV=collegaInputTV({televisore,locale:primoPad,reset:resetInput,modoComando:passaA,pausa:togglePause,stato:()=>{
       const rimessa=game.rimessaLaterale,effettiva=game.state==='stop'&&rimessa?.battitore&&ball.holder===rimessa.battitore;
       const chiamate=$('chiamateAttacco');
       return {fase:game.state,possesso:(effettiva?rimessa.squadra:game.possTeam)===teams[0],

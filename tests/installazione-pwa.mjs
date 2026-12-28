@@ -11,6 +11,23 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 if(!process.argv.includes('--no-build'))await build({root,logLevel:'warn'});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errori=[],rapporti=[];
+async function verificaIngressoTV(browser,url) {
+  const tv=await browser.newPage({userAgent:'Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36'});
+  try {
+    // Qui si verifica l’avvio della build. L’abbinamento WebRTC si prova in tv-collegamento.
+    await tv.routeWebSocket(/peerjs\.com/,()=>{});
+    const risorse=[];
+    tv.on('request',req=>risorse.push(new URL(req.url()).pathname));
+    await tv.goto(url,{waitUntil:'commit'});
+    await tv.waitForURL(new URL('tv.html',url).href,{waitUntil:'domcontentloaded'});
+    await tv.locator('#invito-qr:not([hidden])').waitFor();
+    assert.equal(await tv.locator('#grafica-abbinata').inputValue(),'telefono');
+    assert.deepEqual(risorse.filter(p=>/\/(?:(?:main|render)-[^/]+\.js|[^/]+\.glb|[^/]+\.mp3)$/i.test(p)),[],
+      'La lobby TV deve aprirsi senza scaricare il gioco 3D');
+    assert.equal(await tv.locator('iframe').count(),0);
+  } finally { await tv.close(); }
+}
+
 try{
   for(const base of ['/','/pallanuoto-3d/']){
     const server=await preview({root,base,logLevel:'warn',preview:{host:'127.0.0.1',port:0}});
@@ -98,6 +115,7 @@ try{
       assert.equal(mask.fuori,0);assert.equal(mask.trasparenti,0);
       rapporti.push({base,start:start.pathname,display:m.display,icone:m.icons.length,installability,prompt:risultato});
       await pg.close();
+      await verificaIngressoTV(browser,url);
     }finally{await server.close();}
   }
   // Isola i soli media flag per verificare app già aperta e margine iOS/Android.

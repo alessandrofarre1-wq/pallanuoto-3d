@@ -2,6 +2,10 @@
 
 Nella v2.30 le valutazioni alimentavano il pronostico e il dossier poteva prendere un incontro, una notizia di mercato o una curiosità di una sola squadra. La v2.40 presenta le due avversarie attraverso i loro confronti documentati. Nella Carriera i calendari conclusi, in precedenza sostituiti dai nuovi, lasciano una copia dei referti del club e della nazionale nello storico della stagione. Le interviste hanno una registrazione integrale e una data di disponibilità. Un episodio già raccontato nel prepartita lascia spazio in diretta agli eventi della gara in corso.
 
+## v2.39 — Grafica della partita sul telefono abbinato
+
+La v2.34 preferiva il motore 3D locale su qualunque TV che esponesse WebGL2. Alcune di queste TV disegnano la partita troppo lentamente. Dalla v2.39 il QR avvia la trasmissione dal telefono. Il motore 3D locale è disponibile su richiesta. In diretta le scelte del gamepad, prima leggibili soltanto sul telefono, compaiono anche sulla TV.
+
 ## v2.38 — L’alza e tira cadeva dalla parte sbagliata
 
 - La v2.23 inclinava il corpo dalla parte del braccio che tira. Il video è di un mancino che cade a destra e tira con il sinistro: conta il braccio **dentro**, dalla parte opposta alla caduta. Superati: palla presa al fianco e portata fuori, stacco a 75 cm dalla parte del braccio e 60 sull’acqua, caduta a fianco del difensore dalla parte del braccio.

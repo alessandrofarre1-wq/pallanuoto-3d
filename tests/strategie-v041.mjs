@@ -31,6 +31,11 @@ try{
   };
   await page.locator('#tatticaPrima [data-tattica="attacco"][data-schema="1"]').click();
   await page.locator('#tatticaPrima [data-apri="schemaModifica"]').click();
+  for(const [numero,tasto] of [[2,'Enter'],[3,'Space']]){
+    const ruolo=page.locator(`#schemaPiscina [data-schema-ruolo="${numero}"]`);
+    await ruolo.press(tasto);
+    assert.equal(await ruolo.getAttribute('aria-pressed'),'true',`Il tasto ${tasto} seleziona il ruolo in lavagna`);
+  }
   await trascina(4,6.9,5.3);
   await page.locator('#schemaNome').fill('Taglio Ale');
   await page.locator('#schemaSuperiorita').click();

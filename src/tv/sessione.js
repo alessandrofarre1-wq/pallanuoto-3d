@@ -1,4 +1,6 @@
 import { Peer } from 'peerjs';
+import { regolaInvioVideo } from './qualita-diretta.js';
+import { osservaRicezione, preferisciDiretta } from './riproduzione.js';
 
 const alfabeto = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const metadati = { gioco:'waterpolo7', versione:1 };
@@ -16,13 +18,26 @@ function serverSegnale() {
   const secure = url.protocol === 'https:';
   return { host:url.hostname, port:Number(url.port || (secure ? 443 : 80)), path:url.pathname, secure };
 }
-export function collegaSessione({ codice, televisore, pronta, collegato, scollegato, messaggio, filmato, errore }) {
+export function collegaSessione({ codice, televisore, pronta, collegato, scollegato, messaggio, filmato, errore, misureVideo }) {
   const idTV = 'wp7-tv-' + codice.toLowerCase();
   const opzioni = serverSegnale();
   const peer = televisore ? new Peer(idTV, opzioni) : new Peer(opzioni);
-  let canale, chiamata, chiusa = false, tentativo;
+  let canale, chiamata, controlloVideo, ricezione, chiusa = false, tentativo;
   let attesa = setTimeout(() => errore('rete'), attesaMs);
 
+  function chiudiRicezione() {
+    ricezione?.chiudi();
+    ricezione = null;
+    misureVideo?.(null);
+  }
+  function chiudiChiamata() {
+    chiudiRicezione();
+    controlloVideo?.chiudi();
+    controlloVideo = null;
+    const precedente = chiamata;
+    chiamata = null;
+    precedente?.close();
+  }
   function riceviCanale(connessione) {
     if (chiusa || canale || connessione.label !== 'controller' ||
         connessione.metadata?.gioco !== metadati.gioco || connessione.metadata?.versione !== metadati.versione) {
@@ -41,12 +56,14 @@ export function collegaSessione({ codice, televisore, pronta, collegato, scolleg
       if (chiusa || canale !== connessione) return;
       clearTimeout(attesa);
       canale = null;
-      chiamata?.close();
-      chiamata = null;
+      chiudiChiamata();
       scollegato();
     }
     connessione.on('data', dato => {
-      if (canale === connessione && dato && typeof dato === 'object') messaggio(dato);
+      if (canale !== connessione || !dato || typeof dato !== 'object') return;
+      if (dato.tipo === 'pressione-video') {
+        if (!televisore) controlloVideo?.segnalaRicezione(dato.livello);
+      } else messaggio(dato);
     });
     connessione.on('open', () => {
       clearTimeout(attesa);
@@ -72,9 +89,19 @@ export function collegaSessione({ codice, televisore, pronta, collegato, scolleg
       entrante.close();
       return;
     }
-    chiamata?.close();
+    chiudiChiamata();
     chiamata = entrante;
-    chiamata.on('stream', stream => { if (chiamata === entrante) filmato(stream); });
+    chiamata.on('stream', stream => {
+      if (chiamata !== entrante) return;
+      preferisciDiretta(entrante.peerConnection);
+      ricezione ??= osservaRicezione(entrante.peerConnection, (livello, misure) => {
+        if (chiamata !== entrante || !canale?.open) return;
+        misureVideo?.(misure);
+        canale.send({tipo:'pressione-video',livello});
+      });
+      filmato(stream);
+    });
+    chiamata.on('close', () => { if (chiamata === entrante) chiudiRicezione(); });
     chiamata.on('error', () => { if (chiamata === entrante) errore('video'); });
     chiamata.answer();
   });
@@ -91,16 +118,24 @@ export function collegaSessione({ codice, televisore, pronta, collegato, scolleg
     invia(dato) { if (canale?.open) canale.send(dato); },
     trasmetti(stream) {
       if (televisore || !canale?.open) throw new Error('Il televisore si è scollegato.');
-      chiamata?.close();
+      chiudiChiamata();
       chiamata = peer.call(canale.peer, stream, { metadata:metadati });
       if (!chiamata) throw new Error('Il browser del telefono non riesce a inviare il video.');
-      chiamata.on('error', () => { if (!chiusa) errore('video'); });
+      const uscente = chiamata;
+      controlloVideo = regolaInvioVideo(uscente.peerConnection);
+      uscente.on('close', () => {
+        if (chiamata !== uscente) return;
+        controlloVideo?.chiudi();
+        controlloVideo = null;
+        chiamata = null;
+      });
+      uscente.on('error', () => { if (!chiusa && chiamata === uscente) errore('video'); });
     },
     chiudi() {
       chiusa = true;
       clearTimeout(attesa);
       clearTimeout(tentativo);
-      chiamata?.close();
+      chiudiChiamata();
       canale?.close();
       peer.destroy();
     }

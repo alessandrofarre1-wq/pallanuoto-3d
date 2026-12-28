@@ -15,7 +15,7 @@ import { creaDintorni, DINTORNI } from './dintorni.js';
 // ================= SCENA =================
 export const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.info.autoReset=false;   // il conteggio degli oggetti disegnati si azzera a mano una volta per fotogramma (render.js)
-export let dpr=qualitaVisiva.massimo;
+export let dpr=qualitaVisiva.iniziale;
 renderer.setPixelRatio(dpr);
 renderer.setSize(innerWidth,innerHeight);
 document.body.prepend(renderer.domElement);
