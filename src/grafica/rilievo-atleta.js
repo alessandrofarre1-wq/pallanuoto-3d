@@ -17,6 +17,24 @@ export function cavitaAtleta(geometria) {
       peso[v] += Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
   }
+  // Agli spacchi delle UV il gomito ha vertici coincidenti con la stessa
+  // normale ma ventagli di triangoli separati. La cavità appartiene alla
+  // pelle continua: calcolarla su un solo mezzo ventaglio disegna un bordo.
+  const riposo=geometria.attributes._riposo || position, duplicati=new Map();
+  for(let i=0;i<position.count;i++){
+    const lato=Math.abs(riposo.getX(i)), quota=riposo.getY(i);
+    if(lato<=.32||lato>=.65||quota<1.22||quota>1.49)continue;
+    const chiave=[position.getX(i),position.getY(i),position.getZ(i),
+      normal.getX(i),normal.getY(i),normal.getZ(i)].map(n=>Math.round(n*1e5)).join(',');
+    const gruppo=duplicati.get(chiave);
+    if(gruppo)gruppo.push(i);else duplicati.set(chiave,[i]);
+  }
+  for(const gruppo of duplicati.values()){
+    if(gruppo.length<2)continue;
+    let curvatura=0,lunghezza=0;
+    for(const i of gruppo){curvatura+=somma[i];lunghezza+=peso[i];}
+    for(const i of gruppo){somma[i]=curvatura;peso[i]=lunghezza;}
+  }
   const dati = new Uint8Array(position.count);
   for (let i = 0; i < dati.length; i++) {
     const curvatura = somma[i] / (peso[i] || 1);

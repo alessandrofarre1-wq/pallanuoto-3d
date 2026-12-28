@@ -11,7 +11,7 @@ import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { atlanteSopracciglia } from './sopracciglia.js';
 import { formaAtletaGLSL } from './forma-atleta.js';
-import { raccordaShaderGomito } from './gomito-atleta.js';
+import { preparaLuceGomito, raccordaShaderGomito } from './gomito-atleta.js';
 import { preparaMani } from './mani.js';
 import { limiteBacinoTiro, preparaTiroRegistrato } from './tiro-plask-vista.js';
 import { preparaEsultanzaRegistrata } from './esultanza-registrata.js';
@@ -62,7 +62,13 @@ function preparaFumetto(scena){
   if(maglia.geometry.attributes.position.count!==riservaIndici.vertici || maglia.geometry.index.count/3!==riservaIndici.triangoliOriginali) throw new Error('Rigenerare gli indici della riserva per il nuovo modello');
   maglia.geometry.setAttribute('cavitaAtleta',cavitaAtleta(maglia.geometry));
   const geometriaRiserva=maglia.geometry.clone(); geometriaRiserva.setIndex(riservaIndici.indici);
-  baseF={ scena, geometriaRiserva, scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material, numeroGeo:g };
+  const indiciBraccia={};
+  for(const giunto of ['bracS','avamS','bracD','avamD']){
+    const nome=FUMETTO.ossa[giunto],indice=maglia.skeleton.bones.findIndex(osso=>osso.name===nome);
+    if(indice<0)throw new Error('Osso del braccio assente nel GLB: '+nome);
+    indiciBraccia[giunto]=indice;
+  }
+  baseF={ scena, geometriaRiserva, indiciBraccia, scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material, numeroGeo:g };
 }
 function numeroCuffia(tex,num,colore){
   const c=tex.image, x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);
@@ -89,18 +95,22 @@ function attaccaFumetto(R,colori,num,seme){
   const u={ uCal:{value:new THREE.Color()}, uCos:{value:new THREE.Color()}, uCostumi:{value:atlanteCostumi}, uBandiera:{value:new THREE.Vector4()}, uTono:{value:TONI[seme%TONI.length].clone()}, uLuce:{value:FUMETTO.luceBlu},
     uCapelli:{value:new THREE.Vector3(0.15,0.095,0.06)}, uBarba:{value:0}, uGonfia:{value:0}, uFisicoAtleta:{value:new THREE.Vector3()}, uTintaSopracciglia:{value:new THREE.Vector3(.15,.095,.06)}, uFormaAtleta:{value:new THREE.Vector4(0,0,0,0)}, uIride:{value:new THREE.Vector3(.042,.029,.016)}, uSopracciglia:{value:new THREE.Vector2()}, uAtlanteSopracciglia:{value:atlanteSopracciglia} };      // aspetto del giocatore (src/aspetto.js)
   mat.onBeforeCompile=sh=>{ Object.assign(sh.uniforms,u);
-    sh.vertexShader=raccordaShaderGomito(sh.vertexShader).replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float cavitaAtleta; uniform vec4 uFormaAtleta; uniform vec3 uFisicoAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+formaAtletaGLSL)
+    sh.vertexShader=preparaLuceGomito(raccordaShaderGomito(sh.vertexShader),baseF.indiciBraccia).replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float cavitaAtleta; uniform vec4 uFormaAtleta; uniform vec3 uFisicoAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+formaAtletaGLSL)
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvZona=_zona; vNum=_numero; vQuota=position.y; vBocca=_bocca; vCavita=cavitaAtleta; vRiposo=position;')
       // Prima la posa del volto (sorriso, urlo, occhiolino), poi i tratti
       // individuali sulla superficie già espressiva e infine lo scheletro.
       .replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
         float massa=(1.-smoothstep(1.36,1.44,position.y))*smoothstep(.08,.22,position.y)*(1.-smoothstep(.55,.70,abs(position.x)));
         transformed+=scartoFormaAtleta(transformed,position,uFormaAtleta)+scartoFisicoAtleta(position,uFisicoAtleta)+normal*uGonfia*massa;`);
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uCal; uniform vec3 uCos; uniform sampler2D uCostumi; uniform vec4 uBandiera; uniform vec3 uTono; uniform float uLuce; uniform vec3 uFisicoAtleta; uniform vec3 uTintaSopracciglia; uniform vec2 uSopracciglia; uniform vec3 uIride; uniform vec3 uCapelli; uniform float uBarba; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+superficiePelle+orloCostume+bordoCalotta)
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLuceGomito; uniform vec3 uCal; uniform vec3 uCos; uniform sampler2D uCostumi; uniform vec4 uBandiera; uniform vec3 uTono; uniform float uLuce; uniform vec3 uFisicoAtleta; uniform vec3 uTintaSopracciglia; uniform vec2 uSopracciglia; uniform vec3 uIride; uniform vec3 uCapelli; uniform float uBarba; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+superficiePelle+orloCostume+bordoCalotta)
       .replace('#include <map_fragment>',`#include <map_fragment>
         vec3 finitura=vec3(0.0,1.0,0.0); // scarto di rugosità, intensità del velo d'acqua, scarto di rugosità del velo
         float altezzaDettaglio=0.0;
         float cornea=0.0;
+        float incavo=clamp(vLuceGomito.w,0.,1.);
+        // Nella piega serrata compaiono anche pochi frammenti del retro
+        // della pelle. Mantengono tinta e direzione della normale esterna.
+        bool retroGomito=!gl_FrontFacing && abs(vRiposo.x)>.32 && abs(vRiposo.x)<.65;
         float arcata=superficieArcata(vRiposo);
         { vec3 c=diffuseColor.rgb; float lum=dot(c,vec3(0.3,0.5,0.2)), mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
           // dentro cuffia e costume tutto prende il colore di squadra: il blu tiene le sue luci e ombre, il 7 dipinto (bianco) e il
@@ -139,6 +149,7 @@ function attaccaFumetto(R,colori,num,seme){
           // Il velo sulla pelle segue i volumi del modello. Nelle pieghe il
           // riflesso si allarga, sulle spalle prende la luce del bordo vasca.
           finitura=mix(finitura,vec3(-.085+.095*vCavita,1.20-.38*vCavita,-.06+.10*vCavita),tronco);
+          finitura=mix(finitura,vec3(.12,.22,.21),incavo);
           finitura=mix(finitura,vec3(.17,.33,.15),zc);
           finitura=mix(finitura,vec3(.035,.57,.075),zs);
           // Zona degli occhi misurata sull'atlante. L'iride e il bianco
@@ -166,15 +177,16 @@ function attaccaFumetto(R,colori,num,seme){
           // Colori del pacchetto di Ale (materiali bocca_interno e denti, con i colori dei vertici dell'interno).
           if(vBocca>1.5) diffuseColor.rgb=vec3(.79,.76,.69)*(1.-.15*vCavita);
           else if(vBocca>0.5) diffuseColor.rgb=vec3(0.55,0.17,0.16)*mix(0.392,1.0,clamp((vBocca-1.0)/0.4,0.0,1.0));
-          else if(!gl_FrontFacing) diffuseColor.rgb=vec3(0.09,0.02,0.025); }`)
+          else if(!gl_FrontFacing && !retroGomito) diffuseColor.rgb=vec3(0.09,0.02,0.025); }`)
       .replace('#include <normal_fragment_maps>',`vec3 normaleArcata=normal;
         #include <normal_fragment_maps>
         normal=normaleSopracciglia(normalize(mix(normal,normaleArcata,.93*arcata)),vRiposo,-vViewPosition,arcata);
         normal=normaleMuscoliAtleta(normal,vRiposo,-vViewPosition,uFisicoAtleta.z);
-        normal=normaleDettaglioAtleta(normal,-vViewPosition,altezzaDettaglio);`)
+        normal=normaleDettaglioAtleta(normal,-vViewPosition,altezzaDettaglio);
+        normal=normalize(mix(retroGomito ? -normal : normal,vLuceGomito.xyz,.79*incavo));`)
       .replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
         #ifdef USE_CLEARCOAT
-          clearcoatNormal=normalize(mix(clearcoatNormal,normal,cornea));
+          clearcoatNormal=normalize(mix(retroGomito ? -clearcoatNormal : clearcoatNormal,normal,max(cornea,.91*incavo)));
         #endif`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor+=finitura.x;')
       .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=1.-.42*vCavita*(1.-arcata);')

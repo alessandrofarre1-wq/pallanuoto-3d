@@ -58,6 +58,14 @@ export async function verificaGomiti(T,renderer,corpo) {
     bind.push(new T.Vector3().fromBufferAttribute(position,i));normali.push(new T.Vector3().fromBufferAttribute(normal,i));
     for(let k=0;k<4;k++){pesi.push(skinWeight.getComponent(i,k));indici.push(skinIndex.getComponent(i,k));}
   }
+  // Due cuciture dell'atlante HD: sul vecchio materiale lo stesso punto
+  // della pelle passava da zero occlusione al 100% a seconda del triangolo.
+  const cavita=originale.geometry.attributes.cavitaAtleta;
+  for(const punto of [[-.39655,1.36603,-.11521],[-.42960,1.35701,-.01873]]){
+    const centro=new T.Vector3(...punto);
+    const campioni=bind.flatMap((p,i)=>p.distanceToSquared(centro)<1e-10?[cavita.getX(i)]:[]);
+    if(campioni.length<2||Math.max(...campioni)!==Math.min(...campioni))throw Error('Discontinuità di occlusione al gomito HD');
+  }
   const sezioni=[contorno(T,originale.geometry,-.5045),contorno(T,originale.geometry,.5050)];
   const areeRiposo=sezioni.map(s=>area(T,s,bind));
   const campioni=[['disteso',0,0,0],['flesso',.3,1.44,.76],['sollevato',1.8,1.8,-1],['chiusura',.83,2.1,1.17]];

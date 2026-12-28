@@ -66,3 +66,39 @@ export function raccordaShaderGomito(shader) {
           transformed+=raccordoGomito*levaGomito;
         #endif`);
 }
+
+// La luce sulla piega interna deve seguire un'unica superficie anche dove
+// bicipite e avambraccio si sfiorano. Dato un punto della pelle in posa,
+// raccordiamo le normali delle due capsule lungo gli assi reali delle ossa.
+// Si campionano le due ossa solo sui vertici vicini al gomito.
+export function preparaLuceGomito(shader,ossi) {
+  return shader.replace('#include <common>','#include <common>\nvarying vec4 vLuceGomito;')
+    .replace('#include <project_vertex>', `vLuceGomito=vec4(0.);
+      #ifdef USE_SKINNING
+        float ascissaGomito=abs(position.x);
+        if(ascissaGomito>.32 && ascissaGomito<.65){
+          float latoGomito=sign(position.x);
+          float indiceBraccio=latoGomito>0. ? ${ossi.bracS}. : ${ossi.bracD}.;
+          float indiceAvambraccio=latoGomito>0. ? ${ossi.avamS}. : ${ossi.avamD}.;
+          mat4 braccio=bindMatrixInverse*getBoneMatrix(indiceBraccio)*bindMatrix;
+          mat4 avambraccio=bindMatrixInverse*getBoneMatrix(indiceAvambraccio)*bindMatrix;
+          vec3 origine=(braccio*vec4(centroGomitoAtleta(position.x),1.)).xyz;
+          vec3 versoSpalla=normalize(mat3(braccio)*vec3(-latoGomito,.008,.002));
+          vec3 versoPolso=normalize(mat3(avambraccio)*vec3(latoGomito,0.,.048));
+          vec3 p=transformed-origine;
+          vec3 rSu=p-versoSpalla*max(0.,dot(p,versoSpalla));
+          vec3 rGiu=p-versoPolso*max(0.,dot(p,versoPolso));
+          float dSu=length(rSu), dGiu=length(rGiu);
+          float piega=smoothstep(-.86,-.25,dot(versoSpalla,versoPolso));
+          vec3 interno=versoSpalla+versoPolso;
+          float latoInterno=dot(p,interno)/max(.0001,length(p)*length(interno));
+          float contatto=piega*smoothstep(-.12,.44,latoInterno)*(1.-smoothstep(.078,.158,max(dSu,dGiu)));
+          float sfuma=smoothstep(.32,.384,ascissaGomito)*(1.-smoothstep(.58,.65,ascissaGomito));
+          float vicinoAlBraccio=smoothstep(-.063,.063,dGiu-dSu+.009);
+          vec3 inviluppo=mix(rGiu/max(.001,dGiu),rSu/max(.001,dSu),vicinoAlBraccio);
+          vec3 n=normalMatrix*(inviluppo+.15*interno);
+          vLuceGomito=vec4(n/max(length(n),.001),contatto*sfuma);
+        }
+      #endif
+      #include <project_vertex>`);
+}
