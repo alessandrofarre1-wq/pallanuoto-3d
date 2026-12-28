@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.31 — La parata a due mani](versioni/v231-parata-a-due-mani.md).
 - [v2.29 — Il rigore rifatto](versioni/v229-rigore-nuovo.md).
 - [v2.28 — Le voci della partita](versioni/v228-telecronaca-in-diretta.md).
 - [v2.27 — Finte e tiro a rimbalzo attorno al braccio](versioni/v227-attorno-al-braccio.md).

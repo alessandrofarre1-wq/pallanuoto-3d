@@ -1,3 +1,11 @@
+## v2.31 — La parata a due mani che non si vedeva mai
+
+- Le due mani esistevano solo se la seconda era entro 1,2 cm dalla palla, e nei rigori con `RIGORE_ARCADE.presaDueMani` (tolto): in tre partite zero volte su 39 parate. Ora è una scelta del portiere con le sue regole (`DUE_MANI`).
+- **Provato e scartato**: due mani su ogni tiro vicino al corpo. Le braccia arrivavano tardi e la palla finiva su testa o petto; Ale ha chiarito che testa e petto vanno bene, quindi se manca il tempo si para come prima.
+- Il portiere del computer rilanciava 0,3 s dopo la presa: dopo una presa a due mani aspetta 0,8 s.
+- «In porta»: una parata vale 1, a due mani 2. Le stelle restano 2/4/6: su 160 rigori di chi legge il corpo le due mani sono capitate 4 volte.
+- `portiere-video-v185`: il controllo «petto verso il campo» salta i pochi fotogrammi in cui il portiere si gira perché parte a nuoto verso una respinta lontana (con il nuovo ordine dei tiri la prova ci passava per la prima volta).
+
 ## v2.29 — Il cerchietto e la precisione bloccata alla pressione
 
 - Dalla v2.02 chi tirava spostava un cerchietto con calma, bloccava la precisione premendo TIRO e dosava la forza tenendolo; una sosta a carica piena era controfallo. Chi parava sceglieva solo il punto e il tuffo partiva da solo. Ale: «Rifammi l'esperienza del rigore … unico movimento continuo di caricamento e tiro», con il cerchio del portiere, i colori della bicicletta e la conferma. Ora il movimento dura sempre uguale (`culmine`, `coda` in `RIGORE_ARCADE`) e il tuffo dipende dal momento della conferma.
