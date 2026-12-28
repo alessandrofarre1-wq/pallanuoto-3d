@@ -405,6 +405,7 @@ jobs:
       - run: npm run affondo
       - run: npm run ritorno-dorso
       - run: npm run salto-linea
+      - run: npm run sposta
       - run: npm run guardia-alta
       - run: npm run raccoglie-video
       - run: npm run presa-alta

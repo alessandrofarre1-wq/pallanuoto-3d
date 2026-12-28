@@ -180,6 +180,17 @@ Dal sesto e dal quinto video della difesa. Solo disegno: chi intercetta e quanto
 
 Numeri in partita: da 2 a 4 salti al minuto, su 25-30 passaggi. Prova `npm run salto-linea`.
 
+## Spostamenti da disteso (v2.45)
+
+Dal secondo video della difesa. Solo disegno: dove va e quanto in fretta lo decide il gioco.
+
+- **Quando** (`SPOSTA_VIDEO`, `versoDove` in `grafica/palla-video.js`): chi è disteso sul suo uomo e si muove. Si comincia a vedere da 0,1 m/s ed è tutto così da mezzo metro al secondo; conta la direzione rispetto a come è girata la figura, e il passaggio da un verso all’altro dura 0,22 s. Chi riparte a nuoto la lascia subito (`nuota`), se no le spalle si spostavano di 16 cm mentre si girava.
+- **Busto**: da fermo a 42-47 gradi; di lato e in avanti si distende di 11-13 gradi, indietro di 24. Le anche salgono da 36 a 16-28 cm sotto il pelo dell’acqua. Avanti e indietro le cosce restano sotto di lui, a 50-60 gradi (`cosce`, `scendeGamba`), come nel video.
+- **Gambe di lato** (clip `sposta`, piedi a 14 cm sotto il pelo dell’acqua): la coscia dalla parte in cui va è quasi in orizzontale e più aperta, l’altra scende; un giro ogni 16 fotogrammi, a specchio dall’altra parte. Il bacino va con le gambe per sei decimi, se no l’anca girava 19 gradi oltre la guida.
+- **Testa** fuori dall’acqua: le spalle salgono di un paio di centimetri quando il busto si distende.
+
+Prova `npm run sposta`.
+
 ## Guardia alta davanti a chi tira (v2.24)
 
 Dalle azioni di partite vere mandate da Ale («puoi vedere […] come si comporta il difensore»): chi difende su chi tira sta dritto, fra lui e la porta, con un braccio teso in alto per tutto il caricamento, e lo abbassa solo quando la palla è passata. Nel gioco il braccio saliva tardi e ricadeva subito: in una partita del computer, quando la palla partiva, la mano era sopra i 35 cm in 2 tiri su 12 (in media a 11 cm).
