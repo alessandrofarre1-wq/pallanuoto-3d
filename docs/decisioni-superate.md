@@ -1,3 +1,10 @@
+## v2.41 — Chi difendeva stava dritto davanti all’uomo
+
+- Dalla v1.94 chi difende stava dritto a bicicletta, con un braccio alzato a metà se l’avversario aveva la palla. Il video della posizione di base mostra il corpo quasi disteso, anche alte, una mano sulla spalla e l’altro braccio teso. Dritto resta quando l’altro carica, tira o finta (v2.24), o quando il gioco alza il braccio a murare.
+- Il braccio «a metà» del gioco (`computePose`, 34 cm sopra la spalla) ora lo fa la posa distesa. La v2.24 aveva scartato il braccio su a ogni passaggio (21 volte al minuto): qui sale 6-14 volte, perché aspetta che l’uomo abbia la palla da 0,3 s.
+- `marca-video-v194`: per chi è disteso il braccio alto è quello del video (`s.alto`, `s.lato`); quello del gioco si conta quando sta dritto. `guardia-alta-v224`: il braccio di chi difende su chi tiene solo la palla può arrivare a 52 cm sull’acqua (prima 45): teso fuori dall’acqua ne misura 46. `alza-video-v193` e `parte-video-v197`: le spalle di chi difendeva disteso possono stare fino a 15 cm da quelle del gioco (gli altri 12 come prima), oltre a quanto avanza apposta per arrivare all’uomo: se riparte voltandosi gira attorno al bacino, che è più lontano. `palla-video-v190` conosce la clip `pressa`.
+- **Provati e scartati**: distendersi solo su chi ha la palla (il corpo andava su e giù a ogni passaggio); raddrizzarsi sempre in 0,28 s (mani a 15 m/s quando l’uomo passa di lato); mani sul busto invece che sulla spalla (il braccio restava piegato).
+
 ## v2.38 — L’alza e tira cadeva dalla parte sbagliata
 
 - La v2.23 inclinava il corpo dalla parte del braccio che tira. Il video è di un mancino che cade a destra e tira con il sinistro: conta il braccio **dentro**, dalla parte opposta alla caduta. Superati: palla presa al fianco e portata fuori, stacco a 75 cm dalla parte del braccio e 60 sull’acqua, caduta a fianco del difensore dalla parte del braccio.

@@ -43,7 +43,8 @@ try{
             contatti++;if(h<.1)dentro++;if(da>20&&d<.95&&Math.abs(v)<1&&Math.min(...s.mani)===1){vicini++;if(h<.4)addosso++;}}
           // v2.07: il braccio disegnato segue quello del gioco con uno o due fotogrammi di ritardo (la molla di arti-lisci.js): «resta alzato» si conta dal terzo
           // fotogramma in cui è alzato, non mentre sta ancora salendo
-          for(const [z,k,lato] of [['R',2,'bracD'],['L',3,'bracS']]){const mem=alzate.get(p)||alzate.set(p,{}).get(p),era=mem[z],alto=p.J['h'+z][1]-p.J['s'+z][1]>.3&&s.mani[k-2]===0,n=alto?(era&&era.i===i-1?era.n:0)+1:0;mem[z]={i,n};
+          // v2.41: chi difende disteso ha il braccio alto del video (s.alto, dalla parte s.lato); quello del gioco si conta quando sta dritto
+          for(const [z,k,lato] of [['R',2,'bracD'],['L',3,'bracS']]){const mem=alzate.get(p)||alzate.set(p,{}).get(p),era=mem[z],alto=s.disteso>.5?s.disteso===1&&s.alto===1&&s.mani[k-2]===1&&(z==='L'?1:-1)===s.lato:p.J['h'+z][1]-p.J['s'+z][1]>.3&&s.mani[k-2]===0,n=alto?(era&&era.i===i-1?era.n:0)+1:0;mem[z]={i,n};
             if(n>2){alzati++;if(q[k].y>O[lato].getWorldPosition(new V()).y)su++;}}
           if(m&&!salto&&m.num===p.num&&m.marca&&(p.oriz||0)<.1){const w=q.map((x,k)=>x.distanceTo(m.q[k])*60);piedi.push(Math.max(w[0],w[1]));mani.push(Math.max(w[2],w[3]));}
         }

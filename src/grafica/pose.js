@@ -762,13 +762,24 @@ const VICINO_PRESA=0.6;      // m: a questa distanza la palla è presa (fisica.j
 const versoLocale=(p,x,z)=>{ const a=Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz)+(p.giroV?.d||0), g=p.giroPV?.g; return g?Math.atan2(Math.sin(a+g),Math.cos(a+g)):a; };
 // CHI DIFENDE DRITTO (v1.94, quinto video): con un avversario a portata di mano gli mette le mani addosso e si gira verso di lui; lontano da tutti e
 // fermo aspetta come chi attacca. Ogni braccio che il gioco tiene alzato (muro, mano verso la palla, contrasto) resta com'è.
+// v2.41: davanti: rad entro cui si distende e oltre cui si raddrizza: più di lato l'avversario non è davanti e il corpo disteso gli passerebbe accanto; resta: m di vantaggio di chi sta già marcando e di chi ha la palla; mura: quota della mano sopra la spalla oltre cui il gioco sta
+// murando (0,46 e 0,74: resta dritto); il braccio a metà di chi marca il portatore (0,34) lo fa invece la posa distesa, teso fuori dall'acqua
+const PRESSA=Object.freeze({ davanti:[1.4,1.8], resta:0.35, mura:0.42 });
 function marcaVideo(p,T,J,atto,altro,fermo){
   if(altro||atto||p.charging||p.excluded||p.uscendo||game.penalty===p||T.gestoRigore||p.lottaVivaW>0) return null;
-  let o=null, od=MARCA_VIDEO.vicino[p.mesh.corpo?.pallaVideo?.stato==='marca'?1:0];
-  for(const q of allPlayers){ if(q.team===p.team||q.excluded||q.assente||q.isGK) continue; const d=Math.hypot(q.x-p.x,q.z-p.z); if(d<od){ od=d; o=q; } }
+  const su=p.mesh.corpo?.pallaVideo, gia=su?.stato==='marca'; let o=null, od=MARCA_VIDEO.vicino[gia?1:0];
+  // v2.41: resta sull'uomo che sta marcando anche se per un attimo ne passa accanto un altro, e fra due vicini sceglie quello con la palla (PRESSA.resta)
+  for(const q of allPlayers){ if(q.team===p.team||q.excluded||q.assente||q.isGK) continue; const d=Math.hypot(q.x-p.x,q.z-p.z); if(d>=MARCA_VIDEO.vicino[gia?1:0]) continue;
+    const conto=d-(gia&&su.uomo===q?PRESSA.resta:0)-(ball.holder===q?PRESSA.resta:0); if(conto<od){ od=conto; o=q; } }
+  if(su) su.uomo=o;
   const [da,a]=MARCA_VIDEO.alzato, libero=s=>1-ease(clamp((J['h'+s][1]-J['s'+s][1]-da)/(a-da),0,1));
   const mani=[p.fintaC>game.time?0:libero('R'),libero('L')];
-  return {lontano:!o&&fermo&&mani[0]+mani[1]>1.9,verso:o?versoLocale(p,o.x,o.z):0,corpo:o?.mesh.corpo?.ossa,mani,su:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale)};
+  const verso=o?versoLocale(p,o.x,o.z):0;
+  // v2.41: disteso sull'avversario che ha davanti (PRESSA_VIDEO); si raddrizza quando lui carica o tira e quando il gioco gli alza un braccio
+  const minaccia=p.guardiaVista?.w>0||!!o&&(o.charging||!!(o.act&&!o.act.done&&o.act.kind!=='pass'))||Math.max(J.hR[1]-J.sR[1],J.hL[1]-J.sL[1])>=PRESSA.mura;
+  const disteso=!!o&&!minaccia&&Math.abs(verso)<PRESSA.davanti[su?.disteso>.5?1:0];
+  if(disteso){ if(!(p.fintaC>game.time)) mani[0]=1; mani[1]=1; }
+  return {lontano:!o&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia,suo:!!o&&ball.holder===o,braccio:o?(braccioMuro(p,o)==='S'?1:-1):0};
 }
 // v1.96: la palla che va dalla mano all'acqua davanti alla testa quando chi la tiene parte a nuoto (RIPARTE_MANO).
 function portaDavanti(p,V,T,gestoVista,hold,e,dt){
