@@ -207,23 +207,23 @@ def esegui():
         # Scrivi solo dopo il completamento di tutte le richieste. Se il file
         # è stato modificato nel frattempo conserva il lavoro concorrente.
         lock = op.archivio.with_suffix(".lock")
-        with lock.open("x"):
+        lock.touch(exist_ok=False)
+        try:
+            if op.archivio.read_bytes() != originali:
+                raise RuntimeError("Archivio modificato durante la lettura, ripetere il comando.")
+            temporaneo = None
             try:
-                if op.archivio.read_bytes() != originali:
-                    raise RuntimeError("Archivio modificato durante la lettura, ripetere il comando.")
-                temporaneo = None
-                try:
-                    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=op.archivio.parent, delete=False) as out:
-                        temporaneo = Path(out.name)
-                        righe = [json.dumps(g,ensure_ascii=False,separators=(",",":")) for g in sorted(archivio+nuovi,key=lambda r:r["id"])]
-                        out.write("[\n  "+",\n  ".join(righe)+"\n]\n")
-                    os.chmod(temporaneo, stat.S_IMODE(op.archivio.stat().st_mode))
-                    os.replace(temporaneo,op.archivio)
-                finally:
-                    if temporaneo:
-                        temporaneo.unlink(missing_ok=True)
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=op.archivio.parent, delete=False) as out:
+                    temporaneo = Path(out.name)
+                    righe = [json.dumps(g,ensure_ascii=False,separators=(",",":")) for g in sorted(archivio+nuovi,key=lambda r:r["id"])]
+                    out.write("[\n  "+",\n  ".join(righe)+"\n]\n")
+                os.chmod(temporaneo, stat.S_IMODE(op.archivio.stat().st_mode))
+                os.replace(temporaneo,op.archivio)
             finally:
-                lock.unlink()
+                if temporaneo:
+                    temporaneo.unlink(missing_ok=True)
+        finally:
+            lock.unlink()
 
 
 if __name__ == "__main__":
