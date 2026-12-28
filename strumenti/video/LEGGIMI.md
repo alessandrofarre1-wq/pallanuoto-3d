@@ -74,3 +74,6 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
 17. Chi difende disteso (v2.41), primo video della difesa del 28/12 (qui `f1a.mp4`), di fianco a pelo d’acqua, da 33,7 s: `chiavi_f1a.py`, `prepara_c.py f1a chiavi_f1a f1a-a`,
     `adatta7.py f1a a chiavi_f1a 2200`, poi `aggiungi-pressa.py src/grafica/dati/palla-video.js` aggiunge la clip `pressa` (un giro di gambe, 19 fotogrammi) senza toccare le
     altre. Servono i punti di tutte e due le anche: quella che non si vede si dà come dubbio (`'?'`). Chi si allena è una donna: la sagoma combacia al 71%, i punti a 0,9 cm.
+18. L’affondo sulla palla (v2.42), terzo video della difesa del 28/12 (qui `f3a.mp4`), di fianco a pelo d’acqua, da 15,6 s: `chiavi_f3a.py`, `prepara_c.py f3a chiavi_f3a f3a-a`,
+    `adatta7.py f3a a chiavi_f3a 2200`, poi `aggiungi-affondo.py src/grafica/dati/palla-video.js` aggiunge la clip `affondo` (67 fotogrammi) senza toccare le altre. Il primo e
+    l’ultimo fotogramma sfumano nella clip `pressa`; le gambe si lisciano (`LISCIA`), perché fra un punto letto e l’altro il piede scattava. Sagoma al 70%, punti a 0,9 cm.

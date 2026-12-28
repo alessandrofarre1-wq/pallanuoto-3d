@@ -1,3 +1,10 @@
+## v2.42 — Chi provava a rubare la palla alzava solo un braccio
+
+- Il contrasto si vedeva solo per un braccio alzato per 0,35 s (`fintaC`). Per chi è disteso ora è l’affondo del video; chi è dritto tiene il gesto di prima, e la palla rubata nuotando a fianco (v1.76) il suo.
+- La gambata letta dal video faceva scattare i piedi (22 m/s in partita): le gambe della clip `affondo` sono lisciate (`LISCIA` in `aggiungi-affondo.py`) e la salita va 1,5 volte il video invece di 1,9.
+- `palla-video-v190`: tredici clip, e l’affondo è fra i movimenti che non ripetono il giro di gambe. `marca-video-v194`: «il braccio alzato resta alzato» non conta i fotogrammi dell’affondo, dove il braccio va alla palla e poi ricade.
+- **Provati e scartati**: tenere la mano d’appoggio all’altezza della spalla mentre il corpo sale (finiva sul viso dell’avversario).
+
 ## v2.41 — Chi difendeva stava dritto davanti all’uomo
 
 - Dalla v1.94 chi difende stava dritto a bicicletta, con un braccio alzato a metà se l’avversario aveva la palla. Il video della posizione di base mostra il corpo quasi disteso, anche alte, una mano sulla spalla e l’altro braccio teso. Dritto resta quando l’altro carica, tira o finta (v2.24), o quando il gioco alza il braccio a murare.

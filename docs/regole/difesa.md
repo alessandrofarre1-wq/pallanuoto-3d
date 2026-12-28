@@ -146,6 +146,17 @@ Dal primo video della difesa mandato da Ale il 28/12: la posizione di base di ch
 
 Numeri in partita: chi marca il portatore è disteso nell’80% dei fotogrammi circa, con il braccio alto in uno su due. Prova `npm run difesa-distesa`.
 
+## Affondo sulla palla (v2.42)
+
+Dal terzo video della difesa: chi è disteso e prova a rubare la palla si butta. Raccoglie le ginocchia, sale con una gambata a rana e il braccio teso alla palla, ricade in avanti, si raccoglie e torna disteso (`AFFONDO_VIDEO` in `grafica/palla-video.js`, clip `affondo`, `marcaVideo` in `grafica/pose.js`). È solo disegno: distanza, riuscita e falli del contrasto non cambiano.
+
+- **Quando**: a ogni contrasto di chi è disteso davanti a chi ha la palla, di Ale o del computer (`fintaC`). In volo un altro tocco non lo fa ricominciare; conta di nuovo dal fotogramma 42 (`riparte`), quando si è già raccolto.
+- **Braccio**: quello alto della posizione distesa va fino a 40 cm verso la palla vera e si ferma a 20 cm dal suo centro; passa ad almeno 24 cm dal centro della testa dell’avversario. L’altra mano resta sulla sua spalla, 10 cm più in basso mentre il corpo sale.
+- **Corpo**: le spalle vanno avanti fino a 60 cm e si fermano a 36 cm dalla spalla dell’avversario più il polso. Sale di circa 30 cm, dura 1,1 s.
+- **Se lui carica il tiro o riparte** mentre l’altro è in volo, il corpo si raddrizza come sempre (v2.41). Se la palla è rubata prende subito la posa di chi tiene la palla.
+
+Prova `npm run affondo`.
+
 ## Guardia alta davanti a chi tira (v2.24)
 
 Dalle azioni di partite vere mandate da Ale («puoi vedere […] come si comporta il difensore»): chi difende su chi tira sta dritto, fra lui e la porta, con un braccio teso in alto per tutto il caricamento, e lo abbassa solo quando la palla è passata. Nel gioco il braccio saliva tardi e ricadeva subito: in una partita del computer, quando la palla partiva, la mano era sopra i 35 cm in 2 tiri su 12 (in media a 11 cm).
