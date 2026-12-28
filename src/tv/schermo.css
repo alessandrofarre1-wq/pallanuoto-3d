@@ -19,7 +19,7 @@ body {
   min-height:100dvh;
 }
 
-button,input,a {
+button,input,a,select {
   font:inherit;
 }
 
@@ -37,7 +37,7 @@ button {
   cursor:pointer;
 }
 
-button:focus-visible,a:focus-visible,input:focus-visible {
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
   outline:3px solid #61dbf1;
   outline-offset:4px;
 }
@@ -65,6 +65,13 @@ button.secondario {
   align-items:center;
   justify-content:space-between;
   gap:1em;
+}
+
+#scelta-grafica {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.3em .7em; margin:.8em 0; color:#c0dae4;
+}
+#grafica-abbinata {
+  padding:.42em .6em; background:#142e3d; color:#fff; border:1px solid #77909e; border-radius:.4rem;
 }
 
 #torna {
@@ -254,7 +261,7 @@ input {
 }
 
 
-/* La home di un televisore privo di WebGL resta navigabile anche senza avviare il motore 3D. */
+/* La home del ricevitore video si apre senza caricare il motore 3D. */
 #home-tv, .home-tv-remota #tv-lobby { display:none; }
 .home-tv-remota #home-tv {
   display:grid;

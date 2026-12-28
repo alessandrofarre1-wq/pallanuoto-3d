@@ -22,18 +22,18 @@ async function misuraQuando(leggi,accetta,etichetta,massimo=20000){
 try{
   await vite.listen();
   const base='http://127.0.0.1:'+vite.httpServer.address().port;
-  async function paginaVuota(browser){
-    const page=await browser.newPage({viewport:{width:640,height:360}});
+  async function paginaVuota(browser,opzioni={}){
+    const page=await browser.newPage({viewport:{width:640,height:360},...opzioni});
     page.setDefaultTimeout(75000);
     await page.route('**/prova-schermo',route=>route.fulfill({contentType:'text/html',body:
       '<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0}main,iframe{border:0;width:100vw;height:100vh}</style><main></main>'}));
     await page.goto(base+'/prova-schermo');
     return page;
   }
-  async function dispositivo(args){
+  async function dispositivo(args,opzioni){
     const browser=await chromium.launch({args});
     aperti.push(browser);
-    const page=await paginaVuota(browser);
+    const page=await paginaVuota(browser,opzioni);
     await page.evaluate(async()=>{
       window.mod=await import('/src/tv/video.js');
       window.pc=new RTCPeerConnection({iceServers:[]});
@@ -50,8 +50,9 @@ try{
     });
     return page;
   }
-  const telefono=await dispositivo(['--use-angle=swiftshader','--enable-unsafe-swiftshader']);
+  const telefono=await dispositivo(['--use-angle=swiftshader','--enable-unsafe-swiftshader'],{hasTouch:true});
   const tv=await dispositivo(['--disable-webgl']);
+  await tv.setViewportSize({width:1280,height:720});
   assert.equal(await tv.evaluate(()=>document.createElement('canvas').getContext('webgl2')),null);
   await tv.evaluate(()=>{
     const pannello=document.querySelector('main');
@@ -63,8 +64,9 @@ try{
     };
   });
   const offerta=await telefono.evaluate(async()=>{
-    const iframe=document.createElement('iframe');iframe.src='./';iframe.allow='autoplay';
+    const iframe=document.createElement('iframe');iframe.src='./?schermo=telefono';iframe.allow='autoplay; gamepad';
     document.querySelector('main').append(iframe);
+    window.audioTelefono=window.mod.gestisciAudioTVLocale(iframe);
     window.canale=window.pc.createDataChannel('stato');
     let ultimo;
     window.canale.onopen=()=>window.canale.send(JSON.stringify(ultimo));
@@ -82,24 +84,86 @@ try{
   console.log('Collegamento WebRTC e menu TV');
   const gioco=telefono.frames().find(f=>f.parentFrame());
   await gioco.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000});
-  await gioco.evaluate(async()=>(await import('/src/audio.js')).getAudioContext().suspend());
-  // Un gesto sul telefono sblocca il contesto già negoziato.
+  // Il pad è collegato al telefono. Solo il canale dati può portare alla TV
+  // i menu, che sono DOM e quindi assenti dai fotogrammi della vasca.
   await gioco.evaluate(()=>{
-    const t=document.createElement('button');t.textContent='Prova avvio';t.style='position:fixed;inset:0;z-index:2147483647';
-    t.onclick=()=>{document.getElementById('goBtn').click();t.remove();};
-    document.body.append(t);
+    const pad={index:0,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+    window.premiSulTelefono=async(i)=>{
+      const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+      await frame();
+      Object.assign(pad.buttons[i],{pressed:true,value:1});await frame();
+      Object.assign(pad.buttons[i],{pressed:false,value:0});await frame();
+    };
   });
-  await gioco.getByText('Prova avvio').click();
+  const premi=i=>gioco.evaluate(i=>window.premiSulTelefono(i),i);
+  const menu=tv.locator('.tv-diretta-menu'),selezione=menu.locator('.tv-menu-scelta');
+  const selezionato=testo=>selezione.getByText(testo,{exact:true}).waitFor();
+  await selezionato('Partita singola');
+  await premi(0);
+  await menu.getByRole('heading',{name:'Nuova partita'}).waitFor();
+  const nomi=await gioco.locator('.cs-nome').allTextContents();
+  assert.equal(await menu.locator('.tv-menu-squadre').textContent(),nomi.join(' – '));
+  await premi(0);
+  await menu.getByRole('heading',{name:'Impostazioni partita'}).waitFor();
+  await gioco.locator('#selLen').focus();
+  await selezionato('Durata di ogni tempo');
+  const prossimoValore=await menu.locator('.tv-menu-destra .tv-menu-testo').textContent();
+  await premi(15);
+  await menu.locator('.tv-menu-valore').getByText(prossimoValore,{exact:true}).waitFor();
+  assert.equal(await gioco.locator('#selLen option:checked').textContent(),prossimoValore);
+  // Ripristina la durata originale usata per la partita.
+  await premi(14);
+  await gioco.locator('#giocaConPregara').focus();
+  await selezionato('Gioca');await premi(0);
+  await selezionato('Salta il prepartita');
+  assert.equal(await menu.evaluate(e=>e.classList.contains('tv-menu-compatto')),true);
+  // Se Chromium ha già autorizzato l'audio, riproduce il caso di un telefono
+  // che richiede un primo tocco. Il pulsante pubblicato usa il contesto già negoziato.
+  await gioco.evaluate(async()=>{const c=window.__pallanuoto.audioTVLocale.contesto();if(c.state==='running')await c.suspend();});
+  await gioco.getByRole('button',{name:'Tocca per attivare l’audio sulla TV'}).tap();
+  await gioco.waitForFunction(()=>window.__pallanuoto.audioTVLocale.contesto().state==='running'&&!document.querySelector('.tv-audio-locale'));
+  await premi(0);
+  await gioco.waitForFunction(()=>window.__pallanuoto.game.state!=='pregara');
+  await menu.waitFor({state:'hidden'});
   await gioco.evaluate(async()=>{window.mix=await import('/src/audio.js');await window.mix.caricaEffetti();});
   const energia=()=>tv.evaluate(async()=>(await window.rileva()).energia);
   await misuraQuando(()=>tv.evaluate(async()=>document.querySelector('video')?.videoWidth>0&&(await window.rileva()).video),n=>n>=2,'fotogrammi WebRTC',120000);
+  const immagine=await misuraQuando(()=>tv.evaluate(()=>{
+    const video=document.querySelector('video'),canvas=document.createElement('canvas');
+    canvas.width=80;canvas.height=45;
+    const c=canvas.getContext('2d');c.drawImage(video,0,0,80,45);
+    const pixels=c.getImageData(0,0,80,45).data,toni=new Set();
+    let acqua=0;
+    for(let i=0;i<pixels.length;i+=4){
+      const [r,g,b]=pixels.subarray(i,i+3);
+      toni.add((r+2*g+b)>>5);
+      if(g>55&&b>65&&g-r>10&&b-r>12)acqua++;
+    }
+    return {toni:toni.size,acqua:acqua/(pixels.length/4),larghezza:video.videoWidth,altezza:video.videoHeight};
+  }),d=>d.toni>=8&&d.acqua>.12,'immagine della vasca decodificata durante la partita',30000);
   console.log('La TV decodifica i fotogrammi');
   const avvia=tv.locator('.tv-diretta-audio');
   const audioTVBloccato=await avvia.isVisible();
   if(audioTVBloccato)await avvia.click();
   await tv.waitForFunction(()=>!document.querySelector('video').muted&&!document.querySelector('video').paused);
   await gioco.evaluate(()=>{window.__pallanuoto.pausa();});
-  await tv.getByText('Partita in pausa sul telefono').waitFor();
+  await menu.getByRole('heading',{name:'Pausa'}).waitFor();
+  await selezionato('Riprendi');
+  const direzione=await menu.locator('.tv-menu-vicino:visible').first().evaluate(e=>{
+    const dir=['su','giu','sinistra','destra'].find(d=>e.classList.contains('tv-menu-'+d));
+    return {tasto:{su:12,giu:13,sinistra:14,destra:15}[dir],voce:e.querySelector('.tv-menu-testo').textContent};
+  });
+  await premi(direzione.tasto);
+  await selezionato(direzione.voce);
+  assert.equal(await gioco.locator('[data-tv-fuoco]').evaluate(el=>el.querySelector('b')?.textContent||el.textContent.trim()),direzione.voce);
+  if(process.env.TV_SCREENSHOT)await tv.screenshot({path:process.env.TV_SCREENSHOT});
+  // Start chiude la pausa; la selezione sparisce dalla vasca.
+  await premi(9);
+  await menu.waitFor({state:'hidden'});
+  await gioco.evaluate(()=>window.__pallanuoto.pausa());
+  await selezionato('Riprendi');
+  console.log('Gamepad del telefono: scelta squadre, durata, prepartita, pausa e ripresa visibili sulla TV');
   const e0=await energia();
   await gioco.evaluate(()=>window.mix.whistle());
   await misuraQuando(energia,e=>e>e0+.0001,'audio del fischio');
@@ -142,20 +206,12 @@ try{
   await tv.getByText('Italia',{exact:true}).waitFor();
   await tv.waitForFunction(()=>/2° tempo · 1:/.test(document.querySelector('.tv-diretta-tempo').textContent));
   await misuraQuando(energia,e=>e>e1+.001,'audio della voce con gli effetti spenti',25000);
-  const dati=await tv.evaluate(async()=>{
-    const video=document.querySelector('video'),canvas=document.createElement('canvas');
-    canvas.width=80;canvas.height=45;
-    const c=canvas.getContext('2d');c.drawImage(video,0,0,80,45);
-    const pixels=c.getImageData(0,0,80,45).data,toni=new Set();
-    for(let i=0;i<pixels.length;i+=4)toni.add(pixels[i]>>3);
-    return {...await window.rileva(),toni:toni.size,larghezza:video.videoWidth,altezza:video.videoHeight};
-  });
   console.log('Voce della partita ricevuta');
-  assert.ok(dati.toni>=8,'la vasca decodificata contiene un’immagine, non un fotogramma nero');
+  const dati=await tv.evaluate(()=>window.rileva());
   await tv.evaluate(()=>window.ricezione.chiudi());
   assert.equal(await tv.locator('video').count(),0);
   assert.deepEqual(await telefono.evaluate(()=>{
-    window.mandata.chiudi();window.mandata.chiudi();return window.mandata.stream.getTracks().map(t=>t.readyState);
+    window.audioTelefono.chiudi();window.mandata.chiudi();window.mandata.chiudi();return window.mandata.stream.getTracks().map(t=>t.readyState);
   }),['ended','ended']);
   // Un nuovo documento TV parte dal menu senza alcun gesto reale nel gioco.
   // Il comando remoto avvia la partita anche dove il browser sospende l'audio.
@@ -178,7 +234,7 @@ try{
   await locale.waitForFunction(()=>window.__pallanuoto.audioTVLocale.contesto().state==='running'&&!document.querySelector('.tv-audio-locale'));
   await paginaLocale.evaluate(()=>window.audioLocale.chiudi());
   console.log('Audio nativo sbloccato con OK, stato iniziale',iniziale);
-  console.log('PASS TV senza WebGL2',JSON.stringify({...dati,audioTVBloccato,frase:frase.testo,energiaFischio:e1-e0,energiaVoce:dati.energia-e1}));
+  console.log('PASS TV senza WebGL2',JSON.stringify({...dati,...immagine,audioTVBloccato,frase:frase.testo,energiaFischio:e1-e0,energiaVoce:dati.energia-e1}));
 }finally{
   await Promise.all(aperti.map(b=>b.close()));
   await vite.close();

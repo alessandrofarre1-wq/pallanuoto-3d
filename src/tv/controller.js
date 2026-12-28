@@ -74,8 +74,28 @@ export function avviaController(elemento, invia) {
     for (const { indice } of pressioni.values()) p.tasti[indice] = 1;
     if (forza || cambiato(p, ultimo)) { ultimo = p; invia(p); }
   }
+  const tastiVisivi = [...vista.querySelectorAll('[data-pad]')];
+  function mostraFisico() {
+    const [x,y] = padFisico.assi;
+    let freccia = null;
+    if (stato.menu && Math.max(Math.abs(x), Math.abs(y)) >= .55) {
+      freccia = Math.abs(x) > Math.abs(y) ? (x < 0 ? T.sinistra : T.destra) : (y < 0 ? T.su : T.giu);
+    }
+    for (const b of tastiVisivi) {
+      const i = Number(b.dataset.pad);
+      const grilletto = b.dataset.mano === 'rigore' && (padFisico.tasti[T.sprint] > .5 || (stato.rigore === 'parata' && padFisico.tasti[T.timeout] > .5));
+      b.classList.toggle('tvp-pad-premuto', !b.disabled && (padFisico.tasti[i] > .5 || i === freccia || grilletto));
+    }
+    if (ditoLeva !== null) return;
+    const i = stato.rigore === 'parata' ? 2 : 0;
+    const ax = padFisico.assi[i], ay = padFisico.assi[i+1];
+    const mossa = !stato.menu && Math.hypot(ax, ay) > (stato.rigore === 'parata' ? .12 : .18);
+    leva.classList.toggle('tvp-leva-pad', mossa);
+    manopola.style.transform = mossa ? `translate(${76*ax}%,${76*ay}%)` : '';
+  }
   function leggiFisico() {
     const gp = padLocale(); fisico.hidden = !gp;
+    const prima = padFisico;
     padFisico = letturaPad(gp);
     // Dopo pausa, rotazione o perdita di focus un tasto fisicamente tenuto si riabilita al suo rilascio.
     for (const i of tastiDaRilasciare) {
@@ -86,6 +106,7 @@ export function avviaController(elemento, invia) {
       if (Math.hypot(padFisico.assi[i], padFisico.assi[i + 1]) <= .18) assiDaCentrare.delete(i);
       padFisico.assi[i] = padFisico.assi[i + 1] = 0;
     }
+    if (cambiato(padFisico, prima)) mostraFisico();
   }
   function animazione() {
     if (attivo) { leggiFisico(); trasmetti(); }
@@ -107,7 +128,7 @@ export function avviaController(elemento, invia) {
     gp.tasti.forEach((v, i) => { if (v > .1) tastiDaRilasciare.add(i); });
     for (const i of [0, 2]) if (Math.hypot(gp.assi[i], gp.assi[i + 1]) > .18) assiDaCentrare.add(i);
     for (const id of pressioni.keys()) rilascia(id);
-    centra(); padFisico = neutro(); ultimo = neutro(); invia(ultimo);
+    centra(); padFisico = neutro(); mostraFisico(); ultimo = neutro(); invia(ultimo);
   }
   function sospendi() { if (attivo) { attivo = false; reset(); } }
   function riprendi() { if (!chiuso && !attivo && !document.hidden) { attivo = true; reset(); } }
@@ -154,7 +175,7 @@ export function avviaController(elemento, invia) {
     // Il passaggio mentre TIRO è tenuto annulla la carica del tiratore in controllo.js.
     const scarico = p?.indice === T.tiro && e.type === 'pointerup' && sopraPassa(e);
     if (scarico) premi('scarico', passa);
-    if (e.pointerId === ditoLeva) centra();
+    if (e.pointerId === ditoLeva) { centra(); mostraFisico(); }
     else rilascia(e.pointerId);
     trasmetti();
     if (scarico) { rilascia('scarico'); trasmetti(); }
@@ -219,6 +240,7 @@ export function avviaController(elemento, invia) {
       b.firstElementChild.textContent = attacco ? stato.chiamate?.[i] || (i === 3 ? 'Blocco' : `Schema ${i + 1}`) : i === 0 ? 'Aiuto sulla boa' : `Schema ${i + 1}`;
     }
     $('.tvp-pausa').hidden = modo === 'menu';
+    mostraFisico();
   }
   aggiorna(stato);
   return { aggiorna, chiudi() {

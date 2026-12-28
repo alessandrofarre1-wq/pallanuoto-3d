@@ -73,12 +73,25 @@ try {
   });
   await page.waitForFunction(() => window.messaggi.at(-1).tasti[7] === .73);
   assert.deepEqual((await ultimo()).assi,[.4,-.3,.19,-.87]);
+  await imposta({ rigore: null, possesso: true });
+  await page.evaluate(() => { window.gp.axes.fill(0); window.gp.buttons[7]={value:0,pressed:false}; });
+  await page.waitForFunction(() => window.messaggi.at(-1).tasti[7] === 0);
+  await page.waitForTimeout(70);
+  await page.evaluate(() => { window.gp.buttons[7]={value:.73,pressed:true}; window.gp.axes[0]=.8; });
+  await page.waitForSelector('.tvp-sprint.tvp-pad-premuto');
+  assert.equal(await page.locator('.tvp-sprint').evaluate(b=>getComputedStyle(b).outlineStyle),'solid');
+  assert.ok(await page.locator('[data-levetta]').evaluate(b=>b.classList.contains('tvp-leva-pad')));
   await page.evaluate(() => window.dispatchEvent(new Event('blur'))); assert.ok(netto(await ultimo()));
+  assert.equal(await page.locator('.tvp-pad-premuto').count(),0);
   await page.evaluate(() => window.dispatchEvent(new Event('focus'))); await page.waitForTimeout(170); assert.ok(netto(await ultimo()));
   await page.evaluate(() => { window.gp.axes.fill(0); window.gp.buttons[7] = { value: 0, pressed: false }; });
   await page.waitForTimeout(120); await page.evaluate(() => { window.gp.buttons[7] = { value: .65, pressed: true }; });
   await page.waitForFunction(() => window.messaggi.at(-1).tasti[7] === .65);
   await page.evaluate(() => window.dispatchEvent(new Event('orientationchange'))); assert.ok(netto(await ultimo()));
+  await imposta({ menu: true, rigore: null });
+  await page.evaluate(() => { window.gp.buttons[0]={value:1,pressed:true}; window.gp.axes[0]=-1; });
+  await page.waitForSelector('.tvp-conferma.tvp-pad-premuto');
+  await page.waitForSelector('.tvp-croce [aria-label="Sinistra"].tvp-pad-premuto');
   await page.evaluate(() => { window.gp=null;window.dispatchEvent(new Event('gamepaddisconnected')); }); assert.ok(netto(await ultimo()));
   await imposta({ menu:false, rigore:null, possesso:true });
   for(const [width,height] of [[844,390],[390,844],[568,320]]){
@@ -90,5 +103,5 @@ try {
   assert.ok(await page.evaluate(() => window.messaggi.every(p => Object.keys(p).sort().join() === 'assi,tasti,tipo' && p.assi.length===4 && p.tasti.length===17)));
   await page.evaluate(()=>window.pad.chiudi()); assert.ok(netto(await ultimo()));
   const n=await page.evaluate(()=>window.messaggi.length);await page.waitForTimeout(180);assert.equal(await page.evaluate(()=>window.messaggi.length),n);
-  console.log('Controller TV: touch simultaneo, tenuta e rilascio, menu, schemi, rigori, Backbone simulato, sospensione e tre formati verificati.');
+  console.log('Controller TV: touch simultaneo, tenuta e rilascio, menu, schemi, rigori, Backbone simulato con tasti e levetta evidenziati, sospensione e tre formati verificati.');
 } finally { await browser?.close(); await server.close(); }

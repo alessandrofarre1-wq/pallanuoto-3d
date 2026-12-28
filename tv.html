@@ -14,7 +14,7 @@
 <body>
   <main id="home-tv">
     <div><h1 class="marca">WATERPOLO <b>7</b></h1>
-      <p>Su questo televisore la partita viene trasmessa dal telefono.</p>
+      <p>Collega il telefono per trasmettere la partita sul televisore.</p>
       <a href="./tv.html">Gioca sulla TV</a>
     </div>
   </main>
@@ -23,8 +23,10 @@
     <section class="pannello" id="invito" aria-labelledby="titolo">
       <div class="istruzioni"><h1 id="titolo">Gioca sulla TV</h1><p id="istruzione">Inquadra il QR con il telefono. Puoi usare il touch o il gamepad già collegato.</p>
         <p id="stato" role="status" aria-live="polite">Apertura del collegamento…</p>
-        <div class="azioni"><button id="pad-locale" type="button" hidden>Usa il gamepad della TV</button><button id="riprova" type="button" hidden>Riprova</button><button id="scollega" type="button" class="secondario" hidden>Termina il collegamento</button></div>
-        <button id="grafica-telefono" class="secondario" type="button" hidden>Usa la grafica del telefono</button>
+        <div class="azioni"><button id="pad-locale" type="button" hidden>Gioca solo con il gamepad della TV</button><button id="riprova" type="button" hidden>Riprova</button><button id="scollega" type="button" class="secondario" hidden>Termina il collegamento</button></div>
+        <label id="scelta-grafica" hidden>Grafica con il telefono collegato
+          <select id="grafica-abbinata"><option value="telefono">Telefono (consigliata)</option><option value="tv">Televisore</option></select>
+        </label>
       </div>
       <div class="invito-qr" id="invito-qr" hidden><canvas id="qr" aria-label="QR per collegare il telefono"></canvas><span>Codice TV</span><strong id="codice"></strong></div>
       <form id="inserisci" hidden><label for="codice-tv">Codice mostrato sulla TV</label><input id="codice-tv" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX XXXX" required><button>Collega il telefono</button></form>
@@ -43,6 +45,7 @@
     const home = new URL(torna.href);
     if (origine && origine.origin === home.origin &&
         [home.pathname, home.pathname + 'index.html'].includes(origine.pathname) && history.length > 1) {
+      torna.dataset.dalGioco = '1';
       torna.addEventListener('click', e => {
         if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || location.href !== arrivo || torna.href !== home.href) return;
         e.preventDefault();

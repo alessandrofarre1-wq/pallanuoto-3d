@@ -1,4 +1,5 @@
 import './video.css';
+import {leggiMenuVideo,montaMenuVideo} from './menu-video.js';
 import stileTV from './video.css?url';
 
 const testi={
@@ -55,18 +56,29 @@ export async function creaTrasmissione(frame,inviaStato,{signal}={}){
   const gioco=await attendiGioco(frame,signal), canvas=gioco.renderer.domElement;
   if(typeof canvas.captureStream!=='function')throw Error('Questo browser non può trasmettere la vasca. Aggiorna il browser del telefono o usa una TV con WebGL2.');
   let stream,audio,timer,chiusa=false,ultimo='';
-  const origine=frame.contentWindow;
+  const origine=frame.contentWindow,doc=frame.contentDocument;
+  const eventiMenu=['focusin','input','change','pointerdown'];
+  let pianificato=false;
   function chiudi(){
     if(chiusa)return;
     chiusa=true;
     clearInterval(timer);
     signal?.removeEventListener('abort',chiudi);
     origine.removeEventListener('pagehide',chiudi);
+    for(const evento of eventiMenu)doc.removeEventListener(evento,pianifica,true);
     for(const traccia of stream?.getVideoTracks()||[])traccia.stop();
     audio?.chiudi();
   }
+  function pianifica(){
+    if(pianificato)return;
+    pianificato=true;
+    queueMicrotask(()=>{pianificato=false;aggiorna();});
+  }
   function aggiorna(){
-    const stato=statoPartita(gioco),firma=JSON.stringify(stato);
+    if(chiusa)return;
+    const stato=statoPartita(gioco);
+    stato.menu=leggiMenuVideo(doc);
+    const firma=JSON.stringify(stato);
     if(firma!==ultimo){inviaStato(stato);ultimo=firma;}
   }
   try{
@@ -78,6 +90,7 @@ export async function creaTrasmissione(frame,inviaStato,{signal}={}){
     stream.addTrack(audio.traccia);
     signal?.addEventListener('abort',chiudi,{once:true});
     origine.addEventListener('pagehide',chiudi,{once:true});
+    for(const evento of eventiMenu)doc.addEventListener(evento,pianifica,true);
     aggiorna();
     timer=setInterval(aggiorna,250);
     return {stream,chiudi};
@@ -104,18 +117,20 @@ function monta(elemento){
   tabellone.append(gara,tempo);
   const bottone=crea('button','tv-diretta-audio');
   bottone.type='button';bottone.hidden=true;
-  pannello.append(video,tabellone,stato,bottone);
+  const navigazione=montaMenuVideo(crea);
+  pannello.append(video,tabellone,stato,navigazione.menu,bottone);
   elemento.append(pannello);
-  const lettore={pannello,video,tabellone,gara,tempo,stato,bottone,versione:0};
+  const lettore={pannello,video,tabellone,gara,tempo,stato,bottone,navigazione,versione:0};
   lettori.set(elemento,lettore);
   return lettore;
 }
 
 export function aggiornaVideo(elemento,dati){
   if(dati?.tipo!=='video-stato')return;
-  const {tabellone,gara,tempo,stato}=monta(elemento);
+  const {tabellone,gara,tempo,stato,navigazione}=monta(elemento);
+  navigazione.aggiorna(dati.menu);
   stato.textContent=testi[dati.fase]||'';
-  stato.hidden=!stato.textContent;
+  stato.hidden=!stato.textContent||!navigazione.menu.hidden;
   tabellone.hidden=['attesa','menu'].includes(dati.fase);
   if(tabellone.hidden)return;
   const squadre=Array.isArray(dati.squadre)?dati.squadre:[], punteggio=dati.punteggio||[];
@@ -190,6 +205,7 @@ export function gestisciAudioTVLocale(frame,{signal}={}){
     if(interruzione.signal.aborted)return;
     origine=frame.contentWindow;
     const doc=frame.contentDocument, audio=gioco.audioTVLocale;
+    const sulTelefono=new URLSearchParams(origine.location.search).get('schermo')==='telefono';
     if(!audio||!(origine.AudioContext||origine.webkitAudioContext))return;
     origine.addEventListener('pagehide',chiudi,{once:true});
     function aggiorna(){
@@ -207,9 +223,10 @@ export function gestisciAudioTVLocale(frame,{signal}={}){
       }
       bottone=doc.createElement('button');bottone.type='button';
       bottone.className='tv-diretta-audio tv-audio-locale';
-      bottone.textContent='Attiva l’audio sulla TV';
+      bottone.textContent=sulTelefono?'Tocca per attivare l’audio sulla TV':'Attiva l’audio sulla TV';
       bottone.onclick=()=>{audio.attiva();aggiorna();};
-      doc.body.append(bottone);bottone.focus();
+      doc.body.append(bottone);
+      if(!sulTelefono)bottone.focus();
     }
     aggiorna();timer=setInterval(aggiorna,500);
   }

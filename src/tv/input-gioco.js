@@ -2,9 +2,9 @@
 // In diretta le transizioni dei tasti arrivano alla simulazione una alla
 // volta: anche un tocco completato tra due fotogrammi ha pressione e rilascio.
 import './input-gioco.css';
+import {destinazione,elementi,principale,vistaAperta} from './menu-gamepad.js';
 
 const NUM_TASTI=17, SCADENZA=650;
-const controlli='button:not(:disabled),a[href],input:not(:disabled):not([type=hidden]),select:not(:disabled),summary,[role=button]:not([aria-disabled=true]),#regChiudi';
 const vuoto={assi:[0,0,0,0],tasti:0};
 const attivo=p=>!!p.tasti||Math.hypot(p.assi[0],p.assi[1])>.18||Math.hypot(p.assi[2],p.assi[3])>.12;
 const premuto=(tasti,i)=>!!(tasti&(1<<i));
@@ -23,35 +23,6 @@ function unisci(a,b){
   return {assi,tasti:a.tasti|b.tasti};
 }
 
-function vistaAperta(){
-  const dialogo=document.getElementById('pwaDialogo');
-  if(dialogo?.open)return dialogo;
-  const registro=document.getElementById('registro');
-  if(registro?.classList.contains('vis'))return registro;
-  const menu=document.getElementById('menu');
-  if(menu&&menu.style.display!=='none')return menu.querySelector('.vista.on');
-  for(const id of ['pregaraTV','replayOverlay']){
-    const el=document.getElementById(id);if(el&&!el.hidden)return el;
-  }
-  return null;
-}
-function elementi(vista){
-  return [...vista.querySelectorAll(controlli)].filter(e=>{
-    const chiuso=e.closest('details:not([open])');
-    if(chiuso&&!chiuso.querySelector(':scope > summary')?.contains(e))return false;
-    return e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[inert]');
-  });
-}
-function evidenzia(el){
-  if(!el)return;
-  if(el.id==='regChiudi'&&!el.hasAttribute('tabindex'))el.tabIndex=0;
-  el.focus({preventScroll:true});
-  el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-}
-function principale(vista){
-  const pulsanti=elementi(vista);
-  return pulsanti.find(b=>b.matches('.m-cta:not([hidden]),#pregaraSalta,#replaySalta'))||pulsanti[0];
-}
 function direzione(pad){
   const t=pad.tasti, [x,y]=pad.assi;
   if(premuto(t,12))return 'su';if(premuto(t,13))return 'giu';
@@ -60,20 +31,12 @@ function direzione(pad){
   if(Math.abs(x)>Math.abs(y))return x<0?'sinistra':'destra';
   return y<0?'su':'giu';
 }
-function sposta(vista,da,dir){
-  if(!da||!vista.contains(da)){evidenzia(principale(vista));return;}
-  const orizz=dir==='destra'||dir==='sinistra',segno=dir==='destra'||dir==='giu'?1:-1;
-  const centro=b=>{const r=b.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];};
-  const [x,y]=centro(da);
-  let migliore=null,minimo=Infinity;
-  for(const b of elementi(vista)){
-    if(b===da)continue;
-    const [cx,cy]=centro(b),avanti=segno*(orizz?cx-x:cy-y),lato=Math.abs(orizz?cy-y:cx-x);
-    if(avanti<3)continue;
-    const peso=avanti+lato*2.7+lato*lato/Math.max(1,avanti);
-    if(peso<minimo){minimo=peso;migliore=b;}
-  }
-  evidenzia(migliore);
+// Una levetta ancora inclinata o un tasto tenuto durante un tap non riprende il focus.
+function gestoNuovo(p,prima){
+  return !!(p.tasti&~prima.tasti)||[0,2].some(i=>{
+    const x=p.assi[i],y=p.assi[i+1];
+    return Math.hypot(x,y)>.5&&(Math.hypot(prima.assi[i],prima.assi[i+1])<=.5||x*prima.assi[i]+y*prima.assi[i+1]<=0);
+  });
 }
 function regola(campo,delta){
   if(campo.tagName==='SELECT'){
@@ -87,11 +50,42 @@ function regola(campo,delta){
   campo.dispatchEvent(new Event('input',{bubbles:true}));campo.dispatchEvent(new Event('change',{bubbles:true}));
 }
 
-export function collegaInputTV({televisore,locale,reset,stato,pausa}){
+export function collegaInputTV({televisore,locale,reset,stato,pausa,modoComando}){
   let remoto=vuoto,ultimoRemoto=vuoto,fisico=vuoto,ultimoSegnale=-Infinity,timer=0;
   const coda=[];
-  let navigazione=televisore;
-  function usaNavigazione(on){navigazione=on;document.documentElement.classList.toggle('controllo-tv',on);}
+  let navigazione=false,fuoco=null,ultimoPadLocale=false;
+  function segnaFuoco(el){
+    if(fuoco===el)return;
+    fuoco?.removeAttribute('data-tv-fuoco');
+    fuoco=el;
+    fuoco?.setAttribute('data-tv-fuoco','');
+  }
+  function evidenzia(el){
+    if(!el)return;
+    if(el.id==='regChiudi'&&!el.hasAttribute('tabindex'))el.tabIndex=0;
+    el.focus({preventScroll:true});
+    if(document.activeElement!==el)return;
+    segnaFuoco(el);
+    el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  }
+  function sincronizzaFuoco(){
+    if(!vista||!navigazione){segnaFuoco(null);return;}
+    const attivo=document.activeElement;
+    if(attivo===fuoco)return;
+    if(attivo?.matches('.tv-audio-locale')){segnaFuoco(null);return;}
+    if(vista.contains(attivo)&&elementi(vista).includes(attivo))segnaFuoco(attivo);
+    else evidenzia(principale(vista));
+  }
+  function usaNavigazione(on,locale=false){
+    ultimoPadLocale=on&&locale;
+    modoComando(on?'pad':'dito');
+    if(on&&vista&&document.activeElement?.matches('.tv-audio-locale'))evidenzia(principale(vista));
+    if(on===navigazione)return;
+    navigazione=on;
+    document.documentElement.classList.toggle('controllo-tv',on);
+    if(!on)blocca();
+    sincronizzaFuoco();
+  }
   let daRilasciare=0;
   let vista,ultimiTasti=0,bloccati=0,bloccaAssi=[false,false],verso='',ripeti=0,modifica=null;
   let firma='',contestoDa=0,ultimaLettura=0;
@@ -124,8 +118,9 @@ export function collegaInputTV({televisore,locale,reset,stato,pausa}){
     if(performance.now()-ultimoSegnale>SCADENZA&&ultimoSegnale!==-Infinity)scollega();
     const ricevuti=bit(d.tasti);daRilasciare&=ricevuti;
     const tasti=ricevuti&~daRilasciare,diverso=tasti!==remoto.tasti;
+    const prima=remoto;
     remoto={assi:d.assi,tasti};ultimoSegnale=performance.now();
-    if(!navigazione&&(tasti||d.assi.some(x=>Math.abs(x)>.5)))usaNavigazione(true);
+    if(gestoNuovo(remoto,prima))usaNavigazione(true);
     if(diverso){if(coda.length>=32){blocca();reset();}else coda.push(remoto);}
     if(!timer)timer=setTimeout(controllaScadenza,SCADENZA);
   });
@@ -153,7 +148,8 @@ export function collegaInputTV({televisore,locale,reset,stato,pausa}){
       else{modifica=attivo;modifica.setAttribute('data-tv-regola','');}return;
     }
     const sq=attivo.dataset.sq;
-    attivo.click();
+    if(typeof attivo.click==='function')attivo.click();
+    else attivo.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
     if(!attivo.isConnected&&sq)evidenzia([...vista.querySelectorAll('[data-sq]')].find(e=>e.dataset.sq===sq));
   }
   function indietro(){
@@ -175,15 +171,17 @@ export function collegaInputTV({televisore,locale,reset,stato,pausa}){
     const attivo=document.activeElement,dx=d==='sinistra'||d==='su'?-1:1;
     if(modifica)regola(modifica,dx);
     else if(attivo?.matches('select,input[type=range]')&&['sinistra','destra'].includes(d))regola(attivo,dx);
-    else sposta(vista,attivo,d);
+    else evidenzia(destinazione(vista,attivo,d));
   }
   function cambiaVista(prossima){
     if(prossima===vista)return;
-    vista=prossima;blocca();if(navigazione)reset();
+    vista=prossima;segnaFuoco(null);blocca();if(navigazione)reset();
     if(vista&&navigazione)evidenzia(principale(vista));
   }
   usaNavigazione(televisore);
-  if(!televisore)document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')usaNavigazione(false);},true);
+  if(!televisore)document.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'&&(vistaAperta()||e.target.tagName==='CANVAS'))usaNavigazione(false);
+  },true);
   addEventListener('keydown',e=>{
     if(!vista||!navigazione||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.target.matches?.('.tv-audio-locale'))return;
     const dirs={ArrowLeft:'sinistra',ArrowRight:'destra',ArrowDown:'giu',ArrowUp:'su'};
@@ -192,22 +190,26 @@ export function collegaInputTV({televisore,locale,reset,stato,pausa}){
     e.preventDefault();e.stopImmediatePropagation();
     if(dirs[e.key]){
       if(modifica)regola(modifica,['sinistra','su'].includes(dirs[e.key])?-1:1);
-      else sposta(vista,document.activeElement,dirs[e.key]);
+      else evidenzia(destinazione(vista,document.activeElement,dirs[e.key]));
     }else if(!e.repeat){if(e.key==='Enter')scegli();else indietro();}
   },true);
   addEventListener('pagehide',()=>scollega());
   let padConnesso=false;
   function fotogramma(){
-    const ora=performance.now(),gp=locale(),usavaFisico=attivo(fisico);
+    const ora=performance.now(),gp=locale(),prima=fisico;
     fisico=padLocale(gp);
-    if(!navigazione&&(fisico.tasti||fisico.assi.some(x=>Math.abs(x)>.5)))usaNavigazione(true);
-    if(!gp&&padConnesso&&usavaFisico){blocca();reset();}padConnesso=!!gp;
+    if((gp&&!padConnesso)||gestoNuovo(fisico,prima))usaNavigazione(true,true);
+    if(!gp&&padConnesso){
+      if(attivo(prima)){blocca();reset();}
+      if(!televisore&&ultimoPadLocale&&!attivo(remoto))usaNavigazione(false);
+    }
+    padConnesso=!!gp;
     if(ultimoSegnale!==-Infinity&&ora-ultimoSegnale>=SCADENZA)scollega();
     cambiaVista(vistaAperta());
     if(vista&&navigazione){
       do{naviga(preleva(),ora);cambiaVista(vistaAperta());}while(vista&&coda.length);
-      if(vista&&!vista.contains(document.activeElement)&&!document.activeElement?.matches('.tv-audio-locale'))evidenzia(principale(vista));
-    }
+      sincronizzaFuoco();
+    }else if(vista&&(bloccati||bloccaAssi.some(Boolean)))preleva();
     if(ora>=ultimaLettura){
       ultimaLettura=ora+80;
       const dati=stato(),prossima=JSON.stringify([vista?.id,dati]);
