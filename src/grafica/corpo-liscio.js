@@ -3,16 +3,18 @@
 // Un corpo vero ha una massa: in un sessantesimo di secondo la velocità di un pezzo può cambiare solo di poco. Qui ogni pezzo fa esattamente quello che chiede
 // il disegno finché la richiesta è possibile. Se il disegno lo sposta di colpo (un movimento che entra o esce, il gomito che cambia parte, una presa decisa
 // all'ultimo) il pezzo continua con la velocità che aveva, che cambia al massimo di `scatto` a fotogramma, e la distanza rimasta si chiude da sola in circa un
-// decimo di secondo. I gesti veloci ma continui (la frusta del tiro, il tuffo, la bracciata) passano intatti, senza ritardo.
+// decimo di secondo. Tre regimi: libero (chi nuota, aspetta, marca), gesto (tiro, passaggio, presa, braccio alzato, contatto), esatto (la fine del tiro e il
+// tuffo del portiere, dove mano e palla devono arrivare insieme: qui passa quasi tutto).
 // Ogni pezzo si misura nella vasca, come lo vede chi guarda: un busto che si inclina di colpo non trascina braccia e gambe. La direzione del pezzo (che sposta
 // gomiti, mani, ginocchia e piedi) e il giro su se stesso (che non sposta niente) hanno due limiti diversi.
 // La palla in mano è disegnata dopo, sul palmo del modello: segue la mano. Solo disegno: p.J, p.ballW e la partita non cambiano.
 import * as THREE from 'three';
 // scatto: di quanto può cambiare in un sessantesimo di secondo la velocità con cui ogni pezzo cambia direzione (rad/s); giro: lo stesso per il giro su se stesso;
-// bacinoMetri: per la posizione del bacino (m/s); gesto: quante volte tanto durante un gesto (tiro, passaggio, presa, parata), dove mano e palla devono arrivare
-// insieme; dopo: s per tornare severi quando il gesto è finito; frena: quante volte tanto per chi rallenta (fermarsi è più facile che partire); chiude: prontezza
-// con cui si chiude la distanza rimasta (1/s), anche nel gesto; salto: metri in un fotogramma oltre i quali il giocatore è stato rimesso a posto e si riparte da
-// capo; tempo: s senza disegno oltre i quali si riparte
+// bacinoMetri: per la posizione del bacino (m/s). Si moltiplicano per `libero`, `gesto` o `esatto` secondo il regime, e per `frena` (il bacino `bacinoFrena`)
+// quando il pezzo rallenta: fermarsi è più facile che partire. carico: da quale parte del caricamento del tiro si diventa esatti; dopo: s per scendere di un
+// regime a gesto finito; chiude, chiudeGesto, chiudeEsatto: prontezza con cui si chiude la distanza rimasta (1/s); massimo: velocità oltre cui braccio e
+// avambraccio non vanno fuori dal regime esatto (rad/s: 22 = gomito a circa 7 m/s); torna: velocità massima con cui si chiude la distanza rimasta (rad/s);
+// salto: metri in un fotogramma oltre i quali il giocatore è stato rimesso a posto e si riparte da capo; tempo: s senza disegno oltre i quali si riparte
 export const CORPO_LISCIO=Object.freeze({ libero:0.8, gesto:1.6, esatto:4, carico:0.5, dopo:0.4, frena:1.5, chiude:25, chiudeGesto:28, chiudeEsatto:45, salto:0.5, tempo:0.2, bacinoMetri:0.8, bacinoFrena:1.2, giro:16,
   scatto:Object.freeze({ bacino:2, schiena:2, testa:4, brac:7, avam:9, mano:16, coscia:5, gamba:7, piede:20 }),
   massimo:Object.freeze({ brac:22, avam:34 }), torna:14 });
@@ -43,7 +45,7 @@ function chiudi(scarto,torna,dt,w,lim,top=Infinity){
   if(x<1||y>top){if(y>top)torna.multiplyScalar(top/y);scarto.copy(c).addScaledVector(torna,dt);}
 }
 const nullo=z=>z.scarto.lengthSq()<1e-8&&z.torna.lengthSq()<1e-6;
-// R: figura del giocatore; ora: tempo del disegno; gesto: mano e palla devono arrivare insieme; daCapo: la scena è cambiata di colpo
+// R: figura del giocatore; ora: tempo del disegno; gesto: regime (0 libero, 1 gesto, 2 esatto); daCapo: la scena è cambiata di colpo
 export function lisciaCorpo(R,dt,ora,{gesto=0,daCapo=false}={}){
   const C=R.corpo,S=C.liscio||(C.liscio=nuovo(C)),bacino=C.ossa.bacino;
   R.g.updateWorldMatrix(true,true);figura.setFromMatrixPosition(R.g.matrixWorld);
