@@ -1,3 +1,11 @@
+## v2.32 — Il controfallo battuto da chi l'ha subito, con tutti fermi ad aspettare
+
+- Dalla v1.50 il difensore più vicino passava la palla a chi aveva subito il fallo e solo a volte al portiere (5 volte su 30 nelle misure). Intanto le due squadre restavano dov'erano: marcavano il proprio uomo fino alla ripresa. Ora la palla va al portiere e i tredici vanno già ai posti dell'azione dopo.
+- Autore e vittima fermi 0,3 s (prima 0,55). Chi riceve il passaggio non ha più il tiro libero, perché il passaggio è già la battuta; chi batte da sé lo ha ancora.
+- «Mai al proprio portiere in attacco» (v0.94 e seguenti) e «il portiere solo se non c'è nessun altro nella direzione»: ora si sceglie puntandolo.
+- **Provato e scartato**: il computer che torna dal portiere ogni volta che è marcato senza compagni liberi (10 volte in una partita corta): 3 volte su 10.
+- Prove adattate alla regola: `controfallo-v143`, `gioco-fermo-v050` (autore e vittima fermi dopo 0,2 s e in movimento dopo 0,5), `fallo-ripresa-v094` (tiro libero solo a chi batte da sé).
+
 ## v2.31 — La parata a due mani che non si vedeva mai
 
 - Le due mani esistevano solo se la seconda era entro 1,2 cm dalla palla, e nei rigori con `RIGORE_ARCADE.presaDueMani` (tolto): in tre partite zero volte su 39 parate. Ora è una scelta del portiere con le sue regole (`DUE_MANI`).

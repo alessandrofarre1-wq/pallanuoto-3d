@@ -88,14 +88,16 @@ try{
       }
       function completaRestituzione(r){
         for(let i=0;i<600&&G.rimessaLaterale===r;i++)step(1);
-        need(G.state==='play'&&B.holder===r.battitore&&B.holder.freeThrow&&G.possTeam===r.battitore.team,
-          'il battitore riceve effettivamente la palla e riparte col tiro libero');
+        need(G.state==='play'&&B.holder===r.battitore&&!!B.holder.freeThrow===!r.lanciatore&&G.possTeam===r.battitore.team,
+          'chi batte ha davvero la palla: con il tiro libero se la batte lui, a gioco aperto se gliel’hanno passata (v2.32)');
       }
       const q=H.teams[0].players[2];Object.assign(q,{x:7,z:-5.5,vx:1.4,vz:0,stunUntil:0,fx:1,fz:0});
       R.sfondamento(p,d);const sfonda=destinatarioAlFischio(d.team),origine=q.x,attori=JSON.stringify([p,d].map(v=>[v.x,v.z])),c=G.clock,t=G.time;
-      step(30);rientroSuFallo={diritto:G.rimessaLaterale===sfonda&&B.holder?.team!==d.team,spostamento:q.x-origine,velocita:q.vx};
+      // v2.32 (Ale: tutti si muovono per l'azione dopo): autore e vittima stanno fermi solo per CONTROFALLO.fermo (0,3 s), prima 0,55
+      step(12);need(JSON.stringify([p,d].map(v=>[v.x,v.z]))===attori,'autore e vittima fermi appena dopo il fischio');
+      step(18);rientroSuFallo={diritto:G.rimessaLaterale===sfonda&&B.holder?.team!==d.team,spostamento:q.x-origine,velocita:q.vx};
       need(rientroSuFallo.diritto&&q.x<origine-.05&&q.vx<-.1,'fallo in attacco: cambio possesso e rientro reale nella nuova direzione');
-      need(JSON.stringify([p,d].map(v=>[v.x,v.z]))===attori&&G.clock===c&&G.time===t,'attori e cronometri fermi durante il rientro degli altri');
+      need(JSON.stringify([p,d].map(v=>[v.x,v.z]))!==attori&&G.clock===c&&G.time===t,'poi si muovono anche loro, con i cronometri fermi');
       completaRestituzione(sfonda);
       // Su un blocco senza palla il portatore è un terzo atleta. Anche qui i
       // due del contatto si fermano e i compagni reagiscono prima della presa.
@@ -108,9 +110,10 @@ try{
       const blocco=destinatarioAlFischio(d.team);
       need(blocco.fermi.length===2&&blocco.fermi.includes(p)&&blocco.fermi.includes(d),'fallo senza palla: solo autore e vittima nel gruppo fermo');
       const origineSenzaPalla=rientrante.x,attoriSenzaPalla=JSON.stringify([p,d].map(v=>[v.x,v.z])),clockSenzaPalla=G.clock,timeSenzaPalla=G.time;
-      step(30);rientroSenzaPalla={diritto:G.rimessaLaterale===blocco&&B.holder?.team!==d.team,spostamento:rientrante.x-origineSenzaPalla,velocita:rientrante.vx};
+      step(12);need(JSON.stringify([p,d].map(v=>[v.x,v.z]))===attoriSenzaPalla,'fallo senza palla: autore e vittima fermi appena dopo il fischio');
+      step(18);rientroSenzaPalla={diritto:G.rimessaLaterale===blocco&&B.holder?.team!==d.team,spostamento:rientrante.x-origineSenzaPalla,velocita:rientrante.vx};
       need(rientroSenzaPalla.diritto&&rientrante.x<origineSenzaPalla-.05&&rientrante.vx<-.1,'fallo senza palla: gli altri rientrano realmente prima della ripresa');
-      need(JSON.stringify([p,d].map(v=>[v.x,v.z]))===attoriSenzaPalla&&G.clock===clockSenzaPalla&&G.time===timeSenzaPalla,'fallo senza palla: attori e cronometri restano fermi');
+      need(JSON.stringify([p,d].map(v=>[v.x,v.z]))!==attoriSenzaPalla&&G.clock===clockSenzaPalla&&G.time===timeSenzaPalla,'fallo senza palla: poi si muovono anche loro, con i cronometri fermi');
       completaRestituzione(blocco);
     }
     // Il gesto non rilasciato viene annullato dal deadBall del time-out, non soltanto dal fallo sul portatore.

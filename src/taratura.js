@@ -972,9 +972,9 @@ export const RIMESSA = { taglio: 0.6, voloMin: 0.45, voloPerMetro: 0.07, voloMax
 
 // v2.32 CONTROFALLO (Ale: «la palla venga passata principalmente al portiere e non a un compagno»; «quando viene fischiato controfallo i
 // giocatori, tutti, già si muovono per impostare l'azione successiva»). portiere: fin qui (m dal punto del fallo) la palla va a lui; più
-// lontano la batte chi ha subito il fallo. fermo: s in cui i due del fallo restano sul posto (prima 0,55); ripartenza: m dalla porta
+// lontano, o uscito più di «oltre» m davanti al punto, la batte chi ha subito il fallo. fermo: s in cui i due del fallo restano sul posto (prima 0,55); ripartenza: m dalla porta
 // avversaria oltre i quali chi ha preso palla riparte in controfuga.
-export const CONTROFALLO = { portiere:14, fermo:0.3, ripartenza:13 };
+export const CONTROFALLO = { portiere:14, oltre:4, fermo:0.3, ripartenza:13 };
 // v2.32 RETROPASSAGGIO AL PORTIERE (Ale: «che si possa fare un retro passaggio al portiere»; regole 2026: permesso). Chi gioca: basta puntarlo;
 // vince sul compagno solo se la levetta è più vicina a lui di «scarto» gradi, entro «cono»; oltre metà campo solo se in quella direzione non
 // c'è nessun altro. Computer: chi è marcato («stretto», m) nella propria metà, senza un compagno libero («libero», m), con il portiere

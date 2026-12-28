@@ -174,7 +174,7 @@ try{
         const assegnato=r?.tipo==='controfallo'&&r.battitore.team===o;
         if(lungo)for(let k=0;k<600&&r&&G.rimessaLaterale===r;k++)window.__passoFallo();
         check(`alza e tira Ale tenuto ${tenuta.toFixed(2)} s ${dir}: ${lungo?'controfallo':'tiro'}`,
-          finte===0&&(lungo?assegnato&&G.state==='play'&&B.holder===r.battitore&&B.holder.freeThrow:B.shooter===c&&(B.kind==='shot'||B.state==='flight'||G.state==='stop')),
+          finte===0&&(lungo?assegnato&&G.state==='play'&&B.holder===r.battitore&&!!B.holder.freeThrow===!r.lanciatore:B.shooter===c&&(B.kind==='shot'||B.state==='flight'||G.state==='stop')),
           {finte,holder:B.holder?.team?.short,shooter:B.shooter===c,kind:B.kind,stato:B.state});
       }
       // v1.06: entro 1 m l'interferenza c'è solo se ostacola la battuta (davanti nella direzione del gioco, addosso, braccio alzato,

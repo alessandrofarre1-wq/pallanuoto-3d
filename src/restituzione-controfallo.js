@@ -40,11 +40,12 @@ export function scegliRaccoglitore(r,palla){
 }
 // v2.32 (Ale: «la palla venga passata principalmente al portiere e non a un compagno»): chi raccoglie batte il fallo passandola al portiere, che
 // è dietro il punto del fallo. Solo se è lontano (CONTROFALLO.portiere) la batte chi ha subito il fallo. Prima il portiere la riceveva
-// soltanto quando il fallo lo designava o non c'era un difensore che lo aveva subito.
+// soltanto quando il fallo lo designava o non c'era un difensore che lo aveva subito. Se è uscito
+// molto oltre il punto del fallo (CONTROFALLO.oltre) non può batterla in fretta; se è appena oltre arretra e la riceve lì.
 export function scegliRicevente(r){
   if(disponibilePerBattuta(r.designato))return r.designato;
   const portiere=r.squadra.players.find(p=>p.isGK&&disponibilePerBattuta(p));
-  if(portiere&&dist(portiere,r.punto)<=CONTROFALLO.portiere)return portiere;
+  if(portiere&&(portiere.x-r.punto.x)*r.squadra.dir<=CONTROFALLO.oltre&&dist(portiere,r.punto)<=CONTROFALLO.portiere)return portiere;
   if(disponibilePerBattuta(r.vittima))return r.vittima;
   if(portiere)return portiere;
   if(disponibilePerBattuta(r.raccoglitore))return r.raccoglitore;
@@ -78,7 +79,7 @@ export function aggiornaRestituzione(r,b,dt,aggiornaVagante,muovi){
     aggiornaVagante();
     if(!fermoAlControfallo(r,q))muovi(q,r.bordo?.acqua||b);
     if(!fermoAlControfallo(r,p))muovi(p,puntoConsegna(r),p.isGK);
-    if(r.bordo||dist(q,b)>.48||b.y>1.0)return false;
+    if(r.bordo||dist(q,b)>.48+Math.max(0,r.attesa-4)*.25||b.y>1.0)return false;      // oltre 4 s allunga il braccio, come chi batte
     b.state='dead';b.holder=null;b.inUscita=false;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;
     r.lanciatore=q;r.presa={x:b.x,y:b.y,z:b.z};
     r.gesto=r.lancia(q,puntoConsegna(r));
