@@ -51,16 +51,15 @@ const atletaClub={id:'club-A-1',club:'A',nazione:'ITA',nomeCompleto:'Mario Rossi
 const trasferito={...atletaClub,id:'club-B-3',club:'B',num:3};
 assert.deepEqual(profiloVisivo(atletaClub,'ITA').forma,profiloVisivo(trasferito,'ITA').forma);
 const attuale=profiloVisivo({id:'carriera-1'},'ITA');
-const {forma,sopracciglia,tintaSopracciglia,fisico,sfumaturaPelle,...precedente}=attuale;
-const storico=valoriDisegno(precedente);
-assert.equal(sfumaturaPelle.length,3);
-assert.deepEqual(storico.tono,valoriDisegno(attuale).tono);
+const precedente={...attuale};
+for(const campo of ['forma','sopracciglia','tintaSopracciglia','fisico','sfumaturaPelle']) delete precedente[campo];
+const storico=valoriDisegno(precedente),disegnoAttuale=valoriDisegno(attuale);
+assert.equal(attuale.sfumaturaPelle.length,3);
+for(const campo of ['tono','forma','sopracciglia','tintaSopracciglia','fisico']){
+  assert.deepEqual(storico[campo],disegnoAttuale[campo],'Vecchio salvataggio, aspetto disegnato: '+campo);
+}
 assert.deepEqual(valoriDisegno({...precedente,skinTone:-1}).tono,
   valoriDisegno({...precedente,skinTone:undefined}).tono);
-assert.deepEqual(storico.forma,forma);
-assert.deepEqual(storico.sopracciglia,sopracciglia);
-assert.deepEqual(storico.tintaSopracciglia,tintaSopracciglia);
-assert.deepEqual(storico.fisico,fisico);
 assert.deepEqual(valoriDisegno({...precedente,eyeColor:undefined}).iride,
   valoriDisegno({...precedente,eyeColor:'marroni'}).iride);
 const mediana=valori=>valori.toSorted((a,b)=>a-b)[Math.floor(valori.length/2)];

@@ -766,12 +766,12 @@ function caricaTiro(R,p,T,s){
   if(tt>=D)return;
   const quanto=(atto.kind==='polso'?K.corta:1)*peso;
   // La palla ha lo stesso diametro per tutti. Un braccio più corto trova
-  // spazio dietro la testa aprendo un po' di più il busto e il gomito.
+  // spazio dietro la testa arretrando il polso, con la stessa rotazione di busto.
   const apertura=K===CARICA_VISTA?Math.max(1,1/scalaStatura(R.profiloVoluto)):1;
   const u=tt<0?clamp(atto.t/Math.max(.05,atto.wind-(atto.arrestoCarica||0))):1;
   atAvanti.set(p.fx,0,p.fz);if(!(atAvanti.lengthSq()>1e-6))return;atAvanti.normalize();atAsse.set(-atAvanti.z,0,atAvanti.x);
   // IL CORPO: anche e busto si aprono di fianco alla porta mentre la palla va indietro; nella frusta tornano di fronte prima del braccio
-  const corpo=quanto*apertura*(tt<0?ease(u):1-ease(tt/(D*K.torna)));
+  const corpo=quanto*(tt<0?ease(u):1-ease(tt/(D*K.torna)));
   if(corpo>1e-4){
     O.testa.getWorldQuaternion(atTesta);
     O.bacino.getWorldQuaternion(qc);mondo(O.bacino,qc.premultiply(qd.setFromAxisAngle(up,-lato*K.bacino*corpo)));

@@ -4,6 +4,8 @@
 
 Prioteasa, Oanta e Vancsik indossano il costume nella stessa posa e sullo stesso piano. La prova applica i profili della rosa romena ai modelli del prepartita. In ordine da sinistra a destra, le altezze registrate sono 183, 193 e 202 cm e i pesi sono 76, 105 e 126 kg. A questa distanza si possono confrontare la larghezza della vita, la massa di braccia e cosce e il rilievo dei pettorali. [Tre atleti a bordo](fisici-a-bordo.webp)
 
+Nella prima versione il torace di Prioteasa perdeva volume sia sulla larghezza sia sullo spessore. Sulla sezione della cassa toracica misurata a 1,24 m nel modello di riposo, la larghezza di Prioteasa passa dal 73% al 95% di quella del modello atletico di base alla stessa statura. Per Oanta passa dal 118% al 108% e per Vancsik dal 134% al 115%. La prova legge i vertici disegnati per tutti i venti convocabili della Romania e controlla anche lo spessore del torace e della vita. Nel fotogramma prima e dopo cambiano soltanto le proporzioni del corpo. [Prioteasa prima e dopo](ala-prima-dopo.webp)
+
 ## Occhi e sopracciglia sul telefono
 
 La telecamera è quella della presentazione di Italia–Ungheria a 32,5 secondi, su Chromium con comandi touch a 844 × 390. Il gioco disegna 1266 × 585 pixel. Fra i centri delle due iridi intercorrono 11,8 pixel sullo schermo. [Fotogramma di gioco](presentazione-telefono.webp)

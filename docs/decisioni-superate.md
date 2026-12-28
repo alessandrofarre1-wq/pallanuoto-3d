@@ -25,6 +25,8 @@ Nelle versioni precedenti la statura esprimeva il 60% della differenza in centim
 - `highlights-v159` voleva che il primo tempo finisse con una parata. Con il controfallo nuovo la partita di prova cambia e finisce con un rigore segnato: ora controlla la battuta dell'ultima azione, qualunque sia.
 - Prove adattate alla regola: `controfallo-v143`, `gioco-fermo-v050` (autore e vittima fermi dopo 0,2 s e in movimento dopo 0,5), `fallo-ripresa-v094` (tiro libero solo a chi batte da sé), `finta-v055` (la levetta verso la propria porta passa al portiere).
 
+Nel primo confronto della v2.35 le riduzioni di spalle, vita e massa si sommavano sullo stesso busto. La correzione limita la variazione attorno al corpo atletico di base anche sui profili già creati. [Confronto di Prioteasa sul bordo](verifiche/v235/ala-prima-dopo.webp).
+
 ## v2.32 — Aspetto individuale
 
 In precedenza tutti i giocatori avevano la stessa forma del viso. Se due compagni si assomigliavano per tinte, barba e corporatura si riassegnavano i tratti generati del secondo. Ora i lineamenti individuali permettono di mantenere il profilo della persona anche quando cambia formazione.
