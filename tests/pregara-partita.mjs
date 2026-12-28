@@ -5,10 +5,10 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { DURATA_PREGARA, FASI_PREGARA } from '../src/pregara.js';
 import { raggioVistaPalla } from '../src/grafica/dimensioni-palla.js';
-import { GW, GH } from '../src/misure-campo.js';
+import { GW, GH } from '../src/costanti.js';
 
-globalThis.window ??= {};
-const { GOL_PREGARA }=await import('../src/grafica/pregara-esercizi.js');
+import { GOL_PREGARA } from '../src/grafica/pregara-esercizi.js';
+
 
 const foto = process.argv.find(a => a.startsWith('--foto='))?.slice(7);
 if (foto) mkdirSync(foto, { recursive: true });

@@ -1,4 +1,4 @@
-import { HL } from '../misure-campo.js';
+import { HL } from '../costanti.js';
 
 // Vernice sulla geometria che si calpesta. Lo stesso filtro in spazio schermo
 // vale per la pietra della piscina e per il legno del pontile sul mare.
