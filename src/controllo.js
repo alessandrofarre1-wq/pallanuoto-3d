@@ -120,6 +120,12 @@ function aggiornaTiroTenuto(p,dt,passa,lob,dopoGiro=false){
       const scelta=sceltaTiroArea(p,{avvio:c.avvio});
       if(scelta==='lob'){ palombella(p,aimZ); return true; }
       if(scelta){ tiroSpeciale(p,scelta,aimZ); return true; }
+      // v2.38: con il tiro libero da fuori anche il tocco è l'alza e tira intero, più piano: prima il gesto cominciava e a metà diventava un tiro di polso
+      if(c.alzaTira){
+        p.chargeT=CARICHE.potenzaPolso*TIRO_COMANDO.carica;
+        startAct(p,kind,Math.max(0,ALZA_TIRA.carica-carica),()=>doShoot(p,CARICHE.potenzaPolso,false,aimZ),null,miraComandoZ(aimZ));
+        return true;
+      }
       // Il polso rimane utile vicino alla porta: meno potenza, stessa mira.
       // Beduina, sciarpa e girata hanno il loro gesto: tempi e forza di prima.
       const schiena=diSchiena(kind),pw=schiena?CARICHE.potenzaSchiena:CARICHE.potenzaPolso;p.chargeT=pw*TIRO_COMANDO.carica;
@@ -128,7 +134,7 @@ function aggiornaTiroTenuto(p,dt,passa,lob,dopoGiro=false){
     }else{
       const pw=Math.min(1,carica/TIRO_COMANDO.carica);
       const torsione=kind==='shot'&&((p.mira0&&aimZ!==null&&Math.sign(aimZ)!==p.mira0)||inp.sprint);
-      startAct(p,torsione?'torsione':kind,diSchiena(kind)||c.alzaTira?0:CARICHE.tenuta,()=>doShoot(p,pw,false,aimZ,{torsione}),null,miraComandoZ(aimZ));
+      startAct(p,torsione?'torsione':kind,diSchiena(kind)?0:c.alzaTira?Math.max(0,ALZA_TIRA.carica-carica):CARICHE.tenuta,()=>doShoot(p,pw,false,aimZ,{torsione}),null,miraComandoZ(aimZ));
     }
     return true;
   }

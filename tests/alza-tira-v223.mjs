@@ -1,11 +1,12 @@
 // v2.23, ALZA E TIRA preso dal rallentatore di una partita vera mandata da Ale («Fai un'altra versione del tiro … La potremmo utilizzare come
 // alza e tiro, quindi non come tiro normale»; «Guarda come gli salta la palla in mano»; «il movimento del corpo aggira l'avversario»; «il corpo
 // … si inclina molto. Non é solo il braccio a piegarsi»). Gioco vero, un giocatore con il tiro libero fuori dai 6 metri e il difensore davanti:
-// lo fa il computer (destro, mancino, da stanco) e lo fa chi gioca tenendo TIRO. Si controlla che la palla, una volta presa, resti in mano e
-// dal fianco salga senza ricadere; che tutto il corpo si inclini dalla parte del braccio con il bacino al pelo dell'acqua; che dopo lo stacco la
-// mano resti dal suo lato e il corpo si stenda sull'acqua da quella parte con la testa fuori; che non ci siano scatti, che braccia e busto stiano
-// dentro la guida delle giunture (le gambe, sott'acqua, entro 18°); e che la palla VERA parta dalla mano disegnata (Ale: «Si fallo per favore»),
-// mentre nel tiro normale parte dal punto di sempre. Uso: npm run alza-tira [-- --no-build] [--misura [--quadri]]
+// lo fa il computer (destro, mancino, da stanco) e lo fa chi gioca tenendo TIRO. Dalla v2.38 (Ale: «[…] è mancino, per i destrorsi devi fare lo stesso
+// movimento ma a specchio usando il braccio dentro») si controlla che tutto il corpo si inclini dalla parte OPPOSTA al braccio che tira e la palla si stacchi
+// in alto sopra la testa da quella parte; che destro e mancino siano uno lo specchio dell'altro; che la palla, una volta presa, resti in mano e salga senza
+// ricadere; che il corpo si stenda sull'acqua con la testa fuori; che non ci siano scatti, che braccia e busto stiano dentro la guida delle giunture (le gambe,
+// sott'acqua, entro 18°); e che la palla VERA parta dalla mano disegnata (Ale: «Si fallo per favore»), mentre nel tiro normale parte dal punto di sempre.
+// Uso: npm run alza-tira [-- --no-build] [--misura [--quadri]]
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,17 +30,19 @@ try{
     for(let i=0;i<400;i++){window.__passo();H.replay.interrompiReplay();}
     const t=H.teams[0],a=H.teams[1],gx=St.goalX(t),V3=H.camera.position.constructor,v=new V3(),usati=new Set(),PRIMA=12;
     // una scena: `mano` di chi tira, `tenuta` fotogrammi di TIRO tenuto (0 = lo fa il computer), `libero` = ha il tiro libero
-    const scena=({mano='D',tenuta=0,libero=true,metri=7.5,fiato=1,dopo=64})=>{
-      const h=t.players.find(p=>!p.isGK&&!p.excluded&&!usati.has(p)&&(p.mano==='S')===(mano==='S'));usati.add(h);
+    // `chi`: lo stesso atleta con la mano scelta, dalla parte opposta della vasca se è mancino (per lo specchio)
+    const scena=({mano='D',tenuta=0,libero=true,metri=7.5,fiato=1,dopo=64,chi=null})=>{
+      const h=chi||t.players.find(p=>!p.isGK&&!p.excluded&&!usati.has(p)&&(p.mano==='S')===(mano==='S'));usati.add(h);const suaMano=h.mano,zeta=chi&&mano==='S'?-1:1;if(chi)h.mano=mano;
       const d=a.players.filter(p=>!p.isGK&&!p.excluded).sort((p,q)=>Math.hypot(p.x-h.x,p.z-h.z)-Math.hypot(q.x-h.x,q.z-h.z))[0];
       const lato=mano==='S'?-1:1,fx=t.dir,lz=t.dir*lato;      // avanti verso la porta; di lato = dalla parte del braccio che tira
-      const metti=()=>{h.x=gx-t.dir*metri;h.z=1;h.vx=h.vz=0;h.fx=t.dir;h.fz=0;h.target=null;d.x=h.x+t.dir*1.05;d.z=h.z*.86;d.vx=d.vz=0;h.pressatoUntil=0;h.stunUntil=0;};
+      const metti=()=>{h.x=gx-t.dir*metri;h.z=zeta;h.vx=h.vz=0;h.fx=t.dir;h.fz=0;h.target=null;d.x=h.x+t.dir*1.05;d.z=h.z*.86;d.vx=d.vz=0;h.pressatoUntil=0;h.stunUntil=0;};
       const via=()=>{let k=0;for(const q of [...t.players,...a.players])if(q!==h&&q!==d&&!q.isGK&&!q.excluded){q.x=h.x-t.dir*(1+k*1.2);q.z=h.z-t.dir*7;q.vx=q.vz=0;k++;}};
       for(const k in In.keys)In.keys[k]=false;
       G.state='play';G.penalty=null;metti();Re.giveBall(h);
       Object.assign(h,{freeThrow:libero,autobattuta:null,falloDa:null,falloT:G.time,act:null,charging:false,chargeT:0,dopoTiro:null});St.setCtrl(h);t.human=true;G.autoplay=false;
       const O=h.mesh.corpo.ossa,rel=k=>{O[k].getWorldPosition(v);return [(v.x-h.x)*fx,v.y,(v.z-h.z)*lz];},mondo=k=>{O[k].getWorldPosition(v);return [v.x,v.y,v.z];};
       const q=[],o={mano,num:h.num,lancio:null,note:[]};let ballW=null,atto=null;
+      if(chi)for(let i=0;i<60;i++){h.stamina=fiato;metti();via();window.__passo();H.replay.interrompiReplay();}      // per lo specchio: tutti e due già fermi con la palla in mano
       for(let i=0;i<PRIMA+dopo;i++){
         h.stamina=fiato;
         if(i<=PRIMA){metti();if(B.holder!==h){o.note.push('palla persa prima '+i);break;}}
@@ -54,13 +57,13 @@ try{
         if(i<PRIMA)continue;
         if(B.state==='flight'&&!o.lancio&&B.shooter===h){
           const R=B.raccordoVista;
-          o.lancio={i,alzaTira:!!atto?.alzaTira,kind:atto?.kind,scarto:R?Math.hypot(R.x,R.y,R.z):null,disegnata:R?[(R.origine[0]+R.x-h.x)*fx,R.origine[1]+R.y,(R.origine[2]+R.z-h.z)*lz]:null,
-            vero:R&&[(R.origine[0]-h.x)*fx,R.origine[1],(R.origine[2]-h.z)*lz],daPosa:R&&ballW?Math.hypot(R.origine[0]-ballW[0],R.origine[2]-ballW[2]):null,
+          o.lancio={i,tempi:atto&&[atto.wind,atto.frusta,atto.passo,atto.arrestoCarica].map(x=>+(x||0).toFixed(3)).join(' '),alzaTira:!!atto?.alzaTira,kind:atto?.kind,scarto:R?Math.hypot(R.x,R.y,R.z):null,disegnata:R?[(R.origine[0]+R.x-h.x)*fx,R.origine[1]+R.y,(R.origine[2]+R.z-h.z)*lz]:null,
+            lato:R&&(R.origine[2]-h.z)*t.dir,vero:R&&[(R.origine[0]-h.x)*fx,R.origine[1],(R.origine[2]-h.z)*lz],daPosa:R&&ballW?Math.hypot(R.origine[0]-ballW[0],R.origine[2]-ballW[2]):null,
             posa:ballW&&[(ballW[0]-h.x)*fx,ballW[1],(ballW[2]-h.z)*lz]};
         }
         const b=S.ball3d.position,sD=rel('bracD'),sS=rel('bracS'),fuori=Gi.fuoriGiunture(Gi.misuraGiunture(Gi.leggiCorpo(h.mesh.corpo)));
         q.push({i,st:B.state,tiene:B.holder===h,carica:!!h.charging,act:h.act?(h.act.done?'fatto':h.act.kind):'',
-          palla:[(b.x-h.x)*fx,b.y,(b.z-h.z)*lz],testa:rel('testa'),bacino:rel('bacino'),spalle:[(sD[0]+sS[0])/2,(sD[1]+sS[1])/2,(sD[2]+sS[2])/2],
+          palla:[(b.x-h.x)*fx,b.y,(b.z-h.z)*lz],testa:rel('testa'),bacino:rel('bacino'),spalle:[(sD[0]+sS[0])/2,(sD[1]+sS[1])/2,(sD[2]+sS[2])/2],spalla:mano==='S'?sS:sD,gomito:rel('avam'+mano),
           tira:rel('mano'+mano),altra:rel('mano'+(mano==='S'?'D':'S')),m:{testa:mondo('testa'),bacino:mondo('bacino'),tira:mondo('mano'+mano),altra:mondo('mano'+(mano==='S'?'D':'S'))},
           fuori:fuori.map(f=>[f.quale,f.oltre]),dif:[(d.x-h.x)*fx,(d.z-h.z)*lz],
           gambe:['D','S'].map(l=>{const c=rel('coscia'+l),g=rel('gamba'+l),f=rel('piede'+l);return [Math.atan2(g[2]-c[2],c[1]-g[1]),g[1],f[1]];})});
@@ -68,16 +71,19 @@ try{
       for(const k in In.keys)In.keys[k]=false;
       St.setCtrl(null);t.human=false;h.freeThrow=false;h.act=null;h.charging=false;
       for(let i=0;i<50;i++){window.__passo();H.replay.interrompiReplay();}
-      o.q=q;return o;
+      h.mano=suaMano;o.q=q;return o;
     };
-    return {destro:scena({mano:'D'}),mancino:scena({mano:'S'}),stanco:scena({mano:'D',fiato:.3}),tenuto:scena({mano:'D',tenuta:22}),normale:scena({mano:'D',libero:false})};
+    const stesso=t.players.find(p=>!p.isGK&&!p.excluded&&p.mano!=='S');
+    return {destro:scena({mano:'D'}),mancino:scena({mano:'S'}),stanco:scena({mano:'D',fiato:.3}),tenuto:scena({mano:'D',tenuta:22}),tocco:scena({mano:'D',tenuta:3}),normale:scena({mano:'D',libero:false}),specchioD:scena({mano:'D',chi:stesso}),specchioS:scena({mano:'S',chi:stesso})};
   });
 }finally{await browser.close();await server.close();}
 assert.deepEqual(errori,[],'nessun errore nella pagina');
 
 const PRIMA_GESTO=12,cm=x=>Math.round(x*100),gradi=x=>Math.round(x*180/Math.PI),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-// inclinazione del corpo (bacino → spalle) rispetto alla verticale, in gradi; positiva dalla parte del braccio che tira
-const pende=f=>gradi(Math.atan2(f.spalle[2]-f.bacino[2],f.spalle[1]-f.bacino[1]));
+// inclinazione del corpo (bacino → spalle) rispetto alla verticale, in gradi; positiva dalla parte opposta al braccio che tira
+const pende=f=>gradi(Math.atan2(f.bacino[2]-f.spalle[2],f.spalle[1]-f.bacino[1]));
+// quanto la mano che tira sta dalla parte della sua spalla, lungo la linea delle spalle (con il corpo inclinato la spalla che tira è quella in alto)
+const dalSuoLato=f=>{const a=[0,1,2].map(k=>f.spalla[k]-f.spalle[k]),l=Math.hypot(...a);return [0,1,2].reduce((n,k)=>n+(f.tira[k]-f.spalle[k])*a[k]/l,0);};
 function leggi(nome,o){
   assert.deepEqual(o.note,[],`${nome}: la scena parte`);
   assert.ok(o.lancio,`${nome}: il tiro parte`);
@@ -100,14 +106,14 @@ function leggi(nome,o){
   let ricade=0,cima=-9;for(const f of inMano.slice(fondo)){cima=Math.max(cima,f.palla[1]);ricade=Math.max(ricade,cima-f.palla[1]);}
   return {nome,o,q,L,allo,dopo,scatto,dove,frusta,guida,gambe,inMano,ricade,bassa:Math.min(...inMano.map(f=>f.palla[1])),
     pende:pende(allo),pendeMax:Math.max(...q.map(pende)),pendeCarico:Math.max(...prima.map(pende)),bacino:allo.bacino[1],
-    // dopo lo stacco: la mano dal suo lato (rispetto al centro delle spalle) e la testa che va avanti dalla parte del braccio
-    manoDentro:Math.min(...dopo.slice(0,14).map(f=>f.tira[2]-f.spalle[2])),cadeAvanti:Math.max(...dopo.map(f=>f.testa[0]))-allo.testa[0],
-    cadeFuori:Math.max(...dopo.map(f=>f.testa[2])),testaGiu:Math.min(...dopo.map(f=>f.testa[1]))};
+    // dopo lo stacco: la mano dal suo lato e la testa dalla parte opposta al braccio
+    manoDentro:Math.min(...dopo.slice(0,14).map(dalSuoLato)),cadeAvanti:Math.max(...dopo.map(f=>f.testa[0]))-allo.testa[0],
+    cadeFuori:Math.max(...dopo.map(f=>-f.testa[2])),testaGiu:Math.min(...dopo.map(f=>f.testa[1]))};
 }
 const A=Object.fromEntries(Object.entries(r).map(([n,o])=>[n,leggi(n,o)]));
 if(misura){
   for(const x of Object.values(A)){
-    console.log(`\n== ${x.nome} #${x.o.num} ${x.o.mano} · stacco al quadro ${x.L} · alzaTira ${x.o.lancio.alzaTira} ${x.o.lancio.kind} · scarto ${cm(x.o.lancio.scarto)} cm · vero ${x.o.lancio.vero.map(cm)} · disegnata ${x.o.lancio.disegnata?.map(cm)} · posa ${x.o.lancio.posa?.map(cm)} · dalla posa ${cm(x.o.lancio.daPosa)}`);
+    console.log(`\n== ${x.nome} #${x.o.num} ${x.o.mano} · tempi ${x.o.lancio.tempi} · stacco al quadro ${x.L} · alzaTira ${x.o.lancio.alzaTira} ${x.o.lancio.kind} · scarto ${cm(x.o.lancio.scarto)} cm · vero ${x.o.lancio.vero.map(cm)} · disegnata ${x.o.lancio.disegnata?.map(cm)} · posa ${x.o.lancio.posa?.map(cm)} · dalla posa ${cm(x.o.lancio.daPosa)}`);
     console.log(`   pende ${x.pende}° (a braccio armato ${x.pendeCarico}°, max ${x.pendeMax}°) · bacino ${cm(x.bacino)} · palla in mano ${x.inMano.length} quadri, minima ${cm(x.bassa)}, ricade ${cm(x.ricade)} · scatto ${cm(x.scatto)} (${x.dove}) · frusta ${cm(x.frusta)}`);
     console.log('   in attesa: '+JSON.stringify(x.o.attesa));
     console.log(`   dopo: mano dal suo lato ${cm(x.manoDentro)} · testa avanti ${cm(x.cadeAvanti)} · testa fuori ${cm(x.cadeFuori)} · testa giù ${cm(x.testaGiu)} · guida ${JSON.stringify(x.guida)} · gambe ${JSON.stringify(x.gambe)}`);
@@ -115,28 +121,43 @@ if(misura){
   }
 }
 
-for(const n of ['destro','mancino','stanco','tenuto']){
+for(const n of ['destro','mancino','stanco','tenuto','tocco']){
   const x=A[n],l=x.o.lancio,stanco=n==='stanco';
   assert.ok(l.alzaTira&&(l.kind==='shot'||l.kind==='torsione'),`${n}: il tiro diretto di chi ha il tiro libero è un alza e tira`);
-  // LA PALLA VERA PARTE DALLA MANO DISEGNATA: fuori dalla parte del braccio e più bassa del punto di tutti i tiri
+  // LA PALLA VERA PARTE DALLA MANO DISEGNATA: in alto, dalla parte in cui cade il corpo
   assert.ok(l.scarto<.08,`${n}: la palla vera parte dalla mano disegnata (scarto ${cm(l.scarto)} cm)`);
-  assert.ok(l.vero[2]>.6&&l.vero[2]<1&&l.vero[2]-l.posa[2]>.5,`${n}: parte fuori dalla parte del braccio (${cm(l.vero[2])} cm, la posa ${cm(l.posa[2])})`);
-  assert.ok(l.vero[1]>(stanco?.42:.52)&&l.vero[1]<(stanco?.56:.68)&&l.vero[1]<l.posa[1]-.15,`${n}: altezza dello stacco (${cm(l.vero[1])} cm, la posa ${cm(l.posa[1])})`);
+  assert.ok(l.vero[2]<-.45&&l.vero[2]>-.75&&l.posa[2]>0,`${n}: parte dalla parte opposta al braccio (${cm(l.vero[2])} cm, la posa ${cm(l.posa[2])})`);
+  assert.ok(l.vero[1]>(stanco?.68:.78)&&l.vero[1]<.95&&l.vero[1]>x.allo.testa[1]+.4,`${n}: si stacca in alto sopra la testa (${cm(l.vero[1])} cm, testa ${cm(x.allo.testa[1])})`);
+  // e il gomito passa sopra la spalla: a braccio armato e allo stacco
+  assert.ok(x.allo.gomito[1]>x.allo.spalla[1]+.15,`${n}: allo stacco il gomito è sopra la spalla (${cm(x.allo.gomito[1]-x.allo.spalla[1])} cm)`);
   // la palla, una volta presa, resta in mano: mai di nuovo sull'acqua, e dal fianco in poi sale soltanto
   assert.ok(x.inMano.length>=8&&x.inMano.every(f=>f.tiene),`${n}: la palla lascia l'acqua con la mano e ci resta fino allo stacco`);
-  assert.ok(x.bassa>.15&&x.ricade<.08,`${n}: dal fianco la palla sale senza ricadere (minima ${cm(x.bassa)} cm, ricade di ${cm(x.ricade)})`);
-  // TUTTO IL CORPO si inclina dalla parte del braccio (Ale: «il corpo si inclina molto. Non è solo il braccio a piegarsi»), con il bacino al pelo dell'acqua
-  assert.ok(x.pendeCarico>=45&&x.pende>=38&&x.pende<=68,`${n}: il corpo è inclinato dalla parte del braccio (${x.pendeCarico}° a braccio armato, ${x.pende}° allo stacco)`);
+  assert.ok(x.bassa>.15&&x.ricade<.08,`${n}: la palla sale senza ricadere (minima ${cm(x.bassa)} cm, ricade di ${cm(x.ricade)})`);
+  // TUTTO IL CORPO si inclina dalla parte opposta al braccio (Ale: «il corpo si inclina molto. Non è solo il braccio a piegarsi»), con il bacino al pelo dell'acqua
+  assert.ok(x.pendeCarico>=45&&x.pende>=52&&x.pende<=70,`${n}: il corpo è inclinato dalla parte opposta al braccio (${x.pendeCarico}° nella carica, ${x.pende}° allo stacco)`);
   assert.ok(x.bacino>-.14-(stanco?.06:0),`${n}: bacino al pelo dell'acqua allo stacco (${cm(x.bacino)} cm)`);
-  // dopo lo stacco: mano dal suo lato (v1.49), corpo che si stende sull'acqua dalla parte del braccio, a fianco del difensore, con la testa fuori
-  assert.ok(x.manoDentro>-.12,`${n}: dopo lo stacco la mano resta dal suo lato (${cm(x.manoDentro)} cm dal centro delle spalle)`);
-  assert.ok(x.allo.testa[1]-x.testaGiu>.15&&x.cadeFuori>.4&&x.pendeMax>=70,`${n}: il corpo cade dalla parte del braccio (testa giù di ${cm(x.allo.testa[1]-x.testaGiu)} cm, ${cm(x.cadeFuori)} di lato, ${x.pendeMax}°)`);
+  // dopo lo stacco: mano dal suo lato (v1.49), corpo che si stende sull'acqua a fianco del difensore, con la testa fuori
+  assert.ok(x.manoDentro>-.05,`${n}: dopo lo stacco la mano resta dal suo lato (${cm(x.manoDentro)} cm dal centro delle spalle)`);
+  assert.ok(x.testaGiu<.15&&x.cadeFuori>.4&&x.pendeMax>=62,`${n}: il corpo cade dalla parte opposta al braccio (testa a ${cm(x.testaGiu)} cm dall'acqua, ${cm(x.cadeFuori)} di lato, ${x.pendeMax}°)`);
   assert.ok(x.testaGiu>.04,`${n}: la testa non va sott'acqua (${cm(x.testaGiu)} cm)`);
   // niente scatti; braccia e busto dentro la guida delle giunture (salvo quello che era già oltre nella posa d'attesa); le gambe, sott'acqua, la passano
   // di poco per qualche fotogramma mentre il corpo si inclina (seguono con la loro molla)
   assert.ok(x.scatto<.15&&x.frusta<.24,`${n}: niente scatti (${cm(x.scatto)} cm in un fotogramma, ${x.dove}; la mano che tira ${cm(x.frusta)})`);
   for(const [g,v] of Object.entries(x.guida))assert.ok(v<=Math.max(6,(x.o.attesa[g]||0)+3),`${n}: ${g} oltre la guida di ${v}° (in attesa ${x.o.attesa[g]||0})`);
   for(const [g,v] of Object.entries(x.gambe))assert.ok(v<=18,`${n}: ${g} oltre la guida di ${v}°`);
+}
+// DESTRO E MANCINO SONO UNO LO SPECCHIO DELL'ALTRO: lo stesso atleta tira con la destra e poi con la sinistra dalla parte opposta della vasca; le sue ossa,
+// misurate ognuna dalla parte del proprio braccio, stanno negli stessi punti dall'inizio del gesto a dieci fotogrammi dopo lo stacco
+{
+  const D=A.specchioD,M=A.specchioS;let peggio=0,dove='';
+  assert.ok(D.L===M.L&&D.o.num===M.o.num,`specchio: stesso atleta e stesso tempo (${D.L}, ${M.L})`);
+  assert.ok(Math.sign(D.o.lancio.lato)===-Math.sign(M.o.lancio.lato)&&D.o.lancio.lato*M.o.lancio.lato<-.2,'specchio: con la destra la palla parte dalla parte sinistra, con la sinistra dalla destra');
+  for(let i=PRIMA_GESTO+2;i<=D.L+10;i++){
+    const a=D.q.find(f=>f.i===i),b=M.q.find(f=>f.i===i);
+    for(const k of ['testa','bacino','spalla','gomito','tira','altra']){const d=dist(a[k],b[k]);if(d>peggio){peggio=d;dove=`${k} al fotogramma ${i}`;}}
+  }
+  if(misura)console.log(`\n== specchio: differenza massima ${cm(peggio)} cm (${dove})`);
+  assert.ok(peggio<.08,`specchio: destro e mancino fanno lo stesso gesto (${cm(peggio)} cm, ${dove})`);
 }
 // chi tiene TIRO: al rilascio il corpo e la palla non saltano
 {
@@ -145,11 +166,11 @@ for(const n of ['destro','mancino','stanco','tenuto']){
   assert.ok(Math.abs(poi.spalle[1]-prima.spalle[1])<.04&&dist(poi.palla,prima.palla)<.12,`tenuto: al rilascio niente salto (spalle ${cm(poi.spalle[1]-prima.spalle[1])} cm, palla ${cm(dist(poi.palla,prima.palla))})`);
   assert.ok(prima.palla[1]>.45&&pende(prima)>=38,`tenuto: tenendo TIRO la palla è già alta e il corpo già inclinato (${cm(prima.palla[1])} cm, ${pende(prima)}°)`);
 }
-// IL TIRO NORMALE NON CAMBIA: parte dal punto della posa e il corpo resta dritto
+// IL TIRO NORMALE NON CAMBIA: parte dal punto della posa e il corpo pende circa la metà
 {
   const x=A.normale,l=x.o.lancio;
   assert.ok(!l.alzaTira,'normale: senza tiro libero non è un alza e tira');
   assert.ok(l.daPosa<1e-6&&Math.abs(l.vero[1]-Math.max(.3,l.posa[1]))<1e-6,`normale: la palla vera parte dal punto di sempre (${cm(l.daPosa)} cm)`);
-  assert.ok(x.pendeMax<15,`normale: il corpo non si inclina dalla parte del braccio (al massimo ${x.pendeMax}°)`);
+  assert.ok(x.pendeMax<40,`normale: il corpo non si inclina come nell'alza e tira (al massimo ${x.pendeMax}°)`);
 }
-console.log(`OK alza e tira · ${['destro','mancino','stanco','tenuto'].map(n=>`${n}: pende ${A[n].pendeCarico}° e ${A[n].pende}°, stacco a ${cm(A[n].o.lancio.vero[1])} cm e ${cm(A[n].o.lancio.vero[2])} di lato, scarto ${cm(A[n].o.lancio.scarto)}, scatto ${cm(A[n].scatto)}`).join(' · ')} · normale: dal punto di sempre`);
+console.log(`OK alza e tira · ${['destro','mancino','stanco','tenuto','tocco'].map(n=>`${n}: pende ${A[n].pendeCarico}° e ${A[n].pende}°, stacco a ${cm(A[n].o.lancio.vero[1])} cm e ${cm(A[n].o.lancio.vero[2])} di lato, scarto ${cm(A[n].o.lancio.scarto)}, scatto ${cm(A[n].scatto)}`).join(' · ')} · normale: dal punto di sempre`);

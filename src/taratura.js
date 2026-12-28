@@ -633,13 +633,14 @@ export const FINTA_DIETRO=Object.freeze({ ferma:0.14, portiere:1.5, durata:0.9, 
 // 1,5 m, porta in vista, portiere o muro da spostare). Prima, in 4 partite, 105 finte su 164 (26 a partita) nascevano qui, 25 da oltre
 // 8 m e 62 con un difensore a meno di 1,5 m, e 76 su 100 finivano in un passaggio.
 export const FINTA_SCARICO=0.15;
-// v2.23 (Ale: «Si fallo per favore»): nell'alza e tira la palla parte davvero dalla mano disegnata, non dal punto di tutti i tiri. Nel gesto
-// preso dalle partite vere tutto il corpo si inclina dalla parte del braccio e la palla si stacca fuori di lato e più bassa: misurata sul
-// modello a 0,51 m avanti, 0,75 di lato e 0,59 sull'acqua (0,50 da stanco; 0,51, 0,72 e 0,61 tenendo TIRO), contro 0,54, 0,11 e 0,88 del
-// punto di sempre. `stacco`: avanti e fuori = metri in più rispetto a quel punto, lungo il tiro e dalla parte del braccio; su = metri
-// sull'acqua da stanco + quelli che aggiunge il fiato (fiato = come TIRO_COSTUME). Chi tocca soltanto TIRO tira di polso, dal punto di sempre.
-export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.25, tenuta:1.15*SPEED,
-  stacco:Object.freeze({ avanti:-0.125, fuori:0.63, su:[0.50,0.10], fiato:[0.3,0.55] }) });
+// v2.23 (Ale: «Si fallo per favore»): nell'alza e tira la palla parte davvero dalla mano disegnata, non dal punto di tutti i tiri.
+// v2.38 (Ale: «[…] è mancino, per i destrorsi devi fare lo stesso movimento ma a specchio usando il braccio dentro»): il corpo si inclina dalla parte
+// OPPOSTA al braccio che tira, che passa alto sopra la testa; nella v2.23 cadeva dalla parte del braccio. `stacco`: avanti e fuori = metri in più rispetto
+// al punto di sempre, lungo il tiro e dalla parte del braccio (negativo = dall'altra); su = metri sull'acqua da stanco + quelli che aggiunge il fiato
+// (fiato = come TIRO_COSTUME). Misurata sul modello: 0,35 m avanti, 0,58 dalla parte in cui cade il corpo e 0,84 sull'acqua (0,74 da stanco).
+// carica (0,25 → 0,40 s): la palla fa più strada, bassa dietro la schiena. Vale anche per chi tocca TIRO e basta (controllo.js).
+export const ALZA_TIRA=Object.freeze({ fino:9.5, angolo:0.55, quota:0.25, entro:0.6, carica:0.40, tenuta:1.15*SPEED,
+  stacco:Object.freeze({ avanti:-0.10, fuori:-0.71, su:[0.74,0.10], fiato:[0.3,0.55] }) });
 
 // ESTRO (v2.25, Ale: «ci sono giocatori che hanno più estro: quindi fanno dribbling o tiri più creativi»). Da 0 a 1, dai dati veri che ci sono:
 // Precisione, Visione e Velocità (da «da» a «a») e gol segnati a partita nei tornei del database («gol» a partita vale il massimo; «poche» gare in più

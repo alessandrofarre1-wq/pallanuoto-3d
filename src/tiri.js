@@ -177,7 +177,7 @@ export function updateRecuperi(dt){
   }
 }
 // DA DOVE PARTE LA PALLA. Di norma dalla mano della posa (p.ballW). Nell'alza e tira (v2.23) dal punto in cui la mano disegnata la lascia:
-// fuori dalla parte del braccio e più in basso, perché tutto il corpo è inclinato da quella parte (ALZA_TIRA.stacco in taratura.js).
+// alto, ma dalla parte opposta al braccio, perché tutto il corpo è inclinato da quella parte (v2.38; ALZA_TIRA.stacco in taratura.js).
 export function puntoStacco(p){
   const W=p.ballW,a=p.act||(rilascio?.p===p?rilascio.a:null);
   if(W&&a?.giroTiro){      // v2.25: nella girata di schiena esce di lato, a braccio teso (GIRATA_TIRO.stacco)

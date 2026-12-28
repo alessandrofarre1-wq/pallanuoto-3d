@@ -54,6 +54,15 @@ export function misuraBraccio(petto,lato,spalla,gomito,mano){
   return {gira:attorno(a,porta([0,0,1],a,[0,1,0]),tolto(f,a)),alto:acosg(a[2]),gomito:acosg(dot(a,f))};
 }
 
+// Quanto gira l'avambraccio (come `avambraccio` in `misuraGiunture`) e quanto è piegato il gomito, in gradi, dalla posizione di spalla, gomito e mano e dal
+// quaternione della mano nel mondo
+const MONDO={sin:[1,0,0],su:[0,1,0],av:[0,0,1]};
+export function misuraAvambraccio(lato,spalla,gomito,mano,qMano){
+  const v=arto(MONDO,lato),a=v(uni(sub(gomito,spalla))),f=v(uni(sub(mano,gomito)));
+  return {gomito:acosg(dot(a,f)),gira:attorno(f,uni(cross(a,f)),tolto(v(assi(qMano).av),f))};
+}
+// Quanto gira il petto sul bacino (gradi con segno), dai loro quaternioni [x,y,z,w] nel mondo
+export const giraSchiena=(bacino,petto)=>piegaGira(assi(bacino),assi(petto)).gira;
 // Legge lo scheletro disegnato di un giocatore (corpo.js): posizioni delle giunture e orientamento di bacino, petto, testa e mani, nel mondo
 export function leggiCorpo(C){
   const O=C.ossa,pos={},p=o=>{const v=o.getWorldPosition(o.position.clone());return [v.x,v.y,v.z];},q=o=>{const k=o.getWorldQuaternion(o.quaternion.clone());return [k.x,k.y,k.z,k.w];};

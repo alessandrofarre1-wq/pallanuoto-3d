@@ -16,6 +16,7 @@
 //   braccio esce a gomito alto e si allunga, tocca la palla teso, la porta sopra la spalla e il corpo riscende. Da davanti vale prende, ma sale anche lì.
 // Solo disegno: p.J, p.ballW, presa, tempi e lancio non cambiano. La palla disegnata sta sul palmo del modello (pose.js), quindi segue il
 // braccio del video. Tiri, finte, nuoto e lotta al centro restano quelli del gioco.
+import { GIUNTURE } from './giunture.js';
 import * as THREE from 'three';
 import dati from './dati/palla-video.js';
 import { aMeta, leggiClip, nodiClip } from './clip-video.js';
@@ -177,6 +178,16 @@ function tieniSotto(osso,figlio,limite,recupero=0){
   qs.setFromUnitVectors(old,g3);osso.getWorldQuaternion(qw).premultiply(qs);
   osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qp.multiply(qw)).normalize();osso.updateWorldMatrix(false,true);return true;
 }
+// v2.38: mentre le gambe passano da un giro all'altro (protetta → di fronte) il piede, mescolato per conto suo, si tirava verso lo stinco fino a 40° oltre la
+// guida (giunture.js, caviglia): torna indietro di quello che avanza
+function cavigliaGuida(gamba,piede,punta){
+  gamba.getWorldPosition(g1);piede.getWorldPosition(g2);punta.getWorldPosition(g3);
+  g1.subVectors(g2,g1).normalize();g3.sub(g2).normalize();
+  const G=GIUNTURE.caviglia,troppo=g1.angleTo(g3)-(G.riposo+G.su)*Math.PI/180;if(!(troppo>0))return;
+  g2.crossVectors(g3,g1);if(g2.lengthSq()<1e-8)return;
+  piede.getWorldQuaternion(qw).premultiply(qs.setFromAxisAngle(g2.normalize(),troppo));
+  piede.parent.getWorldQuaternion(qp).invert();piede.quaternion.copy(qp.multiply(qw)).normalize();piede.updateWorldMatrix(false,true);
+}
 // Si chiama due volte per fotogramma: qui, perché la posa chiesta sia già quella giusta, e in fondo al disegno (pose.js), dopo la molla delle gambe libere
 // (arti-lisci.js), che mentre il bacino sale nel tiro resta indietro di qualche centimetro.
 export function gambeSotto(R,sullaClip=false){
@@ -189,6 +200,7 @@ export function gambeSotto(R,sullaClip=false){
   for(const l of ['D','S']){
     tieniSotto(O['coscia'+l],O['gamba'+l],G.ginocchio+su,recupero);
     tieniSotto(O['gamba'+l],O['piede'+l],G.piede+su,recupero);
+    if(O['punta'+l])cavigliaGuida(O['gamba'+l],O['piede'+l],O['punta'+l]);
   }
 }
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false,carica=false}={}){
