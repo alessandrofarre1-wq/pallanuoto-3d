@@ -1,3 +1,12 @@
+## v2.44 — Chi difende su chi non ha la palla teneva le mani basse
+
+- Nella v2.41 il braccio alto usciva solo se il suo uomo aveva la palla. Ora esce anche quando l’uomo è a un passaggio, dalla parte della palla e non da quella del palo coperto; con la palla al suo uomo torna quella del palo (`braccioMuro`).
+- Chi intercettava un passaggio restava disteso o allungava solo il braccio del gioco. Ora salta (clip `salta`). L’intercetto è quello di prima.
+- Quando l’altro scivola via di fianco il difensore resta indietro 56 cm (prima 35) e la mano di chi scivola si scansa di più (`FIANCO_VISTA`: `largo` 0,54, `sposta` 0,36, `scansa` 6, `petto` 0,14): con il braccio dell’altro lato alto, quello basso gli passava a 6 cm dalla mano.
+- `palla-video-v190`: sedici clip; il salto è fra i movimenti che non ripetono il giro di gambe. `difesa-distesa-v241`: nella scena senza palla il compagno che la tiene sta dalla parte del braccio che la prova guarda.
+- Con il braccio alto o su un fianco le spalle restavano a pelo d’acqua ma il collo scendeva a 1 cm: chi è disteso ora raddrizza il collo (`PRESSA_VIDEO.collo`) e con il braccio alto alza un po’ le spalle e il busto (`solleva`), così gambe e piedi restano alla loro quota. `salto-linea` controlla la testa. Scartato alzare tutto il corpo: i piedi salivano di 6 cm.
+- **Provati e scartati**: girare tutto il corpo verso la palla (la mano si staccava dall’uomo e gli avambracci si toccavano); far guardare a chi scivola dove il braccio del difensore sta per arrivare (peggio dall’altro lato).
+
 ## v2.43 — Dopo l’affondo chi difendeva restava sempre lì, e arrivava addosso a stile libero
 
 - Nella v2.42 dopo ogni affondo chi difende si raccoglieva e tornava disteso sul posto. Ora lo fa solo se la mano è arrivata a meno di 75 cm dalla palla e l’avversario non gli dà le spalle; se no torna a dorso e si gira.

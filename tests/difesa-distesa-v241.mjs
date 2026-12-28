@@ -21,7 +21,7 @@ try{
       const h=t.players.find(p=>!p.isGK&&!p.excluded&&(p.mano==='S')===(lato<0)&&!out['destro'+p.num])||t.players.find(p=>!p.isGK&&!p.excluded);
       const d=a.players.filter(p=>!p.isGK&&!p.excluded).sort((p,q)=>Math.hypot(p.x-h.x,p.z-h.z)-Math.hypot(q.x-h.x,q.z-h.z))[0],amico=t.players.find(q=>!q.isGK&&!q.excluded&&q!==h),z=lato*2.5;
       const pin=()=>{h.x=gx-t.dir*7.5;h.z=z;h.vx=h.vz=0;h.fx=t.dir;h.fz=0;h.target=null;h.pressatoUntil=h.stunUntil=0;d.x=h.x+t.dir*1.15;d.z=z;d.vx=d.vz=0;d.fx=-t.dir;d.fz=0;d.oriz=h.oriz=0;d.act=null;d.fintaC=0;
-        let k=0;for(const q of [...t.players,...a.players])if(q!==h&&q!==d&&!q.isGK&&!q.excluded){q.x=h.x-t.dir*(6+k*1.3);q.z=-z-t.dir*5;q.vx=q.vz=0;k++;}};
+        let k=0;for(const q of [...t.players,...a.players])if(q!==h&&q!==d&&!q.isGK&&!q.excluded){q.x=h.x-t.dir*(6+k*1.3);q.z=-z-lato*5;q.vx=q.vz=0;k++;}};
       for(const k in In.keys)In.keys[k]=false;
       G.state='play';G.penalty=null;pin();Re.giveBall(amico);St.setCtrl(amico);t.human=true;G.autoplay=false;
       // quanto stanno vicini un braccio e l'altro, dal gomito alla punta delle dita (m)
