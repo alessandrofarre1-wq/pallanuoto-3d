@@ -78,10 +78,62 @@ try {
       }
       misure.push({segno,angolo,tessuto,ricolorato,guscio,invaso,forature,chiaro:luce/guscio,scuro:ombra/forature});
     }
+    const {profiloVisivo}=await import('/src/aspetto.js');
+    const profilo={...profiloVisivo({id:'prova-arcata',aspetto:{capelli:'nero',barba:'nessuna'}},'ITA'),bodyBuild:'atletico',heightScale:1};
+    const area=new T.MeshBasicMaterial({toneMapped:false});
+    area.onBeforeCompile=sh=>{
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bindSonda;')
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nbindSonda=position;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 bindSonda;')
+        .replace('#include <dithering_fragment>',`float lato=abs(bindSonda.x+.004);
+          bool arcata=bindSonda.z>.025 && bindSonda.y>1.655 && bindSonda.y<1.695 && lato>.005 && lato<.082;
+          vec2 r=vec2((abs(bindSonda.x+.0045)-.0388)/.0125,(bindSonda.y-1.6468)/.0118);
+          bool davanti=bindSonda.z>.047;
+          gl_FragColor=vec4(arcata?1.:0.,(davanti&&dot(r,r)<1.17)?1.:0.,(davanti&&dot(r,r)<.12)?1.:0.,1.);`);
+    };
+    camera.position.copy(centro).addScaledVector(avanti,.85);
+    camera.position.y+=.030;camera.lookAt(centro);camera.updateMatrixWorld();
+    window.corpo.aggiornaColori(attore,colori,2,{...profilo,sopracciglia:[-1,-1]});
+    const indiceArcata=disegna(area),sottili=disegna(materiale);
+    window.corpo.aggiornaColori(attore,colori,2,{...profilo,sopracciglia:[1,1]});
+    const folte=disegna(materiale);
+    function differenze(prima,dopo,canale){
+      let dentro=0,fuori=0,pupilla=0;
+      for(let i=0;i<prima.length;i+=4){
+        const scarto=Math.max(Math.abs(dopo[i]-prima[i]),Math.abs(dopo[i+1]-prima[i+1]),Math.abs(dopo[i+2]-prima[i+2]));
+        if(scarto<8)continue;
+        if(indiceArcata[i+canale]===255)dentro++;else fuori++;
+        if(indiceArcata[i+2]===255)pupilla++;
+      }
+      return {dentro,fuori,pupilla};
+    }
+    const archi=differenze(sottili,folte,0),coloriOcchi={},fotogrammiCapelli=[];
+    for(const capelli of ['nero','castano','biondo']){
+      const pigmento=profiloVisivo({id:'prova-arcata',aspetto:{capelli,sopracciglia:capelli}},'ITA').tintaSopracciglia;
+      const p={...profilo,tintaSopracciglia:pigmento,sopracciglia:[.7,.3]};
+      window.corpo.aggiornaColori(attore,colori,2,{...p,eyeColor:'marroni'});
+      const marroni=disegna(materiale);fotogrammiCapelli.push(marroni);
+      window.corpo.aggiornaColori(attore,colori,2,{...p,eyeColor:'azzurri'});
+      coloriOcchi[capelli]=differenze(marroni,disegna(materiale),1);
+    }
+    const tinteArchi=[differenze(fotogrammiCapelli[0],fotogrammiCapelli[1],0),differenze(fotogrammiCapelli[1],fotogrammiCapelli[2],0)];
+    area.dispose();
+    corpo.material=materiale;
+    const {verificaFormaAtleta}=await import('/tests/forma-atleta-webgl.mjs');
+    const forma=verificaFormaAtleta(T,renderer,attore.corpo);
+    const {verificaGomiti}=await import('/tests/gomito-atleta-webgl.mjs');
+    const gomiti=await verificaGomiti(T,renderer,attore.corpo);
     renderer.dispose();
-    return misure;
+    return {calotta:misure,forma,gomiti,archi,tinteArchi,coloriOcchi};
   });
-  for(const m of misure){
+  console.log('Integrità e forme sul modello HD',misure.forma);
+  console.log('Gomiti del giocatore HD',JSON.stringify(misure.gomiti));
+  console.log('Sopracciglia e iridi sul volto',misure.archi,misure.tinteArchi,misure.coloriOcchi);
+  for(const m of [misure.archi,...misure.tinteArchi])
+    assert.ok(m.dentro>80&&m.fuori===0,'Densità, arco e pigmento devono distinguere le sopracciglia senza coprire gli occhi');
+  for(const m of Object.values(misure.coloriOcchi))
+    assert.ok(m.dentro>60&&m.fuori===0&&m.pupilla===0,'Solo l’iride deve cambiare colore, preservando la pupilla');
+  for(const m of misure.calotta){
     console.log(JSON.stringify(m));
     assert.ok(m.tessuto>500 && m.ricolorato/m.tessuto>.96,'Il colore di squadra deve arrivare al bordo del tessuto');
     assert.ok(m.guscio>500 && m.invaso/m.guscio<.012,'La tinta della calottina copre il paraorecchio');

@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.32 — Volti e corporature dei giocatori](versioni/v232-identita-giocatori.md).
 - [v2.30 — Il tiro all’incrocio, il bordo vasca e la voce all’intervallo](versioni/v230-pregara-e-intervallo.md).
 - [v2.29 — Il rigore rifatto](versioni/v229-rigore-nuovo.md).
 - [v2.28 — Le voci della partita](versioni/v228-telecronaca-in-diretta.md).

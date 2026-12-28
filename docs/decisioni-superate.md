@@ -1,3 +1,7 @@
+## v2.32 — Aspetto individuale
+
+In precedenza tutti i giocatori avevano la stessa forma del viso. Se due compagni si assomigliavano per tinte, barba e corporatura si riassegnavano i tratti generati del secondo. Ora i lineamenti individuali permettono di mantenere il profilo della persona anche quando cambia formazione.
+
 ## v2.30 — Riscaldamento, segni regolamentari e stacco a fine tempo
 
 La TV seguiva il segnale dell’arbitro al fischio iniziale, poi si allargava alla prima presa. Ora apre il tempo direttamente sul campo largo e lo tiene fino al primo possesso. Prima anche la Regia dinamica restava larga durante la contesa. Adesso si avvicina seguendo i nuotatori e si riallarga quando parte la prima azione.

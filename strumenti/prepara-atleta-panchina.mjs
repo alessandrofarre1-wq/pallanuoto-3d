@@ -1,6 +1,7 @@
 // Congela le pose dello scheletro del pallanuotista del gioco. Le dieci
 // riserve si disegnano per istanze senza dieci scheletri animati in diretta.
 import { fileURLToPath } from 'node:url';
+import { raccordaGomito } from '../src/grafica/gomito-atleta.js';
 import { MANI_ESULTANZA } from '../src/grafica/esultanza-registrata.js';
 import { aggiungiVesti } from './veste-sul-giocatore.mjs';
 import sharp from 'sharp';
@@ -27,6 +28,9 @@ const jpeg = await sharp(immagine).jpeg({quality:90, chromaSubsampling:'4:4:4'})
 const texture = documento.createTexture('Atlante originale del giocatore').setImage(jpeg).setMimeType('image/jpeg');
 const materiale = documento.createMaterial('Giocatore').setBaseColorTexture(texture).setMetallicFactor(0).setRoughnessFactor(.73).setDoubleSided(true);
 const access = (tipo, valori) => documento.createAccessor().setBuffer(buffer).setType(tipo).setArray(valori);
+// Spazio di riposo comune al corpo e all’abito. Due metri coprono tutto il
+// modello: sei byte per punto, con meno di 0,04 mm di errore per coordinata.
+const riposo = punti => access('VEC3',Int16Array.from(punti,v=>Math.round(v*16383.5))).setNormalized(true);
 const oggetti = new Map(), leggi = nome => oggetti.get(nome);
 for (const node of origine.getRoot().listNodes()) {
   const o = new Object3D();
@@ -102,6 +106,39 @@ function segmento(nome,figlio,verso,orientamento){
   ruotaMondo(leggi(nome),correzione.multiply(orientamento));
 }
 
+const riposoOsso=Object.fromEntries(['l','r'].flatMap(lato=>['upperarm','lowerarm'].map(nome=>{
+  const id=nome+'_'+lato;
+  return [id,mondo(leggi(id))];
+})));
+// Trasportiamo il telaio del braccio sul gomito prima della pronazione. I
+// palmi conservano posizione e direzione, mentre la torsione si distribuisce
+// lungo spalla, avambraccio e polso invece di schiacciare la sola piega.
+function accompagnaAvambraccio(lato,braccio,avambraccio,palmo,appoggi){
+  const upper='upperarm_'+lato, lower='lowerarm_'+lato, hand='hand_'+lato;
+  const asseBraccio=braccio.clone().normalize(),asseAvambraccio=avambraccio.clone().normalize();
+  direzione(upper,lower,asseBraccio.clone());
+  const baseBraccio=mondo(leggi(upper));
+  const riferimento=baseBraccio.clone().multiply(riposoOsso[upper].clone().invert()).multiply(riposoOsso[lower]);
+  const asseBind=bind.get(hand).p.clone().normalize().applyQuaternion(riferimento);
+  riferimento.premultiply(new Quaternion().setFromUnitVectors(asseBind,asseAvambraccio));
+  // In chiusura del battimani le superfici dei palmi sono già a contatto:
+  // partiamo dalla rotazione dell'avambraccio che portava alla presa.
+  if(appoggi){
+    direzione(lower,hand,asseAvambraccio.clone());
+    const osso=leggi(lower),i=ossa.indexOf(osso);
+    appoggi.set(i,osso.matrixWorld.clone().multiply(new Matrix4().fromArray(inversi,16*i)));
+  }
+  segmento(lower,hand,asseAvambraccio,palmo);
+  const twist=mondo(leggi(lower)).multiply(riferimento.clone().invert());
+  let angolo=2*Math.atan2(v(twist.x,twist.y,twist.z).dot(asseAvambraccio),twist.w);
+  if(angolo>Math.PI)angolo-=2*Math.PI;
+  if(angolo<-Math.PI)angolo+=2*Math.PI;
+  ruotaMondo(leggi(upper),baseBraccio.premultiply(new Quaternion().setFromAxisAngle(asseBraccio,.36*angolo)));
+  riferimento.premultiply(new Quaternion().setFromAxisAngle(asseAvambraccio,.69*angolo));
+  ruotaMondo(leggi(lower),riferimento);
+  ruotaMondo(leggi(hand),palmo);
+}
+
 // Profilo per il pugno mantenuto fermo. Le distanze sulla mesh, incluse le
 // estremità, guidano la chiusura: le nocche dell'indice e del medio fanno
 // da appoggio al pollice senza che i polpastrelli entrino nel palmo.
@@ -141,6 +178,7 @@ function posa(fase) {
   root.updateMatrixWorld(true);
   const esultaSeduto=fase==='esulta_seduto', seduto=fase==='seduto'||esultaSeduto, applauso=fase==='battimani', prepara=fase==='prepara_pugno',
     pugno=fase==='esulta'||prepara;
+  const appoggi=applauso?new Map():null;
   const anca=leggi('pelvis');
   anca.position.z+=seduto?0:.36;
   anca.position.y-=seduto?.364:0;
@@ -182,16 +220,16 @@ function posa(fase) {
     if(pugno){
       // L'incavo del gomito guarda la flessione. La pronazione è
       // distribuita sull'avambraccio invece di torcere la pelle al polso.
-      segmento(sn('upperarm'),sn('lowerarm'),braccio,orientamentoMano(lato,braccio,avambraccio));
-      segmento(sn('lowerarm'),sn('hand'),avambraccio,orientamento);
-      ruotaMondo(leggi(sn('hand')),orientamento);
+      if(prepara&&alzato)accompagnaAvambraccio(lato,braccio,avambraccio,orientamento);
+      else{
+        segmento(sn('upperarm'),sn('lowerarm'),braccio,orientamentoMano(lato,braccio,avambraccio));
+        segmento(sn('lowerarm'),sn('hand'),avambraccio,orientamento);
+        ruotaMondo(leggi(sn('hand')),orientamento);
+      }
       ditaEsultanza(lato,alzato?'pugno':'rilassata');
       continue;
     }
-    direzione(sn('upperarm'),sn('lowerarm'),braccio);
-    if(seduto)segmento(sn('lowerarm'),sn('hand'),avambraccio,orientamento);
-    else direzione(sn('lowerarm'),sn('hand'),avambraccio);
-    ruotaMondo(leggi(sn('hand')),orientamento);
+    accompagnaAvambraccio(lato,braccio,avambraccio,orientamento,appoggi);
     const prefisso=s===1?'leftHand':'rightHand';
     for(const dito of ['Thumb','Index','Middle','Ring','Pinky']){
       for(let j=1;j<=3;j++) {
@@ -213,10 +251,20 @@ function posa(fase) {
     const a=punto(viso.P,i), b=punto(viso.N,i), puntoPosa=v(), normalePosa=v();
     for(let k=0;k<4;k++) {
       const w=pesi[4*i+k]; if(w===0)continue;
-      const m=trasformazioni[giunti[4*i+k]];
-      puntoPosa.addScaledVector(a.clone().applyMatrix4(m),w);
-      normalePosa.addScaledVector(b.clone().transformDirection(m),w);
+      const osso=giunti[4*i+k],m=trasformazioni[osso];
+      const pt=a.clone().applyMatrix4(m),n=b.clone().transformDirection(m);
+      const appoggio=appoggi?.get(osso);
+      if(appoggio&&Math.abs(a.x)>.705&&a.z>-.052){
+        // Solo alla chiusura: le due superfici del palmo si toccano a
+        // x=0,724–0,751. Il raccordo termina sul cuscinetto, oltre il polso.
+        const u=Math.min(1,(Math.abs(a.x)-.705)/.019),v=Math.min(1,(a.z+.052)/.024);
+        const peso=u*u*(3-2*u)*v*v*(3-2*v);
+        pt.lerp(a.clone().applyMatrix4(appoggio),peso);
+        n.lerp(b.clone().transformDirection(appoggio),peso);
+      }
+      puntoPosa.addScaledVector(pt,w);normalePosa.addScaledVector(n,w);
     }
+    raccordaGomito(a,b,trasformazioni,giunti,pesi,i,puntoPosa,normalePosa);
     puntoPosa.toArray(P,i*3); normalePosa.normalize().toArray(N,i*3);
   }
   proporzionaMani(P,N);
@@ -228,7 +276,12 @@ function posa(fase) {
     const luogo=o.getWorldPosition(v());luogo.y-=fondo;
     giunture[nome]={luogo,rotazione:mondo(o)};
   }
-  return {P,N,giunture,seduto};
+  // Basi locali per riportare lo scarto del viso e del busto nelle sei pose.
+  const basiForma=['head','spine_03'].map(nome=>{
+    const e=trasformazioni[ossa.indexOf(leggi(nome))].elements;
+    return [e[0],e[1],e[2],e[4],e[5],e[6],e[8],e[9],e[10]];
+  });
+  return {P,N,giunture,seduto,basiForma};
 }
 // Il sorriso di chi applaude resta riconoscibile anche tra due battimani.
 // Nel grido le commissure rimangono sollevate mentre si apre la mandibola.
@@ -356,6 +409,7 @@ async function costruisci(nome, selezione, forme, limite, vicino) {
   for(const [at,n,a] of [['POSITION',3,forme[0].P],['NORMAL',3,forme[0].N],['TEXCOORD_0',2,uv],
     ['TEXCOORD_1',2,bandiera],['_RIPOSOY',1,quota],['_BOCCA',1,bocca],['_ZONA',3,zona],['_NUMERO',1,sette],['_UVNUM',2,numero],['_VOLTO',2,volto]])
     prim.setAttribute(at,access(n===1?'SCALAR':'VEC'+n,at==='TEXCOORD_0'&&texLontana?texLontana.coord:compatti(a,n,id)));
+  prim.setAttribute('_RIPOSO',riposo(compatti(pos,3,id)));
   for(const [i,f] of forme.slice(1).entries()) {
     const t=documento.createPrimitiveTarget(nomi[i]);
     for(const [at,key] of [['POSITION','P'],['NORMAL','N']]){
@@ -364,11 +418,11 @@ async function costruisci(nome, selezione, forme, limite, vicino) {
     }
     prim.addTarget(t);
   }
-  const m=documento.createMesh(nome).addPrimitive(prim).setWeights(nomi.map(()=>0)).setExtras({targetNames:nomi});
+  const m=documento.createMesh(nome).addPrimitive(prim).setWeights(nomi.map(()=>0)).setExtras({targetNames:nomi,basiForma:forme.map(f=>f.basiForma)});
   scena.addChild(documento.createNode(nome).setMesh(m));
   console.log(nome,indice.length/3,'triangoli');
 }
 await costruisci('atleta_vicino',esterni,pose,indici.length/3,true);
 await costruisci('atleta_lontano',esterni,pose,560,false);
-await aggiungiVesti({stoffa,pose,documento,scena,access,nomi,corpo:{indici:esterni,pos}});
+await aggiungiVesti({stoffa,pose,documento,scena,access,riposo,nomi,corpo:{indici:esterni,pos}});
 await io.write(file('public/modelli/panchina-atleta.glb'),documento);
