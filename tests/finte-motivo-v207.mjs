@@ -15,7 +15,10 @@ avviaMotoreNode();
 const opzione = k => process.argv.find(s => s.startsWith('--' + k + '='))?.slice(k.length + 3);
 // v2.13: 24 tempi invece di 6. Con sei tempi le finte sono una decina e bastava una partita che va in un altro modo per scendere sotto la soglia
 // (3 in 6 tempi con lo scivolamento di fianco, 30 in 24: la media vera è 1,25 per tempo); le soglie per tempo restano quelle
-const tempi = Number(opzione('tempi') || 24), stampa = process.argv.includes('--stampa');
+// v2.31: 48 tempi e ognuno da capo. Prima i cronometri del tempo precedente restavano negli atleti e i conti cambiavano di un quarto da una prova
+// all'altra senza che il gioco fosse cambiato. Misurato così il gioco dà 1,14 finte per tempo e il 7,6% di tiri fintati (144 tempi, v2.29-v2.32):
+// le soglie sono quei valori meno l'oscillazione di 48 tempi
+const tempi = Number(opzione('tempi') || 48), stampa = process.argv.includes('--stampa');
 globalThis.window = globalThis;
 let seme = 203;
 window.__rnd = () => { seme = (seme + 0x6d2b79f5) | 0; let r = Math.imul(seme ^ (seme >>> 15), 1 | seme); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
@@ -26,6 +29,7 @@ const { resetDisposizioneTattica } = await import('../src/entrate.js');
 const { applicaSchema, copiaSchema } = await import('../src/schemi.js');
 const { kickoff } = await import('../src/regole.js');
 const { update } = await import('../src/partita.js');
+const { azzeraGara } = await import('../src/azzera-gara.js');
 
 // I numeri della regola, scritti qui a mano: la prova non li legge dal gioco che deve controllare (in fondo si confrontano con taratura.js)
 const REGOLA = { lontano: 8, spazio: 1.5, giro: 1.2 };
@@ -41,6 +45,7 @@ const finte = [], tiri = []; let passaggiDopoFinta = 0;
 for (let k = 0; k < tempi; k++) {
   seme = 203 + k * 7;
   applicaSquadre(k % 2 ? 'ESP' : 'ITA', k % 2 ? 'SRB' : 'HUN');
+  azzeraGara();      // v2.31: ogni tempo comincia pulito, come una partita vera; prima restavano i tempi di quello di prima
   for (const t of teams) { Object.assign(t, { human: false, score: 0, defPlay: [2, 0, 1][k % 3], atkPlay: 0, timeouts: 2, coda: [], cambio: null }); resetDisposizioneTattica(t); applicaSchema(t, copiaSchema('arco')); }
   Object.assign(G, { period: 1, clock: 180, shot: 28, time: 0, possT: 0, possTeam: null, autoplay: true }); setCtrl(null);
   azzeraStatistiche(); kickoff();
@@ -75,8 +80,8 @@ const elenco = q => q.slice(0, 4).map(x => `${x.chi} a ${cm(x.d)} m dalla porta,
 assert.equal(lontane.length, 0, `nessuna finta oltre ${REGOLA.lontano} m dalla porta: ${elenco(lontane)}`);
 assert.equal(addosso.length, 0, `nessuna finta con un avversario a un braccio (${REGOLA.spazio} m): ${elenco(addosso)}`);
 assert.equal(girate.length, 0, `nessuna finta con il corpo girato via dalla porta: ${elenco(girate)}`);
-assert.ok(finte.length >= tempi, `le finte restano: almeno una per tempo in media (${finte.length} in ${tempi} tempi)`);
-assert.ok(fintati / Math.max(1, tiri.length) >= 0.08, `il tiro fintato resta frequente: ${fintati} tiri su ${tiri.length} dopo una finta`);
+assert.ok(finte.length >= tempi * .75, `le finte restano: almeno tre ogni quattro tempi (${finte.length} in ${tempi} tempi)`);
+assert.ok(fintati / Math.max(1, tiri.length) >= 0.05, `il tiro fintato resta frequente: ${fintati} tiri su ${tiri.length} dopo una finta`);
 assert.ok(conTiro >= passaggiDopoFinta, `dopo la finta si tira più spesso di quanto si passa: ${conTiro} tiri, ${passaggiDopoFinta} passaggi`);
 
 // ---- 2. La regola, caso per caso

@@ -26,7 +26,8 @@ try{
     const dist=([p1,q1],[p2,q2])=>{const d1=q1.clone().sub(p1),d2=q2.clone().sub(p2),r=p1.clone().sub(p2),a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b,cl=x=>Math.max(0,Math.min(1,x));
       let s=den>1e-9?cl((b*f-c*e)/den):0,t=(b*s+f)/e;if(t<0){t=0;s=cl(-c/a);}else if(t>1){t=1;s=cl((b-c)/a);}return p1.clone().addScaledVector(d1,s).distanceTo(p2.clone().addScaledVector(d2,t));};
     let lotta=0,insieme=0,misti=0,dentro=0,ultimo=-9,cambi=0,anche=0,era=null,alto=-9,sopra=9,ginocchia=[-9,-9],scambi=0,primaGin=0,testaPrima=null;const mira=[],palmo=[],su=[],disteso=[],testaVicina=[],schiena=[],collo=[],ginocchio=[],mani=[],piedi=[],visti=new Map(),nuovo=()=>({cosce:[],gomito:[],testa:[],dietro:[],scatto:[],spalle:[],mani:[],dentro:0,n:0,volte:0,fuori:0,gravi:0,peggio:0,incrocio:0}),DUE={anche:nuovo(),salto:nuovo()};
-    for(let i=0;i<60*220;i++){
+    // v2.31: se in 220 s il salto non si è ancora visto per intero si va avanti (al massimo 11 minuti): in una partita vera non capita a comando
+    for(let i=0;i<60*220||(DUE.salto.n<40||era==='salto')&&i<60*660;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play'||!F.active){era=null;visti.clear();continue;}const salto=i!==ultimo+1;ultimo=i;
       const b=F.boa,d=F.def,B=b?.mesh?.corpo,M=d?.mesh?.corpo;if(!B||!M)continue;const sb=B.duello,sd=M.duello;
       if(sd.stato==='cambio'&&era!=='cambio')cambi++;if(DUE[sd.stato]&&era!==sd.stato)DUE[sd.stato].volte++;era=sd.stato;

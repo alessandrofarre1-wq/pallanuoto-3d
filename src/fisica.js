@@ -497,6 +497,7 @@ function toccoPortiere(gk,prima,px,py,pz,dt){
   }
   const centrata=t.centro&&Math.hypot(hit.punto[2]-t.centro.z,hit.punto[1]-t.centro.y)<=DUE_MANI.rigore.centro;
   ball.contattoPortiere.dueMani=dueMani;
+  if(dueMani&&t.latoMano)ball.contattoPortiere.latoMano=t.latoMano;      // toccano tutte e due: conta quella dalla parte della palla
   const presa=dueMani?presaConDueMani(v)+(centrata?DUE_MANI.rigore.aiuto:0):probabilitaPresa({parte:hit.parte,velocita:v,distanza:ball.distTiro||6,tempoVolo:prima+dt*hit.t});
   if(presa>0&&rnd()<presa){
     ball.parataDaRegistrare={att,portiere:gk,dettaglio:dueMani?'a due mani!':undefined};
