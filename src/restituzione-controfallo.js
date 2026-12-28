@@ -1,11 +1,12 @@
 // La squadra guadagna il diritto alla battuta al fischio. Il possesso
 // fisico cambia solo al recupero del pallone, anche quando il fallo è lontano.
 import { BRV, G, HL, HW, clamp, dist } from './costanti.js';
+import { CONTROFALLO } from './taratura.js';
 
 const disponibilePerBattuta=p=>p&&!p.excluded&&!p.uscendo&&!p.rientro?.varco;
 // Chi con la palla in mano non avanza per 2 s può battere un po' più avanti, sempre di più: nessun ingombro ferma il gioco (v1.76).
 const dietro=(r,x)=>(x-r.punto.x)*r.squadra.dir<=1e-6+(r.fermoDa==null?0:Math.max(0,r.attesa-r.fermoDa-2)*.3);
-export const fermoAlControfallo=(r,p)=>(r.attesa<.55&&r.fermi.includes(p))||(r.fase==='prepara'&&p===r.lanciatore);
+export const fermoAlControfallo=(r,p)=>(r.attesa<CONTROFALLO.fermo&&r.fermi.includes(p))||(r.fase==='prepara'&&p===r.lanciatore);
 // v1.50: chi muove la restituzione (non il ciclo generale dei giocatori fermi): il battitore e, finché va sulla palla, chi la raccoglie
 export const guidatoDallaRestituzione=(r,p)=>p===r.battitore||(r.fase==='raccogli'&&p===r.raccoglitore);
 
@@ -37,12 +38,15 @@ export function liberaLaStrada(r,p){
 export function scegliRaccoglitore(r,palla){
   return r.squadra.players.filter(disponibilePerBattuta).reduce((a,p)=>!a||dist(p,palla)<dist(a,palla)?p:a,null);
 }
-// Batte il tiro libero il portiere quando il fallo lo designa (area di porta, controfallo sul rigore), altrimenti chi ha subito il
-// fallo; senza un fallo su un difensore (controfallo sul tiro libero) la palla va direttamente al portiere.
+// v2.33 (Ale: «la palla venga passata principalmente al portiere e non a un compagno»): chi raccoglie batte il fallo passandola al portiere, che
+// è dietro il punto del fallo. Solo se è lontano (CONTROFALLO.portiere) la batte chi ha subito il fallo. Prima il portiere la riceveva
+// soltanto quando il fallo lo designava o non c'era un difensore che lo aveva subito. Se è uscito
+// molto oltre il punto del fallo (CONTROFALLO.oltre) non può batterla in fretta; se è appena oltre arretra e la riceve lì.
 export function scegliRicevente(r){
   if(disponibilePerBattuta(r.designato))return r.designato;
-  if(disponibilePerBattuta(r.vittima))return r.vittima;
   const portiere=r.squadra.players.find(p=>p.isGK&&disponibilePerBattuta(p));
+  if(portiere&&(portiere.x-r.punto.x)*r.squadra.dir<=CONTROFALLO.oltre&&dist(portiere,r.punto)<=CONTROFALLO.portiere)return portiere;
+  if(disponibilePerBattuta(r.vittima))return r.vittima;
   if(portiere)return portiere;
   if(disponibilePerBattuta(r.raccoglitore))return r.raccoglitore;
   return r.squadra.players.filter(disponibilePerBattuta).reduce((a,p)=>!a||dist(p,r.punto)<dist(a,r.punto)?p:a,null);
@@ -75,7 +79,7 @@ export function aggiornaRestituzione(r,b,dt,aggiornaVagante,muovi){
     aggiornaVagante();
     if(!fermoAlControfallo(r,q))muovi(q,r.bordo?.acqua||b);
     if(!fermoAlControfallo(r,p))muovi(p,puntoConsegna(r),p.isGK);
-    if(r.bordo||dist(q,b)>.48||b.y>1.0)return false;
+    if(r.bordo||dist(q,b)>.48+Math.max(0,r.attesa-4)*.25||b.y>1.0)return false;      // oltre 4 s allunga il braccio, come chi batte
     b.state='dead';b.holder=null;b.inUscita=false;b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;
     r.lanciatore=q;r.presa={x:b.x,y:b.y,z:b.z};
     r.gesto=r.lancia(q,puntoConsegna(r));

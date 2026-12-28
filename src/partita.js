@@ -6,7 +6,7 @@ import { aiutoGuida, humanControl, updateCtrl } from './controllo.js';
 import { DIFF, GW, HL, HW, PERIOD_LEN, clamp, dist, rnd } from './costanti.js';
 import { movePlayer, separate, tiroInCorsoAllaSirena, updateBall } from './fisica.js';
 import { annuncia } from './cronaca.js';
-import { aggiornaDifesa, aggiornaSchemi, pos01, rif01, aiCarrier, aiTarget, intensitaContrastoFinale, steer, uomoDi } from './ia.js';
+import { aggiornaDifesa, aggiornaSchemi, bersagliDopoControfallo, pos01, rif01, aiCarrier, aiTarget, intensitaContrastoFinale, steer, uomoDi } from './ia.js';
 import { inp, pollInput, pressed, released } from './input.js';
 import { fightOn, updateFight } from './lotta.js';
 import { apriMenuTempi, endMatch } from './menu.js';
@@ -88,6 +88,7 @@ function aggiornaRimessaLaterale(r,dt){
   // Durante la raccolta la levetta resta disponibile, i contrasti e i tiri no.
   const manuale=p=>p===ctrl&&p.team.human&&!game.autoplay&&Math.hypot(inp.x,inp.z)>.1;
   const fermi=controfallo?new Set(allPlayers.filter(p=>fermoAlControfallo(r,p))):null;
+  const posti=controfallo?bersagliDopoControfallo(r,dt):null;      // v2.33: tutti ripartono al fischio
   for(const p of allPlayers){
     if(fermi?.has(p)){
       // Il portatore conclude solo il gesto della restituzione. La remata
@@ -103,6 +104,7 @@ function aggiornaRimessaLaterale(r,dt){
     if(attraversaVarco(p,dt))continue;
     const libera=scadenza?spazioPerLaRaccolta(r,p):null;
     if(libera){muoviVerso(p,libera,dt);continue;}
+    if(posti?.get(p)){muoviVerso(p,posti.get(p),dt);continue;}
     if(p.team!==r.squadra&&!p.isGK){
       const a=uomoDi(p),gx=goalX(r.squadra);
       if(a&&!a.excluded){

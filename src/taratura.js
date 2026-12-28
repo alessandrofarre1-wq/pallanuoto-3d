@@ -970,6 +970,18 @@ export const PANCHINA = { recupero: 0.025, stanco: 0.42, fresco: 0.7, controllo:
 // voloMin + voloPerMetro × distanza, fino a voloMax (s). Prima il battitore nuotava fino alla palla e tornava alla corda: 3,5-5,4 s.
 export const RIMESSA = { taglio: 0.6, voloMin: 0.45, voloPerMetro: 0.07, voloMax: 0.9 };
 
+// v2.33 CONTROFALLO (Ale: «la palla venga passata principalmente al portiere e non a un compagno»; «quando viene fischiato controfallo i
+// giocatori, tutti, già si muovono per impostare l'azione successiva»). portiere: fin qui (m dal punto del fallo) la palla va a lui; più
+// lontano, o uscito più di «oltre» m davanti al punto, la batte chi ha subito il fallo. fermo: s in cui i due del fallo restano sul posto (prima 0,55); ripartenza: m dalla porta
+// avversaria oltre i quali chi ha preso palla riparte in controfuga.
+export const CONTROFALLO = { portiere:14, oltre:4, fermo:0.3, ripartenza:13 };
+// v2.33 RETROPASSAGGIO AL PORTIERE (Ale: «che si possa fare un retro passaggio al portiere»; regole 2026: permesso). Chi gioca: basta puntarlo;
+// vince sul compagno solo se la levetta è più vicina a lui di «scarto» gradi, entro «cono»; oltre metà campo solo se in quella direzione non
+// c'è nessun altro. Computer: chi è marcato («stretto», m) nella propria metà, senza un compagno libero («libero», m), con il portiere
+// smarcato («largo», m) e la linea pulita; non prima di «presa» s con la palla, una volta sola per azione e solo
+// «quante» volte: di solito si porta avanti la palla o ci si prende il fallo.
+export const RETROPASSAGGIO = { cono:26, scarto:6, lungo:18, metà:12.5, stretto:1.3, libero:1.6, largo:3, presa:0.7, da:3.5, a:15, rischio:0.12, quante:0.3 };
+
 // ---------- LA REALTÀ A CUI PUNTIAMO (per squadra a partita) ----------
 // voce = come la stampa `npm run taratura`; dato = dove sta nel riassunto di tests/bilancio.mjs (--salva); reale = riferimento
 // (un numero o un intervallo); banda = intervallo che consideriamo a posto; numeri = i numeri qui sopra che la spostano di più.

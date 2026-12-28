@@ -90,7 +90,7 @@ export function preparaDuello(R,C){
   const nodi=nodiClip(dati,R,C);for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
   return {nodi,pose:q(),altra:q(),da:q(),gioco:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),altezza:0,altoDa:0,
-    chi:null,stato:null,ruolo:null,specchio:false,f:0,mix:1,peso:0,giro:0,via:0,testa:0,mani:[0,0],mira:0,versoMira:0,altoMira:0,scosta:0,gomito:0,ritira:0,sciolto:false,aperto:[0,0],tocca:new THREE.Vector3(),mano:'S',alto:'D'};
+    chi:null,stato:null,ruolo:null,specchio:false,f:0,mix:1,peso:0,giro:0,via:0,arrivo:null,testa:0,mani:[0,0],mira:0,versoMira:0,altoMira:0,scosta:0,gomito:0,ritira:0,sciolto:false,aperto:[0,0],tocca:new THREE.Vector3(),mano:'S',alto:'D'};
 }
 // il giro di gambe riparte dal punto più simile a dove sono
 function faseVicina(s,nome,specchio){
@@ -141,12 +141,15 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
         // davanti al centroboa passa con le anche. Da dietro (Ale, 27/12: «serve quando il difensore in pressing finisce dietro all'attaccante e quindi prova ad
         // anticiparlo con quel movimento») salta, se un passaggio in volo porta la palla dall'altra parte e bisogna fare presto; se no gira a nuoto
         const davanti=Math.cos(A.dove)>D.davanti,salta=!davanti&&ball.state==='flight'&&ball.kind==='pass'&&Number.isFinite(ball.tx)&&Math.sin(attorno(o,p,ball.tx,ball.tz).dove)*s.lato<-D.salto.oltre;
-        s.lato=-s.lato;s.via0=s.via;passa(s,davanti?'anche':salta?'salto':'cambio',s.lato<0);}
+        s.lato=-s.lato;s.via0=s.via;s.arrivo=null;passa(s,davanti?'anche':salta?'salto':'cambio',s.lato<0);}
       // verso delle gambe, contato da «lontano dal centroboa»: così il corpo gira sempre al largo e non gli passa mai sopra
       const via=angolo(A.campo+s.lato*gambe(A.dove*s.lato<-Math.PI/2?Math.PI:A.dove*s.lato)-A.lui),meta=clamp(via,-D.largo,D.largo),gira=D.gira[CAMBI[s.stato]?1:0]*dt;
+      // v2.33: nel passaggio con le anche e nel salto anche il punto d'arrivo si sposta per gradi: se un passaggio lo portava dall'altra parte a metà del
+      // movimento, il corpo girava di 40 gradi in un fotogramma
+      const arrivo=s.arrivo=s.arrivo==null?meta:s.arrivo+clamp(meta-s.arrivo,-gira,gira);
       if(s.giro===null||s.peso===0)s.via=meta;
-      else if(s.stato==='anche')s.via=s.via0+(meta-s.via0)*giroClip('anche',s.f);      // le gambe girano attorno alla testa con il tempo del video
-      else if(s.stato==='salto'){const g=giroClip('salto',s.f),tr=s.lato*D.salto.traverso;s.via=g<1?s.via0+(tr-s.via0)*g:tr+(meta-tr)*(g-1);}      // di traverso mentre vola, poi le gambe girano al lato nuovo
+      else if(s.stato==='anche')s.via=s.via0+(arrivo-s.via0)*giroClip('anche',s.f);      // le gambe girano attorno alla testa con il tempo del video
+      else if(s.stato==='salto'){const g=giroClip('salto',s.f),tr=s.lato*D.salto.traverso;s.via=g<1?s.via0+(tr-s.via0)*g:tr+(arrivo-tr)*(g-1);}      // di traverso mentre vola, poi le gambe girano al lato nuovo
       else s.via+=clamp((meta-s.via)*(1-Math.exp(-dt*7)),-gira,gira);
       s.giro=angolo(A.lui+s.via+Math.PI);      // verso della testa, nel mondo (x,z)
     }else{

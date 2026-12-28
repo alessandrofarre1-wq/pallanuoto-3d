@@ -320,6 +320,7 @@ jobs:
       - run: npm run cambi-volanti -- --no-build
       - run: npm run rose -- --no-build
       - run: npm run attacco -- --no-build
+      - run: npm run controfallo-portiere
       - run: npm run uomo-movimento -- --no-build
       - run: npm run scivola-indietro
       - run: npm run scivolo-fianco

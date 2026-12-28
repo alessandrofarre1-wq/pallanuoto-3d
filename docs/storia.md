@@ -13,6 +13,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 - [v2.35 — Corporature, capelli e dettagli del volto in vasca](versioni/v235-colori-del-volto.md).
 - [v2.34 · Gioca sulla TV con il telefono o il gamepad](versioni/v234-gioca-sulla-tv.md)
+- [v2.33 — Controfallo e palla al portiere](versioni/v233-controfallo-portiere.md).
 - [v2.32 — Volti e corporature dei giocatori](versioni/v232-identita-giocatori.md).
 - [v2.31 — La parata a due mani](versioni/v231-parata-a-due-mani.md).
 - [v2.30 — Il tiro all’incrocio, il bordo vasca e la voce all’intervallo](versioni/v230-pregara-e-intervallo.md).

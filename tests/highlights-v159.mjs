@@ -99,7 +99,9 @@ try{
   }
   assert.equal(viste.size,partenza.azioni.length,'si vedono tutte le azioni scelte');
   assert.ok(massimo.calls<100&&massimo.tri<150000,`limiti iPhone: ${JSON.stringify(massimo)}`);
-  // L'ultima parata è registrata durante una partita vera. Tratteniamo il turno
+  // v2.33: quale azione chiude il tempo dipende dalla partita (prima la prova voleva una parata; ora qui è un rigore segnato): si controlla la
+  // battuta del suo esito, qualunque sia. Solo un tiro fuori non ne ha una.
+  // L'ultima azione è registrata durante una partita vera. Tratteniamo il turno
   // del browser fino alla fine prevista delle immagini: il timer della regia
   // dovrà trovare ancora l'azione a schermo quando potrà avviare l'MP3.
   await page.evaluate(async()=>{
@@ -113,7 +115,9 @@ try{
     const q=D.HL.sequenzaHighlights(),id=q.id+':'+q.indice,inizio=window.__now;
     const previsto=D.A.ripreseReplay()[0].secondi;
     const suoni=[],originale=AudioBufferSourceNode.prototype.start;
-    const idEvento=()=>tc.getDebug().events.findLast(e=>e.context.highlight?.id===id && e.type==='save')?.id;
+    const tipo=q.azioni.at(-1).fatti.tipo,esiti={gol:['goal','penalty_goal','equalizer','lead_change'],parata:['save','penalty_saved'],palo:['post'],traversa:['crossbar']}[tipo];
+    if(!esiti)throw Error('L’ultima azione non ha una battuta da aspettare: '+tipo);
+    const idEvento=()=>tc.getDebug().events.findLast(e=>e.context.highlight?.id===id && esiti.includes(e.type))?.id;
     AudioBufferSourceNode.prototype.start=function(...args){
       const attiva=tc.getDebug().engine?.active;
       if(attiva && attiva.eventId===idEvento() && this.buffer){
@@ -129,8 +133,8 @@ try{
     try{
       D.fino(Math.ceil((previsto+.10)*60),true,()=>false);
       const evento=idEvento(),inAttesa=D.HL.sequenzaHighlights()===q;
-      if(!evento)throw Error('Manca la chiamata della parata finale: '+JSON.stringify(tc.getDebug().events.slice(-4)));
-      if(!inAttesa)throw Error('Le immagini sono finite mentre il commento della parata era ancora in attesa');
+      if(!evento)throw Error('Manca la chiamata dell’ultima azione ('+tipo+'): '+JSON.stringify(tc.getDebug().events.slice(-4)));
+      if(!inAttesa)throw Error('Le immagini sono finite mentre il commento dell’ultima azione era ancora in attesa');
       // Riprende la normale alternanza fra disegno, selezione, decodifica e audio.
       // Il buffer e i callback di WebAudio avanzano con il tempo reale.
       const limite=Date.now()+20000;
@@ -142,7 +146,7 @@ try{
         if(!esito)esito=tc.getDebug().engine?.log.find(e=>e.eventId===evento && e.reason==='ended');
       }
       if(!esito || !suoni.length)throw Error('La registrazione del replay non è terminata: '+JSON.stringify({evento,suoni,log:tc.getDebug().engine?.log.slice(-18)}));
-      return {inizio,inAttesa,mondoFermo,suoni,menu:D.G.state,frase:esito.phraseId};
+      return {tipo,inizio,inAttesa,mondoFermo,suoni,menu:D.G.state,frase:esito.phraseId};
     }finally{
       AudioBufferSourceNode.prototype.start=originale;
       await tc.setEnabled(false);
@@ -152,7 +156,7 @@ try{
   assert.ok(finaleVoce.mondoFermo);
   assert.ok(finaleVoce.suoni.every(s=>s.inizioReplay && s.fineReplay && s.picco>.01 && s.dopo-s.prima>=s.durata-.2),
     'Il suono deve arrivare alla durata del buffer prima delle statistiche: '+JSON.stringify(finaleVoce));
-  console.log('Ultima parata fino a fine MP3:',JSON.stringify(finaleVoce));
+  console.log('Ultima azione fino a fine MP3:',JSON.stringify(finaleVoce));
   const secondi=(finaleVoce.inizio-partenza.inizio)/1000;
   assert.ok(secondi<21,`durata ${secondi.toFixed(1)} s prima della chiusura`);
   await finche(1,true,"D.G.state==='paused'",'poi si aprono le statistiche');

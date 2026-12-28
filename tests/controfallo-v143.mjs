@@ -12,6 +12,7 @@ import {updateBall} from '../src/fisica.js';
 import {aggiornaSchemi} from '../src/ia.js';
 import {eventi} from '../src/cronaca.js';
 import {inp} from '../src/input.js';
+import {CONTROFALLO} from '../src/taratura.js';
 
 const dt=1/60;
 const punto=p=>({x:p.x,z:p.z});
@@ -87,7 +88,9 @@ export function provaControfalli(prepara,numeroCasuale){
   assert.deepEqual(allPlayers.map(punto),atleti,nome+' nessun corpo spostato al fischio');
   assert.ok(ball.holder?.team!==dif,nome+' difesa ancora senza palla');
   assert.ok(r.raccoglitore===vicino,nome+' raccoglie il difensore più vicino alla palla');
-  assert.ok(r.battitore===marcatore,nome+' batte chi ha subito il fallo');
+  // v2.33 (Ale: «la palla venga passata principalmente al portiere»): batte chi raccoglie, passandola al portiere; lontano da lui la batte chi ha subito il fallo
+  const batte=dist(gk,r.punto)<=CONTROFALLO.portiere?gk:marcatore;
+  assert.ok(r.battitore===batte,nome+' la palla va al portiere, che è vicino');
   assert.ok(!ball.holder,nome+' l\'attaccante lascia la palla al fischio');
   const puntoFallo=punto(r.punto),clock=game.clock,eff=game.time,shot=game.shot;
   const libero=dif.players.find(p=>p!==gk&&p!==vicino&&p!==marcatore);
@@ -117,14 +120,14 @@ export function provaControfalli(prepara,numeroCasuale){
   assert.ok(ball.holder?.team===dif,nome+' squadra giusta');
   assert.ok(game.possTeam===dif,nome+' possesso');
   assert.ok(ball.holder===r.battitore,nome+' batte il giocatore che riceve');
-  assert.equal(ball.holder.freeThrow,true,nome+' tiro libero');
+  assert.equal(ball.holder.freeThrow,!r.lanciatore,nome+' il passaggio al portiere è già la battuta');
   assert.ok((ball.holder.x-puntoFallo.x)*dif.dir<=1e-5,nome+' battuta sul punto o dietro');
   assert.ok(dist(ball.holder,ball)<.8,nome+' contatto reale alla ripresa');
   assert.equal(game.shot,SHOT_CLOCK,nome+' possesso nuovo');
-  assert.equal(dif.contro,null,nome+' nessuna controfuga dalla palla morta');
+  assert.ok(dif.contro?.schema,nome+' la controfuga cominciata al fischio continua (v2.33)');
   assert.ok(frame>1&&passoPalla<.48&&passoCorpi<.16,nome+' nessun trasferimento in un fotogramma '+JSON.stringify([frame,passoPalla,passoCorpi,scatto]));
-  if(vicino!==marcatore)assert.ok(raccolta&&fasi.has('prepara')&&fasi.has('volo'),nome+' il più vicino passa a chi batte');
-  else assert.ok(!r.lanciatore,nome+' chi ha subito il fallo raccoglie e batte');
+  if(vicino!==batte)assert.ok(raccolta&&fasi.has('prepara')&&fasi.has('volo'),nome+' il più vicino passa a chi batte');
+  else assert.ok(!r.lanciatore,nome+' il più vicino è chi batte: raccoglie e batte lui');
   if(!conPalla)assert.ok(fasi.has('volo')&&dist(origine,puntoFallo)>5,nome+' il pallone attraversa la vasca');
   update(dt);
   assert.ok(game.clock<clock&&game.time>eff,nome+' i cronometri ripartono');
@@ -144,7 +147,7 @@ export function provaControfalli(prepara,numeroCasuale){
   while(game.state==='stop'&&frame++<1800){const b=puntoPalla();fasi.add(r.fase);update(dt);passo=Math.max(passo,distanzaPalla(b,ball));}
   assert.equal(game.state,'play',nome+' torna in gioco');
   assert.ok(fasi.has('raccogli')&&fasi.has('prepara')&&fasi.has('volo'),nome+' raccolta e passaggio al portiere');
-  assert.ok(ball.holder===gk&&gk.freeThrow&&game.possTeam===dif,nome+' tiro libero del portiere');
+  assert.ok(ball.holder===gk&&!gk.freeThrow&&game.possTeam===dif,nome+' il portiere riceve a gioco aperto');
   assert.ok(passo<.48,nome+' nessun salto della palla');
   misure.push({dir,caso:nome,raccoglie:oltre.num,riceve:gk.num,secondi:+(frame*dt).toFixed(2),maxPalla:+passo.toFixed(3)});
  }
@@ -178,9 +181,9 @@ export function provaControfalli(prepara,numeroCasuale){
   assert.equal(game.state,'play','si torna a giocare dopo il recupero del passaggio');
   assert.ok(presa&&passo<.48);
   assert.equal(massimaZ>HW+.1,fuori,'attraversamento della corda osservato');
-  assert.ok(ball.holder===r.battitore&&ball.holder.freeThrow);
+  assert.ok(ball.holder===r.battitore&&ball.holder.freeThrow===!r.lanciatore);
   assert.ok((ball.holder.x-r.punto.x)*s.dif.dir<=1e-5&&Math.abs(ball.holder.z)<HW-.19);
-  assert.equal(game.shot,SHOT_CLOCK);assert.equal(s.dif.contro,null);
+  assert.equal(game.shot,SHOT_CLOCK);assert.ok(s.dif.contro?.schema);
   misure.push({dir,caso:fuori?'passaggio oltre la corda':'passaggio in vasca',secondi:+(frame*dt).toFixed(2),maxPalla:+passo.toFixed(3),maxZ:+massimaZ.toFixed(2)});
  }
  for(const dir of [-1,1]){
