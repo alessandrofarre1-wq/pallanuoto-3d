@@ -206,7 +206,7 @@ Per una nuova intervista conservare il titolo, il collegamento all’articolo, l
 
 Il catalogo abbina ogni scheda al suo MP3 locale inciso con fal.ai tramite ID e trascrizione. Un articolo può aprire la presentazione o entrare nelle pause della diretta. Dopo averlo ascoltato in studio, la stessa gara storica viene esclusa dalle proposte durante il gioco. Un dato del referto corrente ha precedenza su una parentesi storica.
 
-Con `npm run copertura-giocatori` si controllano le rose, le registrazioni dei cognomi, i referti personali e i racconti integrali. Per preparare nuove letture su chi ne è ancora privo, `npm run copertura-giocatori -- --squadra=PRO --mancanti` elenca i giocatori del Recco, ordinati per numero di referti disponibili. Il parametro `--json` restituisce le singole identità e gli ID degli MP3 editoriali.
+Con `npm run copertura-giocatori` si controllano le rose, le registrazioni dei cognomi, i referti personali e i racconti integrali. Per preparare nuove letture su chi ne è ancora privo, `npm run copertura-giocatori -- --squadra=PRO --mancanti` elenca i giocatori del Recco, ordinati per numero di referti disponibili. Il parametro `--json` restituisce le singole identità e gli ID degli MP3 editoriali. Con `--protagonisti` si ottengono per ciascuna squadra i primi due marcatori e il primo portiere nei referti disponibili. Il nome rimanda direttamente a un racconto integrale utilizzabile in gioco.
 
 ## Aggiornare i precedenti della Serie A1
 

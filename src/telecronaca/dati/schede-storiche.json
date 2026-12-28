@@ -19851,6 +19851,1312 @@
       }
     },
     {
+      "id": "ed_fed_leader_aus_berehulak",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "RSA",
+        "AUS"
+      ],
+      "data": "2025-07-18",
+      "pubblicato": "2025-07-18",
+      "giocatore": "AUS:p_1aa59485a6445150",
+      "nomeGiocatore": "Marcus Berehulak",
+      "episodio": "mondiali-2025-07-18-RSA-AUS",
+      "testo": "Il Sudafrica conobbe Marcus Berehulak ai Mondiali di Singapore. L’australiano prese sei tiri, tutti su azione, e ne mise dentro la metà.",
+      "fonti": [
+        "https://www.omegatiming.com/File/00011904000102010501FFFFFFFFFF01.PDF"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Singapore 2025 · Sudafrica – Australia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2025-07-18-RSA-AUS",
+        "squadra": "AUS",
+        "giocatore": "p_1aa59485a6445150",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_fed_leader_bra_guimaraes",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "BRA",
+        "CAN"
+      ],
+      "data": "2025-07-22",
+      "pubblicato": "2025-07-22",
+      "giocatore": "BRA:p_685ef5b2d80cc43f",
+      "nomeGiocatore": "Gustavo Guimaraes",
+      "episodio": "mondiali-2025-07-22-BRA-CAN",
+      "testo": "Contro il Canada il Brasile trovò in Gustavo Guimarães il suo riferimento. Segnò cinque degli undici gol brasiliani, compresi entrambi i rigori che andò a tirare.",
+      "fonti": [
+        "https://www.omegatiming.com/File/00011904000102010703FFFFFFFFFF01.PDF"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Singapore 2025 · Brasile – Canada, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2025-07-22-BRA-CAN",
+        "squadra": "BRA",
+        "giocatore": "p_685ef5b2d80cc43f",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_bre_ferrero",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "BRE",
+        "SAV"
+      ],
+      "data": "2026-06-16",
+      "pubblicato": "2026-06-16",
+      "giocatore": "BRE:p_561579055dfadae9",
+      "nomeGiocatore": "Filippo Ferrero",
+      "episodio": "fin-64812",
+      "testo": "Sul due a uno per Brescia, Filippo Ferrero andò ai cinque metri e allungò su Savona. Gli altri tre gol della sua serata li segnò tutti in superiorità.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/play-off-pn-m-2025-2026/semifinali-1-4-play-off-pn-m-2025-2026.html#/tabellino/64812-1:an-brescia-team-banco-bpm-r-n-savona.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2025–26 · Tabellino AN Brescia – RN Savona"
+      ],
+      "riscontro": {
+        "gara": "fin-64812",
+        "squadra": "BRE",
+        "giocatore": "p_561579055dfadae9",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_chi_kadar",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "POS",
+        "CHI"
+      ],
+      "data": "2026-11-14",
+      "pubblicato": "2026-11-14",
+      "giocatore": "CHI:club-CHI-7",
+      "nomeGiocatore": "Bruno Boldizsar Kadar",
+      "episodio": "fin-65693",
+      "testo": "A Napoli, Kádár trovò il suo primo gol a parità di uomini contro il Posillipo. Chiuse con quattro gol, tre in superiorità numerica.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65693-7:c-n-posillipo-chiavari-nuoto.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2026–27 · Tabellino CN Posillipo – Chiavari Nuoto"
+      ],
+      "riscontro": {
+        "gara": "fin-65693",
+        "squadra": "CHI",
+        "giocatore": "club-CHI-7",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_chn_zekaixie",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "AUS",
+        "CHN"
+      ],
+      "data": "2025-07-20",
+      "pubblicato": "2025-07-20",
+      "giocatore": "CHN:p_9b4339651c11aabf",
+      "nomeGiocatore": "Zekai Xie",
+      "episodio": "mondiali-2025-07-20-AUS-CHN",
+      "testo": "Nella sfida mondiale contro l’Australia, la Cina trovò due volte il tiro di Xie Zekai in superiorità. Entrambi i suoi gol arrivarono con un difensore fuori.",
+      "fonti": [
+        "https://www.omegatiming.com/File/00011904000102010702FFFFFFFFFF01.PDF"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Singapore 2025 · Australia – Cina, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2025-07-20-AUS-CHN",
+        "squadra": "CHN",
+        "giocatore": "p_9b4339651c11aabf",
+        "campo": "gol",
+        "numero": 2
+      }
+    },
+    {
+      "id": "ed_fed_leader_cna_bursac",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "OLR",
+        "CNA"
+      ],
+      "data": "2026-10-17",
+      "pubblicato": "2026-10-17",
+      "giocatore": "CNA:club-CNA-3",
+      "nomeGiocatore": "Nikola Bursac",
+      "episodio": "fin-65670",
+      "testo": "In casa dell’Olympic Roma, Nikola Bursać firmò il sei pari, il nove pari e il dodici pari. Alla fine fu suo anche il diciannovesimo gol della Canottieri Napoli.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65670-3:training-academy-olympic-roma-c-c-napoli.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2026–27 · Tabellino Olympic Roma – Canottieri Napoli"
+      ],
+      "riscontro": {
+        "gara": "fin-65670",
+        "squadra": "CNA",
+        "giocatore": "club-CNA-3",
+        "campo": "gol",
+        "numero": 6
+      }
+    },
+    {
+      "id": "ed_fed_leader_cro_zuvela",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "MNE",
+        "CRO"
+      ],
+      "data": "2025-07-24",
+      "pubblicato": "2025-07-24",
+      "giocatore": "CRO:p_2b54c663cd0f3d8a",
+      "nomeGiocatore": "Marko Zuvela",
+      "episodio": "mondiali-2025-07-24-MNE-CRO",
+      "testo": "A Singapore, Marko Žuvela fece cinque gol al Montenegro. Tre li trovò su azione, poi colpì anche con l’uomo in più e dai cinque metri.",
+      "fonti": [
+        "https://www.omegatiming.com/File/00011904000102010707FFFFFFFFFF01.PDF"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Singapore 2025 · Montenegro – Croazia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2025-07-24-MNE-CRO",
+        "squadra": "CRO",
+        "giocatore": "p_2b54c663cd0f3d8a",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_dea_erdelyi",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "BRE",
+        "DEA"
+      ],
+      "data": "2026-04-29",
+      "pubblicato": "2026-04-29",
+      "giocatore": "DEA:club-DEA-8",
+      "nomeGiocatore": "Balázs Erdélyi",
+      "episodio": "fin-56334",
+      "testo": "A Brescia la De Akker affidò quattro rigori a Balázs Erdélyi. Li segnò tutti e quattro, due a trentotto secondi di distanza nel primo tempo. Nel quarto aggiunse due gol su azione.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56334-23:an-brescia-team-de-akker-team.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2025–26 · Tabellino AN Brescia – De Akker Bologna"
+      ],
+      "riscontro": {
+        "gara": "fin-56334",
+        "squadra": "DEA",
+        "giocatore": "club-DEA-8",
+        "campo": "gol",
+        "numero": 6
+      }
+    },
+    {
+      "id": "ed_fed_leader_fra_bouet",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "FRA",
+        "GEO"
+      ],
+      "data": "2026-01-22",
+      "pubblicato": "2026-01-22",
+      "giocatore": "FRA:euro2026_FRA_4",
+      "nomeGiocatore": "Alexandre Bouet",
+      "episodio": "europei-2026-01-22-FRA-GEO",
+      "testo": "La Francia si prese il nono posto contro la Georgia con quattro gol di Alexandre Bouet. In superiorità ricevette tre palloni da tirare e li mise dentro tutti.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------350-000300--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Francia – Georgia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-22-FRA-GEO",
+        "squadra": "FRA",
+        "giocatore": "euro2026_FRA_4",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_ftc_argyropoulos",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "BRE",
+        "FTC"
+      ],
+      "data": "2025-10-28",
+      "pubblicato": "2025-10-28",
+      "giocatore": "FTC:p_c53c8a0d35291453",
+      "nomeGiocatore": "Stylianos Argyropoulos",
+      "episodio": "cl-2025-10-28-BRE-FTC",
+      "testo": "Sette conclusioni di Argyropoulos, sette gol al Brescia. Quattro su azione, due in superiorità e uno dalla distanza. Da solo segnò un terzo delle reti del Ferencváros.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=BRE&s2=FTC&st=2&sch=28102025",
+        "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013BREFTC/STA_ASM1A013BREFTCCL26.JSON"
+      ],
+      "titoliFonti": [
+        "European Aquatics · Champions League 2025–26 · AN Brescia – Ferencváros",
+        "European Aquatics / Microplus · Statistiche individuali di AN Brescia – Ferencváros · 2025-10-28"
+      ],
+      "riscontro": {
+        "gara": "cl-2025-10-28-BRE-FTC",
+        "squadra": "FTC",
+        "giocatore": "p_c53c8a0d35291453",
+        "campo": "gol",
+        "numero": 7
+      }
+    },
+    {
+      "id": "ed_fed_leader_ftc_vigvari",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "PAN",
+        "FTC"
+      ],
+      "data": "2026-10-28",
+      "pubblicato": "2026-10-29",
+      "giocatore": "FTC:p_9efc4284b6e6032e",
+      "nomeGiocatore": "Vendel Csaba Vigvari",
+      "episodio": "cl-2026-10-28-PAN-FTC",
+      "testo": "Contro il Panathinaikos, Vendel Vigvári conquistò per il Ferencváros tre palloni su tre nelle contese iniziali. In attacco segnò quattro volte, due con l’uomo in più.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/champions-league-men-cnab-ftc-marseille-and-mladost-dominate-on-the-road/",
+        "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/4/PAO/FTC/EA27"
+      ],
+      "titoliFonti": [
+        "Champions League Men: CNAB, FTC, Marseille and Mladost dominate on the road",
+        "European Aquatics / Microplus · Statistiche individuali di Panathinaikos – Ferencváros · 2026-10-28"
+      ],
+      "riscontro": {
+        "gara": "cl-2026-10-28-PAN-FTC",
+        "squadra": "FTC",
+        "giocatore": "p_9efc4284b6e6032e",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_geo_tkeshelashvili",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "SLO",
+        "GEO"
+      ],
+      "data": "2026-01-15",
+      "pubblicato": "2026-01-15",
+      "giocatore": "GEO:euro2026_GEO_2",
+      "nomeGiocatore": "Saba Tkeshelashvili",
+      "episodio": "europei-2026-01-15-SLO-GEO",
+      "testo": "Contro la Slovenia, Tkeshelashvili segnò tre gol tutti diversi. Per la Georgia colpì in superiorità, poi mise la firma anche da lontano e in controfuga.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPB-000500--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Slovenia – Georgia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-15-SLO-GEO",
+        "squadra": "GEO",
+        "giocatore": "euro2026_GEO_2",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_fed_leader_gre_kalogeropoulos",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "GRE",
+        "TUR"
+      ],
+      "data": "2026-01-17",
+      "pubblicato": "2026-01-17",
+      "giocatore": "GRE:p_6b267d9890d9aabb",
+      "nomeGiocatore": "Efstathios Kalogeropoulos",
+      "episodio": "europei-2026-01-17-GRE-TUR",
+      "testo": "Contro la Turchia, Kalogeropoulos segnò dal centro, dai sei metri, in superiorità e su rigore. Cinque conclusioni per la Grecia, tutte e cinque in rete.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPF-000200--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Grecia – Turchia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-17-GRE-TUR",
+        "squadra": "GRE",
+        "giocatore": "p_6b267d9890d9aabb",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_han_gansen",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "PRO",
+        "HAN"
+      ],
+      "data": "2026-05-20",
+      "pubblicato": "2026-05-20",
+      "giocatore": "HAN:club-HAN-2",
+      "nomeGiocatore": "Mark Gansen",
+      "episodio": "cl-2026-05-20-PRO-HAN",
+      "testo": "Nella trasferta contro il Recco, Mark Gansen firmò un terzo dei gol dell’Hannover. Colpì due volte su azione e sfruttò l’unico tiro che prese con l’uomo in più.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=REC&s2=HAN&st=2&sch=20052026",
+        "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECHAN/STA_ASM1A022RECHANCL26.JSON"
+      ],
+      "titoliFonti": [
+        "European Aquatics · Champions League 2025–26 · Pro Recco – Waspo 98 Hannover",
+        "European Aquatics / Microplus · Statistiche individuali di Pro Recco – Waspo 98 Hannover · 2026-05-20"
+      ],
+      "riscontro": {
+        "gara": "cl-2026-05-20-PRO-HAN",
+        "squadra": "HAN",
+        "giocatore": "club-HAN-2",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_fed_leader_hun_akosnagy",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "ESP",
+        "HUN"
+      ],
+      "data": "2026-01-20",
+      "pubblicato": "2026-01-20",
+      "giocatore": "HUN:p_4955d61c5b5148b0",
+      "nomeGiocatore": "Akos Nagy",
+      "episodio": "europei-2026-01-20-ESP-HUN",
+      "testo": "Nell’undici pari di Belgrado fra Spagna e Ungheria ci furono tre gol di Ákos Nagy. Uno lo segnò in controfuga, prima che la partita arrivasse ai rigori.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPE-000800--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Spagna – Ungheria, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-20-ESP-HUN",
+        "squadra": "HUN",
+        "giocatore": "p_4955d61c5b5148b0",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_fed_leader_isr_schlein",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "NED",
+        "ISR"
+      ],
+      "data": "2026-01-12",
+      "pubblicato": "2026-01-12",
+      "giocatore": "ISR:euro2026_ISR_2",
+      "nomeGiocatore": "Or Schlein",
+      "episodio": "europei-2026-01-12-NED-ISR",
+      "testo": "Per due volte contro i Paesi Bassi Israele mandò Or Schlein ai cinque metri. Li trasformò entrambi e aggiunse un terzo gol con l’uomo in più.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPC-000300--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Paesi Bassi – Israele, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-12-NED-ISR",
+        "squadra": "ISR",
+        "giocatore": "euro2026_ISR_2",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_fed_leader_mla_fajkovic",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "MLA",
+        "NOV"
+      ],
+      "data": "2026-12-01",
+      "pubblicato": "2026-12-02",
+      "giocatore": "MLA:p_8f6f1370f53274de",
+      "nomeGiocatore": "Amar Fajkovic",
+      "episodio": "cl-2026-12-01-MLA-NOV",
+      "testo": "Amar Fajković ebbe un solo tiro a disposizione contro il Novi Beograd. Lo prese in superiorità e riportò la Mladost sull’undici pari nel terzo tempo.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/champions-league-men-nbg-secure-sensational-victory-in-zagreb-to-keep-qualification-hopes-alive/",
+        "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/3/MLA/NBG/EA27"
+      ],
+      "titoliFonti": [
+        "Champions League Men: NBG secure sensational victory in Zagreb to keep qualification hopes alive",
+        "European Aquatics / Microplus · Statistiche individuali di HAVK Mladost – Novi Beograd · 2026-12-01"
+      ],
+      "riscontro": {
+        "gara": "cl-2026-12-01-MLA-NOV",
+        "squadra": "MLA",
+        "giocatore": "p_8f6f1370f53274de",
+        "campo": "gol",
+        "numero": 1
+      }
+    },
+    {
+      "id": "ed_fed_leader_mlt_nagaev",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "MLT",
+        "ISR"
+      ],
+      "data": "2026-01-16",
+      "pubblicato": "2026-01-16",
+      "giocatore": "MLT:euro2026_MLT_2",
+      "nomeGiocatore": "Ivan Sergeevich Nagaev",
+      "episodio": "europei-2026-01-16-MLT-ISR",
+      "testo": "Contro Israele il maltese Ivan Nagaev segnò quattro volte dai sei metri. Gli altri due gol li fece in controfuga. Malta vinse quindici a quattordici.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPG-000100--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Malta – Israele, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-16-MLT-ISR",
+        "squadra": "MLT",
+        "giocatore": "euro2026_MLT_2",
+        "campo": "gol",
+        "numero": 6
+      }
+    },
+    {
+      "id": "ed_fed_leader_mne_matkovic",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "MNE",
+        "ROU"
+      ],
+      "data": "2026-01-22",
+      "pubblicato": "2026-01-22",
+      "giocatore": "MNE:p_2b26c9e345bd1625",
+      "nomeGiocatore": "Dusan Matkovic",
+      "episodio": "europei-2026-01-22-MNE-ROU",
+      "testo": "Quando Montenegro e Romania si giocarono il settimo posto a Belgrado, Matković segnò cinque volte. Colpì due volte dai sei metri e trovò spazio anche in controfuga.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------350-000200--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Montenegro – Romania, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-22-MNE-ROU",
+        "squadra": "MNE",
+        "giocatore": "p_2b26c9e345bd1625",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_nov_miloscuk",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "NOV",
+        "SPL"
+      ],
+      "data": "2025-12-02",
+      "pubblicato": "2025-12-02",
+      "giocatore": "NOV:p_4a7322a90c290702",
+      "nomeGiocatore": "Milos Cuk",
+      "episodio": "cl-2025-12-02-NOV-SPL",
+      "testo": "Novi Beograd e Spalato aprirono l’ultimo quarto sul nove pari. A Belgrado Miloš Ćuk fece quattro gol, tre a uomo in più. Il Novi chiuse con un parziale di sei a uno.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=NBG&s2=JSP&st=2&sch=02122025",
+        "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJSP/STA_ASM1A012NBGJSPCL26.JSON"
+      ],
+      "titoliFonti": [
+        "European Aquatics · Champions League 2025–26 · Novi Beograd – Jadran Split",
+        "European Aquatics / Microplus · Statistiche individuali di Novi Beograd – Jadran Split · 2025-12-02"
+      ],
+      "riscontro": {
+        "gara": "cl-2025-12-02-NOV-SPL",
+        "squadra": "NOV",
+        "giocatore": "p_4a7322a90c290702",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_olr_vitale",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "OLR",
+        "TEL"
+      ],
+      "data": "2026-02-14",
+      "pubblicato": "2026-02-14",
+      "giocatore": "OLR:club-OLR-16",
+      "nomeGiocatore": "Alessandro Vitale",
+      "episodio": "fin-56276",
+      "testo": "Contro il Telimar, Alessandro Vitale sbagliò un rigore nel secondo tempo. Nell’ultimo segnò tre reti per l’Olympic Roma, due nello spazio di trentacinque secondi.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56276-15:training-academy-olympic-roma-telimar.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2025–26 · Tabellino Olympic Roma – Telimar Palermo"
+      ],
+      "riscontro": {
+        "gara": "fin-56276",
+        "squadra": "OLR",
+        "giocatore": "club-OLR-16",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_oly_alafragkis",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "SAB",
+        "OLY"
+      ],
+      "data": "2026-12-16",
+      "pubblicato": "2026-12-17",
+      "giocatore": "OLY:p_1de63d7a9f44cede",
+      "nomeGiocatore": "Ioannis Alafragkis",
+      "episodio": "cl-2026-12-16-SAB-OLY",
+      "testo": "A venticinque secondi dall’intervallo Alafragkis riportò avanti l’Olympiacos a Sabadell, sette a sei. Aveva già segnato in controfuga e in superiorità. Tre palloni tirati, tre gol.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/champions-league-men-mladost-end-barcelonetas-unbeaten-run-to-seal-quarter-final-ticket/",
+        "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/1/SAB/OLY/EA27"
+      ],
+      "titoliFonti": [
+        "Champions League Men: Mladost end Barceloneta’s unbeaten run to seal quarter-final ticket",
+        "European Aquatics / Microplus · Statistiche individuali di CN Sabadell – Olympiacos · 2026-12-16"
+      ],
+      "riscontro": {
+        "gara": "cl-2026-12-16-SAB-OLY",
+        "squadra": "OLY",
+        "giocatore": "p_1de63d7a9f44cede",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_fed_leader_oly_genidounias",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "SAB",
+        "OLY"
+      ],
+      "data": "2024-10-15",
+      "pubblicato": "2024-10-15",
+      "giocatore": "OLY:p_539f0c2303ad0e8c",
+      "nomeGiocatore": "Konstantinos Genidounias",
+      "episodio": "cl-2024-10-15-SAB-OLY",
+      "testo": "A Sabadell, Genidounias colpì due volte in controfuga e due su rigore. Bastò un tiro dai sei metri per completare il suo cinque su cinque con l’Olympiacos.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=OLY&st=2&sch=15102024",
+        "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SABOLY/STA_ASM1A014SABOLYCH25.JSON"
+      ],
+      "titoliFonti": [
+        "European Aquatics · Champions League 2024–25 · CN Sabadell – Olympiacos",
+        "European Aquatics / Microplus · Statistiche individuali di CN Sabadell – Olympiacos · 2024-10-15"
+      ],
+      "riscontro": {
+        "gara": "cl-2024-10-15-SAB-OLY",
+        "squadra": "OLY",
+        "giocatore": "p_539f0c2303ad0e8c",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_oly_tzortzatos",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "OLY",
+        "BAR"
+      ],
+      "data": "2026-05-20",
+      "pubblicato": "2026-05-20",
+      "giocatore": "OLY:p_018271557d6df5aa",
+      "nomeGiocatore": "Panagiotis Tzortzatos",
+      "episodio": "cl-2026-05-20-OLY-BAR",
+      "testo": "Contro il Barceloneta furono quattordici le parate di Tzortzatos. Il portiere dell’Olympiacos fermò otto tiri su azione e tutti e due quelli dai sei metri.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=OLY&s2=BAR&st=2&sch=20052026",
+        "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBAR/STA_ASM1A021OLYBARCL26.JSON"
+      ],
+      "titoliFonti": [
+        "European Aquatics · Champions League 2025–26 · Olympiacos – Atlètic-Barceloneta",
+        "European Aquatics / Microplus · Statistiche individuali di Olympiacos – Atlètic-Barceloneta · 2026-05-20"
+      ],
+      "riscontro": {
+        "gara": "cl-2026-05-20-OLY-BAR",
+        "squadra": "OLY",
+        "giocatore": "p_018271557d6df5aa",
+        "campo": "parate",
+        "numero": 14,
+        "tiriInPorta": 26
+      }
+    },
+    {
+      "id": "ed_fed_leader_ort_diluciano",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "SAV",
+        "ORT"
+      ],
+      "data": "2026-12-12",
+      "pubblicato": "2026-12-12",
+      "giocatore": "ORT:club-ORT-7",
+      "nomeGiocatore": "Sebastiano Di Luciano",
+      "episodio": "fin-65740",
+      "testo": "A Savona Sebastiano Di Luciano fece i primi due gol dell’Ortigia. Per il primo sfruttò un’espulsione, per il secondo gli bastò poco più di un minuto. Chiuse con una tripletta.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65740-13:r-n-savona-c-c-ortigia-1928.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2026–27 · Tabellino RN Savona – CC Ortigia"
+      ],
+      "riscontro": {
+        "gara": "fin-65740",
+        "squadra": "ORT",
+        "giocatore": "club-ORT-7",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_fed_leader_pos_rocchino",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "OLR",
+        "POS"
+      ],
+      "data": "2026-12-12",
+      "pubblicato": "2026-12-12",
+      "giocatore": "POS:club-POS-7",
+      "nomeGiocatore": "Mattia Rocchino",
+      "episodio": "fin-65741",
+      "testo": "A Roma l’Olympic provò due volte ad allungare e due volte le rispose Mattia Rocchino. Furono suoi il quattro pari e il cinque pari del Posillipo, a un minuto di distanza.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65741-13:training-academy-olympic-roma-c-n-posillipo.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2026–27 · Tabellino Olympic Roma – CN Posillipo"
+      ],
+      "riscontro": {
+        "gara": "fin-65741",
+        "squadra": "POS",
+        "giocatore": "club-POS-7",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_pro_cannella",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "BRE",
+        "PRO"
+      ],
+      "data": "2026-05-27",
+      "pubblicato": "2026-05-27",
+      "giocatore": "PRO:p_fce4dfe9b86b47cc",
+      "nomeGiocatore": "Giacomo Cannella",
+      "episodio": "fin-56352",
+      "testo": "A Brescia Giacomo Cannella portò il Recco dall’uno pari al tre a uno con due gol in superiorità a trentotto secondi di distanza. Alla fine di quella partita di campionato ne aveva segnati sei.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56352-26:an-brescia-team-pro-recco-waterpolo.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2025–26 · Tabellino AN Brescia – Pro Recco"
+      ],
+      "riscontro": {
+        "gara": "fin-56352",
+        "squadra": "PRO",
+        "giocatore": "p_fce4dfe9b86b47cc",
+        "campo": "gol",
+        "numero": 6
+      }
+    },
+    {
+      "id": "ed_fed_leader_pro_nicosia",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "FTC",
+        "PRO"
+      ],
+      "data": "2026-03-04",
+      "pubblicato": "2026-03-04",
+      "giocatore": "PRO:p_d08b6b54507b0d09",
+      "nomeGiocatore": "Gianmarco Nicosia",
+      "episodio": "cl-2026-03-03-FTC-PRO",
+      "testo": "A Budapest, sette delle tredici parate di Nicosia arrivarono col Recco in inferiorità numerica. Quando il Ferencváros ci provò dai sei metri, il portiere respinse tutti e tre i tiri.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=REC&st=2&sch=03032026",
+        "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022FTCREC/STA_ASM1A022FTCRECCL26.JSON"
+      ],
+      "titoliFonti": [
+        "European Aquatics · Champions League 2025–26 · Ferencváros – Pro Recco",
+        "European Aquatics / Microplus · Statistiche individuali di Ferencváros – Pro Recco · 2026-03-04"
+      ],
+      "riscontro": {
+        "gara": "cl-2026-03-03-FTC-PRO",
+        "squadra": "PRO",
+        "giocatore": "p_d08b6b54507b0d09",
+        "campo": "parate",
+        "numero": 13,
+        "tiriInPorta": 22
+      }
+    },
+    {
+      "id": "ed_fed_leader_qui_puccio",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "OLR",
+        "QUI"
+      ],
+      "data": "2026-10-09",
+      "pubblicato": "2026-10-09",
+      "giocatore": "QUI:club-QUI-12",
+      "nomeGiocatore": "Duilio Puccio",
+      "episodio": "fin-65658",
+      "testo": "A otto secondi dalla prima sirena Duilio Puccio agguantò l’Olympic sul tre pari. Fu il primo dei suoi cinque gol per Quinto nella trasferta di Roma.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65658-2:training-academy-olympic-roma-s-c-quinto.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2026–27 · Tabellino Olympic Roma – SC Quinto"
+      ],
+      "riscontro": {
+        "gara": "fin-65658",
+        "squadra": "QUI",
+        "giocatore": "club-QUI-12",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_rad_filipovic",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "SPL",
+        "RAD"
+      ],
+      "data": "2024-10-08",
+      "pubblicato": "2024-10-08",
+      "giocatore": "RAD:p_c82941be91a156ec",
+      "nomeGiocatore": "Radoslav Filipovic",
+      "episodio": "cl-2024-10-08-SPL-RAD",
+      "testo": "A Spalato, Radoslav Filipović fece cinque parate col Radnički in inferiorità numerica. Furono undici in tutto nei quattro tempi, chiusi sul dieci pari prima della serie dei rigori.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=JSP&s2=RAD&st=2&sch=08102024",
+        "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012JSPRAD/STA_ASM1A012JSPRADCH25.JSON"
+      ],
+      "titoliFonti": [
+        "European Aquatics · Champions League 2024–25 · Jadran Split – Radnički Kragujevac",
+        "European Aquatics / Microplus · Statistiche individuali di Jadran Split – Radnički Kragujevac · 2024-10-08"
+      ],
+      "riscontro": {
+        "gara": "cl-2024-10-08-SPL-RAD",
+        "squadra": "RAD",
+        "giocatore": "p_c82941be91a156ec",
+        "campo": "parate",
+        "numero": 11,
+        "tiriInPorta": 21
+      }
+    },
+    {
+      "id": "ed_fed_leader_rsa_neser",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "RSA",
+        "SGP"
+      ],
+      "data": "2025-07-20",
+      "pubblicato": "2025-07-20",
+      "giocatore": "RSA:p_e1194aa179b64ca8",
+      "nomeGiocatore": "Matthew Neser",
+      "episodio": "mondiali-2025-07-20-RSA-SGP",
+      "testo": "Matthew Neser vinse entrambe le contese iniziali che disputò contro Singapore. Il sudafricano trovò anche un gol con l’uomo in più, in una partita decisa da una rete.",
+      "fonti": [
+        "https://www.omegatiming.com/File/00011904000102010701FFFFFFFFFF01.PDF"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Singapore 2025 · Sudafrica – Singapore, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2025-07-20-RSA-SGP",
+        "squadra": "RSA",
+        "giocatore": "p_e1194aa179b64ca8",
+        "campo": "gol",
+        "numero": 1
+      }
+    },
+    {
+      "id": "ed_fed_leader_rvn_penava",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "RVN",
+        "ORT"
+      ],
+      "data": "2025-10-24",
+      "pubblicato": "2025-10-24",
+      "giocatore": "RVN:club-RVN-6",
+      "nomeGiocatore": "Jerko Penava",
+      "episodio": "fin-56204",
+      "testo": "Contro l’Ortigia, Jerko Penava riportò tre volte in parità la Vis Nova. Segnò il quattro pari, il sei pari e l’otto pari, quest’ultimo con l’uomo in più.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56204-5:roma-vis-nova-pallanuoto-c-c-ortigia-1928.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2025–26 · Tabellino Roma Vis Nova – CC Ortigia"
+      ],
+      "riscontro": {
+        "gara": "fin-56204",
+        "squadra": "RVN",
+        "giocatore": "club-RVN-6",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_sab_averka",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "SAB",
+        "BAR"
+      ],
+      "data": "2025-10-14",
+      "pubblicato": "2025-10-14",
+      "giocatore": "SAB:club-SAB-16",
+      "nomeGiocatore": "Kanstantsin Averka",
+      "episodio": "cl-2025-10-14-SAB-BAR",
+      "testo": "Nel derby col Barceloneta, Averka vinse per Sabadell tutte e tre le contese a cui partecipò. Quando poi arrivò al tiro fu altrettanto preciso, cinque gol su cinque.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=BAR&st=2&sch=14102025",
+        "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014SABBAR/STA_ASM1A014SABBARCL26.JSON"
+      ],
+      "titoliFonti": [
+        "European Aquatics · Champions League 2025–26 · CN Sabadell – Atlètic-Barceloneta",
+        "European Aquatics / Microplus · Statistiche individuali di CN Sabadell – Atlètic-Barceloneta · 2025-10-14"
+      ],
+      "riscontro": {
+        "gara": "cl-2025-10-14-SAB-BAR",
+        "squadra": "SAB",
+        "giocatore": "club-SAB-16",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_sav_bruni",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "SAV",
+        "POS"
+      ],
+      "data": "2026-05-06",
+      "pubblicato": "2026-05-06",
+      "giocatore": "SAV:p_620512f49b9060b1",
+      "nomeGiocatore": "Lorenzo Bruni",
+      "episodio": "fin-56343",
+      "testo": "Col Posillipo, Lorenzo Bruni segnò il dodici a dieci sul finire del terzo quarto. Nell’ultimo fece altri tre gol per Savona, compreso quello del definitivo sedici a quattordici.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56343-24:banco-bpm-r-n-savona-ranieri-impiantistica-c-n-posillipo.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2025–26 · Tabellino RN Savona – CN Posillipo"
+      ],
+      "riscontro": {
+        "gara": "fin-56343",
+        "squadra": "SAV",
+        "giocatore": "p_620512f49b9060b1",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_sgp_goh",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "RSA",
+        "SGP"
+      ],
+      "data": "2025-07-20",
+      "pubblicato": "2025-07-20",
+      "giocatore": "SGP:p_fb6bd435a0fc410d",
+      "nomeGiocatore": "Wen Zhe Goh",
+      "episodio": "mondiali-2025-07-20-RSA-SGP",
+      "testo": "A Singapore, Goh Wen Zhe sfruttò entrambe le superiorità in cui andò al tiro e trasformò un rigore. Tre reti preziose nel quattordici a tredici sul Sudafrica.",
+      "fonti": [
+        "https://www.omegatiming.com/File/00011904000102010701FFFFFFFFFF01.PDF"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Singapore 2025 · Sudafrica – Singapore, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2025-07-20-RSA-SGP",
+        "squadra": "SGP",
+        "giocatore": "p_fb6bd435a0fc410d",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_fed_leader_slo_potocnik",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "MLT",
+        "SLO"
+      ],
+      "data": "2026-01-18",
+      "pubblicato": "2026-01-18",
+      "giocatore": "SLO:euro2026_SLO_12",
+      "nomeGiocatore": "Enej Potocnik",
+      "episodio": "europei-2026-01-18-MLT-SLO",
+      "testo": "A Belgrado la difesa di Malta faticò ad accorciare su Enej Potočnik. Due dei suoi quattro gol sloveni arrivarono dai sei metri. Malta passò di uno.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPG-000500--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Malta – Slovenia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-18-MLT-SLO",
+        "squadra": "SLO",
+        "giocatore": "euro2026_SLO_12",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_spl_butic",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "SPL",
+        "MLA"
+      ],
+      "data": "2026-11-17",
+      "pubblicato": "2026-11-18",
+      "giocatore": "SPL:p_3637c601ccdeffb8",
+      "nomeGiocatore": "Zvonimir Butic",
+      "episodio": "cl-2026-11-17-SPL-MLA",
+      "testo": "A due secondi dalla terza sirena il capitano dello Jadran Spalato, Zvonimir Butić, colpì la Mladost dai sei metri. Nel quarto tempo segnò ancora due volte, entrambe in superiorità.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/champions-league-men-cnab-clinch-quarterfinal-berth-as-panathinaikos-end-marseilles-unbeaten-run/",
+        "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/3/JSP/MLA/EA27"
+      ],
+      "titoliFonti": [
+        "Champions League Men: CNAB clinch quarterfinal berth as Panathinaikos end Marseille’s unbeaten run",
+        "European Aquatics / Microplus · Statistiche individuali di Jadran Split – HAVK Mladost · 2026-11-17"
+      ],
+      "riscontro": {
+        "gara": "cl-2026-11-17-SPL-MLA",
+        "squadra": "SPL",
+        "giocatore": "p_3637c601ccdeffb8",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_spl_popadic",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "champions",
+      "squadre": [
+        "MLA",
+        "SPL"
+      ],
+      "data": "2026-10-07",
+      "pubblicato": "2026-10-07",
+      "giocatore": "SPL:p_1ce3daed98c606ed",
+      "nomeGiocatore": "Toni Popadic",
+      "episodio": "cl-2026-10-07-MLA-SPL",
+      "testo": "Nel quattordici pari fra la Mladost di Zagabria e lo Jadran Spalato, Toni Popadić fermò entrambi i tiri dal centro diretti in porta. Undici parate prima della serie dei rigori.",
+      "fonti": [
+        "https://championsleague.europeanaquatics.org/champions-league-men-jadran-win-croatian-derby-after-dramatic-shootout-victory-against-mladost/",
+        "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/3/MLA/JSP/EA27"
+      ],
+      "titoliFonti": [
+        "Champions League Men: Jadran win Croatian derby after dramatic shootout victory against Mladost",
+        "European Aquatics / Microplus · Statistiche individuali di HAVK Mladost – Jadran Split · 2026-10-07"
+      ],
+      "riscontro": {
+        "gara": "cl-2026-10-07-MLA-SPL",
+        "squadra": "SPL",
+        "giocatore": "p_1ce3daed98c606ed",
+        "campo": "parate",
+        "numero": 11,
+        "tiriInPorta": 25
+      }
+    },
+    {
+      "id": "ed_fed_leader_srb_martinovic",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "GRE",
+        "SRB"
+      ],
+      "data": "2025-07-24",
+      "pubblicato": "2025-07-24",
+      "giocatore": "SRB:p_343a5d5c92ebfa1d",
+      "nomeGiocatore": "Vasilije Martinovic",
+      "episodio": "mondiali-2025-07-24-GRE-SRB",
+      "testo": "La Grecia concesse alla Serbia appena sette gol a Singapore. Quattro furono di Martinović, che in superiorità batté il portiere greco tre volte su quattro.",
+      "fonti": [
+        "https://www.omegatiming.com/File/00011904000102010706FFFFFFFFFF01.PDF"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Singapore 2025 · Grecia – Serbia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2025-07-24-GRE-SRB",
+        "squadra": "SRB",
+        "giocatore": "p_343a5d5c92ebfa1d",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_fed_leader_svk_durik",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "TUR",
+        "SVK"
+      ],
+      "data": "2026-01-15",
+      "pubblicato": "2026-01-15",
+      "giocatore": "SVK:euro2026_SVK_5",
+      "nomeGiocatore": "Lukas Durik",
+      "episodio": "europei-2026-01-15-TUR-SVK",
+      "testo": "Alla Slovacchia non bastò una partita senza un errore al tiro di Lukáš Ďurík. Contro la Turchia fece sei su sei, quattro gol con l’uomo in più.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPD-000500--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Turchia – Slovacchia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-15-TUR-SVK",
+        "squadra": "SVK",
+        "giocatore": "euro2026_SVK_5",
+        "campo": "gol",
+        "numero": 6
+      }
+    },
+    {
+      "id": "ed_fed_leader_tel_pozo",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "TEL",
+        "TRI"
+      ],
+      "data": "2026-03-07",
+      "pubblicato": "2026-03-07",
+      "giocatore": "TEL:club-TEL-13",
+      "nomeGiocatore": "Tomas Alfonso Pozo",
+      "episodio": "fin-56298",
+      "testo": "Contro Trieste, Tomás Alfonso Pozo portò il Telimar sul sedici a quindici con l’uomo in più. Era il suo quinto gol. Trieste pareggiò. La partita si decise ai rigori.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56298-18:telimar-pallanuoto-trieste.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2025–26 · Tabellino Telimar Palermo – Pallanuoto Trieste"
+      ],
+      "riscontro": {
+        "gara": "fin-56298",
+        "squadra": "TEL",
+        "giocatore": "club-TEL-13",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_tri_cubranic",
+      "ambito": "club",
+      "genere": "prestazione",
+      "competizione": "a1",
+      "squadre": [
+        "DEA",
+        "TRI"
+      ],
+      "data": "2026-01-31",
+      "pubblicato": "2026-01-31",
+      "giocatore": "TRI:club-TRI-9",
+      "nomeGiocatore": "Niko Cubranic",
+      "episodio": "fin-56273",
+      "testo": "A Bologna Niko Čubranić si prese il secondo quarto. Con tre gol di fila portò Trieste da sei a quattro sotto a sette a sei sopra. Vinse poi la De Akker di uno.",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56273-14:de-akker-team-pallanuoto-trieste.html"
+      ],
+      "titoliFonti": [
+        "Federazione Italiana Nuoto · Serie A1 maschile 2025–26 · Tabellino De Akker Bologna – Pallanuoto Trieste"
+      ],
+      "riscontro": {
+        "gara": "fin-56273",
+        "squadra": "TRI",
+        "giocatore": "club-TRI-9",
+        "campo": "gol",
+        "numero": 5
+      }
+    },
+    {
+      "id": "ed_fed_leader_tur_caner",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "europei",
+      "squadre": [
+        "ROU",
+        "TUR"
+      ],
+      "data": "2026-01-13",
+      "pubblicato": "2026-01-13",
+      "giocatore": "TUR:euro2026_TUR_15",
+      "nomeGiocatore": "Selcuk Can Caner",
+      "episodio": "europei-2026-01-13-ROU-TUR",
+      "testo": "Selçuk Can Caner tirò sei volte alla Romania e fece sei gol. Tre in superiorità, gli altri dalla distanza, dai cinque metri e in controfuga. La Turchia perse di uno.",
+      "fonti": [
+        "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPD-000400--_73A%201.0.pdf"
+      ],
+      "titoliFonti": [
+        "European Aquatics / Microplus · Belgrado 2026 · Romania – Turchia, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "europei-2026-01-13-ROU-TUR",
+        "squadra": "TUR",
+        "giocatore": "euro2026_TUR_15",
+        "campo": "gol",
+        "numero": 6
+      }
+    },
+    {
+      "id": "ed_fed_leader_usa_irving",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "SGP",
+        "USA"
+      ],
+      "data": "2025-07-16",
+      "pubblicato": "2025-07-16",
+      "giocatore": "USA:p_5eb6c3a567b401a7",
+      "nomeGiocatore": "Max Irving",
+      "episodio": "mondiali-2025-07-16-SGP-USA",
+      "testo": "Nella vasca dei padroni di casa a Singapore, Max Irving segnò quattro volte su cinque tiri. Una delle quattro reti americane di Irving arrivò dal centro.",
+      "fonti": [
+        "https://www.omegatiming.com/File/00011904000102010206FFFFFFFFFF01.PDF"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Singapore 2025 · Singapore – Stati Uniti, risultati e statistiche individuali"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2025-07-16-SGP-USA",
+        "squadra": "USA",
+        "giocatore": "p_5eb6c3a567b401a7",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
       "id": "ed_fed_lorrio_bronzo",
       "ambito": "nazionale",
       "competizione": "mondiali",

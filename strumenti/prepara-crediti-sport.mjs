@@ -64,8 +64,8 @@ const gruppi = new Map();
 for (const {editore,url,schede,percorso,chiave} of articoli.values()) {
   const s = schede.find(s => s.squadre?.length===2) || schede[0];
   const torn = Object.keys(edizioni).find(k => schede.some(c => (c.id+'_'+c.episodio).includes(k)));
-  const nazionali = ['SportResult','Microplus','OMEGA Timing','Olympics.com'].includes(editore);
-  const coppaClub = editore==='European Aquatics' && schede.some(c => c.ambito === 'club' || c.competizione === 'champions');
+  const coppaClub = ['European Aquatics','Microplus'].includes(editore) && schede.some(c => c.competizione === 'champions');
+  const nazionali = !coppaClub && ['SportResult','Microplus','OMEGA Timing','Olympics.com'].includes(editore);
   const editoriale = schede.find(c => c.titoliFonti && !c.riscontro && c.fonti.includes(url));
   const italiana = editore==='Federazione Italiana Nuoto' && (chiave.includes('/campionato-a1-maschile/') || chiave.includes('#/tabellino/'));
   const gruppo = editoriale ? 'Interviste e cronache di gara' : nazionali ? edizioni[torn] || 'Tornei internazionali'

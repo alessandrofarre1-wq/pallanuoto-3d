@@ -66,6 +66,7 @@ for (const s of redazione) {
     assert.equal(s.giocatore,r.squadra+':'+r.giocatore);
     assert.deepEqual(s.squadre,[gara.casa,gara.ospite]);
     assert.equal(s.data,gara.data);
+    if (gara.pubblicato) assert.ok((s.disponibileDal || s.pubblicato) >= gara.pubblicato,s.id);
     const tabella = r.campo === 'parate' ? gara.portieri : gara.marcatori;
     const dato = tabella.find(p => p.id === r.giocatore && p.squadra === r.squadra);
     assert.equal(dato[r.campo],r.numero,s.id);

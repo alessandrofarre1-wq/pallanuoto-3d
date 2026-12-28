@@ -1,5 +1,6 @@
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'vite';
+import { rapportoProtagonisti } from './protagonisti.mjs';
 import { creaFrasiNomi } from '../src/telecronaca/nomi.js';
 import { selezionaSchede } from '../src/telecronaca/storico.js';
 import { lettureProfili, profiloGiocatore } from '../src/telecronaca/profili-giocatori.js';
@@ -22,9 +23,10 @@ const [nomiUdibili, storieUdibili, prepartita] = await Promise.all([
 ]);
 const al = new Date().toISOString().slice(0,10);
 const vite = await createServer({logLevel:'error',server:{middlewareMode:true,hmr:false,watch:null}});
+const richiesto = process.argv.find(arg=>arg.startsWith('--squadra='))?.slice(10).toUpperCase();
 const righe = [];
-try {
-  const {squadre,club,tutti} = await vite.ssrLoadModule('/src/dati/rose.js');
+async function preparaRapporto() {
+  const {squadre,club,tutti,rosa} = await vite.ssrLoadModule('/src/dati/rose.js');
   const elenco = [...squadre,...club];
   const teams = new Map(elenco.map(s => [s.codice,{codice:s.codice,rosa:tutti(s.codice)}]));
   const attive = new Map();
@@ -40,6 +42,10 @@ try {
       if (!attive.has(s.storia.giocatore)) attive.set(s.storia.giocatore,new Set());
       attive.get(s.storia.giocatore).add(s.id);
     }
+  }
+  if (process.argv.includes('--protagonisti')) {
+    return rapportoProtagonisti({elenco,teams,rosa,archivio:await leggi('precedenti-documentati'),
+      attive,registrazioni:storieUdibili,al,squadra:richiesto});
   }
   const chiamate = creaFrasiNomi({teams:[...teams.values()],manifest:{clips:nomiUdibili}});
   const fileNomi = new Map(nomiUdibili.map(c => [c.phraseId || c.id,c]));
@@ -74,12 +80,16 @@ try {
     for (const {fatto} of letture) perIdentity.set(fatto.identity,(perIdentity.get(fatto.identity) || 0) + 1);
   }
   for (const r of righe) r.multigara = perIdentity.get(r.squadra + ':' + r.id) || 0;
-} finally { await vite.close(); }
+}
 
-const richiesto = process.argv.find(arg=>arg.startsWith('--squadra='))?.slice(10).toUpperCase();
+let protagonisti;
+try { protagonisti = await preparaRapporto(); } finally { await vite.close(); }
 const selezione = righe.filter(r=>!richiesto || r.squadra===richiesto);
-if (!selezione.length) throw Error('Nessuna squadra corrente con questo codice.');
-if (process.argv.includes('--json')) {
+if (protagonisti) {
+  process.stdout.write(protagonisti);
+} else if (!selezione.length) {
+  throw Error('Nessuna squadra corrente con questo codice.');
+} else if (process.argv.includes('--json')) {
   process.stdout.write(JSON.stringify(selezione,null,2)+'\n');
 } else {
   const conta = gruppo => {
