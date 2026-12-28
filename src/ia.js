@@ -1304,19 +1304,6 @@ export function aiTarget(p){
   // palla contesa (sprint iniziale): solo il più vicino va sulla palla, gli altri risalgono la propria corsia fino alla posizione di ruolo
   return {x:-t.dir*FORM[p.i][0]*0.8, z:KICK_Z[p.i]*t.dir, sprint:true};   // palla contesa: ci si ferma a metà campo
 }
-// v2.33 (Ale: «quando viene fischiato controfallo i giocatori, tutti, sia attacco sia difesa, già si muovono per impostare l'azione successiva»):
-// a gioco fermo ognuno va dove andrebbe se la palla fosse già di chi la riceverà. Il possesso vero cambia solo alla ripresa.
-export function bersagliDopoControfallo(r,dt){
-  const posti=new Map(),b=r.battitore,poss=game.possTeam,{state,holder}=ball;if(!b)return posti;
-  game.possTeam=r.squadra;ball.state='held';ball.holder=b;
-  try{
-    const dif=other(r.squadra);
-    for(const p of dif.players){ const a=uomoDi(p); if(p.excluded||!a)continue; const k=Math.min(1,dt*(2+2*p.st.def)); p.lagX+=(a.x-p.lagX)*k; p.lagZ+=(a.z-p.lagZ)*k; }
-    aggiornaDifesa(dif,dt);
-    for(const p of allPlayers)if(p!==b&&!p.excluded&&!p.uscendo)posti.set(p,aiTarget(p));
-  }finally{ game.possTeam=poss;ball.state=state;ball.holder=holder; }
-  return posti;
-}
 // ORDINE E SPAZI (v1.30, Ale: «non è possibile che i giocatori si ammucchino sulla palla, nelle partite di pallanuoto c'è ordine ...
 // se non c'è spazio per muoversi non c'è azione. Tutti gli schemi per avere un esito positivo hanno bisogno di spazio»; «i 3 metri vanno
 // bene»; SPAZI in taratura.js). A uomini pari, ad attacco schierato, chi non fa lo schema in corso resta ad almeno SPAZI.portatore m da
@@ -2167,4 +2154,17 @@ export function aiCarrier(p,dt){
     }
     const m=bestPassTarget(p); if(m&&(!contropiede(t)||press<1.3&&!soloInseguito(p)||p.freeThrow||tiroLiberoVietato(p)||Math.abs(gx-m.x)<Math.abs(gx-p.x)-1)&&!aspettaVicolo(p,m)){ aiPass(p,m); return; }
   }
+}
+// v2.33 (Ale: «quando viene fischiato controfallo i giocatori, tutti, sia attacco sia difesa, già si muovono per impostare l'azione successiva»):
+// a gioco fermo ognuno va dove andrebbe se la palla fosse già di chi la riceverà. Il possesso vero cambia solo alla ripresa.
+export function bersagliDopoControfallo(r,dt){
+  const posti=new Map(),b=r.battitore,poss=game.possTeam,{state,holder}=ball;if(!b)return posti;
+  game.possTeam=r.squadra;ball.state='held';ball.holder=b;
+  try{
+    const dif=other(r.squadra);
+    for(const p of dif.players){ const a=uomoDi(p); if(p.excluded||!a)continue; const k=Math.min(1,dt*(2+2*p.st.def)); p.lagX+=(a.x-p.lagX)*k; p.lagZ+=(a.z-p.lagZ)*k; }
+    aggiornaDifesa(dif,dt);
+    for(const p of allPlayers)if(p!==b&&!p.excluded&&!p.uscendo)posti.set(p,aiTarget(p));
+  }finally{ game.possTeam=poss;ball.state=state;ball.holder=holder; }
+  return posti;
 }
