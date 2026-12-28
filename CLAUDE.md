@@ -9,6 +9,7 @@ Nella [v2.36](docs/versioni/v236-movimenti-fluidi.md) tutti i movimenti sono flu
 
 Nella [v2.35](docs/versioni/v235-colori-del-volto.md) si distinguono altezza, volume, definizione muscolare, carnagione, iridi, sopracciglia, barba e peluria di ogni atleta. Le ciocche medie e lunghe si vedono alla nuca. I confronti mostrano i giocatori sulla stessa banchina e il volto alla scala del telefono.
 Nella [v2.35](docs/versioni/v235-colori-del-volto.md) si distinguono altezza, volume, definizione muscolare, carnagione, iridi, sopracciglia, barba e peluria di ogni atleta. Anche nelle ali leggere il torace mantiene proporzioni atletiche. Le ciocche medie e lunghe si vedono alla nuca. I confronti mostrano i giocatori sulla stessa banchina e il volto alla scala del telefono.
+Nella [v2.35](docs/versioni/v235-colori-del-volto.md) si distinguono altezza, volume, definizione muscolare, carnagione, iridi, sopracciglia, barba e peluria di ogni atleta. Anche nelle ali leggere il torace mantiene proporzioni atletiche. Le pelli chiare mantengono il proprio sottotono in ombra. Le ciocche medie e lunghe si vedono alla nuca. I confronti mostrano i giocatori sulla stessa banchina e il volto alla scala del telefono.
 
 Nella [v2.34](docs/versioni/v234-gioca-sulla-tv.md) il browser della TV abbina il telefono con un QR o un codice. In modalità nativa la TV disegna il gioco e accetta touch remoto e gamepad. Se manca WebGL2, il telefono disegna la vasca e ne trasmette immagini e audio. Le regole di collegamento sono in [App](docs/regole/app.md).
 

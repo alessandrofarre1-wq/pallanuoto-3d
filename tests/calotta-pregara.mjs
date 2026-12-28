@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { verificaIncarnatoInVasca } from './barba-pelle-webgl.mjs';
 
 const server=await createServer({logLevel:'error',server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});
 await server.listen();
@@ -142,7 +143,7 @@ try {
       coloriOcchi[capelli]=differenze(marroni,disegna(materiale),1);
     }
     const tinteArchi=[differenze(fotogrammiCapelli[0],fotogrammiCapelli[1],0),differenze(fotogrammiCapelli[1],fotogrammiCapelli[2],0)];
-    const {misuraBarbaEPelle,misuraPeluria}=await import('/tests/barba-pelle-webgl.mjs');
+    const {misuraBarbaEPelle,misuraPeluria,misuraIncarnatoInVasca}=await import('/tests/barba-pelle-webgl.mjs');
     const peliEPelle=misuraBarbaEPelle(T,disegna,(beardStyle,skinTone)=>{
       window.corpo.aggiornaColori(attore,colori,2,{...profilo,beardStyle,skinTone,hairColor:'nero'});
       return disegna(materiale);
@@ -199,8 +200,15 @@ try {
     const forma=verificaFormaAtleta(T,renderer,attore.corpo);
     const {verificaGomiti}=await import('/tests/gomito-atleta-webgl.mjs');
     const gomiti=await verificaGomiti(T,renderer,attore.corpo);
+    const petto=sullaTesta(0,1.29,.08);
+    camera.position.copy(petto).addScaledVector(avanti,2.3);camera.lookAt(petto);camera.updateMatrixWorld();
+    const incarnato=await misuraIncarnatoInVasca(T,renderer,scena,avanti,disegna,skinTone=>{
+      window.corpo.aggiornaColori(attore,colori,2,{...profilo,skinTone,sfumaturaPelle:[0,0,0],
+        forma:[0,0,0,0],fisico:[0,0,0],bodyHair:'glabro',beardStyle:'nessuna'});
+      return disegna(materiale);
+    });
     renderer.dispose();
-    return {calotta:misure,forma,gomiti,archi,tinteArchi,coloriOcchi,telefono,peliEPelle,peluria,ciocche};
+    return {incarnato,calotta:misure,forma,gomiti,archi,tinteArchi,coloriOcchi,telefono,peliEPelle,peluria,ciocche};
   });
   console.log('Integrità e forme sul modello HD',misure.forma);
   console.log('Gomiti del giocatore HD',JSON.stringify(misure.gomiti));
@@ -209,6 +217,8 @@ try {
   for(const c of misure.ciocche) assert.ok(c.visibili>50 && c.punte>30 && c.guscio===0,'Lunghezza visibile dietro i paraorecchi: '+JSON.stringify(c));
   console.log('Distribuzione della peluria',JSON.stringify(misure.peluria));
   console.log('Barba e carnagione sul modello',JSON.stringify(misure.peliEPelle));
+  console.log('Incarnati sul bordo vasca',JSON.stringify(misure.incarnato));
+  verificaIncarnatoInVasca(misure.incarnato);
   console.log('Colore alla scala del telefono',JSON.stringify(misure.telefono));
   const peli=misure.peluria.misure;
   assert.ok(misure.peluria.campioni.every(n=>n>30),'La sonda deve leggere tutte le parti del corpo');

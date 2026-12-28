@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import dati from './dati/palla-video.js';
 import { aMeta, leggiClip, nodiClip } from './clip-video.js';
+import { scalaStatura } from '../aspetto.js';
 import { preparaAlza, tempoAlza, applicaAlza, ricordaAlza } from './alza-video.js';
 
 // entra ed esce: secondi per prendere e lasciare la posa del video; gesto: parte del gesto entro cui si scioglie, prima che la palla lasci la
@@ -168,19 +169,27 @@ export function accompagnaPalla(R,T,J,punto,k){
 export const GAMBE_CARICA=Object.freeze({ ginocchio:-0.33, piede:-0.53, scioglie:0.5 });
 const g1=new THREE.Vector3(),g2=new THREE.Vector3(),g3=new THREE.Vector3(),qs=new THREE.Quaternion(),qw=new THREE.Quaternion();
 // gira l'osso quanto basta perché la sua estremità non stia più su di y: senza cambiare da che parte punta in pianta
-function tieniSotto(osso,figlio,y){
-  osso.getWorldPosition(g1);figlio.getWorldPosition(g2);if(g2.y<=y)return false;
-  const L=g1.distanceTo(g2),old=g2.sub(g1).normalize(),dy=clamp((y-g1.y)/L,-1,1),h=Math.hypot(old.x,old.z),k=Math.sqrt(1-dy*dy);
+function tieniSotto(osso,figlio,limite,recupero=0){
+  osso.getWorldPosition(g1);figlio.getWorldPosition(g2);if(g2.y<=limite && !recupero)return false;
+  const L=g1.distanceTo(g2),y=Math.min(limite,g2.y-L*recupero);
+  const old=g2.sub(g1).normalize(),dy=clamp((y-g1.y)/L,-1,1),h=Math.hypot(old.x,old.z),k=Math.sqrt(1-dy*dy);
   if(h<1e-6)g3.set(0,-1,0);else g3.set(old.x*k/h,dy,old.z*k/h);
   qs.setFromUnitVectors(old,g3);osso.getWorldQuaternion(qw).premultiply(qs);
   osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qp.multiply(qw)).normalize();osso.updateWorldMatrix(false,true);return true;
 }
 // Si chiama due volte per fotogramma: qui, perché la posa chiesta sia già quella giusta, e in fondo al disegno (pose.js), dopo la molla delle gambe libere
 // (arti-lisci.js), che mentre il bacino sale nel tiro resta indietro di qualche centimetro.
-export function gambeSotto(R){
+export function gambeSotto(R,sullaClip=false){
   const C=R.corpo,s=C.pallaVideo,O=C.ossa;if(!s||!(s.sotto>0))return;
   const G=GAMBE_CARICA,su=(1-ease(s.sotto))*G.scioglie;
-  for(const l of ['D','S']){tieniSotto(O['coscia'+l],O['gamba'+l],G.ginocchio+su);tieniSotto(O['gamba'+l],O['piede'+l],G.piede+su);}
+  // La clip muove braccia e bacino alla quota della palla. Un femore e
+  // una tibia più corti distendono la gambata un po' più verso il fondo:
+  // altrimenti il piede resta contro il limite per buona parte del ciclo.
+  const recupero=sullaClip ? Math.max(0,1/scalaStatura(R.profiloVoluto)-1)*ease(s.sotto)*s.pesoGambe : 0;
+  for(const l of ['D','S']){
+    tieniSotto(O['coscia'+l],O['gamba'+l],G.ginocchio+su,recupero);
+    tieniSotto(O['gamba'+l],O['piede'+l],G.piede+su,recupero);
+  }
 }
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false,carica=false}={}){
   const C=R.corpo,s=C?.pallaVideo,V=PALLA_VIDEO,K=CATENA_VIDEO,W=RACCOGLIE_VIDEO,A=ALTA_VIDEO;if(!s||p.isGK)return false;
@@ -340,7 +349,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   pv.set(-vz/C.scala-a.x,(vy+(s.orma[1]+s.su+s.sale-vy)*peso)/C.scala-a.y,vx/C.scala-a.z);
   O.puntaD?.quaternion.slerp(C.riposo.puntaD,pesoGambe);O.puntaS?.quaternion.slerp(C.riposo.puntaS,pesoGambe);
   R.g.updateWorldMatrix(true,true);
-  gambeSotto(R);      // v2.14: ginocchia e piedi sotto i limiti del tiro mentre lavorano solo le gambe
+  gambeSotto(R,true);      // v2.14: ginocchia e piedi sotto i limiti del tiro mentre lavorano solo le gambe
   if(pesoAlza)applicaAlza(R,C,L,pesoAlza,campiona);else ricordaAlza(L);
   // chi marca: le mani arrivano sul busto dell'avversario, nel punto più vicino a dove le porta il video
   for(const i of [0,1]){

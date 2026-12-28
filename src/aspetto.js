@@ -13,9 +13,11 @@ export const MODELLO_BASE = 'pallanuotista-v2';
 
 // Le sette categorie sono anche gli indici dei salvataggi. Nel GLB la pelle
 // di guance, avambracci e mani ha un albedo lineare vicino a [.78,.32,.12].
+// Compensa il fondo dorato della texture lasciando un sottotono di pelle anche
+// sotto la luce azzurra della vasca. La luce riflessa usa il materiale bagnato.
 export const PELLI = ['molto chiara', 'chiara', 'chiara calda', 'olivastra', 'ambrata', 'scura', 'molto scura'];
 export const TONI_PELLE = [
-  [.99,1.49,2.80], [.90,1.24,2.16], [.84,1.04,1.54], [.665,.925,1.41],
+  [1.025,1.14,1.88], [.96,.965,1.46], [.82,.875,1.16], [.64,.78,1.21],
   [.574,.685,.978], [.350,.412,.616], [.175,.211,.342]
 ];
 // Tinte condivise dalle ciocche bagnate e dalla barba.
@@ -110,7 +112,8 @@ export function tonoPelleProfilo(p) {
   const base=TONI_PELLE[classe];
   if(!p.sfumaturaPelle&&!p.playerId)return base;
   const [profondita,rosato,dorato]=p.sfumaturaPelle??sfumaturaPelle(p.playerId);
-  const ampiezza=p.sourceMetadata?.skinTone?.tipo==='verified' ? .22 : .49;
+  // Contiene la sovrapposizione fra classi adiacenti conservando i sottotoni individuali.
+  const ampiezza=p.sourceMetadata?.skinTone?.tipo==='verified' ? .22 : .36;
   const vicino=TONI_PELLE[Math.max(0,Math.min(TONI_PELLE.length-1,classe+Math.sign(profondita)))];
   const sottotono=[1+.035*rosato+.016*dorato,1-.043*rosato,1+.065*rosato-.09*dorato];
   return base.map((v,i)=>(v+(vicino[i]-v)*Math.abs(profondita)*ampiezza)*sottotono[i]);
