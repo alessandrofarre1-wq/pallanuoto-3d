@@ -246,3 +246,33 @@
 }
 /* le voci che in una sfida non servono */
 #menu #vPausa.in-sfida :is(#vaiRegistro,#vaiPanchina,#vaiStatistiche){display:none}
+
+/* Questi comandi occupano l'angolo del menu anche con quattro tornei salvati. */
+#vHome .home-strumenti {
+  position: absolute;
+  z-index: 5;
+  top: max(18px, var(--st));
+  right: max(22px, var(--sr));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#vHome .home-strumenti .m-angolo { position: static!important; }
+#vHome #tvHome {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--a-tasto);
+  border: 1px solid var(--m-linea);
+  border-radius: var(--r);
+  padding: 0 10px;
+  color: #eef5f7;
+  background: #0c202ddd;
+  font: 700 var(--t-testo)/1.2 system-ui,sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#vHome #tvHome:focus-visible { outline: 2px solid var(--m-ciano); outline-offset: 2px; }
+html.gioco-incorporato #vHome #tvHome { display: none; }
+@media (orientation:portrait) {
+  #vHome .home-strumenti { top: calc(var(--logo-su) - 3px); flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
+}

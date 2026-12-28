@@ -1,6 +1,6 @@
 // Tracce ottiche CMU nel bind del pallanuotista. Le due persone conservano
 // lo stesso orologio e lo stesso punto di contatto, anche se la regia cambia.
-import { Quaternion, Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import dati from './dati/incontri-cmu.js';
 
 const ossa=dati.ossa, preparati=new WeakMap(), letture=new WeakMap();
@@ -84,6 +84,88 @@ function rotazioneCampione(s,indice,out) {
   return out.slerp(qb.fromArray(s.a.rot,o+passo).normalize(),s.u);
 }
 
+const indiciMani=[['D','r',-1],['S','l',1]].map(([lato,sigla,segno])=>({
+  lato,segno,avambraccio:ossa.indexOf('lowerarm_'+sigla),polso:ossa.indexOf('hand_'+sigla),
+}));
+const falangiCammino={
+  Thumb:[.14,.20,.12], Index:[.18,.37,.19], Middle:[.26,.46,.23],
+  Ring:[.32,.53,.27], Pinky:[.37,.57,.30],
+};
+const xMano=v(),yMano=v(),zMano=v(),interno=v(),asseAvam=v(),normaleAvam=v(),incrocio=v();
+const matriceMano=new Matrix4(),origineMano=q(),arrivoMano=q(),torsione=q(),asseFalange=v().set(1,0,0),asseOpposizione=v().set(0,0,1);
+const dolce=t=>{const a=Math.max(0,Math.min(1,t));return a*a*(3-2*a);};
+
+function maniInCammino(C,scheletro,p,s){
+  const canale=INCONTRI_REGISTRATI[s.tipo];
+  const distacco=canale?s.tempo-canale.contatto:0;
+  const offerta=canale?dolce((distacco+.64)/.36)*(1-dolce((distacco-.06)/.38)):0;
+  // La traccia CMU ha già il pendolo opposto alla gamba. I marker del
+  // polso non descrivono il piano del palmo né la flessione delle dita.
+  const fx=p.fx??s.fx,fz=p.fz??s.fz;
+  for(const {lato,segno,avambraccio,polso:polsoIndice} of indiciMani){
+    const apre=lato==='D'?offerta:0,rilassa=1-apre;
+    const avam=scheletro[avambraccio],mano=scheletro[polsoIndice];
+    if(rilassa>0){
+      asseAvam.subVectors(mano.getWorldPosition(polso),avam.getWorldPosition(gom)).normalize();
+      mano.getWorldQuaternion(origineMano);
+      xMano.copy(asseAvam).lerp(dv.set(0,-1,0),.09).normalize().multiplyScalar(segno);
+      interno.set(-segno*fz,0,segno*fx).normalize();
+      zMano.copy(interno).addScaledVector(xMano,-interno.dot(xMano)).normalize();
+      yMano.crossVectors(zMano,xMano);
+      arrivoMano.setFromRotationMatrix(matriceMano.makeBasis(xMano,yMano,zMano));
+      // La pronazione è sull'avambraccio. Il polso conserva solo la minima
+      // flessione fra la direzione del pendolo e le prime nocche.
+      avam.getWorldQuaternion(qa);
+      normaleAvam.set(0,0,1).applyQuaternion(qa);
+      normaleAvam.addScaledVector(asseAvam,-normaleAvam.dot(asseAvam)).normalize();
+      const gira=Math.atan2(asseAvam.dot(incrocio.crossVectors(normaleAvam,zMano)),normaleAvam.dot(zMano));
+      torsione.setFromAxisAngle(asseAvam,gira*rilassa);
+      avam.parent.getWorldQuaternion(qp);
+      avam.quaternion.copy(qp.invert().multiply(torsione.multiply(qa)));
+      avam.getWorldQuaternion(qp);
+      mano.quaternion.copy(qp.invert().multiply(origineMano.slerp(arrivoMano,rilassa)));
+    }
+    const dita=C.mani?.find(m=>m.lato===lato)?.dita;
+    if(!dita)continue;
+    for(const dito of dita){
+      const curva=falangiCammino[dito.nome];
+      for(let i=0;i<3;i++){
+        const a=.016+(curva[i]-.016)*rilassa;
+        dito.angoli[i]=a;
+        dito.ossa[i].quaternion.copy(dito.riposo[i]).multiply(torsione.setFromAxisAngle(asseFalange,a));
+      }
+      if(dito.nome==='Thumb'){
+        dito.opposizione=-segno*.075*rilassa;
+        dito.ossa[0].quaternion.multiply(torsione.setFromAxisAngle(asseOpposizione,dito.opposizione));
+      }
+    }
+  }
+}
+
+const primaDelPolso=q(),dopoIlPolso=q(),mediaPolso=q(),correzionePolso=q(),ancorePolso=new WeakMap();
+function filtraPolso(s,indice,out){
+  rotazioneCampione(campionaIncontro(s.tipo,s.attore,s.tempo-.055),indice,primaDelPolso);
+  rotazioneCampione(campionaIncontro(s.tipo,s.attore,s.tempo+.055),indice,dopoIlPolso);
+  rotazioneCampione(s,indice,out);
+  return out.slerp(primaDelPolso.slerp(dopoIlPolso,.50),.74);
+}
+function accompagnaPolso(s,indice,posa){
+  const contatto=INCONTRI_REGISTRATI[s.tipo].contatto,distanza=Math.abs(s.tempo-contatto);
+  if(distanza>=.48)return;
+  // Il filtro riduce il rumore dei marker sul polso immediatamente dopo
+  // lo schiaffo. Si fissa l'intero arco al quaternione acquisito al contatto:
+  // posizione, normale e velocità della mano restano continue attraverso il cinque.
+  let ancora=ancorePolso.get(s.a);
+  if(!ancora){
+    const c=campionaIncontro(s.tipo,s.attore,contatto);
+    ancora=rotazioneCampione(c,indice,q()).multiply(filtraPolso(c,indice,mediaPolso).invert());
+    ancorePolso.set(s.a,ancora);
+  }
+  filtraPolso(s,indice,mediaPolso);
+  correzionePolso.identity().slerp(ancora,1-dolce((distanza-.04)/.25));
+  posa.slerp(mediaPolso.premultiply(correzionePolso),1-dolce((distanza-.30)/.18));
+}
+
 function guardaCompagno(collo,testa,sguardo) {
   testa.getWorldQuaternion(qa);
   prima.set(0,0,1).applyQuaternion(qa);
@@ -109,16 +191,15 @@ export function applicaIncontro(R,p,s) {
     const posa=scheletro[i].quaternion;
     const presa=s.braccioPronto&&braccioDestro.has(ossa[i]) ? s.braccioPronto : s;
     rotazioneCampione(presa,i,posa);
+    if(s.mano&&i===indiciMani[0].polso)accompagnaPolso(presa,i,posa);
     if(s.cammino){
       rotazioneCampione(s.cammino,i,qPasso);
       if(i===0&&s.yawCammino)qPasso.premultiply(qVerso.setFromAxisAngle(su,s.yawCammino));
       posa.slerp(qPasso,s.pesoCammino);
     }
   }
-  // Il sistema ottico non ha misurato trenta falangi individuali. Si usa
-  // la forma della mano del modello insieme alla rotazione acquisita del polso.
-  for(const mano of C.mani||[])for(const dito of mano.dita)for(let i=0;i<3;i++)dito.ossa[i].quaternion.copy(dito.riposo[i]);
   R.g.updateWorldMatrix(true,true);
+  maniInCammino(C,scheletro,p,s);
   if(s.sguardo)guardaCompagno(scheletro[colloRegistrato],scheletro[testaRegistrata],s.sguardo);
   if(s.mano){conservaContatto(R,p,s,yaw);R.g.updateWorldMatrix(true,true);}
   return true;

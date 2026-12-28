@@ -49,6 +49,9 @@ vec3 sottAcqua(vec3 luce, vec3 p, float bagnato, float intensitaCaustiche){
   // Cammino della luce in acqua secondo Snell (n=1,33). La pelle
   // appena immersa rimane leggibile, i rossi si attenuano prima del blu.
   float cammino=max(-y,0.0)*inversesqrt(0.44+0.56*vista.y*vista.y);
+  #ifdef ASSORBIMENTO_RIPRESA
+    cammino*=ASSORBIMENTO_RIPRESA;
+  #endif
   vec3 trasmissione=exp(-cammino*vec3(1.12,0.58,0.32));
   vec3 diffusa=vec3(0.009,0.21,0.38);
   vec3 colore=mix(luce,mix(diffusa,luce,trasmissione),dentro);

@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {creaPubblico3D} from './pubblico-3d.js';
+import {caricaMaschereTifo} from './materiale-pubblico.js';
 import {qualitaVisiva} from './qualita.js';
 import {creaArbitro} from './arbitro.js';
+import {creaGiuria} from './giuria.js';
 import {caricaAtletaPanchina} from './divise-panchina.js';
 import {creaPanchine} from './riserve-panchina.js';
 import {atlanteCostumi} from './costumi.js';
@@ -13,7 +15,7 @@ import {applauso,apriAttesaTribuna,chiudiAttesaTribuna,ondataTribuna} from '../a
 import {FINALE_TESO,creaTifoFinale} from '../finale.js';
 import {creaAttesaTribuna} from '../attesa-tribuna.js';
 import {ball,game,teams} from '../stato.js';
-let folla=null,arbitro=null,panchine=null;
+let folla=null,arbitro=null,panchine=null,aggiornaGiuria=null;
 export let ambientePronto=false;
 const osservaAttesa=creaAttesaTribuna(p=>{
   if(folla.attesa(p)||p&&tifo.acceso())apriAttesaTribuna(tifo.acceso()?.9:.45);
@@ -37,11 +39,13 @@ function fischioFinale(){
 }
 export async function preparaAmbienteAnimato(scene,semiVascaZ){
   const base=import.meta.env.BASE_URL+'modelli/';
-  const [dati,gltf,refOriginale,atleta]=await Promise.all([
+  const [dati,gltf,refOriginale,atleta,ufficiali,maschere]=await Promise.all([
     fetch(base+'folla3d/manifest.json').then(r=>{if(!r.ok)throw Error('Caricamento pubblico 3D');return r.json();}),
     new GLTFLoader().loadAsync(base+'arbitro.glb'),
     new GLTFLoader().loadAsync(base+'arbitro-corpo-originale.glb'),
     caricaAtletaPanchina(),
+    new GLTFLoader().loadAsync(base+'giuria.glb'),
+    caricaMaschereTifo(base+'folla3d/tessuti-tifo.rgba'),
   ]);
   const caricati=await Promise.all(dati.models.map(async m=>{
     const [gltf,b]=await Promise.all([new GLTFLoader().loadAsync(base+'folla3d/'+m.file),fetch(base+'folla3d/'+m.palette.file).then(r=>{if(!r.ok)throw Error('Pose pubblico 3D');return r.arrayBuffer();})]);
@@ -50,9 +54,10 @@ export async function preparaAmbienteAnimato(scene,semiVascaZ){
     palette.minFilter=palette.magFilter=THREE.NearestFilter;palette.generateMipmaps=false;palette.needsUpdate=true;
     return {gltf,palette};
   }));
-  folla=creaPubblico3D(scene,dati,caricati);let geometriaRef;
+  folla=creaPubblico3D(scene,dati,caricati,teams,maschere);let geometriaRef;
   refOriginale.scene.traverse(o=>{if(o.isMesh)geometriaRef=o.geometry;});
   arbitro=creaArbitro(scene,gltf,geometriaRef);
+  aggiornaGiuria=creaGiuria(scene,ufficiali,semiVascaZ);
   if(atleta)panchine=creaPanchine(scene,atleta,atlanteCostumi,semiVascaZ);
   ascoltatori.push((tipo,testo,n)=>{
     if(tipo==='gol'&&n?.squadra?.rosa)panchine?.gol(n.squadra,n.extra?.contestoGol,teams[0].score+teams[1].score,game.period,comparsePerReplay,n.extra?.emozioneGol);
@@ -80,6 +85,7 @@ export function preparaPubblico(camera,altezza,costoBase={chiamate:0,triangoli:0
 }
 export function arbitroSegnala(){return !!arbitro?.diagnosi().segnale;}
 export function preparaArbitro(camera,altezza){arbitro?.prepara(camera,altezza);}
+export function preparaGiuria(camera,altezza){aggiornaGiuria?.(camera,altezza);}
 
 // La folla del pregara usa le sue tribune e il budget del dispositivo. Avanza
 // solo le animazioni visive: gli eventi, l'arbitro e il tifo della gara ripartono al via.

@@ -1,6 +1,8 @@
-// Un solo rendering 3D per fotogramma. Conserviamo l'ultimo quadro prima del
-// cambio di camera mentre il nuovo piano comincia già a muoversi.
-const dissolvenze = { ingresso: .38, secco: .26, tuffo: .20, acqua: .27, cinque: .24, rientro: .22, cerchio: .42 };
+// Le vedute larghe si possono fondere. Fra due primi piani di atleti
+// un breve passaggio per il blu evita di sovrapporre visi, arti e corsie.
+const dissolvenze = { ingresso: .30, secco: .25, acqua: .27 };
+const velature = { tuffo: .24, presentazione: .30, cinque: .25, rientro: .25, cerchio: .26 };
+const versoVelatura = new Set(['secco', 'acqua', 'presentazione', 'cinque', 'rientro']);
 const curva = x => { const t = Math.max(0, Math.min(1, x)); return t*t*(3-2*t); };
 
 export function raccordiPregara() {
@@ -15,8 +17,9 @@ export function raccordiPregara() {
       const mix = destinazione === fase ? 1-curva(t/dissolvenze[fase]) : 0;
       fermo.hidden = ridotto.matches || mix <= 0;
       if (!fermo.hidden) fermo.style.opacity = String(mix);
-      const nero = fase === 'acqua' ? curva((t-durata+.24)/.24)
-        : fase === 'presentazione' ? 1-curva(t/.30) : 0;
+      const entrata = velature[fase] ? 1-curva(t/velature[fase]) : 0;
+      const uscita = versoVelatura.has(fase) ? curva((t-durata+.17)/.17) : 0;
+      const nero = Math.max(entrata, uscita);
       scuro.hidden = ridotto.matches || nero <= 0;
       if (!scuro.hidden) scuro.style.opacity = String(nero);
       if (prossimo?.indice !== indice+1 || !dissolvenze[prossimo.fase] || ridotto.matches || !sorgente?.width) return;

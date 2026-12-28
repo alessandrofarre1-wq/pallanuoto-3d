@@ -39,6 +39,10 @@ for (const c of [...CLUB.club,...LEGGENDE]) {
   DISEGNI[c.codice] = () => R(0, 0, 60, 40, a) + `<path d="M0 40L60 4V40z" fill="${b}"/><circle cx="30" cy="20" r="13" fill="${a}" stroke="${b}" stroke-width="2.6"/>` +
     `<text x="30" y="24" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="11" text-anchor="middle" fill="${testo}">${c.codice}</text>`;
 }
+// Il tessuto usa lo stesso disegno del menu su tutta la superficie stampata.
+export function stampaCostume(codice) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 60 40">${DISEGNI[codice]()}</svg>`;
+}
 // bandiera come SVG pronto da inserire nella pagina (rapporto 3:2, angoli arrotondati, bordo sottile per i colori chiari)
 let conta = 0;
 // rotonda = true: bandiera in un cerchio (come nel concept del menu), ritagliata al centro

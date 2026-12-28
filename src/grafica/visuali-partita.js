@@ -152,6 +152,43 @@ function molla(stato,meta,omega,dt){
   const x=stato.x-meta,e=Math.exp(-omega*dt),m=stato.v+omega*x;
   stato.x=meta+(x+m*dt)*e; stato.v=(stato.v-omega*m*dt)*e;
 }
+// Nella sola Regia dinamica il carrello segue le due bracciate verso una
+// palla ancora libera. La squadra in possesso entra nella scelta del quadro
+// soltanto dopo la presa effettiva.
+function seguiContesa(r,game,ball,teams,dt,nuova){
+  if(nuova||game.state==='countdown'||game.state==='menu')r.contesa=null;
+  if(game.state==='paused')return r.contesa;
+  const a=teams[0].scattoInizio?.nuotatore,b=teams[1].scattoInizio?.nuotatore;
+  const inGara=game.state==='play'&&game.scattando&&ball.state==='free'&&a&&b;
+  let meta=0,x=ball.x,z=ball.z;
+  if(inGara){
+    r.contesa??={peso:{x:0,v:0},x:{x,v:0},z:{x:z,v:0},presa:null,portatore:null};
+    const da=Math.hypot(a.x-x,a.z-z),db=Math.hypot(b.x-x,b.z-z);
+    const distacco=Math.abs(da-db),ritardo=limita((distacco-2.5)/4,0,1);
+    // Fino a 2,5 m di distacco entrambi si giocano ancora la palla. Chi
+    // rimane sulla linea di fondo perde peso senza trascinare il carrello.
+    const pesoSecondo=1-ritardo*ritardo*(3-2*ritardo);
+    const distanza=Math.min(da,db)+distacco*pesoSecondo;
+    const u=limita((11.5-distanza)/9.3,0,1);
+    meta=u*u*(3-2*u);
+    const pesoA=da>db?pesoSecondo:1,pesoB=db>da?pesoSecondo:1;
+    x+=((a.x-ball.x)*pesoA+(b.x-ball.x)*pesoB)*.25;
+    z+=((a.z-ball.z)*pesoA+(b.z-ball.z)*pesoB)*.25;
+  }
+  const s=r.contesa;
+  if(!s)return null;
+  if(!inGara){
+    if(s.presa===null){s.presa=game.time;s.portatore=ball.holder;}
+    const tiene=s.portatore&&s.portatore===ball.holder&&game.state==='play';
+    if(tiene&&game.time-s.presa<.50){
+      meta=s.peso.x;x=s.portatore.x;z=s.portatore.z;
+    }
+  }
+  molla(s.x,x,3.8,dt);molla(s.z,z,3.8,dt);
+  molla(s.peso,meta,inGara?4.8:3.1,dt);
+  if(!inGara&&s.peso.x<.001){r.contesa=null;return null;}
+  return s;
+}
 function larghezzaAzione(game,ball){
   let z=ball.z;
   const allarga=p=>{ if(p&&Math.abs(p.z)>Math.abs(z))z=p.z; };
@@ -164,10 +201,14 @@ function larghezzaAzione(game,ball){
   return z;
 }
 function quadroTV(r,game,ball,aspect,dt,altezza,alto,basso,nuova){
-  if(aspect<1||game.state==='menu'||game.state==='countdown'||game.scattando){ r.tv=null; return null; }
+  if(aspect<1||game.state==='menu'){ r.tv=null; return null; }
+  const contesa=game.state==='countdown'||game.scattando;
   const T=TV_FERMA,M=misuraTV(r,aspect,altezza,alto,basso),z=larghezzaAzione(game,ball);
-  if(nuova||!r.tv)r.tv={x:{x:0,v:0},z:{x:M.ampio.cz,v:0},d:{x:M.ampio.d,v:0},largo:0,ampio:true,soglia:T.stringi,verso:0,meta:0};
-  const S=r.tv,t=game.possTeam,passa=ball.state==='flight'&&ball.kind==='pass';
+  // Dal primo fotogramma del tempo la TV larga contiene le due linee di fondo.
+  // Il fischio e la presa a metà vasca appartengono alla stessa inquadratura.
+  if(nuova||!r.tv||(contesa&&!r.tv.contesa))r.tv={x:{x:0,v:0},z:{x:M.ampio.cz,v:0},d:{x:M.ampio.d,v:0},largo:0,ampio:true,soglia:T.stringi,verso:0,meta:0};
+  r.tv.contesa=contesa;
+  const S=r.tv,t=contesa?null:game.possTeam,passa=ball.state==='flight'&&ball.kind==='pass';
   // Nel fallo in attacco la palla torna dal lato del battitore: si guarda subito là. Su un passaggio conta dove arriva.
   const contro=game.rimessaLaterale?.tipo==='controfallo'?game.rimessaLaterale.punto:null;
   const x=contro?contro.x:passa&&ball.target?ball.target.x:ball.x;
@@ -259,6 +300,14 @@ export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,altezza=390,al
     z0+=(-6.7-z0)*frontale; z1+=(6.7-z1)*frontale;
   }
 
+  const contesa=modo==='regia'?seguiContesa(r,game,ball,teams,dt,nuova):null;
+  if(contesa){
+    const k=contesa.peso.x,x=contesa.x.x,z=contesa.z.x;
+    cx+=(x-cx)*k;cz+=(z-cz)*k;
+    x0+=(x-4.35-x0)*k;x1+=(x+4.35-x1)*k;
+    z0+=(z-3.1-z0)*k;z1+=(z+3.1-z1)*k;
+  }
+
   const q=r.quadro;
   q.fase=fase; q.fov=aspect<1?62:40;
   const tangente=Math.tan(q.fov*RAD/2);
@@ -271,7 +320,7 @@ export function inquadraPartita(r,modo,{game,ball,teams,aspect,dt,altezza=390,al
   }else{
     includi(v,ball.x,ball.y,ball.z);
     if(game.rimessaLaterale?.tipo==='controfallo')includiControfallo(v,game.rimessaLaterale);
-    if(frontale>0&&fase==='scatto'){
+    if(frontale>0&&!contesa&&fase==='scatto'){
       for(const t of teams){
         const p=t.scattoInizio?.nuotatore;
         if(p)includi(v,p.x,.9,p.z);

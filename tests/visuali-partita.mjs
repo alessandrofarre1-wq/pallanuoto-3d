@@ -163,7 +163,129 @@ for(const [w,h] of [[844,390],[667,375],[640,480],[1024,430]]){
   game.state='play';const iniziale=inquadraPartita(r,'porta',s).pos.slice();
   teams[0].dir=-1;teams[1].dir=1;assert.deepEqual(inquadraPartita(r,'porta',s).pos,iniziale);
   game.state='countdown';assert.equal(asse(inquadraPartita(r,'porta',s)),-1,'guarda la vasca dal nuovo lato fisico');
-  assert.equal(inquadraPartita(r,'tv',s),null);
+  game.possTeam=null;game.scattando=true;
+  Object.assign(ball,{state:'free',holder:null,target:null,kind:null,x:0,y:.11,z:0});
+  const tvLarga=()=>inquadraPartita(r,'tv',s);
+  const linea=structuredClone(tvLarga());
+  for(const fondo of [-12.5,12.5])visibile(linea,s,fondo,.8,0);
+  game.state='play';
+  for(let i=0;i<180;i++){
+    game.time+=dt;
+    assert.deepEqual(tvLarga(),linea,'dal fischio allo scatto la TV mantiene il campo largo');
+  }
+  game.scattando=false;game.possT=game.time;game.possTeam=teams[0];
+  Object.assign(ball,{state:'held',holder:teams[0].players[1],x:.12,z:-.05});
+  assert.deepEqual(tvLarga(),linea,'anche la prima presa è dentro la stessa inquadratura');
+}
+// La scala si misura sul piano dell’acqua: quanti pixel occupa un metro
+// a metà vasca. La formazione e il nome dei due scattisti sono quelli del gioco.
+const {formazioneScatto}=await import('../src/scatto-inizio.js');
+const {HL,KICK_Z}=await import('../src/costanti.js');
+for(const [w,h] of [[667,375],[844,390],[1280,800]]){
+  const s=stato(w/h), regia=creaRegiaPartita(), tv=creaRegiaPartita();
+  const {game,ball,teams}=s;
+  s.altezza=h;
+  function metriInPixel(q){
+    const a=proietta(q,s.aspect,-.5,.30,0),b=proietta(q,s.aspect,.5,.30,0);
+    return Math.hypot((b.x-a.x)*w,(b.y-a.y)*h)/2;
+  }
+  for(const periodo of [1,2]){
+    Object.assign(game,{period:periodo,state:'countdown',timer:3,scattando:true,possTeam:null});
+    Object.assign(ball,{state:'free',kind:null,holder:null,x:0,y:.11,z:0});
+    for(const t of teams){
+      t.dir=(t.idx===0?1:-1)*(periodo===1?1:-1);
+      const indiceScattista=periodo===1?2+t.idx:5-t.idx;
+      for(const [i,p] of t.players.entries())Object.assign(p,{i,team:t,s:{vel:i===indiceScattista?95:70}});
+      t.scattoInizio=formazioneScatto(t,-t.dir*HL,KICK_Z);
+      for(const posto of t.scattoInizio.posizioni)Object.assign(posto.p,{x:posto.x,z:posto.z});
+    }
+    const nuotatori=teams.map(t=>t.scattoInizio.nuotatore);
+    const tvLarga=()=>JSON.stringify(inquadraPartita(tv,'tv',s));
+    const tvAlVia=tvLarga();
+    let scalaLarga;
+    for(let i=0;i<180;i++){
+      game.timer-=dt;
+      scalaLarga=metriInPixel(inquadraPartita(regia,'regia',s));
+    }
+    for(const t of teams)for(const p of t.players)visibile(regia.quadro,s,p.x,.92,p.z);
+    const vincente=teams[w===844?1:0], vincitore=vincente.scattoInizio.nuotatore;
+    game.state='play';
+    let precedente=scalaLarga;
+    // Un fischio può precedere la prima bracciata: la regia aspetta il moto.
+    for(let i=0;i<60;i++){
+      game.time+=dt;
+      assert.ok(metriInPixel(inquadraPartita(regia,'regia',s))<scalaLarga*1.03);
+    }
+    const campioni=[];
+    for(let i=0;i<=300;i++){
+      const u=i/300;
+      for(const t of teams)for(const posto of t.scattoInizio.posizioni){
+        const p=posto.p;
+        if(!p.isGK)p.x=posto.x+t.dir*u*(p===t.scattoInizio.nuotatore?(t===vincente?11.97:11.2):5);
+      }
+      game.time+=dt;
+      const q=inquadraPartita(regia,'regia',s), scala=metriInPixel(q);
+      assert.equal(tvLarga(),tvAlVia,'la TV fissa conserva campo e asse nello scatto');
+      assert.ok(Math.abs((q.pos[0]-q.look[0])/(q.pos[2]-q.look[2]))<.05,'lo zoom conserva il verso dei comandi');
+      for(const p of nuotatori)for(const y of [.05,1])visibile(q,s,p.x,y,p.z);
+      visibile(q,s,ball.x,ball.y,ball.z);
+      assert.ok(scala/precedente<1.035 && scala/precedente>.965,'zoom continuo mentre si nuota');
+      if([0,150,240,300].includes(i))campioni.push(scala/scalaLarga);
+      precedente=scala;
+    }
+    assert.ok(campioni[0]<1.05 && campioni[1]>1.12 && campioni[2]>campioni[1] && campioni[3]>1.65,
+      `regia ${w}×${h} tempo ${periodo}: scala lungo lo scatto ${campioni.join(', ')}`);
+    const allaPresa=precedente;
+    Object.assign(ball,{holder:vincitore,state:'held',x:vincitore.x,y:.31,z:vincitore.z});
+    Object.assign(game,{scattando:false,possTeam:vincente,possT:game.time});
+    assert.equal(tvLarga(),tvAlVia,'la TV fissa contiene anche la prima presa');
+    const ricevente=vincente.players[periodo===1?3:2], passaggioRapido=periodo===2;
+    ricevente.x=vincitore.x+vincente.dir*2;ricevente.z=vincente.dir*4.5;
+    for(let i=0;i<180;i++){
+      if(passaggioRapido && i>=10 && i<35){
+        const u=(i-10)/25;
+        Object.assign(ball,{holder:null,state:'flight',kind:'pass',target:ricevente,
+          x:vincitore.x+(ricevente.x-vincitore.x)*u,y:.4+Math.sin(Math.PI*u),z:vincitore.z+(ricevente.z-vincitore.z)*u});
+      }
+      if(passaggioRapido && i===35)Object.assign(ball,{holder:ricevente,state:'held',kind:null,target:null,x:ricevente.x,y:.34,z:ricevente.z});
+      game.time+=dt;
+      const q=inquadraPartita(regia,'regia',s),scala=metriInPixel(q);
+      visibile(q,s,ball.x,ball.y,ball.z);
+      if(passaggioRapido && i===26)assert.ok(scala<allaPresa*.95,'il passaggio anticipa il ritorno al campo largo');
+      if(!passaggioRapido && i<16){
+        for(const p of nuotatori)visibile(q,s,p.x,1,p.z);
+        assert.ok(scala>allaPresa*.90,'la prima presa si legge ancora da vicino');
+      }
+      assert.ok(scala/precedente<1.06 && scala/precedente>.94,'il ritorno alla partita è progressivo anche sul passaggio');
+      precedente=scala;
+    }
+    assert.ok(precedente<allaPresa*.76,`la ripresa si riapre: ${allaPresa.toFixed(1)} → ${precedente.toFixed(1)} px/m`);
+    console.log(`Scatto ${w}×${h} tempo ${periodo}: ${scalaLarga.toFixed(1)} → ${allaPresa.toFixed(1)} → ${precedente.toFixed(1)} px/m.`);
+  }
+}
+// A levetta ferma vanno entrambi. A levetta tenuta indietro uno può invece
+// restare sulla propria linea: l’altro continua fino alla palla.
+{
+  const s=stato(844/390), r=creaRegiaPartita(),{teams,game,ball}=s;
+  Object.assign(game,{state:'play',scattando:true,possTeam:null});
+  Object.assign(ball,{state:'free',holder:null,x:0,y:.11,z:0});
+  const [solo,fermo]=teams.map(t=>{
+    const nuotatore=t.players[3];
+    Object.assign(nuotatore,{x:-t.dir*(HL-.30),z:0});
+    t.scattoInizio={nuotatore};
+    return nuotatore;
+  });
+  const scala=q=>Math.abs(proietta(q,s.aspect,1,.3,0).x-proietta(q,s.aspect,0,.3,0).x);
+  const larga=scala(inquadraPartita(r,'regia',s));
+  for(let i=0;i<=300;i++){
+    game.time+=dt;solo.x=-(HL-.30)*(1-i/300);
+    const q=inquadraPartita(r,'regia',s);
+    visibile(q,s,solo.x,.9,solo.z);visibile(q,s,ball.x,ball.y,ball.z);
+  }
+  assert.equal(fermo.x,HL-.30);
+  const ingrandimento=scala(r.quadro)/larga;
+  assert.ok(ingrandimento>1.45,`anche chi arriva da solo viene seguito da vicino: ${ingrandimento.toFixed(2)}×`);
+  console.log(`Scatto con un nuotatore fermo alla linea: ${ingrandimento.toFixed(2)}× sul contendente alla palla.`);
 }
 // Tre giocatori davanti e due passaggi di fila (ala → appoggio arretrato →
 // opposto) nello stesso possesso: la porta attaccata deve restare un riferimento.

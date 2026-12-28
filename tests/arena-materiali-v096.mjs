@@ -21,7 +21,7 @@ const g=arena.geometry, m=arena.material;
 assert.equal(scena.children.length,1,'arena ancora disegnata come una sola mesh');
 assert.equal(g.groups.length,0,'nessun gruppo che richieda un materiale aggiuntivo');
 assert.equal(g.index,null,'facce separate: le finiture non si mescolano fra tessere');
-assert.equal(g.attributes.position.count,6576,'stessi 2192 triangoli dell’arena v0.96');
+assert.equal(g.attributes.position.count,5736,'1912 triangoli di arena con tavolo attrezzato e sedute');
 assert.deepEqual([m.map.image.width,m.map.image.height],[1024,1024],'stesso atlante 1024²');
 assert.equal(m.forceSinglePass,true,'nessun secondo passaggio delle superfici doppie');
 assert.equal(m.side,THREE.DoubleSide);
@@ -34,8 +34,8 @@ for(const nome of ['position','normal','uv','aRettangolo']){
   hash.update(nome); hash.update(Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength));
 }
 const sha256=hash.digest('hex');
-assert.equal(sha256,'bdd959321604ac373f48d6ef5838530d899db910f8b499eef097680d5c1659a7',
-  'posizioni, normali, UV e rettangoli identici alla base 104e458');
+assert.equal(sha256,'4af06bf22aac7ccbd2a8d48f584629288503f75288c65f313945676d5136f4bd',
+  'posizioni, normali, UV e rettangoli verificati con attrezzatura della giuria v2.30');
 
 const f=g.getAttribute('aFinitura'), rettangoli=g.getAttribute('aRettangolo'), tessere=new Map();
 assert.equal(f.itemSize,2,'un esponente e una intensità per vertice');
@@ -82,7 +82,7 @@ assert.match(shader.fragmentShader,/material\.specularShininess\+=bagnato\*/, 'l
 assert.deepEqual(shader.uniforms.uVascaArena.value.toArray(),[15,12.5],'la fascia bagnata parte dal limite fisico della vasca');
 
 const nuovaScena=new THREE.Scene(),conPacchetto=creaArena(nuovaScena,15,12.5,{pubblicoPacchetto:true});
-assert.equal(conPacchetto.geometry.attributes.position.count/3,1772,'v097: 1804 meno32tri dei sedili nelle file vuote davanti alle gambe; pubblico e arbitri statici rimossi');
+assert.equal(conPacchetto.geometry.attributes.position.count/3,1492,'arbitri e pubblico animati esterni alla mesh del tavolo e delle tribune');
 assert.equal(nuovaScena.children.length,1,'gradoni e sedute adattate restano fusi nella stessa mesh');
 const gradoni=conPacchetto.geometry.attributes;
 const pedate=[];
@@ -152,7 +152,7 @@ conPacchetto.userData.mostraStruttura(false,false);
 assert.equal(arenaGioco.index,null,'arena originale ripristinata');
 conPacchetto.geometry.dispose();conPacchetto.material.map.dispose();conPacchetto.material.dispose();
 g.dispose(); m.map.dispose(); m.dispose();
-console.log(`OK: arena 1 mesh / 2192 triangoli / atlante 1024²; ${tessere.size} tessere con finitura; buffer SHA256 ${sha256}; hook Phong compatibile.`);
+console.log(`OK: arena 1 mesh / 1912 triangoli / atlante 1024²; ${tessere.size} tessere con finitura; buffer SHA256 ${sha256}; hook Phong compatibile.`);
 
 // I terminali dei cavi devono raggiungersi, anche dove i rulli cambiano colore.
 const { HL, HW, GW, LARGHEZZA_POZZETTO }=await import('../src/costanti.js');

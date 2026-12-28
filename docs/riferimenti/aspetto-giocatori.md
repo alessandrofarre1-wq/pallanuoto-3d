@@ -1,5 +1,7 @@
 # Aspetto dei giocatori dal database — audit e piano (13 novembre 2026)
 
+La [verifica della v2.32](../verifiche/v232/README.md) aggiorna i conteggi delle rose e documenta come si disegnano volto, iride, sopracciglia e spalle in partita e in panchina.
+
 Stato: **FATTO nella v0.36** (ok di Ale; decisioni: foto ufficiali ammesse per capelli e barba; pelle e capelli mancanti scelti
 per nazionalità; occhi salvati ma non disegnati; dove ci sono altezza e peso veri si usano quelli). Realizzazione: `src/aspetto.js`
 (profilo, generatore con seme = id + versione, doppioni nella squadra), dati documentati in `src/dati/rose-db.json` (campo `aspetto`

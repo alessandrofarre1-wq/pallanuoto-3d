@@ -161,7 +161,10 @@ try{
     T.startAct(D.c,'pass',.08,()=>T.doPass(D.c,D.p),[D.p.x,D.p.z]);
     for(let i=0;i<150&&B.holder!==D.p;i++)D.step();
     need(B.holder===D.p&&G.passaggi===1,'passaggio e ricezione calcolati dalla fisica');
-    S.setCtrl(D.p);const old={num:D.p.num,name:D.p.name,hash:D.hash(D.p.mesh.corpo.texNum)};
+    S.setCtrl(D.p);
+    const formaAtleta=()=>['uFormaAtleta','uFisicoAtleta','uSopracciglia','uTintaSopracciglia','uIride']
+      .flatMap(nome=>D.p.mesh.corpo.u[nome].value.toArray());
+    const old={num:D.p.num,name:D.p.name,hash:D.hash(D.p.mesh.corpo.texNum),forma:formaAtleta()};
     T.startAct(D.p,'shot',.15,()=>T.doShoot(D.p,.85,false,0));
     for(let i=0;i<160&&S.teams[0].score===0;i++)D.step();
     need(B.inRete&&S.teams[0].score===1&&G.state==='stop','gol reale dal rilascio e dal volo della palla');
@@ -177,6 +180,7 @@ try{
     // Cambio regolamentare immediato dopo gol: stesso corpo, atleta e numero diversi.
     const riserva=S.teams[0].rosa.find(g=>!g.inAcqua&&!g.fuori&&g.ruolo!==0);
     D.H.panchina.chiediCambio(S.teams[0],D.p,riserva,true);D.step(4);
+    need(formaAtleta().some((v,i)=>Math.abs(v-old.forma[i])>.01),'il subentrato assume la sua fisionomia in diretta');
     need(D.p.num!==old.num&&Q.statoReplay()?.fase==='diretta'&&!RG.statoPresentazioneReplay().primoPiano&&D.modo()==='gol','marcatore sostituito: niente primo piano del nuovo entrato, torna la diretta TV');
     let passi=74+D.stepFino(()=>Q.trattieniMondoReplay(),120,'replay a mondo fermo dopo l’esultanza');
     need(Q.statoReplay().fase==='replay'&&Math.abs(Q.statoReplay().eta-Q.TEMPI_REPLAY.diretta)<1/60+1e-9&&RG.statoPresentazioneReplay().sigle===1,'2,4 s: replay preceduto dalla sigla '+JSON.stringify(RG.statoPresentazioneReplay()));
@@ -193,6 +197,7 @@ try{
         // Durante replay il materiale punta alla tela congelata, non a K.texNum.
         const nums=[];D.p.mesh.g.traverse(o=>{if(o.material?.map?.image?.width===128)nums.push(o.material.map);});
         const cap=nums.find(t=>t!==D.p.mesh.corpo.texNum);if(cap){copie++;if(progresso===0)hash=D.hash(cap);}
+        need(formaAtleta().every((v,i)=>Math.abs(v-old.forma[i])<.00001),'il replay ripristina i tratti del marcatore uscito');
         if(progresso===0){ballA=D.W.ball3d.position.toArray();poseA=D.p.mesh.corpo.ossa.manoD.quaternion.toArray();fxA=Array.from(D.W.schiuma.instanceMatrix.array);}
         else{ballB=D.W.ball3d.position.toArray();poseB=D.p.mesh.corpo.ossa.manoD.quaternion.toArray();fxB=Array.from(D.W.schiuma.instanceMatrix.array);}
         need(D.engine()===engine,'engine e RNG fermi anche dentro draw');

@@ -7,6 +7,10 @@ Per tornare dal portiere (v2.33) punta la levetta verso di lui e tocca PASSA: ne
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## Telefono e gamepad davanti alla TV
+
+Sul telefono il touch presenta i comandi disponibili per possesso, contesa e rigori. Il tiro resta caricato mentre il dito è premuto. Un gamepad standard può essere collegato al telefono oppure al browser della TV. Nel menu usa la croce per spostarti, A per scegliere e B per tornare. La perdita del segnale libera i comandi tenuti. Lo scollegamento esplicito mette in pausa la partita sulla TV.
+
 ## Comandi
 - La freccia segue il giocatore selezionato. Il bordo usa le stesse soglie della barra della stamina in alto. È verde oltre il 50%, giallo oltre il 25% e fino al 50%, rosso al 25% o meno.
 - Touch: levetta a sinistra; TIRO toccato e rilasciato = tiro rapido di polso, meno potente (`CARICHE`: dalla v2.26 la palla va dietro la testa anche qui, 0,30 s dalla pressione e almeno 0,24 dopo il rilascio, prima 0,15 e 0,04; il tocco non finta); tenuto = preparazione e finte continue, potenza massima in0,9s, tiro al rilascio anche durante la propria finta. Con il tiro libero fuori dai 6 m (v1.13, alza e tira) TIRO tenuto non finta e oltre 1,15 s veri è controfallo (`ALZA_TIRA`, regolamento). Nessun tiro automatico normale e nessun minigioco di precisione. L’anello del selezionato diventa oro chiaro e il tasto indica PRONTO; nessuna barra sopra l’atleta o barra di potenza. Mira, stanchezza, pressione e abilità restano determinanti.
