@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TONI_PELLE, CAPELLI, BARBE } from '../aspetto.js';
+import { TONI_PELLE, valoriDisegno } from '../aspetto.js';
 import { creaDivisePanchina } from './divise-panchina.js';
 
 // Le sei scocche di ogni panchina sono sul bordo lontano. Il posto interno
@@ -8,7 +8,13 @@ export const PANCA = Object.freeze({ centroX:9.6, zDalBordo:1.8, suolo:.312, pas
 export const xSedia = (lato, i) => lato * PANCA.centroX + (i - 2.5) * PANCA.passo;
 
 const sedieSinistra=[0,1,2,3,4], sedieDestra=[5,4,3,2,1];
-const robustezza={snello:.96,atletico:1,robusto:1.04};
+const aspetti=new WeakMap();
+const neutro=valoriDisegno({skinTone:1,hairColor:'castano',beardStyle:'nessuna',forma:[0,0,0,0]});
+function aspettoPanchina(profilo) {
+  if(!profilo)return neutro;
+  if(!aspetti.has(profilo))aspetti.set(profilo,valoriDisegno(profilo));
+  return aspetti.get(profilo);
+}
 // Al cambio resta libero il posto del riservista già sceso in acqua. Gli
 // altri compagni mantengono la sedia anche se cambia l'ordine nella rosa.
 export function aggiornaSeduti(posti, squadra, comparsa) {
@@ -156,17 +162,20 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
         const sguardo=versoPorta*(.17+.035*((g.num??i)%5));
         const reazione=versoPorta*[.52,.68,-.08,.38,.18][i];
         trasformazione.rotation.y=sguardo+(reazione-sguardo)*(inPiedi+.35*pesi[4]);
-        const larghezza=scala*(robustezza[g.profilo?.bodyBuild]??1);
-        trasformazione.scale.set(larghezza,scala,larghezza);trasformazione.updateMatrix();
+        trasformazione.scale.setScalar(scala);trasformazione.updateMatrix();
         l.mesh.setMatrixAt(n,trasformazione.matrix);
-        const p=g.profilo,portiere=g.ruolo===0;
-        l.tonoNumero.setXYZW(n,...(TONI_PELLE[p?.skinTone]||TONI_PELLE[1]),portiere?-g.num:g.num);
-        l.tratti.setXYZW(n,...(CAPELLI[p?.hairColor]||CAPELLI.castano),BARBE.indexOf(p?.beardStyle));
+        const p=aspettoPanchina(g.profilo),portiere=g.ruolo===0;
+        l.tonoNumero.setXYZW(n,...(p.tono||TONI_PELLE[1]),portiere?-g.num:g.num);
+        l.tratti.setXYZW(n,...p.capelli,p.barba);
+        l.forma.setXYZW(n,...p.forma);l.irideMassa.setXYZW(n,...p.iride,p.gonfia);
+        l.sopracciglia.set(p.sopracciglia,2*n);l.tinteSopracciglia.set(p.tintaSopracciglia,3*n);
+        l.fisici.set(p.fisico,3*n);
         l.atleti[n]=g;l.posti[n]=i;
-        l.mesh.setMorphAt(n,l.posa);
+        l.orienta(n,pesi);l.mesh.setMorphAt(n,l.posa);
       }
     }
     for(const g of gruppi)for(const l of g.lotti)if(l.mesh.count){
+      l.forma.needsUpdate=l.irideMassa.needsUpdate=true;
       l.mesh.visible=true;l.mesh.instanceMatrix.needsUpdate=l.tonoNumero.needsUpdate=l.tratti.needsUpdate=l.mesh.morphTexture.needsUpdate=true;
     }
     return costo;
