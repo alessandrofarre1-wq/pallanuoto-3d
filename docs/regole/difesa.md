@@ -143,6 +143,7 @@ Dal primo video della difesa mandato da Ale il 28/12: la posizione di base di ch
 - **Quando si raddrizza**: l’avversario carica, tira o finta (guardia alta, v2.24), oppure il gioco alza il braccio a murare: in 0,28 s. Se l’avversario gli passa di lato (oltre 1,4 rad, 1,8 se è già disteso) si raddrizza con calma, in 0,6 s. Le anche risalgono in 0,55 s.
 - **Mano e distanza**: le spalle vanno fin dove la mano arriva alla spalla dell’avversario (da 25 cm indietro a 30 avanti, `sporge`), così non gli finisce addosso.
 - **Si sposta da disteso** finché non parte davvero a nuoto (`nuota`), e si volta al massimo a 3,2 rad/s: i piedi sono a un metro dalle spalle e un giro svelto li farebbe volare.
+- **Le sue braccia passano sopra quelle dell’avversario**, che remano lì davanti (almeno 12 cm fra gli assi). Se l’altro si spinge via di fianco toglie subito le mani e resta un po’ indietro.
 
 Numeri in partita: chi marca il portatore è disteso nell’80% dei fotogrammi circa, con il braccio alto in uno su due. Prova `npm run difesa-distesa`.
 
