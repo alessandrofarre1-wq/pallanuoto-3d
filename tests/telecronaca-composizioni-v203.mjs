@@ -26,11 +26,10 @@ const nomi = json('src/telecronaca/dati/nomi-audio-v121.json'), nomiInterpretati
 const catalog = json('src/telecronaca/dati/frasi-audio-v123.json');
 const diretta = json('src/telecronaca/dati/diretta207.json'), bordovasca = json('src/telecronaca/dati/bordovasca.json');
 const azioni = json('src/telecronaca/dati/azioni-live218.json'), bordocampo = json('src/telecronaca/dati/diretta-estesa218.json');
-const nomiConAzione = json('src/telecronaca/dati/nomi-e-azioni.json');
-const azioniDecisive = json('src/telecronaca/dati/azioni-decisive.json');
+import { azioniDecisive, nomiConAzione, vociSquadre } from '../src/telecronaca/dati/voci-di-gara.js';
 const raccordi = existsSync(new URL('../src/telecronaca/dati/raccordi218.json',import.meta.url)) ? json('src/telecronaca/dati/raccordi218.json') : undefined;
 const perId = new Map();
-for (const c of [...manifest.clips, ...nomi.clips, ...nomiInterpretati.clips, ...nomiConAzione.clips, ...diretta.clips, ...bordovasca.clips, ...azioni.clips, ...bordocampo.clips, ...raccordi?.clips || [], ...azioniDecisive.clips]) {
+for (const c of [...manifest.clips, ...nomi.clips, ...nomiInterpretati.clips, ...nomiConAzione.clips, ...diretta.clips, ...bordovasca.clips, ...azioni.clips, ...bordocampo.clips, ...raccordi?.clips || [], ...azioniDecisive.clips, ...vociSquadre.clips]) {
   const bytes=readFileSync(new URL('../public/' + c.url.replace(/^\//, ''), import.meta.url));
   assert.equal(bytes.length,c.bytes,c.id);
   perId.set(c.phraseId,Math.round(measureMp3Frames(bytes,c.id).duration*1000));
@@ -56,7 +55,7 @@ assert.ok(pausaFraIncisioni(voce, { ...voce, kind: 'player_name' }) < pausaFraIn
 assert.ok(pausaFraIncisioni(analista, analista) > pausaFraIncisioni(voce, voce));
 const campione = (codice, id) => `${codice}:${id}`;
 function verificaIncontro(teams, completo) {
-  const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, nomi, nomiInterpretati, nomiConAzione, teams }).phrases);
+  const frasi = applicaCurazione(catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, nomi, nomiInterpretati, nomiConAzione, vociSquadre, teams }).phrases);
   if(completo)certificatore=verificaRepertorio(frasi,durata,regia);
   const alternative = indiceComposizioni(frasi), componi = creaCompositore(frasi);
   const partita = new Set(), controlli = new Set();
@@ -71,6 +70,7 @@ function verificaIncontro(teams, completo) {
     subscribeAnnouncements: f => { notifica = f; return () => {}; }, onDebug: e => { if (e.reason === 'adapter-error') errori.push(e.message); } });
   let primaCoppia = false;
   function conta(tipo, soloNome = false) {
+    assert.deepEqual(errori, [], 'osservazione dell’evento ' + tipo);
     assert.equal(corrente?.type, tipo);
     if(completo)certificatore.registra(corrente);
     if (soloRepertorio) { controlli.add(tipo); return; }
@@ -174,7 +174,9 @@ function verificaIncontro(teams, completo) {
         state.ball = { state: 'dead', inGoal: true, shot: { ...shot, bounced: gesto === 'polso' || gesto === 'torsione',
           goalkeeperTouch: i % 3 === 0, defenderTouch: i % 3 === 1 } };
         state.state = 'goal'; state.phase = 'pause'; state.score[team]++;
-        notifica('gol', null, { squadra: { idx: team } }); conta(corrente.type);
+        notifica('gol', null, { squadra: { idx: team } });
+        assert.ok(corrente.facts.includes('goal.confirmed'), 'gol confermato sul ' + state.score.join('-'));
+        conta(corrente.type);
         state.phase = 'replay'; state.replay = { phase: 'replay', id: i + 1, remainingMs: 7500 };
         observer.poll(); conta('replay');
         state.replay = null; state.state = 'play'; state.phase = 'live';

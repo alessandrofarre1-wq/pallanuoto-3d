@@ -2,6 +2,7 @@ import {inZonaCentrale} from '../attesa-tribuna.js';
 import {situazioneNumerica} from '../situazione-numerica.js';
 import { ascoltaSegnali } from './segnali.js';
 import { frozen, snapshotPlayer } from './contesto.js';
+import { identitaSquadreEvento } from './squadre-in-diretta.js';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const teamOf=(s,i)=>s.teams.find(t=>t.idx===i);
@@ -134,6 +135,7 @@ function technicalShotFacts(shot,shooter){
 export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onReplaySkipped=()=>{},now=()=>performance.now(),
   readState=()=>null,subscribeAnnouncements=()=>()=>{},onDebug=()=>{}}={}){
   let state=null,sequence=0,disposed=false,fullHistory=false,previousScore=null;
+  let ultimoTiroSulLegno=null;
   let lastShot=null,lastPass=null,lastGoal=null,pendingSave=null,runTeam=null,run=0,maxMargins=[0,0];
   let lastReplay=null,ended=false,shotWarningPossession=null;
   let observedPossession=null,confirmedPasses=0,observedPeriod=null;
@@ -144,18 +146,22 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
   const report=(reason,detail={})=>{try{onDebug({reason,...detail});}catch(e){ /* observer isolation */ }};
   const safe=f=>(...args)=>{if(disposed)return;try{return f(...args);}catch(e){report('adapter-error',{message:String(e)});}};
   function read(){
-    const snapshot=readState();
-    if(!snapshot)return null;
+    const lettura=readState();
+    if(!lettura)return null;
+    // Anche i lettori che precedono il flag esplicito forniscono i due risultati.
+    const noto=lettura.regulationScoreKnown!==false && Array.isArray(lettura.score)
+      && lettura.score.length===2 && lettura.score.every(n=>Number.isSafeInteger(n)&&n>=0);
+    const snapshot=lettura.regulationScoreKnown===noto?lettura:{...lettura,regulationScoreKnown:noto};
     if(state?.matchId!==snapshot.matchId){
       fullHistory=snapshot.period===1&&snapshot.gameTime<=0.01&&snapshot.score.length===2&&snapshot.score.every(n=>n===0);
       superioritaViste=[0,0];superioritaAperte.clear();
-      previousScore=snapshot.score.slice();lastShot=null;lastPass=null;lastGoal=null;pendingSave=null;
+      previousScore=snapshot.regulationScoreKnown?snapshot.score.slice():null;ultimoTiroSulLegno=null;lastShot=null;lastPass=null;lastGoal=null;pendingSave=null;
       runTeam=null;run=0;maxMargins=[0,0];lastReplay=null;ended=false;shotWarningPossession=null;sequence=0;
       observedPossession=null;confirmedPasses=0;observedPeriod=null;
       ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;ultimaSquadraAvanti=null;massimoScartoDalPari=0;
       observedAnnouncements=new WeakSet();lastShootoutMiss=null;
     }
-    if(snapshot.regulationScoreKnown===false)fullHistory=false;
+    if(snapshot.regulationScoreKnown===false){fullHistory=false;previousScore=null;}
     for (const [id, occasione] of superioritaAperte) {
       if (occasione.periodo !== snapshot.period || !same(occasione.punteggio,snapshot.score)) superioritaAperte.delete(id);
       else if (snapshot.possession === occasione.difesa) occasione.recuperata = true;
@@ -191,7 +197,8 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     if(!state)return;
     const t=teamOf(state,team),roles={actor:nameOf(actor),shooter:nameOf(shooter),receiver:nameOf(receiver),goalkeeper:nameOf(goalkeeper)};
     const subjectIds={actor:actor?.identity??null,shooter:shooter?.identity??null,
-      receiver:receiver?.identity??null,goalkeeper:goalkeeper?.identity??null};
+      receiver:receiver?.identity??null,goalkeeper:goalkeeper?.identity??null,
+      ...identitaSquadreEvento(type,t,t ? teamOf(state,1-t.idx) : null,facts)};
     const phaseScore=state.shootout?.score||state.score;
     const vars={team:t?.name,player:roles.actor,receiver:roles.receiver,goalkeeper:roles.goalkeeper,
       score:scoreText(phaseScore),period:state.period,seconds_left:Math.ceil(state.clock),shot_clock:Math.ceil(state.shotClock),...variables};
@@ -377,7 +384,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     const team=n.squadra?.idx;
     if(team!==0&&team!==1)return;
     const after=state.score,before=after.slice();before[team]--;
-    const coherent=previousScore&&same(before,previousScore);
+    const coherent=state.regulationScoreKnown&&previousScore&&same(before,previousScore);
     if(!coherent)fullHistory=false;
     const current=state.ball.shot,shot=matchingShot(team,before);
     const underRaisedArm=!!shot && current.underRaisedArm===true && state.ball.inGoal;
@@ -397,10 +404,10 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       else if(oldMargin===0&&margin>0){type='lead_change';facts.push('score.scoringTeamNotLeadingBefore','score.scoringTeamLeadingAfter');}
       else if(oldMargin<0&&margin<0){type='deficit_reduced';facts.push('score.teamWasTrailing','score.teamStillTrailingBySmallerMargin');}
       if(oldMargin>0&&margin>oldMargin)facts.push('lead_extended');
+      // Due tabelloni validi e un gol notificato bastano per leggere il risultato.
+      // Serie, rimonte e massimi richiedono anche la storia dall'inizio della gara.
+      if(!state.shootout&&after[team]>0)facts.push(`score.afterForScorer.${after[team]}-${after[1-team]}`);
       if(fullHistory&&!state.shootout){
-        if(after.length===2 && after.every(n=>Number.isSafeInteger(n)&&n>=0) && after[team]>0){
-          facts.push(`score.afterForScorer.${after[team]}-${after[1-team]}`);
-        }
         if(margin===0){
           if(massimoScartoDalPari>=2)facts.push('score.levelAfterMultiGoalDeficit');
           massimoScartoDalPari=0;
@@ -427,7 +434,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     // Il referto aggiorna i totali prima dell'annuncio del gol. Le percentuali
     // riguardano la squadra che ha appena segnato e soltanto la partita corrente.
     if(coherent && !state.shootout && state.regulationScoreKnown && shot){
-      const linea=state.stats[team];
+      const linea=state.stats?.[team];
       const superiorita=shot.shot.actionType==='superiorita';
       const rigore=shot.shot.penalty && shot.shot.actionType==='rigore';
       if(linea && (superiorita || rigore)){
@@ -445,7 +452,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       alternativeTypes=type==='goal'?['goal']:[type,'goal'];
       type='penalty_goal';
     }
-    pendingSave=null;previousScore=after.slice();
+    pendingSave=null;previousScore=state.regulationScoreKnown?after.slice():null;
     state=frozen({...state,fullHistory});onContext(state);
     const event=emit(type,{actor,shooter:actor,team,priority:100,ttl:9000,chainId:shot?.chainId,shot:frozenShot,
       alternativeTypes,facts,
@@ -495,8 +502,10 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     }
     if(tipo==='parata'&&n.titolo==='Muro!'&&verifiedActor&&!actor.isGK){
       secondaPalla=null;
-      return observed('block',{actor,team,ttl:1100,priority:40,
-        facts:['shot.defenderContactConfirmed','contact.playerIsOutfieldDefender','contact.actualDefenderHandOrArmContact']});
+      const tiro=matchingShot(1-team);
+      return observed('block',{actor,team,shooter:tiro?.shooter,shot:tiro?.shot,chainId:tiro?.chainId,ttl:1100,priority:40,
+        facts:['shot.defenderContactConfirmed','contact.playerIsOutfieldDefender','contact.actualDefenderHandOrArmContact',
+          ...(tiro?.costruzione||[]),...technicalShotFacts(tiro?.shot,tiro?.shooter)]});
     }
     if(tipo==='possesso'&&n.titolo==="Tempo d'azione scaduto"&&verifiedTeam&&!state.shootout){
       return observed('shot_clock_violation',{team,ttl:2500,priority:50,
@@ -507,8 +516,18 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
         facts:['restart.cornerAwardedConfirmed','restart.teamVerified']});
       if(n.titolo==='Palla fuori')return observed('throw_in',{team,ttl:2500,priority:50,
         facts:['restart.ballOutConfirmed','restart.teamVerified']});
-      if(['Rimessa dal portiere','Fuori! Rimessa dal portiere'].includes(n.titolo))return observed('goalkeeper_restart',{team,ttl:2500,priority:50,
-        facts:['restart.goalkeeperThrowAwardedConfirmed','restart.teamVerified']});
+      if(['Rimessa dal portiere','Fuori! Rimessa dal portiere'].includes(n.titolo)){
+        const tiro=matchingShot(1-team), arrivo=state.ball.shot;
+        if(n.titolo==='Fuori! Rimessa dal portiere' && !observedAnnouncements.has(n) && tiro?.shooter.identity
+            && state.ball.fromShot && !arrivo.goalkeeperTouch && !arrivo.defenderTouch && ultimoTiroSulLegno!==tiro){
+          emit('shot_wide',{actor:tiro.shooter,shooter:tiro.shooter,team:tiro.shooter.team,chainId:tiro.chainId,
+            shot:tiro.shot,ttl:2400,priority:65,facts:['shot.finalOutcomeOutsideGoalFrame','shot.finalOutcomeResolved',
+              ...tiro.costruzione,...technicalShotFacts(tiro.shot,tiro.shooter)]});
+          lastShot=null;
+        }
+        return observed('goalkeeper_restart',{team,ttl:2500,priority:50,
+          facts:['restart.goalkeeperThrowAwardedConfirmed','restart.teamVerified']});
+      }
     }
     if(tipo==='info'&&n.titolo==='Cambio'&&verifiedTeam){
       // The native message has no outgoing/entering profile snapshots. Its
@@ -558,11 +577,13 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       if(n.extra?.esitoConfermato||!pendingSave.rebound)resolveSave();
     }else if(tipo==='legno'&&['Palo!','Traversa!'].includes(n.titolo)){
       const tiro=matchingShot(lastShot?.shooter.team);
+      const autore=tiro?.shooter.identity && actor?.identity===tiro.shooter.identity ? tiro : null;
+      if(tiro)ultimoTiroSulLegno=tiro;
       if(tiro && state.phase==='live' && state.state==='play' && !state.shootout && !tiro.shot.penalty){
         secondaPalla={tiro,fatto:n.titolo==='Palo!'?'shot.secondChanceAfterPost':'shot.secondChanceAfterCrossbar'};
       }
-      emit(n.titolo==='Palo!'?'post':'crossbar',{actor:lastShot?.shooter,team:lastShot?.shooter.team,ttl:1800,chainId:lastShot?.chainId,
-        facts:['shot.actualGoalFrameContact','contact.correctGoalFramePart']});
+      emit(n.titolo==='Palo!'?'post':'crossbar',{actor,shooter:autore?.shooter,team,ttl:1800,chainId:tiro?.chainId,
+        facts:['shot.actualGoalFrameContact','contact.correctGoalFramePart',...(autore?.costruzione||[]),...technicalShotFacts(autore?.shot,autore?.shooter)]});
     }else if(tipo==='espulsione'&&actor){
       if (observedAnnouncements.has(n)) return;
       observedAnnouncements.add(n);
@@ -630,8 +651,9 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     read();
     if(!state)return;
     if(previous?.matchId===state.matchId&&!same(previous.score,state.score)&&!same(previousScore,state.score)){
-      fullHistory=false;previousScore=state.score.slice();state=frozen({...state,fullHistory});
+      fullHistory=false;previousScore=state.regulationScoreKnown?state.score.slice():null;state=frozen({...state,fullHistory});
     }
+    if(!previousScore&&state.regulationScoreKnown)previousScore=state.score.slice();
     if(pendingSave){
       if(!same(pendingSave.score,state.score))pendingSave=null;
       else if(['held','dead'].includes(state.ball.state))resolveSave();

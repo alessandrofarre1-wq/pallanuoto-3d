@@ -1,6 +1,6 @@
 // Archivio compresso preparato esplicitamente: nessuna apertura alla factory.
 // Il limite è condiviso da tutte le istanze che usano lo stesso database.
-export const MAX_PERSISTENT_AUDIO_BYTES=128*1024*1024;
+export const MAX_PERSISTENT_AUDIO_BYTES=192*1024*1024;
 const ENTRIES='clips',META='meta',TOTALS='totals';
 const storeError=(reason,name='Error')=>Object.assign(new Error(reason),{name});
 
@@ -80,12 +80,12 @@ export function createCommentaryAudioStore({
       };
     });
   }
-  async function put(identity,bytes){
+  async function put(identity,bytes,protectedKeys){
     check();
     validKey(identity);
     if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<=0)throw storeError('invalid-audio-store-buffer');
     if(bytes.byteLength>budget)return false;
-    return transaction('readwrite',(tx,setResult,abort)=>{
+    const salva=(quotaBrowser=false)=>transaction('readwrite',(tx,setResult,abort)=>{
       const entries=tx.objectStore(ENTRIES),meta=tx.objectStore(META);
       const existing=entries.get(identity),current=meta.get(TOTALS);
       let gotEntry=false,gotTotals=false;
@@ -98,15 +98,52 @@ export function createCommentaryAudioStore({
             if(validRecord(record).size!==bytes.byteLength)throw storeError('audio-store-key-conflict');
             setResult(true);return;
           }
-          if(used.bytes+bytes.byteLength>budget){setResult(false);return;}
-          entries.put({key:identity,bytes,size:bytes.byteLength});
-          meta.put({key:TOTALS,bytes:used.bytes+bytes.byteLength,clips:used.clips+1});
-          setResult(true);
+          const write=()=>{
+            entries.put({key:identity,bytes,size:bytes.byteLength});
+            meta.put({key:TOTALS,bytes:used.bytes+bytes.byteLength,clips:used.clips+1});
+            setResult(true);
+          };
+          if(!quotaBrowser&&used.bytes+bytes.byteLength<=budget){write();return;}
+          if(!protectedKeys){setResult(false);return;}
+          const retain=protectedKeys();
+          const keys=entries.getAllKeys();
+          keys.onsuccess=()=>{
+            const obsolete=keys.result.filter(key=>!retain.has(key));
+            if(!obsolete.length){setResult(false);return;}
+            // Si leggono i valori vecchi uno per volta: nessuna copia in RAM
+            // dell'archivio audio. Corpi e totali cambiano nella stessa transazione.
+            const reserve=Math.min(budget,Math.max(bytes.byteLength,4*1024*1024));
+            let index=0,freed=0;
+            function removeNext(){
+              if(index>=obsolete.length || freed>=reserve){
+                if(used.bytes+bytes.byteLength<=budget)write();
+                else {meta.put({key:TOTALS,bytes:used.bytes,clips:used.clips});setResult(false);}
+                return;
+              }
+              const key=obsolete[index++],read=entries.get(key);
+              read.onsuccess=()=>{
+                try{
+                  const size=validRecord(read.result).size;
+                  entries.delete(key);used.bytes-=size;used.clips--;freed+=size;
+                  removeNext();
+                }catch(error){abort(error);}
+              };
+            }
+            removeNext();
+          };
         }catch(error){abort(error);}
       };
       existing.onsuccess=()=>{gotEntry=true;save();};
       current.onsuccess=()=>{gotTotals=true;save();};
     });
+    try{return await salva();}
+    catch(error){
+      if(error.name!=='QuotaExceededError'||!protectedKeys)throw error;
+      // La quota reale del browser può essere inferiore al nostro limite.
+      // Se possibile si sostituiscono le voci inattive nella stessa transazione.
+      if(await salva(true))return true;
+      throw error;
+    }
   }
   function close(){
     if(closed)return;

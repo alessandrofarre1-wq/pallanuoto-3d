@@ -1,6 +1,7 @@
 import { convocatiNomi, creaFrasiNomi, usaCompagno } from './nomi.js';
 import { dettagliDiEsito } from './letture-esito.js';
 import { selezionaSchede } from './storico.js';
+import { catalogoVociSquadre, preparaVociDelleSquadre } from './squadre-in-diretta.js';
 
 export const chiaveRosa = teams => JSON.stringify([
   (teams || []).map(t => t?.codice || t?.code || t?.short || '').sort(), convocatiNomi(teams).map(p => p.identity).sort(),
@@ -11,6 +12,14 @@ export const chiaveRosa = teams => JSON.stringify([
 // e nomi dei convocati. La coda di quattro richieste vive in audio.prepare().
 const primiEventi = ['period_start', 'goal', 'save', 'shot', 'sprint_won', 'pass', 'player_name',
   'equalizer', 'lead_change', 'ordinary_foul', 'exclusion', 'historical_note'];
+
+// Il turno indica quale giocatore di movimento coinvolgere per primo fra i
+// titolari convocati. Per i portieri si prende sempre il primo disponibile.
+const esitiNominativiInVasca = new Map([
+  ['presa_nominale', 0], ['fuori_nominale', 0], ['respinta_nominale', 0],
+  ['legno_nominale', 1], ['esclusione_nominale', 2], ['rigore_parato_nominale', 0],
+  ['serie_parata_nominale', 0],
+]);
 
 // Le due rose si alternano anche se hanno lunghezze diverse. La stessa
 // persona passa da club a nazionale conservando la propria registrazione.
@@ -33,10 +42,57 @@ function primeVociDiRosa(nomi, teams) {
     for (const rosa of squadre) if (rosa[i]) ordine.push(rosa[i]);
   }
   const file = mappa => [...new Set(ordine.map(id => mappa.get(id)).filter(Boolean))];
-  return { ricevitori: file(ricezioni), esiti: [...file(parate), ...file(gol)] };
+  const supplementari = [];
+  for (const [lettura, turno] of esitiNominativiInVasca) {
+    // I rigori di spareggio si preparano con il resto della rosa, dopo le
+    // prime azioni disponibili durante i tempi regolamentari.
+    if (lettura === 'serie_parata_nominale') continue;
+    const perIdentita = new Map(nomi.filter(p => p.delivery === lettura).map(p => [p.subject.id, p.clipId]));
+    const movimento = ['fuori_nominale', 'legno_nominale', 'esclusione_nominale'].includes(lettura);
+    for (const rosa of squadre.slice(0, 2)) {
+      const candidati = rosa.filter(id => perIdentita.has(id) && (!movimento || !parate.has(id)));
+      if (candidati.length) supplementari.push(perIdentita.get(candidati[turno % candidati.length]));
+    }
+  }
+  return { supplementari, ricevitori: file(ricezioni), esiti: [...file(parate), ...file(gol)] };
 }
 
-function alternaRegistrazioni(clips, dettagli, squadreDeiNomi, { ricevitori, esiti }, passaggioDiretta) {
+function alternaRegistrazioni(clips, dettagli, squadreDeiNomi, priorita, passaggioDiretta) {
+  const ordinari = [], nuove = [];
+  for (const clip of clips) (esitiNominativiInVasca.has(clip.delivery) ? nuove : ordinari).push(clip);
+  const ordine = ordinaRegistrazioni(ordinari, dettagli, squadreDeiNomi, { ...priorita, espulsi: [] }, passaggioDiretta);
+  if (!nuove.length) return ordine;
+  const perId = new Map(nuove.map(c => [c.phraseId || c.id, c]));
+  const pronte = [...new Set(priorita.supplementari)].map(id => perId.get(id)).filter(Boolean);
+  const giaPronte = new Set(pronte);
+  // Alterna il tipo di esito e la squadra anche nei successivi download.
+  const gruppi = new Map();
+  for (const clip of nuove) {
+    if (giaPronte.has(clip)) continue;
+    const squadra = squadreDeiNomi.get(clip.phraseId || clip.id);
+    const chiave = squadra + ':' + clip.delivery;
+    if (!gruppi.has(chiave)) gruppi.set(chiave, []);
+    gruppi.get(chiave).push(clip);
+  }
+  for (let giro = 0, presenti = true; presenti; giro++) {
+    presenti = false;
+    for (const gruppo of gruppi.values()) if (gruppo[giro]) {
+      pronte.push(gruppo[giro]);
+      presenti = true;
+    }
+  }
+  // I primi passaggi, gol e parate conservano esattamente il loro ordine.
+  // Dopo i primi 120 entrano gli esiti di entrambe le rose, uno ogni quattro file ordinari.
+  const insieme = [];
+  let prossimo = 0;
+  for (const [i, clip] of ordine.entries()) {
+    if (i >= 120 && (i - 120) % 4 === 0 && prossimo < pronte.length) insieme.push(pronte[prossimo++]);
+    insieme.push(clip);
+  }
+  return insieme.concat(pronte.slice(prossimo));
+}
+
+function ordinaRegistrazioni(clips, dettagli, squadreDeiNomi, { ricevitori, esiti }, passaggioDiretta) {
   const gruppi = new Map();
   for (const clip of clips) {
     const nome = squadreDeiNomi.get(clip.phraseId || clip.id);
@@ -104,10 +160,11 @@ function alternaRegistrazioni(clips, dettagli, squadreDeiNomi, { ricevitori, esi
 
 // Il catalogo editoriale non abilita audio senza una registrazione esatta.
 // I nomi caricati appartengono soltanto ai convocati delle due squadre attuali.
-export function catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, nomi, nomiInterpretati, nomiConAzione, teams, schedeStoriche, audioStorico, nazionali, club, leggende, al } = {}) {
+export function catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, vociSquadre, nomi, nomiInterpretati, nomiConAzione, teams, schedeStoriche, audioStorico, nazionali, club, leggende, al } = {}) {
+  const squadreInGara = catalogoVociSquadre(vociSquadre, teams);
   const registrazioni = [...manifest?.clips || [], ...diretta?.clips || [], ...bordovasca?.clips || [], ...azioni?.clips || [], ...bordocampo?.clips || [], ...raccordi?.clips || [], ...azioniDecisive?.clips || []];
-  const frasiDiretta = [...diretta?.phrases || [], ...bordovasca?.phrases || [], ...azioni?.phrases || [], ...bordocampo?.phrases || [], ...raccordi?.phrases || [], ...azioniDecisive?.phrases || []];
-  const keys = new Set(registrazioni.map(c => JSON.stringify([c.phraseId, c.speaker, c.text])));
+  const frasiDiretta = [...diretta?.phrases || [], ...bordovasca?.phrases || [], ...azioni?.phrases || [], ...bordocampo?.phrases || [], ...raccordi?.phrases || [], ...azioniDecisive?.phrases || [], ...squadreInGara.phrases];
+  const keys = new Set([...registrazioni, ...squadreInGara.clips].map(c => JSON.stringify([c.phraseId, c.speaker, c.text])));
   const general = [...catalog?.phrases || [], ...frasiDiretta].filter(p => p.mode !== 'disabled' && keys.has(JSON.stringify([p.id, p.speaker, p.text])));
   const nameClips = [...nomi?.clips || [], ...nomiInterpretati?.clips || [], ...nomiConAzione?.clips || []];
   const names = creaFrasiNomi({ manifest: { clips: nameClips }, teams });
@@ -119,5 +176,5 @@ export function catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni
   const squadreDeiNomi = new Map(names.map(p => [p.clipId, p.subject.id.split(':')[0]]));
   const passaggioDiretta = diretta?.clips?.find(c => c.event === 'pass' && c.speaker === 'play_by_play' && !usaCompagno(c));
   const clips = alternaRegistrazioni([...registrazioni, ...storie.clips, ...recordings], dettagli, squadreDeiNomi, primeVociDiRosa(names, teams), passaggioDiretta);
-  return { phrases: [...general, ...dettagliDiEsito(general), ...names], storiche: storie.storiche, manifest: { ...manifest, clips }, rosterKey: chiaveRosa(teams) };
+  return { phrases: [...general, ...dettagliDiEsito(general), ...names], storiche: storie.storiche, manifest: { ...manifest, clips: preparaVociDelleSquadre([...clips, ...squadreInGara.clips],squadreInGara.clips) }, rosterKey: chiaveRosa(teams) };
 }

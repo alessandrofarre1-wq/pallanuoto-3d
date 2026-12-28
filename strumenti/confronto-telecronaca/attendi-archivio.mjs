@@ -5,10 +5,11 @@ export async function attendiArchivio(page, rosterKey = null) {
   try {
     for (;;) {
       const avanzamento = await page.waitForFunction(({ chiave, precedente }) => {
-        const { rosterKey, audio } = window.__pallanuoto.telecronaca.getDebug();
+        const { rosterKey, audio, punteggiInAttesa } = window.__pallanuoto.telecronaca.getDebug();
         if (!audio || chiave && rosterKey !== chiave) return false;
-        if (audio.prepared || rosterKey !== precedente.roster || audio.availableClips !== precedente.disponibili) {
-          return { pronto: audio.prepared, roster: rosterKey, disponibili: audio.availableClips };
+        const pronto = audio.complete && !audio.preparing && !punteggiInAttesa;
+        if (pronto || rosterKey !== precedente.roster || audio.availableClips !== precedente.disponibili) {
+          return { pronto, roster: rosterKey, disponibili: audio.availableClips };
         }
         return false;
       }, { chiave: rosterKey, precedente }, { timeout: 150000, polling: 1000 });
@@ -17,7 +18,7 @@ export async function attendiArchivio(page, rosterKey = null) {
       if (precedente.pronto) return;
     }
   } catch (error) {
-    const { audio, errors } = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
-    throw new Error(`Preparazione archivio: ${JSON.stringify({ audio, errors })}`, { cause: error });
+    const { audio, errors, punteggiInAttesa, rosterKey: ultimaRosa } = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
+    throw new Error(`Preparazione archivio: ${JSON.stringify({ roster: ultimaRosa, punteggiInAttesa, audio, errors })}`, { cause: error });
   }
 }

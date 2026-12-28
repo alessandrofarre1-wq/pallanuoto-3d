@@ -26,10 +26,13 @@ const { LEGGENDE } = await import(pathToFileURL(join(root, 'src/dati/leggende.js
 const righe = createInterface({ input: createReadStream(traccia).pipe(createGunzip()) })[Symbol.asyncIterator]();
 const { value: prima } = await righe.next();
 const info = JSON.parse(prima);
+const attuali = existsSync(join(base, 'dati/voci-di-gara.js')) ? await codice('dati/voci-di-gara') : {
+  azioniDecisive: opzionale('azioni-decisive'), nomiConAzione: opzionale('nomi-e-azioni'),
+};
 const archivio = catalogoPartita({
   catalog: dati('frasi-audio-v123'), manifest: dati('audio-v123'), diretta: dati('diretta207'), bordovasca: dati('bordovasca'),
-  azioni: opzionale('azioni-live218'), azioniDecisive: opzionale('azioni-decisive'), bordocampo: opzionale('diretta-estesa218'), raccordi: opzionale('raccordi218'),
-  nomi: dati('nomi-audio-v121'), nomiConAzione: opzionale('nomi-e-azioni'), nomiInterpretati: dati('nomi-interpretati'), teams: info.teams,
+  azioni: opzionale('azioni-live218'), ...attuali, bordocampo: opzionale('diretta-estesa218'), raccordi: opzionale('raccordi218'),
+  nomi: dati('nomi-audio-v121'), nomiInterpretati: dati('nomi-interpretati'), teams: info.teams,
   schedeStoriche: dati('schede-storiche'), audioStorico: dati('audio-storico'), leggende: LEGGENDE,
   nazionali: json(join(root, 'src/dati/squadre.json')).squadre.map(s => s.codice),
   club: json(join(root, 'src/dati/club.json')).club.map(s => s.codice),
@@ -117,7 +120,7 @@ for await (const riga of righe) {
 }
 engine.dispose();
 const frequenze = new Map();
-const nuovi = new Set([opzionale('azioni-decisive'), opzionale('nomi-e-azioni'), opzionale('azioni-live218'), opzionale('diretta-estesa218'), opzionale('raccordi218')]
+const nuovi = new Set([attuali.azioniDecisive, attuali.nomiConAzione, attuali.vociSquadre, opzionale('azioni-live218'), opzionale('diretta-estesa218'), opzionale('raccordi218')]
   .flatMap(manifest => manifest?.clips.map(c => c.id) || []));
 const nuoveIncisioni = new Set();
 let conNuoveIncisioni = 0, portieriNominati = 0, tabelloniLetti = 0, dueParti = 0;

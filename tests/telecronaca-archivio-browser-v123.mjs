@@ -51,12 +51,39 @@ try{
   assert.ok(preparation.encodedSourceBytes>12*1024*1024);
   assert.equal(preparation.metrics.maxEncodedBytes,12*1024*1024);
   assert.equal(preparation.metrics.maxDecodedBytes,24*1024*1024);
-  assert.equal(preparation.metrics.maxPersistentBytes,128*1024*1024);
+  assert.equal(preparation.metrics.maxPersistentBytes,192*1024*1024);
   assert.equal(preparation.metrics.complete,true);assert.equal(preparation.metrics.availableClips,preparation.clipCount);
   assert.equal(preparation.metrics.persistentClips,preparation.clipCount);
   assert.equal(preparation.metrics.persistentBytes,preparation.encodedSourceBytes);
   assert.equal(preparation.metrics.storeStatus,'available');assert.equal(preparation.metrics.errors,0);
   assert.ok(preparation.metrics.encodedEvictions>0);assert.equal(preparation.fetches,preparation.clipCount);
+  const cambioRosa=await page.evaluate(async()=>{
+    const {createCommentaryAudio,createCommentaryAudioStore,manifest,playback}=window.__archiveBrowserTest;
+    const [prima,comune,nuova]=manifest.clips;
+    const maxBytes=comune.bytes+Math.max(prima.bytes,nuova.bytes);
+    const databaseName='waterpolo7-roster-eviction';
+    const preparaRosa=async(clips,online)=>{
+      const store=createCommentaryAudioStore({databaseName,maxBytes});let download=0;
+      const audio=createCommentaryAudio({manifest:{...manifest,clips},getContext:()=>playback,rotatingCache:true,encodedStore:store,
+        fetcher:(...args)=>{if(!online)throw Error('download offline durante il cambio rosa');download++;return fetch(...args);}});
+      try{return {metriche:await audio.prepare(),download};}
+      finally{audio.dispose();store.close();}
+    };
+    try{
+      const esordio=await preparaRosa([prima,comune],true);
+      const cambio=await preparaRosa([comune,nuova],true);
+      const riaperta=await preparaRosa([comune,nuova],false);
+      return {download:[esordio.download,cambio.download,riaperta.download],stato:cambio.metriche.storeStatus,
+        complete:riaperta.metriche.complete,persistenti:riaperta.metriche.persistentClips,
+        byte:riaperta.metriche.persistentBytes,attesi:comune.bytes+nuova.bytes};
+    }finally{
+      await new Promise((resolve,reject)=>{const req=indexedDB.deleteDatabase(databaseName);
+        req.onsuccess=resolve;req.onerror=()=>reject(req.error);});
+    }
+  });
+  assert.deepEqual(cambioRosa.download,[2,1,0],'il file comune resta disponibile per la nuova rosa');
+  assert.equal(cambioRosa.stato,'available');assert.equal(cambioRosa.complete,true);
+  assert.equal(cambioRosa.persistenti,2);assert.equal(cambioRosa.byte,cambioRosa.attesi);
   const beforeOffline=requests.length;
   await context.setOffline(true);
   const rotation=await page.evaluate(async()=>{
@@ -72,7 +99,7 @@ try{
       ensure(metrics.peakReservedDecodedBytes<=24*1024*1024,'picco PCM con riserva oltre 24 MiB');
       ensure(metrics.encodedBytes+metrics.decodeInputBytes+metrics.encodedInputBytes<=12*1024*1024,'compressi e input oltre 12 MiB');
       ensure(metrics.peakEncodedBytes<=12*1024*1024,'picco compressi oltre 12 MiB');
-      ensure(metrics.maxPersistentBytes===128*1024*1024&&metrics.persistentBytes<=128*1024*1024,'archivio persistente oltre 128 MiB');
+      ensure(metrics.maxPersistentBytes===192*1024*1024&&metrics.persistentBytes<=192*1024*1024,'archivio persistente oltre 192 MiB');
     };
     const report={method:`${clipCount} MP3 originali, IndexedDB e WebAudio reali; seconda istanza offline, nessuna partita/FPS iPhone.`,
       reused:null,firstPass:null,activePass:null,error:null,final:null};

@@ -24,8 +24,7 @@ const diretta = leggiJSON('../src/telecronaca/dati/diretta207.json');
 const bordovasca = leggiJSON('../src/telecronaca/dati/bordovasca.json');
 const azioni = leggiJSON('../src/telecronaca/dati/azioni-live218.json');
 const bordocampo = leggiJSON('../src/telecronaca/dati/diretta-estesa218.json');
-const nomiConAzione = leggiJSON('../src/telecronaca/dati/nomi-e-azioni.json');
-const azioniDecisive = leggiJSON('../src/telecronaca/dati/azioni-decisive.json');
+import { azioniDecisive, nomiConAzione, vociSquadre } from '../src/telecronaca/dati/voci-di-gara.js';
 const raccordi = leggiJSON('../src/telecronaca/dati/raccordi218.json');
 const nomiInterpretati = leggiJSON('../src/telecronaca/dati/nomi-interpretati.json');
 const storico = { schedeStoriche: leggiJSON('../src/telecronaca/dati/schede-storiche.json'),
@@ -36,9 +35,13 @@ const recorded = frasiRegistrate(phrases, manifest.clips);
 assert.equal(recorded.length, manifest.clips.length, 'ogni registrazione runtime ha una frase intera esatta');
 assert.ok(recorded.every(p => manifest.clips.some(c => c.phraseId === p.id && c.speaker === p.speaker && c.text === p.text)));
 const audioKey = c => JSON.stringify([c.speaker, c.text, c.audioId ?? null]);
+const risultatiRegistrati = new Map(azioniDecisive.phrases.filter(p => p.semanticGroup?.startsWith('gol:punteggio:'))
+  .map(p => [p.id, p.requiredFacts.find(f => f.startsWith('score.afterForScorer.')).slice('score.afterForScorer.'.length)]));
+assert.equal(risultatiRegistrati.size,1210);
+const urlClip = c => new URL(c.url,server.resolvedUrls.local[0]).href;
 const packFor = teams => {
   assert.equal(convocatiNomi(teams).length, 28, 'i convocati delle due nazionali comprendono i28 tra acqua e panchina');
-  const selected = catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, nomi: names, nomiInterpretati, nomiConAzione, teams, ...storico });
+  const selected = catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, nomi: names, nomiInterpretati, nomiConAzione, vociSquadre, teams, ...storico });
   const clips = [...new Map(selected.manifest.clips.map(c => [audioKey(c), c])).values()];
   // Anche con una rete lenta i primi download devono coprire lo scatto e
   // gli esiti, i convocati delle due squadre e i diversi racconti sul passaggio.
@@ -54,7 +57,8 @@ const packFor = teams => {
   assert.equal(clips.length, selected.manifest.clips.length, 'nessun file duplicato nell’ordine dei download');
   assert.ok([...selected.phrases,...selected.storiche].every(p => clips.some(c => audioKey(c) === audioKey(p))),
     'nessun testo privo di registrazione entra nel catalogo attivo');
-  return { ...selected, clips, nameClips: clips.filter(c => c.event === 'player_name'),
+  return { ...selected, clips, base:clips.filter(c => !risultatiRegistrati.has(c.id)),
+    punteggi:clips.filter(c => risultatiRegistrati.has(c.id)), clubClips: clips.filter(c => c.teamCode), nameClips: clips.filter(c => c.event === 'player_name'),
     nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))].sort() };
 };
 const clipCount = new Set(manifest.clips.map(audioKey)).size;
@@ -70,14 +74,14 @@ assert.ok(fs.existsSync(new URL('../dist/index.html', import.meta.url)),
 const server = await preview({ logLevel: 'warn', preview: { host: '127.0.0.1', port: 4391 } });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const results = {}, coldPlays = [];
-const maxDecodedBytes = 24 * 1024 * 1024, maxEncodedBytes = 12 * 1024 * 1024, maxPersistentBytes = 128 * 1024 * 1024;
+const maxDecodedBytes = 24 * 1024 * 1024, maxEncodedBytes = 12 * 1024 * 1024, maxPersistentBytes = 192 * 1024 * 1024;
 function checkCacheBudgets(audio) {
   assert.equal(audio.maxDecodedBytes, maxDecodedBytes); assert.equal(audio.maxEncodedBytes, maxEncodedBytes);
   assert.ok(audio.decodedBytes <= maxDecodedBytes && audio.peakDecodedBytes <= maxDecodedBytes);
   assert.ok(audio.peakReservedDecodedBytes <= maxDecodedBytes, 'anche il decode in corso rientra nei 24 MiB PCM');
   assert.ok(audio.encodedBytes <= maxEncodedBytes && audio.peakEncodedBytes <= maxEncodedBytes, 'compressi e copie temporanee rientrano nei 12 MiB RAM');
   assert.equal(audio.maxPersistentBytes, maxPersistentBytes);
-  assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 128 MiB su disco');
+  assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 192 MiB su disco');
 }
 async function settleAudio(page) {
   // Il clock finto non avanza durante la decodifica reale: la prova attende il
@@ -227,7 +231,10 @@ try {
       await page.evaluate(() => window.__pallanuoto.telecronaca.ready());
       await attendiArchivio(page);
       const activated = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
-      assert.equal(activated.audio.availableClips, selected.clips.length, 'le Opzioni preparano i file compressi e i soli cognomi convocati');
+      assert.equal(activated.audio.manifestClips, selected.clips.length);
+      assert.equal(activated.audio.availableClips, activated.audio.scheduledClips);
+      assert.equal(activated.audio.deferredClips,1210);
+      assert.ok(activated.audio.availableClips >= selected.base.length && activated.audio.availableClips <= selected.base.length+15);
       assert.ok(activated.audio.cachedClips > 0 && activated.audio.cachedClips < activated.audio.availableClips, 'la preparazione decodifica solo una parte del repertorio');
       assert.equal(activated.rosterKey, selected.rosterKey);
       assert.equal(activated.preferences.enabled, true);
@@ -248,26 +255,36 @@ try {
         p95Ms: sortedMs[Math.ceil(sortedMs.length * .95) - 1], maxMs: sortedMs.at(-1), totalMs: samplesMs.reduce((sum, value) => sum + value, 0) };
       await attendiArchivio(page);
       const prepared = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
-      assert.equal(prepared.manifestClips, selected.clips.length); assert.equal(prepared.availableClips, selected.clips.length);
+      assert.equal(prepared.manifestClips, selected.clips.length); assert.equal(prepared.availableClips, prepared.scheduledClips);
+      assert.equal(prepared.deferredClips, 1210);
       assert.ok(prepared.cachedClips > 0 && prepared.cachedClips < prepared.availableClips, 'il repertorio completo non è tenuto tutto in PCM');
       assert.equal(prepared.errors, 0); assert.equal(prepared.decodeSampleRate, 24000);
       checkCacheBudgets(prepared);
-      assert.equal(prepared.complete, true, 'tutto il repertorio della partita è disponibile offline');
+      assert.equal(prepared.complete, true, 'tutti i file previsti per questo stato sono disponibili offline');
       assert.equal(prepared.storeStatus, 'available');
-      assert.equal(prepared.persistentClips, selected.clips.length, 'enunciati, nomi convocati e schede pertinenti sono preparati su disco');
+      assert.equal(prepared.persistentClips, prepared.scheduledClips, 'enunciati, nomi e risultati previsti si trovano su disco');
       assert.ok(prepared.encodedEvictions > 0, 'il libro completo supera la RAM compressa e viene gestito dal disco');
       assert.ok(prepared.decodedBytes > 0 && prepared.decodedBytes <= 24 * 1024 * 1024);
       assert.ok(prepared.peakDecodedBytes <= 24 * 1024 * 1024);
       assert.ok(prepared.encodedBytes > 0 && prepared.encodedBytes <= 12 * 1024 * 1024);
-      assert.equal(audioRequests.length, selected.clips.length, 'prepare scarica frasi e soli cognomi dei28 convocati');
+      assert.equal(audioRequests.length, prepared.availableClips, 'una richiesta per registrazione effettivamente archiviata');
       assert.ok(audioRequests.every(url => url.startsWith(new URL('audio/telecronaca/', server.resolvedUrls.local[0]).href)), 'solo registrazioni del pacchetto locale');
-      const expectedURLs = selected.clips.map(c => new URL(c.url, server.resolvedUrls.local[0]).href).sort();
-      assert.deepEqual(audioRequests.slice().sort(), expectedURLs, 'nessun cognome di altre nazionali viene precaricato');
+      const scoreByURL = new Map(selected.punteggi.map(c => [urlClip(c),risultatiRegistrati.get(c.id)]));
+      const previsti = new Set();
+      for (const [a,b] of [[0,0],...snapshot.debug.events.flatMap(e => Array.isArray(e.context?.score) ? [e.context.score] : []),snapshot.score]) {
+        previsti.add((a+1)+'-'+b); previsti.add((b+1)+'-'+a);
+      }
+      const punteggiRichiesti = audioRequests.filter(url => scoreByURL.has(url));
+      assert.ok(punteggiRichiesti.length >= 5 && punteggiRichiesti.every(url => previsti.has(scoreByURL.get(url))),
+        'la partita prepara i risultati raggiungibili nelle due direzioni');
+      assert.deepEqual(audioRequests.filter(url => !scoreByURL.has(url)).sort(),selected.base.map(urlClip).sort(),
+        'tutti i file comuni e quelli dei convocati appartengono alla rosa selezionata');
+      assert.equal(new Set(audioRequests).size,audioRequests.length);
       const initialDebug = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
       assert.equal(initialDebug.rosterKey, selected.rosterKey);
       assert.deepEqual(initialDebug.nameSubjectIds.slice().sort(), selected.nameSubjectIds);
       assert.equal(selected.nameSubjectIds.length, 28); assert.equal(selected.nameClips.filter(c => !c.delivery).length, 28);
-      assert.equal(prepared.availableClips, commonMatchClips + selected.nameClips.length + selected.storiche.length, 'solo nomi e storie pertinenti alla partita');
+      assert.equal(prepared.manifestClips, commonMatchClips + selected.clubClips.length + selected.nameClips.length + selected.storiche.length, 'solo nomi e storie pertinenti alla partita');
       assert.ok(selected.storiche.length > 0 && selected.storiche.length < storico.audioStorico.clips.length);
       // v1.81: nelle Opzioni solo le scelte; sotto compare una riga solo se le voci non si caricano
       assert.equal(await page.locator('#tcStato').isHidden(), true, 'niente messaggi di stato quando tutto funziona');
@@ -414,7 +431,7 @@ try {
       assert.ok(coldPlays.length > 0, 'almeno una clip non decodificata inizialmente viene scaldata e pronunciata offline');
       const offlineCache = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);
       checkCacheBudgets(offlineCache);
-      assert.equal(offlineCache.complete, true, 'tutto il repertorio resta disponibile dopo le riproduzioni offline');
+      assert.equal(offlineCache.complete, true, 'le clip effettivamente preparate restano disponibili offline');
       assert.ok(offlineCache.peakDecodedBytes <= 24 * 1024 * 1024);
       assert.ok(offlineCache.encodedBytes <= 12 * 1024 * 1024);
       assert.equal(offlineCache.errors, 0);
@@ -452,11 +469,12 @@ try {
       assert.deepEqual(changed.tournaments, saved.tournaments, 'cambiare voci e nazionali conserva il torneo');
       assert.deepEqual(changed.storage, saved.storage, 'preferenze, formazioni e salvataggi non vengono cancellati');
       assert.equal(changed.selected, 'CRO,SRB'); assert.deepEqual(changed.bodyIds, saved.bodyIds);
-      assert.equal(changed.bodyIds.length, 14); assert.equal(changed.debug.audio.availableClips, nextPack.clips.length);
-      assert.equal(changed.debug.audio.availableClips, commonMatchClips + nextPack.nameClips.length + nextPack.storiche.length); assert.ok(nextPack.nameClips.length >= 28);
+      assert.equal(changed.bodyIds.length, 14); assert.equal(changed.debug.audio.availableClips, changed.debug.audio.scheduledClips);
+      assert.ok(changed.debug.audio.availableClips >= nextPack.base.length && changed.debug.audio.availableClips <= nextPack.base.length + 15);
+      assert.equal(changed.debug.audio.manifestClips, commonMatchClips + nextPack.clubClips.length + nextPack.nameClips.length + nextPack.storiche.length); assert.ok(nextPack.nameClips.length >= 28);
       checkCacheBudgets(changed.debug.audio);
       assert.equal(changed.debug.audio.complete, true);
-      assert.equal(changed.debug.audio.persistentClips, nextPack.clips.length);
+      assert.equal(changed.debug.audio.persistentClips, changed.debug.audio.scheduledClips);
       assert.equal(changed.debug.audio.manifestClips, nextPack.clips.length); assert.equal(changed.debug.audio.errors, 0);
       assert.equal(changed.debug.audio.decodeSampleRate, 24000);
       assert.deepEqual(changed.debug.nameSubjectIds.slice().sort(), nextPack.nameSubjectIds, 'il nuovo motore contiene soltanto le identità convocate attuali');
@@ -472,6 +490,29 @@ try {
         'vengono richiesti soltanto i file dei nuovi cognomi convocati');
       if (names.clips.length) assert.equal(nextPack.nameSubjectIds.length, 28, 'i477file globali coprono soltanto i28nomi selezionati');
       else assert.equal(changed.debug.audio.cachedClips, prepared.cachedClips, 'in attesa dei nomi la nuova rosa mantiene le registrazioni disponibili');
+      // Usiamo il tabellone reale e la stessa IndexedDB appena riaperta con le due nuove rose.
+      // Il clock resta fermo: osserviamo con precisione quali MP3 parte il browser a chiedere.
+      const impostaPunteggio = async (score, possibili) => {
+        const prima = new Set(audioRequests), confine = audioRequests.length;
+        await page.evaluate(score => {
+          const H = window.__pallanuoto; H.replay.interrompiReplay();
+          Object.assign(H.game,{state:'play',after:null,penalty:null});
+          H.teams.forEach((s,i) => { s.score=score[i]; }); H.telecronaca.poll();
+        },score);
+        await attendiArchivio(page,nextPack.rosterKey);
+        const info = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
+        assert.deepEqual(info.engine.context.score,score);
+        assert.equal(info.audio.availableClips,info.audio.scheduledClips);
+        const attesi=nextPack.punteggi.filter(c => possibili.includes(risultatiRegistrati.get(c.id))).map(urlClip);
+        assert.equal(attesi.length,5*possibili.length);
+        const tutte = new Set(audioRequests);
+        assert.ok(attesi.every(url => tutte.has(url)),'tutte le cinque incisioni per ciascun prossimo risultato sono reperibili');
+        assert.deepEqual(audioRequests.slice(confine).sort(),attesi.filter(url => !prima.has(url)).sort(),
+          'IndexedDB riutilizza le incisioni presenti, la rete serve solo il prossimo tabellone');
+      };
+      await impostaPunteggio([0,0],['1-0']);
+      await impostaPunteggio([1,0],['1-0','2-0','1-1']);
+      await impostaPunteggio([1,1],['1-1','2-1']);
       const rosterChange = { from: ['ITA', 'HUN'], to: ['CRO', 'SRB'], rosterKeyChanged: true,
         selectedPlayers: 28, namedSubjects: nextPack.nameSubjectIds.length, requestedNameClips: nextPack.nameClips.length,
         availableClips: changed.debug.audio.availableClips, cachedClips: changed.debug.audio.cachedClips, savedTournamentUnchanged: true, bodyCount: changed.bodyIds.length };

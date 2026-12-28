@@ -1,0 +1,55 @@
+{
+  "al": "2026-12-27",
+  "edizione": "v225",
+  "cataloghiFisici": 15952,
+  "rose": {
+    "nazionali": 24,
+    "club": 28,
+    "leggende": 5
+  },
+  "diretta": 14412,
+  "contenutiAudioDistinti": 14412,
+  "perCategoria": {
+    "azioni e situazioni": 5216,
+    "commento tecnico": 367,
+    "nomi": 3420,
+    "azioni nominative": 3981,
+    "raccordi": 212,
+    "schede con fonti": 1216
+  },
+  "confermatiAncheNeiLogV222": 729,
+  "fondoPrudenteInVasca": 13803,
+  "disponibiliFuoriDagliEventiReplay": 14204,
+  "soloEventoReplay": 208,
+  "battuteAutonomeFuoriReplay": 10461,
+  "testiAutonomiFuoriReplay": 10459,
+  "testiAutonomiInVasca": 10058,
+  "battuteAutonomeInVasca": 10060,
+  "battuteAutonomePerCategoria": {
+    "azioni e situazioni": 5105,
+    "commento tecnico": 159,
+    "azioni nominative": 3981,
+    "schede con fonti": 1216
+  },
+  "soloPregaraAttivabili": 333,
+  "totaleConPregara": 14745,
+  "mancantiDaDiecimila": 0,
+  "mancantiBattuteAutonome": 0,
+  "esclusiDallaDiretta": 1540,
+  "esclusiAncheDalPregara": 1207,
+  "rimastiSenzaCoppia": 50,
+  "archiviateCurazioneBase": 785,
+  "rilascioLungoSenzaAltraVia": 223,
+  "prepartitaPerFase": {
+    "saluto": 2,
+    "squadra": 171,
+    "competizione": 5,
+    "referto": 5,
+    "punteggio": 72,
+    "calendario": 2,
+    "classifica": 3,
+    "pronostico": 61,
+    "dossier": 1,
+    "mercato": 11
+  }
+}

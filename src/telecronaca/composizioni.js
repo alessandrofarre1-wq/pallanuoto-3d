@@ -136,6 +136,10 @@ elenco('scartoAllaPausa', contesto + 'fine_periodo_un_gol_', '02 04 08');
 elenco('scartoAllaPausa', contesto + 'fine_periodo_due_gol_', '02 05');
 elenco('panchina', 'w7v102_timeout_', 'pause_001 request_001');
 elenco('panchina', contesto + 'timeout_', '02 03 05 08');
+// Queste aperture chiamano la pausa e ne collocano il momento. Il margine
+// può seguire soltanto se è osservato e il dettaglio entra nella finestra.
+elenco('panchina', 'fischio-', '01a2b90a-dbd5-7283-bb79-183ca2413370');
+elenco('panchina', 'vasca225_rilettura_', '062 063');
 elenco('scartoAlTimeout', 'w7v122_timeout_finale_stretto_', '03');
 elenco('scartoAlTimeout', contesto + 'timeout_finale_un_gol_', '01 03 06 08 09');
 elenco('scartoAlTimeout', contesto + 'timeout_finale_avanti_due_', '04 06 09');
@@ -183,9 +187,13 @@ const contestoGol = new Set(['goal:pareggio', 'goal:vantaggio', 'goal:riduce', '
 const retiPersonali = new Set(['replay-tre-gol', 'replay-quattro-gol', 'replay-cinque-gol']);
 const effettoRete = new Set(['goal:pareggio', 'goal:vantaggio', 'goal:riduce', 'goal:margine', 'goal:massimo', 'goal:parziale']);
 
+function raccontaGiaIlPunteggio(frase) {
+  return frase.semanticGroup === 'gol:tabellone' || frase.semanticGroup?.startsWith('gol:punteggio:');
+}
+
 function ruoli(p) {
   if (p.matchEligible === false || p.mode === 'disabled') return [];
-  if (p.semanticGroup === 'gol:tabellone') return [];
+  if (raccontaGiaIlPunteggio(p)) return [];
   if (p.kind === 'player_name') {
     if (p.event === 'pass' && p.subject?.role === 'receiver') return ['ricevitore'];
     if (p.event === 'shot' && p.subject?.role === 'shooter') return ['tiratore'];
@@ -246,8 +254,10 @@ for (const parole of [
 }
 function profiloSonoro(p) {
   if (p.kind === 'player_name') return null;
-  const parole = p.text.toLowerCase().match(/[a-zàèéìòù]+/g) || [];
+  const testo = p.event === 'timeout' ? p.text.toLowerCase().replace(/\btime[\s-]+out\b/g, 'timeout') : p.text.toLowerCase();
+  const parole = testo.match(/[a-zàèéìòù]+/g) || [];
   const sensibili = parole.map(v => paroleSensibili.get(v)).filter(Boolean);
+  if (p.event === 'timeout' && parole.includes('finale')) sensibili.push('finale');
   return { incipit: parole.slice(0, 2).join(' '), sensibili, prima: paroleSensibili.get(parole[0]), ultima: paroleSensibili.get(parole.at(-1)) };
 }
 function eco(a, b) {
@@ -266,6 +276,8 @@ function ecoRaccordo(a, b) {
 // Il tabellone può dire da solo «Quattro pari!». Quando A sta già spiegando
 // una parità o un vantaggio semplice, accostare entrambe le letture fa eco.
 export function golDiSoloPunteggio(frase) {
+  // Una lettura già incisa con il numero si ascolta intera anche quando è fredda.
+  if (frase.semanticGroup?.startsWith('gol:punteggio:')) return false;
   const fatti = frase.requiredFacts || [];
   return frase.speaker === 'play_by_play' && frase.kind !== 'player_name' && isGoalEvent({type:frase.event})
     && fatti.includes('goal.confirmed') && prioritaRaccontoEsito(frase) === 0
@@ -290,6 +302,7 @@ export function indiceComposizioni(frasi) {
     }
   }
   return function* alternative(phrase) {
+    if (raccontaGiaIlPunteggio(phrase)) return;
     const gruppi = perFrase.get(phrase.id) || [];
     const chiuse = new Set();
     const annunciaSubito = prioritaRaccontoTiro(phrase) > 0 || phrase.event === 'save'
@@ -321,6 +334,7 @@ export function creaCompositore(frasi) {
     if (fatto) risultati.set(fatto, p);
   }
   return ({ phrase, event, accetta, random, onChoices, leggiPunteggio = true, usi = maiUsata, usiCoppia = maiUsata }) => {
+    if (raccontaGiaIlPunteggio(phrase)) return null;
     // L'apertura già scelta («Gol sulla ribattuta!») conserva il primo accento.
     // Il tabellone è una seconda incisione intera, verificata sul medesimo gol.
     let coppiaPunteggio;
