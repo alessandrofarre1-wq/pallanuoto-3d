@@ -316,7 +316,7 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   if(!regia.panca){regia.panca=scene.getObjectByName('Panchine delle nazionali');nascondi(regia.panca);}
   if(regia.panca)regia.panca.visible=seduti;
   preparaGiuria(camera,h);
-  const costo=stimacostoScena(scene,camera);
+  const costo=stimacostoScena(scene,camera,{altezzaCSS:h});
   regia.inQuadro.sort((a,b)=>b.rilievoInQuadro-a.rilievoInQuadro);
   let microfoni=0;
   for(const p of regia.inQuadro){

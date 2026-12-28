@@ -28,3 +28,7 @@ Nel confronto della peluria cambia soltanto la distribuzione sul medesimo corpo.
 `node strumenti/confronto-volti.mjs <checkout> <cartella>` cattura la presentazione. L’opzione `--riferimento=<misure.json>` blocca la carnagione per il confronto con la versione precedente. Le opzioni `--pelle-barba` e `--fisici` riprendono i provini in costume e i volti della Romania.
 
 `node tests/calotta-pregara.mjs` controlla dove arrivano i pigmenti e segue la geometria in 36 espressioni e transizioni del volto. `node tests/pregara-bordo.mjs` controlla la presa, l’appoggio dei piedi, il tuffo e la distanza dalle corsie agli estremi di statura. `npm run leggende` confronta 1.059 schede fra club, nazionali e squadre storiche.
+
+Con `npm run tiro-caricato` si seguono il polso, la testa e il centro della palla durante la carica e il rilascio. Una prova aggiuntiva ripete il tocco e il tiro tenuto su entrambi i lati a 171 e 205 cm. Nel tocco il polso arretra dietro la testa di 52 e 57 cm a 171 cm, di 56 e 62 cm a 205 cm. La palla resta entro 14 cm dal polso fino al rilascio.
+
+Nel test di gioco `npm run qualita-telefono -- --no-build`, la scena sceglie il dettaglio di ogni chioma prima di calcolare lo spazio disponibile per pubblico e panchina. In Alta, su telefono simulato, la vista TV disegna 149.381 triangoli in 59 chiamate con tutti i 14 giocatori impostati sui capelli lunghi. Il primo piano conserva le ciocche complete, 872 triangoli aggiuntivi per una testa. Nelle riprese intermedie se ne usano 144.
