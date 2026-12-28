@@ -1,0 +1,93 @@
+// Il modello HD è in metri. Sul viso vivo p include la mimica ed è misurato
+// prima dello scheletro; panchina e accappatoio usano la superficie di riposo.
+export const formaAtletaGLSL = `
+  vec3 scartoFormaAtleta(vec3 p, vec3 riposo, vec4 forma) {
+    float x = p.x + .004;
+    float lato = abs(x);
+    vec3 scarto = vec3(0.);
+    if (p.y > 1.459 && p.y < 1.659 && p.z > .021 && lato < .120) {
+      // Il bordo anteriore del paraorecchie termina a z=.021. Le forme
+      // sfumano prima della sua sede e prima della calotta sopra la fronte.
+      float fronte = smoothstep(.021,.093,p.z) * (1.-smoothstep(.085,.120,lato));
+      float fianco = 2.*smoothstep(-.048,.048,x)-1.;
+      float mascella = forma.x * ((p.z-.021)/.070) * smoothstep(1.459,1.496,p.y) * (1.-smoothstep(1.565,1.626,p.y));
+      float mento = 1.-smoothstep(.020,.058,lato);
+      scarto += mascella * vec3(.015*fianco, -.004*mento, .004*mento);
+
+      float guancia = forma.y * fronte * smoothstep(.030,.066,lato)
+                    * smoothstep(1.568,1.603,p.y) * (1.-smoothstep(1.609,1.634,p.y));
+      scarto += guancia * vec3(.014*fianco, .003, .010);
+
+      float naso = forma.z * (1.-smoothstep(.029,.059,lato)) * max(0.,(p.z-.067)/.060)*smoothstep(.049,.088,p.z)
+                 * smoothstep(1.520,1.577,p.y) * (1.-smoothstep(1.602,1.659,p.y));
+      scarto += naso * vec3(0., 0., .015);
+    }
+    if (p.y > .97 && p.y < 1.503 && lato < .63) {
+      // La larghezza si raccorda alla parte alta del braccio. Avambracci,
+      // polsi e punti di presa sul pallone conservano le coordinate del rig.
+      float torace = smoothstep(.97,1.21,p.y) * (1.-smoothstep(1.275,1.405,p.y));
+      float deltoide = smoothstep(.095,.225,lato) * (1.-smoothstep(.33,.63,lato))
+                     * smoothstep(1.20,1.38,p.y) * (1.-smoothstep(1.442,1.502,p.y));
+      float collo = (1.-smoothstep(.080,.135,lato)) * smoothstep(1.38,1.437,p.y)
+                  * (1.-smoothstep(1.465,1.503,p.y))*(1.-smoothstep(-.040,.0,p.z));
+      float costole = 1.-smoothstep(.135,.28,lato);
+      scarto.x += forma.w * (x/max(lato,.095)) * (.030*deltoide + .012*torace*costole + .007*collo);
+      scarto.z += forma.w * torace * costole * .015 * clamp((p.z+.013)/.095,-.6,1.);
+    }
+    // Il riferimento all'atlante rimane fermo quando si serrano gli occhi.
+    return scarto * (1.-smoothstep(1.618,1.635,riposo.y));
+  }
+  // Sezione intorno al femore del GLB; il ginocchio e il piede mantengono
+  // la cinematica. Sulla falda dell'accappatoio conta il contorno esterno.
+  vec3 scartoCosciaAtleta(vec3 p,vec3 fisico,bool veste) {
+    if(p.y<=.53 || p.y>=.87) return vec3(0.);
+    float x=p.x+.004,lato=abs(x);
+    float peso=smoothstep(.53,.65,p.y)*(1.-smoothstep(.755,.87,p.y));
+    float asseX=.139-.057*smoothstep(.53,.885,p.y);
+    float asseZ=-.020+.007*smoothstep(.53,.84,p.y);
+    vec3 sezione=vec3((x-sign(x)*asseX)*smoothstep(.004,.045,lato)*.165,0.,(p.z-asseZ)*.180);
+    if(veste)sezione=vec3(x*.072,0.,(p.z-asseZ)*.145);
+    return sezione*(.72*fisico.y+.28*fisico.x)*peso*(.36+.64*smoothstep(.016,.107,lato));
+  }
+  // Forma del tronco nella T-pose HD. La scala sul bacino e sulle costole
+  // agisce anche dietro: un atleta compatto riempie il costume sui fianchi.
+  vec3 scartoFisicoAtleta(vec3 p, vec3 fisico) {
+    if(p.y<=.78 || p.y>=1.492 || abs(p.x)>.62) return vec3(0.);
+    float x=p.x+.004, lato=abs(x), z=p.z+.018;
+    float tronco=1.-smoothstep(.145,.345,lato);
+    float anche=smoothstep(.78,.855,p.y)*(1.-smoothstep(.935,1.035,p.y));
+    float vita=smoothstep(.896,1.023,p.y)*(1.-smoothstep(1.075,1.356,p.y));
+    float coste=smoothstep(1.065,1.246,p.y)*(1.-smoothstep(1.372,1.455,p.y));
+    vec3 scarto=fisico.x*tronco*vec3(x*(.115*anche+.238*vita+.088*coste),0.,
+                                    z*(.090*anche+.206*vita+.082*coste));
+
+    float trapezio=1.326+.050*smoothstep(-.125,.025,p.z);
+    float petto=smoothstep(1.096,1.241,p.y)*(1.-smoothstep(trapezio,1.454,p.y));
+    float centroPetto=1.-smoothstep(.085,.160,lato);
+    scarto.x+=fisico.y*tronco*x*(.087+.022*centroPetto)*petto;
+    scarto.z+=fisico.y*tronco*z*(.099+.069*smoothstep(-.125,.025,p.z)+.037*centroPetto)*(petto+.20*coste);
+    // Il deltoide e il braccio aumentano di diametro intorno al proprio
+    // asse. Il gomito sfuma verso l'avambraccio e il palmo rimane nel bind.
+    float braccio=smoothstep(.125,.234,lato)*(1.-smoothstep(.40,.52,lato))
+                 *smoothstep(1.245,1.32,p.y)*(1.-smoothstep(1.462,1.492,p.y));
+    float spalla=1.-smoothstep(.26,.55,lato);
+    float asseY=1.382+.015*spalla;
+    scarto.y+=fisico.y*braccio*(p.y-asseY)*.245;
+    scarto.z+=fisico.y*braccio*(p.z+.059)*.225;
+    scarto.x+=fisico.y*braccio*spalla*sign(x)*.006;
+
+    float davanti=smoothstep(.018,.083,p.z);
+    float pettorale=petto*smoothstep(.008,.066,lato)*(1.-smoothstep(.107,.181,lato));
+    float addome=smoothstep(1.004,1.065,p.y)*(1.-smoothstep(1.175,1.246,p.y))
+                *smoothstep(.004,.033,lato)*(1.-smoothstep(.066,.121,lato));
+    scarto.z+=fisico.z*davanti*(.0095*pettorale+.0058*addome);
+    // Sotto il mento il platysma segue il viso quando si serra la bocca.
+    // La gola non deve ricevere anche la deformazione di vita e torace.
+    float gola=(1.-smoothstep(.030,.120,lato))*smoothstep(1.370,1.407,p.y)*smoothstep(.005,.040,p.z);
+    scarto*=1.-gola;
+    return scarto;
+  }
+  vec3 scartoFormaAtleta(vec3 riposo, vec4 forma) {
+    return scartoFormaAtleta(riposo, riposo, forma);
+  }
+`;

@@ -146,7 +146,7 @@ try{
       return {tiratori:tiratori.size,esiti:G.sfida.esiti,punti:G.sfida.punti,passi:n}; },id);
     assert.equal(f.esiti.length,10,`${id}: dieci rigori`);assert.equal(f.tiratori,5,'cinque tiratori, due tiri l’uno');assert.equal(f.punti,f.esiti.reduce((a,b)=>a+b,0));
     if(id==='rigori')assert.ok(f.esiti.every((x,i)=>i%2||x===0)&&f.punti>0,'chi non tira entro sette secondi non segna: '+f.esiti);
-    await page.waitForFunction(()=>document.getElementById('menu').dataset.vista==='sfida',null,{polling:100});assert.match(await esito(),new RegExp(`${f.punti} su 10`));await scatto(`esito-${id}`);await page.locator('#altreSfide').tap();
+    await page.waitForFunction(()=>document.getElementById('menu').dataset.vista==='sfida',null,{polling:100});assert.ok((await esito()).includes(risultato(trovaSfida(id),f.punti)),'il risultato, in porta a punti (v2.31)');await scatto(`esito-${id}`);await page.locator('#altreSfide').tap();
   }
 
   // Tutto resta dopo il ricaricamento, e la partita dopo è quella di sempre

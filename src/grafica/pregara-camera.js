@@ -14,20 +14,23 @@ const acqua=[
   [[-4.1,3.8,12.05],[-4.5,3.67,11.93],[-8.34,.32,7.44],[-8.52,.40,7.49],44],
   [[-5.7,2.58,6.08],[-6.34,2.49,5.67],[-9.55,.62,.94],[-9.90,.64,.59],34],
 ];
-export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,direzioneCasa=1){
+export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,direzioneCasa=1,statura=1){
   let quadro=posizioni[fase],u=progresso;
   if(fase==='tuffo'){
     // La lente segue lo stacco da tre quarti. Durante l’ingresso arretra
     // sul piano vasca e tiene i rulli sopra la calotta immersa nel quadro.
     const x=xTuffatore??-2.10,lato=Math.sign(x)||-1;
-    quadro=[[x-3.32*lato,1.74,13.50],[x-3.65*lato,1.12,17.05],
+    // All'ingresso un atleta più alto immerge la calotta più lontano.
+    // La lente scende lungo la panoramica per vedere il capo sotto la fune.
+    const discesa=1.35*Math.max(0,statura-1);
+    quadro=[[x-3.32*lato,1.74,13.50],[x-3.65*lato,1.12-discesa,17.05],
       [x,1.24,12.45],[x,.06,10.10],42];
   }
   if(fase==='rientro'){
     const x=xTuffatore??11.40,lato=Math.sign(x)||1;
     // La prima calotta in fila rimane dal lato interno della corda di fondo.
     // Il lato di ripresa si specchia insieme alla direzione di gioco.
-    quadro=[[x-3.1*lato,1.78,14.05],[x-3.50*lato,.76,17.75],
+    quadro=[[x-3.1*lato,1.78,14.05],[x-3.50*lato,.76-.70*Math.max(0,statura-1),17.75],
       [x,1.18,12.40],[x,.06,9.95],43];
   }
   if(fase==='presentazione'){

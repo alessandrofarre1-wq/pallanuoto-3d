@@ -576,7 +576,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       secondaPalla=null;
       const shot=matchingShot(1-actor.team),arrivo=state.ball.shot;
       const tiro=shot?frozen({...shot.shot,bounced:arrivo.bounced,goalkeeperTouch:true,defenderTouch:arrivo.defenderTouch}):null;
-      pendingSave={goalkeeper:actor,shot,tiro,score:state.score,rebound:n.dettaglio==='respinta'};
+      pendingSave={goalkeeper:actor,shot,tiro,score:state.score,rebound:!!n.dettaglio?.startsWith('respinta')};
       if(n.extra?.esitoConfermato||!pendingSave.rebound)resolveSave();
     }else if(tipo==='legno'&&['Palo!','Traversa!'].includes(n.titolo)){
       const tiro=matchingShot(lastShot?.shooter.team);

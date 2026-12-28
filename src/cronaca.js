@@ -70,8 +70,8 @@ function contenuto(n){
   if(n.p) det.push(`<span class="chi">${pallino(n.p.team)}${chi(n.p)}${n.palla?'':` <small>${n.p.name}</small>`}</span>`);
   else if(n.squadra) det.push(`<span class="chi">${pallino(n.squadra)}${n.squadra.short}</span>`);
   // controfallo (v1.58): una riga sola come il fallo, motivo in due parole e a chi va la palla; la frase intera è nel registro
-  if(n.dettaglio) det.push(`<span class="det">${n.palla&&n.extra.breve||n.dettaglio}</span>`);
-  const nome=n.tipo==='gol'?'GOL!':n.palla?'Controfallo':n.titolo;
+  if(n.dettaglio&&!n.extra?.nome) det.push(`<span class="det">${n.palla&&n.extra.breve||n.dettaglio}</span>`);
+  const nome=n.tipo==='gol'?'GOL!':n.palla?'Controfallo':n.extra?.nome||n.titolo;
   if(n.palla) det.push(`<span class="a-chi">${pallino(n.palla)}palla ${n.palla.short}</span>`);
   // gol: anche il punteggio aggiornato (il tabellone intanto si illumina)
   if(n.tipo==='gol') det.push(`<span class="esito">${n.extra?.esito||`${teams[0].short} ${teams[0].score} – ${teams[1].score} ${teams[1].short}`}</span>`);

@@ -270,6 +270,7 @@ jobs:
       - run: npm run rigore -- --no-build
       - run: npm run rigore-arcade -- --no-build
       - run: npm run rigore-gesto
+      - run: npm run due-mani
       - run: npm run portiere-nuota
       - run: npm run rilancio-portiere
       - uses: actions/upload-artifact@v4
@@ -353,6 +354,7 @@ jobs:
       - run: npm run rigori-finali -- --no-build
       - run: npm run desktop -- --no-build
       - run: npm run home -- --no-build
+      - run: npm run tv
       - run: npm run replay-ui -- --no-build
       - run: npm run cronaca -- --no-build --solo-controlli
       - run: npm run ritmo -- --no-build

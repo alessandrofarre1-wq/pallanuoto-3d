@@ -65,8 +65,9 @@ try{
         // un braccio non passa davanti al collo o dentro il petto, nella parata di lato e nel tuffo (quella centrale va bene ad Ale così): gomito dalla sua parte, mano al massimo poco oltre la metà
         if(s.centro===0){const p=nodo('spine_03'),t=p.osso.getWorldQuaternion(new q()).multiply(qa.copy(p.riposo).invert()).invert(),metaP=pos(O.bracD).add(pos(O.bracS)).multiplyScalar(.5);
           for(const [x,l] of [['D',1],['S',-1]])for(const [o,quanto] of [['avam',.04],['mano',.2]]){const z=-w.copy(pos(O[o+x])).sub(metaP).applyQuaternion(t).z*l-quanto;if(z>esito.croce){esito.croce=z;esito.quandoCroce=f+' '+s.modo+' '+o+x;}}}
+        // (v2.31: esclusi i pochi fotogrammi in cui si gira perché parte a nuoto verso una respinta lontana, «volge»)
         // mai le spalle al campo, nemmeno quando la palla parata gli finisce dietro; mai una mano dietro la schiena
-        if(s.centro===0){const p=nodo('spine_03'),t=p.osso.getWorldQuaternion(new q()).multiply(qa.copy(p.riposo).invert());v.set(1,0,0).applyQuaternion(t);const verso=v.x*k.team.dir/Math.hypot(v.x,v.z);if(verso<esito.petto){esito.petto=verso;esito.quando=f+' '+s.modo;}
+        if(s.centro===0&&!s.volge){const p=nodo('spine_03'),t=p.osso.getWorldQuaternion(new q()).multiply(qa.copy(p.riposo).invert());v.set(1,0,0).applyQuaternion(t);const verso=v.x*k.team.dir/Math.hypot(v.x,v.z);if(verso<esito.petto){esito.petto=verso;esito.quando=f+' '+s.modo;}
           t.invert();
           for(const [x,l] of [['D',1],['S',-1]]){w.copy(pos(O['mano'+x])).sub(pos(O.bracD).add(pos(O.bracS)).multiplyScalar(.5)).applyQuaternion(t);if(w.z*l<.12)esito.schiena=Math.min(esito.schiena,w.x);}}
         // identità con il video quando nessun raccordo è in corso

@@ -1,3 +1,29 @@
+## v2.35 — Statura e aspetto degli atleti
+
+Nella v2.32 il colore aggiunto all’iride svaniva quando il disco occupava pochi pixel. I nuovi peli delle sopracciglia venivano ritagliati sul contorno di quelli fotografati. La v2.35 calcola il colore medio della pupilla e dell’iride a quella distanza e usa il contorno fotografato per ricostruire la pelle sotto i nuovi peli.
+
+Nelle versioni precedenti la statura esprimeva il 60% della differenza in centimetri, con un limite del 5%. I corpi utilizzavano sette colori di pelle e il tipo di barba cambiava soprattutto la densità su una zona comune. La v2.35 riporta in scala le altezze delle rose, disegna le ciocche sotto il bordo della calotta e distingue pelo per pelo barba e peluria sulla pelle.
+
+Nel primo confronto della v2.35 le riduzioni di spalle, vita e massa si sommavano sullo stesso busto. La correzione limita la variazione attorno al corpo atletico di base anche sui profili già creati. [Confronto di Prioteasa sul bordo](verifiche/v235/ala-prima-dopo.webp).
+
+Nel primo fotogramma dei tre giocatori romeni il braccio in ombra perdeva quasi tutto il sottotono. La correzione ricalibra i pigmenti e conserva i riflessi dell’acqua sulle spalle. [Incarnati sullo stesso bordo vasca](verifiche/v235/incarnato-a-bordo.webp).
+
+## v2.32 — Aspetto individuale
+
+In precedenza tutti i giocatori avevano la stessa forma del viso. Se due compagni si assomigliavano per tinte, barba e corporatura si riassegnavano i tratti generati del secondo. Ora i lineamenti individuali permettono di mantenere il profilo della persona anche quando cambia formazione.
+
+## v2.31 — La parata a due mani che non si vedeva mai
+
+- Le due mani esistevano solo se la seconda era entro 1,2 cm dalla palla, e nei rigori con `RIGORE_ARCADE.presaDueMani` (tolto): in tre partite zero volte su 39 parate. Ora è una scelta del portiere con le sue regole (`DUE_MANI`).
+- **Provato e scartato**: due mani su ogni tiro vicino al corpo. Le braccia arrivavano tardi e la palla finiva su testa o petto; Ale ha chiarito che testa e petto vanno bene, quindi se manca il tempo si para come prima.
+- Il portiere del computer rilanciava 0,3 s dopo la presa: dopo una presa a due mani aspetta 0,8 s.
+- «In porta»: una parata vale 1, a due mani 2. Le stelle restano 2/4/6: su 160 rigori di chi legge il corpo le due mani sono capitate 4 volte.
+- `portiere-v071`: nella parata a due mani il contatto poteva segnare la mano lontana. Conta quella dalla parte della palla.
+- `finte-motivo-v207`: la prova giocava i tempi uno dopo l'altro senza azzerare la gara, e i cronometri del tempo prima restavano negli atleti: la v2.31 sembrava tirare un quinto in meno della v2.29. Azzerando ogni tempo le due versioni sono uguali (211 e 210 tiri, 31 e 26 finte in 24 tempi). Le soglie «una finta per tempo» e «8% di tiri fintati» venivano dalla misura sporca: su 144 tempi puliti il gioco, v2.29 compresa, dà 1,14 e 7,6%. Ora la prova usa 48 tempi e chiede almeno 0,75 e 5%.
+- `raccoglie-video-v195`: chi, finita la presa, riparte a nuoto non viene più misurato con le regole della presa (31 fotogrammi dopo la palla passava a 35 cm dal viso, durante la nuotata). Lo scatto della mano in quella ripartenza (10,8 m/s) è vero e va nella v2.33.
+- `duello-video-v198`: il salto del marcatore può capitare tardi o finire tagliato. La prova va avanti finché ne vede uno intero (al massimo 11 minuti di gioco); le soglie sul gesto restano quelle.
+- `portiere-video-v185`: il controllo «petto verso il campo» salta i pochi fotogrammi in cui il portiere si gira perché parte a nuoto verso una respinta lontana (con il nuovo ordine dei tiri la prova ci passava per la prima volta).
+
 ## v2.30 — Riscaldamento, segni regolamentari e stacco a fine tempo
 
 La TV seguiva il segnale dell’arbitro al fischio iniziale, poi si allargava alla prima presa. Ora apre il tempo direttamente sul campo largo e lo tiene fino al primo possesso. Prima anche la Regia dinamica restava larga durante la contesa. Adesso si avvicina seguendo i nuotatori e si riallarga quando parte la prima azione.

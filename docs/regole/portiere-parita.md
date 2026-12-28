@@ -31,7 +31,17 @@ La camera guarda la porta da dietro il tiratore in entrambi i ruoli e dopo l'esi
 - **Lettura**: chi tira gira il busto verso il palo lontano (tanto = incrocio, poco = primo palo) fra 0,4 e 0,75 s dal via; le spalle dicono anche alto o basso. Il tiratore del computer sceglie prima di sapere cosa fa chi para: angolo alto, filo d'acqua, piazzato o palombella.
 - **Portiere del computer**: intuisce lato e altezza dalle stesse cose, 35-50% e 50-60% secondo i Riflessi, a volte resta al centro.
 
-Un tuffo angolato si esegue a una mano. Per una presa a due mani occorrono un bersaglio raggiungibile da entrambe e il contatto effettivo con la palla. Una respinta può restare in gioco. Prove: `npm run rigore-arcade`, `npm run rigore-gesto`.
+Un tuffo angolato si esegue a una mano. A due mani nel rigore: slancio nel verde con il cerchio non oltre 70 cm dal corpo (`DUE_MANI.rigore`). Una respinta può restare in gioco. Prove: `npm run rigore-arcade`, `npm run rigore-gesto`.
+
+### Parata a due mani (v2.31, `DUE_MANI`)
+
+Ale: «una vera e propria umiliazione per chi subisce e una goduria per chi para»; «non c'è bisogno che per forza la palla venga bloccata»; «non tutti i tiri devono essere parati a due mani … il movimento è più lento»; «questo vale per tutto e non solo per i rigori»; «è normale che il portiere pari con la testa e a volte anche con il petto».
+
+- **Quando**: la palla arriva entro 60 cm di lato dal corpo, il portiere è fermo sulle gambe e le due braccia (12% più lente di una) arrivano in tempo; la probabilità cresce con la Posizione. Se non c'è il tempo para con una mano, con la testa o con il petto, come prima.
+- **Bloccata o respinta**: sotto 10 m/s si blocca nove volte su dieci, sopra 22 una su dieci, in mezzo sempre meno al crescere della velocità. La palla respinta resta in gioco.
+- **Dopo la presa**: palla al petto per 0,8 s (`mostra`, anche per il portiere del computer), poi rilancia. Se il tiro era sopra i 9 m/s esulta, ma solo quando la palla è di un compagno. Nella serie dei rigori e in «In porta» la alza sopra la testa.
+- **Segnali**: notifica «Parata a due mani!» (respinta: «respinta a due mani»), pubblico in piedi, posto negli highlights di fine tempo («PARATA A DUE MANI», «RIGORE PARATO A DUE MANI»).
+- **Misure** (6 partite, 82 parate): 4 bloccate e 2 respinte a due mani, parate totali uguali a prima. Prova: `npm run due-mani`.
 
 ## Deviazione ancora in gioco nella v1.37
 

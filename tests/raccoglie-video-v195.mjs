@@ -30,6 +30,8 @@ try{
         ora={p:h,num:h.num,t:G.time,i,video:0,sale:h.mesh.corpo.pallaVideo.alza?.nome==='alza'&&h.mesh.corpo.pallaVideo.alza.peso>.5,riparte:false,mano:9,palmo:[],gomito:[],faccia:9,alta:-9,vel:[],salto:0,addosso:false};prese.push(ora); }
       prec=h;
       if(ora&&(B.holder!==ora.p||G.state!=='play'||ora.p.act||ora.p.charging||i-ora.i>45))ora=null;
+      // v2.31: finita la presa (dal ventiquattresimo fotogramma) chi riparte a nuoto sta facendo un altro movimento, che ha le sue misure (parte-video, fluido)
+      if(ora&&!ora.riparte&&i-ora.i>=24&&(ora.p.oriz||0)>.02)ora=null;
       if(ora){ const p=ora.p,q=leggi(p),s=p.mesh.corpo.pallaVideo,C=p.mesh.corpo,sf=p.mano==='S'?'S':'D',w=new V(...p.ballVistaW),palmo=C.prese[sf].getWorldPosition(new V());
         const k=i-ora.i,o=p.oriz||0;if(k<24&&o>.3)ora.riparte=true;
         if(s.stato==='raccoglie'||s.stato==='prende')ora.video++;if(s.stato==='prende')ora.volo=(ora.volo||0)+1;

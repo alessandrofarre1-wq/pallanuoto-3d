@@ -1,13 +1,27 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
+import { formaAtletaGLSL } from './forma-atleta.js';
+import { ciocchePanchina, luceCapelli } from './ciocche-atleta.js';
 import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
 
 // Panchina e presentazione vestono lo stesso tessuto fal.ai. Il GLB e le
 // texture Rodin del primo piano si caricano una volta per entrambe le scene.
+// Il diritto e la fodera devono muoversi nello stesso verso; le normali del
+// filato sono opposte sui due lati. Le falde libere sotto l'anca restano morbide.
+export const vestibilitaAccappatoio=`
+  vec3 agioAccappatoio(vec3 p,float gonfia){
+    float torso=smoothstep(.86,1.02,p.y)*(1.-smoothstep(1.36,1.44,p.y))*(1.-smoothstep(.22,.37,abs(p.x)));
+    vec2 radiale=vec2(p.x+.004,1.2*(p.z+.013));
+    return vec3(radiale.x,0.,radiale.y)*(gonfia*torso/max(length(radiale),.025));
+  }`;
 let atletaPanchina;
 export function caricaAtletaPanchina() {
-  atletaPanchina ??= new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/panchina-atleta.glb').catch(errore=>{
+  atletaPanchina ??= Promise.all([
+    new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/panchina-atleta.glb?anatomia=1'),
+    caricaTrameVolto(),
+  ]).then(([atleta])=>atleta).catch(errore=>{
     atletaPanchina=null;
     console.warn('Caricamento atleta in panchina',errore);
     return null;
@@ -41,13 +55,17 @@ function superficie(mesh, accappatoio) {
   const src=mesh.geometry, g=new THREE.BufferGeometry(), at=src.attributes;
   for(const key of ['position','normal','uv'])g.setAttribute(key,attributoFloat(at[key]));
   g.setIndex(src.index);
-  g.setAttribute('cavitaAtleta',cavitaAtleta(g));
+  const cavita=cavitaAtleta(g);
+  const anatomia=new THREE.Int16BufferAttribute(new Int16Array(at.position.count*4),4,true);
+  for(let i=0;i<at.position.count;i++)
+    anatomia.setXYZW(i,at._riposo.getX(i),at._riposo.getY(i),at._riposo.getZ(i),cavita.getX(i));
+  g.setAttribute('riposoCavita',anatomia);
   for(const [key,pose] of Object.entries(src.morphAttributes))g.morphAttributes[key]=pose.map(attributoFloat);
   g.morphTargetsRelative=src.morphTargetsRelative;
   const count=at.position.count;
   const zona=new THREE.Float32BufferAttribute(new Float32Array(count*4),4);
   const disegno=new THREE.Float32BufferAttribute(new Float32Array(count*4),4);
-  const volto=new THREE.Float32BufferAttribute(new Float32Array(count*4),4);
+  const volto=new THREE.Float32BufferAttribute(new Float32Array(count*2),2);
   for(let i=0;i<count;i++){
     if(accappatoio){
       zona.setW(i,-1);
@@ -58,7 +76,7 @@ function superficie(mesh, accappatoio) {
       // Sullo slip l'UV è orientata davanti/dietro, al centro della calotta
       // serve la distanza simmetrica dalla fronte, già prima dell'interpolazione.
       disegno.setXYZW(i,quota>1.47?Math.abs(u-.5):u,quota>1.47?Math.abs((u-.5)*.35+.0045):at.uv1.getY(i),at._uvnum.getX(i),at._uvnum.getY(i));
-      volto.setXYZW(i,at._volto.getX(i),at._volto.getY(i),at._bocca.getX(i),at._riposoy.getX(i));
+      volto.setXY(i,at._bocca.getX(i),quota);
     }
   }
   g.setAttribute('zonaPanca',zona); g.setAttribute('disegnoPanca',disegno); g.setAttribute('voltoPanca',volto);
@@ -70,11 +88,13 @@ export function creaDivisePanchina(atleta,bandiere) {
   for(const [dettaglio,nome] of [['vicina','vicino'],['lontana','lontano']]){
     const giocatore=atleta.scene.getObjectByName('atleta_'+nome);
     const veste=atleta.scene.getObjectByName('veste_'+dettaglio);
-    const corpo=superficie(giocatore,false);
+    const corpo=mergeGeometries([superficie(giocatore,false),ciocchePanchina(giocatore,dettaglio==='lontana')]);
     // Stesso atleta dalla calotta ai piedi e stessi morph. Si aggiunge solo
     // il tessuto (cintura, maniche e bavero) dopo l'ultimo indice del corpo.
     modelli[dettaglio]={
       costume:corpo,accappatoio:mergeGeometries([corpo,superficie(veste,true)]),
+      testa:giocatore.userData.basiForma.map(p=>p[0]),
+      busto:giocatore.userData.basiForma.map(p=>p[1]),
       pelle:giocatore.material.map,stoffa:veste.material
     };
   }
@@ -86,10 +106,29 @@ export function creaDivisePanchina(atleta,bandiere) {
     for(const [k,a] of Object.entries(superficie.attributes))g.setAttribute(k,a);
     g.morphAttributes=superficie.morphAttributes;g.morphTargetsRelative=superficie.morphTargetsRelative;
     const istanza=()=>new THREE.InstancedBufferAttribute(new Float32Array(20),4).setUsage(THREE.DynamicDrawUsage);
-    const tonoNumero=istanza(),tratti=istanza();g.setAttribute('tonoNumero',tonoNumero);g.setAttribute('trattiPanca',tratti);
+    const tonoNumero=istanza(),tratti=istanza(),forma=istanza(),irideMassa=istanza();
+    g.setAttribute('formaPanca',forma);g.setAttribute('irideMassa',irideMassa);
+    g.setAttribute('tonoNumero',tonoNumero);g.setAttribute('trattiPanca',tratti);
     const tessuto={value:new THREE.Color()},stemma={value:new THREE.Vector4()};
     const calotta={value:new THREE.Color()},inchiostro={value:new THREE.Color()};
     const stoffa=modelli[dettaglio].stoffa;
+    const basiViso=new Float32Array(5*9),basiBusto=new Float32Array(5*9);
+    const ciocche=new Float32Array(5);
+    const sopracciglia=new Float32Array(5*2), tinteSopracciglia=new Float32Array(5*3), fisici=new Float32Array(5*3);
+    // Le sei orientazioni sono note. Si interpolano una volta per riserva e
+    // per fotogramma, così anche nel primo piano ogni vertice usa solo due basi.
+    function orienta(i,pesi){
+      function scrivi(dest,sorgente){
+        const seduto=sorgente[0],offset=9*i;
+        dest.set(seduto,offset);
+        for(let f=0;f<pesi.length;f++){
+          if(!pesi[f])continue;
+          const posa=sorgente[f+1];
+          for(let k=0;k<9;k++)dest[offset+k]+=(posa[k]-seduto[k])*pesi[f];
+        }
+      }
+      scrivi(basiViso,modelli[dettaglio].testa);scrivi(basiBusto,modelli[dettaglio].busto);
+    }
     const materiale=new THREE.MeshStandardMaterial({map:stoffa.map,roughness:.72,side:THREE.DoubleSide});
     if(abito==='accappatoio'){
       materiale.normalMap=stoffa.normalMap;materiale.normalScale.copy(stoffa.normalScale);
@@ -97,36 +136,80 @@ export function creaDivisePanchina(atleta,bandiere) {
     }
     materiale.onBeforeCompile=sh=>{
       Object.assign(sh.uniforms,{
+        basiViso:{value:basiViso},basiBusto:{value:basiBusto},ciocchePanca:{value:ciocche},
+        trattiSopracciglia:{value:sopracciglia},tinteSopracciglia:{value:tinteSopracciglia},fisici:{value:fisici},
+        uAtlanteBarba,uAtlanteSopracciglia,
         tessutoPanca:tessuto,toppaPanca:stemma,bandierePanca:{value:bandiere},atletaPanca:{value:modelli[dettaglio].pelle},
-        rugositaVeste:{value:stoffa.roughness},
+        rugositaVeste:{value:stoffa.roughness},manicheLunghe:{value:abito==='accappatoio'},
         numeriPanca:{value:numeri},calottaPanca:calotta,testoPanca:inchiostro,
         calottaPortierePanca:{value:new THREE.Color(0xd62828)}
       });
       sh.vertexShader=sh.vertexShader.replace('#include <common>',`#include <common>
         attribute vec4 zonaPanca, disegnoPanca, tonoNumero, trattiPanca;
-        attribute vec4 voltoPanca;
-        attribute float cavitaAtleta;
+        attribute vec4 formaPanca, irideMassa, riposoCavita;
+        attribute vec2 voltoPanca; uniform vec2 trattiSopracciglia[5];
+        uniform vec3 tinteSopracciglia[5],fisici[5];
+        uniform mat3 basiViso[5], basiBusto[5]; uniform float ciocchePanca[5]; uniform bool manicheLunghe;
+        varying vec3 vRiposo, vIride; varying vec4 vTintaDefinizione;
+        ${formaAtletaGLSL}
+        ${vestibilitaAccappatoio}
         varying vec4 vZona, vDisegno, vGiocatore, vTratti;
         varying vec4 vVolto;
         varying float vCavita;`)
         .replace('#include <begin_vertex>',`#include <begin_vertex>
-        vZona=zonaPanca; vDisegno=disegnoPanca; vGiocatore=tonoNumero; vTratti=trattiPanca; vVolto=voltoPanca; vCavita=cavitaAtleta;`);
+        vZona=zonaPanca; vDisegno=disegnoPanca; vGiocatore=tonoNumero; vTratti=trattiPanca; vVolto=vec4(trattiSopracciglia[gl_InstanceID],voltoPanca); vCavita=riposoCavita.w;
+        vRiposo=riposoCavita.xyz*2.; vIride=irideMassa.rgb;
+        vec4 trattiForma=formaPanca;
+        if(zonaPanca.w<-.5)trattiForma.xyz=vec3(0.);
+        vec3 fisico=fisici[gl_InstanceID];
+        vTintaDefinizione=vec4(tinteSopracciglia[gl_InstanceID],fisico.z);
+        if(zonaPanca.w<-.5)fisico.z=0.;
+        vec3 delta=scartoFormaAtleta(vRiposo,trattiForma)+scartoFisicoAtleta(vRiposo,fisico);
+        vec3 coscia=scartoCosciaAtleta(vRiposo,fisico,zonaPanca.w<-.5);
+        if(zonaPanca.w<-.5)delta+=agioAccappatoio(vRiposo,irideMassa.w)+coscia;
+        else{
+          // Nella posa seduta la superficie anteriore del quadricipite è
+          // rivolta in alto. Il suo spessore segue la normale della posa.
+          delta.x+=coscia.x;
+          float asseZ=-.020+.007*smoothstep(.53,.84,vRiposo.y);
+          transformed.yz+=coscia.z*sign(vRiposo.z-asseZ)*objectNormal.yz;
+        }
+        transformed+=mix(basiBusto[gl_InstanceID]*delta,basiViso[gl_InstanceID]*delta,smoothstep(1.47,1.50,vRiposo.y));
+        if(zonaPanca.z>1.5){
+          float accorcia=ciocchePanca[gl_InstanceID]<1.5 ? 1. : (manicheLunghe ? .43 : 0.);
+          transformed+=basiViso[gl_InstanceID]*disegnoPanca.xyz*accorcia;
+        }
+        if(zonaPanca.w>=-.5){
+          float massa=(1.-smoothstep(1.36,1.44,vRiposo.y))*smoothstep(.08,.22,vRiposo.y)*(1.-smoothstep(.55,.70,abs(vRiposo.x)));
+          transformed+=objectNormal*inversesqrt(max(dot(objectNormal,objectNormal),.00001))*irideMassa.w*massa;
+        }`).replace('#include <project_vertex>',`#include <project_vertex>
+          if(zonaPanca.z>1.5 && ciocchePanca[gl_InstanceID]<.5)gl_Position=vec4(2.,2.,2.,1.);`);
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
         uniform vec3 tessutoPanca, calottaPanca, calottaPortierePanca, testoPanca;
+        varying vec3 vRiposo, vIride; varying vec4 vTintaDefinizione;
         uniform vec4 toppaPanca;
-        uniform float rugositaVeste;
+        uniform float rugositaVeste; uniform bool manicheLunghe;
         uniform sampler2D bandierePanca, atletaPanca, numeriPanca;
         varying vec4 vZona, vDisegno, vGiocatore, vTratti;
         varying vec4 vVolto;
         varying float vCavita;
         ${superficiePelle}
+        ${luceCapelli}
         ${orloCostume}
         ${bordoCalotta}
         bool inToppa(vec2 uv) { return all(greaterThanEqual(uv,vec2(0.))) && all(lessThanEqual(uv,vec2(1.))); }
         vec3 bandiera(vec2 uv) { return texture2D(bandierePanca,toppaPanca.xy+clamp(uv,0.,1.)*toppaPanca.zw).rgb; }`)
         .replace('#include <map_fragment>',`
-          float rugositaAtleta=.51+.07*vCavita;
-          if(vZona.w<-.5){
+          // Il corpo rimane completo anche nel lotto vestito, ma sul gomito il
+          // lato nascosto della pelle non deve bucare la spugna alla piega.
+          float braccio=abs(vRiposo.x+.004);
+          if(manicheLunghe && vZona.w>=-.5 && braccio>.17 && braccio<.61 &&
+             vRiposo.y>1.23 && vRiposo.y<1.53)discard;
+          float rugositaAtleta=.51+.07*vCavita,arcata=0.,rilievo=0.,pelleVisibile=0.;
+          if(vZona.z>1.5){
+            diffuseColor.rgb=capelliBagnati(vTratti.rgb,vMapUv);
+            rugositaAtleta=.36;
+          }else if(vZona.w<-.5){
             // Le ombre della cintura e la trama del risvolto sono quelle
             // del modello Fal. La tinta della squadra colora il filato.
             vec3 tela=texture2D(map,vMapUv).rgb;
@@ -142,7 +225,8 @@ export function creaDivisePanchina(atleta,bandiere) {
             float numero=smoothstep(.15,.4,vZona.w);
             float ombra=mix(1.,clamp(lum/.13,.30,1.6),blu*(1.-numero));
             float tessuto=coperturaCostume(c,vVolto.w);
-            float cuffia=tessutoCalotta(c,vVolto.w);
+            vec2 calotta=superficiCalotta(c,vRiposo);
+            float cuffia=calotta.x;
             if(tessuto>0.) {
               c=mix(c*vGiocatore.rgb,bandiera(vDisegno.xy)*mix(1.,ombra,.24)*(1.-.22*vCavita),tessuto);
             }else if(vVolto.w>1.47 && cuffia>.015){
@@ -159,13 +243,26 @@ export function creaDivisePanchina(atleta,bandiere) {
                 tinta=mix(tinta,portiere?vec3(1.):testoPanca,cifra*tempia);
               }
               c=mix(c,tinta,cuffia);
-            }else if(vZona.z<.5){
+            }else if(vZona.z<.5 && calotta.y<.5){
               float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));
               float pelle=smoothstep(.25,.45,(mx-mn)/max(mx,.001));
-              c=mix(c,pelleAtleta(c*vGiocatore.rgb,vCavita),pelle);
-              c=irideAtleta(c,coordinateIride(vDisegno.y,vVolto.w));
-              c=mix(c,vTratti.rgb*(.55+1.6*lum),.9*smoothstep(.3,.7,vVolto.x));
-              c=mix(c,vTratti.rgb*.7,clamp(vVolto.y,0.,1.)*max(vTratti.w,0.)*.19*pelle);
+              pelleVisibile=pelle;
+              c=pigmentoMuscoliAtleta(c,vRiposo,vTintaDefinizione.w);
+              c=mix(c,pelleAtleta(c,vGiocatore.rgb,vCavita),pelle);
+              float trattiPelo=floor(vTratti.w+.5);
+              c=peliCorpoAtleta(c,vTratti.rgb,floor(trattiPelo/8.),vRiposo,pelle);
+              if(vRiposo.z>.047){
+                vec4 iride=irideAtleta(c,coordinateIride(abs(vRiposo.x+.0045),vVolto.w),vIride);
+                c=iride.rgb;
+                rugositaAtleta=mix(rugositaAtleta,.28,iride.a);
+              }
+              rilievo=pelle*altezzaMuscoliAtleta(vRiposo,vCavita,lum,vTintaDefinizione.w);
+              arcata=superficieArcata(vRiposo);
+              rugositaAtleta=mix(rugositaAtleta,.76,arcata);
+              c=sopraccigliaAtleta(c,vRiposo,vGiocatore.rgb,vCavita,vTintaDefinizione.rgb,vVolto.xy);
+              vec4 barba=barbaAtleta(c,vTratti.rgb,mod(trattiPelo,8.),vRiposo,pelle);
+              c=barba.rgb;
+              rugositaAtleta=mix(rugositaAtleta,.72,barba.a);
             }else rugositaAtleta=.36;
             if(vVolto.z>1.5)c=vec3(.79,.76,.69)*(1.-.15*vCavita);
             else if(vVolto.z>.5)c=vec3(.55,.17,.16)*mix(.392,1.,clamp((vVolto.z-1.)/.4,0.,1.));
@@ -174,6 +271,10 @@ export function creaDivisePanchina(atleta,bandiere) {
         .replace('#include <normal_fragment_maps>',`
           if(vZona.w<-.5){
             #include <normal_fragment_maps>
+          }else{
+            normal=normaleSopracciglia(normal,vRiposo,-vViewPosition,arcata);
+            if(pelleVisibile>.001)normal=normaleMuscoliAtleta(normal,vRiposo,-vViewPosition,vTintaDefinizione.w);
+            normal=normaleDettaglioAtleta(normal,-vViewPosition,rilievo);
           }`)
         .replace('#include <roughnessmap_fragment>',`
           float roughnessFactor=roughness;
@@ -186,14 +287,14 @@ export function creaDivisePanchina(atleta,bandiere) {
           }`)
         .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=1.-.38*vCavita;');
     };
-    materiale.customProgramCacheKey=()=> 'divisa-panchina-6';
+    materiale.customProgramCacheKey=()=> 'divisa-panchina-10';
     const mesh=new THREE.InstancedMesh(g,materiale,5);
     mesh.name=nome;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // La larghezza della texture per istanza viene fissata al primo setMorphAt.
     const posa={morphTargetInfluences:[0,0,0,0,0]};
     mesh.setMorphAt(0,posa);mesh.count=0;mesh.visible=false;
     root.add(mesh);
-    return {mesh,tonoNumero,tratti,posa,tessuto,stemma,calotta,inchiostro,tri:g.index.count/3,
+    return {mesh,tonoNumero,tratti,forma,irideMassa,sopracciglia,tinteSopracciglia,ciocche,fisici,posa,orienta,tessuto,stemma,calotta,inchiostro,tri:g.index.count/3,
       abito,dettaglio,atleti:new Array(5),posti:new Uint8Array(5)};
   }
   return lotto;

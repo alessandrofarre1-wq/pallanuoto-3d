@@ -10,5 +10,5 @@ const etichetta = `${maggiore}.${minore.padStart(2, '0')}${correzione && correzi
 export default defineConfig({
   base: './',
   define: { __VERSIONE__: JSON.stringify(etichetta) },
-  build: { outDir: 'dist', chunkSizeWarningLimit: 6000 },
+  build: { outDir: 'dist', rollupOptions: { input: { index: 'index.html', tv: 'tv.html' } }, chunkSizeWarningLimit: 6000 },
 });

@@ -71,7 +71,7 @@ export function presaFintaPolso(C,p,T,memoria,stile,dt){
   }
 }
 
-export function aggiornaMani(mani,p,T,dt){
+export function aggiornaMani(mani,p,T,dt,C=null){
   if(!mani)return;
   const dominante=T.manoS?'S':'D';
   let tiene=T.ballHand?(1-limita((T.ballDavanti||0)*(1-(T.pallaAlzata||0))))*(1-limita(T.pescaPalla||0)):0;
@@ -87,6 +87,7 @@ export function aggiornaMani(mani,p,T,dt){
       const parata=T.parataSagoma,chiude=parata.dueMani||mano.lato===(T.latoPresaPortiere>0?'D':'S');
       afferra+=((chiude?1:0)-afferra)*T.chiusuraPortiere;
     }
+    if(C?.dueMani?.peso>0)afferra=Math.max(afferra,sfuma(C.dueMani.peso));      // v2.31: presa a due mani
     mano.presa=afferra;
     const cinque=p.cinqueCambio;
     const saluta=Math.max(0,(T.aperturaSaluto||0)*(mano.lato==='D'?1:-1));

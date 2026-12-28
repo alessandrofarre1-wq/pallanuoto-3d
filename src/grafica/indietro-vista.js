@@ -9,6 +9,7 @@
 // palla disegnata sta sulla mano disegnata. Solo disegno.
 import * as THREE from 'three';
 import { ball, game } from '../stato.js';
+import { scalaStatura } from '../aspetto.js';
 import { INDIETRO } from '../taratura.js';
 import { aggiornaGiunture, giraMondo } from './palla-video.js';
 
@@ -110,8 +111,13 @@ export function applicaIndietro(R,p,T,J,dt,daCapo){
   // il punto fra le spalle va avanti di poco e scende: acqua al mento
   R.g.updateWorldMatrix(true,true);
   O['brac'+sf].getWorldPosition(a); O['brac'+sl].getWorldPosition(b); a.add(b).multiplyScalar(.5);
+  // A parità di piega è il mento a sfiorare l'acqua. La distanza verticale
+  // fra spalle e testa cambia con statura e posa, anche sul fianco opposto.
+  O.testa.getWorldPosition(b);
+  const quotaSpalle=K.quota+(b.y-a.y)*(1/scalaStatura(R.profiloVoluto)-1);
   O.bacino.getWorldPosition(bacino);
-  bacino.x+=mezzo.x+u.x*K.avanti*v.b-a.x; bacino.z+=mezzo.z+u.z*K.avanti*v.b-a.z; bacino.y+=mezzo.y+(K.quota-mezzo.y)*v.b-a.y;
+  bacino.x+=mezzo.x+u.x*K.avanti*v.b-a.x; bacino.z+=mezzo.z+u.z*K.avanti*v.b-a.z;
+  bacino.y+=mezzo.y+(quotaSpalle-mezzo.y)*v.b-a.y;
   O.bacino.parent.worldToLocal(bacino); O.bacino.position.copy(bacino);
   R.g.updateWorldMatrix(true,true);
   // --- braccio della palla: teso sul pelo dell'acqua, dritto via da chi lo marca; la mano sotto la palla ---

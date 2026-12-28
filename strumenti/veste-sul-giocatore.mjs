@@ -264,7 +264,7 @@ function sagomaFalde(p,q,g,seduto){
 // esterno sollevato. La fodera e la trama UV rimangono continue al di sotto.
 const bordoFalda=q=>.123-.253*Math.max(0,Math.min(1,(.935-q.y)/.505));
 function portafoglio(xyz,indice,uv,toppa,pose,normaliBind,sedute){
-  const pos=pose.map(()=>[]),tex=[],stemma=[];
+  const pos=pose.map(()=>[]),tex=[],stemma=[],origine=[];
   function vertice(j){
     const q=v().fromArray(xyz,j*3);
     return {q,d:q.x-bordoFalda(q),uv:[uv[2*j],uv[2*j+1]],toppa:[toppa[2*j],toppa[2*j+1]],
@@ -276,7 +276,7 @@ function portafoglio(xyz,indice,uv,toppa,pose,normaliBind,sedute){
       pose:a.pose.map((p,f)=>p.clone().lerp(b.pose[f],u))};
   }
   function scrivi(p,esterno){
-    tex.push(...p.uv);stemma.push(...p.toppa);
+    tex.push(...p.uv);stemma.push(...p.toppa);origine.push(p.q.x,p.q.y,p.q.z);
     const q=p.q,tessuto=smooth(.055,.105,q.z)*(1-smooth(.83,.95,q.y));
     const bordo=tessuto*(1-smooth(.012,.103,Math.abs(p.d)));
     const orlo=(1-smooth(.422,.565,q.y))*bordo;
@@ -309,7 +309,7 @@ function portafoglio(xyz,indice,uv,toppa,pose,normaliBind,sedute){
       for(let k=1;k+1<poligono.length;k++)for(const p of [poligono[0],poligono[k],poligono[k+1]])scrivi(p,segno===1);
     }
   }
-  return {pos:pos.map(a=>Float32Array.from(a)),uv:Float32Array.from(tex),toppa:Float32Array.from(stemma),
+  return {origine,pos:pos.map(a=>Float32Array.from(a)),uv:Float32Array.from(tex),toppa:Float32Array.from(stemma),
     indice:Uint16Array.from({length:tex.length/2},(_,i)=>i)};
 }
 // Nell'atlante originale i lembi erano chiusi nella posa A. Sul nuovo
@@ -337,7 +337,7 @@ async function ombraSormonto(tessuto,xyz,indice,uv,normaliBind){
   }
   return sharp(data,{raw:info}).png().toBuffer();
 }
-export async function aggiungiVesti({stoffa,pose,documento,scena,access,nomi,corpo}){
+export async function aggiungiVesti({stoffa,pose,documento,scena,access,riposo,nomi,corpo}){
   const matrici=pose.map(p=>scheletroAbito(p.giunture)),urti=pose.map(p=>superficieCorpo(p,corpo));
   for(const dettaglio of ['vicina','lontana']){
     const nome='veste_'+dettaglio;
@@ -404,8 +404,10 @@ export async function aggiungiVesti({stoffa,pose,documento,scena,access,nomi,cor
     if(sorgente.getNormalTexture())mat.setNormalTexture(clona(sorgente.getNormalTexture()));
     if(sorgente.getMetallicRoughnessTexture())mat.setMetallicRoughnessTexture(clona(sorgente.getMetallicRoughnessTexture()));
     const prim=documento.createPrimitive().setMaterial(mat).setIndices(access('SCALAR',capo.indice));
-    prim.setAttribute('POSITION',access('VEC3',capo.pos[0])).setAttribute('NORMAL',access('VEC3',ns[0]))
-      .setAttribute('TEXCOORD_0',access('VEC2',capo.uv))
+    prim.setAttribute('POSITION',access('VEC3',capo.pos[0])).setAttribute('NORMAL',access('VEC3',ns[0]));
+    // Il capo animato del prepartita ha già il bind nella POSITION.
+    if(riposo)prim.setAttribute('_RIPOSO',riposo(capo.origine));
+    prim.setAttribute('TEXCOORD_0',access('VEC2',capo.uv))
       .setAttribute('TEXCOORD_1',access('VEC2',capo.toppa)).setAttribute('_TESSUTO',access('SCALAR',new Float32Array(capo.indice.length).fill(1)));
     for(let f=1;f<pose.length;f++){
       const target=documento.createPrimitiveTarget(nomi[f-1]);

@@ -1,11 +1,13 @@
 import { BufferGeometry, SkinnedMesh, Vector4 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { caricaAtletaPanchina } from './divise-panchina.js';
+import { caricaAtletaPanchina, vestibilitaAccappatoio } from './divise-panchina.js';
 import { geometriaAltaDefinizione } from './corpo-hd.js';
+import { raccordaShaderGomito } from './gomito-atleta.js';
+import { formaAtletaGLSL } from './forma-atleta.js';
 import { atlanteCostumi } from './costumi.js';
 
 let modelli, caricamento;
-const materiali = new Map(), corpiVestiti = new WeakMap();
+const corpiVestiti = new WeakMap();
 export function preparaAccappatoi() {
   caricamento ??= Promise.all([
     new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/accappatoio-pregara.glb'),
@@ -30,18 +32,39 @@ export function indossaAccappatoio(_p, fase) {
   return fase === 'ingresso' || fase === 'presentazione' || fase === 'cinque';
 }
 
-function materialeSquadra(squadra, modello) {
-  const chiave = squadra.codice + '/' + modello.material.uuid;
-  if (materiali.has(chiave)) return materiali.get(chiave);
+function materialeSquadra(p, modello) {
+  const {team:squadra,mesh:rig}=p;
+  const materiali=rig.veste.materiali;
+  const pronto=materiali.get(modello.material);
+  if(pronto){
+    if(pronto.squadra!==squadra.profiloCostume){
+      pronto.materiale.color.set(squadra.short==='ITA'?0x1374bd:squadra.costume);
+      pronto.stemma.fromArray(squadra.profiloCostume.rettangolo);
+      pronto.squadra=squadra.profiloCostume;
+    }
+    return pronto.materiale;
+  }
   const tessuto = modello.material.clone();
   tessuto.color.set(squadra.short==='ITA' ? 0x1374bd : squadra.costume);
   const rettangolo = new Vector4().fromArray(squadra.profiloCostume.rettangolo);
   tessuto.onBeforeCompile = shader => {
+    // Gli stessi uniform del corpo restano validi anche se il figurante viene
+    // assegnato a un'altra persona. Tutti gli accappatoi condividono il programma.
+    shader.uniforms.formaAtleta=rig.corpo.u.uFormaAtleta;
+    shader.uniforms.gonfiaAtleta=rig.corpo.u.uGonfia;
+    shader.uniforms.fisicoVeste=rig.corpo.u.uFisicoAtleta;
     shader.uniforms.bandieraPregara = {value:atlanteCostumi};
     shader.uniforms.stemmaPregara = {value:rettangolo};
     shader.vertexShader = shader.vertexShader.replace('#include <common>',
-      '#include <common>\n\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vToppa; varying float vToppaValida; varying float vGiroManica;').replace('#include <uv_vertex>',
+      '#include <common>\n'+formaAtletaGLSL+vestibilitaAccappatoio+'\nuniform vec4 formaAtleta; uniform vec3 fisicoVeste; uniform float gonfiaAtleta;\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec2 vToppa; varying float vToppaValida; varying float vGiroManica;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        // Il filato segue vita, torace e braccia. La definizione della pelle appartiene al corpo.
+        transformed+=scartoFormaAtleta(position,vec4(0.,0.,0.,formaAtleta.w))
+                    +scartoFisicoAtleta(position,vec3(fisicoVeste.xy,0.))
+                    +scartoCosciaAtleta(position,fisicoVeste,true)+agioAccappatoio(position,gonfiaAtleta);`)
+      .replace('#include <uv_vertex>',
       '#include <uv_vertex>\nvToppa=(uv1-vec2(.105,1.31))/vec2(.105,.068)+.5; vToppaValida=step(1.0,uv1.y);\n float lato=abs(position.x); vGiroManica=smoothstep(.13,.21,lato)*(1.-smoothstep(.42,.52,lato))*smoothstep(1.15,1.32,position.y);');
+    shader.vertexShader = raccordaShaderGomito(shader.vertexShader);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>',
       '#include <common>\nuniform sampler2D bandieraPregara; uniform vec4 stemmaPregara; varying vec2 vToppa; varying float vToppaValida; varying float vGiroManica;')
       .replace('#include <map_fragment>', `#include <map_fragment>
@@ -60,7 +83,7 @@ function materialeSquadra(squadra, modello) {
         #include <normal_fragment_maps>
         normal=normalize(mix(normal,normaleStoffa,0.94*vGiroManica));`);
   };
-  materiali.set(chiave,tessuto);
+  materiali.set(modello.material,{materiale:tessuto,stemma:rettangolo,squadra:squadra.profiloCostume});
   return tessuto;
 }
 
@@ -117,10 +140,10 @@ export function vestiFigurante(p, fase) {
       mesh.frustumCulled=false;
       mesh.bind(atleta.skeleton,atleta.bindMatrix);
       atleta.parent.add(mesh);
-      rig.veste={mesh};
+      rig.veste={mesh,materiali:new Map()};
     }
     const mesh=rig.veste.mesh;
-    mesh.visible=true;mesh.geometry=modelli[0].geometry;mesh.material=materialeSquadra(p.team,modelli[0]);
+    mesh.visible=true;mesh.geometry=modelli[0].geometry;mesh.material=materialeSquadra(p,modelli[0]);
   }
   atleta.geometry=scegliCorpo(p,0);
 }
@@ -135,7 +158,7 @@ export function dettaglioInquadratura(p, livello, margine) {
   atleta.geometry=corpo;
   if(modello){
     abito.geometry=modello.geometry;
-    abito.material=materialeSquadra(p.team,modello);
+    abito.material=materialeSquadra(p,modello);
   }
   return extra;
 }

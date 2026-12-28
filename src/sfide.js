@@ -10,7 +10,7 @@
 //   riuscito quando la palla cambia squadra o finisce il tempo.
 // Fuori dal training center game.sfida è null e niente di questo file si attiva. Posti e tempi: ALLENAMENTO (taratura.js); elenco,
 // stelle e record: allenamento.js.
-import { trovaSfida, valoreGol } from './allenamento.js';
+import { trovaSfida, valoreGol, valoreRigore } from './allenamento.js';
 import { sirena, whistle } from './audio.js';
 import { azzeraGara } from './azzera-gara.js';
 import { difensoreCentro } from './centroboa.js';
@@ -268,7 +268,7 @@ function osserva(){
   if(serie){
     // davanti alla porta c'è solo chi tira questo rigore
     if(serie.tiro&&S.tira!==serie.tiro.num){ S.tira=serie.tiro.num; const t=teams[serie.tiro.squadra]; soltanto(S,t,t.players.find(p=>!p.isGK&&p.num===S.tira)); }
-    S.esiti=serie.tentativi.map(r=>+(S.id==='porta'?!r.gol:r.gol)); S.punti=S.esiti.reduce((a,b)=>a+b,0); S.tentativo=S.esiti.length+(serie.fase==='tiro'?1:0);
+    S.esiti=serie.tentativi.map(r=>valoreRigore(S.id,r)); S.punti=S.esiti.reduce((a,b)=>a+b,0); S.tentativo=S.esiti.length+(serie.fase==='tiro'?1:0);
     if(serie.terminati&&serie.fase==='attesa'&&serie.attesa<=0) concludi();
     return;
   }

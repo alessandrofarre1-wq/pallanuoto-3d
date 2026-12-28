@@ -3,12 +3,96 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { LEGGENDE } from '../src/dati/leggende.js';
+import { profiloVisivo, valoriDisegno } from '../src/aspetto.js';
 const loader=registerHooks({ load(url,context,next){
   if(url.endsWith('.json')) return {format:'module',source:'export default '+readFileSync(new URL(url),'utf8'),shortCircuit:true};
   return next(url,context);
 }});
 const {club,leggenda,listaValida,liste,ratingSquadra,rosa,squadra,squadre,tutti}=await import('../src/dati/rose.js');
 loader.deregister();
+
+// Club, nazionale, leggende e vecchi salvataggi passano dallo stesso profilo.
+const perPersona=new Map(), compattezzaPerRuolo=new Map();
+let condivisi=0,schede=0;
+for(const s of [...squadre,...club,...LEGGENDE]){
+  const atleti=tutti(s.codice);
+  const forme=new Set();
+  for(const g of atleti){
+    const p=g.profilo, forma=valoriDisegno(p).forma;
+    assert.equal(forma.length,4);
+    assert.ok(forma.every(v=>Number.isFinite(v)&&Math.abs(v)<=1));
+    assert.equal(p.sourceMetadata.formaViso.tipo,'generated');
+    assert.ok(p.fisico.length===3&&p.fisico.every(v=>Number.isFinite(v)&&Math.abs(v)<=1));
+    const firma=forma.join(',');
+    assert.ok(!forme.has(firma),'Due compagni con la stessa geometria in '+s.codice);
+    forme.add(firma);
+    if(perPersona.has(g.id)){
+      assert.deepEqual(p,perPersona.get(g.id),'Il cambio di squadra deve conservare il profilo di '+g.nome);
+      condivisi++;
+    }else{
+      if(!compattezzaPerRuolo.has(g.ruolo))compattezzaPerRuolo.set(g.ruolo,[]);
+      compattezzaPerRuolo.get(g.ruolo).push(p.fisico[0]);
+    }
+    perPersona.set(g.id,p);
+    schede++;
+  }
+}
+assert.ok(condivisi>0);
+const altezze=[171,192,205].map(altezza=>profiloVisivo({id:'statura',altezza},'ITA'));
+for(const [i,cm] of [171,192,205].entries()){
+  const scala=valoriDisegno(altezze[i]).scala;
+  assert.equal(scala,cm/192);
+  assert.equal(profiloVisivo({id:'statura',altezza:String(cm)},'ITA').heightScale,scala);
+  const scalaPrecedente=Math.max(.95,Math.min(1.05,1+(cm-192)/192*.6));
+  assert.equal(valoriDisegno({...altezze[i],appearanceVersion:2,heightScale:scalaPrecedente}).scala,scala);
+}
+assert.equal(profiloVisivo({id:'altezza-illeggibile',altezza:1},'CAN').sourceMetadata.heightScale.tipo,'generated');
+const atletaClub={id:'club-A-1',club:'A',nazione:'ITA',nomeCompleto:'Mario Rossi'};
+const trasferito={...atletaClub,id:'club-B-3',club:'B',num:3};
+assert.deepEqual(profiloVisivo(atletaClub,'ITA').forma,profiloVisivo(trasferito,'ITA').forma);
+const attuale=profiloVisivo({id:'carriera-1'},'ITA');
+const precedente={...attuale};
+for(const campo of ['forma','sopracciglia','tintaSopracciglia','fisico','sfumaturaPelle']) delete precedente[campo];
+const storico=valoriDisegno(precedente),disegnoAttuale=valoriDisegno(attuale);
+assert.equal(attuale.sfumaturaPelle.length,3);
+for(const campo of ['tono','forma','sopracciglia','tintaSopracciglia','fisico']){
+  assert.deepEqual(storico[campo],disegnoAttuale[campo],'Vecchio salvataggio, aspetto disegnato: '+campo);
+}
+assert.deepEqual(valoriDisegno({...precedente,skinTone:-1}).tono,
+  valoriDisegno({...precedente,skinTone:undefined}).tono);
+assert.deepEqual(valoriDisegno({...precedente,eyeColor:undefined}).iride,
+  valoriDisegno({...precedente,eyeColor:'marroni'}).iride);
+const mediana=valori=>valori.toSorted((a,b)=>a-b)[Math.floor(valori.length/2)];
+const centroboa=compattezzaPerRuolo.get(1),esterni=[2,3,4,5].flatMap(r=>compattezzaPerRuolo.get(r));
+assert.ok(mediana(centroboa)>mediana(esterni)+.7);
+assert.ok(Math.max(...centroboa)-Math.min(...centroboa)>.45);
+const colore=aspetto=>valoriDisegno(profiloVisivo({id:'stesso-giocatore',aspetto},'ITA'));
+const chiaro=colore({capelli:'castano',sopracciglia:'biondo',occhi:'azzurri'});
+const scuro=colore({capelli:'castano',sopracciglia:'nero',occhi:'marroni'});
+assert.deepEqual(chiaro.capelli,scuro.capelli);
+assert.ok(chiaro.tintaSopracciglia[0]>scuro.tintaSopracciglia[0]*2);
+assert.ok(chiaro.iride[2]>scuro.iride[2]*2);
+const tagliSalvati=['rasato','molto_corto','riccio_corto','medio_riccio','medio_liscio','lunghi'];
+assert.deepEqual(tagliSalvati.map(taglio=>colore({taglio}).ciocche),[0,0,0,1,1,2]);
+const tagliInGioco=new Set([...perPersona.values()].map(profilo=>valoriDisegno(profilo).ciocche));
+assert.deepEqual(tagliInGioco,new Set([0,1,2]));
+const glabro=profiloVisivo({id:'stesso-id',aspetto:{peluria:'glabro',barba:'barba_piena'}},'ITA');
+const agliArti=profiloVisivo({id:'stesso-id',aspetto:{peluria:'arti',barba:'barba_piena'}},'ITA');
+assert.equal(glabro.sourceMetadata.bodyHair.tipo,'verified');
+assert.equal(glabro.variantePeluria,agliArti.variantePeluria);
+assert.equal(valoriDisegno(glabro).barba,valoriDisegno(agliArti).barba);
+assert.notEqual(valoriDisegno(glabro).peluria,valoriDisegno(agliArti).peluria);
+const dragusin=tutti('ROU').find(g=>g.id==='p_b699791b13ca6db6');
+assert.equal(dragusin.profilo.beardStyle,'baffi');
+assert.equal(dragusin.profilo.sourceMetadata.beardStyle.tipo,'verified');
+assert.equal(valoriDisegno(dragusin.profilo).barba,colore({barba:'baffi'}).barba);
+assert.deepEqual(['nessuna','barba_leggera','barba_corta','barba_piena'].map(beardStyle=>
+  valoriDisegno({...precedente,beardStyle}).barba),[0,1,2,3],'Gli stili già salvati mantengono il proprio indice');
+const toniReali=[...perPersona.values()].map(profilo=>valoriDisegno(profilo).tono);
+assert.ok(toniReali.every(t=>t.length===3&&t.every(v=>Number.isFinite(v)&&v>0)));
+const toniDistinti=new Set(toniReali.map(t=>t.map(v=>v.toFixed(2)).join(',')));
+assert.ok(toniDistinti.size>40,'La carnagione deve variare anche fra atleti della stessa classe di pelle');
+console.log(`PASS identità visiva: ${schede} schede, ${condivisi} profili condivisi, ${perPersona.size} id.`);
 
 const attuali=new Set([...club,...squadre].map(x=>x.codice));
 const id=new Set();

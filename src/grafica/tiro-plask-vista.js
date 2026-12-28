@@ -5,6 +5,7 @@ import dati from './dati/tiro-plask-01.js';
 import { passoGesto as orologio } from '../ritmo.js';
 import { FINTA_MOVIMENTO } from '../finta-movimento.js';
 import { VIS } from '../scala-grafica.js';
+import { scalaStatura } from '../aspetto.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
 import { restoProtezioneVista, tempoFrustaVista } from './gesto-vista.js';
 import { GIUNTURE, misuraBraccio } from './giunture.js';
@@ -764,6 +765,9 @@ function caricaTiro(R,p,T,s){
   }
   if(tt>=D)return;
   const quanto=(atto.kind==='polso'?K.corta:1)*peso;
+  // La palla ha lo stesso diametro per tutti. Un braccio più corto trova
+  // spazio dietro la testa arretrando il polso, con la stessa rotazione di busto.
+  const apertura=K===CARICA_VISTA?Math.max(1,1/scalaStatura(R.profiloVoluto)):1;
   const u=tt<0?clamp(atto.t/Math.max(.05,atto.wind-(atto.arrestoCarica||0))):1;
   atAvanti.set(p.fx,0,p.fz);if(!(atAvanti.lengthSq()>1e-6))return;atAvanti.normalize();atAsse.set(-atAvanti.z,0,atAvanti.x);
   // IL CORPO: anche e busto si aprono di fianco alla porta mentre la palla va indietro; nella frusta tornano di fronte prima del braccio
@@ -794,7 +798,7 @@ function caricaTiro(R,p,T,s){
     if(polso){atN.copy(polso.normale).applyQuaternion(atMano);A.guarda=[atN.dot(caF),atN.y,atN.dot(atR)];}
   }
   // una curva sola dalla mano com'era, per «apre», fino a «dietro»: parte e arriva da ferma
-  const k=ease(u),v=1-k,m=K.meta,B=q=>A.P0[q]+(K.dietro[q]-A.P0[q])*quanto;
+  const k=ease(u),v=1-k,m=K.meta,B=q=>A.P0[q]+(K.dietro[q]*(q===0?apertura:1)-A.P0[q])*quanto;
   for(let q=0;q<3;q++){const a0=A.P0[q],a2=B(q),via=a0+(K.apre[q]-a0)*quanto,a1=(via-(1-m)*(1-m)*a0-m*m*a2)/(2*m*(1-m));caPunto[q]=v*v*a0+2*v*k*a1+k*k*a2;}
   atH.copy(atS).addScaledVector(caF,caPunto[0]*Lf).addScaledVector(atR,caPunto[2]*Lf);atH.y+=caPunto[1]*Lf;
   atV.copy(atH).sub(atS);const d=Math.max(1e-4,Math.min(atV.length(),Lf*.97));atV.normalize();atH.copy(atS).addScaledVector(atV,d);

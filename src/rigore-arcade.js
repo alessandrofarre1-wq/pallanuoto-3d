@@ -8,7 +8,7 @@ import { maniBassePortiere, tuffaPortiere } from './fisica.js';
 import { stimaArrivoPortiere } from './parata-portiere.js';
 import { comandoInUso } from './comando-in-uso.js';
 import { inp, pressed } from './input.js';
-import { RIGORE_ARCADE as RA, pesata } from './taratura.js';
+import { DUE_MANI, RIGORE_ARCADE as RA, pesata } from './taratura.js';
 import { ball, ctrl, game, goalX, other, setCtrl } from './stato.js';
 import { doShoot, elevazione, startAct } from './tiri.js';
 
@@ -105,6 +105,8 @@ function tuffa(A,m,{scelto=false}={}){
     const g=A.tuffoGambe=gambe(A), k=clamp((g.spinta-RA.spinta)/(1-RA.spinta),0,1);
     A.raggio=raggioCerchio(A,g); A.scelto=scelto; punto=raggiungi(A,m);
     extra={ velocita:g.fase==='verde'?RA.mano[scelto?2:1]:(RA.mano[0]+(1-RA.mano[0])*k)*(1-.25*g.calo), ritardo:RA.tardi*g.calo,
+      // v2.31: spinta piena data da chi para e palo non troppo lontano, va a prenderla con tutte e due le mani
+      largoDueMani:g.fase==='verde'&&scelto?DUE_MANI.rigore.lato:0, centro:{z:m.z,y:m.y},
       tenuta:3, preparazione:g.fase!=='verde'?0:scelto?.2:RA.pronto };
   }
   A.tuffoPunto=punto;
