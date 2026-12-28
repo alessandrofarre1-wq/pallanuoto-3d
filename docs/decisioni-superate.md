@@ -6,6 +6,7 @@
 - «In porta»: una parata vale 1, a due mani 2. Le stelle restano 2/4/6: su 160 rigori di chi legge il corpo le due mani sono capitate 4 volte.
 - `portiere-v071`: nella parata a due mani il contatto poteva segnare la mano lontana. Conta quella dalla parte della palla.
 - `finte-motivo-v207`: la prova giocava i tempi uno dopo l'altro senza azzerare la gara, e i cronometri del tempo prima restavano negli atleti: la v2.31 sembrava tirare un quinto in meno della v2.29. Azzerando ogni tempo le due versioni sono uguali (211 e 210 tiri, 31 e 26 finte in 24 tempi). Le soglie «una finta per tempo» e «8% di tiri fintati» venivano dalla misura sporca: su 144 tempi puliti il gioco, v2.29 compresa, dà 1,14 e 7,6%. Ora la prova usa 48 tempi e chiede almeno 0,75 e 5%.
+- `raccoglie-video-v195`: chi, finita la presa, riparte a nuoto non viene più misurato con le regole della presa (31 fotogrammi dopo la palla passava a 35 cm dal viso, durante la nuotata). Lo scatto della mano in quella ripartenza (10,8 m/s) è vero e va nella v2.33.
 - `duello-video-v198`: il salto del marcatore può capitare tardi o finire tagliato. La prova va avanti finché ne vede uno intero (al massimo 11 minuti di gioco); le soglie sul gesto restano quelle.
 - `portiere-video-v185`: il controllo «petto verso il campo» salta i pochi fotogrammi in cui il portiere si gira perché parte a nuoto verso una respinta lontana (con il nuovo ordine dei tiri la prova ci passava per la prima volta).
 
