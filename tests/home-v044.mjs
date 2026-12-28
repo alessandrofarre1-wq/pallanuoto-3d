@@ -227,8 +227,9 @@ try{
   assert.doesNotMatch(attacco,/TAGLIO|Spazio/,'touch: niente tasto TAGLIO (tolto dal touch) né tastiera');
   await touchPage.locator('#vComandi [data-momento="rigori"]').click();
   const rigori=(await righe(touchPage)).join('\n');
-  assert.match(rigori,/TIRI TU .*Tocca la porta.*TIRO.*anello.*forza.*rilascia/s,'touch: mira, precisione e potenza');
-  assert.match(rigori,/IN PORTA .*Tocca .*tuffarti.*cambiare .*tiro/s,'touch: il portiere può correggere il punto prima del tiro');
+  // v2.29: un solo movimento per chi tira, il cerchio e la spinta delle gambe per chi para
+  assert.match(rigori,/TIRI TU .*Tieni premuto.*levetta.*Rilascia.*anello.*fuori/s,'touch: mira, precisione e che cosa succede se si aspetta troppo');
+  assert.match(rigori,/IN PORTA .*cerchio.*levetta.*dito sulla porta.*verde.*TUFFO/s,'touch: il portiere sposta il cerchio e si lancia quando è verde');
   await touchPage.context().close();
   const page=await apri({width:852,height:393},false);
   await page.locator('#vHome [data-va="comandi"]').click();
