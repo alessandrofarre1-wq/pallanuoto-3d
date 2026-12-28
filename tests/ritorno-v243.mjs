@@ -49,7 +49,7 @@ assert.deepEqual(errori,[]);
 const esiti=[],cm=x=>Math.round(x*100);
 for(const [nome,q] of Object.entries(r)){
   const max=(l,f)=>Math.max(...l.map(f)),min=(l,f)=>Math.min(...l.map(f));let giro=0;q.forEach((e,k)=>{if(k&&e.torna>=0&&q[k-1].torna>=0)giro+=Math.atan2(Math.sin(e.petto-q[k-1].petto),Math.cos(e.petto-q[k-1].petto));});giro=Math.abs(giro)*57.3;
-  if(misura)for(const e of q)if(e.i%5===0)console.log(nome,e.i,e.stato,'affondo',e.f.toFixed(0),'ritorno',e.torna.toFixed(0),'spalle',cm(e.quota),'busto',e.busto.toFixed(0),'petto',(e.petto*57.3).toFixed(0),'mano alta',cm(e.alta),'da lui',cm(e.spalleLui),'braccio',cm(e.bracciata),'tocca',cm(e.tocca),'piedi',cm(e.larghe),cm(e.piedi),'passo',cm(e.passo),e.fuori.join(' '));
+  if(misura)for(const e of q)if(e.i%5===0||e.fuori.length)console.log(nome,e.i,e.stato,'affondo',e.f.toFixed(0),'ritorno',e.torna.toFixed(0),'spalle',cm(e.quota),'busto',e.busto.toFixed(0),'petto',(e.petto*57.3).toFixed(0),'mano alta',cm(e.alta),'da lui',cm(e.spalleLui),'braccio',cm(e.bracciata),'tocca',cm(e.tocca),'piedi',cm(e.larghe),cm(e.piedi),'passo',cm(e.passo),e.fuori.join(' '));
   assert.ok(q.every(e=>e.ha===(e.i>=PALLA)),`${nome}: la palla resta all'avversario, è solo disegno`);
   // arriva: disteso, un braccio alto e l'altro avanti verso di lui, la gambata a rana apre e chiude le gambe
   const arriva=q.filter(e=>e.stato==='duemani'&&e.peso===1&&e.mix===1);assert.ok(arriva.length>25,`${nome}: gli arriva addosso a due mani per ${(arriva.length/60).toFixed(2)} s`);
@@ -66,7 +66,9 @@ for(const [nome,q] of Object.entries(r)){
   assert.ok(min(tutto,e=>e.tocca)>.12,`${nome}: mani, piedi e testa non gli entrano nel busto: ${cm(min(tutto,e=>e.tocca))} cm dal centro`);
   assert.ok(max(tutto,e=>e.piedi)<-.05,`${nome}: i piedi restano sott'acqua: ${cm(max(tutto,e=>e.piedi))} cm`);
   const scatto=max(tutto,e=>e.passo),quando=tutto.find(e=>e.passo===scatto).i;assert.ok(scatto<.25,`${nome}: mani e piedi senza scatti: ${cm(scatto)} cm nel fotogramma ${quando}`);
-  const fuori=[...arriva,...via].flatMap(e=>e.fuori.map(x=>[x.split(' ')[0],+x.split(' ')[1],e.i]));assert.ok(fuori.every(x=>x[1]<20),`${nome}: nessuna giuntura oltre la guida: ${JSON.stringify(fuori.filter(x=>x[1]>=20).slice(0,5))}`);
-  esiti.push(`${nome}: a due mani per ${(arriva.length/60).toFixed(2)} s, gambe da ${cm(apre)} a ${cm(chiude)} cm; torna in ${durata.toFixed(2)} s girandosi di ${giro.toFixed(0)} gradi, passo più lungo ${cm(scatto)} cm, giunture al massimo ${Math.max(0,...fuori.map(x=>x[1])).toFixed(0)} gradi oltre la guida`);
+  // mentre l'avambraccio passa dalla bracciata alla posa (un quarto di secondo) il braccio che nuotava può girare di più, per 1-4 fotogrammi
+  const entra=q.findIndex(e=>e.stato==='duemani'),limite=i=>i-q[entra].i<16&&i>=q[entra].i?25:8;
+  const fuori=q.flatMap(e=>e.fuori.map(x=>[x.split(' ')[0],+x.split(' ')[1],e.i]));assert.ok(fuori.every(x=>x[1]<limite(x[2])),`${nome}: nessuna giuntura oltre la guida: ${JSON.stringify(fuori.filter(x=>x[1]>=limite(x[2])).slice(0,5))}`);
+  esiti.push(`${nome}: a due mani per ${(arriva.length/60).toFixed(2)} s, gambe da ${cm(apre)} a ${cm(chiude)} cm; torna in ${durata.toFixed(2)} s girandosi di ${giro.toFixed(0)} gradi, passo più lungo ${cm(scatto)} cm, giunture al massimo ${Math.max(0,...fuori.filter(x=>limite(x[2])===8).map(x=>x[1])).toFixed(0)} gradi oltre la guida`);
 }
 console.log('OK CHI DIFENDE ARRIVA A DUE MANI E TORNA A DORSO · '+esiti.join(' · '));

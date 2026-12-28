@@ -5,5 +5,5 @@ Dal quarto e dal settimo video della difesa mandati da Ale il 28/12.
 Chi smette di nuotare per marcare muove le gambe con più calma: i piedi, nei momenti peggiori, da 10,1 a 8,9 m/s.
 È solo disegno: distanze, falli e palle rubate restano come prima.
 Numeri: nelle partite di prova circa 6 avvicinamenti a due mani e 5 ritorni a dorso al minuto; giro di 355 gradi; mani, piedi e testa mai a meno di 12 cm dal centro del busto dell’avversario; giunture entro 6 gradi dalla guida nella prova.
-Verifiche in locale: ESITI
+Verifiche in locale: lint, la prova nuova (`ritorno-dorso`), 24 collegate ai movimenti e le 42 senza browser, tutte passate; partita simulata identica a prima. Le altre girano nei controlli della PR.
 Non fatto: salto in avanti, linea del passaggio, spostamenti nelle quattro direzioni. Parte dalla v2.42 (PR 223), da unire prima.

@@ -376,7 +376,8 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   // chi si alza per prenderla in alto ha già le gambe di quel movimento; chi riparte le lascia subito. v2.05: se smette di prenderla prima di essere
   // dritto (il passaggio non è più per lui) le ridà un po' alla volta: in un fotogramma il corpo scendeva di 8-11 cm
   // v2.43: chi arriva a due mani o si sta ancora girando dopo il dorso ha già le sue gambe: la partenza a nuoto gli torceva la schiena
-  const tempo=tempoAlza(L,T.oriz||0,alza&&!(s.anuoto>0&&(s.anuoto>=1||s.peso>=1)),dt,CLIP,campiona,dati.fps),cede=s.stato==='alta'&&L.nome==='alza'?pesoGambe:0;
+  const senzaAlza=s.anuoto>0&&(s.anuoto>=1||s.peso>=1);if(senzaAlza&&(T.oriz||0)<.4)L.nuotava=false;      // v2.43: è arrivato a gambate: non si alza più dal nuoto, nemmeno in ritardo
+  const tempo=tempoAlza(L,T.oriz||0,alza&&!senzaAlza,dt,CLIP,campiona,dati.fps),cede=s.stato==='alta'&&L.nome==='alza'?pesoGambe:0;
   s.cede=cede>=(s.cede||0)||L.nome!=='alza'?cede:Math.max(cede,s.cede-dt/K.prende.stringe);
   const pesoAlza=tempo*(1-s.cede);
   s.pesoGambe=pesoGambe;                // v2.00: per arti-lisci.js (le gambe mosse per intero da un movimento del video restano esatte)

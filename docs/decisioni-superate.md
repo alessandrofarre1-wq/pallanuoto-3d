@@ -4,6 +4,7 @@
 - Chi arrivava su chi ha la palla nuotava a stile libero fino a 1,5 m. Ora da 3 m in giù, se gli va incontro, ci arriva a gambate con le due mani fuori dall’acqua. Il nuoto del gioco (velocità, strada) non cambia.
 - Quando comincia un movimento nuovo sopra l’affondo si parte dalla figura che si vede (`daQuiAffondo`): prima si partiva dalla posa distesa e i piedi scattavano di 30 cm.
 - Chi smette di nuotare lascia le gambe dell’alzata in 0,42 s invece di 0,3 (`ALZA_VIDEO.esce`): verso la marcatura i piedi arrivavano a 10 m/s.
+- Chi è arrivato a gambate non fa più il movimento «si alza dal nuoto»: partiva in ritardo, quando era già disteso, e un’anca girava 24 gradi oltre la guida.
 - `palla-video-v190`: quindici clip; il ritorno a dorso è fra i movimenti che non ripetono il giro di gambe.
 - **Provato e scartato**: tornare a dorso ogni volta che la palla è dietro l’avversario. Succedeva dopo due affondi su tre, anche con la mano quasi sulla palla.
 
