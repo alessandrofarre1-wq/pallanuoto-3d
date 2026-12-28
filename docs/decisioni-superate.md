@@ -7,6 +7,10 @@
 - Sfida «Alza e tira»: il portiere parte da 1,3 m di lato (prima 1,15), perché il gesto dura di più. Resa di chi tira subito: 116 gol su 400 prima e dopo (91 senza il ritocco).
 - **Provati e scartati**: tenere il palmo della ripresa per tutta la carica (avambraccio girato fino a 80°); lasciare la posa di chi tiene la palla sfumare piano (la mano restava in alto); far passare il braccio libero dalla posa della ripresa (17 cm in un fotogramma).
 
+## v2.37 — Età e aspetto iniziale in Carriera
+
+L’età iniziale era fissata a 18 anni e il gioco assegnava l’aspetto. Ora chi crea un atleta sceglie l’età e i tratti del modello. Nelle versioni precedenti la bandiera o lo stemma servivano sia per lo slip sia per la toppa. Per le squadre documentate lo slip ha ora un davanti e un retro specifici.
+
 ## v2.36 — I salti «che restano dove la mano deve essere esatta»
 
 - La v2.00 lasciava i salti dove la mano incontra la palla e dove un movimento dei video entra o esce. Ora l'ultimo passo (`corpo-liscio.js`) li copre tutti; esatti restano solo il tiro fino al rilascio, il tuffo e la parata alta.

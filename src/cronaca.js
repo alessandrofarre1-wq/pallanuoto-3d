@@ -10,6 +10,7 @@
 //  - ogni evento (non i suggerimenti) va nel registro, consultabile dal pulsante accanto alla pausa.
 // Solo interfaccia: niente caso del gioco, niente regole.
 import { camera } from './grafica/scena.js';
+import { testoHtml } from './testo-html.js';
 import { EXCL_TIME, HL } from './costanti.js';
 import { ball, ctrl, game, teams } from './stato.js';
 import * as THREE from 'three';
@@ -67,15 +68,15 @@ export function annuncia(tipo,titolo,o={}){
 }
 function contenuto(n){
   const det=[];
-  if(n.p) det.push(`<span class="chi">${pallino(n.p.team)}${chi(n.p)}${n.palla?'':` <small>${n.p.name}</small>`}</span>`);
-  else if(n.squadra) det.push(`<span class="chi">${pallino(n.squadra)}${n.squadra.short}</span>`);
+  if(n.p) det.push(`<span class="chi">${pallino(n.p.team)}${testoHtml(chi(n.p))}${n.palla?'':` <small>${testoHtml(n.p.name)}</small>`}</span>`);
+  else if(n.squadra) det.push(`<span class="chi">${pallino(n.squadra)}${testoHtml(n.squadra.short)}</span>`);
   // controfallo (v1.58): una riga sola come il fallo, motivo in due parole e a chi va la palla; la frase intera è nel registro
-  if(n.dettaglio&&!n.extra?.nome) det.push(`<span class="det">${n.palla&&n.extra.breve||n.dettaglio}</span>`);
+  if(n.dettaglio&&!n.extra?.nome) det.push(`<span class="det">${testoHtml(n.palla&&n.extra.breve||n.dettaglio)}</span>`);
   const nome=n.tipo==='gol'?'GOL!':n.palla?'Controfallo':n.extra?.nome||n.titolo;
-  if(n.palla) det.push(`<span class="a-chi">${pallino(n.palla)}palla ${n.palla.short}</span>`);
+  if(n.palla) det.push(`<span class="a-chi">${pallino(n.palla)}palla ${testoHtml(n.palla.short)}</span>`);
   // gol: anche il punteggio aggiornato (il tabellone intanto si illumina)
-  if(n.tipo==='gol') det.push(`<span class="esito">${n.extra?.esito||`${teams[0].short} ${teams[0].score} – ${teams[1].score} ${teams[1].short}`}</span>`);
-  return `<span class="ico">${ICONE[ICONA_DI[n.tipo]||'info']}</span><span class="tx"><b>${nome}</b>${det.join('')}</span><span class="cnt"></span>`;
+  if(n.tipo==='gol') det.push(`<span class="esito">${testoHtml(n.extra?.esito||`${teams[0].short} ${teams[0].score} – ${teams[1].score} ${teams[1].short}`)}</span>`);
+  return `<span class="ico">${ICONE[ICONA_DI[n.tipo]||'info']}</span><span class="tx"><b>${testoHtml(nome)}</b>${det.join('')}</span><span class="cnt"></span>`;
 }
 function mostra(n){
   attuale=n; n.eta=0; posT=0;
@@ -116,7 +117,7 @@ const USCITA_SVG='<svg viewBox="0 0 24 24"><path d="M4 3.5h9v4h-2.4V6H6.4v12h4.2
 const riquadri=[new Map(),new Map()];
 function riquadroEspulso(t,p){
   const el=document.createElement('span'); el.className='ex';
-  el.innerHTML=`<span class="r1">${USCITA_SVG}<span class="sq-ex">${t.short}</span><span class="lab">Espulsione</span><span class="chi">#${p.num} <small>${p.name}</small></span><span class="t"></span></span><span class="det"></span>`;
+  el.innerHTML=`<span class="r1">${USCITA_SVG}<span class="sq-ex">${testoHtml(t.short)}</span><span class="lab">Espulsione</span><span class="chi">#${p.num} <small>${testoHtml(p.name)}</small></span><span class="t"></span></span><span class="det"></span>`;
   return { el, t:el.querySelector('.t'), det:el.querySelector('.det'), testo:'', p:'', nuova:null, dettaglio:null };
 }
 function aggiornaStato(){
@@ -207,7 +208,7 @@ export function apriRegistro(){
   if(['play','stop','countdown'].includes(game.state)){ prima=game.state; game.prevState=game.state; game.state='paused'; } else prima=null;
   const L=$('regLista');
   L.innerHTML=registro.length?registro.map(e=>`<li class="t-${e.tipo}"><span class="tm">${e.periodo}°T ${e.tempo}</span><span class="ico">${ICONE[ICONA_DI[e.tipo]||'info']}</span>`+
-    `<span class="rt"><b>${e.testo}</b>${e.chi?` <span class="rc">${e.colore?`<i class="capc" style="background:${e.colore}"></i>`:''}${e.chi}</span>`:''}${e.dettaglio?` <small>${e.dettaglio}</small>`:''}</span></li>`).join(''):'<li class="vuoto">Ancora nessun evento</li>';
+    `<span class="rt"><b>${testoHtml(e.testo)}</b>${e.chi?` <span class="rc">${e.colore?`<i class="capc" style="background:${e.colore}"></i>`:''}${testoHtml(e.chi)}</span>`:''}${e.dettaglio?` <small>${testoHtml(e.dettaglio)}</small>`:''}</span></li>`).join(''):'<li class="vuoto">Ancora nessun evento</li>';
   $('registro').classList.add('vis');
   L.scrollTop=L.scrollHeight;
 }

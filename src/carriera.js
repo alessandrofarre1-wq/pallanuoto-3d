@@ -7,6 +7,8 @@
 // nell'ordine del calendario (settimana()). Lo stato contiene solo dati JSON e si salva come i tornei; le altre partite si simulano con
 // il caso di ciascun torneo, mai con quello della partita. I numeri sono in CARRIERA (stime per il gioco, senza fonte numerica).
 import dati from './dati/squadre.json';
+import { profiloVisivo } from './aspetto.js';
+import { LIMITI_ATLETA, campiModificabili, caratteristicheAtleta, interoAtleta } from './atleta-carriera.js';
 import { CHIAVE, ovr } from './dati/rose.js';
 import { COMPETIZIONI, OSPITI_OLIMPIADI, classificaGirone, creaTorneo, prossimaPartita as prossimaTorneo, registraPartita, simulaProssima } from './tornei.js';
 import { votoPartita } from './voto.js';
@@ -83,24 +85,55 @@ function apriStagione(c){
   c.competizioni=comp; c.obiettivi=obiettivi(c); c.statoStagione='in_corso'; c.esitoStagione=null;
 }
 
-/** Crea la carriera: l'atleta (nome, cognome, ruolo 0-6, mano D/S, numero), la nazionale, il club di A1 e la prima stagione. */
-export function creaCarriera({nome,cognome,ruolo,mano,numero,nazionale,club},seme=Date.now()){
+const semeCarriera=seme=>Number.isFinite(seme)?seme>>>0:hash(seme);
+
+/** La bozza è indipendente dal salvataggio: chi chiude l'editor non modifica l'atleta. */
+export function bozzaAtleta(c=null,seme=Date.now()){
+  const seed=c?.seed??semeCarriera(seme);
+  const a=c?.atleta??{ id:`carriera-${seed.toString(36)}`, nome:'', cognome:'', ruolo:4, mano:'D', num:9, eta:CARRIERA.eta };
+  const nazionale=c?.nazionale??'ITA';
+  return { seed, id:a.id, nome:a.nome, cognome:a.cognome, ruolo:a.ruolo, mano:a.mano, numero:a.num,
+    eta:a.eta, nazionale, club:c?.club??'PRO', ...(a.s?{s:{...a.s}}:{}), ...caratteristicheAtleta({...a,nazione:nazionale,carriera:true},!!c&&a.altezza==null&&a.peso==null) };
+}
+
+function atletaDaBozza(b,seed){
+  const ruolo=interoAtleta(b.ruolo,[0,6],0);
+  const base=bozzaAtleta(null,seed);
+  base.numero=ruolo===0?13:9;
+  return { id:base.id, ...campiModificabili(b,base), ruolo, eta:interoAtleta(b.eta,LIMITI_ATLETA.eta,CARRIERA.eta),
+    s:statistichePartenza(ruolo), xp:0, livello:1 };
+}
+
+/** Genera il modello dalla stessa scheda di una gara, senza creare o simulare i tornei per ogni cambio. */
+export function schedaAnteprimaAtleta(b){
+  const a=atletaDaBozza(b,semeCarriera(b.seed));
+  a.id=b.id??a.id;
+  if(b.s){ a.s={...b.s}; a.eta=b.eta; }
+  return schedaAtleta({atleta:a,nazionale:b.nazionale});
+}
+
+/** Crea la carriera con club e nazionale scelti indipendentemente. */
+export function creaCarriera(b,seme=b.seed??Date.now()){
+  const {nazionale,club}=b;
   if(forza[nazionale]==null) throw new Error('Nazionale sconosciuta');
   if(!CLUB_CARRIERA.includes(club)) throw new Error('Club sconosciuto');
-  const r=Math.max(0,Math.min(6,ruolo|0)), seed=typeof seme==='number'&&Number.isFinite(seme)?seme>>>0:hash(seme);
-  const n=String(nome||'').trim().slice(0,18)||'Nuovo', k=String(cognome||'').trim().slice(0,18)||'Atleta';
+  const seed=semeCarriera(seme);
   const c={ versione:2, seed, nazionale, club, anno:CARRIERA.annoInizio, stagione:1,
-    atleta:{ id:`carriera-${seed.toString(36)}`, nome:n, cognome:k, ruolo:r, mano:mano==='S'?'S':'D',
-      num:Math.max(1,Math.min(15,numero|0||(r===0?13:9))), eta:CARRIERA.eta, s:statistichePartenza(r), xp:0, livello:1 },
-    storico:[], bacheca:[], qualificateChampions:null };
+    atleta:atletaDaBozza(b,seed), storico:[], bacheca:[], qualificateChampions:null };
   apriStagione(c);
+  return c;
+}
+
+/** Mantiene storico, esperienza, ruolo, tornei e squadre della stagione in corso. */
+export function aggiornaAtleta(c,b){
+  Object.assign(c.atleta,campiModificabili(b,bozzaAtleta(c)));
   return c;
 }
 /** Una carriera della v1.44 (solo nazionale) continua nel club scelto: atleta, livello e stagioni passate restano. */
 export function convertiCarriera(vecchia,club,seme=vecchia?.seed??Date.now()){
   if(!CLUB_CARRIERA.includes(club)) throw new Error('Club sconosciuto');
   const c={ versione:2, seed:(seme>>>0)||1, nazionale:vecchia.nazionale, club, anno:CARRIERA.annoInizio, stagione:(vecchia.stagione|0)+(vecchia.statoStagione==='finita'?1:0)||1,
-    atleta:{ ...vecchia.atleta, s:{ ...vecchia.atleta.s } }, storico:(vecchia.storico||[]).map(s=>({ ...s, soloNazionale:true })), bacheca:[], qualificateChampions:null };
+    atleta:{ ...vecchia.atleta, eta:vecchia.atleta.eta+(vecchia.statoStagione==='finita'?1:0), s:{ ...vecchia.atleta.s } }, storico:(vecchia.storico||[]).map(s=>({ ...s, soloNazionale:true })), bacheca:[], qualificateChampions:null };
   apriStagione(c);
   return c;
 }
@@ -110,8 +143,17 @@ export const valutazione=c=>ovr(c.atleta.s,c.atleta.ruolo);
 /** La scheda dell'atleta nel formato delle rose (dati/rose.js), per metterlo nella lista del club o della nazionale. */
 export function schedaAtleta(c){
   const a=c.atleta;
-  return { id:a.id, num:a.num, numDb:a.num, nazione:c.nazionale, nome:a.cognome, nomeIntero:`${a.nome} ${a.cognome}`, nomeCompleto:`${a.cognome.toUpperCase()} ${a.nome}`,
+  const g={ id:a.id, num:a.num, numDb:a.num, nazione:c.nazionale, eta:a.eta, nome:a.cognome, nomeIntero:`${a.nome} ${a.cognome}`, nomeCompleto:`${a.cognome.toUpperCase()} ${a.nome}`,
     ruolo:a.ruolo, ruoli:[a.ruolo], mano:a.mano, s:{...a.s}, ovr:valutazione(c), carriera:true, inRosa13:true, convocazioni:['wc2026_finals'] };
+  if(a.altezza!=null) g.altezza=a.altezza;
+  if(a.peso!=null) g.peso=a.peso;
+  if(a.aspetto){
+    g.aspetto={...a.aspetto};
+    if(a.aspetto.tatuaggi) g.aspetto.tatuaggi={...a.aspetto.tatuaggi};
+    if(a.aspetto.morfologiaOrigine) g.aspetto.morfologiaOrigine={...a.aspetto.morfologiaOrigine};
+  }
+  g.profilo=profiloVisivo(g,c.nazionale);
+  return g;
 }
 
 /** Prossima gara dell'atleta, la prima nel calendario fra le competizioni ancora aperte: { tipo, partita, settimana, squadra }. */
