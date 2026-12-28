@@ -75,6 +75,38 @@ function prova(seme,salta=Infinity){
   return {dette,eventi,inizio,fine};
 }
 
+// Il segnale della telecamera arriva nel frame prima del pump. Un esito
+// dell’ultima azione rimane identificabile anche in attesa di un MP3 freddo.
+{
+  let ora=0,pronto=false,finisciDecodifica,partita;
+  const game={state:'countdown',period:2,clock:180,time:300,shot:28,possTeam:squadre[0]};
+  const snapshot=()=>snapshotMatch({game,ball:{state:'held',x:0,z:0},teams:squadre,highlight:{id:'4:2'}});
+  const engine=createCommentaryEngine({phrases:frasi,clock:()=>ora,config:{...REGIA,autoPump:false},
+    output:{canPlay:u=>clip.has(chiave(u))?(pronto||'clip-not-ready'):'missing-clip',
+      durationMs:u=>clip.get(chiave(u))?.duration*1000,
+      warm:()=>new Promise(resolve=>{finisciDecodifica=resolve;}),
+      play(u,cb){partita={u,cb};return {stop(){partita=null;}};}}});
+  const adapter=createCommentaryAdapter({now:()=>ora,onContext:c=>engine.setContext(c),
+    onEvent:e=>engine.push(e),readState:snapshot});
+  const esito=()=>emettiSegnale('highlight',{id:'4:2',momento:'esito',...AZIONI[0],ultimo:true});
+  esito();
+  assert.ok(engine.highlightInAttesa('4:2'));
+  assert.equal(engine.highlightInAttesa('4:1'),false);
+  engine.pump();
+  ora+=2200;
+  assert.ok(engine.highlightInAttesa('4:2'),'il decode può impiegare più del TTL di un replay intermedio');
+  assert.equal(partita,undefined);
+  pronto=true;finisciDecodifica(true);await Promise.resolve();
+  engine.pump();
+  assert.equal(engine.highlightInAttesa('4:2'),false);
+  assert.equal(partita.u.sourceEvent.highlight,'4:2');
+  partita.cb.onEnd();
+  ora+=100;esito();assert.ok(engine.highlightInAttesa('4:2'));
+  ora+=5100;assert.equal(engine.highlightInAttesa('4:2'),false,'nessuna attesa permanente sul caricamento guasto');
+  ora+=100;esito();engine.skipReplay();assert.equal(engine.highlightInAttesa('4:2'),false);
+  adapter.dispose();engine.dispose();
+}
+
 let chiamate=0,esiti=0,attesi=0;
 for(let seme=1;seme<=24;seme++){
   const {dette,eventi,inizio,fine}=prova(seme), testi=new Set();

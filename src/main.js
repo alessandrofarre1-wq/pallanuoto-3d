@@ -1,5 +1,6 @@
 import * as replay from './replay.js';
 import { aggiornaScenaSonora, sospendiScenaSonora } from './audio.js';
+import { collegaVoceIntervallo } from './telecronaca/voce-intervallo.js';
 import { installaTelecronaca } from './telecronaca/avvio.js';
 import './telecronaca/stile.css';
 import './pregara.css';
@@ -143,6 +144,7 @@ const telecronaca = installaTelecronaca({
   },
 });
 collegaPregara(telecronaca,input.resetInput);
+collegaVoceIntervallo(telecronaca?.catturaVoceInOnda, telecronaca?.voceHighlightInCorso);
 window.__pallanuoto.pregara = { stato: statoPregara, salta: chiudiPregara };
 if (telecronaca) window.__pallanuoto.telecronaca = telecronaca;
 requestAnimationFrame(loop);

@@ -1,5 +1,6 @@
-import { HL, HW } from '../costanti.js';
+import { G, GH, GW, HL, HW } from '../costanti.js';
 import { FASI_PREGARA } from '../pregara-tempi.js';
+import { raggioVistaPalla } from './dimensioni-palla.js';
 
 export const DURATA_RISCALDAMENTO = FASI_PREGARA.find(f => f.fase === 'acqua').durata;
 
@@ -7,6 +8,35 @@ const limita = v => Math.max(0, Math.min(1, v));
 const dolce = v => { const u = limita(v); return u*u*(3-2*u); };
 const giro = 2*Math.PI;
 const cicloTiro = 4.60;
+// Il telaio è fatto di due profilati quadrati da 80 mm. La sfera sfiora
+// contemporaneamente i due spigoli anteriori, prima del piano della porta.
+const profonditaUrto=.04+raggioVistaPalla*Math.sin(.32);
+const distanzaInterna=raggioVistaPalla*Math.cos(.32);
+const contatto=.27, rete=.39, fondo=.74;
+export const GOL_PREGARA=Object.freeze({
+  rilascio:cicloTiro+3.34, contatto, linea:contatto+(rete-contatto)*profonditaUrto/(fondo+profonditaUrto), rete, acqua:.70,
+  lineaPorta:HL, xUrto:HL-profonditaUrto, altezza:GH-distanzaInterna, lato:-GW+distanzaInterna,
+  fondo, ricaduta:.62, latoAcqua:-GW+.52,
+});
+export function traiettoriaGolPregara(out,stacco,verso,eta,pelo){
+  const g=GOL_PREGARA;
+  if(eta<=g.contatto){
+    const u=limita(eta/g.contatto);
+    return out.set(stacco.x+(verso*g.xUrto-stacco.x)*u,
+      stacco.y+(g.altezza-stacco.y)*u+.5*G*g.contatto*g.contatto*u*(1-u),stacco.z+(g.lato-stacco.z)*u);
+  }
+  // Il legno devia il pallone verso il basso e verso l'interno del sacco.
+  // La deviazione libera entrambe le facce dei profilati anche fra due frame.
+  const corsa=g.fondo+profonditaUrto, discesa=.40*corsa, dentro=.44*corsa;
+  if(eta<g.rete){
+    const u=(eta-g.contatto)/(g.rete-g.contatto);
+    return out.set(verso*(g.xUrto+corsa*u),g.altezza-discesa*u,g.lato+dentro*u);
+  }
+  const u=limita((eta-g.rete)/(g.acqua-g.rete)),rientra=1-(1-u)*(1-u);
+  return out.set(verso*(HL+g.fondo+(g.ricaduta-g.fondo)*rientra),
+    g.altezza-discesa+(pelo-g.altezza+discesa)*(.12*u+.88*u*u),
+    g.lato+dentro+(g.latoAcqua-g.lato-dentro)*rientra);
+}
 
 // L'asse x segue le porte, z la larghezza della vasca. La corsia più esterna
 // degli scatti rimane fra la metà campo e le due stazioni con il pallone.
@@ -134,7 +164,8 @@ function palleggio(passaggi, t) {
 }
 
 function tiroInPorta(portiere, arco, sec) {
-  const turno = Math.floor(sec/cicloTiro), t = sec-turno*cicloTiro, n = arco.length;
+  const gol=portiere.team.idx===0&&sec>=cicloTiro+2.64;
+  const turno=gol?1:Math.floor(sec/cicloTiro),t=sec-turno*cicloTiro,n=arco.length;
   // Nel secondo giro inquadrato tira il giocatore sul mezzo destro dell'arco.
   const posto = (turno+Math.round(.64*(n-1))-1+n)%n;
   const tiratore = arco[posto], sponda = arco[(posto+1)%n];
@@ -146,13 +177,32 @@ function tiroInPorta(portiere, arco, sec) {
   const segueServizio = dolce((t-.05)/.40)*(1-dolce((t-.95)/.70));
   const segueTiro = dolce((t-1.75)/.60)*(1-dolce((t-3.85)/.65));
   // Il portiere guarda il servizio, poi si sposta verso la linea di tiro
-  // prima del rilascio. La mano nella scena intercetta davvero il pallone.
+  // prima del rilascio. Nei primi scambi la mano intercetta il pallone.
   portiere.z += .26*(tiratore.z/4.7)*segueTiro;
   fronteFra(portiere,cornice,sponda,segueServizio);
   if (segueTiro>0) fronteFra(portiere,cornice,tiratore,segueTiro);
   if (t<1.35) return lancio(portiere,sponda,3*turno,t,.47,.54);
   if (t<2.64) return lancio(sponda,tiratore,3*turno+1,t,1.86,.54);
-  return lancio(tiratore,portiere,3*turno+2,t,3.34,.26,true);
+  const tiro=lancio(tiratore,portiere,3*turno+2,t,3.34,.26,true);
+  if(!gol)return tiro;
+  const g=GOL_PREGARA,eta=sec-g.rilascio,verso=-tiratore.team.dir;
+  const angolo={x:verso*HL,z:g.lato};
+  const sguardo={x:tiratore.x+tiratore.fx,z:tiratore.z+tiratore.fz};
+  fronteFra(tiratore,sguardo,angolo,dolce((eta+.70)/.47));
+  if(tiratore.act)tiratore.act.aim=[angolo.x,angolo.z];
+  // La spinta delle gambe porta il busto fuori; in cima la mano conclude
+  // la frustata registrata. Il disegno scende con la ricaduta del giocatore.
+  tiratore.quota+=.34*dolce((eta+.62)/.54)*(1-dolce((eta-.02)/.50));
+  portiere.tiene=false;portiere.riceve=0;
+  const parata=dolce((eta-.045)/.28)*(1-dolce((eta-.34)/.58));
+  portiere.tuffoSulTiro=parata;
+  portiere.z-=.46*parata;
+  portiere.quota+=.13*parata;
+  if(eta>.36){
+    const avanti={x:portiere.x+portiere.fx,z:portiere.z+portiere.fz};
+    fronteFra(portiere,avanti,angolo,dolce((eta-.36)/.72));
+  }
+  return {...tiro,aChi:null,volo:limita(eta/g.linea),gol:{eta,verso}};
 }
 
 export function preparaScambi(squadre, secondi) {

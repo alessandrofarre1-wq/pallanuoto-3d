@@ -89,11 +89,12 @@ export function aggiornaMani(mani,p,T,dt){
     }
     mano.presa=afferra;
     const cinque=p.cinqueCambio;
+    const saluta=Math.max(0,(T.aperturaSaluto||0)*(mano.lato==='D'?1:-1));
     const aperta=T.portiereAperto||!!T.alzato||(cinque&&(cinque.mano>0?'D':'S')===mano.lato&&cinque.u>.12&&cinque.u<.85);
     for(const dito of mano.dita){
       const pollice=dito.nome==='Thumb';
       for(let i=0;i<3;i++){
-        const libera=aperta?.015:T.swim?coppa[i]:riposo[i];
+        const libera=aperta?.015:T.swim?coppa[i]:riposo[i]*(1-.80*saluta);
         const carica=pollice?presaPollice[i]:presa[i];
         const target=libera+(carica-libera)*afferra;
         dito.angoli[i]+=(target-dito.angoli[i])*k;

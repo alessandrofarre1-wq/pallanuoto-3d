@@ -4,15 +4,15 @@ import { quadroSaluto } from './pregara-cinque.js';
 // Tagli televisivi: le accelerazioni sono ai capi del carrello. Le camere
 // restano sotto la copertura anche nelle sale storiche più basse.
 const posizioni={
-  tribuna:[[-6.3,3.6,-7.3],[2.5,4.7,-4.8],[-1.2,2.1,-19.7],[3.3,2.4,-20.4],41],
-  ingresso:[[-12,2.85,18.3],[-7.6,2.5,17.8],[-7.9,1.35,13.3],[-4.8,1.41,13.35],40],
-  secco:[[2.4,2.25,17.1],[4.4,2.01,17.35],[4.25,1.34,13.4],[5.3,1.36,13.4],42],
-  cerchio:[[-5.9,3.8,5.25],[-7.6,3.25,4.7],[-9.6,.19,0],[-9.8,.22,-.15],45],
+  tribuna:[[8.1,5.9,14.7],[6.9,5.45,14.35],[-2.2,.95,-3.9],[-3.4,.85,-4.3],53],
+  ingresso:[[-12.4,2.72,16.75],[-8.3,2.52,16.65],[-8.75,1.35,14.18],[-5.65,1.41,14.20],44],
+  secco:[[2.4,2.25,17.1],[4.4,2.01,17.35],[3.85,1.34,14.42],[5.1,1.36,14.42],42],
+  cerchio:[[-5.9,3.8,5.25],[-7.6,3.25,4.7],[-9.6,.19,0],[-9.8,.32,-.15],35],
   linea:[[.55,7.3,13.75],[.40,9.65,15.75],[0,0,.4],[0,-.10,.65],65],
 };
 const acqua=[
-  [[2.2,7.9,14.4],[2.5,7.7,14.7],[-6.25,0,.7],[-6.5,0,.6],65],
-  [[-4.9,2.8,6.6],[-5.2,2.65,6.55],[-9.1,.22,1.0],[-10.1,.22,.40],42],
+  [[-4.1,3.8,12.05],[-4.5,3.67,11.93],[-8.34,.32,7.44],[-8.52,.40,7.49],44],
+  [[-5.7,2.58,6.08],[-6.34,2.49,5.67],[-9.55,.62,.94],[-9.90,.64,.59],34],
 ];
 export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,direzioneCasa=1){
   let quadro=posizioni[fase],u=progresso;
@@ -32,7 +32,8 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,di
   }
   if(fase==='presentazione'){
     const lato=progresso<.5?1:-1;u=(progresso*2)%1;
-    quadro=[[-11.2*lato,2.38,18.55],[-6.3*lato,2.25,18.25],[-7.75*lato,1.30,13.43],[-3.9*lato,1.33,13.43],40];
+    // Davanti alla prima fila anche nelle vasche con tribuna su entrambi i lati.
+    quadro=[[-8.75*lato,2.18,16.82],[-4.62*lato,2.14,16.82],[-7.77*lato,1.52,14.13],[-3.97*lato,1.49,14.13],46];
   }
   if(fase==='cinque'){
     const { tipo, x, z, progresso: locale } = quadroSaluto(progresso);
@@ -42,7 +43,9 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,di
     }else if(tipo==='basso'){
       quadro=[[x-2.37,2.07,z+2.55],[x-2.22,2.10,z+2.50],[x+.05,1.48,z],[x-.06,1.50,z],32];
     }else{
-      quadro=[[x-2.05,2.26,z+5.25],[x-1.75,2.22,z+5.38],[x-.15,1.39,z],[x+.28,1.36,z],39];
+      // Il totale si apre con la focale e un carrello sul bordo: arretrando
+      // fino ai gradoni la lente passava attraverso gli spettatori seduti.
+      quadro=[[x-.90,2.65,z+2.87],[x-.36,2.58,z+2.90],[x-.15,1.35,z],[x+.28,1.33,z],61];
     }
   }
   if(fase==='acqua'){
@@ -53,21 +56,25 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,di
   if(fase==='cerchio'){
     if(sulCerchioAperto){
       u=progresso/.45;
-      quadro=[[-4.2,4.35,6.65],[-4.9,4.07,6.35],[-8.75,.20,0],[-8.80,.21,0],46];
+      quadro=[[-4.2,4.35,6.65],[-4.9,4.07,6.35],[-8.75,.20,0],[-8.80,.34,0],38];
     }else u=(progresso-.45)/.55;
   }
   if(fase==='linea'){
-    quadro=[posizioni.cerchio[1],posizioni.linea[1],posizioni.cerchio[3],posizioni.linea[3],45+20*dolce(u)];
+    quadro=[posizioni.cerchio[1],posizioni.linea[1],posizioni.cerchio[3],posizioni.linea[3],posizioni.cerchio[4]+30*dolce(u/.64)];
   }
-  if(fase==='tribuna'&&inMare)quadro=[[10.3,1.9,-6.8],[9.1,3.0,-2.5],[19.1,1.65,-2.4],[19.0,1.7,-.65],39];
+  if(fase==='tribuna'&&inMare)quadro=[[-7.6,4.75,12.4],[-6.3,4.45,12.3],[3.95,1.07,-8.4],[5.00,1.12,-8.9],53];
   if(!quadro)return;
   const [inizio,fine,guarda,arrivo,fov]=quadro,k=dolce(u);
-  const tra=(a,b,i)=>a[i]+(b[i]-a[i])*k;
+  const tra=(a,b,i,frazione=k)=>a[i]+(b[i]-a[i])*frazione;
   const gruppo=fase==='cerchio'||fase==='linea';
   const lato=gruppo?direzioneCasa*(sulCerchioAperto?-1:1):fase==='acqua'?direzioneCasa:1;
   const centroZ=gruppo?2.3*lato*(fase==='linea'?1-k:1):0;
   camera.position.set(lato*tra(inizio,fine,0),tra(inizio,fine,1),tra(inizio,fine,2)+centroZ);
-  camera.lookAt(lato*tra(guarda,arrivo,0),tra(guarda,arrivo,1),tra(guarda,arrivo,2)+centroZ);
+  // Quando il cerchio si apre, il sette nuota verso il fondo: la panoramica
+  // resta con loro prima di allargarsi al campo per lo scatto iniziale.
+  const pan=fase==='linea'?dolce((u-.39)/.61):k;
+  const fondo=fase==='linea'?-2.8*Math.sin(Math.PI*dolce(u/.85)):0;
+  camera.lookAt(lato*(tra(guarda,arrivo,0,pan)+fondo),tra(guarda,arrivo,1,pan),tra(guarda,arrivo,2,pan)+centroZ);
   const focale=fase==='tuffo'||fase==='rientro'?fov-10*k:fov;
   camera.fov=Math.max(focale,2*Math.atan(Math.tan(focale*Math.PI/360)*1.48/camera.aspect)*180/Math.PI);
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);

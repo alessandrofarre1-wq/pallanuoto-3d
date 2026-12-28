@@ -25,6 +25,41 @@ export function cavitaAtleta(geometria) {
   return new Uint8BufferAttribute(dati, 1, true);
 }
 
+// Il pigmento blu e i fregi bianchi dello slip sono disegnati sull’atlante
+// del corpo. La pelle originale del bacino è calda anche per i giocatori ai
+// quali il gioco applica una carnagione diversa. La transizione usa il texel
+// filtrato e la sua impronta sullo schermo per seguire vita e sgambatura.
+export const orloCostume = `
+  float coperturaCostume(vec3 originale, float quota) {
+    float calore = (originale.r - originale.b) / max(originale.r, .025);
+    float sfumatura = clamp(.5 * fwidth(calore), .10, .28);
+    float bacino = step(.75, quota) * (1. - step(1.09, quota));
+    return bacino * (1. - smoothstep(.44 - sfumatura, .44 + sfumatura, calore));
+  }
+`;
+
+// Il tessuto blu è dipinto nell'atlante, compresi il bordo del viso e la
+// cucitura attorno alle due conchiglie bianche. _zona è campionata ai soli
+// vertici e non conserva il perimetro di questi inserti in primo piano.
+export const bordoCalotta = `
+  float tessutoCalotta(vec3 originale, float quota) {
+    float blu = (originale.b - max(originale.r, originale.g)) / max(.018, originale.b);
+    float filtro = clamp(.5 * fwidth(blu), .07, .27);
+    float stoffa = smoothstep(.34-filtro, .34+filtro, blu);
+    // Sopra la bordatura frontale (1,717 m) si trova il 7 dell'atlante
+    // originale: lì anche l'inchiostro viene coperto dal colore di squadra.
+    return max(stoffa, smoothstep(1.718, 1.730, quota)) * smoothstep(1.46, 1.485, quota);
+  }
+  vec2 superficiCalotta(vec3 originale, vec3 p) {
+    float stoffa = tessutoCalotta(originale, p.y);
+    vec2 lato = (p.zy - vec2(-.050,1.622)) / vec2(.071,.067);
+    float sede = (1.-smoothstep(1.05,1.35,dot(lato,lato))) * smoothstep(.074,.096,abs(p.x+.004));
+    float calore = (originale.r-originale.b) / max(.025,originale.r);
+    float guscio = sede * (1.-stoffa) * (1.-smoothstep(.17,.48,calore));
+    return vec2(stoffa,guscio);
+  }
+`;
+
 // L'atlante contiene già sopracciglia, iridi, volumi e toni individuali.
 // Conserviamo la luce dipinta, recuperando il mezzotono sotto zigomi e muscoli.
 export const superficiePelle = `

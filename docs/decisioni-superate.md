@@ -1,3 +1,13 @@
+## v2.30 — Riscaldamento, segni regolamentari e stacco a fine tempo
+
+La TV seguiva il segnale dell’arbitro al fischio iniziale, poi si allargava alla prima presa. Ora apre il tempo direttamente sul campo largo e lo tiene fino al primo possesso. Prima anche la Regia dinamica restava larga durante la contesa. Adesso si avvicina seguendo i nuotatori e si riallarga quando parte la prima azione.
+
+In precedenza l’abbigliamento degli spettatori era indipendente dalla squadra per cui tifavano. Ora la maglia identifica il settore e segue le due squadre in campo.
+
+I segni regolamentari erano parallelepipedi sovrapposti alla griglia. Adesso il pigmento segue la pietra o il legno della banchina. Nel riscaldamento il tiro inquadrato si chiudeva sulla mano del portiere. Ora il pallone entra dopo il contatto con l’incrocio.
+
+La pausa e l’ultima sigla prima delle statistiche si aprivano a un istante fisso. Ora aspettano la registrazione già iniziata. Durante l’ingresso e l’incrocio la distanza della camera dalle file dei giocatori tiene conto dello spazio occupato dalla prima fila degli spettatori.
+
 ## v2.29 — Il cerchietto e la precisione bloccata alla pressione
 
 - Dalla v2.02 chi tirava spostava un cerchietto con calma, bloccava la precisione premendo TIRO e dosava la forza tenendolo; una sosta a carica piena era controfallo. Chi parava sceglieva solo il punto e il tuffo partiva da solo. Ale: «Rifammi l'esperienza del rigore … unico movimento continuo di caricamento e tiro», con il cerchio del portiere, i colori della bicicletta e la conferma. Ora il movimento dura sempre uguale (`culmine`, `coda` in `RIGORE_ARCADE`) e il tuffo dipende dal momento della conferma.

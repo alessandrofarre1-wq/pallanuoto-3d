@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.29.0",
+  "version": "2.30.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -83,8 +83,8 @@
     "club-menu": "node tests/club-menu.mjs",
     "impianti-dati": "node tests/impianti-dati.mjs",
     "foro-pavimento": "node tests/foro-pavimento.mjs",
-    "impianti": "node tests/impianti.mjs",
-    "pregara": "node tests/pregara-scena.mjs && node tests/pregara-ottica.mjs && node tests/pregara-voci.mjs && node tests/pregara-bordo.mjs && node tests/pregara-partita.mjs",
+    "impianti": "node tests/segni-bordo.mjs && node tests/impianti.mjs",
+    "pregara": "node tests/pregara-scena.mjs && node tests/pregara-ottica.mjs && node tests/calotta-pregara.mjs && node tests/pregara-voci.mjs && node tests/pregara-bordo.mjs && node tests/pregara-partita.mjs && node tests/giuria-bordo.mjs",
     "rigori-finali": "node tests/rigori-finali.mjs",
     "gameplay": "node tests/gameplay-v040.mjs",
     "centroboa": "node tests/centroboa-v041.mjs",
@@ -102,7 +102,7 @@
     "gol-tiri-contesto": "node tests/gol-tiri-contesto.mjs",
     "esultanze-originali": "node tests/esultanze-originali.mjs",
     "replay-ui": "node tests/replay-ui-v047.mjs",
-    "highlights": "node tests/highlights-v159.mjs",
+    "highlights": "node tests/highlights-v159.mjs && node tests/intervallo-voce.mjs",
     "pagelle": "node tests/pagelle-v167.mjs",
     "finale": "node tests/finale-v168.mjs",
     "record": "node tests/record-v169.mjs",

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { cavitaAtleta, superficiePelle } from './rilievo-atleta.js';
+import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
 
 // Panchina e presentazione vestono lo stesso tessuto fal.ai. Il GLB e le
 // texture Rodin del primo piano si caricano una volta per entrambe le scene.
@@ -120,6 +120,8 @@ export function creaDivisePanchina(atleta,bandiere) {
         varying vec4 vVolto;
         varying float vCavita;
         ${superficiePelle}
+        ${orloCostume}
+        ${bordoCalotta}
         bool inToppa(vec2 uv) { return all(greaterThanEqual(uv,vec2(0.))) && all(lessThanEqual(uv,vec2(1.))); }
         vec3 bandiera(vec2 uv) { return texture2D(bandierePanca,toppaPanca.xy+clamp(uv,0.,1.)*toppaPanca.zw).rgb; }`)
         .replace('#include <map_fragment>',`
@@ -135,15 +137,13 @@ export function creaDivisePanchina(atleta,bandiere) {
           }else{
             vec3 c=texture2D(atletaPanca,vMapUv).rgb;
             float lum=dot(c,vec3(.3,.5,.2));
-            // Le maschere per vertice localizzano i tessuti. Il colore del texel
-            // originale rifinisce l'orlo fra slip e coscia e fra viso e calotta.
+            // Lo stesso atlante del giocatore in acqua conserva la conchiglia bianca.
             float blu=smoothstep(.04,.19,(c.b-max(.97*c.g,.95*c.r))/max(.02,c.b));
-            float pelleCalda=smoothstep(.055,.23,(c.r-c.b)/max(.01,c.r));
             float numero=smoothstep(.15,.4,vZona.w);
             float ombra=mix(1.,clamp(lum/.13,.30,1.6),blu*(1.-numero));
-            float tessuto=max(blu,(1.-pelleCalda)*smoothstep(.18,.7,vZona.y+numero));
-            float cuffia=max(blu,(1.-pelleCalda)*smoothstep(.22,.75,vZona.x+numero)*(1.-smoothstep(.2,.65,vZona.z)*(1.-numero)));
-            if(vVolto.w>.74 && vVolto.w<1.10 && tessuto>.015) {
+            float tessuto=coperturaCostume(c,vVolto.w);
+            float cuffia=tessutoCalotta(c,vVolto.w);
+            if(tessuto>0.) {
               c=mix(c*vGiocatore.rgb,bandiera(vDisegno.xy)*mix(1.,ombra,.24)*(1.-.22*vCavita),tessuto);
             }else if(vVolto.w>1.47 && cuffia>.015){
               bool portiere=vGiocatore.w<0.;
@@ -186,7 +186,7 @@ export function creaDivisePanchina(atleta,bandiere) {
           }`)
         .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=1.-.38*vCavita;');
     };
-    materiale.customProgramCacheKey=()=> 'divisa-panchina-5';
+    materiale.customProgramCacheKey=()=> 'divisa-panchina-6';
     const mesh=new THREE.InstancedMesh(g,materiale,5);
     mesh.name=nome;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // La larghezza della texture per istanza viene fissata al primo setMorphAt.

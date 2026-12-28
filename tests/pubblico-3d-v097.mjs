@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {creaAttesaTribuna,osservaPresa} from '../src/attesa-tribuna.js';
 import {createHash} from 'node:crypto';
+import {LEGGENDE} from '../src/dati/leggende.js';
+import {paletteTifoserie} from '../src/grafica/materiale-pubblico.js';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs/promises';
 import * as THREE from 'three';
@@ -125,7 +127,11 @@ for(let m=0;m<manifest.models.length;m++){
 }
 prova('quattro texture originali condivise fra i LOD',()=>assert.equal(texture.size,4));
 const originaliCaricati=caricati.map(({gltf})=>fonte(gltf));
-const scene=new THREE.Scene(),pubblico=creaPubblico3D(scene,manifest,caricati);
+const squadre=[{},{}];
+const bytesTessuti=await fs.readFile(new URL('tessuti-tifo.rgba',directory));
+assert.equal(bytesTessuti.byteLength,256*256*4);
+const maschere=new THREE.DataTexture(bytesTessuti,256,256);
+const scene=new THREE.Scene(),pubblico=creaPubblico3D(scene,manifest,caricati,squadre,maschere);
 prova('130 personaggi 3D deterministici',()=>{
   assert.equal(postiTridimensionali().length,130);assert.deepEqual(postiTridimensionali(),postiTridimensionali());
   const posti=postiTridimensionali();
@@ -286,6 +292,7 @@ prova('GPU tre LOD e CPU due LOD, scheletri indipendenti',()=>{
     assert.ok(caricati.some(c=>c.palette===shader.uniforms.uPalette.value),'palette originale condivisa');
     assert.equal(mesh.geometry.getAttribute('aAbito').itemSize,4);
     assert.ok(shader.fragmentShader.includes('uPigmento')&&shader.fragmentShader.includes('reflectedLight.directDiffuse*='));
+    assert.equal(shader.uniforms.uMaschereTifo.value,maschere,'i LOD condividono la maschera tessile');
     assert.equal(shader.uniforms.uClip.value.length,34);assert.equal(shader.uniforms.uGruppi.value.length,36);
     assert.ok(shader.vertexShader.includes('uniform vec3 uClip[34]')&&shader.vertexShader.includes('transformed=(posa*vec4(transformed,1.)).xyz;'));
     assert.ok(!shader.vertexShader.includes('attribute vec3 instancePosition'),'nessun cartellone per il pubblico');
@@ -341,5 +348,89 @@ prova('reazione CPU reale, uniform GPU e pausa della posa',()=>{
 prova('factory, animazioni CPU e prepara lasciano intatte le fonti',()=>{
   caricati.forEach(({gltf},i)=>assert.equal(fonte(gltf),originaliCaricati[i],'geometrie, rig/TRS, clip e materiali fonte immutati'));
 });
+// Anche se la camera resta ferma, una rivincita deve aggiornare le maglie
+// già in GPU. I neutrali, le pose, le sedute e le ombre restano confrontabili.
+const nazionali=JSON.parse(await fs.readFile(new URL('../src/dati/squadre.json',import.meta.url))).squadre;
+const italia=nazionali.find(s=>s.codice==='ITA'),ungheria=nazionali.find(s=>s.codice==='HUN');
+const totale=camera({pos:[0,28,64],look:[0,1,0],fov:66});
+function leggiTribuna(casa,ospite,piena) {
+  squadre[0].profiloCostume=casa;squadre[1].profiloCostume=ospite;
+  pubblico.prepara(totale,180,{triangoli:0,chiamate:0},'alta',piena);
+  const persone=[];
+  pubblico.root.traverseVisible(mesh=>{
+    const geometria=mesh.geometry,fazioni=geometria?.getAttribute('aSquadra');
+    if(!fazioni)return;
+    const abiti=geometria.getAttribute('aAbito'),m=new THREE.Matrix4();
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,m);
+      persone.push({x:m.elements[12],z:m.elements[14],fazione:fazioni.getX(i),
+        tinta:new THREE.Color(abiti.getX(i),abiti.getY(i),abiti.getZ(i)).getHex(),ombra:abiti.getW(i)});
+    }
+  });
+  return persone;
+}
+function fedeleAlTessuto(tinta,originale){
+  const m=new THREE.Color(tinta).getHSL({},THREE.SRGBColorSpace);
+  const c=new THREE.Color(originale).getHSL({},THREE.SRGBColorSpace);
+  if(c.s<.14 || c.l<.045 || c.l>.96)return new THREE.Color(originale).getHex()===tinta;
+  const delta=Math.abs(c.h-m.h);
+  return Math.min(delta,1-delta)<.052 && m.s+.01>=c.s;
+}
+for(const disposizione of ['classica','due-lati'])for(const piena of [false,true]){
+  prova('Tifoserie, colori e ritorno nella stessa piscina',()=>{
+    scene.userData.disposizioneTribune=disposizione;
+    const prima=leggiTribuna(italia,ungheria,piena),dopo=leggiTribuna(ungheria,italia,piena);
+    const palette=pubblico.diagnosi().tifoserie;
+    assert.deepEqual(palette.map(s=>s.codice),['HUN','ITA']);
+    assert.ok(fedeleAlTessuto(palette[0].principale,ungheria.coloriBandiera[0]));
+    assert.ok(fedeleAlTessuto(palette[1].principale,italia.calottine.scura));
+    assert.equal(prima.length,dopo.length);
+    assert.ok(prima.length>=100,'il campione deve includere le due tifoserie e i neutrali');
+    for(const [i,p] of prima.entries()){
+      const q=dopo[i];assert.deepEqual([p.x,p.z,p.fazione,p.ombra],[q.x,q.z,q.fazione,q.ombra]);
+      if(p.fazione===2)assert.equal(p.tinta,q.tinta,'in rivincita i neutrali conservano i loro abiti');
+    }
+    for(const fazione of [0,1]){
+      const gruppo=dopo.filter(p=>p.fazione===fazione);
+      assert.ok(gruppo.filter(p=>(p.x<0)===(fazione===0)).length/gruppo.length>.78,'i sostenitori siedono nello stesso settore');
+      assert.ok(gruppo.filter(p=>p.tinta===palette[fazione].principale).length/gruppo.length>.30,'il colore sociale arriva alle istanze');
+      assert.ok(new Set(gruppo.map(p=>p.tinta)).size>=3,'il settore contiene sfumature diverse');
+    }
+    assert.ok(dopo.some(p=>p.fazione===2));
+    assert.deepEqual(leggiTribuna(italia,ungheria,piena),prima);
+  });
+}
+const attuali=JSON.parse(await fs.readFile(new URL('../src/dati/club.json',import.meta.url))).club;
+const schedaClub=c=>({codice:c.codice,coloriBandiera:c.colori,club:true});
+prova('Ogni abbinamento del catalogo offre colori sociali distinguibili',()=>{
+  const catalogo=[...nazionali,...attuali.map(schedaClub),...LEGGENDE.map(schedaClub)];
+  for(const casa of catalogo)for(const ospite of catalogo){
+    if(casa.codice===ospite.codice)continue;
+    const [a,b]=paletteTifoserie(casa,ospite).map(t=>t.principale.clone().convertLinearToSRGB());
+    const scarto=Math.hypot(.53*(a.r-b.r),.76*(a.g-b.g),.37*(a.b-b.b));
+    assert.ok(scarto>.20,'Tinte dei due settori troppo simili per '+casa.codice+'–'+ospite.codice);
+  }
+});
+const brescia=schedaClub(attuali.find(c=>c.codice==='BRE'));
+prova('In tribuna il blu Brescia si distingue dal celeste Recco anche nel totale',()=>{
+  const recco=schedaClub(attuali.find(c=>c.codice==='PRO'));
+  const tifosi=paletteTifoserie(brescia,recco).map(c=>c.principale.getHSL({},THREE.SRGBColorSpace));
+  const sociali=[brescia,recco].map(c=>new THREE.Color(c.coloriBandiera[0]).getHSL({},THREE.SRGBColorSpace));
+  for(let i=0;i<2;i++)assert.ok(tifosi[i].s>sociali[i].s+.10 && tifosi[i].s>.90,'la stoffa deve essere più viva dello stemma');
+  assert.ok(tifosi[0].h-tifosi[1].h>.08,'blu e celeste devono staccarsi entrambi');
+  assert.equal(paletteTifoserie(brescia,recco)[1].secondo.getHex(),0xffffff,'il bianco del Recco resta bianco');
+});
+for(const ospite of [schedaClub(attuali.find(c=>c.codice==='PRO')),schedaClub(LEGGENDE.find(c=>c.codice==='RN09'))]){
+  prova('Le maglie di club e Leggende arrivano al disegno in partita',()=>{
+    const persone=leggiTribuna(brescia,ospite,false),tifoserie=pubblico.diagnosi().tifoserie;
+    assert.deepEqual(tifoserie.map(t=>t.codice),[brescia.codice,ospite.codice]);
+    assert.notEqual(tifoserie[0].principale,tifoserie[1].principale);
+    for(const [i,t] of tifoserie.entries()){
+      const sociali=[brescia,ospite][i].coloriBandiera;
+      assert.ok(sociali.some(c=>fedeleAlTessuto(t.principale,c)));
+      assert.ok(persone.some(p=>p.fazione===i && p.tinta===t.principale));
+    }
+  });
+}
 console.log(`PASS pubblico3D: ${casi} casi Node; 4modelli/5LOD/23ossa/34clip, ${verticiPosa} pose-vertice, erroreHalf ${(maxErrorePosa*1000).toFixed(3)}mm; 130persone, 3camere+panoramica×2budget×idle/attesa/gol, draw reali<150000tri/<100calls, fonte immutata.`);
 console.log(JSON.stringify(misure));
