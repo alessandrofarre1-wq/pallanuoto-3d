@@ -1,3 +1,4 @@
+import {EVENTO_PRESTAZIONE,prestazioneAttuale} from './prestazioni.js';
 import {inZonaCentrale} from '../attesa-tribuna.js';
 
 // Regole editoriali pure: nessun accesso al mondo, al DOM o al caso del gioco.
@@ -27,7 +28,7 @@ export function compositionWindowMs(event, context = event.context) {
   if (sanzioneConPocoTempo(event, context)) return 1400;
   if (event.type === 'shot' || event.type.startsWith('shot_') || event.alternativeTypes?.includes('shot')) return 2400;
   if (event.type === 'pass') return 3600;
-  if (['replay', 'timeout', 'match_end', 'match_end_draw'].includes(event.type)) return 6800;
+  if (['replay', 'timeout', 'match_end', 'match_end_draw', EVENTO_PRESTAZIONE].includes(event.type)) return 6800;
   return 4500;
 }
 
@@ -139,6 +140,7 @@ function staleHighlight(event, current, now, playing, continuing) {
   return !continuing && now >= event.expiresAt ? 'expired' : current.highlight?.id !== event.highlight ? 'stale-highlight' : null;
 }
 export function staleReason(event, current, now, config, { playing = false, analysis = false, continuing = false } = {}) {
+  if(event.type===EVENTO_PRESTAZIONE&&!prestazioneAttuale(event,current,playing||continuing))return 'prestazione-superata';
   if (event.highlight) return staleHighlight(event, current, now, playing, continuing);
   // Il TTL limita l’avvio: una frase già iniziata può concludersi, salvo contesto
   // superato, pausa o interruzione prioritaria. Non si taglia una parola al TTL.

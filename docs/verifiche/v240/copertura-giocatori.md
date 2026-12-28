@@ -1,0 +1,59 @@
+# Copertura dei giocatori
+
+Nazionali e club delle rose correnti. Il nome inciso è verificato nel repertorio della gara. Un referto contiene almeno una prestazione identificata. La colonna multigara richiede almeno una lettura che la regia può comporre per una coppia di squadre della rosa estesa, con edizione, cognome e somma di gol o parate tutti disponibili in audio. Un racconto personale ha un MP3 integrale, un protagonista convocabile e un incontro identificabile fra le due avversarie. L’ultima colonna conta le persone con almeno un nuovo racconto nella v2.40. Un giocatore può comparire per il club e per la nazionale. Nel totale la stessa identità conta una sola volta.
+
+| Squadra | Giocatori | Nome inciso | Con referto | Con statistica multigara ascoltabile | Con racconto personale | Con un nuovo racconto |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Spagna | 24 | 24 | 16 | 4 | 8 | 5 |
+| Ungheria | 26 | 26 | 19 | 9 | 11 | 4 |
+| Grecia | 20 | 20 | 18 | 4 | 8 | 5 |
+| Serbia | 27 | 27 | 19 | 3 | 6 | 4 |
+| Croazia | 34 | 34 | 17 | 8 | 7 | 4 |
+| Montenegro | 25 | 25 | 20 | 6 | 6 | 3 |
+| Italia | 25 | 25 | 22 | 3 | 13 | 6 |
+| Stati Uniti | 20 | 20 | 15 | 0 | 5 | 4 |
+| Giappone | 15 | 15 | 13 | 0 | 6 | 3 |
+| Romania | 20 | 20 | 16 | 0 | 5 | 2 |
+| Canada | 20 | 20 | 14 | 0 | 6 | 2 |
+| Brasile | 19 | 19 | 12 | 0 | 5 | 3 |
+| Australia | 20 | 20 | 15 | 0 | 5 | 4 |
+| Cina | 24 | 24 | 12 | 0 | 4 | 3 |
+| Singapore | 22 | 22 | 14 | 0 | 4 | 4 |
+| Sudafrica | 22 | 22 | 13 | 0 | 4 | 4 |
+| Francia | 15 | 15 | 11 | 0 | 4 | 3 |
+| Georgia | 15 | 15 | 15 | 0 | 5 | 3 |
+| Paesi Bassi | 15 | 15 | 14 | 0 | 4 | 3 |
+| Slovacchia | 14 | 14 | 12 | 0 | 5 | 3 |
+| Slovenia | 15 | 15 | 12 | 0 | 4 | 3 |
+| Turchia | 15 | 15 | 13 | 0 | 4 | 3 |
+| Malta | 15 | 15 | 14 | 0 | 3 | 3 |
+| Israele | 15 | 15 | 12 | 0 | 4 | 3 |
+| Pro Recco | 18 | 18 | 16 | 11 | 6 | 5 |
+| AN Brescia | 15 | 15 | 14 | 8 | 7 | 5 |
+| RN Savona | 20 | 20 | 15 | 8 | 4 | 4 |
+| CN Posillipo | 16 | 16 | 12 | 6 | 3 | 3 |
+| Pallanuoto Trieste | 17 | 17 | 13 | 6 | 3 | 3 |
+| SC Quinto | 17 | 17 | 15 | 9 | 3 | 3 |
+| De Akker Bologna | 16 | 16 | 11 | 5 | 2 | 2 |
+| Roma Vis Nova | 15 | 15 | 11 | 7 | 3 | 3 |
+| Olympic Roma | 16 | 16 | 13 | 6 | 3 | 3 |
+| Canottieri Napoli | 15 | 15 | 12 | 0 | 2 | 2 |
+| CC Ortigia | 19 | 19 | 13 | 5 | 3 | 3 |
+| Telimar Palermo | 18 | 18 | 12 | 5 | 4 | 4 |
+| Chiavari Nuoto | 17 | 17 | 10 | 0 | 3 | 3 |
+| Lazio Nuoto | 18 | 18 | 15 | 0 | 2 | 2 |
+| Olympiacos | 20 | 20 | 12 | 8 | 6 | 5 |
+| Jadran Herceg Novi | 25 | 25 | 13 | 5 | 5 | 2 |
+| CN Sabadell | 22 | 22 | 6 | 4 | 3 | 3 |
+| Waspo 98 Hannover | 3 | 3 | 3 | 3 | 3 | 3 |
+| Radnički Kragujevac | 21 | 21 | 14 | 8 | 4 | 3 |
+| CSM Oradea | 17 | 17 | 6 | 5 | 4 | 2 |
+| Atlètic-Barceloneta | 19 | 19 | 12 | 11 | 8 | 4 |
+| HAVK Mladost | 22 | 22 | 1 | 0 | 2 | 2 |
+| Novi Beograd | 15 | 15 | 12 | 11 | 7 | 3 |
+| Jadran Split | 18 | 18 | 13 | 6 | 4 | 4 |
+| Ferencváros | 17 | 17 | 17 | 14 | 10 | 4 |
+| CN Marseille | 17 | 17 | 12 | 8 | 3 | 2 |
+| Panathinaikos | 26 | 26 | 1 | 0 | 1 | 1 |
+| Steaua București | 19 | 19 | 11 | 5 | 5 | 3 |
+| **Totale persone distinte** | 819 | 819 | 554 | 178 | 211 | 156 |
