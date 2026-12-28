@@ -776,11 +776,12 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   const mani=[p.fintaC>game.time?0:libero('R'),libero('L')];
   const verso=o?versoLocale(p,o.x,o.z):0;
   // v2.41: disteso sull'avversario che ha davanti (PRESSA_VIDEO); si raddrizza quando lui carica o tira e quando il gioco gli alza un braccio
-  const minaccia=p.guardiaVista?.w>0||!!o&&(o.charging||!!(o.act&&!o.act.done&&o.act.kind!=='pass'))||Math.max(J.hR[1]-J.sR[1],J.hL[1]-J.sL[1])>=PRESSA.mura;
+  const minaccia=p.guardiaVista?.w>0||!!o?.fiancoV||!!o&&(o.charging||!!(o.act&&!o.act.done&&o.act.kind!=='pass'))||Math.max(J.hR[1]-J.sR[1],J.hL[1]-J.sL[1])>=PRESSA.mura;
   const disteso=!!o&&!minaccia&&Math.abs(verso)<PRESSA.davanti[su?.disteso>.5?1:0];
   const affondo=disteso&&ball.holder===o&&p.fintaC>game.time?p.fintaC:0;      // v2.42: prova a rubarla: l'affondo del video (AFFONDO_VIDEO) al posto della mano del gioco
   if(disteso){ mani[0]=affondo&&!(su?.disteso>.5)?0:1; mani[1]=1; }
-  return {lontano:!o&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia,affondo,palla:o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null,suo:!!o&&ball.holder===o,braccio:o?(braccioMuro(p,o)==='S'?1:-1):0};
+  if(o?.fiancoV) mani[0]=mani[1]=0;      // si spinge via di fianco: le mani lo lasciano subito, se no gli restano davanti mentre passa
+  return {lontano:!o&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia,via:!!o?.fiancoV,affondo,palla:o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null,suo:!!o&&ball.holder===o,braccio:o?(braccioMuro(p,o)==='S'?1:-1):0};
 }
 // v1.96: la palla che va dalla mano all'acqua davanti alla testa quando chi la tiene parte a nuoto (RIPARTE_MANO).
 function portaDavanti(p,V,T,gestoVista,hold,e,dt){

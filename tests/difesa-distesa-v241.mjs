@@ -24,6 +24,10 @@ try{
         let k=0;for(const q of [...t.players,...a.players])if(q!==h&&q!==d&&!q.isGK&&!q.excluded){q.x=h.x-t.dir*(6+k*1.3);q.z=-z-t.dir*5;q.vx=q.vz=0;k++;}};
       for(const k in In.keys)In.keys[k]=false;
       G.state='play';G.penalty=null;pin();Re.giveBall(amico);St.setCtrl(amico);t.human=true;G.autoplay=false;
+      // quanto stanno vicini un braccio e l'altro, dal gomito alla punta delle dita (m)
+      const tratto=(X,l)=>{const g=pos(X,'avam'+l,new V3()),m=pos(X,'mano'+l,new V3());return [g,m,m.clone().addScaledVector(m.clone().sub(g),.5)];},
+        lontano=(P,[g,,m])=>{const u=m.clone().sub(g),k=Math.max(0,Math.min(1,P.clone().sub(g).dot(u)/u.lengthSq()));return P.distanceTo(g.clone().addScaledVector(u,k));},
+        braccia=()=>{let m=9;for(const l of ['D','S'])for(const k of ['D','S']){const x=tratto(O,l),y=tratto(A,k);for(let f=0;f<=1;f+=.25)m=Math.min(m,lontano(x[1].clone().lerp(x[2],f),y),lontano(y[1].clone().lerp(y[2],f),x));}return m;};
       const O=d.mesh.corpo.ossa,A=h.mesh.corpo.ossa,s=d.mesh.corpo.pallaVideo,q=[],pos=(X,k,x)=>X[k].getWorldPosition(x);let prima=null;
       for(let i=0;i<FINE+80;i++){
         if(i===PALLA){Re.giveBall(h);Object.assign(h,{freeThrow:false,act:null,charging:false,chargeT:0});St.setCtrl(h);}
@@ -31,7 +35,7 @@ try{
         if(i===CARICA)In.keys.KeyK=true;
         pin();window.__passo();H.replay.interrompiReplay();
         const b=pos(O,'bacino',v).clone(),sp=pos(O,'bracD',v).clone().add(pos(O,'bracS',w)).multiplyScalar(.5),busto=sp.clone().sub(b),mani=['manoD','manoS'].map(k=>pos(O,k,v).clone()),spalle=['bracD','bracS'].map(k=>pos(A,k,v).clone()),punti=[...mani,pos(O,'piedeD',v).clone(),pos(O,'piedeS',v).clone()];
-        q.push({i,stato:s.stato,busto:Math.asin(busto.y/busto.length())*57.3,anche:b.y,mano:mani.map(m=>m.y),spalla:mani.map(m=>Math.min(...spalle.map(x=>x.distanceTo(m)))),piedi:Math.max(punti[2].y,punti[3].y),
+        q.push({braccia:braccia(),i,stato:s.stato,busto:Math.asin(busto.y/busto.length())*57.3,anche:b.y,mano:mani.map(m=>m.y),spalla:mani.map(m=>Math.min(...spalle.map(x=>x.distanceTo(m)))),piedi:Math.max(punti[2].y,punti[3].y),
           lato:s.lato,muro:Mu.braccioMuro(d,h),carica:!!h.charging,ha:H.ball.holder===h,passo:prima?Math.max(...punti.map((p,k)=>p.distanceTo(prima[k]))):0,
           fuori:Gi.fuoriGiunture(Gi.misuraGiunture(Gi.leggiCorpo(d.mesh.corpo))).map(f=>f.quale+' '+f.oltre)});
         prima=punti;
@@ -58,6 +62,8 @@ for(const [nome,q] of Object.entries(r)){
   assert.equal(con[0].lato,con[0].muro==='S'?1:-1,`${nome}: esce il braccio che poi mura (v0.30)`);
   assert.ok(min(con,e=>e.mano[alto])>.3,`${nome}: con la palla un braccio è teso fuori dall'acqua: ${cm(min(con,e=>e.mano[alto]))} cm`);
   assert.ok(max(con,e=>e.mano[basso])<.15&&max(con,e=>e.spalla[basso])<.3,`${nome}: l'altra mano sta sulla sua spalla: a ${cm(max(con,e=>e.spalla[basso]))} cm`);
+  // le braccia non finiscono dentro quelle dell'altro, che remano davanti (prima del 28/12 sera 6-10 cm fra gli assi)
+  assert.ok(Math.min(...con.map(e=>e.braccia))>.12,`${nome}: le braccia non entrano in quelle dell'avversario: ${cm(Math.min(...con.map(e=>e.braccia)))} cm`);
   assert.ok(min(su,e=>e.busto)>60&&min(su,e=>Math.max(...e.mano))>.45,`${nome}: quando lui carica si raddrizza con il braccio alto: ${min(su,e=>e.busto).toFixed(0)} gradi, mano a ${cm(min(su,e=>Math.max(...e.mano)))} cm`);
   // da quando la scena è ferma: nei primi fotogrammi i due giocatori sono appena stati spostati qui
   const passi=tra(25,FINE+80),scatto=max(passi,e=>e.passo),quando=passi.find(e=>e.passo===scatto).i;
