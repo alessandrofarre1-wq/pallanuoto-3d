@@ -31,7 +31,11 @@ La preparazione a connessione lenta alterna i tipi d’azione e i primi nomi del
 
 ## Presentazione della partita
 
-Nel prepartita le due voci presentano la gara e raccontano episodi documentati delle squadre e dei convocati. I cartelli mostrano i dati di gara anche ad audio spento. Curiosità e notizie di mercato si ascoltano nelle voci dei cronisti. La scelta dei fatti segue l’abbinamento e il calendario della modalità anche mentre cambiano le immagini. Il pronostico confronta le valutazioni delle due formazioni, nelle quali i titolari pesano il doppio delle riserve. Per un trasferimento servono identità, squadra e data coerenti con la partita. Una voce di mercato in carriera richiede un evento esplicito del gioco. Il salto della presentazione chiude le voci e restituisce il canale alla diretta. Una battuta iniziata prosegue attraverso gli stacchi. Prima del primo tuffo il confronto offre le medie gol delle ultime gare nella stessa competizione, fino a cinque per squadra, oppure le reti di due convocati nella stessa competizione ufficiale. Sede e anno identificano il torneo. La fase in acqua resta libera per vedere i tre gruppi. A ogni fotogramma il microfono seleziona la mano più udibile vicino all’azione. Gli ingressi leggeri e quelli energici hanno campioni distinti. Nei tuffi del prepartita l’effetto parte quando le mani del giocatore inquadrato toccano la superficie.
+Nel prepartita il benvenuto introduce le due squadre. Le curiosità di squadra riguardano un loro incontro già disputato. Per le prestazioni personali servono il referto della gara, la stessa identità nella rosa e una voce disponibile. Le più recenti gare giocate in Torneo o Carriera hanno la precedenza. Dal primo settembre della Carriera la cronologia sportiva prosegue con i referti del salvataggio. Per i risultati d’archivio contano sia la data della partita sia quella di pubblicazione, se nota. Un precedente ai rigori mantiene distinti i quattro tempi e la serie. La frase sul marcatore può seguire soltanto un referto ascoltato fino alla fine.
+
+I cartelli confrontano la classifica o i gol nei precedenti delle due avversarie e rimangono disponibili a voce spenta. I gol individuali nei referti di una stagione valgono solo per il campione indicato. Se mancano dati utilizzabili la regia presenta le formazioni. La presentazione attraversa gli stacchi di camera e il salto esplicito restituisce la voce alla partita.
+
+La fase in acqua resta libera per vedere i tre gruppi. A ogni fotogramma il microfono seleziona la mano più udibile vicino all’azione. Gli ingressi leggeri e quelli energici hanno campioni distinti. Nei tuffi del prepartita l’effetto parte quando le mani del giocatore inquadrato toccano la superficie.
 
 ## Composizione delle chiamate italiane
 
@@ -176,6 +180,8 @@ Su una ricezione confermata davanti alla porta, un settore dei sostenitori avvia
 
 La regia può raccontare un precedente fra le squadre in acqua, un risultato storico o una statistica del giocatore in possesso. Ogni scheda porta data, fonte e identificativi di squadra e, quando pertinente, dell’atleta. Nazionali, club moderni e Leggende hanno archivi distinti. Nei club conta la competizione in corso e per le Leggende conta anche la stagione rappresentata. Il download comprende le voci pertinenti alla gara.
 
+Durante un possesso tranquillo il cronista può indicare il nome di un atleta in acqua e una sua prestazione nella gara aperta. Il contatore viene riletto prima della seconda parte della frase. Se cambia il numero o il protagonista esce, la regia scarta il dato. Tra due interventi sullo stesso atleta passano almeno 35 secondi reali. Con una nuova gara vengono azzerati contatori e memoria delle chiamate.
+
 La storia entra durante una circolazione tranquilla o in attesa di una ripresa. Con la frequenza normale devono passare almeno 48 secondi di gioco e 45 secondi reali dalla precedente. I massimi per gara sono quattro, otto o dodici alle tre frequenze. La regia alterna le squadre, riserva spazio alla cronaca d’azione e ricorda gli ultimi 32 episodi ascoltati fra più partite.
 
 Su un cambio di possesso la parte già iniziata può chiudersi. Prima della seconda parte la regia controlla ancora chi ha la palla e lo stato dell’azione. Sul gol cerca la fine della parola o una pausa vicina e può sfumare la voce per dare subito il risultato. Il comando esplicito di silenzio o uscita dal replay ha effetto immediato.
@@ -193,3 +199,23 @@ La prima voce dà il benvenuto. La seconda risponde e la coppia presenta le squa
 Sul perimetro più letture possono descrivere la stessa ricezione. La regia mantiene i fatti che rendono la chiamata specifica (boa, scarico, cambio di lato o lancio) e dà spazio alle formulazioni meno ascoltate. La formazione in acqua identifica il centroboa. Le nuove letture preregistrate di Algieba e Orus si trovano nel pacchetto della diretta e si attivano con le preferenze audio della partita.
 
 Nell’ultima azione degli highlights la regia mantiene l’immagine anche durante il caricamento della battuta associata al tiro o al suo esito. Lo stacco segue la fine effettiva del suono. La scelta «Salta» apre subito le statistiche.
+
+## Interviste e profili individuali
+
+Per una nuova intervista conservare il titolo, il collegamento all’articolo, la data della gara e la data di pubblicazione. Se quest’ultima è incerta, usare la prima data verificabile di disponibilità. La scheda identifica le due avversarie e chi ha parlato. La seconda voce parafrasa la dichiarazione. I riferimenti bibliografici si leggono nei Crediti.
+
+Il catalogo abbina ogni scheda al suo MP3 locale inciso con fal.ai tramite ID e trascrizione. Un articolo può aprire la presentazione o entrare nelle pause della diretta. Dopo averlo ascoltato in studio, la stessa gara storica viene esclusa dalle proposte durante il gioco. Un dato del referto corrente ha precedenza su una parentesi storica.
+
+Con `npm run copertura-giocatori` si controllano le rose, le registrazioni dei cognomi, i referti personali e i racconti integrali. Per preparare nuove letture su chi ne è ancora privo, `npm run copertura-giocatori -- --squadra=PRO --mancanti` elenca i giocatori del Recco, ordinati per numero di referti disponibili. Il parametro `--json` restituisce le singole identità e gli ID degli MP3 editoriali. Con `--protagonisti` si ottengono per ciascuna squadra i primi due marcatori e il primo portiere nei referti disponibili. Il nome rimanda direttamente a un racconto integrale utilizzabile in gioco.
+
+## Aggiornare i precedenti della Serie A1
+
+Il comando di manutenzione richiede Python 3.10 o successivo e il pacchetto Python `lxml`. Con `npm run aggiorna-referti-fin -- --check` legge il calendario ufficiale FIN della regular season maschile 2026–27 ed elenca i nuovi incontri disputati. Per i playoff, o per una stagione successiva, passa `--pagina URL` con l’indirizzo FIN della fase. Puoi indicare più fasi ripetendo l’opzione.
+
+Con `npm run aggiorna-referti-fin -- --scrivi` le aggiunte entrano in `src/telecronaca/dati/precedenti-documentati.json`. Usa le stesse opzioni di stagione e pagina della verifica. Segue il controllo locale con `node tests/precedenti-documentati.mjs`. Il gioco legge il file pubblicato con la versione. Dopo un’eventuale rettifica federale di una gara già importata, confronta il suo `fin-ID` con il tabellino e aggiorna quella riga in revisione.
+
+## Aggiornare le statistiche della Champions
+
+I referti di European Aquatics conservano la data effettiva della partita, la squadra, il nome e il collegamento alla distinta. Per le stagioni 2023–26, `python3 strumenti/aggiorna-referti-champions.py --cache /tmp/referti-champions` confronta l’archivio con le statistiche Microplus. Per il portale 2026–27, `node strumenti/scarica-tabellini-champions.mjs /tmp/referti-champions` acquisisce le schede delle gare già censite dal calendario pubblico tramite Chromium. Includile nel confronto aggiungendo `--portale /tmp/referti-champions` al comando Python. Con `--scrivi` si salva l’archivio verificato. Il comando usa Python 3 e le stesse dipendenze dell’importatore FIN.
+
+Una prestazione senza attribuzione certa resta fuori dal profilo individuale. Le letture su più gare confrontano lo stesso giocatore con la stessa avversaria nella stessa edizione. Il resoconto di copertura distingue i nomi incisi, i referti individuali e le voci effettivamente disponibili.

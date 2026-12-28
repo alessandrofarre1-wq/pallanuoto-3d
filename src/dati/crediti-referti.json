@@ -173,6 +173,10 @@
      "url": "https://championsleague.len.eu/match-details-new/?c=ASM&g=1&t=A02&gr=2&s1=BAR&s2=BRE&st=1&sch=08032024"
     },
     {
+     "titolo": "CN Marseille – Jadran Split · 14.05.2024",
+     "url": "https://championsleague.europeanaquatics.org/match-details-new/?c=ASM&g=1&t=A02&gr=1&s1=MAR&s2=JSP&st=2&sch=14052024"
+    },
+    {
      "titolo": "CN Marseille – Jadran Split · 15.05.2024",
      "url": "https://championsleague.len.eu/match-details-new/?c=ASM&g=1&t=A02&gr=1&s1=MAR&s2=JSP&st=0&sch=14052024"
     },
@@ -219,6 +223,16 @@
     {
      "titolo": "Pro Recco · 15.05.2024",
      "url": "https://championsleague.len.eu/match-details-new/?c=ASM&g=1&t=A02&gr=1&s1=REC&s2=NBG&st=0&sch=14052024"
+    }
+   ]
+  },
+  {
+   "nome": "Champions League 2023–24 · Microplus",
+   "contributo": "Risultati, classifiche e referti delle partite di coppa.",
+   "fonti": [
+    {
+     "titolo": "CN Marseille – Jadran Split · 14.05.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021MARJSP/STA_ASM1A021MARJSP6469.JSON"
     }
    ]
   },
@@ -279,8 +293,16 @@
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=3&s1=BAR&s2=MAR&st=0&sch=29102024"
     },
     {
+     "titolo": "CN Sabadell – Olympiacos · 15.10.2024",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=OLY&st=2&sch=15102024"
+    },
+    {
      "titolo": "CN Sabadell – Olympiacos · 16.10.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=OLY&st=0&sch=15102024"
+    },
+    {
+     "titolo": "CN Sabadell – RN Savona · 12.11.2024",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=SAV&st=2&sch=12112024"
     },
     {
      "titolo": "CN Sabadell – RN Savona · 12.11.2024",
@@ -309,6 +331,10 @@
     {
      "titolo": "CSM Oradea – RN Savona · 04.02.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A02&gr=2&s1=ORA&s2=SAV&st=2&curDayWeb="
+    },
+    {
+     "titolo": "CSM Oradea – Steaua București · 03.12.2024",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=ORA&s2=STE&st=2&sch=03122024"
     },
     {
      "titolo": "CSM Oradea – Steaua București · 03.12.2024",
@@ -361,6 +387,10 @@
     {
      "titolo": "Jadran Split – Olympiacos · 04.02.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A02&gr=1&s1=JSP&s2=OLY&st=2&curDayWeb="
+    },
+    {
+     "titolo": "Jadran Split – Radnički Kragujevac · 08.10.2024",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=JSP&s2=RAD&st=2&sch=08102024"
     },
     {
      "titolo": "Jadran Split – Radnički Kragujevac · 08.10.2024",
@@ -485,12 +515,38 @@
    ]
   },
   {
+   "nome": "Champions League 2024–25 · Microplus",
+   "contributo": "Risultati, classifiche e referti delle partite di coppa.",
+   "fonti": [
+    {
+     "titolo": "CN Sabadell – Olympiacos · 15.10.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SABOLY/STA_ASM1A014SABOLYCH25.JSON"
+    },
+    {
+     "titolo": "CN Sabadell – RN Savona · 12.11.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SABSAV/STA_ASM1A014SABSAVCH25.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Steaua București · 03.12.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORASTE/STA_ASM1A011ORASTECH25.JSON"
+    },
+    {
+     "titolo": "Jadran Split – Radnički Kragujevac · 08.10.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012JSPRAD/STA_ASM1A012JSPRADCH25.JSON"
+    }
+   ]
+  },
+  {
    "nome": "Champions League 2025–26 · European Aquatics",
    "contributo": "Risultati, classifiche e referti delle partite di coppa.",
    "fonti": [
     {
      "titolo": "AN Brescia – CSM Oradea · 11.02.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=BRE&s2=ORA&st=0&sch=10022026"
+    },
+    {
+     "titolo": "AN Brescia – Ferencváros · 28.10.2025",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=BRE&s2=FTC&st=2&sch=28102025"
     },
     {
      "titolo": "AN Brescia – Olympiacos · 13.05.2026",
@@ -517,8 +573,8 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=BAR&s2=NBG&st=0&sch=24032026"
     },
     {
-     "titolo": "Atlètic-Barceloneta – Pro Recco · 13.06.2026",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A81&gr=1&s1=BAR&s2=REC&st=2&sch=13062026"
+     "titolo": "Atlètic-Barceloneta – Olympiacos · 31.03.2026",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=BAR&s2=OLY&st=2&sch=31032026"
     },
     {
      "titolo": "Atlètic-Barceloneta – Waspo 98 Hannover · 11.02.2026",
@@ -553,6 +609,10 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=ORA&s2=BRE&st=2&sch=11112025"
     },
     {
+     "titolo": "CSM Oradea – Ferencváros · 18.11.2025",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=ORA&s2=FTC&st=2&sch=18112025"
+    },
+    {
      "titolo": "CSM Oradea · 28.10.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=ORA&s2=KOT&st=2&sch=28102025"
     },
@@ -569,16 +629,12 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=B81&gr=1&s1=FTC&s2=OLY&st=2&sch=13062026"
     },
     {
+     "titolo": "Ferencváros – Pro Recco · 04.03.2026",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=REC&st=2&sch=03032026"
+    },
+    {
      "titolo": "Ferencváros – Waspo 98 Hannover · 12.05.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=HAN&st=0&sch=12052026"
-    },
-    {
-     "titolo": "Ferencváros · 18.11.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=ORA&s2=FTC&st=2&sch=18112025"
-    },
-    {
-     "titolo": "Ferencváros · 28.10.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=BRE&s2=FTC&st=2&sch=28102025"
     },
     {
      "titolo": "HAVK Mladost – Ferencváros · 01.04.2026",
@@ -637,8 +693,16 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=NBG&s2=BRE&st=0&sch=20052026"
     },
     {
+     "titolo": "Novi Beograd – AN Brescia · 20.05.2026",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=NBG&s2=BRE&st=2&sch=20052026"
+    },
+    {
      "titolo": "Novi Beograd – Jadran Herceg Novi · 11.11.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=NBG&s2=JHN&st=2&sch=11112025"
+    },
+    {
+     "titolo": "Novi Beograd – Jadran Split · 02.12.2025",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=NBG&s2=JSP&st=2&sch=02122025"
     },
     {
      "titolo": "Novi Beograd · 02.12.2025",
@@ -647,6 +711,10 @@
     {
      "titolo": "Novi Beograd · 22.04.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=OLY&s2=NBG&st=0&sch=21042026"
+    },
+    {
+     "titolo": "Olympiacos – Atlètic-Barceloneta · 20.05.2026",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=OLY&s2=BAR&st=2&sch=20052026"
     },
     {
      "titolo": "Olympiacos – HAVK Mladost · 14.10.2025",
@@ -667,6 +735,10 @@
     {
      "titolo": "Pro Recco – Olympiacos · 11.06.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A71&gr=2&s1=REC&s2=OLY&st=2&sch=11062026"
+    },
+    {
+     "titolo": "Pro Recco – Waspo 98 Hannover · 20.05.2026",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=REC&s2=HAN&st=2&sch=20052026"
     },
     {
      "titolo": "Radnički Kragujevac – HAVK Mladost · 02.12.2025",
@@ -703,6 +775,106 @@
     {
      "titolo": "Waspo 98 Hannover – HAVK Mladost · 21.04.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=HAN&s2=MLA&st=0&sch=21042026"
+    },
+    {
+     "titolo": "Waspo 98 Hannover – Pro Recco · 01.04.2026",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=HAN&s2=REC&st=2&sch=31032026"
+    }
+   ]
+  },
+  {
+   "nome": "Champions League 2025–26 · Microplus",
+   "contributo": "Risultati, classifiche e referti delle partite di coppa.",
+   "fonti": [
+    {
+     "titolo": "AN Brescia – Ferencváros · 28.10.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013BREFTC/STA_ASM1A013BREFTCCL26.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – Olympiacos · 31.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BAROLY/STA_ASM1A021BAROLYCL26.JSON"
+    },
+    {
+     "titolo": "CN Marseille – Waspo 98 Hannover · 14.10.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARHAN/STA_ASM1A014MARHANCL26.JSON"
+    },
+    {
+     "titolo": "CN Sabadell – Atlètic-Barceloneta · 14.10.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014SABBAR/STA_ASM1A014SABBARCL26.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Ferencváros · 18.11.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013ORAFTC/STA_ASM1A013ORAFTCCL26.JSON"
+    },
+    {
+     "titolo": "Ferencváros – Pro Recco · 04.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022FTCREC/STA_ASM1A022FTCRECCL26.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – AN Brescia · 20.05.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGBRE/STA_ASM1A021NBGBRECL26.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – Jadran Herceg Novi · 11.11.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJHN/STA_ASM1A012NBGJHNCL26.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – Jadran Split · 02.12.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJSP/STA_ASM1A012NBGJSPCL26.JSON"
+    },
+    {
+     "titolo": "Olympiacos – Atlètic-Barceloneta · 20.05.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBAR/STA_ASM1A021OLYBARCL26.JSON"
+    },
+    {
+     "titolo": "Pro Recco – Waspo 98 Hannover · 20.05.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECHAN/STA_ASM1A022RECHANCL26.JSON"
+    },
+    {
+     "titolo": "Waspo 98 Hannover – CN Marseille · 18.11.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014HANMAR/STA_ASM1A014HANMARCL26.JSON"
+    },
+    {
+     "titolo": "Waspo 98 Hannover – Pro Recco · 01.04.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022HANREC/STA_ASM1A022HANRECCL26.JSON"
+    }
+   ]
+  },
+  {
+   "nome": "Champions League 2026–27 · European Aquatics",
+   "contributo": "Risultati, classifiche e referti delle partite di coppa.",
+   "fonti": [
+    {
+     "titolo": "AN Brescia – CSM Oradea · 16.12.2026",
+     "url": "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/2/BRE/ORA/EA27"
+    },
+    {
+     "titolo": "CN Sabadell – Olympiacos · 16.12.2026",
+     "url": "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/1/SAB/OLY/EA27"
+    },
+    {
+     "titolo": "HAVK Mladost – Jadran Split · 07.10.2026",
+     "url": "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/3/MLA/JSP/EA27"
+    },
+    {
+     "titolo": "HAVK Mladost – Novi Beograd · 01.12.2026",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-nbg-secure-sensational-victory-in-zagreb-to-keep-qualification-hopes-alive/"
+    },
+    {
+     "titolo": "HAVK Mladost – Novi Beograd · 01.12.2026",
+     "url": "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/3/MLA/NBG/EA27"
+    },
+    {
+     "titolo": "Jadran Split – HAVK Mladost · 17.11.2026",
+     "url": "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/3/JSP/MLA/EA27"
+    },
+    {
+     "titolo": "Panathinaikos – Ferencváros · 28.10.2026",
+     "url": "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/4/PAO/FTC/EA27"
+    },
+    {
+     "titolo": "Radnički Kragujevac – AN Brescia · 27.10.2026",
+     "url": "https://championsleague.europeanaquatics.org/men/results/#/match-details/matchstats/ASM/1/A01/2/RAD/BRE/EA27"
     }
    ]
   },
@@ -799,20 +971,8 @@
      "url": "https://www.worldaquatics.com/news/3897989/croatia-clinches-third-world-crown-in-penalty-shootout-thriller"
     },
     {
-     "titolo": "Hungary overcomes greece in sudden death shootout",
-     "url": "https://www.worldaquatics.com/news/3609578/hungary-overcomes-greece-in-sudden-death-shootout"
-    },
-    {
      "titolo": "Mens water polo media all star team",
      "url": "https://www.worldaquatics.com/news/4080790/mens-water-polo-media-all-star-team"
-    },
-    {
-     "titolo": "Perrone perrone perrone spears spain to water polo gold",
-     "url": "https://www.worldaquatics.com/news/4321905/perrone-perrone-perrone-spears-spain-to-water-polo-gold"
-    },
-    {
-     "titolo": "Serbia men devastate croatia for triple gold",
-     "url": "https://www.worldaquatics.com/news/4080370/serbia-men-devastate-croatia-for-triple-gold"
     }
    ]
   },
@@ -1335,6 +1495,612 @@
    ]
   },
   {
+   "nome": "Interviste e cronache di gara · AN Brescia",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "I leoni vincono a Mompiano contro l’Ortigia",
+     "url": "https://www.anbrescia.it/i-leoni-vincono-a-mompiano-contro-lortigia/"
+    },
+    {
+     "titolo": "Seconda vittoria per l’AN Brescia, Mladost sconfitto 9-13",
+     "url": "https://www.anbrescia.it/seconda-vittoria-per-lan-brescia-mladost-sconfitto-9-13/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · European Aquatics",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Belgrade 2026: Hungary and Serbia to clash for European gold after winning epic semi-final clashes",
+     "url": "https://europeanaquatics.org/belgrade-2026-hungary-and-serbia-to-clash-for-gold-after-winning-epic-semi-final-clashes/"
+    },
+    {
+     "titolo": "Belgrade 2026: Italy secure last semi-final ticket after edging out Croatia",
+     "url": "https://europeanaquatics.org/belgrade-2026-italy-secure-last-semi-final-ticket-after-edging-out-croatia/"
+    },
+    {
+     "titolo": "Belgrade 2026: Spain overpowers Croatia to secure 5th place at European Championships",
+     "url": "https://europeanaquatics.org/belgrade-2026-spain-overpowers-croatia-to-secure-5th-place-at-european-championships/"
+    },
+    {
+     "titolo": "Bronze medal Spain v Italy 7-6",
+     "url": "https://europeanaquatics.org/bronze-medal-spain-v-italy-7-6/"
+    },
+    {
+     "titolo": "Champions League Men: CNAB clinch quarterfinal berth as Panathinaikos end Marseille’s unbeaten run - European Aquatics | Water Polo Champions League",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-cnab-clinch-quarterfinal-berth-as-panathinaikos-end-marseilles-unbeaten-run/"
+    },
+    {
+     "titolo": "Champions League Men: CNAB, FTC, Marseille and Mladost dominate on the road",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-cnab-ftc-marseille-and-mladost-dominate-on-the-road/"
+    },
+    {
+     "titolo": "Champions League Men: Dominant Radnicki and Recco march into the quarterfinals - European Aquatics | Water Polo Champions League",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-dominant-radnicki-and-recco-march-into-the-quarterfinals/"
+    },
+    {
+     "titolo": "Champions League Men: Jadran silence Olympiacos to put one foot in the quarter-finals",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-jadran-silence-olympiacos-to-put-one-foot-in-the-quarter-finals/"
+    },
+    {
+     "titolo": "Champions League Men: Jadran win Croatian derby after dramatic shootout victory against Mladost",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-jadran-win-croatian-derby-after-dramatic-shootout-victory-against-mladost/"
+    },
+    {
+     "titolo": "Champions League Men: Mladost end Barceloneta’s unbeaten run to seal quarter-final ticket",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-mladost-end-barcelonetas-unbeaten-run-to-seal-quarter-final-ticket/"
+    },
+    {
+     "titolo": "Champions League Men: Olympiacos edge Jadran on penalties after 28-goal thriller",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-olympiacos-edge-jadran-on-penalties-after-28-goal-thriller/"
+    },
+    {
+     "titolo": "Champions League Men: Radnicki secure memorable three points by sinking Recco in Kragujevac",
+     "url": "https://championsleague.europeanaquatics.org/champions-league-men-radnicki-secure-memorable-three-points-by-sinking-recco-in-kragujevac/"
+    },
+    {
+     "titolo": "Final Hungary v Croatia 9-10",
+     "url": "https://europeanaquatics.org/final-hungary-v-croatia-9-10/"
+    },
+    {
+     "titolo": "Hungary beats the world champion, reaches the final again",
+     "url": "https://europeanaquatics.org/hungary-beats-the-world-champion-reaches-the-final-again/"
+    },
+    {
+     "titolo": "Match Details 2025/2026 - European Aquatics | Water Polo Champions League",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=REC&s2=NBG&st=2&sch=18112025"
+    },
+    {
+     "titolo": "Match Details 2025/2026 - European Aquatics | Water Polo Champions League",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A81&gr=1&s1=BAR&s2=REC&st=2&sch=13062026"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Federazione Italiana Nuoto",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Federazione Italiana Nuoto · M Olimpiade 2024 · Gironi · Croazia–Italia 11–14",
+     "url": "https://www.federnuoto.it/home/pallanuoto/le-nazionali/partite-delle-nazionali/2023-2024/giochi-olimpici-2024/m-olimpiade-2024/m-olimpiade-2024-gironi.html"
+    },
+    {
+     "titolo": "Federazione Italiana Nuoto · Olimpiadi. Pallanuoto. Settebello. Italia-Montenegro 11-9",
+     "url": "https://www.federnuoto.it/home/galleria-fotografica/galleria-fotografica/2024/olimpiadi-pallanuoto-settebello-italia-montenegro-11-9.html"
+    },
+    {
+     "titolo": "Finale 1° posto Play Off Campionato A1 maschile 2025-2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/play-off-pn-m-2025-2026/finale-1-play-off-pn-m-2025-2026.html#/tabellino/65037-2:pro-recco-waterpolo-an-brescia-team.html"
+    },
+    {
+     "titolo": "Finali Play Off 1° posto Campionato A1 maschile 2024-2025",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2024-2025-pn-m/play-off-pn-m-2024-2025/finali-1-play-off-pn-m-2024-2025.html#/tabellino/54764-1:an-brescia-pro-recco-waterpolo.html"
+    },
+    {
+     "titolo": "Finali Play Off 1° posto Campionato A1 maschile 2024-2025",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2024-2025-pn-m/play-off-pn-m-2024-2025/finali-1-play-off-pn-m-2024-2025.html#/tabellino/54766-3:an-brescia-pro-recco-waterpolo.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65660-2:s-s-lazio-nuoto-pallanuoto-trieste.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65661-2:an-brescia-team-c-c-ortigia-1928.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65663-2:pro-recco-waterpolo-chiavari-nuoto.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65675-4:roma-vis-nova-pallanuoto-c-c-ortigia-1928.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65705-8:chiavari-nuoto-pallanuoto-trieste.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65708-9:de-akker-bologna-c-c-napoli.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65709-9:training-academy-olympic-roma-roma-vis-nova-pallanuoto.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65710-9:r-n-savona-an-brescia-team.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65713-9:s-c-quinto-chiavari-nuoto.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65721-11:r-n-savona-roma-vis-nova-pallanuoto.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65726-11:an-brescia-team-c-c-napoli.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65728-12:telimar-training-academy-olympic-roma.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65729-12:c-c-ortigia-1928-s-s-lazio-nuoto.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65732-12:c-n-posillipo-s-c-quinto.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65733-12:chiavari-nuoto-r-n-savona.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65735-13:s-s-lazio-nuoto-telimar.html"
+    },
+    {
+     "titolo": "Regular Season Campionato A1 maschile 2026-2027",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/66215-1:telimar-r-n-savona.html"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Microplus",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "European Aquatics · Belgrade Arena · Water Polo · Men · Classification 5-6th · Match 52 · Results",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------350-000100--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "European Aquatics · Belgrade Arena · Water Polo · Men · Semi Finals · Match 54 · Results",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------SFNL000200--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "European Aquatics / Microplus · BAR–FTC · RESMATCH",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A711BARFTC/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "European Aquatics / Microplus · BAR–PRO · RESMATCH",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A811BARREC/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "European Aquatics / Microplus · FTC–OLY · RESMATCH",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1B811FTCOLY/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "European Aquatics / Microplus · NOV–BAR · RESMATCH",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A711NBGBAR/RESMATCHCH25.JSON"
+    },
+    {
+     "titolo": "European Aquatics / Microplus · PRO–OLY · RESMATCH",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A712RECOLY/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Referto ufficiale · GEO–TUR · 2026-01-21",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPF-000700--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Referto ufficiale · NED–TUR · 2026-01-22",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------350-000400--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Referto ufficiale · SRB–ITA · 2026-01-23",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------SFNL000100--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Results",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------FNL-000200--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Results",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPF-000900--_73A%201.0.pdf"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Nuoto.com",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Gazzetta Sports Awards 2019, i vincitori",
+     "url": "https://www.nuoto.com/articolo/notizie/comunicati-stampa/gazzetta-sports-awards-2019-i-vincitori/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · OA Sport",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Felugo: “La squadra ha fatto un percorso ottimo in Europa”. Sukno: “Dobbiamo crescere ancora”",
+     "url": "https://www.oasport.it/2026/06/felugo-la-squadra-ha-fatto-un-percorso-ottimo-in-europa-sukno-dobbiamo-crescere-ancora/"
+    },
+    {
+     "titolo": "La beffa per la Pro Recco arriva nel finale: il Barceloneta rimonta e vince la Champions",
+     "url": "https://www.oasport.it/2026/06/la-beffa-per-la-pro-recco-arriva-nel-finale-il-barceloneta-rimonta-e-vince-la-champions/"
+    },
+    {
+     "titolo": "Pallanuoto, altra vittoria per la Pro Recco in Champions League: Novi Beograd battuto e qualificazione ufficiale",
+     "url": "https://www.oasport.it/2025/11/pallanuoto-champions-league-2025-2026-altra-vittoria-per-la-pro-recco-novi-beograd-battuto-13-9-e-qualificazione-ufficiale/"
+    },
+    {
+     "titolo": "Sandro Campagna sul Settebello: “Ci vuole tempo per creare una squadra, non facciamo drammi per i risultati”",
+     "url": "https://www.oasport.it/2025/07/sandro-campagna-sul-settebello-ci-vuole-tempo-per-creare-una-squadra-non-facciamo-drammi-per-i-risultati/"
+    },
+    {
+     "titolo": "SCOSSA SETTEBELLO! L’Italia piega la Croazia con un super Del Lungo e approda in semifinale agli Europei!",
+     "url": "https://www.oasport.it/2026/01/scossa-settebello-litalia-piega-la-croazia-con-un-super-del-lungo-e-approda-in-semifinale-agli-europei/"
+    },
+    {
+     "titolo": "Serbia troppo forte per il Settebello: Italia in finale per il bronzo agli Europei di pallanuoto",
+     "url": "https://www.oasport.it/2026/01/serbia-troppo-forte-per-il-settebello-italia-in-finale-per-il-bronzo-agli-europei-di-pallanuoto/"
+    },
+    {
+     "titolo": "Un modesto Settebello viene surclassato dalla Grecia nella finale europea per il bronzo",
+     "url": "https://www.oasport.it/2026/01/un-modesto-settebello-viene-surclassato-dalla-grecia-nella-finale-europea-per-il-bronzo/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · OMEGA Timing",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Referto ufficiale · BRA–CAN · 2025-07-16",
+     "url": "https://www.omegatiming.com/File/00011904000102010205FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · CAN–MNE · 2025-07-18",
+     "url": "https://www.omegatiming.com/File/00011904000102010604FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · CHN–MNE · 2025-07-16",
+     "url": "https://www.omegatiming.com/File/00011904000102010305FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · ESP–MNE · 2025-07-20",
+     "url": "https://www.omegatiming.com/File/00011904000102010902FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · ITA–GRE · 2025-07-20",
+     "url": "https://www.omegatiming.com/File/00011904000102010901FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · ITA–RSA · 2025-07-16",
+     "url": "https://www.omegatiming.com/File/00011904000102010105FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · ITA–USA · 2025-07-24",
+     "url": "https://www.omegatiming.com/File/00011904000102010705FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · JPN–BRA · 2025-07-20",
+     "url": "https://www.omegatiming.com/File/00011904000102010801FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · JPN–ROU · 2025-07-22",
+     "url": "https://www.omegatiming.com/File/00011904000102010704FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · ROU–CAN · 2025-07-20",
+     "url": "https://www.omegatiming.com/File/00011904000102010802FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · RSA–AUS · 2025-07-18",
+     "url": "https://www.omegatiming.com/File/00011904000102010501FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · SGP–CHN · 2025-07-18",
+     "url": "https://www.omegatiming.com/File/00011904000102010502FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Referto ufficiale · SGP–RSA · 2025-07-20",
+     "url": "https://www.omegatiming.com/File/00011904000102010701FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "World Aquatics Championships Singapore 2025 · Men’s Water Polo · Bronze Medal Match · Results",
+     "url": "https://www.omegatiming.com/File/00011904000102010706FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "World Aquatics Championships Singapore 2025 · Men’s Water Polo · Gold Medal Match · Results",
+     "url": "https://www.omegatiming.com/File/00011904000102010708FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "World Aquatics Championships Singapore 2025 · Men’s Water Polo · Round - Group A · Results",
+     "url": "https://www.omegatiming.com/File/00011904000102010104FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "World Aquatics Championships Singapore 2025 · Men’s Water Polo · Semifinal · Results",
+     "url": "https://www.omegatiming.com/File/00011904000102010B02FFFFFFFFFF01.PDF"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Panathinaikos A.O.",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Παναθηναϊκός – Φερεντσβάρος 14-19",
+     "url": "https://www.pao1908.com/nea/panathinaikos-ferentsvaros-14-19/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Roma Vis Nova",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Roma Vis Nova, ko a 5” dalla fine con Ortigia",
+     "url": "https://www.romavnpallanuoto.com/2026/10/roma-vis-nova-ko-a-5-dalla-fine-con-ortigia/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · S.S. Lazio Nuoto",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "LAZIO, REGALO DI NATALE",
+     "url": "https://sslazionuoto.it/notizie/comunicato-stampa-s-s-lazio-nuoto-lazio-nuoto-telimar-palermo-17-14-13-a1m"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · SportResult",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Results",
+     "url": "https://web.archive.org/web/20200803041629id_/https://waterpolo.sportresult.com/pdf/WCH2019/M48.pdf"
+    },
+    {
+     "titolo": "World Aquatics · Fukuoka 2023 · Match 47, Spain–Serbia",
+     "url": "https://web.archive.org/web/20240405090237/http://waterpolo.sportresult.com/pdf/WCH2023/M47.pdf"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · SwimSwam",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "2025 Worlds Water Polo Day 4: Italy Stuns Olympic Champion Serbian Team In Penalty Shootouts",
+     "url": "https://swimswam.com/2025-worlds-water-polo-day-4-italy-stuns-olympic-champion-serbian-team-in-penalty-shootouts/"
+    },
+    {
+     "titolo": "Paris 2024: Serbia def. Croatia to Retain Title in Men’s Water Polo, US Wins Historic Bronze",
+     "url": "https://swimswam.com/paris-2024-serbia-def-croatia-to-retain-title-in-mens-water-polo/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Total Waterpolo",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Barceloneta clinches Champions League title, beating Recco in highest-scoring final ever",
+     "url": "https://total-waterpolo.com/barceloneta-clinches-champions-league-title-beating-recco-in-highest-scoring-final-ever/"
+    },
+    {
+     "titolo": "Barceloneta dethrones Ferencvaros in shootout and gets back in final after 12 years",
+     "url": "https://total-waterpolo.com/barceloneta-dethrones-ferencvaros-in-shootout-and-gets-back-in-final-after-12-years/"
+    },
+    {
+     "titolo": "Ferencvaros wins bronze thanks to furious finish",
+     "url": "https://total-waterpolo.com/ferencvaros-wins-bronze-thanks-to-furious-finish/"
+    },
+    {
+     "titolo": "Greece completely outplays Serbia to win bronze in Singapore",
+     "url": "https://total-waterpolo.com/greece-completely-outplays-serbia-to-win-bronze-in-singapore/"
+    },
+    {
+     "titolo": "Hungary narrowly defeats Serbia in 37-goal match to reach final",
+     "url": "https://total-waterpolo.com/hungary-narrowly-defeats-serbia-in-37-goal-match-to-reach-final/"
+    },
+    {
+     "titolo": "Hungary reaches its 21st final of European Championships",
+     "url": "https://total-waterpolo.com/hungary-reaches-its-21st-final-of-european-championships/"
+    },
+    {
+     "titolo": "Noisy-le-Sec and Savona collect points in huge battles",
+     "url": "https://total-waterpolo.com/noisy-le-sec-and-savona-collect-points-in-huge-battles/"
+    },
+    {
+     "titolo": "Novi Beograd replays penalty shootout win over Barceloneta to reach final in Malta",
+     "url": "https://total-waterpolo.com/novi-beograd-replays-penalty-shootout-win-over-barcelona-to-reach-final-in-malta/"
+    },
+    {
+     "titolo": "Serbia  secures first European medal after eight years",
+     "url": "https://total-waterpolo.com/serbia-secures-first-european-medal-after-eight-years/"
+    },
+    {
+     "titolo": "Spain clinches fourth world gold with furious finish",
+     "url": "https://total-waterpolo.com/spain-wins-fourth-world-gold-with-furious-finish/"
+    },
+    {
+     "titolo": "Spain defeats Croatia by 8 goals in replay of 2024 final to finish in 5th place",
+     "url": "https://total-waterpolo.com/spain-defeats-croatia-by-8-goals-in-replay-of-2024-final-to-finish-in-5th-place/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Waterpolo 360",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "“Something definitely has to change”: Nyeki looks to FTC’s future after Malta bronze",
+     "url": "https://waterpolo360news.com/something-definitely-has-to-change-nyeki-looks-to-ftcs-future-after-malta-bronze/"
+    },
+    {
+     "titolo": "“This victory is glory”: CNAB celebrate historic Champions League triumph",
+     "url": "https://waterpolo360news.com/this-victory-is-glory-cnab-celebrate-historic-champions-league-triumph/"
+    },
+    {
+     "titolo": "“We must grow”: Sukno identifies Pro Recco’s key lesson after Champions League defeat",
+     "url": "https://waterpolo360news.com/we-must-grow-sukno-identifies-pro-reccos-key-lesson-after-champions-league-defeat/"
+    },
+    {
+     "titolo": "Barceloneta remove the weight of history as Aguirre insists: ‘We came here to win the Champions League’",
+     "url": "https://waterpolo360news.com/barceloneta-remove-the-weight-of-history-as-aguirre-insists-we-came-here-to-win-the-champions-league/"
+    },
+    {
+     "titolo": "Barceloneta survive Belgrade thriller to reach quarter-finals as Panathinaikos stun Marseille",
+     "url": "https://waterpolo360news.com/barceloneta-survive-belgrade-thriller-to-reach-quarter-finals-as-panathinaikos-stun-marseille/"
+    },
+    {
+     "titolo": "Pro Recco send a warning in Malta as Sukno’s side surge into another Champions League final",
+     "url": "https://waterpolo360news.com/pro-recco-send-a-warning-in-malta-as-suknos-side-surge-into-another-champions-league-final/"
+    },
+    {
+     "titolo": "Radnicki and Pro Recco reach Champions League quarter-finals as Jadran stun Sabadell",
+     "url": "https://waterpolo360news.com/radnicki-and-pro-recco-reach-champions-league-quarter-finals-as-jadran-stun-sabadell/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Waterpolo Development World",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "A1 maschile: Brescia premiato dai rigori a Savona, Recco solo in testa",
+     "url": "https://www.wpdworld.com/news/a1-m-9a-giornata-2026-27-risultati-tabellini-classifica/"
+    },
+    {
+     "titolo": "A1 maschile: grande Posillipo a Trieste, Quinto e Chiavari sorridono",
+     "url": "https://www.wpdworld.com/news/a1-m-11a-giornata-2026-27-risultati-tabellini-classifica/"
+    },
+    {
+     "titolo": "A1 maschile: il Chiavari sbatte su Del Lungo, derby al Savona",
+     "url": "https://www.wpdworld.com/news/a1-maschile-12a-giornata-posticipo-chiavari-savona/"
+    },
+    {
+     "titolo": "A1 maschile: vittorie pesanti per Trieste e Posillipo, tris del Telimar",
+     "url": "https://www.wpdworld.com/news/a1-m-8a-giornata-2026-27-risultati-tabellini-classifica/"
+    },
+    {
+     "titolo": "La Pro Recco completa la rimonta: festa scudetto a Brescia",
+     "url": "https://www.wpdworld.com/news/a1-maschile-playoff-finale-scudetto-gara-3-brescia-pro-recco/"
+    },
+    {
+     "titolo": "Pro Recco, il successo nel Classico su un grande Brescia firmato dagli italiani",
+     "url": "https://www.wpdworld.com/news/a1-m-12a-giornata-2026-27-risultati-tabellini-classifica-recco-brescia/"
+    },
+    {
+     "titolo": "Pro Recco, mani sullo scudetto: Sori maledetta per Brescia",
+     "url": "https://www.wpdworld.com/news/a1-maschile-finale-scudetto-pro-recco-brescia-gara-2/"
+    },
+    {
+     "titolo": "Recco ancora sconfitto, i bresciani lanciano Brescia verso lo scudetto",
+     "url": "https://www.wpdworld.com/news/a1-maschile-playoff-finale-scudetto-gara-1-brescia-pro-recco/"
+    },
+    {
+     "titolo": "Telimar, sorpresa di Natale: steso il Savona nel recupero",
+     "url": "https://www.wpdworld.com/news/a1-maschile-recupero-1a-giornata-telimar-savona/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · Waterpolo People",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "AN Brescia-Circolo Canottieri Ortigia 15-9",
+     "url": "https://www.waterpolopeople.com/news/a1-maschile/an-bresciacircolo-canottieri-ortigia-159/"
+    },
+    {
+     "titolo": "Lazio Nuoto-Pallanuoto Trieste 16-21",
+     "url": "https://www.waterpolopeople.com/news/a1-maschile/lazio-nuotopallanuoto-trieste-1621/"
+    },
+    {
+     "titolo": "Pro Recco-Chiavari Nuoto 26-10",
+     "url": "https://www.waterpolopeople.com/news/a1-maschile/pro-reccochiavari-nuoto-2610/"
+    }
+   ]
+  },
+  {
+   "nome": "Interviste e cronache di gara · World Aquatics",
+   "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
+   "fonti": [
+    {
+     "titolo": "Hungary adds another bronze to its burgeoning trophy cabinet",
+     "url": "https://www.worldaquatics.com/news/2210035/hungary"
+    },
+    {
+     "titolo": "Hungary dethrones Croatia as world water polo champion",
+     "url": "https://www.worldaquatics.com/news/4318265/quarterfinal-day-at-mens-water-polo"
+    },
+    {
+     "titolo": "Hungary overcomes Greece in sudden-death shootout",
+     "url": "https://www.worldaquatics.com/news/3609578/hungary-overcomes-greece-in-sudden-death-shootout"
+    },
+    {
+     "titolo": "Italy, Spain, USA and Croatia secure men’s quarterfinal berths",
+     "url": "https://www.worldaquatics.com/news/4313670/final-preliminary-round-mens-water-polo-matches-today"
+    },
+    {
+     "titolo": "Miraculous Spain through to men’s water polo final against Hungary",
+     "url": "https://www.worldaquatics.com/news/4319769/miraculous-spain-through-to-mens-water-polo-final-against-hungary"
+    },
+    {
+     "titolo": "Olympic and world champions take a tumble",
+     "url": "https://www.worldaquatics.com/news/4071744/olympic-and-world-champions-take-a-tumble"
+    },
+    {
+     "titolo": "Olympic Games Tokyo 2020 · Water Polo results",
+     "url": "https://www.worldaquatics.com/competitions/5/olympic-games-tokyo-2020/results?disciplines=WP"
+    },
+    {
+     "titolo": "Perrone! Perrone! Perrone spears Spain to water polo gold",
+     "url": "https://www.worldaquatics.com/news/4321905/perrone-perrone-perrone-spears-spain-to-water-polo-gold"
+    },
+    {
+     "titolo": "Serbia men devastate Croatia for triple gold",
+     "url": "https://www.worldaquatics.com/news/4080370/serbia-men-devastate-croatia-for-triple-gold"
+    },
+    {
+     "titolo": "Serbia, Hungary, Greece and Montenegro surf into men’s quarterfinals",
+     "url": "https://www.worldaquatics.com/news/4315873/serbia-hungary-greece-and-montenegro-surf-into-mens-quarterfinals"
+    },
+    {
+     "titolo": "Spain inflicts more pain on Olympic champion Serbia",
+     "url": "https://www.worldaquatics.com/news/4073514/spain-inflicts-more-pain-on-olympic-champion-serbia"
+    },
+    {
+     "titolo": "Unbeaten Greece flies into men's water polo gold-medal final",
+     "url": "https://www.worldaquatics.com/news/2207796/first-mens-water-polo-session"
+    }
+   ]
+  },
+  {
    "nome": "Mondiali di Doha 2024 · SportResult",
    "contributo": "Tabellini ufficiali del torneo maschile.",
    "fonti": [
@@ -1593,10 +2359,6 @@
      "url": "https://web.archive.org/web/20240218125259/http://waterpolo.sportresult.com/pdf/WCH2023/M19.pdf"
     },
     {
-     "titolo": "Spagna · 29.07.2023",
-     "url": "https://web.archive.org/web/20240405090237/http://waterpolo.sportresult.com/pdf/WCH2023/M47.pdf"
-    },
-    {
      "titolo": "Stati Uniti – Canada · 23.07.2023",
      "url": "https://web.archive.org/web/20230812140423/https://waterpolo.sportresult.com/pdf/WCH2023/M27.pdf"
     },
@@ -1643,40 +2405,32 @@
      "url": "https://www.omegatiming.com/File/00011904000102010702FFFFFFFFFF01.PDF"
     },
     {
+     "titolo": "Australia – Giappone · 16.07.2025",
+     "url": "https://www.omegatiming.com/File/00011904000102010405FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Australia – Spagna · 14.07.2025",
+     "url": "https://www.omegatiming.com/File/00011904000102010404FFFFFFFFFF01.PDF"
+    },
+    {
      "titolo": "Australia · 12.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010402FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Australia · 14.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010404FFFFFFFFFF01.PDF"
+     "titolo": "Brasile – Canada · 22.07.2025",
+     "url": "https://www.omegatiming.com/File/00011904000102010703FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Australia · 18.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010501FFFFFFFFFF01.PDF"
+     "titolo": "Brasile – Grecia · 18.07.2025",
+     "url": "https://www.omegatiming.com/File/00011904000102010603FFFFFFFFFF01.PDF"
     },
     {
      "titolo": "Brasile – Singapore · 12.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010202FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Brasile · 18.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010603FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Canada – Brasile · 16.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010205FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Canada – Montenegro · 18.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010604FFFFFFFFFF01.PDF"
-    },
-    {
      "titolo": "Canada · 12.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010201FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Canada · 22.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010703FFFFFFFFFF01.PDF"
     },
     {
      "titolo": "Canada · 24.07.2025",
@@ -1687,40 +2441,20 @@
      "url": "https://www.omegatiming.com/File/00011904000102010301FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Cina – Montenegro · 16.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010305FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Croazia · 16.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010306FFFFFFFFFF01.PDF"
-    },
-    {
      "titolo": "Croazia · 20.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010904FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Croazia · 24.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010707FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Giappone – Romania · 22.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010704FFFFFFFFFF01.PDF"
     },
     {
      "titolo": "Giappone – Ungheria · 14.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010403FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Giappone · 16.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010405FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Giappone · 20.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010801FFFFFFFFFF01.PDF"
-    },
-    {
      "titolo": "Grecia – Cina · 14.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010303FFFFFFFFFF01.PDF"
+    },
+    {
+     "titolo": "Grecia – Croazia · 16.07.2025",
+     "url": "https://www.omegatiming.com/File/00011904000102010306FFFFFFFFFF01.PDF"
     },
     {
      "titolo": "Grecia – Spagna · 22.07.2025",
@@ -1731,28 +2465,12 @@
      "url": "https://www.omegatiming.com/File/00011904000102010302FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Grecia · 24.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010706FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Italia – Grecia · 20.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010901FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Italia – Sudafrica · 16.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010105FFFFFFFFFF01.PDF"
-    },
-    {
      "titolo": "Italia · 12.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010102FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Italia · 14.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010104FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Italia · 24.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010705FFFFFFFFFF01.PDF"
+     "titolo": "Montenegro – Croazia · 24.07.2025",
+     "url": "https://www.omegatiming.com/File/00011904000102010707FFFFFFFFFF01.PDF"
     },
     {
      "titolo": "Montenegro · 14.07.2025",
@@ -1763,20 +2481,12 @@
      "url": "https://www.omegatiming.com/File/00011904000102010A01FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Romania – Canada · 20.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010802FFFFFFFFFF01.PDF"
-    },
-    {
      "titolo": "Romania – Ungheria · 18.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010602FFFFFFFFFF01.PDF"
     },
     {
      "titolo": "Serbia – Romania · 16.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010106FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Serbia – Ungheria · 22.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010B02FFFFFFFFFF01.PDF"
     },
     {
      "titolo": "Serbia · 12.07.2025",
@@ -1791,10 +2501,6 @@
      "url": "https://www.omegatiming.com/File/00011904000102010204FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Singapore – Cina · 18.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010502FFFFFFFFFF01.PDF"
-    },
-    {
      "titolo": "Singapore – Stati Uniti · 16.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010206FFFFFFFFFF01.PDF"
     },
@@ -1803,16 +2509,8 @@
      "url": "https://www.omegatiming.com/File/00011904000102010401FFFFFFFFFF01.PDF"
     },
     {
-     "titolo": "Spagna – Ungheria · 24.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010708FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Spagna · 16.07.2025",
+     "titolo": "Spagna – Ungheria · 16.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010406FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Spagna · 20.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010902FFFFFFFFFF01.PDF"
     },
     {
      "titolo": "Stati Uniti – Brasile · 14.07.2025",
@@ -1825,10 +2523,6 @@
     {
      "titolo": "Sudafrica – Romania · 14.07.2025",
      "url": "https://www.omegatiming.com/File/00011904000102010103FFFFFFFFFF01.PDF"
-    },
-    {
-     "titolo": "Sudafrica – Singapore · 20.07.2025",
-     "url": "https://www.omegatiming.com/File/00011904000102010701FFFFFFFFFF01.PDF"
     }
    ]
   },
@@ -2227,8 +2921,210 @@
      "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2024-2025-pn-m/play-off-pn-m-2024-2025/semifinali-1-4-play-off-pn-m-2024-2025.html#/tabellino/54676-2:r-n-savona-pro-recco-waterpolo.html"
     },
     {
+     "titolo": "RN Savona – Pro Recco · 19.10.2024",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2024-2025-pn-m/regular-season-pn-m-2024-2025.html#/tabellino/47180-2:r-n-savona-pro-recco-waterpolo.html"
+    },
+    {
      "titolo": "Roma Vis Nova · 25.04.2025",
      "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2024-2025-pn-m/play-off-pn-m-2024-2025/semifinali-5-8-play-off-pn-m-2024-2025.html#/tabellino/54667-1:c-n-posillipo-roma-vis-nova-pallanuoto.html"
+    }
+   ]
+  },
+  {
+   "nome": "Serie A1 2025–26 · Federazione Italiana Nuoto",
+   "contributo": "Referti federali del campionato e dei playoff.",
+   "fonti": [
+    {
+     "titolo": "AN Brescia – De Akker Bologna · 29.04.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56334-23:an-brescia-team-de-akker-team.html"
+    },
+    {
+     "titolo": "AN Brescia – Pro Recco · 27.05.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56352-26:an-brescia-team-pro-recco-waterpolo.html"
+    },
+    {
+     "titolo": "AN Brescia – RN Savona · 16.06.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/play-off-pn-m-2025-2026/semifinali-1-4-play-off-pn-m-2025-2026.html#/tabellino/64812-1:an-brescia-team-banco-bpm-r-n-savona.html"
+    },
+    {
+     "titolo": "CN Posillipo – De Akker Bologna · 05.11.2025",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56218-7:ranieri-impiantistica-c-n-posillipo-de-akker-team.html"
+    },
+    {
+     "titolo": "CN Posillipo – Pallanuoto Trieste · 30.05.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/play-off-pn-m-2025-2026/quarti-play-off-pn-m-2025-2026.html#/tabellino/64627-1:ranieri-impiantistica-c-n-posillipo-pallanuoto-trieste.html"
+    },
+    {
+     "titolo": "De Akker Bologna – Pallanuoto Trieste · 31.01.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56273-14:de-akker-team-pallanuoto-trieste.html"
+    },
+    {
+     "titolo": "Olympic Roma – Telimar Palermo · 14.02.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56276-15:training-academy-olympic-roma-telimar.html"
+    },
+    {
+     "titolo": "RN Savona – CN Posillipo · 06.05.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56343-24:banco-bpm-r-n-savona-ranieri-impiantistica-c-n-posillipo.html"
+    },
+    {
+     "titolo": "Roma Vis Nova – CC Ortigia · 24.10.2025",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56204-5:roma-vis-nova-pallanuoto-c-c-ortigia-1928.html"
+    },
+    {
+     "titolo": "Telimar Palermo – Pallanuoto Trieste · 07.03.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56298-18:telimar-pallanuoto-trieste.html"
+    }
+   ]
+  },
+  {
+   "nome": "Serie A1 2026–27 · Federazione Italiana Nuoto",
+   "contributo": "Referti federali del campionato e dei playoff.",
+   "fonti": [
+    {
+     "titolo": "Canottieri Napoli – CC Ortigia · 07.11.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65686-6:c-c-napoli-c-c-ortigia-1928.html"
+    },
+    {
+     "titolo": "Canottieri Napoli – Roma Vis Nova · 10.10.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65662-2:c-c-napoli-roma-vis-nova-pallanuoto.html"
+    },
+    {
+     "titolo": "Chiavari Nuoto – Olympic Roma · 28.11.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65716-10:chiavari-nuoto-training-academy-olympic-roma.html"
+    },
+    {
+     "titolo": "CN Posillipo – Chiavari Nuoto · 14.11.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65693-7:c-n-posillipo-chiavari-nuoto.html"
+    },
+    {
+     "titolo": "De Akker Bologna – Chiavari Nuoto · 19.12.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65737-13:de-akker-bologna-chiavari-nuoto.html"
+    },
+    {
+     "titolo": "Lazio Nuoto – Olympic Roma · 24.10.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65677-4:s-s-lazio-nuoto-training-academy-olympic-roma.html"
+    },
+    {
+     "titolo": "Olympic Roma – Canottieri Napoli · 17.10.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65670-3:training-academy-olympic-roma-c-c-napoli.html"
+    },
+    {
+     "titolo": "Olympic Roma – CN Posillipo · 12.12.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65741-13:training-academy-olympic-roma-c-n-posillipo.html"
+    },
+    {
+     "titolo": "Olympic Roma – SC Quinto · 09.10.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65658-2:training-academy-olympic-roma-s-c-quinto.html"
+    },
+    {
+     "titolo": "RN Savona – CC Ortigia · 12.12.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65740-13:r-n-savona-c-c-ortigia-1928.html"
+    },
+    {
+     "titolo": "SC Quinto – Telimar Palermo · 05.12.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65723-11:s-c-quinto-telimar.html"
+    },
+    {
+     "titolo": "Telimar Palermo – Roma Vis Nova · 31.10.2026",
+     "url": "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65680-5:telimar-roma-vis-nova-pallanuoto.html"
+    }
+   ]
+  },
+  {
+   "nome": "Tornei internazionali · Microplus",
+   "contributo": "Tabellini ufficiali del torneo maschile.",
+   "fonti": [
+    {
+     "titolo": "Croazia – Romania · 17.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPF-000300--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Francia – Georgia · 22.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------350-000300--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Francia – Montenegro · 14.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPA-000600--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Georgia – Romania · 19.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPF-000400--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Grecia – Croazia · 15.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPB-000600--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Grecia – Turchia · 17.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPF-000200--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Israele – Spagna · 10.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPC-000100--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Malta – Israele · 16.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPG-000100--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Malta – Slovenia · 18.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPG-000500--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Montenegro – Romania · 22.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------350-000200--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Montenegro – Spagna · 16.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPE-000300--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Paesi Bassi – Francia · 20.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPE-000700--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Paesi Bassi – Israele · 12.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPC-000300--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Paesi Bassi – Serbia · 10.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPC-000200--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Paesi Bassi – Spagna · 14.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPC-000600--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Romania – Turchia · 13.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPD-000400--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Slovacchia – Italia · 13.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPD-000300--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Slovenia – Georgia · 15.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPB-000500--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Slovenia – Israele · 17.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPG-000300--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Slovenia – Slovacchia · 16.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPG-000200--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Spagna – Ungheria · 20.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPE-000800--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Turchia – Italia · 11.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPD-000100--_73A%201.0.pdf"
+    },
+    {
+     "titolo": "Turchia – Slovacchia · 15.01.2026",
+     "url": "https://ea.microplustimingservices.com/EWPC2026_Belgrade/assets/export/EWPC/pdf/WPOMTEAM7-------------GPD-000500--_73A%201.0.pdf"
     }
    ]
   }

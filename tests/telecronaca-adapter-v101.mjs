@@ -9,6 +9,12 @@ import { dettaglioGolTecnico, snapshotMatch, snapshotPlayer, snapshotShot } from
 import { ascoltaSegnali, emettiSegnale, haOsservatori } from '../src/telecronaca/segnali.js';
 
 const incisioni=JSON.parse(await readFile(new URL('../src/telecronaca/dati/azioni-live218.json',import.meta.url),'utf8')).phrases;
+const tecnica=JSON.parse(await readFile(new URL('../src/telecronaca/dati/tecnica-in-acqua.json',import.meta.url),'utf8'));
+const risposteTecniche=catalogoPartita({azioniDecisive:tecnica}).phrases;
+function tecnicaAmmessa(id,evento){
+  return risposteTecniche.some(p=>(p.clipId||p.id)==='ed_fed_tecnica_'+id
+    &&[evento.type,...evento.alternativeTypes||[]].includes(p.event)&&resolvePhrase(p,evento).ok);
+}
 const daRiscontrare=new Set(incisioni);
 let cases=0;
 function fixture(){
@@ -445,12 +451,15 @@ check('un’altra calottina nella zona centrale non diventa il centroboa dopo la
   emettiSegnale('pass_released',{shooter:snapshotPlayer(veroCentro),revision:89});ricevi(f,altro,89);
   const passaggio=f.events.at(-1);assert(passaggio.facts.includes('pass.centerReception'));
   assert(!passaggio.facts.includes('pass.centerForwardReceived'));f.shot(altro);assert(!f.events.at(-1).facts.includes(centroRapido));
+  altro.team.score++;f.game.state='stop';f.native('gol','Gol',altro);
+  assert(!tecnicaAmmessa('palla_centro',f.events.at(-1)),'un tiratore centrale non è necessariamente il centroboa');
 });
 check('costruzione sul vero centroboa congelata al tiro, poi al gol e al replay',f=>{
   const p=cambioPerIlCentro(f);
   f.game.time+=.45;f.teams[1].players[2].excluded=true;f.ball.tipoTiro='superiorita';f.shot(p,{tipo:'beduina'});
   const tiro=f.events.at(-1);assert.equal(tiro.type,'shot_beduina');assert(tiro.alternativeTypes.includes('shot'));
   p.team.score++;f.game.state='stop';f.native('gol','Gol',p);const gol=f.events.at(-1);
+  assert(tecnicaAmmessa('palla_centro',gol),'la ricezione confermata del centroboa arriva fino alla lettura del suo gol');
   f.ball.tipoTiro='perimetro';f.replay={id:22,fase:'replay'};f.adapter.poll();
   for(const e of [tiro,gol,f.events.at(-1)]){
     for(const fatto of [cambioRapido,centroRapido,superiorita,'shot.onePlayerAdvantageAtRelease'])assert(e.facts.includes(fatto),e.type+' '+fatto);
@@ -485,6 +494,7 @@ check('la parata presa rimane attuale al cambio possesso e porta i fatti del tir
   const parata=f.events.at(-1);assert.equal(parata.type,'save');
   assert.equal(parata.context.possession,portiere.team.idx);
   assert(parata.facts.includes('save.heldConfirmed')&&parata.facts.includes(cambioRapido));
+  assert(tecnicaAmmessa('angolo_porta',parata),'parata con presa dopo un vero cambio di lato');
   assert(parata.facts.includes('shot.bounceObserved')&&parata.facts.includes('shot.goalkeeperTouchObserved'));
   assert.equal(parata.subjectIds.goalkeeper,snapshotPlayer(portiere).identity);
   assert.equal(parata.chainId,tiro.chainId);

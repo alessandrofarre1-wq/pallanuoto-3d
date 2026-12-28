@@ -270,6 +270,16 @@ export function simulaGara(c){
 export function nuovaStagione(c,{club=c.club}={}){
   if(c.statoStagione!=='finita') throw new Error('La stagione non è finita');
   if(!CLUB_CARRIERA.includes(club)) throw new Error('Club sconosciuto');
+  // Prima che il nuovo calendario sostituisca quello concluso conserviamo i
+  // referti del club e della nazionale. Vale anche per una vecchia carriera
+  // salvata a stagione finita che ha ancora il calendario sul dispositivo.
+  const stagione = c.storico.find(s => s.anno === c.anno && s.stagione === c.stagione);
+  if (stagione) {
+    stagione.incontri = gareStagione(c).filter(g => completata(g.partita)).map(({ tipo, partita }) => {
+      const { id, casa, ospite, golCasa, golOspite, rigoriCasa, rigoriOspite } = partita;
+      return { tipo, id, casa, ospite, golCasa, golOspite, ...(rigoriCasa != null ? { rigoriCasa, rigoriOspite } : {}) };
+    });
+  }
   c.club=club; c.anno++; c.stagione++; c.atleta.eta++; apriStagione(c);
   return c;
 }

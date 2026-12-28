@@ -9542,6 +9542,916 @@
       },
       "phase": "referto",
       "variant": "serie"
+    },
+    {
+      "id": "pregara_v240_stagione_2023_24",
+      "phraseId": "pregara_v240_stagione_2023_24",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Era la stagione duemilaventitré, duemilaventiquattro.",
+      "phase": "stagione",
+      "variant": "2023-24",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_stagione_2023_24_79fec0bf.mp3",
+      "duration": 2.808,
+      "bytes": 22700,
+      "sha256": "79fec0bfd40dd2fe49af06526ffe3a8774d6554b566ebc5f47a65f5952976aac",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd8b-f09f-79c1-9239-87dad8bac1bf",
+        "sha256": "379201873b224bf455df0069451b6a125c0f9c3528692b0a10ab9d728e21ddf8"
+      }
+    },
+    {
+      "id": "pregara_v240_stagione_2024_25",
+      "phraseId": "pregara_v240_stagione_2024_25",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Era la stagione duemilaventiquattro, duemilaventicinque.",
+      "phase": "stagione",
+      "variant": "2024-25",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_stagione_2024_25_9655b231.mp3",
+      "duration": 3.096,
+      "bytes": 25004,
+      "sha256": "9655b23165661d3655d24c7637957d98186e6453deb1ef38d6a23a24b64a05a3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd8b-f0b5-7441-af9d-48265f711f5b",
+        "sha256": "b9b401466687d2b3d08bce8940f7af9b9099be5641761d39484343d924846ed7"
+      }
+    },
+    {
+      "id": "pregara_v240_stagione_2025_26",
+      "phraseId": "pregara_v240_stagione_2025_26",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Era la stagione duemilaventicinque, duemilaventisei.",
+      "phase": "stagione",
+      "variant": "2025-26",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_stagione_2025_26_cd994f72.mp3",
+      "duration": 3.432,
+      "bytes": 27692,
+      "sha256": "cd994f72d2de64bae73633bd44186db49a97a9ad1ad6622368a7952cf87b3aa8",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd8b-f09d-7012-bfbd-5cf5c5d886bb",
+        "sha256": "963acdc54455dff9fdbb2a3567c599c00daee22e3cce1a25061c1ac500a6e928"
+      }
+    },
+    {
+      "id": "pregara_v240_stagione_2026_27",
+      "phraseId": "pregara_v240_stagione_2026_27",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Era la stagione duemilaventisei, duemilaventisette.",
+      "phase": "stagione",
+      "variant": "2026-27",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_stagione_2026_27_ee3501ec.mp3",
+      "duration": 3.12,
+      "bytes": 25196,
+      "sha256": "ee3501ec2e27763514cfa6c262751a8619544ffa0ca56ecfb91e1b24e3cb4e88",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd8b-f09f-78e0-b7b5-bfda76967e94",
+        "sha256": "5ea97ff53b922e0666aea25b6b5bcead33fd34f6b59127c38040d897fb1826f6"
+      }
+    },
+    {
+      "id": "pregara_v240_marcatorePrecedente_1",
+      "phraseId": "pregara_v240_marcatorePrecedente_1",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "In quella partita segnò una rete.",
+      "phase": "marcatorePrecedente",
+      "variant": "1",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_marcatorePrecedente_1_7568b538.mp3",
+      "duration": 1.704,
+      "bytes": 13868,
+      "sha256": "7568b538734262a0aa36814599ee5280119d66cc709faa04e5ab1465304253bc",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd9d-f8c1-7d22-9243-f35c75f91b3e",
+        "sha256": "f648e066f61d9f7801720f09d7db152df24eb3fd6ec73ec2588504468bee3790"
+      }
+    },
+    {
+      "id": "pregara_v240_marcatorePrecedente_2",
+      "phraseId": "pregara_v240_marcatorePrecedente_2",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "In quella sfida firmò una doppietta.",
+      "phase": "marcatorePrecedente",
+      "variant": "2",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_marcatorePrecedente_2_10347132.mp3",
+      "duration": 2.016,
+      "bytes": 16364,
+      "sha256": "10347132e9d5ae334563dcfe4c2d1b39bc2c28ed78e9a2b2f97a5819ae86a0e4",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd9d-f8c0-7392-913e-ad66c1e14db7",
+        "sha256": "12ccd67398d897051e9447efc180861009d5e3515069d720adc94cee90a07da8"
+      }
+    },
+    {
+      "id": "pregara_v240_marcatorePrecedente_3",
+      "phraseId": "pregara_v240_marcatorePrecedente_3",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "In quella partita trovò il gol tre volte.",
+      "phase": "marcatorePrecedente",
+      "variant": "3",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_marcatorePrecedente_3_2ca66360.mp3",
+      "duration": 2.52,
+      "bytes": 20396,
+      "sha256": "2ca66360324d8aa2b5b98ba6ccf66fa109a25a2549895d7a04b9b375b0229be3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd9d-f900-7003-a22f-fc1896976f8c",
+        "sha256": "679b5509126d36c62e95c7bec5e0d1cf7f9559e16a4a4258784d46e3c272a4af"
+      }
+    },
+    {
+      "id": "pregara_v240_marcatorePrecedente_4",
+      "phraseId": "pregara_v240_marcatorePrecedente_4",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Quattro gol portavano la sua firma, in quella partita.",
+      "phase": "marcatorePrecedente",
+      "variant": "4",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_marcatorePrecedente_4_1b3c5bb3.mp3",
+      "duration": 3.12,
+      "bytes": 25196,
+      "sha256": "1b3c5bb3b39cba17d7374fad9f3ac772d85592f499ad46db656a45eb0d77a738",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd9d-f903-7c72-bd7f-59b35f95f487",
+        "sha256": "879306bbcecb8a18b626f7a562c3cc3c9b0bb4c25f7e23e9ef8cca38e02d13d4"
+      }
+    },
+    {
+      "id": "pregara_v240_marcatorePrecedente_5",
+      "phraseId": "pregara_v240_marcatorePrecedente_5",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "In quella sfida segnò cinque gol.",
+      "phase": "marcatorePrecedente",
+      "variant": "5",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_marcatorePrecedente_5_8393f8f3.mp3",
+      "duration": 2.232,
+      "bytes": 18092,
+      "sha256": "8393f8f38175c5166d2cdf7cbf6d7ad1a20e0a4ac693df425a31a9841a3bc223",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd9d-f908-7c53-9ee2-ac3816cf1554",
+        "sha256": "9de72e3957a1bf43d4d593510486d36ea5ed1f3ef0618a06b960d62898b330f5"
+      }
+    },
+    {
+      "id": "pregara_v240_marcatorePrecedente_6",
+      "phraseId": "pregara_v240_marcatorePrecedente_6",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "In quella partita andò a segno sei volte.",
+      "phase": "marcatorePrecedente",
+      "variant": "6",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_marcatorePrecedente_6_beeee7c4.mp3",
+      "duration": 2.304,
+      "bytes": 18668,
+      "sha256": "beeee7c4ef284be0fdcb19dc6f0891fef9fecf34bd7e079c6b6e6683e72b577b",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd9d-f904-7d30-9b9b-b0a788af973e",
+        "sha256": "f3625cecb4b78d93dc178eb9a8701a4f0dcd9ac7091c68750ef6a5193894b539"
+      }
+    },
+    {
+      "id": "pregara_v240_marcatorePrecedente_7",
+      "phraseId": "pregara_v240_marcatorePrecedente_7",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "text": "Sette gol in quel confronto diretto.",
+      "phase": "marcatorePrecedente",
+      "variant": "7",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_marcatorePrecedente_7_1beceb8a.mp3",
+      "duration": 2.52,
+      "bytes": 20396,
+      "sha256": "1beceb8a427a3609daff36a178f4150d7fb6464e31907a67712dcf155e751be8",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd9d-f905-7091-8b9f-02e3941d506c",
+        "sha256": "234aa45ca82384231ea9db8d7f6840647e2479da2d60144554c5f7c724260ce8"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_fin_65731",
+      "phraseId": "pregara_v240_racconto_fin_65731",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "L’otto dicembre Recco e Brescia hanno segnato trentuno gol in due. Diciassette alla Pro Recco, quattordici al Brescia.",
+      "phase": "cronacaPrecedente",
+      "variant": "fin-65731",
+      "referto": {
+        "casa": "PRO",
+        "ospite": "BRE",
+        "data": "2026-12-08",
+        "golCasa": 17,
+        "golOspite": 14
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_fin_65731_773b804d.mp3",
+      "duration": 6.528,
+      "bytes": 52460,
+      "sha256": "773b804d4e8a5c742cc705121635914dcf630bcebdcbd0ef92466c3c03120221",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd94-f44c-75b1-9f36-ff32762f3479",
+        "sha256": "6cd1d74b937041504c9dfc9544eef37aa22fc5ae14b617fa34f0cf480b5335ed"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_fin_65038",
+      "phraseId": "pregara_v240_racconto_fin_65038",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "A fine giugno la Pro Recco è andata a vincere in casa del Brescia. Diciassette a dodici, cinque gol di scarto.",
+      "phase": "cronacaPrecedente",
+      "variant": "fin-65038",
+      "referto": {
+        "casa": "BRE",
+        "ospite": "PRO",
+        "data": "2026-06-29",
+        "golCasa": 12,
+        "golOspite": 17
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_fin_65038_78d2b3e9.mp3",
+      "duration": 6.624,
+      "bytes": 53228,
+      "sha256": "78d2b3e924d77fd3f88873549d58084907d63ba0ff4661c10e13323e40b04a54",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd94-f44d-7da3-a9b6-cf72ced0b29b",
+        "sha256": "8a910ff8df85d1bb88b6872bff7fc18d15e8491023c355455f9ce9976be61391"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_fin_65720",
+      "phraseId": "pregara_v240_racconto_fin_65720",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nel derby ligure di fine novembre il Savona ha segnato otto volte. Alla Pro Recco ne sono riuscite sedici.",
+      "phase": "cronacaPrecedente",
+      "variant": "fin-65720",
+      "referto": {
+        "casa": "PRO",
+        "ospite": "SAV",
+        "data": "2026-11-28",
+        "golCasa": 16,
+        "golOspite": 8
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_fin_65720_bd04f700.mp3",
+      "duration": 6.6,
+      "bytes": 53036,
+      "sha256": "bd04f700700a8fa50aa5f1567f32ba6601c5f99a3d86db204a8d49ad139d8586",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd94-f44e-73c0-b4cc-bc6ac0b308f1",
+        "sha256": "be915b3cb0ad5661d53f6261c04986f2a9cc246b212a731d5394aad93e1e6209"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_fin_56329",
+      "phraseId": "pregara_v240_racconto_fin_56329",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Trentacinque reti nel confronto dell’aprile duemilaventisei. A Savona i padroni di casa ne fecero sedici, ma la Pro Recco arrivò a diciannove.",
+      "phase": "cronacaPrecedente",
+      "variant": "fin-56329",
+      "referto": {
+        "casa": "SAV",
+        "ospite": "PRO",
+        "data": "2026-04-18",
+        "golCasa": 16,
+        "golOspite": 19
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_fin_56329_ceb23b22.mp3",
+      "duration": 8.52,
+      "bytes": 68396,
+      "sha256": "ceb23b2289ebd2f32744d0123b1acf627b8f8c8388305d1e32c9429636d19eaf",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd94-f44c-75b1-9f36-ff4020270d4c",
+        "sha256": "799f2c26966207e202e15f1a1356e282fa14c863b271a84825e1f7a776a9747d"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_fin_65653",
+      "phraseId": "pregara_v240_racconto_fin_65653",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Il tre ottobre la De Akker ne ha segnati dodici in casa dell’Ortigia. Per fare punti non sono bastati: i siciliani hanno chiuso a quattordici.",
+      "phase": "cronacaPrecedente",
+      "variant": "fin-65653",
+      "referto": {
+        "casa": "ORT",
+        "ospite": "DEA",
+        "data": "2026-10-03",
+        "golCasa": 14,
+        "golOspite": 12
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_fin_65653_b1ed4b24.mp3",
+      "duration": 8.52,
+      "bytes": 68396,
+      "sha256": "b1ed4b24bc8cdc452fa79ac4a310ae652d8d8a4b0315a4a871d96519fd5c708f",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd94-f44e-75d1-a6c8-75ae577f414b",
+        "sha256": "0b2fc48002318da49aad3733c0afab8fecd37ede912f45467920d0aedfff1694"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_fin_65695",
+      "phraseId": "pregara_v240_racconto_fin_65695",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nel derby siciliano di novembre il Telimar ha concesso soltanto cinque gol all’Ortigia. Dieci a cinque il risultato.",
+      "phase": "cronacaPrecedente",
+      "variant": "fin-65695",
+      "referto": {
+        "casa": "TEL",
+        "ospite": "ORT",
+        "data": "2026-11-14",
+        "golCasa": 10,
+        "golOspite": 5
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_fin_65695_8cd97d39.mp3",
+      "duration": 6.696,
+      "bytes": 53804,
+      "sha256": "8cd97d397dd9cf3453c42247348a3e0f0afbaced18fd3bed03478e4d3d25c3ee",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd94-f44f-7230-aa7b-592cc1ff0698",
+        "sha256": "ad7202dea6b19deb04425889064d372eb069e065d370b0b7ca3f2a1dfc62ba94"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_fin_64622",
+      "phraseId": "pregara_v240_racconto_fin_64622",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Il tre giugno duemilaventisei, in casa del Telimar, ha vinto l’Ortigia. Quattordici a undici per i siracusani.",
+      "phase": "cronacaPrecedente",
+      "variant": "fin-64622",
+      "referto": {
+        "casa": "TEL",
+        "ospite": "ORT",
+        "data": "2026-06-03",
+        "golCasa": 11,
+        "golOspite": 14
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_fin_64622_cb6df66e.mp3",
+      "duration": 6.336,
+      "bytes": 50924,
+      "sha256": "cb6df66eabf3ea02f177c4f7d0efc3a6f87cd776e32441292223db7705de32e1",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd94-f44e-7df3-9f8b-14ea5e7eef46",
+        "sha256": "e317dc9e08f668e36e7b951bd34cab1a446aebf7b97d59d2e944e010a5365ace"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_fin_65710",
+      "phraseId": "pregara_v240_racconto_fin_65710",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "A novembre, a Savona, quattro tempi non bastarono a dividere queste squadre: nove pari. Ai rigori il Brescia ne segnò cinque, il Savona tre.",
+      "phase": "cronacaPrecedente",
+      "variant": "fin-65710",
+      "referto": {
+        "casa": "SAV",
+        "ospite": "BRE",
+        "data": "2026-11-25",
+        "golCasa": 9,
+        "golOspite": 9,
+        "rigoriCasa": 3,
+        "rigoriOspite": 5
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_fin_65710_7dc10f19.mp3",
+      "duration": 8.352,
+      "bytes": 67052,
+      "sha256": "7dc10f19437c206c0f0a1c467b5adbedad21368b4a25e7c451c598b21362972b",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd97-420a-7782-abe8-6bf617719528",
+        "sha256": "9ba70dfdd5e76e5c83ae837171b11381982a8ecbcdcead575723a65dc76eac38"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_europei_2026_01_21_ITA_CRO",
+      "phraseId": "pregara_v240_racconto_europei_2026_01_21_ITA_CRO",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Filippo Ferrero conosce bene la porta croata. Quattro gol suoi nel tredici a dieci con cui l’Italia batté la Croazia all’Europeo di Belgrado.",
+      "phase": "cronacaPrecedente",
+      "variant": "europei-2026-01-21-ITA-CRO",
+      "referto": {
+        "casa": "ITA",
+        "ospite": "CRO",
+        "data": "2026-01-21",
+        "golCasa": 13,
+        "golOspite": 10,
+        "giocatori": [
+          {
+            "squadra": "ITA",
+            "id": "p_561579055dfadae9",
+            "campo": "gol",
+            "numero": 4
+          }
+        ]
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_europei_2026_01_21_ITA_CRO_6590e279.mp3",
+      "duration": 7.488,
+      "bytes": 60140,
+      "sha256": "6590e279fcd2b6c0be6d978dc2d4588ee6f46421f4e4d63ebb80f5e3fae9037b",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd97-4247-7572-a533-e7ef2167fd63",
+        "sha256": "a686bb4991b2aea708abc0f4ef0bf26e3d3ad804ae0aadf08a36dcad88715273"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_europei_2026_01_25_ITA_GRE",
+      "phraseId": "pregara_v240_racconto_europei_2026_01_25_ITA_GRE",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "A Belgrado Marco Del Lungo parò nove tiri alla Grecia. Dall’altra parte l’Italia trovò il gol soltanto cinque volte: dodici a cinque per i greci.",
+      "phase": "cronacaPrecedente",
+      "variant": "europei-2026-01-25-ITA-GRE",
+      "referto": {
+        "casa": "ITA",
+        "ospite": "GRE",
+        "data": "2026-01-25",
+        "golCasa": 5,
+        "golOspite": 12,
+        "giocatori": [
+          {
+            "squadra": "ITA",
+            "id": "p_cd41d775fa55c267",
+            "campo": "parate",
+            "numero": 9
+          }
+        ]
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_europei_2026_01_25_ITA_GRE_ccb919db.mp3",
+      "duration": 8.88,
+      "bytes": 71276,
+      "sha256": "ccb919dbe5d956204ec64563d151ca83dbbc3aee8fd6069660fffd58c8e98650",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd97-4248-7571-a51c-b55ba619ec19",
+        "sha256": "fec6b2a723039961c5ff64b858bbd2c57f33a454822887bbecd588c89751a39f"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_europei_2026_01_23_SRB_ITA",
+      "phraseId": "pregara_v240_racconto_europei_2026_01_23_SRB_ITA",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Tre gol Ferrero, tre Iocchi Gratta, tre Condemi. Nemmeno tre triplette bastarono all’Italia nella semifinale europea di Belgrado: la Serbia vinse diciassette a tredici.",
+      "phase": "cronacaPrecedente",
+      "variant": "europei-2026-01-23-SRB-ITA",
+      "referto": {
+        "casa": "SRB",
+        "ospite": "ITA",
+        "data": "2026-01-23",
+        "golCasa": 17,
+        "golOspite": 13,
+        "giocatori": [
+          {
+            "squadra": "ITA",
+            "id": "p_561579055dfadae9",
+            "campo": "gol",
+            "numero": 3
+          },
+          {
+            "squadra": "ITA",
+            "id": "p_cd8b769afef1996b",
+            "campo": "gol",
+            "numero": 3
+          },
+          {
+            "squadra": "ITA",
+            "id": "p_891f06ffbf6bf958",
+            "campo": "gol",
+            "numero": 3
+          }
+        ]
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_europei_2026_01_23_SRB_ITA_a9aa3dce.mp3",
+      "duration": 9.576,
+      "bytes": 76844,
+      "sha256": "a9aa3dcee1af43cd45617c0218d315a6fba8ca0d2c580b9614c2b26e73a50838",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd97-424b-7921-a5e7-f0faf188b5df",
+        "sha256": "0ad2ae64dc47eb98fb5a84f67aca896693cbca757a1d124dbd7302d1a42384c2"
+      }
+    },
+    {
+      "id": "pregara_v240_racconto_mondiali_2025_07_20_ITA_GRE",
+      "phraseId": "pregara_v240_racconto_mondiali_2025_07_20_ITA_GRE",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "A Singapore Lorenzo Bruni segnò tre degli undici gol azzurri contro la Grecia. Fu la Grecia a passare il turno, con diciassette reti.",
+      "phase": "cronacaPrecedente",
+      "variant": "mondiali-2025-07-20-ITA-GRE",
+      "referto": {
+        "casa": "ITA",
+        "ospite": "GRE",
+        "data": "2025-07-20",
+        "golCasa": 11,
+        "golOspite": 17,
+        "giocatori": [
+          {
+            "squadra": "ITA",
+            "id": "p_620512f49b9060b1",
+            "campo": "gol",
+            "numero": 3
+          }
+        ]
+      },
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_racconto_mondiali_2025_07_20_ITA_GRE_f016f44e.mp3",
+      "duration": 7.32,
+      "bytes": 58796,
+      "sha256": "f016f44e03c2518a94c7d0c2d3ccfc654bfb4a83a5f6a750944679a890114833",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd97-4245-7612-8866-5ac96a9d29ea",
+        "sha256": "df830f91f8a237d1ff08b4c7d09dabc61c621d1ef28a2217649a6538ee445f7b"
+      }
+    },
+    {
+      "id": "pregara_v240_edizione_mondiali_2025",
+      "phraseId": "pregara_v240_edizione_mondiali_2025",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Ai Mondiali di Singapore, nel duemilaventicinque.",
+      "phase": "edizione",
+      "variant": "mondiali-2025",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_edizione_mondiali_2025_2d6ebdbc.mp3",
+      "duration": 2.568,
+      "bytes": 20780,
+      "sha256": "2d6ebdbc2344b583798644683e1394e392f2e194ee2075901f30a078ad984636",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd97-f431-75a1-8c99-0b9ed0d8a301",
+        "sha256": "6cb599a13468f7a2ee2d2181d9029a0f15cdca5e6488e63f5114ce199d15eeb9"
+      }
+    },
+    {
+      "id": "pregara_v240_edizione_europei_2026",
+      "phraseId": "pregara_v240_edizione_europei_2026",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "All’Europeo di Belgrado, nel duemilaventisei.",
+      "phase": "edizione",
+      "variant": "europei-2026",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v240_edizione_europei_2026_28b4e0f4.mp3",
+      "duration": 2.784,
+      "bytes": 22508,
+      "sha256": "28b4e0f4a442a6f946048e27cf50a25df9670f88f7d9091205c6c6d399944b9c",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bd97-f431-7ef0-b48d-fb55418ce847",
+        "sha256": "521f4fc69efcdaea4b36bacd9da437aba230544050fb6221b9feb6c4243f782f"
+      }
+    },
+    {
+      "id": "pregara_v240_profilo_gol_2_2",
+      "phraseId": "pregara_v240_profilo_gol_2_2",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "Una rete per partita in due sfide con l’avversaria di oggi.",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_2_2.mp3",
+      "duration": 3.216,
+      "bytes": 25964,
+      "sha256": "7f828ad735949ddffbad505b4bb5b83d84b6bb6107c5020715793d72428ce35c",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b895-7c11-b9af-4b7ba540c0ec",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "01543c99b998d78a3cd370ff3b075e954ec7abf23aa23c8d6599d8810b1cfcde"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-2-2"
+    },
+    {
+      "id": "pregara_v240_profilo_gol_2_3",
+      "phraseId": "pregara_v240_profilo_gol_2_3",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "Tre gol in due partite contro questa difesa.",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_2_3.mp3",
+      "duration": 2.256,
+      "bytes": 18284,
+      "sha256": "ca7d21468c02aafd01b421c0effac075ffab8b50628feffe892dd2bd32713ec6",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b8db-7a12-9a4e-ee22bbf33884",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "75d0b25d64f5a5827ab8572699404c491cec57718bdb84069255e69d049f0028"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-2-3"
+    },
+    {
+      "id": "pregara_v240_profilo_gol_2_4",
+      "phraseId": "pregara_v240_profilo_gol_2_4",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "Quattro reti in due incontri con l’avversaria di oggi.",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_2_4.mp3",
+      "duration": 3.264,
+      "bytes": 26348,
+      "sha256": "b1c233d2c89222706746f367f7eeb7b92b53f1abd18c01c3669a39405b49a62c",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b8cd-7370-960c-56e83c644ce1",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "809c143a66f3adc5d37fea00122bf9703e2c227aae037db535a282ebddd7432d"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-2-4"
+    },
+    {
+      "id": "pregara_v240_profilo_gol_2_5",
+      "phraseId": "pregara_v240_profilo_gol_2_5",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "Cinque gol, sommando due scontri diretti.",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_2_5.mp3",
+      "duration": 2.88,
+      "bytes": 23276,
+      "sha256": "0fcb682eec243492993f46ce88fa36f268f66df226e58e06b6cd9e8f1f951a21",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b8d9-7713-bc45-25998770ed92",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "0e8b37c08e8c151c08e12cbcb7aaab99bc179293bbaabb3c32de8b27fb854080"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-2-5"
+    },
+    {
+      "id": "pregara_v240_profilo_gol_2_6",
+      "phraseId": "pregara_v240_profilo_gol_2_6",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "Sei volte a segno nell’arco di due confronti.",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_2_6.mp3",
+      "duration": 2.712,
+      "bytes": 21932,
+      "sha256": "6bd269f470a7ebcd912c7ada10a8c3715554764e0cf9ba657c99c00a246ae3de",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b8dd-7973-87e9-ed822e84733a",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "3c87c4e8751a6f6fb3501e5f64404e910ba309d9ccc846081e033cccf37bee0a"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-2-6"
+    },
+    {
+      "id": "pregara_v240_profilo_gol_2",
+      "phraseId": "pregara_v240_profilo_gol_2",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "In due partite contro l’avversaria di oggi, il totale dei suoi gol arriva a…",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_2.mp3",
+      "duration": 5.256,
+      "bytes": 42284,
+      "sha256": "ba9f024cfa4629d4471a1ba1b479a6c40f0f614ae0c4030c5ee3b6e8a3d4f03c",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b8d7-72a1-8b62-11427600e00c",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "f18be4ad77f1c728c521ef603053b01e08ef07239e5e39b4d28908cf5fd8fe69"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-2"
+    },
+    {
+      "id": "pregara_v240_profilo_gol_3",
+      "phraseId": "pregara_v240_profilo_gol_3",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "In tre scontri diretti il conto delle sue reti sale a…",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_3.mp3",
+      "duration": 2.928,
+      "bytes": 23660,
+      "sha256": "e5502f91010632336942ee354fa08af695126efb9977f24161b0f365d1bcd919",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b8e1-77f3-abf8-22e66e9285d8",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "6faed4ca4e2de50d4a30422b2ee39ed73ec8e946f5fcbbf7ada74186eede3c1b"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-3"
+    },
+    {
+      "id": "pregara_v240_profilo_gol_4",
+      "phraseId": "pregara_v240_profilo_gol_4",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "In quattro confronti con l’avversaria di oggi ha portato il totale dei suoi gol a…",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_4.mp3",
+      "duration": 4.728,
+      "bytes": 38060,
+      "sha256": "41584e3ffb7ee7b21783459afb3d1f8fda795e8b73625fc8fb724ca034c34014",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b8de-70c2-af65-dace9a238f54",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "76fb5ff11c8a7015c7bce1eeeffa4483738bffeae8615d732f6ef83d049249eb"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-4"
+    },
+    {
+      "id": "pregara_v240_profilo_gol_5",
+      "phraseId": "pregara_v240_profilo_gol_5",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "Cinque scontri diretti. Sommando le sue reti si arriva a…",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_gol_5.mp3",
+      "duration": 3.504,
+      "bytes": 28268,
+      "sha256": "e217b5a749e9eb4d89e2b3dfd81d5a1c0b292ba58648771cfb7263aec114839e",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b9d1-7932-9cf2-6781a75da603",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "5abc853b8f7d70d97007e14b6ed4890b3babe6bb6266f5f5c62e66b09a1d73db"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "gol-5"
+    },
+    {
+      "id": "pregara_v240_profilo_parate_2",
+      "phraseId": "pregara_v240_profilo_parate_2",
+      "event": "pregame",
+      "voice": "Algieba",
+      "speaker": "play_by_play",
+      "text": "In due partite contro questo attacco il totale delle sue parate arriva a…",
+      "url": "./audio/telecronaca/pregara/profili/pregara_v240_profilo_parate_2.mp3",
+      "duration": 3.792,
+      "bytes": 30572,
+      "sha256": "68f0ad210a6102109ab07f5cec2543a19e457aaffa95f74db8fa762f5e70161e",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2bdc0-b9e3-7be1-b0b9-d5e4324f239f",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "ce32c5a1e4fd318961c84bf7bc2fd7693ca47fffe067d2219f19d6276fc99f4c"
+      },
+      "phase": "profiloPrecedenti",
+      "variant": "parate-2"
     }
   ]
 }

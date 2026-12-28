@@ -5,7 +5,7 @@ import { pausaPartiPregara } from './pregara.js';
 export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, clock = () => performance.now() }) {
   const chiusura = new AbortController(), usati = new Set(), caricati = new Set(), ritenti = new Map();
   let istante = null, attiva = null, chiusa = false, terminata = -Infinity, timer = null;
-  let sospesa = false;
+  let sospesa = false, ultimaCompleta = null;
   function pronta(cue) { return cue.parti.every(p => audio.canPlay(p) === true); }
   async function prepara() {
     for (const cue of piano.cues.slice().sort((a, b) => a.da - b.da || b.priorita - a.priorita)) {
@@ -34,7 +34,11 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
         if (reason === 'ended' && !sospesa && prossima < cue.parti.length) {
           const pausa = pausaPartiPregara(cue.parti[prossima - 1], cue.parti[prossima]);
           timer = setTimeout(() => { timer = null; parte(cue, prossima); }, pausa * 1000);
-        } else { attiva = null; terminata = clock(); }
+        } else {
+          if (reason === 'ended' && !sospesa) ultimaCompleta = cue.id;
+          attiva = null;
+          terminata = clock();
+        }
       },
       onError() { if (attiva === cue) attiva = null; },
     });
@@ -48,7 +52,7 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
     const { secondi } = istante;
     // Le voci seguono il tempo della partita. Lo stacco di camera può cadere
     // dentro una battuta o fra le due voci dello stesso scambio.
-    const rimaste = piano.cues.filter(c => !usati.has(c.id) && (!c.dopo || usati.has(c.dopo))
+    const rimaste = piano.cues.filter(c => !usati.has(c.id) && (!c.dopo || c.dopo === ultimaCompleta)
       && c.entro - secondi >= c.durata + .1);
     const candidate = rimaste.filter(c => c.da <= secondi);
 
@@ -66,7 +70,7 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
       }
       return;
     }
-    usati.add(cue.id); attiva = cue; parte(cue, 0);
+    usati.add(cue.id); ultimaCompleta = null; attiva = cue; parte(cue, 0);
   }
   function pausa() {
     sospesa = true; clearTimeout(timer); timer = null;

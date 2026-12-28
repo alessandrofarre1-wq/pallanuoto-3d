@@ -13,6 +13,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 - [v2.42 — L’affondo per rubare la palla](versioni/v242-affondo.md).
 - [v2.41 — Chi difende sta disteso sull’uomo](versioni/v241-difesa-distesa.md).
+- [v2.40 — I precedenti nel prepartita e i protagonisti in vasca](versioni/v240-precedenti-e-protagonisti.md).
 - [v2.39 — Partita dal telefono e selezione del gamepad sulla TV](versioni/v239-partita-dal-telefono.md).
 - [v2.38 — L’alza e tira con il braccio dentro](versioni/v238-alza-tira-braccio-dentro.md).
 - [v2.37 — Il tuo atleta in 3D e le divise delle squadre](versioni/v237-atleta-carriera.md).
