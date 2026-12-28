@@ -1,3 +1,4 @@
+import { attendiFineBattuta } from './telecronaca/voce-intervallo.js';
 import { emettiSegnale } from './telecronaca/segnali.js';
 import schedeStoriche from './telecronaca/dati/schede-storiche.json';
 import { storieDellaGara } from './telecronaca/storico.js';
@@ -702,6 +703,7 @@ export function endMatch(){
     // precede il replay (2,4 s; prima 1,2 s, finita prima di questo primo controllo). eta>0: la diretta scorre davvero.
     const r=statoReplay();
     if(trattieniMondoReplay()||highlightsInCorso()||(r?.fase==='diretta'&&r.eta>0)){ fineTimer=setTimeout(mostraFine,100); return; }
+    if(menuTempiAttivo()&&attendiFineBattuta(mostraFine)){ fineTimer=setTimeout(mostraFine,100); return; }
     fineTimer=null; if(premiazione) avviaCerimonia(torneoAttivo); else apriMenu('fine');
   };
   // v1.59: prima della schermata finale il meglio di tutta la partita

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081923"><title>Gioca sulla TV · WATERPOLO 7</title>
+  <script>
+    if (new URLSearchParams(location.search).get('home') === '1') {
+      document.documentElement.classList.add('home-tv-remota');
+      document.title = 'WATERPOLO 7';
+    }
+  </script>
+  <link rel="icon" href="./pwa/waterpolo7-32.png"><link rel="stylesheet" href="./src/tv/schermo.css">
+</head>
+<body>
+  <main id="home-tv">
+    <div><h1 class="marca">WATERPOLO <b>7</b></h1>
+      <p>Su questo televisore la partita viene trasmessa dal telefono.</p>
+      <a href="./tv.html">Gioca sulla TV</a>
+    </div>
+  </main>
+  <main id="tv-lobby">
+    <header><span class="marca">WATERPOLO <b>7</b></span><a href="./?gioco=1" id="torna">Torna alla home</a></header>
+    <section class="pannello" id="invito" aria-labelledby="titolo">
+      <div class="istruzioni"><h1 id="titolo">Gioca sulla TV</h1><p id="istruzione">Inquadra il QR con il telefono. Puoi usare il touch o il gamepad già collegato.</p>
+        <p id="stato" role="status" aria-live="polite">Apertura del collegamento…</p>
+        <div class="azioni"><button id="pad-locale" type="button" hidden>Usa il gamepad della TV</button><button id="riprova" type="button" hidden>Riprova</button><button id="scollega" type="button" class="secondario" hidden>Termina il collegamento</button></div>
+        <button id="grafica-telefono" class="secondario" type="button" hidden>Usa la grafica del telefono</button>
+      </div>
+      <div class="invito-qr" id="invito-qr" hidden><canvas id="qr" aria-label="QR per collegare il telefono"></canvas><span>Codice TV</span><strong id="codice"></strong></div>
+      <form id="inserisci" hidden><label for="codice-tv">Codice mostrato sulla TV</label><input id="codice-tv" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX XXXX" required><button>Collega il telefono</button></form>
+      <div id="scelte-telefono" hidden><button type="button" class="secondario" id="come-tv">Usa questo schermo come TV</button></div>
+    </section>
+    <noscript>Per collegare telefono e TV abilita JavaScript nel browser.</noscript>
+  </main>
+  <div id="partita-tv" hidden></div><div id="video-tv" hidden></div><div id="controller-tv" hidden></div>
+  <button type="button" id="esci-tv" aria-label="Opzioni di collegamento" hidden>Collegamento</button>
+  <script>
+    // Accedendo dal gioco, Indietro conserva la voce precedente nella cronologia del browser.
+    // Una TV aperta direttamente sulla lobby torna invece alla home esplicita, senza nuovo reindirizzamento.
+    const torna = document.getElementById('torna');
+    const arrivo = location.href;
+    const origine = document.referrer && new URL(document.referrer);
+    const home = new URL(torna.href);
+    if (origine && origine.origin === home.origin &&
+        [home.pathname, home.pathname + 'index.html'].includes(origine.pathname) && history.length > 1) {
+      torna.addEventListener('click', e => {
+        if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || location.href !== arrivo || torna.href !== home.href) return;
+        e.preventDefault();
+        history.back();
+      });
+    }
+    addEventListener('keydown', e => {
+      if (e.defaultPrevented || document.documentElement.classList.contains('home-tv-remota') || document.getElementById('tv-lobby').hidden || (e.target.tagName === 'INPUT' && e.key === 'Escape')) return;
+      if (['Escape', 'BrowserBack', 'GoBack'].includes(e.key) || e.keyCode === 10009 || e.keyCode === 461) {
+        e.preventDefault();
+        torna.click();
+      }
+    });
+  </script>
+  <script type="module">
+    if (!document.documentElement.classList.contains('home-tv-remota')) import('./src/tv/schermo.js');
+  </script>
+</body>
+</html>

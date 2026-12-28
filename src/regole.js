@@ -84,7 +84,7 @@ export function preparaAllontanamento(d,c){
   d.allontanaFallo={...punto,vittima:c,scheda:c.scheda,possT:game.possT,t0:game.time,distanza:L,fino:game.time+4};
 }
 export function deadBall(t,fn,fermi=null,rimessa=null){
-  game.state='stop'; game.timer=t; game.after=fn||null; game.rimessaLaterale=rimessa;
+  game.state='stop'; game.timer=t; game.after=fn||null; game.rimessaLaterale=rimessa; game.intervalloDopoStop=false;
   game.fermoFallo=fermi?[...new Set(fermi.filter(Boolean))]:null;
   aggiornaGiocoFermo(0,false,game.fermoFallo||allPlayers,!!rimessa);
   if(ball.state==='held'||!ball.daTiro)for(const p of allPlayers)if(p.tentativoPortiere)p.tentativoPortiere.attiva=false;

@@ -46,11 +46,20 @@ try{
       const hud=H.teams.every(t=>t.color===(t.idx===0?0xf4f4f4:0x10284f)&&t.css===(t.idx===0?'#f4f4f4':'#10284f'));
       return {codice:c,colori:colori.size,hash:hash>>>0,uniformi,cuffie,hud};
     });
-    return {larghezza:canvas.width,altezza:canvas.height,nazionali};
+    // Il filtro usa anche i texel subito oltre la stampa. Sul costume
+    // ungherese la cintura resta rossa sui due angoli e nel margine, anche
+    // sulla schiena dove la coordinata della bandiera raggiunge il massimo.
+    const [u,v,w,h]=C.profilo('HUN').rettangolo;
+    const x=Math.round(u*canvas.width), y=Math.round((1-v-h)*canvas.height);
+    const destra=x+Math.round(w*canvas.width)-1;
+    const bordoCintura=[x-2,x,x+5,destra,destra+2].map(px=>Array.from(ctx.getImageData(px,y-1,1,1).data));
+    return {larghezza:canvas.width,altezza:canvas.height,nazionali,bordoCintura};
   },codici);
   prova(risultati.atlante.larghezza<=1024&&risultati.atlante.altezza<=1024,'atlante condiviso entro 1024×1024');
   prova(risultati.atlante.nazionali.length===24&&risultati.atlante.nazionali.every(n=>n.colori>=2&&n.uniformi&&n.cuffie&&n.hud),'24 nazionali: bandiere disegnate, profilo assegnato, calottine e colori HUD corretti');
   prova(new Set(risultati.atlante.nazionali.map(n=>n.hash)).size===24,'24 bandiere distinte, senza celle vuote o ripetute');
+  prova(risultati.atlante.bordoCintura.every(([r,g,b,a])=>r===206&&g===41&&b===57&&a===255),
+    'La stampa ungherese conserva il rosso fino ai margini filtrati della cintura');
   risultati.matrice=await pg.evaluate(triangoli=>{
     const H=window.__pallanuoto,matrice=[],forme=[];
     document.getElementById('goBtn').click();window.__passi(2);
@@ -100,6 +109,39 @@ try{
     },{cod,lato});
     await pg.screenshot({path:path.join(USCITA,`${cod}-${lato===0?'bianca':'blu'}.png`),timeout:120000});
   }
+  // L'atlante originale è blu. Sull'Ungheria una lingua blu nell'orlo
+  // indicherebbe una parte dello slip sfuggita alla stampa della squadra.
+  risultati.orlo=await pg.evaluate(()=>{
+    const H=window.__pallanuoto;H.scegliSquadre('HUN','ITA');window.__passi(2,true);
+    const rig=H.teams[0].players[4].mesh,gruppo=rig.g,parent=gruppo.parent;
+    let scena=parent;while(scena.parent)scena=scena.parent;
+    const studio=new scena.constructor();studio.environment=scena.environment;studio.background=rig.corpo.u.uCos.value.clone().setHex(0x171717);
+    scena.traverse(o=>{if(o.isLight)studio.add(o.clone());});
+    studio.add(gruppo);gruppo.visible=true;gruppo.position.set(0,2,0);studio.updateMatrixWorld(true);
+    const camera=H.camera.clone(),ossa=rig.corpo.ossa,mondo=o=>o.getWorldPosition(camera.position.clone());
+    const bacino=mondo(ossa.bacino),spalle=mondo(ossa.bracS).sub(mondo(ossa.bracD));
+    const direzione=spalle.clone().set(-spalle.z,0,spalle.x).normalize();
+    const tela=document.createElement('canvas');tela.width=400;tela.height=190;
+    const ctx=tela.getContext('2d'),conteggi=[],originale=rig.corpo.maglia.geometry;
+    for(const geometria of [rig.corpo.geometriaCompleta,rig.corpo.geometriaLeggera])for(const lato of [1,-1]){
+      rig.corpo.maglia.geometry=geometria;camera.position.copy(bacino).addScaledVector(direzione,1.3*lato);
+      camera.position.y+=.16;camera.lookAt(bacino);camera.fov=27;camera.updateProjectionMatrix();H.renderer.render(studio,camera);
+      ctx.drawImage(H.renderer.domElement,0,0,tela.width,tela.height);
+      const pixel=ctx.getImageData(0,0,tela.width,tela.height).data;
+      let blu=0,rossi=0,verdi=0;
+      for(let i=0;i<pixel.length;i+=4){
+        const r=pixel[i],g=pixel[i+1],b=pixel[i+2];
+        if(b>100&&b>1.65*r&&b>1.45*g)blu++;
+        if(r>75&&r>1.6*g&&r>1.35*b)rossi++;
+        if(g>35&&g>1.35*r&&g>1.1*b)verdi++;
+      }
+      conteggi.push({triangoli:geometria.index.count/3,lato,blu,rossi,verdi});
+    }
+    rig.corpo.maglia.geometry=originale;parent.add(gruppo);
+    return conteggi;
+  });
+  prova(risultati.orlo.every(c=>c.rossi>25&&c.verdi>25&&c.blu<5),
+    'Sgambatura e vita ungheresi di fronte e di schiena, sul corpo da campo lungo e sul modello completo');
   await pg.context().close();
   risultati.budget=[];
   for(const viewport of [{width:844,height:390},{width:667,height:375}]){

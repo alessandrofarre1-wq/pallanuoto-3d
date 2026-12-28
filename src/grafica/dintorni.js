@@ -8,6 +8,7 @@
 // gradiente fisso sullo schermo). Il pubblico 3D usa come sempre il margine che resta fino a 149.500 triangoli (stimacostoScena conta
 // anche questo oggetto).
 // Nessun caso: i disegni usano un hash fisso (sempre gli stessi), così la sequenza di rndGrafica di arena, corpi e acqua non si sposta.
+import { shaderSegniCampo } from './segni-campo.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -599,7 +600,10 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
     sh.fragmentShader=sh.fragmentShader
       .replace('#include <common>',`#include <common>
       uniform float uTempo; uniform sampler2D mappaVicina;
-      varying vec4 vRettangolo; flat varying int vTipo; varying vec3 vDintorni;`)
+      varying vec4 vRettangolo; flat varying int vTipo; varying vec3 vDintorni;
+      #ifdef MARE_APERTO
+      ${shaderSegniCampo}
+      #endif`)
       .replace('#include <map_fragment>',`
       vec2 dxDintorni=dFdx(vMapUv), dyDintorni=dFdy(vMapUv);
       vec4 sampledDiffuseColor=vec4(1.0);
@@ -626,6 +630,16 @@ function materialeDintorni({lontano,vicino},tempo,PX,PZ,sera=false,sala=false){
         // alte e ringhiere restano asciutti indipendentemente da UV e scala.
         float asciutto=smoothstep(${DINTORNI.mare.toFixed(1)},${(DINTORNI.mare+0.82).toFixed(2)},vDintorni.y);
         sampledDiffuseColor.rgb*=mix(vec3(0.52,0.63,0.64),vec3(1.0),asciutto);
+        #ifdef MARE_APERTO
+        // La banchina in legno sostituisce la cimasa in pietra al Poetto.
+        float sulPontile=abs(vDintorni.z)-${PZ.toFixed(2)};
+        float margine=max(fwidth(sulPontile),0.0001);
+        float bordoLegno=(1.0-smoothstep(0.48-0.5*margine,0.48+0.5*margine,sulPontile))
+          *step(0.09,sulPontile)*step(0.12,vDintorni.y)*step(vDintorni.y,0.315);
+        float pixelSegno=max(fwidth(vDintorni.x),0.0001);
+        sampledDiffuseColor.rgb=mix(sampledDiffuseColor.rgb,
+          dipingiSegniCampo(sampledDiffuseColor.rgb,sampledDiffuseColor.r,vDintorni.x,pixelSegno),bordoLegno);
+        #endif
       }else if(vTipo==1){
         sampledDiffuseColor=textureGrad(map,vMapUv,dxDintorni,dyDintorni);
         if(sampledDiffuseColor.a<0.5) discard;

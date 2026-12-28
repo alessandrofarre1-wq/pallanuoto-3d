@@ -7,6 +7,8 @@ Il nome del tiratore sul legno o sul tiro fuori richiede la stessa conclusione e
 
 Nell’ultimo minuto punto a punto si accorciano insieme le attese del passaggio e delle frasi della stessa famiglia. Le registrazioni già partite possono terminare prima della prossima chiamata.
 
+Alla sirena il tabellone resta a zero mentre finisce la battuta già in onda. Anche l’ultimo highlight può terminare la frase prima delle statistiche o del risultato finale. Con la voce spenta lo stacco segue il suo tempo normale. I comandi Pausa e Salta hanno effetto immediato.
+
 ## Primo ascolto e azioni decisive
 
 All’apertura del canale si preparano le incisioni di tiro, gol, parata e fallo, intervallate dai cognomi delle due formazioni. I titolari precedono la panchina. Per un ricevitore identificato la regia può chiamare il cognome, il gesto o lo spazio. Le letture «compagno» richiedono un destinatario anonimo. Nel commentare un tiro e il suo esito, la seconda battuta cerca un particolare ancora da raccontare. Il gol nominativo e la parata nominativa sono singole incisioni associate all’atleta della rosa e all’esito confermato. L’espulsione, il recupero del possesso e il ritorno alla parità numerica sono tre istanti distinti. La sostituzione di chi ha già tre personali esclude l’annuncio del suo rientro.
@@ -189,3 +191,5 @@ La prima voce dà il benvenuto. La seconda risponde e la coppia presenta le squa
 ## Varietà durante il possesso
 
 Sul perimetro più letture possono descrivere la stessa ricezione. La regia mantiene i fatti che rendono la chiamata specifica (boa, scarico, cambio di lato o lancio) e dà spazio alle formulazioni meno ascoltate. La formazione in acqua identifica il centroboa. Le nuove letture preregistrate di Algieba e Orus si trovano nel pacchetto della diretta e si attivano con le preferenze audio della partita.
+
+Nell’ultima azione degli highlights la regia mantiene l’immagine anche durante il caricamento della battuta associata al tiro o al suo esito. Lo stacco segue la fine effettiva del suono. La scelta «Salta» apre subito le statistiche.

@@ -27,7 +27,7 @@ function localAsset(path,baseURL){
  * initAudio() nel gesto esplicito. Non tenta autonomamente resume()/unlock.
  */
 export function createCommentaryAudio({
-  getContext=()=>null,manifest={version:1,clips:[]},volume=0.8,onDebug,
+  getContext=()=>null,getOutput=ctx=>ctx.destination,manifest={version:1,clips:[]},volume=0.8,onDebug,
   fetcher=(...args)=>globalThis.fetch(...args),duck=()=>{},
   maxDecodedBytes=MAX_DECODED_BYTES,prepareTimeoutMs=45000,
   rotatingCache=false,differitiPerPunteggio,maxEncodedBytes=MAX_ENCODED_BYTES,encodedStore,
@@ -344,6 +344,20 @@ export function createCommentaryAudio({
       debug('play-end',{clipId:record.clip.id,reason}); callback(record.onEnd,{reason,clipId:record.clip.id});
     }
   }
+  // La durata viene dal buffer realmente avviato. Uno stallo dei fotogrammi
+  // non può far scadere la voce in anticipo rispetto al clock di WebAudio.
+  function inOnda(record){
+    if(!record?.started || active!==record || !gainLevel)return false;
+    const ctx=context();
+    return ctx?.state==='running' && ctx.currentTime<record.fineIncisione+.75;
+  }
+  function catturaVoceInOnda(){
+    const record=active;
+    return inOnda(record)?()=>inOnda(record):null;
+  }
+  function voceHighlightInOnda(id){
+    return active?.utterance.sourceEvent?.highlight===id && inOnda(active);
+  }
   function stop(reason='stopped'){
     playGeneration++;
     finish(active,reason);
@@ -356,7 +370,7 @@ export function createCommentaryAudio({
     finish(active,'replaced');
     // Un callback può avviare una nuova richiesta: vince l'ultima chiamata.
     if(generation!==playGeneration){ callback(onError,audioError('superseded')); return {stop(){}}; }
-    const record={clip:clips.get(keys[0]),keys,onEnd,onError,source:null,timer:null,started:false,closed:false,ducked:false,
+    const record={clip:clips.get(keys[0]),keys,utterance,onEnd,onError,source:null,timer:null,started:false,closed:false,ducked:false,
       envelope:null,partAt:0,closing:null,stopAt:Infinity};
     function finishAtBoundary(precedenza='fine'){
       if(record.closed||record.closing&&PRECEDENZA[record.closing]>=PRECEDENZA[precedenza])return;
@@ -398,7 +412,7 @@ export function createCommentaryAudio({
           releaseSource(record,false);
           record.timer=setTimeout(()=>startPart(index+1),pausaFraIncisioni(utterance.parts[index],utterance.parts[index+1]));
         };
-        record.partAt=ctx.currentTime;source.start();
+        record.partAt=ctx.currentTime;record.fineIncisione=record.partAt+buffer.duration;source.start();
         record.started=true;counts.played++;counts.cacheHits++;
         if(index>0)callback(onPart,index);
         debug('play-start',{clipId:clip.id,speaker:clip.speaker});
@@ -409,7 +423,7 @@ export function createCommentaryAudio({
       if(gainContext!==ctx){
         if(voiceGain) voiceGain.disconnect();
         voiceGain=ctx.createGain(); gainContext=ctx;
-        voiceGain.gain.value=gainLevel; voiceGain.connect(ctx.destination);
+        voiceGain.gain.value=gainLevel; voiceGain.connect(getOutput(ctx));
       }
       active=record;
       record.ducked=true; duck(true);
@@ -598,5 +612,5 @@ export function createCommentaryAudio({
     const key=keyOf(utterance),seconds=cache.get(key)?.duration??clips.get(key)?.duration;
     return Number.isFinite(seconds)&&seconds>0?seconds*1000:null;
   }
-  return {supportsCompositions:true,canPlay,play,prepare,preparaClip,warm,setVolume,stop,dispose,getMetrics,durationMs};
+  return {supportsCompositions:true,canPlay,play,prepare,preparaClip,warm,setVolume,stop,dispose,getMetrics,durationMs,catturaVoceInOnda,voceHighlightInOnda};
 }

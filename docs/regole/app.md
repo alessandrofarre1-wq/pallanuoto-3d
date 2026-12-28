@@ -3,6 +3,12 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## Giocare sulla TV
+
+Apri WATERPOLO 7 nel browser della TV. Da **Gioca sulla TV**, inquadra il QR con il telefono oppure apri la stessa voce sul telefono e inserisci gli otto caratteri. Il codice vale per la pagina aperta sulla TV e accetta un telefono alla volta. Se il gamepad è associato direttamente alla TV e il browser lo riconosce, scegli **Usa il gamepad della TV**.
+Con WebGL2, la TV fa girare la partita alla propria risoluzione e il telefono invia i comandi. Se la TV supporta WebRTC ma non WebGL2, apre un lettore e il telefono trasmette vasca, punteggio ed audio di gioco. Il menu e i comandi rimangono sul telefono. Si può scegliere questa modalità prima del collegamento anche su una TV lenta.
+I due browser devono poter raggiungere via Internet il servizio di abbinamento PeerJS. È preferibile usare lo stesso Wi-Fi. Per ospitare il servizio su un proprio PeerServer, impostare `VITE_TV_SEGNALE` al suo indirizzo HTTPS durante la build. WebRTC riceve il video del canvas e il mix della partita, senza accesso a videocamera e microfono.
+
 ## Avviso di installazione e Crediti dalla v2.16
 
 Su telefono e tablet il gioco attende 10 secondi. Se si sta scegliendo una squadra, guardando il prepartita o giocando, l’avviso aspetta che si torni sulla Home. La X ricorda la scelta nel browser. In **Informazioni** si può riaprire la guida adatta a Safari, Chrome o Samsung Internet. Solo un tocco sul pulsante di installazione può aprire la richiesta del browser.
