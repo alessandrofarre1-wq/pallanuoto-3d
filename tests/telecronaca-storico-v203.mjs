@@ -45,6 +45,54 @@ for (const s of schedeStoriche.schede) {
   }
 }
 assert.deepEqual(ids(selected.storiche), ids(selected.manifest.clips));
+// Ogni pezzo di redazione può entrare davvero nella partita di cui parla.
+// Il dossier può usare solo quanto pubblicato, con gli interpreti convocati.
+const societa = new Map(json('src/dati/club.json').club.map(c => [c.codice,c]));
+const anagrafe = new Map(Object.values(db).flat().map(g => [g.id,g]));
+const redazione = schedeStoriche.schede.filter(s => s.titoliFonti);
+const indiceCrediti = new Set(json('src/dati/crediti-referti.json').archivio.flatMap(g => g.fonti.map(f => f.url)));
+const gareUfficiali = new Map(json('src/telecronaca/dati/precedenti-documentati.json').map(g => [g.id,g]));
+assert.ok(redazione.some(s => s.genere === 'intervista'));
+for (const s of redazione) {
+  const formazioni = s.squadre.map((c,i) => {
+    const t = squadra(c,i);
+    if (societa.has(c)) t.rosa = societa.get(c).giocatori.map((p,j) => p.db ? anagrafe.get(p.db) : {...p,id:'club-'+c+'-'+(j+1)});
+    return t;
+  });
+  const selezione = (teams,al) => pack({teams,al,schedeStoriche:{schede:[s]},audioStorico:{clips:[disponibili.get(s.id)]}}).storiche;
+  assert.equal(s.fonti.length,s.titoliFonti.length,s.id);
+  if (s.riscontro) {
+    const r = s.riscontro, gara = gareUfficiali.get(r.gara);
+    assert.equal(s.giocatore,r.squadra+':'+r.giocatore);
+    assert.deepEqual(s.squadre,[gara.casa,gara.ospite]);
+    assert.equal(s.data,gara.data);
+    if (gara.pubblicato) assert.ok((s.disponibileDal || s.pubblicato) >= gara.pubblicato,s.id);
+    const tabella = r.campo === 'parate' ? gara.portieri : gara.marcatori;
+    const dato = tabella.find(p => p.id === r.giocatore && p.squadra === r.squadra);
+    assert.equal(dato[r.campo],r.numero,s.id);
+    if (r.campo === 'parate') assert.equal(dato.tiriInPorta,r.tiriInPorta,s.id);
+  }
+  if (s.genere === 'intervista') {
+    assert.ok(s.intervista.persona && s.intervista.ruolo,s.id);
+    assert.equal(s.intervista.forma,'parafrasi',s.id);
+  }
+  for (const fonte of s.fonti) assert.ok(indiceCrediti.has(fonte),fonte);
+  assert.doesNotMatch(s.testo,/https?:|SwimSwam|Waterpolo People|Total Waterpolo|Waterpolo 360|Nuoto\.com|OA Sport/i);
+  assert.equal(selezione(formazioni,oggi)[0]?.id,s.id);
+  assert.deepEqual(selezione(formazioni,s.data),[]);
+  const pubblicata = s.disponibileDal || s.pubblicato;
+  assert.ok(pubblicata >= s.data && pubblicata <= oggi,s.id);
+  if (pubblicata > s.data) {
+    const vigilia = new Date(Date.parse(pubblicata+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+    assert.deepEqual(selezione(formazioni,vigilia),[]);
+  }
+  const altra = (societa.has(s.squadre[1]) ? club : nazionali).find(c => !s.squadre.includes(c));
+  assert.deepEqual(selezione([formazioni[0],squadra(altra,1)],oggi),[]);
+  if (s.giocatore?.includes(':club-')) {
+    const sostituzione = formazioni.map(t => ({...t,rosa:t.rosa.map(p => ({...p,nomeIntero:'Altro atleta',nomeCompleto:'Altro atleta'}))}));
+    assert.deepEqual(selezione(sostituzione,oggi),[],'Un posto in rosa riassegnato non autorizza il ricordo');
+  }
+}
 assert.ok(!selected.storiche.some(p => p.storia.squadre.includes('CRO')));
 assert.ok(!pack({ al: '2024-01-01' }).storiche.some(p => p.id === precedente));
 assert.ok(!pack({ teams: [teams[1], squadra('CRO', 0)] }).storiche.some(p => p.id === precedente));
@@ -115,7 +163,13 @@ const output = { canPlay: () => true, durationMs: q => (disponibili.get(q.phrase
   play: (u, cb) => { callbacks = cb; return { stop() {} }; } };
 const makeEngine = phrases => createCommentaryEngine({ phrases, clock: () => ora, output,
   config: { naturalEditorial: true, autoPump: false, minGapMs: 0, analystGapMs: 0 } });
-const noteProva = [trova(precedente), attivo, ...selected.storiche.filter(p => p.relevance === 1).slice(0, 2)];
+const terza = selected.storiche.find(p => !p.storia.giocatore && p.family !== trova(precedente).family
+  && schedaStoricaAmmessa(p, quiete, [], ora));
+assert.ok(terza);
+const noteProva = [trova(precedente), attivo, terza];
+const estranea = selected.storiche.find(p => p.relevance === 1 && !p.storia.squadreIncontro);
+assert.ok(estranea);
+assert.equal(schedaStoricaAmmessa(estranea, quiete, [], ora), false, 'Una curiosità su una sola squadra è fuori contesto');
 const engine = makeEngine(noteProva), proponeAlMotore = creaProposteStoriche(noteProva);
 function ascolta(ctx) {
   engine.setContext(ctx);
@@ -125,13 +179,15 @@ function ascolta(ctx) {
   if (letta) callbacks.onEnd();
   return letta;
 }
-assert.equal(ascolta(quiete)?.phraseId, precedente);
+const primaNota = ascolta(quiete)?.phraseId;
+assert.ok([precedente, terza.id].includes(primaNota));
 ora += 16000; assert.equal(ascolta(quiete), null);
 const secondo = { ...quiete, period: 2, playedSeconds: 115 };
 ora += 20000; assert.equal(ascolta(secondo), null);
 ora += 50000; assert.equal(ascolta(secondo)?.phraseId, personale);
 ora += 80000; assert.equal(ascolta(secondo), null, 'una lunga pausa reale sullo stesso secondo di gioco');
-ora += 80000; assert.ok(ascolta({ ...secondo, playedSeconds: 175 }), 'seconda nota in questo tempo dopo altra azione');
+ora += 80000; assert.equal(ascolta({ ...secondo, playedSeconds: 175 })?.phraseId,
+  primaNota === precedente ? terza.id : precedente, 'Altro precedente dopo una nuova azione');
 assert.equal(engine.getMemory().stats.analyst, 3);
 engine.dispose();
 
@@ -143,7 +199,8 @@ const serie = [
   { ambito: 'club', codici: ['PRO', club.find(c => c !== 'PRO')] },
   { ambito: 'leggenda', codici: ['PR07', 'RN09'] },
 ].flatMap(({ ambito, codici }) => Array.from({ length: 96 }, (_, i) => ({
-  ...schedaCampione, id: ambito + i, squadre: [codici[i % codici.length]], ambito, data: '2006-12-10', episodio: null,
+  ...schedaCampione, id: ambito + i, squadre: codici.length === 4 && i % 4 >= 2 ? codici.slice(2) : codici.slice(0, 2),
+  ambito, data: '2006-12-10', episodio: null,
 })));
 serie.push({ ...serie.at(-1), id: 'successivo', squadre: ['PR07'], data: '2007-09-10' });
 const packEsteso = (...codici) => pack({ teams: codici.map(squadra), schedeStoriche: { schede: serie },
@@ -163,8 +220,7 @@ for (const [frequenza, tetto] of [['discreta', 4], ['normale', 8], ['vivace', 12
     }
   }
   assert.equal(ascoltate.length, tetto); assert.equal(new Set(ascoltate.map(h => h.phraseId)).size, tetto);
-  const ita = ascoltate.filter(h => h.storia.squadre[0] === 'ITA').length;
-  assert.ok(Math.abs(ita - (ascoltate.length - ita)) <= 1, 'voce a entrambe le squadre nella coppia');
+  assert.ok(ascoltate.every(h => ['ITA','HUN'].every(c => h.storia.squadre.includes(c))), 'Ogni storia appartiene alla coppia in gara');
 }
 
 // Una partita molto parlata espelle anche la prima scheda dal registro degli

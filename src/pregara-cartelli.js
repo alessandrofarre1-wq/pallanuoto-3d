@@ -68,12 +68,16 @@ function schedaGara(dati, fatto) {
       elemento('b', '', fatto.golCasa + '–' + fatto.golOspite), elemento('span', '', nome(fatto.ospite)));
     const sopra = fatto.diretto ? 'Scontro diretto precedente' : 'Risultato precedente';
     const dettagli = [elemento('div', 'ptv-occhiello', sopra), punteggio];
+    if (fatto.data && fatto.stagione) {
+      const giorno = new Intl.DateTimeFormat('it-IT',{dateStyle:'long',timeZone:'UTC'}).format(new Date(fatto.data+'T00:00:00Z'));
+      dettagli.push(elemento('small','ptv-dettaglio',[fatto.competizione,fatto.stagione,giorno].filter(Boolean).join(' · ')));
+    }
     if (fatto.rigori) dettagli.push(elemento('small', 'ptv-dettaglio', 'Ai rigori · ' + fatto.rigoriCasa + '–' + fatto.rigoriOspite));
     return dettagli;
   }
   if (fatto.tipo === 'giocatore') {
     const squadra = dati.teams.find(t => t.codice === fatto.squadra);
-    const p = squadra?.players.find(g => fatto.identity === squadra.codice + ':' + g.scheda.id);
+    const p = squadra?.players?.find(g => fatto.identity === squadra.codice + ':' + g.scheda?.id);
     const dettagli = [squadra?.name, dati.ruoli?.[p?.scheda.ruolo]].filter(Boolean).join(' · ');
     const cartello = intestazione(dettagli || 'Giocatore da seguire', fatto.nome);
     if (p) cartello[1].prepend(elemento('b', 'ptv-calotta', p.num));
