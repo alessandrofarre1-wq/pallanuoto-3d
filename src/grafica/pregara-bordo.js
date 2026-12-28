@@ -1,3 +1,4 @@
+import { scalaStatura } from '../aspetto.js';
 // Sagittale dell'atleta: la distanza è positiva nel senso del gesto; la quota è
 // in metri sull'acqua. Gli appoggi usano le lunghezze del GLB indossato.
 import { Quaternion, Vector3 } from 'three';
@@ -70,7 +71,7 @@ export function posizioneBordo(p,fase,u,x){
   const distanza=(tempo<=2.12?curva(volo,tempo,1):5.29+(tempo-2.12)*3)*ampiezza;
   p.faseBordo=fase;p.x=x;p.z=bordo-distanza;p.fx=0;p.fz=-1;
   const quota=curva(volo,tempo,2);
-  const scala=p.scheda.profilo?.heightScale??1;
+  const scala=scalaStatura(p.scheda.profilo);
   p.quota=quota+alzaCimasa*(1-sfuma(k,.64,.84))
     +(scala-1)*(quota-riferimentoRipresa)*(1-sfuma(k,.55,.78));
   // Le braccia più lunghe entrano con una traiettoria leggermente più
@@ -187,7 +188,7 @@ export function animaBordo(p,dt,nuoto,muoviCorpo,braccio){
   O.cosciaD.getWorldPosition(a);O.cosciaS.getWorldPosition(b);a.add(b).multiplyScalar(.5);
   R.g.position.x+=(p.x-a.x)*(1-fusione);R.g.position.z+=(p.z-a.z)*(1-fusione);R.g.position.y+=(p.quota-a.y)*(1-fusione);
   R.g.updateWorldMatrix(true,false);
-  const preferita=p.piedeAvanti,scala=p.scheda.profilo?.heightScale??1;
+  const preferita=p.piedeAvanti,scala=scalaStatura(p.scheda.profilo);
   for(const lato of [1,-1]){
     const s=lato===1?'D':'S',avanti=lato===preferita;
     // Nell'ultimo appoggio il tallone è già alto. L'alluce lascia lo
@@ -196,7 +197,8 @@ export function animaBordo(p,dt,nuoto,muoviCorpo,braccio){
     // Ruotando il tallone, il contatto scorre dal metatarso alla pelle
     // delle dita. Il piede avanti sporge già sullo smusso della cimasa.
     const arco=(avanti?.050:.080)*Math.sin(.92*sfuma(k,.32,.64));
-    pianta(R,p,s,lato,(avanti?-.045:-.205)+.21*stacca,coperta+scala*(.049+arco)+.35*stacca,lascia);
+    const quotaPunta=scala*(.049+arco)-(avanti?.018:0)*Math.max(0,scala-1);
+    pianta(R,p,s,lato,(avanti?-.045:-.205)+.21*stacca,coperta+quotaPunta+.35*stacca,lascia);
   }
   return J;
 }

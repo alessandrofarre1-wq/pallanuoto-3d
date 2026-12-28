@@ -66,7 +66,7 @@ try {
       const atleta = preparaFiguranti(squadra)[indice];
       // Limiti di statura supportati da src/aspetto.js; le due squadre
       // coprono anche gli estremi di ritmo e lunghezza dell’ingresso.
-      if(!conFoto)atleta.scheda={...atleta.scheda,profilo:{...atleta.scheda.profilo,heightScale:indice?1.05:.95}};
+      if(!conFoto)atleta.scheda={...atleta.scheda,profilo:{...atleta.scheda.profilo,heightScale:indice?1.15:.85}};
       atleta.num = atleta.scheda.num;
       const colori = { costume:squadra.costume, profiloCostume:squadra.profiloCostume,
         calottina:atleta.isGK?0xd62828:squadra.calottina.cal, paraorecchie:atleta.isGK?0xf2f2ee:squadra.calottina.cal,
@@ -211,7 +211,7 @@ try {
           for(let i=0;i<capo.length;i++)pelle.getVertexPosition(capo[i],puntiCapo[i]).applyMatrix4(pelle.matrixWorld);
           for(const prova of prove){
             cameraProva.aspect=prova.aspect;
-            inquadraPregara(cameraProva,fase,u,false,primo.x*prova.segno);
+            inquadraPregara(cameraProva,fase,u,false,primo.x*prova.segno,1,primo.scheda.profilo.heightScale);
             for(const p of puntiCapo){
               vertice.copy(p);vertice.x+=primo.x*(prova.segno-1);
               vertice.project(cameraProva);

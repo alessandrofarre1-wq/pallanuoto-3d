@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.35](docs/versioni/v235-colori-del-volto.md) si distinguono altezza, volume, definizione muscolare, carnagione, iridi, sopracciglia, barba e peluria di ogni atleta. Le ciocche medie e lunghe si vedono alla nuca. I confronti mostrano i giocatori sulla stessa banchina e il volto alla scala del telefono.
+
 Nella [v2.34](docs/versioni/v234-gioca-sulla-tv.md) il browser della TV abbina il telefono con un QR o un codice. In modalità nativa la TV disegna il gioco e accetta touch remoto e gamepad. Se manca WebGL2, il telefono disegna la vasca e ne trasmette immagini e audio. Le regole di collegamento sono in [App](docs/regole/app.md).
 
 Nella [v2.33](docs/versioni/v233-controfallo-portiere.md) dopo un controfallo la palla va al portiere: la raccoglie il difensore più vicino e gliela passa, e quel passaggio è la battuta. Intanto tutti si muovono già per l'azione dopo: chi ha preso palla parte in controfuga dal fischio, chi l'ha persa torna a difendere. Si può passare indietro al portiere puntandolo con la levetta; il computer lo fa ogni tanto, marcato nella propria metà e senza compagni liberi (`CONTROFALLO`, `RETROPASSAGGIO`, `bersagliDopoControfallo` e `retropassaggio` in `ia.js`, `npm run controfallo-portiere`, `npm run sonda-controfallo`).

@@ -80,6 +80,31 @@ try {
     }
     const {profiloVisivo}=await import('/src/aspetto.js');
     const profilo={...profiloVisivo({id:'prova-arcata',aspetto:{capelli:'nero',barba:'nessuna'}},'ITA'),bodyBuild:'atletico',heightScale:1};
+    const numero=attore.corpo.ossa.testa.children.find(o=>o.material?.map===attore.corpo.texNum);
+    const ciocche=[];
+    for(const angolo of [0,-.80]){
+      camera.position.copy(centro).addScaledVector(lato,.88*Math.cos(angolo)).addScaledVector(avanti,.88*Math.sin(angolo));
+      camera.lookAt(centro);camera.updateMatrixWorld();
+      numero.visible=false;
+      const zoneCuffia=disegna(zone);
+      numero.visible=true;
+      const foto=taglio=>{
+        window.corpo.aggiornaColori(attore,colori,2,{...profilo,hairStyle:taglio});
+        return disegna(materiale);
+      };
+      const corto=foto('corto'), medio=foto('medio_mosso'), lungo=foto('lungo_mosso');
+      let visibili=0,punte=0,guscio=0;
+      for(let i=0;i<corto.length;i+=4){
+        const differisce=(a,b)=>Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>=12;
+        if(differisce(lungo,corto)){
+          visibili++;
+          if(zoneCuffia[i+1]===255||zoneCuffia[i+2]===255) guscio++;
+        }
+        if(differisce(lungo,medio)) punte++;
+      }
+      ciocche.push({angolo,visibili,punte,guscio});
+    }
+    numero.visible=false;
     const area=new T.MeshBasicMaterial({toneMapped:false});
     area.onBeforeCompile=sh=>{
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bindSonda;')
@@ -117,6 +142,57 @@ try {
       coloriOcchi[capelli]=differenze(marroni,disegna(materiale),1);
     }
     const tinteArchi=[differenze(fotogrammiCapelli[0],fotogrammiCapelli[1],0),differenze(fotogrammiCapelli[1],fotogrammiCapelli[2],0)];
+    const {misuraBarbaEPelle,misuraPeluria}=await import('/tests/barba-pelle-webgl.mjs');
+    const peliEPelle=misuraBarbaEPelle(T,disegna,(beardStyle,skinTone)=>{
+      window.corpo.aggiornaColori(attore,colori,2,{...profilo,beardStyle,skinTone,hairColor:'nero'});
+      return disegna(materiale);
+    });
+    // Dimensione di una testa nel campo medio del prepartita sul telefono.
+    // Si riduce anche il buffer WebGL, perché il filtro delle iridi sceglie
+    // il dettaglio in base ai pixel davvero disegnati prima del ridimensionamento CSS.
+    const piccolo=document.createElement('canvas');
+    piccolo.width=80; piccolo.height=56;
+    const ridotto=piccolo.getContext('2d',{willReadFrequently:true});
+    renderer.setSize(120,84);
+    function voltoSulTelefono(occhi,arcata,pelle) {
+      const p=profiloVisivo({id:'prova-arcata',aspetto:{capelli:'nero',barba:'nessuna',sopracciglia:arcata}},'ITA');
+      window.corpo.aggiornaColori(attore,colori,2,{...profilo,skinTone:pelle,eyeColor:occhi,tintaSopracciglia:p.tintaSopracciglia,sopracciglia:[0,0]});
+      renderer.render(scena,camera);
+      ridotto.drawImage(renderer.domElement,0,0,piccolo.width,piccolo.height);
+      return ridotto.getImageData(0,0,piccolo.width,piccolo.height).data;
+    }
+    function contrasto(prima,dopo,cromatico) {
+      const lati=[{pixel:0,picco:0},{pixel:0,picco:0}];
+      for(let i=0;i<prima.length;i+=4){
+        const r=dopo[i]-prima[i],g=dopo[i+1]-prima[i+1],b=dopo[i+2]-prima[i+2];
+        const scarto=cromatico?Math.max(Math.abs(r-g),Math.abs(g-b),Math.abs(r-b)):Math.max(Math.abs(r),Math.abs(g),Math.abs(b));
+        const lato=lati[Number((i/4)%piccolo.width>=piccolo.width/2)];
+        if(scarto>=12) lato.pixel++;
+        lato.picco=Math.max(lato.picco,scarto);
+      }
+      return lati;
+    }
+    const telefono=[];
+    for(const pelle of [1,5]){
+      const base=voltoSulTelefono('marroni','nero',pelle);
+      const azzurri=voltoSulTelefono('azzurri','nero',pelle);
+      const verdi=voltoSulTelefono('verdi','nero',pelle);
+      const castano=voltoSulTelefono('marroni','castano',pelle);
+      const biondo=voltoSulTelefono('marroni','biondo',pelle);
+      telefono.push({
+        pelle,
+        marroneAzzurro:contrasto(base,azzurri,true), verdeAzzurro:contrasto(verdi,azzurri,true),
+        neroCastano:contrasto(base,castano,false), castanoBiondo:contrasto(castano,biondo,false)
+      });
+    }
+    renderer.setSize(larghezza,altezza);
+    const bacino=sullaTesta(0,.92,.07);
+    camera.position.copy(bacino).addScaledVector(avanti,4.35);
+    camera.lookAt(bacino);camera.updateMatrixWorld();
+    const peluria=misuraPeluria(T,disegna,bodyHair=>{
+      window.corpo.aggiornaColori(attore,colori,2,{...profilo,bodyHair,variantePeluria:4,beardStyle:'nessuna',hairColor:'nero'});
+      return disegna(materiale);
+    });
     area.dispose();
     corpo.material=materiale;
     const {verificaFormaAtleta}=await import('/tests/forma-atleta-webgl.mjs');
@@ -124,11 +200,40 @@ try {
     const {verificaGomiti}=await import('/tests/gomito-atleta-webgl.mjs');
     const gomiti=await verificaGomiti(T,renderer,attore.corpo);
     renderer.dispose();
-    return {calotta:misure,forma,gomiti,archi,tinteArchi,coloriOcchi};
+    return {calotta:misure,forma,gomiti,archi,tinteArchi,coloriOcchi,telefono,peliEPelle,peluria,ciocche};
   });
   console.log('Integrità e forme sul modello HD',misure.forma);
   console.log('Gomiti del giocatore HD',JSON.stringify(misure.gomiti));
   console.log('Sopracciglia e iridi sul volto',misure.archi,misure.tinteArchi,misure.coloriOcchi);
+  console.log('Ciocche al bordo della calotta',JSON.stringify(misure.ciocche));
+  for(const c of misure.ciocche) assert.ok(c.visibili>50 && c.punte>30 && c.guscio===0,'Lunghezza visibile dietro i paraorecchi: '+JSON.stringify(c));
+  console.log('Distribuzione della peluria',JSON.stringify(misure.peluria));
+  console.log('Barba e carnagione sul modello',JSON.stringify(misure.peliEPelle));
+  console.log('Colore alla scala del telefono',JSON.stringify(misure.telefono));
+  const peli=misure.peluria.misure;
+  assert.ok(misure.peluria.campioni.every(n=>n>30),'La sonda deve leggere tutte le parti del corpo');
+  for(const zone of Object.values(peli)) assert.equal(zone.protetti,0,'Peli visibili sul volto, sul costume, sulle mani o sui piedi');
+  assert.ok(peli.petto.petto>75 && peli.petto.addome===0 && peli.petto.braccio===0);
+  assert.ok(peli.petto_addome.addome>30 && peli.petto_addome.coscia===0);
+  assert.ok(peli.arti.petto===0 && peli.arti.braccio>65 && peli.arti.coscia>100);
+  assert.ok(Object.entries(peli.diffusa).filter(([nome])=>nome!=='protetti').every(([,n])=>n>30));
+  const {campioni,barba,carnagioni}=misure.peliEPelle;
+  assert.ok(campioni.every(n=>n>40),'Le finestre della sonda devono contenere pixel del volto HD');
+  for(const zone of Object.values(barba)) assert.ok(zone.labbra===0 && zone.zigomo===0,'Peli visibili sul labbro o sullo zigomo');
+  assert.ok(barba.baffi.baffo>.65 && barba.baffi.mento===0 && barba.baffi.guancia===0,'Contorno dei baffi');
+  assert.ok(barba.pizzetto.mento>.6 && barba.pizzetto.guancia===0,'Contorno del pizzetto');
+  assert.ok(barba.barba_piena.guancia>.55 && barba.barba_piena.mento>.65,'La barba piena deve coprire guance e mento');
+  assert.ok(carnagioni.slice(1).every((v,i)=>carnagioni[i]-v>12),'Gli incarnati devono distinguersi sullo zigomo sotto la stessa luce');
+  // Ogni lato deve conservare sia superficie leggibile sia differenza di tinta.
+  // Una sola pupilla brillante o un cambio di sola luminosità negli occhi fallisce.
+  for(const t of misure.telefono){
+    for(const [tinte,minPixel,minPicco] of [
+      ['marroneAzzurro',12,75],['verdeAzzurro',11,56],['neroCastano',17,32],['castanoBiondo',22,48]
+    ]) for(const lato of t[tinte]){
+      assert.ok(lato.pixel>=minPixel && lato.picco>=minPicco,
+        `Il volto sul telefono deve distinguere ${tinte} su entrambi i lati con carnagione ${t.pelle}: ${JSON.stringify(lato)}`);
+    }
+  }
   for(const m of [misure.archi,...misure.tinteArchi])
     assert.ok(m.dentro>80&&m.fuori===0,'Densità, arco e pigmento devono distinguere le sopracciglia senza coprire gli occhi');
   for(const m of Object.values(misure.coloriOcchi))

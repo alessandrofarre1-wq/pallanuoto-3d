@@ -1,3 +1,4 @@
+import { scalaStatura } from '../aspetto.js';
 import { Quaternion, Vector3 } from 'three';
 import { aggiornaMani } from './mani.js';
 import { aggiornaViso } from './espressioni.js';
@@ -80,7 +81,7 @@ function appoggiaPiedi(R,J,p){
   }
   let pianta=Infinity;
   for(const osso of [O.piedeD,O.puntaD,O.piedeS,O.puntaS])pianta=Math.min(pianta,osso.getWorldPosition(v).y);
-  const scala=p.scheda.profilo?.heightScale??1;
+  const scala=scalaStatura(p.scheda.profilo);
   R.g.position.y+=p.quota+.0455*scala-pianta;R.g.updateWorldMatrix(true,false);
 }
 export function animaFigurante(p,t,dt){

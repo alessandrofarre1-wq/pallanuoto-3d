@@ -1,3 +1,9 @@
+## v2.35 — Statura e aspetto degli atleti
+
+Nella v2.32 il colore aggiunto all’iride svaniva quando il disco occupava pochi pixel. I nuovi peli delle sopracciglia venivano ritagliati sul contorno di quelli fotografati. La v2.35 calcola il colore medio della pupilla e dell’iride a quella distanza e usa il contorno fotografato per ricostruire la pelle sotto i nuovi peli.
+
+Nelle versioni precedenti la statura esprimeva il 60% della differenza in centimetri, con un limite del 5%. I corpi utilizzavano sette colori di pelle e il tipo di barba cambiava soprattutto la densità su una zona comune. La v2.35 riporta in scala le altezze delle rose, disegna le ciocche sotto il bordo della calotta e distingue pelo per pelo barba e peluria sulla pelle.
+
 ## v2.33 — Il controfallo battuto da chi l'ha subito, con tutti fermi ad aspettare
 
 - Dalla v1.50 il difensore più vicino passava la palla a chi aveva subito il fallo e solo a volte al portiere (5 volte su 30 nelle misure). Intanto le due squadre restavano dov'erano: marcavano il proprio uomo fino alla ripresa. Ora la palla va al portiere e i tredici vanno già ai posti dell'azione dopo.
