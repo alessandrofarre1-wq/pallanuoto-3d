@@ -1,3 +1,17 @@
+## v2.26 — Il tiro di polso «quasi senza caricare»
+
+- Dalla v1.11 il tocco di TIRO partiva 0,15 s dopo la pressione e almeno 0,04 dopo il rilascio, con forza 0,42; TIRO tenuto non aveva carica dopo il rilascio e il computer caricava 0,12-0,22 s. La palla andava quasi solo in avanti. Ale: «il giocatore pur stando praticamente fermo riesce a imprimere una forza pazzesca alla palla. Il movimento dovrebbe almeno portare il pallone dietro la testa per poi far partire il tiro». Ora 0,30 e 0,24 s con forza 0,30, tenuto 0,20 s, computer 0,26-0,34 (`CARICHE`). Il tocco di beduina e sciarpa resta com’era.
+- Prove che seguono la carica più lunga, con le stesse richieste di prima:
+  - `finte-carica` e `finta-fluida`: tempi del tocco e del rilascio anticipato presi da `CARICHE`; `tiro-comando`: forza del tocco presa da `CARICHE`.
+  - `gol-tiri-contesto`: quando la palla parte il portiere è in un altro punto. Nuovi semi del volo in tre scene; nel tiro del computer sotto il braccio il portiere resta sulla linea fino al lancio (prima non faceva in tempo a uscire); nella scena del palo lasciato parte 30 cm più in là, così allo stacco si sta ancora spostando.
+  - `tiro-registrato`: la quota di torsione dell’avambraccio si legge sulla ripresa senza carica (la carica ha il suo palmo, controllato da `tiro-caricato`); la mira del polso usa i tempi veri del tocco e in più quelli della respinta.
+  - `stacco`: il modello nudo riceve a ogni fotogramma le spalle del gioco, come in partita (prima si accumulavano), e la spalla si confronta con la posa caricata della ripresa letta prima della carica.
+  - `gesti`: in fondo alla carica il gomito può arrivare a 155° (prima 115), perché il braccio va lungo indietro come nella foto di Ale; in cambio si controlla che nella frusta si pieghi sotto i 115.
+  - `telecronaca-densita`: la partita di prova parte da un altro seme (5 invece di 41): con i tempi nuovi quella del 41 aveva tre soli tiri, due sul palo. Su sei semi i tiri raccontati sono gli stessi di prima (16 su 25, ora 18 su 30).
+  - `portiere-nuota`: «fra i pali resta in verticale» non conta i passi in cui la palla è vagante e il portiere esce a prenderla (regola della v1.34): nella partita di prova ora succede.
+  - `presa-alta` e `attacco`: stessi limiti su più partite (tre invece di una, trentadue ripartenze invece di sedici), perché su un campione così piccolo bastava una partita rimescolata per uscirne. Misurato: mano sulla palla quando si riparte a nuoto 113 su 116 prima e 103 su 111 adesso; squadre che finiscono schierate una su quattro, come prima.
+  - `sotto-porta`: solo il commento; la seconda conclusione parte ancora entro 0,6 s, con una carica sua di 0,20 s (`CARICHE.respinta`).
+
 ## v2.25 — La girata di schiena non era nel gioco; estro uguale per tutti
 
 - **Chi fa i tiri speciali.** Ale, alla domanda «chi la può fare?»: «Solo i campioni»; poi «ci sono giocatori che hanno più estro». Dalla v2.25 l’estro (`estro.js`) sostituisce una soglia su potenza e forza pensata all’inizio, e il computer prova dribbling e torsione da 0,5 a 1,75 volte tanto (prima la stessa probabilità per tutti).

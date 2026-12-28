@@ -16,14 +16,14 @@ try{
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
   const r=await page.evaluate(async()=>{
-    const H=window.__pallanuoto,G=H.game,{PORTIERE_FELINO:F}=await import('/src/taratura.js');
+    const H=window.__pallanuoto,G=H.game,{PORTIERE_FELINO:F}=await import('/src/taratura.js'),{pallaVagante}=await import('/src/ia.js');
     H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();G.autoplay=true;for(const t of H.teams)t.human=false;H.renderer.render=()=>{};
     const portieri=H.teams.map(t=>t.players.find(p=>p.isGK)),serie=[];let via=-1;
     for(let n=0;n<60*40;n++){
       window.__passo();
       if(via<0&&G.state==='play')via=n;
       if(via<0)continue;
-      serie.push(portieri.map(p=>({z:p.z,x:p.x,o:p.oriz||0,v:Math.hypot(p.vx,p.vz),dir:p.team.dir,fz:p.fz,tiro:!!p.tentativoPortiere?.attiva,palla:H.ball.holder===p})));
+      serie.push(portieri.map(p=>({z:p.z,x:p.x,o:p.oriz||0,v:Math.hypot(p.vx,p.vz),dir:p.team.dir,fz:p.fz,tiro:!!p.tentativoPortiere?.attiva,palla:H.ball.holder===p,vagante:pallaVagante()})));
       if(n-via>60*30)break;
     }
     return {serie,F,errori:[]};
@@ -42,8 +42,9 @@ try{
     // la velocità non salta: mai più di 0,6 m/s fra un fotogramma e l'altro, nemmeno quando si rialza
     const salto=Math.max(...s.slice(1,arrivo+30).map((q,i)=>Math.abs(q.v-s[i].v)));
     assert.ok(salto<.6,`${nome}: velocità continua (salto massimo ${n(salto)} m/s per fotogramma)`);
-    // poi, fra i pali e senza la palla in mano, si muove in verticale come prima (v1.60)
-    const dopo=s.slice(arrivo+30).filter(q=>!q.palla&&Math.abs(q.z)<1.6&&Math.abs(Math.abs(q.x)-12.5)<1.6),distesi=dopo.filter(q=>q.o>.3).length;
+    // poi, fra i pali e senza la palla in mano, si muove in verticale come prima (v1.60). Non conta quando la palla è vagante: se ci arriva prima degli altri
+    // esce a prenderla a nuoto (RESPINTA.portiere, ia.js chiVaSullaPalla), e per quei passi si distende anche se è ancora vicino alla linea
+    const dopo=s.slice(arrivo+30).filter(q=>!q.palla&&!q.vagante&&Math.abs(q.z)<1.6&&Math.abs(Math.abs(q.x)-12.5)<1.6),distesi=dopo.filter(q=>q.o>.3).length;
     assert.ok(dopo.length>10*f&&distesi===0,`${nome}: fra i pali resta in verticale (${distesi} fotogrammi disteso su ${dopo.length})`);
     console.log(`${nome}: disteso dopo ${n(disteso/f)} s, nuota ${n(lontano.length/f)} s, si rialza a ${n(Math.abs(s[rialzato].z))} m, al posto in ${n(arrivo/f)} s, salto di velocità ${n(salto)} m/s; poi in verticale per ${dopo.length} fotogrammi`);
   }

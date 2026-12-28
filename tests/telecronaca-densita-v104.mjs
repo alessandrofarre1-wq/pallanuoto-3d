@@ -12,7 +12,9 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
     window.__ritmo=1; // v1.56: qui un fotogramma vale 1/60 di secondo di gioco; il ritmo vero lo misura `npm run ritmo`
-    let seed=41;window.__rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+    // v2.26: con il tiro caricato la partita del seme 41 aveva tre soli tiri, due sul palo (e la voce racconta il palo): seme 5, quattro tiri, prima e dopo.
+    // Su sei semi i tiri raccontati sono gli stessi: 16 su 25 nella v2.25, 18 su 30 nella v2.26
+    let seed=5;window.__rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     window.__frame=0;performance.now=()=>window.__frame*1000/60;window.requestAnimationFrame=f=>{window.__raf=f;return 1;};
   });
   await page.goto(server.resolvedUrls.local[0]+'?telecronaca=0');

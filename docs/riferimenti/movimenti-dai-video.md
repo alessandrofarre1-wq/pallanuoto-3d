@@ -108,6 +108,10 @@ finte con tiro a rimbalzo. Nel progetto non entra nessun fotogramma: solo quello
 - **Difensore** (v2.24: nel gioco il braccio teso in alto su chi carica, tira o finta, fino a palla passata; non su chi tiene soltanto la palla, e non ancora il secondo difensore): molto vicino, fra chi tira e la porta, dritto, con un braccio teso in alto dalla parte del braccio di chi tira per
   tutto il caricamento e per tutte le finte; lo abbassa solo quando la palla è passata. Un secondo difensore arriva con il braccio già alto. Lontano dalla palla i
   difensori tengono gli attaccanti sulla linea dei 2 metri.
+- **La carica del tiro dopo le finte** (nel gioco dalla v2.26, per tutti i tiri; un mancino): la palla è alta sopra la spalla, il gomito scende all’altezza della
+  spalla e l’avambraccio si apre in fuori e indietro, il petto si gira con la spalla opposta avanti, il braccio è quasi teso dietro, 15-25° sopra l’acqua; poi il gomito
+  guida e parte la frusta. Dal braccio alto allo stacco circa 0,25 s. Non ancora nel gioco: il braccio che passa largo e basso attorno a quello del difensore e la palla
+  che rimbalza sull’acqua davanti al portiere.
 - **Girata di schiena da fuori** (nel gioco dalla v2.25, tiro speciale di chi ha estro; un mancino): nuota via dalla porta con l’uomo sulla schiena e la palla bassa dalla parte del
   braccio che tira. L’altro braccio si apre in alto e di lato, il corpo esce fino alla vita; il braccio che tira va teso di lato, poco sopra la spalla, e resta lì mentre il
   corpo gli gira sotto; la mano sta dietro la palla, palmo verso la porta e gomito alto. La palla parte a circa 60 cm d’acqua con il petto ancora di fianco alla porta

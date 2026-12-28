@@ -1456,7 +1456,7 @@ function pausaFinta(p,f){ p.decideT=f.pausa[0]+rnd()*(f.pausa[1]-f.pausa[0]); }
 function chiudiFinta(p,f,dGoal){
   // v0.88: la palombella dopo la finta (stile di bomba) solo quando il portiere è fuori dai pali (controfuga.js); altrimenti il tiro
   if(f.seguito==='lob'&&!p.isGK&&(occasionePalombella(p)||sceltaTiroArea(p)==='lob')){ palombella(p,null); return; }
-  if(f.seguito==='polso'){ startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time})); return; }
+  if(f.seguito==='polso'){ startAct(p,'polso',CARICHE.polso,()=>doShoot(p,CARICHE.potenzaPolso,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time})); return; }
   aiShoot(p,0.6+rnd()*0.4,false);
 }
 // FINTA NELLA CARICA (v1.11, FINTA_CARICA in taratura.js; Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della
@@ -1501,8 +1501,8 @@ function fintaNellaCarica(p,power){
         accenna(rimaste-1);
         return;
       }
-      const carica=Math.max(F.tiro,ritorno*(1-F.ritorno)), dopoFinta=p.fakeUntil>game.time;
-      if(f.seguito==='polso') return startAct(p,'polso',carica,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta}));
+      const carica=Math.max(diSchiena(shotKind(p))?F.tiro:CARICHE.tiro[0],ritorno*(1-F.ritorno)), dopoFinta=p.fakeUntil>game.time;
+      if(f.seguito==='polso') return startAct(p,'polso',carica,()=>doShoot(p,CARICHE.potenzaPolso,false,null,{polso:true,dopoFinta}));
       if(f.seguito==='lob'&&(occasionePalombella(p)||sceltaTiroArea(p)==='lob')) return palombella(p,null);
       return startAct(p,shotKind(p),carica,()=>doShoot(p,power,false,null));
     } };
@@ -1551,9 +1551,9 @@ export function aiShoot(p,power,lob,altrimenti,miraPaloZ=null){
   // v1.11: chi non finta nella carica (aiCarrier) può ancora fintare a parte e poi decidere di nuovo (v0.55, «finta e scarico»)
   if(altrimenti?.()) return;
   const kind=lob?'lob':shotKind(p), r=kind==='shot'?rnd():1;
-  if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.42,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}),null,miraPaloZ);        // tiro di polso (v1.11: carica 0,04 → CARICHE.polso)
-  else if(r<0.14+0.10*vivacita(p)) startAct(p,'torsione',0.12+rnd()*0.1,()=>doShoot(p,power,false,null,{torsione:true}),null,miraPaloZ);                  // torsione e diagonale
-  else startAct(p, kind, lob?0.1:0.12+rnd()*0.1, ()=>doShoot(p,power,lob,null),null,miraPaloZ);
+  if(r<0.14) startAct(p,'polso',CARICHE.polso,()=>doShoot(p,CARICHE.potenzaPolso,false,null,{polso:true,dopoFinta:p.fakeUntil>game.time}),null,miraPaloZ);        // tiro di polso (v1.11: carica 0,04 → CARICHE.polso)
+  else if(r<0.14+0.10*vivacita(p)) startAct(p,'torsione',CARICHE.tiro[0]+rnd()*CARICHE.tiro[1],()=>doShoot(p,power,false,null,{torsione:true}),null,miraPaloZ);                  // torsione e diagonale
+  else startAct(p, kind, lob?0.1:diSchiena(kind)?0.12+rnd()*0.1:CARICHE.tiro[0]+rnd()*CARICHE.tiro[1], ()=>doShoot(p,power,lob,null),null,miraPaloZ);
 }
 export function aiPass(p,m,rischio=RA.rischioPassaggio,verificaRicezione=null){      // v1.20: rischio più alto solo per chi è bloccato da troppo (SBLOCCO)
   if(game.sfida?.fermi) return false;      // v1.72, Contrasto: è da solo, i compagni guardano da metà vasca
@@ -1770,7 +1770,7 @@ function sullaRespinta(p,dGoal){
   if(dGoal<R.tapIn){ startAct(p,'polso',CARICHE.tocco,()=>doShoot(p,0,false,null,{tapIn:true})); return true; }
   const k=shotKind(p);
   if(k!=='shot') startAct(p,k,0.1,()=>doShoot(p,0.7,false,null));
-  else startAct(p,'polso',CARICHE.polso,()=>doShoot(p,0.6,false,null,{polso:true}));
+  else startAct(p,'polso',CARICHE.respinta,()=>doShoot(p,0.6,false,null,{polso:true}));
   return true;
 }
 function sottoPorta(p,dGoal,slot){
@@ -1933,7 +1933,7 @@ export function aiCarrier(p,dt){
     if(!ft&&!pressato&&!treControEmme&&((dGoal<9&&angolo>0.5&&laneClear(p,gx,0,t,0.55))||tempo<2.5&&dGoal<13||piano.recupera&&piano.chiusura<1&&dGoal<9&&angolo>0.5)){
       p.shootNext=false;p.scaricoDopoFinta=false;p.motivoTiro=tempo<2.5?'sirena':piano.recupera?'recuperare nel finale':'fine azione';
       if(fintaNellaCarica(p,0.75)) return;      // v1.11 (FINTA_CARICA): con almeno 3 s anche il tiro di fine azione può partire da una finta
-      startAct(p,shotKind(p),0.12,()=>doShoot(p,0.75,false,null));return;
+      startAct(p,shotKind(p),diSchiena(shotKind(p))?0.12:CARICHE.tiro[0],()=>doShoot(p,0.75,false,null));return;
     }
   }
   // v2.13 (scivolo-fianco.js): mentre un compagno scivola di fianco chi ha la palla lo aspetta invece di farla girare (l'intesa con chi passa)

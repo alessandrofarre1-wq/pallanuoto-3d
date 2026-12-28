@@ -561,7 +561,15 @@ export const DOPO_TIRO=Object.freeze({ tiene:.85, raccordo:.5, giro:3, spinta:.3
 // Ale, tiro di polso dal nuoto 0,40 s. Con TIRO toccato il tempo del dito sul tasto conta già nella carica, ma il braccio parte almeno
 // «tocco» secondi dopo il rilascio (come prima). La frusta (tesi Patumi: 166-189 ms nel tiro; 0,09 s nel passaggio, 0,11 s nel polso)
 // resta e si aggiunge dopo. Stime: la carica di un passaggio teso vero dura 0,25-0,4 s, il video di Mandić circa 0,5 s dalla presa.
-export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.15, tocco:0.04 });
+// v2.26 LA CARICA DEL TIRO (Ale: «il giocatore pur stando praticamente fermo riesce a imprimere una forza pazzesca alla palla. Il movimento dovrebbe almeno
+// portare il pallone dietro la testa per poi far partire il tiro. Stessa cosa per un tiro con le finte da fuori»). Prima dal comando allo stacco passavano
+// 0,2 s e la palla andava solo in avanti. Ora ogni tiro ha il tempo di portarla dietro la testa: «polso» il tocco di TIRO (almeno «rilascio» s dopo aver
+// alzato il dito), «tenuta» TIRO tenuto (dopo il rilascio), «tiro» il computer (base e parte a caso). Nel rallentatore di una partita vera, dal braccio alto
+// allo stacco passano circa 0,25 s, di cui 0,1 di frusta. Restano veloci il tocco sulla respinta («tocco»), la
+// seconda conclusione del computer («respinta», la palla parte entro 0,6 s dalla presa) e il tiro al volo, che si carica con la presa.
+// «potenzaPolso» (0-1): forza del tocco di TIRO e del tiro di polso del computer; era 0,42, cioè 17,1 m/s da tre metri: ora 16. «potenzaSchiena»: il
+// tocco di beduina e sciarpa, che restano com'erano.
+export const CARICHE=Object.freeze({ passaggio:0.15, polso:0.30, rilascio:0.24, tenuta:0.20, tiro:Object.freeze([0.26,0.08]), respinta:0.20, tocco:0.04, potenzaPolso:0.30, potenzaSchiena:0.42 });
 // FINTA NELLA CARICA (v1.11, Ale: «lo puoi anche far fintare nel mentre che gestisce la direzione della palla»; «attualmente il
 // giocatore che prende la palla in mano per tirare non finta»). Il computer che ha deciso di tirare con tempo e spazio (uno dei
 // «motivi», entro «lontano» m dalla porta, nessun avversario di movimento entro «spazio» m, almeno «tempo» s di possesso e di periodo,
