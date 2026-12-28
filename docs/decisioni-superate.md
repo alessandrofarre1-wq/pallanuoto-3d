@@ -1,3 +1,7 @@
+## v2.39 — Grafica della partita sul telefono abbinato
+
+La v2.34 preferiva il motore 3D locale su qualunque TV che esponesse WebGL2. Alcune di queste TV disegnano la partita troppo lentamente. Dalla v2.39 il QR avvia la trasmissione dal telefono. Il motore 3D locale è disponibile su richiesta. In diretta le scelte del gamepad, prima leggibili soltanto sul telefono, compaiono anche sulla TV.
+
 ## v2.38 — L’alza e tira cadeva dalla parte sbagliata
 
 - La v2.23 inclinava il corpo dalla parte del braccio che tira. Il video è di un mancino che cade a destra e tira con il sinistro: conta il braccio **dentro**, dalla parte opposta alla caduta. Superati: palla presa al fianco e portata fuori, stacco a 75 cm dalla parte del braccio e 60 sull’acqua, caduta a fianco del difensore dalla parte del braccio.

@@ -1,13 +1,13 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.38.0",
+  "version": "2.39.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "tv": "node tests/pad-video.mjs && node tests/controller-tv.mjs && node tests/tv-input.mjs && node tests/tv-collegamento.mjs && node tests/tv-video.mjs",
+    "tv": "node tests/tv-qualita.mjs && node tests/pad-video.mjs && node tests/controller-tv.mjs && node tests/tv-input.mjs && node tests/tv-collegamento.mjs && node tests/tv-video.mjs",
     "lint": "eslint src tests strumenti",
     "prove": "node tests/prove.mjs",
     "comandi-interfaccia": "node tests/comandi-interfaccia.mjs",
