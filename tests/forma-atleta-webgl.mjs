@@ -1,6 +1,28 @@
 // Il materiale del giocatore elabora le sue vere posizioni e i suoi morph. Una
 // nuvola di punti indirizza un texel RGBA32F per vertice: leggiamo le coordinate
 // subito prima dello skin, compresi naso, denti, narici e lacci sottili.
+import { tutti } from '../src/dati/rose.js';
+import { valoriDisegno } from '../src/aspetto.js';
+
+// Interseca ogni lato dei triangoli con un piano orizzontale. A queste quote
+// nella T-pose del GLB passa soltanto il tronco: le braccia sono più in alto.
+function sezioneOrizzontale(dati,inizio,indici,quota) {
+  let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+  for(let i=0;i<indici.length;i+=3){
+    for(let k=0;k<3;k++){
+      const a=inizio+4*indici[i+k], b=inizio+4*indici[i+(k+1)%3];
+      const yA=dati[a+1],yB=dati[b+1];
+      if((yA<=quota)===(yB<=quota))continue;
+      const t=(quota-yA)/(yB-yA);
+      const x=dati[a]+t*(dati[b]-dati[a]),z=dati[a+2]+t*(dati[b+2]-dati[a+2]);
+      minX=Math.min(minX,x); maxX=Math.max(maxX,x);
+      minZ=Math.min(minZ,z); maxZ=Math.max(maxZ,z);
+    }
+  }
+  if(!(maxX>minX && maxZ>minZ))throw Error(`Sezione del busto vuota a ${quota} m`);
+  return {larghezza:maxX-minX,spessore:maxZ-minZ};
+}
+
 export function verificaFormaAtleta(T,renderer,corpo) {
   const sorgente=corpo.maglia.geometry, pos=sorgente.attributes.position;
   const forme=[[0,0,0,0],...Array.from({length:4},(_,i)=>[0,1,2,3].map(j=>Number(i===j)))];
@@ -19,6 +41,19 @@ export function verificaFormaAtleta(T,renderer,corpo) {
     for(let i=primaSondaFisico+3;i<fisiciSenzaMassa;i++){
       forme.push(forme[i]);fisici.push(fisici[i]);masse.push(gonfia);riferimenti.push(riferimento);
     }
+  }
+  // L'interazione di spalle, volume, vita e massa può scavare troppo il
+  // busto anche se ciascun controllo estremo è integro preso singolarmente.
+  const righeRosa=[], proporzioniRomania={}, massimiRosa={};
+  for(const g of tutti('ROU')){
+    const v=valoriDisegno(g.profilo);
+    let riferimento=masse.findIndex((m,i)=>m===v.gonfia && riferimenti[i]===i);
+    if(riferimento<0){
+      riferimento=forme.length; forme.push([0,0,0,0]); fisici.push([0,0,0]);
+      masse.push(v.gonfia); riferimenti.push(riferimento);
+    }
+    righeRosa.push([g.nome,forme.length]);
+    forme.push(v.forma); fisici.push(v.fisico); masse.push(v.gonfia); riferimenti.push(riferimento);
   }
   const larghezza=256,righe=Math.ceil(pos.count/larghezza),altezza=righe*forme.length;
   const geo=new T.InstancedBufferGeometry();
@@ -111,6 +146,34 @@ export function verificaFormaAtleta(T,renderer,corpo) {
         if(!espressione.length&&ds>1e-6)throw Error('La forma neutra sposta il modello originale');
         maxMimica=Math.max(maxMimica,ds);
       }
+      if(!espressione.length){
+        // La scala della persona moltiplica allo stesso modo la sezione e
+        // la statura. Il rapporto col neutro misura la sola corporatura.
+        const fuoriScala=[];
+        // Sulla rosa il nuovo massimo è 1,15 nella larghezza di entrambe
+        // le sezioni, 1,15 nello spessore della vita e 1,21 in quello del torace.
+        const limiti=[
+          {zona:'vita',quota:1.075,larghezza:[.85,1.21],spessore:[.82,1.21]},
+          {zona:'torace',quota:1.240,larghezza:[.87,1.21],spessore:[.84,1.27]}
+        ];
+        for(const {zona,quota,larghezza,spessore} of limiti){
+          const neutro=sezioneOrizzontale(dati,0,indici,quota);
+          const massimi=massimiRosa[zona]=[0,0];
+          for(const [nome,riga] of righeRosa){
+            const tronco=sezioneOrizzontale(dati,riga*passo,indici,quota);
+            const l=tronco.larghezza/neutro.larghezza,sp=tronco.spessore/neutro.spessore;
+            if(l<larghezza[0] || l>larghezza[1] || sp<spessore[0] || sp>spessore[1]){
+              fuoriScala.push(`${nome} ${zona} (${l.toFixed(3)} × ${sp.toFixed(3)})`);
+            }
+            massimi[0]=Math.max(massimi[0],l); massimi[1]=Math.max(massimi[1],sp);
+            (proporzioniRomania[nome]??={})[zona]=[l,sp];
+          }
+        }
+        if(fuoriScala.length)throw Error('Larghezza/spessore del busto rispetto al GLB neutro, fuori scala: '+fuoriScala.join(', '));
+        const ala=proporzioniRomania.Prioteasa, difensore=proporzioniRomania.Oanta, boa=proporzioniRomania.Vancsik;
+        if(!ala || !difensore || !boa)throw Error('Manca una delle tre schede di riferimento della presentazione');
+        if(difensore.torace[0]<ala.torace[0]*1.10 || boa.vita[0]<ala.vita[0]*1.10)throw Error('Il torace del difensore e la vita del centroboa devono distinguersi da quelli dell’ala');
+      }
       if(!espressione.length)for(const [k,lista] of puntiTratto.entries()){
         const asse=k===2?2:0;let massimo=0;
         for(const i of lista)massimo=Math.max(massimo,Math.abs(dati[(k+1)*passo+4*i+asse]-dati[4*i+asse]));
@@ -153,6 +216,6 @@ export function verificaFormaAtleta(T,renderer,corpo) {
     if(maxMimica<.005)throw Error('La sonda non ha ricevuto le espressioni reali');
     if(!sottogola.length||maxSottogola>.0035)throw Error('Escursione del sottogola fuori misura: '+maxSottogola+' m');
     if(maxProtetto>1e-6)throw Error('Spostamento delle zone protette: '+maxProtetto+' m');
-    return {vertici:pos.count,triangoli:indici.length/3,espressioniETransizioni:pose.length,formeEstreme:16,scartiMm:scarti,troncoMm:misureTronco,combinazioniTroncoSpalle:16,masseDiPartenza:3,maxProtetto,escursioneSottogolaMm:maxSottogola*1000,minimoCoseno,minimaArea};
+    return {rosaMisurata:righeRosa.length,massimiRosa,proporzioniRomania:Object.fromEntries(['Prioteasa','Oanta','Vancsik'].map(nome=>[nome,proporzioniRomania[nome]])),vertici:pos.count,triangoli:indici.length/3,espressioniETransizioni:pose.length,formeEstreme:16,scartiMm:scarti,troncoMm:misureTronco,combinazioniTroncoSpalle:16,masseDiPartenza:3,maxProtetto,escursioneSottogolaMm:maxSottogola*1000,minimoCoseno,minimaArea};
   }finally{renderer.setRenderTarget(prima);target.dispose();mat.dispose();geo.dispose();}
 }
