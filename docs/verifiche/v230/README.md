@@ -18,6 +18,8 @@ Dopo il cinque rientrano i titolari. Nel cerchio la ripresa contiene le sette ca
 
 Nella visuale TV in orizzontale si vedono entrambe le porte durante la contesa. Su 844 × 390 pixel il fischio faceva scendere il centrovasca di 94,32 pixel sullo schermo. Ora il centrovasca resta nello stesso punto, anche nel fotogramma in cui il nuotatore prende la palla. L’angolo di campo resta costante per tutta la misurazione. A Su Siccu, nella partita fra Rari Nantes Cagliari 2009–10 e Canottieri Napoli, la stessa oscillazione misurava 142,69 pixel su 1280 × 590. Nella nuova ripresa il centrovasca resta a 244,18 pixel dal bordo superiore fino alla presa, al fotogramma 474. [La partenza a Su Siccu prima e dopo](partenza.webp).
 
+Nella Regia dinamica la camera stringe quando i nuotatori si avvicinano al pallone. A Su Siccu, su 1280 × 590, un metro al centro della contesa passa da 29 a 84 pixel al momento della presa e torna a 29 nella ripartenza. Entrambi i nuotatori e la palla restano in quadro in tutti i 295 fotogrammi dal fischio alla presa. Su 844 × 390 la stessa misura passa da 19 a 56 pixel e torna a 19. Il passaggio immediato accorcia l’attesa prima della riapertura.
+
 ## Cosa si vede a bordo vasca
 
 Alla Scandone la prima fila copriva i giocatori quando le squadre si incrociavano. Il confronto usa gli stessi istanti e la stessa piscina. Durante il saluto al pubblico l’avambraccio guida la mano e le dita si aprono verso gli spalti. Nelle riprese con il costume l’orlo aderisce alla pelle anche dietro la coscia. [Camera prima e dopo](incrocio-scandone.jpg) · [Saluto](saluto.webp) · [Orlo del costume](orlo-costume.jpg).
