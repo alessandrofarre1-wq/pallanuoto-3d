@@ -894,7 +894,7 @@ export const RIGORE_TIRO={ fermo:0.5*SPEED };
 // CINQUE METRI (v2.29, richiesta di Ale). Nelle rilevazioni internazionali la conversione è circa il 77–80% (Lupo e altri, Int. J. Perf.
 // Analysis in Sport 11(2), 2011). Tempi scritti in secondi veri e moltiplicati per SPEED: valgono qualunque sia il ritmo della partita.
 // - Chi tira fa un solo movimento, che non si ferma e non si annulla. Premuto TIRO la palla sale e il braccio va indietro: al «culmine»
-//   è nel punto più alto e parte la frustata, «coda» s dopo la palla lascia la mano. La forza è piena a «piena» s, l'anello di precisione è
+//   è nel punto più alto e parte la frustata («frusta», in secondi del gesto), «coda» s dopo la palla lascia la mano. La forza è piena a «piena» s, l'anello di precisione è
 //   largo all'inizio («anello» m di raggio), stretto al culmine e si riapre in «riapre» s. Rilasciare fissa forza e precisione; chi tiene
 //   premuto oltre «limite» s perde la coordinazione e tira fuori. In tutto 1,2-1,5 s, quello che Ale ha chiesto.
 // - Il portiere muove un cerchio sulla porta (raggio in metri): da «cerchio» si stringe a «cerchioMinimo», circa due palloni di diametro; con
@@ -907,7 +907,7 @@ export const RIGORE_TIRO={ fermo:0.5*SPEED };
 // - La CPU in porta intuisce lato e altezza guardando il braccio, con probabilità intuitoLato/intuitoAltezza secondo i Riflessi, e parte
 //   «anticipo» s prima che la palla lasci la mano. La CPU che tira sceglie fra angolo alto, filo d'acqua, tiro piazzato e palomba («tiri»).
 export const RIGORE_ARCADE={
-  culmine:0.95*SPEED, coda:0.25*SPEED, limite:1.25*SPEED, piena:0.72*SPEED, riapre:0.24*SPEED, fuori:[0.4,0.75],
+  culmine:0.95*SPEED, coda:0.25*SPEED, frusta:0.18, limite:1.25*SPEED, piena:0.72*SPEED, riapre:0.24*SPEED, fuori:[0.4,0.75],
   anello:0.55, minimo:0.08, precisione:1, stanchezza:0.8, miraLaterale:2.8, miraVerticale:1.15, miraDito:3.6,
   larghezza:1.42, alto:0.84, basso:0.14,
   cerchio:0.31, cerchioMinimo:[0.2,0.235], cursore:[2.2,4.6],

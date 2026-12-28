@@ -14,8 +14,8 @@ export function collegaVistaRigore(camera,tela){
 export function rigoreInMira(){
   const A=game.arcade;
   if(game.state!=='play'||A?.fase!=='mira')return null;
-  // chi para sceglie fino allo slancio, chi tira fino alla frustata
-  return (A.ruolo==='parata'?A.tuffoT==null:!A.s.act)?A:null;
+  // chi para sceglie fino allo slancio, chi tira finché il tiro è deciso
+  return (A.ruolo==='parata'?A.tuffoT==null:!A.rilascio)?A:null;
 }
 
 // Metri sul piano dei pali. «x» cresce verso destra sullo schermo per entrambe le squadre.
