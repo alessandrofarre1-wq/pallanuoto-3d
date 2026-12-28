@@ -284,7 +284,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
     finisce un gesto la mano non va più in linea retta se la retta passa vicino alla spalla (chi passa nuotando, con la mano dietro al fianco e la palla davanti
     alla testa): le gira attorno di fuori e il gomito gira con lei attorno alla linea spalla-mano, sempre nello stesso verso. Prima il gomito faceva fino a 60 cm
     in un fotogramma;
-  - arti lisci (`grafica/arti-lisci.js`, `ARTI_LISCI`, `lisciaArti`): ultimo passo sul modello. Un arto libero segue la posa come una molla smorzata
+  - arti lisci (`grafica/arti-lisci.js`, `ARTI_LISCI`, `lisciaArti`): penultimo passo sul modello (l'ultimo è il corpo liscio, v2.36). Un arto libero segue la posa come una molla smorzata
     (`braccia` 24 al secondo, circa 0,08 s di ritardo; `gambe` 40, circa 0,05 s), così uno scatto rimasto a monte diventa un movimento continuo. Un arto che
     deve essere esatto si muove proprio come chiede la posa, senza ritardo, e la distanza che aveva nel momento in cui è diventato esatto si chiude da sola
     (`torna` 40 al secondo: in un decimo di secondo ne resta un decimo); quando torna libero prosegue con la velocità che aveva. Esatte sono le braccia di chi
@@ -518,3 +518,20 @@ Non ancora nel gioco: sulle finte il portiere sale a poco a poco; sul tiro va co
 Su un tiro angolato parte il braccio del lato letto dal portiere. La spinta delle gambe porta il palmo verso il tiro alto o basso e il braccio opposto cerca appoggio. Sul tiro centrale alto il gesto sale sopra la calotta. Solo una traiettoria che permette una chiusura centrale controllabile porta entrambe le mani sullo stesso pallone. Dopo la presa la mano di aiuto si libera gradualmente, così il portiere può rilanciare.
 
 Quando il portiere è già uscito incontro all’attaccante, si abbassa e apre entrambi i palmi sui due lati per coprire lo schizzo. Il gesto parte dalla posizione già raggiunta in vasca. La sagoma fisica, le mani del modello e il replay seguono lo stesso tentativo. Lo spruzzo nasce nel punto del contatto registrato.
+
+## Corpo liscio (v2.36)
+Ale, 28/12: «Così finalmente i movimenti (tutti) saranno fluidi». `grafica/corpo-liscio.js` (`CORPO_LISCIO`, `lisciaCorpo`) è l'ultimissimo passo sul modello, dopo le
+pose, i movimenti dei video, la molla degli arti e le esultanze. Vale per tutti, portiere compreso, e anche a gioco fermo.
+- **Regola**: un corpo ha una massa, quindi in un sessantesimo di secondo la velocità di un pezzo cambia solo di poco (`scatto`, diverso per bacino, schiena, testa,
+  braccio, avambraccio, mano, coscia, gamba e piede; `bacinoMetri` per la posizione). Finché la posa chiede un cambio possibile il pezzo fa esattamente quello che chiede:
+  nessun ritardo e nessuna differenza. Se la posa lo sposta di colpo, il pezzo continua con la velocità che aveva e recupera la distanza in circa un decimo di secondo,
+  anche lì per gradi.
+- Ogni pezzo si misura **nella vasca**, come lo vede chi guarda, non rispetto all'osso prima: un busto che si inclina non trascina le braccia. La direzione del pezzo e il
+  giro su sé stesso (`giro`) hanno limiti separati.
+- **Tre misure** (`gesto` passato da `pose.js`): 0 corpo libero; 1 gesto (passaggio, carica, presa, palla in arrivo, scivolata del portiere); 2 esatto, quando mano e palla
+  devono arrivare insieme (tuffo e parata alta, tiro e finta dalla metà del caricamento). Dopo un gesto si torna severi in `dopo` secondi.
+- Fuori dal tiro, braccio e avambraccio non vanno più svelti di `massimo`: chi passava e ripartiva a nuoto muoveva il gomito a 17 m/s.
+- La palla in mano è disegnata dopo, sul palmo: segue la mano. `p.J`, `p.ballW` e la partita non cambiano.
+- Presa alta (`palla-video.js`): le braccia salgono insieme al corpo invece di aspettare che sia dritto, e il movimento parte dalle braccia che si vedevano; prima la mano
+  arrivava alla palla a 25 m/s. Una palla al limite fra presa alta e raccolta non fa più smettere e ricominciare il movimento (margine 25 cm).
+- Misura: `npm run sonda-fluido` guarda i punti nella vasca (prima rispetto al giocatore, e uno spostamento di tutta la figura non si vedeva); soglie in `npm run fluido`.

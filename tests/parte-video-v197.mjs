@@ -54,7 +54,7 @@ try{
   assert.ok(r.alto<-.2,`i piedi restano sott'acqua: ${r.alto.toFixed(2)} m`);
   // v2.07: chi smette di partire mentre è disteso sul centroboa ha le gambe della posa del duello, con una gamba vicina al pelo dell'acqua: lì vale il limite di duello-video
   assert.ok(r.altoDuello<-.08,`anche con la posa del duello addosso: ${r.altoDuello.toFixed(2)} m`);
-  // v2.35: chi parte o si ferma di colpo ci arriva in qualche fotogramma, con la velocità che cambia per gradi (corpo-liscio.js)
+  // v2.36: chi parte o si ferma di colpo ci arriva in qualche fotogramma, con la velocità che cambia per gradi (corpo-liscio.js)
   assert.ok(r.spalle<.12&&r.lontane<.004,`le spalle restano dove le mette il gioco: al massimo ${(r.spalle*100).toFixed(1)} cm, oltre 6 in ${(r.lontane*1000).toFixed(1)} fotogrammi su mille`);
   // la foto di Ale: chi partiva con un braccio dietro lo piegava al contrario; prima 17 volte ogni mille figure
   assert.ok(r.storti<4,`niente braccio piegato al contrario: ${r.storti.toFixed(1)} ogni mille`);

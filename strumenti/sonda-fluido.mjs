@@ -31,7 +31,7 @@ try{
       window.__passo();H.replay.interrompiReplay();const vivo=G.state==='play';if(G.state!==stato){stato=G.state;visti.clear();}if(!vivo)continue;quadri++;
       for(const p of H.allPlayers){
         const C=p.mesh.corpo;if(!C||p.excluded||p.fuori||!p.mesh.g.visible){visti.delete(p);continue;}
-        // v2.35: si misura nella vasca, come lo vede chi guarda (prima rispetto al punto del giocatore: uno spostamento di colpo del punto non si vedeva, uno compensato dal disegno sì)
+        // v2.36: si misura nella vasca, come lo vede chi guarda (prima rispetto al punto del giocatore: uno spostamento di colpo del punto non si vedeva, uno compensato dal disegno sì)
         p.mesh.g.updateWorldMatrix(true,true);const O=C.ossa,base=p.mesh.g.position,pos=PUNTI.map(([k])=>O[k].getWorldPosition(new V())),n=cosa(p),m=visti.get(p);
         if(!m||m.i!==i-1||m.num!==p.num||Math.hypot(base.x-m.x,base.z-m.z)>.5){visti.set(p,{i,num:p.num,x:base.x,z:base.z,pos,vel:null,rot:p.mesh.g.rotation.y,gira:null,n,era:n,da:0,su:PUNTI.map(()=>({v:0,y:0}))});continue;}
         const vel=pos.map((v,k)=>v.clone().sub(m.pos[k]).multiplyScalar(60)),T=riga(n);T.q++;if(n!==m.n){m.era=m.n;m.da=i;}

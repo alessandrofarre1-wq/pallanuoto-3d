@@ -803,7 +803,7 @@ function azioneVideo(p,T,J,atto,altro,dt){
   // raccoglie con il gesto del gioco (PRESA_ACQUA)
   const manca=Math.max(0,Math.hypot(ball.x-p.x,ball.z-p.z)-VICINO_PRESA)/Math.max(1,Math.hypot(ball.vx,ball.vz)), quota=ball.y+(ball.vy||0)*manca-4.9*manca*manca;
   const inArrivo=libero&&!tieneLui&&ball.state==='flight'&&ball.kind==='pass'&&ball.target===p&&!T.preparaAlVolo&&!attendeAlVolo(p);
-  const gia=p.mesh.corpo?.pallaVideo?.stato, arriva=inArrivo&&!ball.sullAcqua&&quota>=PRESA_ACQUA.alta+(gia==='raccoglie'?.12:gia==='prende'||gia==='alta'?-.25:0);      // al limite fra alta e bassa resta la scelta già fatta (v2.35: con 10 cm di margine smetteva e ricominciava a palla in volo)
+  const gia=p.mesh.corpo?.pallaVideo?.stato, arriva=inArrivo&&!ball.sullAcqua&&quota>=PRESA_ACQUA.alta+(gia==='raccoglie'?.12:gia==='prende'||gia==='alta'?-.25:0);      // al limite fra alta e bassa resta la scelta già fatta (v2.36: con 10 cm di margine smetteva e ricominciava a palla in volo)
   // v1.95: la palla che arriva bassa la raccoglie come nel terzo video: allunga il braccio mentre arriva, poi la alza
   const bassa=inArrivo&&!arriva&&ball.sullAcqua?.modo!=='corsa'&&calmoPerRaccogliere(p)&&manca<RACCOGLIE_VIDEO.prima, raccolta=tieneLui&&p.raccolta===game.time;
   // chi arretra resta sul dorso, chi parte a nuoto non si ferma prima ad aspettare
@@ -1542,8 +1542,10 @@ export function updateRig(p,dt,t){
       if(!p.isGK)gambeSotto(R); }      // v2.14: ginocchia e piedi sott'acqua anche mentre la molla insegue il tiro che parte dalla tenuta di TIRO
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt);
     // 2 = mano e palla devono arrivare insieme al fotogramma (il portiere si tuffa o sale, il braccio carico sta per lasciare la palla); 1 = un altro gesto
-    const modoGK=p.isGK&&R.corpo.portiereVideo?.modo, gesto=modoGK==='tuffo'||modoGK==='alta'||atto&&atto.kind!=='pass'&&atto.t>atto.wind*CORPO_LISCIO.carico?2:atto||p.charging||T.gestoRigore||p.pesca||T.pescaPalla>0||modoGK==='scivolata'||ball.state==='flight'&&(p.isGK||ball.target===p)?1:0;
-    lisciaCorpo(R,dt,t,{gesto,daCapo:nuovaVista}); } }      // v2.35: l'ultimissimo passo, nessun pezzo del corpo cambia velocità di colpo (corpo-liscio.js)
+    // (anche il braccio che si alza a murare e il marcatore che cambia lato, a contatto con l'altro)
+    const modoGK=p.isGK&&R.corpo.portiereVideo?.modo, sD=R.corpo.duello, alzato=T.guardia?.peso>0||!p.isGK&&(Jv.hR[1]-Jv.sR[1]>.25||Jv.hL[1]-Jv.sL[1]>.25), cambiaLato=sD?.peso>0&&(sD.stato==='anche'||sD.stato==='cambio'||sD.stato==='salto');
+    const gesto=modoGK==='tuffo'||modoGK==='alta'||atto&&atto.kind!=='pass'&&atto.t>atto.wind*CORPO_LISCIO.carico?2:atto||p.charging||alzato||cambiaLato||T.gestoRigore||p.pesca||T.pescaPalla>0||modoGK==='scivolata'||ball.state==='flight'&&(p.isGK||ball.target===p)?1:0;
+    lisciaCorpo(R,dt,t,{gesto,daCapo:nuovaVista}); } }      // v2.36: l'ultimissimo passo, nessun pezzo del corpo cambia velocità di colpo (corpo-liscio.js)
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
     setSeg(R.bar,J.sL,J.sR); R.shR.position.set(J.sR[0],J.sR[1],J.sR[2]); R.shL.position.set(J.sL[0],J.sL[1],J.sL[2]);

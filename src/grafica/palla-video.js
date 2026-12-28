@@ -221,7 +221,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   s.peso=verso(s.peso,corpo?1:0,Math.max(svelta,dt/(corpo?PRESE[stato]?K.prende.entra:V.entra:gesto?clamp(gesto*(s.stato==='tiene'?V.gesto:V.volo),V.esce,1):V.esce)));
   s.anche=verso(s.anche,corpo?1:0,dt/V.gambe);s.gambe=verso(s.gambe,attivo?1:0,dt/(!attivo&&gesto?V.spinta:V.gambe));
   const nuota=1-ease((T.oriz||0)/assetto(s.stato)),peso=ease(s.peso)*nuota,pesoGambe=ease(s.gambe)*nuota,pesoAnche=ease(s.anche)*nuota;
-  // v2.34: chi si alza dal nuoto per prendere la palla muove le braccia da subito, insieme al corpo che si raddrizza. Prima aspettavano che fosse quasi dritto e
+  // v2.36: chi si alza dal nuoto per prendere la palla muove le braccia da subito, insieme al corpo che si raddrizza. Prima aspettavano che fosse quasi dritto e
   // poi la mano saliva dall'acqua alla palla in tre o quattro fotogrammi (20-25 m/s)
   s.alzata=verso(s.alzata??assetto(s.stato),s.stato==='prende'||s.stato==='alta'?1:assetto(s.stato),dt/V.entra);
   const pesoBraccia=ease(Math.min(s.peso,clamp(1-(T.oriz||0)/s.alzata)));
@@ -312,11 +312,12 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   // direzioni lontane quasi mezzo giro la più corta cambia da un fotogramma all'altro
   R.g.updateWorldMatrix(true,true);
   for(const nodo of s.nodi)nodo.osso.getWorldQuaternion(s.gioco[nodo.index]);
-  // v2.34: un movimento che entra parte dalle braccia che si vedevano, tenute ferme (`fisse`, rispetto alla figura). Prima partiva dalla posa del nuoto, che
+  // v2.36: un movimento che entra parte dalle braccia che si vedevano, tenute ferme (`fisse`, rispetto alla figura). Prima partiva dalla posa del nuoto, che
   // intanto continuava a cambiare: la differenza passava il mezzo giro e il braccio faceva il giro lungo in tre fotogrammi. Chi smette torna alla posa di adesso
   if(s.parte){s.parte=false;s.viva=0;qf.copy(base).invert();for(const nodo of s.nodi)if(BRACCIO.test(nodo.nome))s.fisse[nodo.index].copy(qf).multiply(s.gioco[nodo.index]);}
   else s.viva=corpo&&pesoBraccia<1?s.viva:corpo?1:verso(s.viva,1,dt/V.esce);
-  if(s.viva<1)for(const nodo of s.nodi)if(BRACCIO.test(nodo.nome)){const gioco=s.gioco[nodo.index];qa.copy(gioco);gioco.copy(base).multiply(s.fisse[nodo.index]).slerp(qa,ease(s.viva));}
+  // Il braccio lasciato al gioco (`mani` a 0: quello alzato a murare) è sempre quello di adesso
+  if(s.viva<1)for(const nodo of s.nodi)if(BRACCIO.test(nodo.nome)){const gioco=s.gioco[nodo.index];qa.copy(gioco);gioco.copy(base).multiply(s.fisse[nodo.index]).slerp(qa,Math.max(ease(s.viva),1-ease(s.mani[nodo.nome.endsWith('_r')?0:1])));}
   // v2.23: nell'alza e tira tutto il corpo è inclinato di fianco attorno alla linea del tiro (tiro-plask-vista.js). Le gambe del video qui si scrivono
   // rispetto alla vasca: senza questo restavano dritte sotto un bacino inclinato di 40° e l'anca si apriva fino a 50° oltre la guida delle giunture
   const pende=T.pendeAlza||0;if(pende)qPende.setFromAxisAngle(avantiPende.set(p.fx||1,0,p.fz||0).normalize(),pende);

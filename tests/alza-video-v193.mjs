@@ -48,7 +48,7 @@ try{
   assert.ok(r.meta>40&&r.forbice>.75,`a metà una gamba è ancora dietro e l'altra è sotto: ${(r.forbice*100).toFixed(0)}% di ${r.meta}`);
   assert.ok(r.alto<-.2,`i piedi restano sott'acqua: ${r.alto.toFixed(2)} m`);
   assert.ok(r.cade<6.5,`il corpo non cade in un fotogramma: ${r.cade.toFixed(1)} m/s`);
-  // v2.35: chi parte o si ferma di colpo ci arriva in qualche fotogramma, con la velocità che cambia per gradi (corpo-liscio.js)
+  // v2.36: chi parte o si ferma di colpo ci arriva in qualche fotogramma, con la velocità che cambia per gradi (corpo-liscio.js)
   assert.ok(r.spalle<.12&&r.lontane<.004,`le spalle restano dove le mette il gioco: al massimo ${(r.spalle*100).toFixed(1)} cm, oltre 6 in ${(r.lontane*1000).toFixed(1)} fotogrammi su mille`);
   assert.deepEqual(errori,[]);console.log('OK SI ALZA DAL NUOTO COME NEL VIDEO');
 }finally{await browser.close();await server.close();}

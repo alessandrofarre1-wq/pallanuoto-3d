@@ -1,4 +1,4 @@
-// CORPO LISCIO (v2.35, Ale 28/12: «Così finalmente i movimenti (tutti) saranno fluidi»). L'ultimissimo passo sul modello, dopo tutte le pose, i movimenti dei
+// CORPO LISCIO (v2.36, Ale 28/12: «Così finalmente i movimenti (tutti) saranno fluidi»). L'ultimissimo passo sul modello, dopo tutte le pose, i movimenti dei
 // video, la molla di braccia e gambe (arti-lisci.js) e le esultanze.
 // Un corpo vero ha una massa: in un sessantesimo di secondo la velocità di un pezzo può cambiare solo di poco. Qui ogni pezzo fa esattamente quello che chiede
 // il disegno finché la richiesta è possibile. Se il disegno lo sposta di colpo (un movimento che entra o esce, il gomito che cambia parte, una presa decisa
