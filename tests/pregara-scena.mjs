@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { LEGGENDE } from '../src/dati/leggende.js';
 import { postiSuDueTribune, postiTridimensionali } from '../src/grafica/posti-pubblico.js';
@@ -24,15 +24,19 @@ const squadre=Array.from({length:2},(_,idx)=>{
 // gara alla grafica: spegnere la voce non modifica le sovrimpressioni.
 const { creaScalettaPregara } = await import('../src/telecronaca/pregara.js');
 const { disegnaCartelloPregara } = await import('../src/pregara-cartelli.js');
-const datiGara = {teams: squadre.map((t,i)=>({...t,codice:['PRO','RN09'][i]})), valutazioni:[90,78]};
-const storia = {id:'prova',text:'Una curiosità che si ascolta in cuffia.',fonti:['https://www.len.eu/'],
-  storia:{data:'2009-01-03',squadre:['PRO','RN09'],ambito:'club'}};
-storia.clip={id:storia.id,text:storia.text,duration:3.1,speaker:'A'};
-const pianoConVoce = creaScalettaPregara(datiGara,{storiche:[storia]});
-assert.ok(pianoConVoce.cues.some(c=>c.fatto?.tipo==='archivio'));
+const datiGara={teams:squadre.map((t,i)=>({...t,codice:['ITA','HUN'][i]})),al:'2026-07-01',valutazioni:[90,78]};
+const {selezionaSchede}=await import('../src/telecronaca/storico.js');
+const archivio=name=>JSON.parse(readFileSync(new URL('../src/telecronaca/dati/'+name+'.json',import.meta.url),'utf8'));
+const idParigi='storico_ita_hun_parigi';
+const selezione=selezionaSchede({...datiGara,nazionali:['ITA','HUN'],
+  schedeStoriche:{schede:archivio('schede-storiche').schede.filter(s=>s.id===idParigi)},
+  audioStorico:{clips:archivio('audio-storico').clips.filter(s=>s.id===idParigi)}});
+const storia=selezione.storiche.find(s=>s.id===idParigi);
+const pianoConVoce=creaScalettaPregara(datiGara,{storiche:[{...storia,clip:selezione.clips.find(c=>c.id===idParigi)}]});
+assert.ok(pianoConVoce.cues.some(c=>c.fatto?.tipo==='archivio'&&c.parti[0].id===idParigi));
 assert.deepEqual(pianoConVoce.cartelli,creaScalettaPregara(datiGara).cartelli);
 for(const {fatto} of pianoConVoce.cartelli) {
-  assert.ok(['giocatore','risultato','calendario','classifica','forma','marcatori'].includes(fatto.tipo));
+  assert.ok(['giocatore','risultato','classifica','forma','marcatori'].includes(fatto.tipo));
   assert.ok(!Object.hasOwn(fatto,'testo'));
 }
 const box={dataset:{},replaceChildren(...figli){this.figli=figli;}};

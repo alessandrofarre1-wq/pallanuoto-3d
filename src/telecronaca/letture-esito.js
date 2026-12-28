@@ -79,5 +79,12 @@ export function dettagliDiEsito(frasi) {
       });
     }
   }
+  // L'entrata al centro resta la stessa se il tiro immediato finisce in rete.
+  // La regia può così usare la stessa registrazione dopo il gol o dopo la presa.
+  const entrata = indice.get('ed_fed_tecnica_palla_centro');
+  if (entrata) dettagli.push({
+    ...entrata, id: 'goal:' + entrata.id, clipId: entrata.id, event: 'goal',
+    requiredFacts: ['goal.confirmed', 'shot.immediateAfterCenterFeed'],
+  });
   return dettagli;
 }

@@ -1,0 +1,9 @@
+# v2.40 — I precedenti nel prepartita e i protagonisti in vasca
+Ale ha chiesto una telecronaca che racconti chi gioca, i precedenti fra le due avversarie e le prestazioni della partita in corso.
+Il prepartita dà spazio a interviste, episodi e risultati dei confronti diretti. La Carriera conserva i risultati delle stagioni concluse e rispetta la data a cui una notizia diventa disponibile.
+213 nuovi racconti integrali incisi con fal.ai durano complessivamente quasi 31 minuti. 193 seguono un giocatore preciso. Le 31 interviste sono raccontate in italiano e i 229 riferimenti sono consultabili nei Crediti.
+L’archivio comprende 626 partite fra Serie A1, Champions, Europei e Mondiali. Tutte le 176 gare di Champions hanno dati sui marcatori e 140 anche sulle parate. I nomi incerti restano senza attribuzione.
+Nelle 52 rose correnti i nomi incisi sono 819. Per 554 giocatori c’è un referto individuale, per 178 si può ascoltare un confronto su più gare e per 211 c’è un racconto personale integrale. [Copertura per squadra](../verifiche/v240/copertura-giocatori.md)
+Per ogni squadra abbiamo cercato nei referti i primi due marcatori e il portiere con più parate. Tutti i 138 posti identificabili hanno un racconto inciso. Per gli altri 18 i tabellini lasciano il dato aperto. [Nomi e criteri per le 52 rose](../verifiche/v240/protagonisti.md)
+In Recco–Hannover il racconto dei sei gol su sei tiri di Iocchi Gratta prosegue dall’ingresso al tuffo degli atleti. [Ascolta il prepartita dal gioco](../verifiche/v240/giocatore-nel-pregara.mp3)
+In diretta il nome di chi è in acqua può accompagnare gol, assist, parate, recuperi e muri. In Italia–Ungheria il cronista ha chiamato Batizi dopo il suo secondo gol. In Recco–Olympiacos la regia ha inserito il racconto di Sukno nel primo tempo. [La doppietta durante la partita](../verifiche/v240/prestazione-partita.mp3) · [L’intervista in partita](../verifiche/v240/intervista-in-partita.mp3)
