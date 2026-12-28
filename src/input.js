@@ -360,9 +360,11 @@ puntatoreTouch?.addEventListener('change',aggiornaFormatoTouch);
   if(!document.body.classList.contains('touch')) $('ruotaTesto').textContent='Allarga la finestra per giocare';
 }
 
-if(window.parent!==window&&location.origin!=='null'&&['tv','telefono'].includes(new URLSearchParams(location.search).get('schermo'))){
+const schermoCollegato = window.parent && window.parent !== window && window.location?.origin !== 'null'
+  ? new URLSearchParams(window.location?.search).get('schermo') : null;
+if (schermoCollegato === 'tv' || schermoCollegato === 'telefono') {
   import('./tv/input-gioco.js').then(({collegaInputTV})=>{
-    const televisore=new URLSearchParams(location.search).get('schermo')==='tv';
+    const televisore = schermoCollegato === 'tv';
     if(televisore)usaComando('pad');
     comandiTV=collegaInputTV({televisore,locale:primoPad,reset:resetInput,pausa:togglePause,stato:()=>{
       const rimessa=game.rimessaLaterale,effettiva=game.state==='stop'&&rimessa?.battitore&&ball.holder===rimessa.battitore;
