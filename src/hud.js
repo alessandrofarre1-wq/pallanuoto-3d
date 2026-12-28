@@ -148,26 +148,30 @@ export function updateHUD(){
     const AR=statoArcade(), arcade=!!AR&&(AR.fase==='mira'||(AR.fase==='volo'&&ball.kind==='shot'));
     const para=arcade&&AR.ruolo==='parata';
     const scegli=arcade&&game.state==='play'&&AR.fase==='mira'&&(para?!AR.tuffo:!AR.s.act);
-    const caricaRigore=scegli&&!para&&AR.carica, forza=caricaRigore?Math.round(AR.potenza*100):0;
+    const caricaRigore=scegli&&!para&&AR.inizio, forza=caricaRigore?Math.round(AR.potenza*100):0;
     document.body.classList.toggle('rigore-arcade',arcade);
+    document.body.classList.toggle('rigore-mira',scegli);
     document.body.classList.toggle('rigore-mira-tiro',scegli&&!para);
     const guida=$('guidaRigore'), barra=$('forzaRigore');
-    guida.hidden=!scegli;
+    // la frase si legge prima: durante il movimento resta solo la barra della forza, il corpo di chi tira deve vedersi tutto
+    guida.hidden=!scegli||para&&AR.inizio; guida.classList.toggle('solo-barra',caricaRigore);
     if(scegli){
-      const capo=para?'IN PORTA · 5 M':'AL TIRO · 5 M';
-      const istruzione=caricaRigore?`Forza ${forza}% · Rilascia per tirare`:guidaRigore(AR.ruolo);
+      const capo=para?'IN PORTA':'AL TIRO', istruzione=guidaRigore(AR.ruolo);
       if(guida.firstElementChild.textContent!==capo)guida.firstElementChild.textContent=capo;
       if(guida.children[1].textContent!==istruzione)guida.children[1].textContent=istruzione;
     }
-    barra.hidden=!caricaRigore;
+    barra.hidden=!caricaRigore; barra.classList.toggle('tardi',caricaRigore&&AR.tardi);
     if(barra.value!==forza)barra.value=forza;
-    const testo=arcade?(caricaRigore?`${forza}%`:'Tieni premuto'):label;
-    btn.classList.toggle('massimo',arcade?caricaRigore&&forza===100:max);
+    const testo=arcade?(caricaRigore?`${forza}%`:''):label, nome=para?'TUFFO':'TIRO', scritta=btn.querySelector('b');
+    if(scritta.textContent!==nome)scritta.textContent=nome;
+    // v2.29: in porta il tasto ha lo stesso colore del cerchio
+    btn.dataset.gambe=para&&AR.gambe?AR.gambe.fase:'';
+    btn.classList.toggle('massimo',arcade?caricaRigore&&forza===100&&!AR.tardi:max);
     btn.classList.toggle('carica-rigore',caricaRigore);
     if(caricaRigore) btn.style.setProperty('--forza-rigore',forza+'%');
     const small=btn.querySelector('small'); if(small.textContent!==testo) small.textContent=testo;
-    const stato=arcade?(caricaRigore?'Precisione fissata. Rilascia per tirare.':''):carica?(max?'Tiro pronto alla massima potenza: rilascia per tirare':'Tiro in preparazione: rilascia per tirare'):'';
-    const aria=arcade?'Rigore. Premi per fissare la precisione, tieni premuto per la forza e rilascia per tirare.':stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
+    const stato=arcade?'':carica?(max?'Tiro pronto alla massima potenza: rilascia per tirare':'Tiro in preparazione: rilascia per tirare'):'';
+    const aria=para?'Tuffo: premi quando il cerchio è verde':arcade?'Rigore: tieni premuto per la forza, rilascia quando l’anello è stretto':stato||(scelta?`Tiro: un tocco per ${scelta==='lob'?'la palombella':scelta==='schizzo'?'lo schizzo':'il colonnello'}; tieni premuto per il tiro potente e le finte`:'Tiro: tocco e rilascio per il polso; tieni premuto per preparare e fintare');
     if(btn.getAttribute('aria-label')!==aria) btn.setAttribute('aria-label',aria);
     if($('tiroStato').textContent!==stato) $('tiroStato').textContent=stato;
   }

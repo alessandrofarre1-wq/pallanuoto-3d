@@ -360,9 +360,11 @@ export function maniBassePortiere(gk){
   const t=tuffoArcade(creaAttesaPortiere(gk,fermo(gk.x,0,gk.z),{time:tempoPortieri,basse:true}));
   gk.tentativoPortiere=t; gk.tuffoArcade=null; return t;
 }
-export function tuffaPortiere(gk,[x,y,z],{dueMani:consentiDueMani=false,preparazione=0}={}){
+// v2.29: velocita = quanto spingono le gambe nel momento dello slancio, ritardo = chi parte mentre ricade, tenuta = quanto resta disteso
+export function tuffaPortiere(gk,[x,y,z],{dueMani:consentiDueMani=false,preparazione=0,velocita=1,ritardo=0,tenuta=RA.tenuta}={}){
   const precedente=gk.tentativoPortiere?.attiva?gk.tentativoPortiere:null;
-  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,time:tempoPortieri,precedente,tempi:RA.reazione,osservazioneAssorbita:preparazione}),{tuffo:true,zPartenza:gk.z});
+  const t=tuffoArcade(creaTentativoPortiere(gk,fermo(x,y,z),{probabilita:1,caso:consentiDueMani?rnd():0,consentiDueMani,time:tempoPortieri,precedente,tempi:RA.reazione,osservazioneAssorbita:preparazione}),{tuffo:true,zPartenza:gk.z,tenuta});
+  t.durataBraccio/=velocita; t.reazione+=ritardo;
   gk.tentativoPortiere=t; gk.tuffoArcade=t; return t;
 }
 function ricadutaPortiere(gk,t){
@@ -373,7 +375,7 @@ function ricadutaPortiere(gk,t){
   gk.tentativoPortiere=r; gk.tuffoArcade=r; if(ball.tentativoPortiere===t) ball.tentativoPortiere=r;
   return r;
 }
-const disteso=t=>t.tuffo&&!t.ricaduta&&tempoPortieri-t.inizioTuffo>t.reazione+t.durataBraccio+RA.tenuta;
+const disteso=t=>t.tuffo&&!t.ricaduta&&tempoPortieri-t.inizioTuffo>t.reazione+t.durataBraccio+(t.tenuta??RA.tenuta);
 let tempoPortieri=0; // avanza con la fisica, anche nel recupero dopo gol; fermo in pausa/replay
 function portiereSulTiro(dt){
   const att=ball.shooter?.team;

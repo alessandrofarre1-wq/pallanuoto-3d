@@ -216,7 +216,8 @@ export function render(dt,now){
     passMark.material.color.setHex(0xfacc15); passMark.material.opacity=1; passMark.scale.setScalar(.9);
   }
   applicaCamera(dt,arcade,AR);
-  const scegli=arcade&&game.state==='play'&&AR.fase==='mira'&&(AR.ruolo==='parata'?!AR.tuffo:!AR.s.act);
+  // v2.29: chi para vede il cerchio dal fischio all'esito, con il colore del momento in cui è partito; chi tira fino alla frustata
+  const scegli=arcade&&game.state==='play'&&(AR.ruolo==='parata'?AR.inizio:AR.fase==='mira'&&!AR.s.act);
   aggiornaMirinoRigore(scegli?AR:null);
   if(freccia.visible) aggiornaFreccia(ctrl.stamina);
   renderer.info.reset();
