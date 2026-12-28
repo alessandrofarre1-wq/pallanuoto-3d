@@ -1,0 +1,12 @@
+.tv-diretta{position:relative;width:100%;height:100%;overflow:hidden;background:#020b12;color:white;font:600 clamp(17px,2.4vmin,30px)/1.3 system-ui,sans-serif}
+.tv-diretta-vasca{display:block;width:100%;height:100%;object-fit:contain}
+.tv-diretta-tabellone,.tv-diretta-stato,.tv-diretta-audio{position:absolute;background:rgba(5,25,40,.94);border-radius:.35em;color:white}
+.tv-diretta-tabellone{top:5%;left:5%;max-width:90%;padding:.46em .8em;border-left:.18em solid #5ae1e8;font-variant-numeric:tabular-nums}
+.tv-diretta-gara{display:flex;align-items:center;gap:.7em}
+.tv-diretta-gol{white-space:nowrap;font-size:1.15em}
+.tv-diretta-tempo{display:block;color:#a8e8ec;font-size:.75em}
+.tv-diretta-stato{left:50%;top:50%;transform:translate(-50%,-50%);padding:.8em 1.2em;text-align:center;max-width:85%}
+.tv-diretta-audio{bottom:6%;right:5%;padding:.7em 1em;font:inherit;border:2px solid #86e5e9;cursor:pointer}
+.tv-diretta-audio:focus{outline:4px solid white;outline-offset:3px}
+.tv-diretta [hidden]{display:none}
+.tv-audio-locale{position:fixed;z-index:2000;font:650 clamp(16px,2.8vmin,30px)/1.3 system-ui,sans-serif}

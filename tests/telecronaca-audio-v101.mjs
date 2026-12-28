@@ -209,13 +209,17 @@ await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti de
   class AudioContext{
     constructor(){contexts++;this.currentTime=0;this.destination=destination;this.state='running';}
     resume(){}
+    createMediaStreamDestination(){
+      const traccia={pronta:true,stop(){this.pronta=false;}};
+      return {stream:{getAudioTracks:()=>[traccia]}};
+    }
     createStereoPanner(){
       return {pan:{value:0},connect(node){this.output=node;},disconnect(){this.output=null;}};
     }
     createGain(){
       const rampe=[],gain={value:1,setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v,t){this.value=v;rampe.push({valore:v,quando:t});},
         exponentialRampToValueAtTime(v){this.value=v;},setTargetAtTime(v){this.value=v;},cancelScheduledValues(){}};
-      const node={gain,rampe,connections:[],connect(n){this.connections.push(n);},disconnect(){this.connections=[];}};
+      const node={gain,rampe,connections:[],connect(n){this.connections.push(n);},disconnect(n){this.connections=n?this.connections.filter(node=>node!==n):[];}};
       gains.push(node);return node;
     }
     // niente createOscillator né createBuffer: un suono costruito dal programma qui farebbe fallire la prova
@@ -248,13 +252,21 @@ await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti de
     const [prima]=suono(()=>mixer.urtoLegno()),bus=prima.gainNode.connections[0];
     assert.notEqual(bus,destination,'anche un effetto già in corso segue la voce');
     mixer.duckDecorative(true);
-    assert.equal(bus.connections[0],destination);assert.equal(bus.gain.value,.48);
+    const master=mixer.uscitaAudio();
+    assert.deepEqual(master.connections,[destination]);assert.deepEqual(bus.connections,[master]);assert.equal(bus.gain.value,.48);
+    const tvA=mixer.apriAudioTV(),tvB=mixer.apriAudioTV();
+    assert.equal(contexts,1);assert.equal(master.connections.length,2);
+    assert.ok(!master.connections.includes(destination),'con la TV il telefono resta silenzioso');
+    tvA.chiudi();tvA.chiudi();
+    assert.ok(!tvA.traccia.pronta&&tvB.traccia.pronta);assert.equal(master.connections.length,1);
+    tvB.chiudi();assert.ok(!tvB.traccia.pronta);
+    assert.deepEqual(master.connections,[destination],'dopo l’ultima TV si torna agli altoparlanti del gioco');
     assert.deepEqual([.18,.35,.6].map(l=>file(suono(()=>mixer.whistle(l))[0])),['fischio-corto','fischio','fischio-lungo']);
     const contro=suono(()=>mixer.fischioControfallo());
     assert.deepEqual(contro.map(file),['fischio-corto','fischio'],'controfallo: due fischi');
     assert.ok(contro[1].quando-contro[0].quando>=.3,'il secondo fischio parte dopo il primo');
     for(const s of [...contro,...suono(()=>mixer.sirena())])
-      assert.equal(s.gainNode.connections[0],destination,'fischi e sirena non passano dal ducking');
+      assert.equal(s.gainNode.connections[0],master,'fischi e sirena non passano dal ducking');
     assert.equal(suono(()=>mixer.urtoAcqua(1,false)).length,0,'la palla lenta non genera un colpo');
     const urti=suono(()=>{mixer.urtoAcqua(7,false);mixer.urtoAcqua(16,true);mixer.urtoPortiere(12,'mano');mixer.urtoPortiere(12,'torace');mixer.presaPalla(12);mixer.urtoLegno(20,'traversa');});
     const [acqua,rimbalzo,mano,corpo,presa,legno]=urti;

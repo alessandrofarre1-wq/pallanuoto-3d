@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.34](docs/versioni/v234-gioca-sulla-tv.md) il browser della TV abbina il telefono con un QR o un codice. In modalità nativa la TV disegna il gioco e accetta touch remoto e gamepad. Se manca WebGL2, il telefono disegna la vasca e ne trasmette immagini e audio. Le regole di collegamento sono in [App](docs/regole/app.md).
+
 Nella [v2.32](docs/versioni/v232-identita-giocatori.md) gli atleti hanno lineamenti, iridi, sopracciglia e muscolatura individuali. Nei centroboa il busto tende a essere più compatto anche in vita e sui fianchi. Il profilo rimane stabile in acqua, in panchina, in replay e fra club e nazionale. Altezza, peso e dettagli documentati vengono dalle rose.
 
 Nella [v2.30](docs/versioni/v230-pregara-e-intervallo.md) nel riscaldamento si vedono palleggi e tiro in elevazione all’incrocio. Nella sfilata tutti indossano l’accappatoio con la calottina e le mani accompagnano il passo. Dietro l’arbitro tre ufficiali siedono al tavolo. Sugli spalti si riconoscono i colori delle due squadre. I segni regolamentari sono dipinti sul bordo. La camera resta dal lato vasca durante l’incrocio. La TV inquadra entrambe le porte dal conto alla rovescia alla prima presa. La Regia dinamica stringe sui due nuotatori e riapre dopo la conquista. A fine tempo la frase in onda termina prima della pausa.

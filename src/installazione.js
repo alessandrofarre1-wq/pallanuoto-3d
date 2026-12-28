@@ -26,6 +26,8 @@ export function attivaInstallazione({finestra=window, doc=document, nav=navigato
   const autonoma = () => dallaHome() ||
     (schermoIntero.matches && !doc.fullscreenElement && !doc.webkitFullscreenElement);
   const sistema = sistemaMobile(nav);
+  const televisione = finestra.parent && finestra.parent !== finestra &&
+    ['tv','telefono'].includes(new URLSearchParams(finestra.location?.search).get('schermo'));
   let proposta = null, installata = false, inCorso = false;
   let attesaFinita = false, memoria = null, provenienza = null, fuoco = null;
   let verificaInCorso = false, timerVerifica;
@@ -75,7 +77,7 @@ export function attivaInstallazione({finestra=window, doc=document, nav=navigato
   }
   function valuta() {
     if (provenienza === 'home' && (!inHome() || autonoma() || installata)) chiudi(false);
-    if (!sistema || memoria || !attesaFinita || verificaInCorso || doc.hidden || autonoma() || installata || !inHome() ||
+    if (televisione || !sistema || memoria || !attesaFinita || verificaInCorso || doc.hidden || autonoma() || installata || !inHome() ||
         doc.querySelector('dialog[open]')) return;
     apri('home');
   }

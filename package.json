@@ -1,12 +1,13 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.32.0",
+  "version": "2.34.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "tv": "node tests/pad-video.mjs && node tests/controller-tv.mjs && node tests/tv-input.mjs && node tests/tv-collegamento.mjs && node tests/tv-video.mjs",
     "lint": "eslint src tests strumenti",
     "prove": "node tests/prove.mjs",
     "comandi-interfaccia": "node tests/comandi-interfaccia.mjs",
@@ -281,6 +282,8 @@
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
+    "peerjs": "^1.5.5",
+    "qrcode": "^1.5.4",
     "three": "^0.187.0"
   },
   "devDependencies": {
@@ -290,6 +293,7 @@
     "eslint": "^9.39.5",
     "globals": "^17.14.0",
     "meshoptimizer": "^1.3.0",
+    "peer": "^1.0.2",
     "playwright": "^1.63.0",
     "vite": "^8.3.8"
   }

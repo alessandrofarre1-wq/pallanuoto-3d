@@ -1,0 +1,4 @@
+.controllo-tv :is(.vista,dialog,#registro,#replayOverlay,#pregaraTV) :focus{
+  outline:3px solid #ffe376;outline-offset:-3px;box-shadow:0 0 0 2px #09202c;
+}
+.controllo-tv [data-tv-regola]:focus{outline-color:#65f3ee}
