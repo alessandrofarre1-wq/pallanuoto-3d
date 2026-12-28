@@ -40,7 +40,7 @@ try{
         q.push({i,stato:s.stato,mix:s.mix,peso:s.peso,f:s.f,vola:B.state==='flight',ha:B.holder===a2?2:B.holder===a1?1:0,busto:Math.asin(busto.y/busto.length())*57.3,alta:mani[alto].y,bassa:mani[1-alto].y,parte:Math.sign(mani[alto].z-mani[1-alto].z)*verso,
           spalla:Math.min(...lui.map(p=>p.distanceTo(mani[1-alto]))),fianco:Math.asin((spalle[alto].y-spalle[1-alto].y)/spalle[0].distanceTo(spalle[1]))*57.3,anche:Math.asin((coscia[alto].y-coscia[1-alto].y)/coscia[0].distanceTo(coscia[1]))*57.3,
           ginocchia:Math.min(...[0,1].map(k=>angolo(coscia[k],gamba[k],piedi[k]))),pancia:Math.min(...[0,1].map(k=>angolo(c,coscia[k],gamba[k]))),piedi:Math.max(...piedi.map(p=>p.y)),braccia,avanti:Math.abs(c.x-x),testa:Math.min(...['D','S'].map(l=>fra(pos(A,'testa').add(new V3(0,.06,0)),tratto(O,l)))),
-          palla:Math.min(...mani.map(m=>m.distanceTo(palla))),lontana:Math.hypot(B.x-x,B.z-z),passo:prima?Math.max(...punti.map((p,k)=>p.distanceTo(prima[k]))):0,
+          collo:pos(O,'testa').y,palla:Math.min(...mani.map(m=>m.distanceTo(palla))),lontana:Math.hypot(B.x-x,B.z-z),passo:prima?Math.max(...punti.map((p,k)=>p.distanceTo(prima[k]))):0,
           fuori:Gi.fuoriGiunture(Gi.misuraGiunture(Gi.leggiCorpo(d.mesh.corpo))).map(f=>f.quale+' '+f.oltre)});
         prima=punti;
       }
@@ -64,11 +64,12 @@ for(const [scena,nome,q] of r){
       assert.ok(min(l,e=>e.alta)>.3&&min(l,e=>e.parte)===1,`${nome}, ${n}: il braccio alto è quello dalla parte della palla: ${cm(min(l,e=>e.alta))} cm`);
       assert.ok(max(l,e=>e.bassa)<.15&&max(l,e=>e.spalla)<.4,`${nome}, ${n}: l'altra mano resta su di lui, fra spalla e braccio: a ${cm(max(l,e=>e.spalla))} cm`);
       assert.ok(max(l,e=>e.busto)<50&&min(l,e=>(e.fianco+e.anche)/2)>8,`${nome}, ${n}: disteso con le anche girate verso la palla: ${min(l,e=>(e.fianco+e.anche)/2).toFixed(0)} gradi`);
+      assert.ok(min(l,e=>e.collo)>.05,`${nome}, ${n}: la testa resta fuori dall'acqua: ${cm(min(l,e=>e.collo))} cm`);
       assert.ok(min(l,e=>e.braccia)>.12,`${nome}, ${n}: le braccia non entrano in quelle dell'avversario: ${cm(min(l,e=>e.braccia))} cm`);
     }
     // passa dall'altra parte raccogliendo le ginocchia verso la pancia
     const raccolte=min(passa,e=>e.pancia),distese=prima.reduce((s,e)=>s+e.pancia,0)/prima.length;assert.ok(raccolte<distese-20,`${nome}: passa con le ginocchia vicine alla pancia: ${raccolte.toFixed(0)} gradi contro ${distese.toFixed(0)}`);
-    esiti.push(`${nome}: mano ${cm(min(prima,e=>e.alta))} e ${cm(min(dopo,e=>e.alta))} cm, anche girate di ${min(prima,e=>(e.fianco+e.anche)/2).toFixed(0)}, passa a ${raccolte.toFixed(0)} gradi, passo più lungo ${cm(scatto)} cm`);
+    esiti.push(`${nome}: mano ${cm(min(prima,e=>e.alta))} e ${cm(min(dopo,e=>e.alta))} cm, anche girate di ${min(prima,e=>(e.fianco+e.anche)/2).toFixed(0)}, collo a ${cm(min([...prima,...dopo],e=>e.collo))} cm dall'acqua, passa a ${raccolte.toFixed(0)} gradi, passo più lungo ${cm(scatto)} cm`);
   }else{
     assert.ok(q.at(-1).ha===2,`${nome}: il passaggio arriva lo stesso al compagno, è solo disegno`);
     const vola=q.filter(e=>e.stato==='salta');if(scena==='chiuso'){assert.equal(vola.length,0,`${nome}: con un altro davanti non salta`);continue;}
