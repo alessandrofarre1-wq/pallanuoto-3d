@@ -9,7 +9,17 @@ const eventTypes = event => [...new Set([event.type, ...(Array.isArray(event.alt
 
 const momentiDecisivi = new Set(['shot', 'goal', 'save', 'block', 'post', 'crossbar', 'ordinary_foul', 'offensive_foul',
   'exclusion', 'simultaneous_exclusions', 'second_personal_foul', 'third_personal_foul', 'player_returned',
-  'penalty_awarded', 'penalty_goal', 'penalty_saved', 'shootout_goal', 'shootout_save']);
+  'penalty_awarded', 'penalty_goal', 'penalty_saved', 'shootout_goal', 'shootout_save', 'shot_wide']);
+
+// Il palo e la traversa condividono la stessa lettura «legno». Un cognome
+// appena sentito su uno dei due lascia spazio alla descrizione del successivo.
+function famigliaEsitoNominale(type) {
+  if (isGoalEvent({ type })) return 'goal';
+  if (['post', 'crossbar'].includes(type)) return 'legno';
+  if (['exclusion', 'second_personal_foul'].includes(type)) return 'exclusion';
+  if (['shot_wide', 'save', 'penalty_saved', 'shootout_save'].includes(type)) return type;
+  return null;
+}
 
 // Temi che rimangono identici passando dal rilascio all’esito nella
 // stessa catena. «Gol sulla ribattuta» resta invece una notizia nuova.
@@ -278,12 +288,13 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
       }
     }
     let rilievo = Math.max(...pool.map(c => priorita(c.phrase)));
-    if (decisivo && rilievo < 3 && (types.includes('goal') || event.type === 'save')) {
-      const rete = types.includes('goal');
+    const rete = types.includes('goal');
+    const gruppoEsito = rete ? 'goal' : famigliaEsitoNominale(event.type);
+    if (decisivo && rilievo < 3 && gruppoEsito) {
       const nominali = pool.filter(c => c.phrase.kind === 'azione_con_nome');
       if (nominali.length) {
         const precedenti = history.filter(h => h.speaker === 'play_by_play'
-          && (rete ? isGoalEvent({type:h.eventType}) : h.eventType === 'save')).slice(-2);
+          && famigliaEsitoNominale(h.eventType) === gruppoEsito).slice(-2);
         // Il primo esito può spendere la voce sul protagonista oppure sul
         // gesto. Dopo due esiti senza nome si identifica chi ha concluso
         // l’azione, purché non sia prioritario un gol decisivo o personale.

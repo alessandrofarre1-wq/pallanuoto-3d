@@ -50,6 +50,13 @@ function indexedFixture(){
                 get(key){
                   const req={};tx.operations.push({request:req,run:data=>structuredClone(data.get(name).get(key))});return req;
                 },
+                getAllKeys(){
+                  const req={};tx.operations.push({request:req,run:data=>[...data.get(name).keys()]});return req;
+                },
+                delete(key){
+                  assert.equal(mode,'readwrite');
+                  const req={};tx.operations.push({request:req,run:data=>data.get(name).delete(key)});return req;
+                },
                 put(record){
                   assert.equal(mode,'readwrite');
                   const req={};tx.operations.push({request:req,run:data=>{
@@ -104,6 +111,32 @@ await check('put concorrenti condividono il tetto e non sovrascrivono i conteggi
   assert.deepEqual(await Promise.all([a.put('a',new ArrayBuffer(4)),b.put('b',new ArrayBuffer(4)),a.put('c',new ArrayBuffer(4))]),[true,true,false]);
   assert.deepEqual(await b.stats(),{bytes:8,clips:2,maxBytes:10});assert.equal(await a.get('c'),null);
   a.close();b.close();
+});
+
+await check('cambio rosa recupera spazio solo dai file precedenti e conserva i comuni',async()=>{
+  const f=indexedFixture(),store=createCommentaryAudioStore({indexedDB:f.indexedDB,maxBytes:12});
+  for(const key of ['comune','vecchio','storico'])assert.equal(await store.put(key,new ArrayBuffer(4)),true);
+  const conserva=()=>new Set(['comune','nuovo']);
+  f.failNextWrite(); // il tetto fisico interrompe il primo tentativo, il secondo è atomico.
+  assert.equal(await store.put('nuovo',new ArrayBuffer(5),conserva),true);
+  assert.deepEqual(await store.stats(),{bytes:9,clips:2,maxBytes:12});
+  assert.equal((await store.get('comune')).byteLength,4);assert.equal((await store.get('nuovo')).byteLength,5);
+  assert.equal(await store.get('vecchio'),null);assert.equal(await store.get('storico'),null);
+  assert.equal(await store.put('altro',new ArrayBuffer(5),conserva),false,'la rosa attiva resta intatta');
+  store.close();
+});
+
+await check('una quota browser inferiore al budget libera soltanto i file inattivi',async()=>{
+  const f=indexedFixture(),store=createCommentaryAudioStore({indexedDB:f.indexedDB,maxBytes:64});
+  await store.put('precedente',new ArrayBuffer(6));await store.put('in-campo',new ArrayBuffer(4));
+  f.failNextWrite();
+  const proteggi=()=>new Set(['in-campo','punteggio']);
+  assert.equal(await store.put('punteggio',new ArrayBuffer(2),proteggi),true);
+  assert.deepEqual(await store.stats(),{bytes:6,clips:2,maxBytes:64});
+  assert.equal(await store.get('precedente'),null);assert.equal((await store.get('in-campo')).byteLength,4);
+  f.failNextWrite();
+  await assert.rejects(store.put('altro',new ArrayBuffer(8),proteggi),{name:'QuotaExceededError'});
+  assert.deepEqual(await store.stats(),{bytes:6,clips:2,maxBytes:64});store.close();
 });
 
 await check('quota abortisce insieme corpo e metadati, poi si può riprovare',async()=>{

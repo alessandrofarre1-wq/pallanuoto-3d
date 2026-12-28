@@ -1,3 +1,7 @@
+## v2.28 — Conteggio delle battute pronunciate in partita
+
+La v2.22 pubblicava sia la disponibilità degli MP3 sia il numero di frasi componibili. Per verificare la quantità di battute richieste da Ale ora si contano i testi autonomi diversi che la regia può selezionare fuori dai replay. Le misure conservano anche i conteggi delle singole registrazioni e delle chiamate effettivamente ascoltate. [Verifica](verifiche/v225/README.md).
+
 ## v2.27 — Dopo la finta il tiro passava sopra il braccio del difensore
 
 - Fino alla v2.26 il tiro dopo le finte partiva dallo stesso punto di quello senza finte, sopra la spalla. Dal video mandato da Ale («serie di finte e tiro a rimbalzo»): con un uomo davanti il braccio gira largo e basso attorno al suo e la palla rimbalza (`AGGIRA`).

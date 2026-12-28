@@ -23,21 +23,25 @@ function localAsset(path,baseURL){
 /**
  * Ogni parte è una registrazione esatta del manifest nella voce richiesta.
  * duck(active) attenua soltanto gli effetti decorativi. Non deve cambiare la voce.
- * prepare({signal}?) è l'unico percorso di rete; l'UI lo chiama dopo
+ * prepare() e preparaClip() caricano i file dopo
  * initAudio() nel gesto esplicito. Non tenta autonomamente resume()/unlock.
  */
 export function createCommentaryAudio({
   getContext=()=>null,manifest={version:1,clips:[]},volume=0.8,onDebug,
   fetcher=(...args)=>globalThis.fetch(...args),duck=()=>{},
   maxDecodedBytes=MAX_DECODED_BYTES,prepareTimeoutMs=45000,
-  rotatingCache=false,maxEncodedBytes=MAX_ENCODED_BYTES,encodedStore,
+  rotatingCache=false,differitiPerPunteggio,maxEncodedBytes=MAX_ENCODED_BYTES,encodedStore,
   baseURL=globalThis.document?.baseURI||globalThis.location?.href||'http://localhost/',
 }={}){
   const clips=new Map(),cache=new Map(),failures=new Map(),encoded=new Map(),warming=new Map(),localKeys=new Set();
+  const differiti=new Set(), richiesti=new Set();
   const ownsStore=encodedStore===undefined;
   const store=rotatingCache?(ownsStore?createCommentaryAudioStore():encodedStore):null;
   for(const entry of manifest.clips||[]){
-    if(entry&&typeof entry.text==='string'&&entry.text&&typeof entry.speaker==='string'&&entry.speaker&&!clips.has(keyOf(entry))) clips.set(keyOf(entry),Object.freeze({...entry}));
+    if(entry&&typeof entry.text==='string'&&entry.text&&typeof entry.speaker==='string'&&entry.speaker&&!clips.has(keyOf(entry))){
+      const key=keyOf(entry); clips.set(key,Object.freeze({...entry}));
+      if(rotatingCache&&differitiPerPunteggio?.has(entry.id))differiti.add(key);
+    }
   }
   const budget=Math.min(MAX_DECODED_BYTES,Number.isFinite(maxDecodedBytes)?Math.max(0,maxDecodedBytes):MAX_DECODED_BYTES);
   const encodedBudget=Math.min(MAX_ENCODED_BYTES,Number.isFinite(maxEncodedBytes)?Math.max(0,maxEncodedBytes):MAX_ENCODED_BYTES);
@@ -62,11 +66,12 @@ export function createCommentaryAudio({
       for(const key of encoded.keys())if(!localKeys.has(key))availableClips++;
       for(const key of cache.keys())if(!localKeys.has(key)&&!encoded.has(key))availableClips++;
     }
-    return {...counts,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,
+    const scheduledClips=clips.size-differiti.size+richiesti.size;
+    return {...counts,scheduledClips,deferredClips:differiti.size,prepared,preparing:!!preparing,disposed,volume:gainLevel,decodedBytes,maxDecodedBytes:budget,
       peakDecodedBytes,peakReservedDecodedBytes,reservedDecodedBytes,
       rotatingCache:!!rotatingCache,encodedBytes,maxEncodedBytes:encodedBudget,decodeInputBytes,encodedInputBytes,peakEncodedBytes,
       availableClips,warming:warming.size,persistentClips:localKeys.size,persistentBytes,persistentStoredClips,
-      maxPersistentBytes:persistentBudget,storeStatus,complete:prepared&&failures.size===0&&availableClips===clips.size,
+      maxPersistentBytes:persistentBudget,storeStatus,complete:prepared&&failures.size===0&&availableClips===scheduledClips,
       cachedClips:cache.size,manifestClips:clips.size,decodeSampleRate:decoder?.sampleRate??null,activeSources:active?1:0};
   }
   function context(){ try{ return getContext(); }catch(e){ return null; } }
@@ -96,7 +101,7 @@ export function createCommentaryAudio({
   function clearRotating(reason){
     cacheEpoch++;
     for(const job of warming.values())settleWarm(job,false);
-    decodeQueue=[];encoded.clear();encodedBytes=0;largestEncodedBytes=0;localKeys.clear();
+    decodeQueue=[];richiesti.clear();encoded.clear();encodedBytes=0;largestEncodedBytes=0;localKeys.clear();
     cache.clear();decodedBytes=0;prepared=false;
     debug('cache-cleared',{reason});
   }
@@ -134,15 +139,18 @@ export function createCommentaryAudio({
     });
     return Promise.race([Promise.resolve().then(run),deadline]).finally(()=>clearTimeout(timer));
   }
+  let aperturaArchivio;
   async function openStore(check){
-    if(!store||storeReady)return;
+    if(!store||storeReady||storeStatus==='unavailable')return;
     try{
-      const info=await storeCall(()=>store.open());check();
+      aperturaArchivio??=storeCall(()=>store.open());
+      const info=await aperturaArchivio;check();
+      if(storeReady)return;
       persistentBytes=Number.isFinite(info?.bytes)?info.bytes:0;
       persistentStoredClips=Number.isFinite(info?.clips)?info.clips:0;
       persistentBudget=Math.min(MAX_PERSISTENT_AUDIO_BYTES,Number.isFinite(info?.maxBytes)?info.maxBytes:MAX_PERSISTENT_AUDIO_BYTES);
       storeReady=true;storeWritable=true;storeStatus='available';
-    }catch(error){check();storeStatus='unavailable';counts.persistentErrors++;debug('persistent-unavailable',{reason:error.message});}
+    }catch(error){check();if(storeStatus!=='unavailable'){storeStatus='unavailable';counts.persistentErrors++;debug('persistent-unavailable',{reason:error.message});}}
   }
   // La lettura dei corpi fetch/IndexedDB è seriale. Le quattro richieste HTTP
   // restano parallele, ma non creano quattro nuovi ArrayBuffer nella RAM.
@@ -184,9 +192,20 @@ export function createCommentaryAudio({
   async function writeLocal(key,clip,bytes,check){
     if(!storeWritable)return;
     try{
-      const saved=await storeCall(()=>store.put(identity(clip),bytes));check();
+      let riordino=false;
+      const conserva=()=>{
+        riordino=true;
+        const protette=new Set();
+        for(const [id,file] of clips)if(!differiti.has(id)||richiesti.has(id)||localKeys.has(id))protette.add(identity(file));
+        return protette;
+      };
+      const saved=await storeCall(()=>store.put(identity(clip),bytes,conserva));check();
       if(saved){localKeys.add(key);persistentBytes+=bytes.byteLength;persistentStoredClips++;}
       else{storeWritable=false;storeStatus='capacity';debug('persistent-capacity',{clipId:clip.id});}
+      if(riordino){
+        const info=await storeCall(()=>store.stats());check();
+        persistentBytes=info.bytes;persistentStoredClips=info.clips;
+      }
     }catch(error){check();storeWritable=false;storeError(error);}
   }
   async function decodeWarm(job){
@@ -412,7 +431,7 @@ export function createCommentaryAudio({
   }
   // L’introduzione può chiedere alcune registrazioni locali aggiuntive, nella
   // stessa coda di decodifica della diretta e dentro lo stesso limite di 24 MiB.
-  async function preparaClip(clip,{signal}={}){
+  async function preparaClip(clip,{signal,soloLocale=false,decodifica=true}={}){
     if(disposed||signal?.aborted)return false;
     if(!rotatingCache||!clip?.id||!clip?.speaker||!clip?.text||!(clip.duration>0)||!(clip.bytes>0))return false;
     const url=localAsset(clip.url,baseURL),key=keyOf(clip),known=clips.get(key);
@@ -422,13 +441,17 @@ export function createCommentaryAudio({
     const controller=new AbortController(),abort=()=>controller.abort();
     const check=()=>{if(disposed||controller.signal.aborted)throw audioError('prepare-aborted','AbortError');};
     signal?.addEventListener('abort',abort,{once:true});
-    const timer=setTimeout(abort,Math.min(timeout,3500));
+    // Il tap ha una scadenza breve; il prefetch del punteggio può attendere anche IndexedDB e la coda delle altre clip.
+    const timer=setTimeout(abort,decodifica?Math.min(timeout,3500):timeout);
     try{
+      if(differiti.has(key) && !soloLocale)richiesti.add(key);
       if(!available(key)){
+        if(!storeReady && (soloLocale || !decodifica))await openStore(check);
         let present=false;
         try{present=await readLocal(key,clip,check);}catch(error){check();storeError(error);}
         check();
         if(!present){
+          if(soloLocale)return false;
           counts.downloads++;
           const response=await fetcher(url.href,{signal:controller.signal,credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'force-cache'});
           check();
@@ -437,9 +460,13 @@ export function createCommentaryAudio({
         }
       }
       check();failures.delete(key);
-      return warmOne({...clip,priority:110});
+      if(differiti.has(key))richiesti.add(key);
+      return decodifica?warmOne({...clip,priority:110}):true;
     }catch(error){if(!signal?.aborted&&!disposed)debug('prepare-clip-error',{clipId:clip.id,reason:error.message});return false;}
-    finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+    finally{
+      if(differiti.has(key)&&!available(key))richiesti.delete(key);
+      clearTimeout(timer);signal?.removeEventListener('abort',abort);
+    }
   }
   function prepare({signal}={}){
     if(disposed) return Promise.reject(audioError('disposed'));
@@ -510,7 +537,7 @@ export function createCommentaryAudio({
         const openTimer=setTimeout(expire,timeout);
         try{await openStore(check);}finally{clearTimeout(openTimer);}
         check();
-        const entries=[...clips];let cursor=0;
+        const entries=[...clips].filter(([key])=>!differiti.has(key));let cursor=0;
         await Promise.all(Array.from({length:Math.min(4,entries.length)},async()=>{
           while(cursor<entries.length){const entry=entries[cursor++];await load(entry);}
         }));

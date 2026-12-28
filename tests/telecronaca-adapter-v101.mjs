@@ -156,6 +156,46 @@ check('un dato di punteggio mancante o un gol perso non diventano uno zero pronu
   f.teams[0].score=3;
   assert.deepEqual(numeriSulGol(segna(f,1)),[]);
 });
+check('i lettori precedenti al flag possono attestare il risultato soltanto con due interi validi',f=>{
+  let numeri=[2,4], avviso;
+  const eventi=[];
+  const vecchio=createCommentaryAdapter({now:()=>4000,
+    readState:()=>{
+      const snapshot={...f.context,score:numeri.slice(),state:'play',phase:'live',gameTime:20};
+      delete snapshot.regulationScoreKnown;return snapshot;
+    },
+    onEvent:e=>eventi.push(e),subscribeAnnouncements:cb=>{avviso=cb;return()=>{};}});
+  try {
+    const segnaInCasa=()=>avviso('gol','Gol',{titolo:'Gol',p:f.teams[0].players[1],squadra:f.teams[0]});
+    numeri=[3,4];segnaInCasa();
+    assert.equal(eventi.at(-1).type,'deficit_reduced');
+    assert.deepEqual(numeriSulGol(eventi.at(-1)),['score.afterForScorer.3-4']);
+    numeri=[3,NaN];vecchio.poll();
+    numeri=[4,4];segnaInCasa();
+    assert.deepEqual(numeriSulGol(eventi.at(-1)),[]);
+  } finally {vecchio.dispose();}
+});
+check('ripresa sul 6-4: solo il nuovo gol osservato permette di leggere il 6-5',f=>{
+  f.game.time=60;f.game.state='play';f.teams[0].score=6;f.teams[1].score=4;f.generation=2;f.adapter.poll();
+  assert.equal(f.events.length,0);
+  const gol=segna(f,1);
+  assert.deepEqual(numeriSulGol(gol),['score.afterForScorer.5-6']);
+  assert.ok(gol.facts.includes('score.teamStillTrailingBySmallerMargin'));
+  assert.equal(gol.facts.includes('full_history'),false);
+  assert.equal(gol.facts.some(f=>f.startsWith('history.')),false);
+  f.native('gol','Gol',f.teams[1].players[1]); // Notifica duplicata, punteggio fermo.
+  assert.deepEqual(numeriSulGol(f.events.at(-1)),[]);
+});
+check('il primo tabellone mancante blocca la lettura; due osservazioni valide la ripristinano',f=>{
+  f.teams[0].score=undefined;f.generation=2;f.adapter.poll();
+  f.teams[0].score=3;f.teams[1].score=2;
+  const incompleto=segna(f,1);
+  assert.deepEqual(numeriSulGol(incompleto),[]);
+  assert.deepEqual(numeriSulGol(segna(f,1)),['score.afterForScorer.4-3']);
+  f.teams[0].score=undefined;f.adapter.poll();
+  f.teams[0].score=3;f.adapter.poll();
+  assert.deepEqual(numeriSulGol(segna(f,0)),['score.afterForScorer.4-4']);
+});
 check('dal doppio svantaggio al pari e al sorpasso anche fra due periodi',f=>{
   assert(!segna(f,1).facts.includes(sorpasso)); // 0–1, primo vantaggio
   segna(f,1);segna(f,0);segna(f,1);segna(f,0);
@@ -179,7 +219,9 @@ for(const motivo of ['ripresa a partita iniziata','gol mancato']){
     else{f.teams[1].score++;f.adapter.poll();}
     segna(f,0);const pari=segna(f,0),avanti=segna(f,0);
     assert(!pari.facts.includes(rimonta)&&!avanti.facts.includes(sorpasso)&&!avanti.facts.includes('full_history'));
-    assert.deepEqual(numeriSulGol(avanti),[]);
+    assert.deepEqual(numeriSulGol(pari),['score.afterForScorer.2-2']);
+    assert.deepEqual(numeriSulGol(avanti),['score.afterForScorer.3-2']);
+    for (const e of [pari,avanti]) assert.equal(e.facts.some(f => f.startsWith('history.')), false);
   });
 }
 check('replay condivide catena gol e fine gara lo aspetta',f=>{

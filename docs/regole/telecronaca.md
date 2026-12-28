@@ -3,6 +3,8 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+Il nome del tiratore sul legno o sul tiro fuori richiede la stessa conclusione e il protagonista identificato. Presa, respinta, rigore di gioco e rigore della serie usano la lettura del portiere pertinente. Le letture di squadra vengono caricate per le due rose della partita. Il conteggio dei testi autonomi fuori replay e la verifica nel mix registrato sono descritti [nel rapporto di verifica audio della PR #207](../verifiche/v225/README.md).
+
 Nell’ultimo minuto punto a punto si accorciano insieme le attese del passaggio e delle frasi della stessa famiglia. Le registrazioni già partite possono terminare prima della prossima chiamata.
 
 ## Primo ascolto e azioni decisive
