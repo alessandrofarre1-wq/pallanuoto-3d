@@ -34,7 +34,7 @@ import { applicaIndietro } from './indietro-vista.js';
 import { fiancoVista, pesoSulFianco, saleDalFianco } from './scivolo-vista.js';
 import { lisciaArti, ARTI_LISCI } from './arti-lisci.js';
 import { CORPO_LISCIO, lisciaCorpo } from './corpo-liscio.js';
-import { MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, accompagnaPalla, applicaPallaVideo, giroProtezione, gambeSotto } from './palla-video.js';
+import { AFFONDO_VIDEO, MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, accompagnaPalla, applicaPallaVideo, giroProtezione, gambeSotto } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { MANO_SOPRA, VARIANTI_FINTA, gambeRanaVista, varianteFinta } from './finta-varianti-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
@@ -778,9 +778,10 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   // v2.41: disteso sull'avversario che ha davanti (PRESSA_VIDEO); si raddrizza quando lui carica o tira e quando il gioco gli alza un braccio
   const minaccia=p.guardiaVista?.w>0||!!o?.fiancoV||!!o&&(o.charging||!!(o.act&&!o.act.done&&o.act.kind!=='pass'))||Math.max(J.hR[1]-J.sR[1],J.hL[1]-J.sL[1])>=PRESSA.mura;
   const disteso=!!o&&!minaccia&&Math.abs(verso)<PRESSA.davanti[su?.disteso>.5?1:0];
-  if(disteso){ if(!(p.fintaC>game.time)) mani[0]=1; mani[1]=1; }
+  const affondo=disteso&&ball.holder===o&&p.fintaC>game.time?p.fintaC:0;      // v2.42: prova a rubarla: l'affondo del video (AFFONDO_VIDEO) al posto della mano del gioco
+  if(disteso){ mani[0]=affondo&&!(su?.disteso>.5)?0:1; mani[1]=1; }
   if(o?.fiancoV) mani[0]=mani[1]=0;      // si spinge via di fianco: le mani lo lasciano subito, se no gli restano davanti mentre passa
-  return {lontano:!o&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia,via:!!o?.fiancoV,suo:!!o&&ball.holder===o,braccio:o?(braccioMuro(p,o)==='S'?1:-1):0};
+  return {lontano:!o&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia,via:!!o?.fiancoV,affondo,palla:o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null,suo:!!o&&ball.holder===o,braccio:o?(braccioMuro(p,o)==='S'?1:-1):0};
 }
 // v1.96: la palla che va dalla mano all'acqua davanti alla testa quando chi la tiene parte a nuoto (RIPARTE_MANO).
 function portaDavanti(p,V,T,gestoVista,hold,e,dt){
@@ -804,6 +805,8 @@ function portaDavanti(p,V,T,gestoVista,hold,e,dt){
 // alza il braccio per tirare al volo solo se la palla arriva alla mano: quella che scende sull'acqua il computer non la tira mai di prima (regole.js)
 const attendeAlVolo=p=>preparaPrimaIntenzione(p)&&(!ball.sullAcqua||!!p.voloPronto);
 const calmoPerRaccogliere=p=>Math.hypot(p.vx||0,p.vz||0)<RACCOGLIE_VIDEO.calmo&&!diSpalle(p);
+// v2.42: chi si è buttato sulla palla ricade con il petto sull'acqua, davanti a sé
+function schizzoAffondo(p,R){ const s=R.corpo?.pallaVideo; if(s&&s.affondo>=AFFONDO_VIDEO.schizzo&&!s.schizzo){ s.schizzo=true; if(s.disteso>.5) evento('ricaduta',p.x+p.fx*.45,0,p.z+p.fz*.45,.5); } }
 function azioneVideo(p,T,J,atto,altro,dt){
   const tieneLui=ball.holder===p, rp=ball.raccordoPresa;
   const fuori=altro||p.excluded||p.uscendo||game.penalty===p||T.gestoRigore||p.lottaVivaW>0||p.pesca||T.pallaInAcqua||diSpalle(p);
@@ -1543,7 +1546,7 @@ export function updateRig(p,dt,t){
     if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria,prepara:preparaPortiere(p)});
     if(p.rilancioVista){ const s=p.rilancioVista; gestoRilancio(R,p,T.manoS,RILANCIO_PORTIERE.gesto,braccioRilancio(p,dt),liberoRilancio(p,dt),s.dx,s.dz); }      // v2.17: braccio indietro con la palla, mano libera avanti
-    else { applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
+    else { applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); schizzoAffondo(p,R); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
       applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0});      // v1.98: il centroboa seduto e il marcatore di fianco
       gambeRanaVista(R,T);      // v2.10: gambata a rana nella finta fatta con l'addome
       if(p.scivoloDietro||p.scivoloV)applicaIndietro(R,p,T,Jv,dt,nuovaVista); }      // v2.11: scivolamento all'indietro con la palla protetta (indietro-vista.js)

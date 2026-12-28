@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.42 — L’affondo per rubare la palla](versioni/v242-affondo.md).
 - [v2.41 — Chi difende sta disteso sull’uomo](versioni/v241-difesa-distesa.md).
 - [v2.40 — I precedenti nel prepartita e i protagonisti in vasca](versioni/v240-precedenti-e-protagonisti.md).
 - [v2.39 — Partita dal telefono e selezione del gamepad sulla TV](versioni/v239-partita-dal-telefono.md).
