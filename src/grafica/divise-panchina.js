@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { atlanteSopracciglia, caricaSopracciglia } from './sopracciglia.js';
+import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
 import { formaAtletaGLSL } from './forma-atleta.js';
+import { ciocchePanchina, luceCapelli } from './ciocche-atleta.js';
 import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
 
 // Panchina e presentazione vestono lo stesso tessuto fal.ai. Il GLB e le
@@ -19,7 +20,7 @@ let atletaPanchina;
 export function caricaAtletaPanchina() {
   atletaPanchina ??= Promise.all([
     new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'modelli/panchina-atleta.glb?anatomia=1'),
-    caricaSopracciglia(),
+    caricaTrameVolto(),
   ]).then(([atleta])=>atleta).catch(errore=>{
     atletaPanchina=null;
     console.warn('Caricamento atleta in panchina',errore);
@@ -87,7 +88,7 @@ export function creaDivisePanchina(atleta,bandiere) {
   for(const [dettaglio,nome] of [['vicina','vicino'],['lontana','lontano']]){
     const giocatore=atleta.scene.getObjectByName('atleta_'+nome);
     const veste=atleta.scene.getObjectByName('veste_'+dettaglio);
-    const corpo=superficie(giocatore,false);
+    const corpo=mergeGeometries([superficie(giocatore,false),ciocchePanchina(giocatore,dettaglio==='lontana')]);
     // Stesso atleta dalla calotta ai piedi e stessi morph. Si aggiunge solo
     // il tessuto (cintura, maniche e bavero) dopo l'ultimo indice del corpo.
     modelli[dettaglio]={
@@ -112,6 +113,7 @@ export function creaDivisePanchina(atleta,bandiere) {
     const calotta={value:new THREE.Color()},inchiostro={value:new THREE.Color()};
     const stoffa=modelli[dettaglio].stoffa;
     const basiViso=new Float32Array(5*9),basiBusto=new Float32Array(5*9);
+    const ciocche=new Float32Array(5);
     const sopracciglia=new Float32Array(5*2), tinteSopracciglia=new Float32Array(5*3), fisici=new Float32Array(5*3);
     // Le sei orientazioni sono note. Si interpolano una volta per riserva e
     // per fotogramma, così anche nel primo piano ogni vertice usa solo due basi.
@@ -134,9 +136,9 @@ export function creaDivisePanchina(atleta,bandiere) {
     }
     materiale.onBeforeCompile=sh=>{
       Object.assign(sh.uniforms,{
-        basiViso:{value:basiViso},basiBusto:{value:basiBusto},
+        basiViso:{value:basiViso},basiBusto:{value:basiBusto},ciocchePanca:{value:ciocche},
         trattiSopracciglia:{value:sopracciglia},tinteSopracciglia:{value:tinteSopracciglia},fisici:{value:fisici},
-        uAtlanteSopracciglia:{value:atlanteSopracciglia},
+        uAtlanteBarba,uAtlanteSopracciglia,
         tessutoPanca:tessuto,toppaPanca:stemma,bandierePanca:{value:bandiere},atletaPanca:{value:modelli[dettaglio].pelle},
         rugositaVeste:{value:stoffa.roughness},manicheLunghe:{value:abito==='accappatoio'},
         numeriPanca:{value:numeri},calottaPanca:calotta,testoPanca:inchiostro,
@@ -147,7 +149,7 @@ export function creaDivisePanchina(atleta,bandiere) {
         attribute vec4 formaPanca, irideMassa, riposoCavita;
         attribute vec2 voltoPanca; uniform vec2 trattiSopracciglia[5];
         uniform vec3 tinteSopracciglia[5],fisici[5];
-        uniform mat3 basiViso[5], basiBusto[5];
+        uniform mat3 basiViso[5], basiBusto[5]; uniform float ciocchePanca[5]; uniform bool manicheLunghe;
         varying vec3 vRiposo, vIride; varying vec4 vTintaDefinizione;
         ${formaAtletaGLSL}
         ${vestibilitaAccappatoio}
@@ -163,12 +165,25 @@ export function creaDivisePanchina(atleta,bandiere) {
         vTintaDefinizione=vec4(tinteSopracciglia[gl_InstanceID],fisico.z);
         if(zonaPanca.w<-.5)fisico.z=0.;
         vec3 delta=scartoFormaAtleta(vRiposo,trattiForma)+scartoFisicoAtleta(vRiposo,fisico);
-        if(zonaPanca.w<-.5)delta+=agioAccappatoio(vRiposo,irideMassa.w);
+        vec3 coscia=scartoCosciaAtleta(vRiposo,fisico,zonaPanca.w<-.5);
+        if(zonaPanca.w<-.5)delta+=agioAccappatoio(vRiposo,irideMassa.w)+coscia;
+        else{
+          // Nella posa seduta la superficie anteriore del quadricipite è
+          // rivolta in alto. Il suo spessore segue la normale della posa.
+          delta.x+=coscia.x;
+          float asseZ=-.020+.007*smoothstep(.53,.84,vRiposo.y);
+          transformed.yz+=coscia.z*sign(vRiposo.z-asseZ)*objectNormal.yz;
+        }
         transformed+=mix(basiBusto[gl_InstanceID]*delta,basiViso[gl_InstanceID]*delta,smoothstep(1.47,1.50,vRiposo.y));
+        if(zonaPanca.z>1.5){
+          float accorcia=ciocchePanca[gl_InstanceID]<1.5 ? 1. : (manicheLunghe ? .43 : 0.);
+          transformed+=basiViso[gl_InstanceID]*disegnoPanca.xyz*accorcia;
+        }
         if(zonaPanca.w>=-.5){
           float massa=(1.-smoothstep(1.36,1.44,vRiposo.y))*smoothstep(.08,.22,vRiposo.y)*(1.-smoothstep(.55,.70,abs(vRiposo.x)));
           transformed+=objectNormal*inversesqrt(max(dot(objectNormal,objectNormal),.00001))*irideMassa.w*massa;
-        }`);
+        }`).replace('#include <project_vertex>',`#include <project_vertex>
+          if(zonaPanca.z>1.5 && ciocchePanca[gl_InstanceID]<.5)gl_Position=vec4(2.,2.,2.,1.);`);
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
         uniform vec3 tessutoPanca, calottaPanca, calottaPortierePanca, testoPanca;
         varying vec3 vRiposo, vIride; varying vec4 vTintaDefinizione;
@@ -179,6 +194,7 @@ export function creaDivisePanchina(atleta,bandiere) {
         varying vec4 vVolto;
         varying float vCavita;
         ${superficiePelle}
+        ${luceCapelli}
         ${orloCostume}
         ${bordoCalotta}
         bool inToppa(vec2 uv) { return all(greaterThanEqual(uv,vec2(0.))) && all(lessThanEqual(uv,vec2(1.))); }
@@ -190,7 +206,10 @@ export function creaDivisePanchina(atleta,bandiere) {
           if(manicheLunghe && vZona.w>=-.5 && braccio>.17 && braccio<.61 &&
              vRiposo.y>1.23 && vRiposo.y<1.53)discard;
           float rugositaAtleta=.51+.07*vCavita,arcata=0.,rilievo=0.,pelleVisibile=0.;
-          if(vZona.w<-.5){
+          if(vZona.z>1.5){
+            diffuseColor.rgb=capelliBagnati(vTratti.rgb,vMapUv);
+            rugositaAtleta=.36;
+          }else if(vZona.w<-.5){
             // Le ombre della cintura e la trama del risvolto sono quelle
             // del modello Fal. La tinta della squadra colora il filato.
             vec3 tela=texture2D(map,vMapUv).rgb;
@@ -229,13 +248,21 @@ export function creaDivisePanchina(atleta,bandiere) {
               float pelle=smoothstep(.25,.45,(mx-mn)/max(mx,.001));
               pelleVisibile=pelle;
               c=pigmentoMuscoliAtleta(c,vRiposo,vTintaDefinizione.w);
-              c=mix(c,pelleAtleta(c*vGiocatore.rgb,vCavita),pelle);
-              if(vRiposo.z>.047)c=irideAtleta(c,coordinateIride(abs(vRiposo.x+.0045),vVolto.w),vIride);
+              c=mix(c,pelleAtleta(c,vGiocatore.rgb,vCavita),pelle);
+              float trattiPelo=floor(vTratti.w+.5);
+              c=peliCorpoAtleta(c,vTratti.rgb,floor(trattiPelo/8.),vRiposo,pelle);
+              if(vRiposo.z>.047){
+                vec4 iride=irideAtleta(c,coordinateIride(abs(vRiposo.x+.0045),vVolto.w),vIride);
+                c=iride.rgb;
+                rugositaAtleta=mix(rugositaAtleta,.28,iride.a);
+              }
               rilievo=pelle*altezzaMuscoliAtleta(vRiposo,vCavita,lum,vTintaDefinizione.w);
               arcata=superficieArcata(vRiposo);
               rugositaAtleta=mix(rugositaAtleta,.76,arcata);
               c=sopraccigliaAtleta(c,vRiposo,vGiocatore.rgb,vCavita,vTintaDefinizione.rgb,vVolto.xy);
-              c=barbaAtleta(c,vTratti.rgb,vTratti.w,vRiposo,pelle);
+              vec4 barba=barbaAtleta(c,vTratti.rgb,mod(trattiPelo,8.),vRiposo,pelle);
+              c=barba.rgb;
+              rugositaAtleta=mix(rugositaAtleta,.72,barba.a);
             }else rugositaAtleta=.36;
             if(vVolto.z>1.5)c=vec3(.79,.76,.69)*(1.-.15*vCavita);
             else if(vVolto.z>.5)c=vec3(.55,.17,.16)*mix(.392,1.,clamp((vVolto.z-1.)/.4,0.,1.));
@@ -267,7 +294,7 @@ export function creaDivisePanchina(atleta,bandiere) {
     const posa={morphTargetInfluences:[0,0,0,0,0]};
     mesh.setMorphAt(0,posa);mesh.count=0;mesh.visible=false;
     root.add(mesh);
-    return {mesh,tonoNumero,tratti,forma,irideMassa,sopracciglia,tinteSopracciglia,fisici,posa,orienta,tessuto,stemma,calotta,inchiostro,tri:g.index.count/3,
+    return {mesh,tonoNumero,tratti,forma,irideMassa,sopracciglia,tinteSopracciglia,ciocche,fisici,posa,orienta,tessuto,stemma,calotta,inchiostro,tri:g.index.count/3,
       abito,dettaglio,atleti:new Array(5),posti:new Uint8Array(5)};
   }
   return lotto;

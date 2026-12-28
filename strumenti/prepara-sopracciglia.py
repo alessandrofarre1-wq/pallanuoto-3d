@@ -135,8 +135,11 @@ def trama_peli(seme):
         zona = densita[y:yy, x:xx]
         zona += pigmento * np.asarray(impronta) / 255 * (1 - zona)
     sfumatura = ndimage.gaussian_filter(densita, (10, 6))
-    densita = 1 - (1 - .74 * densita) * np.exp(-5.4 * sfumatura)
-    return Image.fromarray((np.clip(densita, 0, 1) * 255).astype(np.uint8)).resize((256, 128), LANCZOS).convert('RGBA')
+    copertura = 1 - (1 - .74 * densita) * np.exp(-5.4 * sfumatura)
+    # Il rosso misura la copertura del ciuffo. Il verde conserva la fibra
+    # individuale per dare una radice più scura ai peli visti in primo piano.
+    rgb = np.stack((copertura, densita, copertura), axis=-1)
+    return Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).resize((256, 128), LANCZOS).convert('RGBA')
 
 
 if __name__ == '__main__':
