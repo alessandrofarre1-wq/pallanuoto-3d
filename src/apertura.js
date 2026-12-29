@@ -5,6 +5,22 @@ const edizione = import.meta.env.VITE_EDIZIONE_FILM;
 const ATTESA_AVVIO_MS = 8000;
 const ATTESA_RIPRESA_MS = 4000;
 
+const FILM_60 = 'apertura-waterpolo7.mp4';
+const FILM_30 = 'apertura-waterpolo7-30.mp4';
+
+async function scegliFilm() {
+  const media = navigator.mediaCapabilities;
+  if (!media?.decodingInfo) return FILM_30;
+  try {
+    const {supported, smooth, powerEfficient} = await media.decodingInfo({
+      type:'file',
+      video:{contentType:'video/mp4; codecs="avc1.640020"',width:1280,height:720,bitrate:7200000,framerate:60},
+    });
+    const touch = matchMedia('(any-pointer: coarse)').matches;
+    return supported && smooth && (powerEfficient || (!touch && navigator.hardwareConcurrency > 4)) ? FILM_60 : FILM_30;
+  } catch { return FILM_30; }
+}
+
 export function mostraApertura() {
   const dialogo = document.getElementById('aperturaFilm');
   const movimento = matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,11 +37,13 @@ export function mostraApertura() {
   const menuInerte = menu.inert;
   const eventi = new AbortController();
   const opzioni = {signal:eventi.signal};
-  let timer, fotogramma, ultimoTempo = -1;
+  let timer, attesaProfilo, ricercaPad, fotogramma, ultimoTempo = -1;
 
   function chiudi() {
     if (eventi.signal.aborted) return;
     eventi.abort();
+    clearTimeout(attesaProfilo);
+    clearTimeout(ricercaPad);
     clearTimeout(timer);
     cancelAnimationFrame(fotogramma);
     video.pause();
@@ -51,12 +69,19 @@ export function mostraApertura() {
     ultimoTempo = video.currentTime;
     sorvegliaRiproduzione();
   }
+  function avviaFilm(nome) {
+    if (eventi.signal.aborted || video.hasAttribute('src')) return;
+    clearTimeout(attesaProfilo);
+    video.src = `./film/${nome}?v=${edizione}`;
+    video.play().catch(chiudi);
+  }
   function cambiaAudio() {
     video.muted = !video.muted;
     audio.textContent = video.muted ? 'Attiva audio' : 'Disattiva audio';
     // Safari può sospendere il video nel passaggio ad audio attivo. play()
     // viene chiamato nello stesso gesto con cui l'utente ha scelto di sentirlo.
-    if (video.paused) video.play().catch(chiudi);
+    if (!video.hasAttribute('src')) avviaFilm(FILM_30);
+    else if (video.paused) video.play().catch(chiudi);
   }
   function tastiera(e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -70,19 +95,34 @@ export function mostraApertura() {
   // Il salto avviene al rilascio, così la stessa pressione del gamepad
   // non può anche attivare il primo pulsante della Home.
   function tastiPad() {
+    let presente = false;
     try {
-      return [...(navigator.getGamepads?.() || [])].some(p => p && [0,1,9].some(i => p.buttons[i]?.pressed));
-    } catch { return false; }
+      for (const pad of navigator.getGamepads?.() || []) {
+        if (!pad?.connected) continue;
+        presente = true;
+        if ([0,1,9].some(i => pad.buttons[i]?.pressed)) return true;
+      }
+    } catch { /* Il browser può bloccare l’accesso al gamepad. */ }
+    return presente ? false : null;
   }
-  let premuto = tastiPad(), saltaAlRilascio = false;
+  let premuto = tastiPad() === true, saltaAlRilascio = false;
   function attendiPad() {
+    cancelAnimationFrame(fotogramma);
+    clearTimeout(ricercaPad);
     const ora = tastiPad();
+    if (ora === null) {
+      premuto = saltaAlRilascio = false;
+      // Alcuni browser rendono visibile il pad soltanto al primo comando.
+      ricercaPad = setTimeout(attendiPad,400);
+      return;
+    }
     if (ora && !premuto) saltaAlRilascio = true;
     if (!ora && saltaAlRilascio) { chiudi(); return; }
     premuto = ora;
     fotogramma = requestAnimationFrame(attendiPad);
   }
 
+  window.addEventListener('gamepadconnected',attendiPad,opzioni);
   salta.addEventListener('click',chiudi,opzioni);
   audio.addEventListener('click',cambiaAudio,opzioni);
   // I metadati possono arrivare prima che un telefono abbia decodificato il primo fotogramma.
@@ -100,10 +140,11 @@ export function mostraApertura() {
   dialogo.showModal();
   salta.focus({preventScroll:true});
   controllaAvanzamento();
-  fotogramma = requestAnimationFrame(attendiPad);
+  attendiPad();
   video.muted = true;
-  video.src = `./film/apertura-waterpolo7.mp4?v=${edizione}`;
-  video.play().catch(chiudi);
+  // Il primo tocco può avviare subito il film mentre il browser valuta i 60 fps.
+  attesaProfilo = setTimeout(() => avviaFilm(FILM_30),350);
+  scegliFilm().then(avviaFilm);
 }
 
 mostraApertura();

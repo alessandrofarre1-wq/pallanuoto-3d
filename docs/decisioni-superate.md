@@ -6,6 +6,10 @@ La stessa incisione nominale sul «legno» poteva seguire sia il palo sia la tra
 
 Prima un fallo semplice attendeva tutta la pausa della frequenza selezionata anche quando restava da battere lo stesso tiro libero. Ora, terminata la voce precedente, il cronista può prendere la parola dopo 250 ms mentre la battuta è ancora disponibile. [Rapporto della versione](versioni/v255-fallo-semplice.md)
 
+## v2.54 — Velocità del film di apertura
+
+Ale ha scelto la velocità di partita anche per il tiro finale. La prima versione prolungava il volo del pallone e la risposta della rete con il rallentatore. [Film e prove della versione](versioni/v254-film-di-apertura.md)
+
 ## v2.52 — Collegamento fra televisore e telefono
 
 Il browser del televisore proponeva l’abbinamento tramite QR. Il telefono poteva inviare i comandi oppure elaborare la partita e trasmettere il video. La fluidità e il ritardo segnalati da Ale hanno portato al ritiro di questa modalità. La pagina TV salvata e i QR già distribuiti aprono la home locale.

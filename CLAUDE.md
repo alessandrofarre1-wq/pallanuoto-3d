@@ -9,7 +9,7 @@ Nella [v2.56](docs/versioni/v256-traversa.md) il cronista chiama la traversa per
 
 Nella [v2.55](docs/versioni/v255-fallo-semplice.md) il cronista può annunciare un fallo semplice dopo la fine della battuta precedente finché il giocatore ha ancora il tiro libero da eseguire.
 
-Nella [v2.54](docs/versioni/v254-film-di-apertura.md) la prima apertura di una scheda mostra il film di WATERPOLO 7. Audio, salto, movimento ridotto e avviso di installazione si verificano con `npm run apertura` sulla build di produzione.
+Nella [v2.54](docs/versioni/v254-film-di-apertura.md) la prima apertura di una scheda mostra il film di WATERPOLO 7 a velocità di partita. Il lettore sceglie una sola copia a 60 o 30 fps in base al dispositivo. Audio, salto, movimento ridotto e avviso di installazione si verificano con `npm run apertura` sulla build di produzione.
 
 Nella [v2.53](docs/versioni/v253-riscaldamento-di-squadra.md) il prepartita inquadra separatamente i palleggi e la conclusione in elevazione. Il pallone parte dalla mano del tiratore e colpisce l’incrocio prima di entrare in rete.
 

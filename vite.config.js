@@ -8,8 +8,11 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 const [maggiore, minore, correzione] = version.split('.');
 const etichetta = `${maggiore}.${minore.padStart(2, '0')}${correzione && correzione !== '0' ? '.' + correzione : ''}`;
 // Stessa chiave per la cache del film su Pages e per il montaggio visto nella scheda.
-const fileFilm = new URL('./public/film/apertura-waterpolo7.mp4', import.meta.url);
-const edizioneFilm = createHash('sha256').update(readFileSync(fileFilm)).digest('hex').slice(0, 16);
+const improntaFilm = createHash('sha256');
+for (const nome of ['apertura-waterpolo7.mp4','apertura-waterpolo7-30.mp4']) {
+  improntaFilm.update(readFileSync(new URL(`./public/film/${nome}`, import.meta.url)));
+}
+const edizioneFilm = improntaFilm.digest('hex').slice(0, 16);
 // base relativa: il gioco funziona sia su GitHub Pages (sottocartella) sia aperto da qualunque altro indirizzo
 export default defineConfig({
   base: './',
