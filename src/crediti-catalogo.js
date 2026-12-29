@@ -58,13 +58,14 @@ const produzione = [
   {
     titolo: 'Film di apertura',
     voci: [
-      voce('Google · Nano Banana 3', 'I fotogrammi di riferimento del film sono stati realizzati con Nano Banana 3 su fal.ai.',
-        fonte('Nano Banana 3 · Modifica delle immagini', 'https://fal.ai/models/google/nano-banana-3/edit')),
-      voce('Alibaba · Happy-Wan Prime', 'Happy-Wan Prime ha animato su fal.ai le sequenze in vasca, compresi l’anticipo del 5 bianco sulla boa e il rilancio in controfuga.',
+      voce('Google · Nano Banana 3', 'Nano Banana 3 su fal.ai ha realizzato i fotogrammi di riferimento e la baia mediterranea al tramonto visibile dalle due porte.',
+        fonte('Nano Banana 3 · Modifica delle immagini', 'https://fal.ai/models/google/nano-banana-3/edit'),
+        fonte('Nano Banana 3 · Panorama della baia', 'https://fal.ai/models/google/nano-banana-3')),
+      voce('Alibaba · Happy-Wan Prime', 'Happy-Wan Prime ha animato su fal.ai le sequenze in vasca, compresi l’anticipo del 5 bianco sulla boa e la nuotata del 7 sul rilancio.',
         fonte('Happy-Wan Prime · Dall’immagine al video', 'https://fal.ai/models/alibaba/happy-wan/prime/image-to-video')),
       voce('MiniMax · H3 Max', 'Per la reazione del portiere, H3 Max ha animato su fal.ai un fotogramma della scena davanti alla porta.',
         fonte('H3 Max · Dall’immagine al video', 'https://fal.ai/models/minimax/h3-max/image-to-video')),
-      voce('ByteDance · Seedance', 'Seedance ha animato su fal.ai i gesti del pubblico nelle due tribune, a partire dalla fotografia della vasca.',
+      voce('ByteDance · Seedance', 'Seedance ha animato su fal.ai i gesti del pubblico della tribuna laterale, a partire dalla fotografia della vasca.',
         fonte('Seedance 2.5 · Dall’immagine al video', 'https://fal.ai/models/bytedance/seedance-2.5/us/image-to-video')),
       voce('Flusso · Marchio di WATERPOLO 7', 'Il cartello finale riprende il marchio scelto per la home. Il suo adattamento cinematografico è stato realizzato su fal.ai.',
         documento('Marchio originale usato nella home', 'src/immagini/logo-flusso.svg')),
