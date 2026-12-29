@@ -548,7 +548,7 @@ export const ALZA_TIRA_VISTA=Object.freeze({
   // «tronco» piega in più la schiena; da-a = quote della carica fra cui entra, fino a «carico» a braccio armato; il resto arriva nella frusta, e «steso»
   // in più nella caduta; «dritta» quanto la testa resta dritta. Nel video il corpo pende di 45-50 gradi a braccio armato e di 60-65 allo stacco
   fianco:{bacino:0.56,tronco:0.12,da:0.35,a:1,carico:0.82,piena:0.6,steso:0.40,dritta:0.45},
-  sposta:0.18,                             // m: la ripresa porta il bacino dalla parte del braccio che tira; qui resta sotto la palla di partenza, come nel video
+  sposta:0.18, scende:0.03,                             // m: la ripresa porta il bacino dalla parte del braccio che tira; qui resta sotto la palla di partenza, come nel video
   // il braccio libero scende in acqua dalla parte in cui cade il corpo e ci si appoggia [avanti, su, di lato]: braccio, avambraccio, quanto conta
   appoggio:{braccio:[0.45,-0.62,-0.60],avam:[0.80,-0.42,-0.42],quota:0.9,a:0.8},
   torna:0.7,                               // quota della frusta in cui busto e pendenza tornano a zero
@@ -671,7 +671,8 @@ function alzaTira(R,p,T,s){
   O.bacino.getWorldPosition(atSu);
   if(tt<0||A.yb==null)A.yb=atSu.y;
   if(tt>=0)atSu.y+=Math.max(0,A.yb-atSu.y)*(1-ease((tt-D)/K.giu));
-  atSu.addScaledVector(atR,-K.sposta*Math.min(1,piega));O.bacino.parent.worldToLocal(atSu);O.bacino.position.copy(atSu);s.bacinoPrecedente.copy(atSu);
+  atSu.addScaledVector(atR,-K.sposta*Math.min(1,piega));atSu.y-=K.scende*Math.min(1,piega);      // v2.63: con le spalle più larghe quella che tira, a corpo inclinato, stava 3 cm più in alto della palla
+  O.bacino.parent.worldToLocal(atSu);O.bacino.position.copy(atSu);s.bacinoPrecedente.copy(atSu);
   // il braccio libero: dalla posa in cui era all'appoggio con un solo movimento, senza passare da quella della ripresa; ci resta finché il corpo è inclinato
   const kl=ease(u/K.appoggio.a);if(!A.L0)A.L0=[];let il=0;
   for(const [o,q,v] of [[O[T.manoS?'bracD':'bracS'],O[T.manoS?'avamD':'avamS'],K.appoggio.braccio],[O[T.manoS?'avamD':'avamS'],O[T.manoS?'manoD':'manoS'],K.appoggio.avam]]){
