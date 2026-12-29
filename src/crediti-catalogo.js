@@ -68,7 +68,7 @@ const produzione = [
         fonte('Seedance 2.5 · Dall’immagine al video', 'https://fal.ai/models/bytedance/seedance-2.5/us/image-to-video')),
       voce('Flusso · Marchio di WATERPOLO 7', 'Il cartello finale riprende il marchio scelto per la home. Il suo adattamento cinematografico è stato realizzato su fal.ai.',
         documento('Marchio originale usato nella home', 'src/immagini/logo-flusso.svg')),
-      voce('Sound · Colonna sonora e goccia', 'Le registrazioni rock originali e la chitarra che scandisce le lettere del titolo sono state realizzate con Sound, insieme al suono della goccia.'),
+      voce('Sound · Colonna sonora', 'La registrazione rock originale, realizzata con Sound, accompagna l’azione e dà il ritmo alle lettere del titolo.'),
       voce('Effetti del gioco', 'Le bracciate, i battimani, l’incitamento, il boato sul gol e il colpo sul telaio provengono dagli effetti della partita.',
         fonte('Registrazioni e licenze degli effetti', './audio/effetti/LICENZA.txt')),
     ],
