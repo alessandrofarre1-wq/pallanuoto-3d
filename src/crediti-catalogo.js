@@ -60,7 +60,7 @@ const produzione = [
     voci: [
       voce('Google · Nano Banana 3', 'I fotogrammi di riferimento del film sono stati realizzati con Nano Banana 3 su fal.ai.',
         fonte('Nano Banana 3 · Modifica delle immagini', 'https://fal.ai/models/google/nano-banana-3/edit')),
-      voce('Alibaba · Happy-Wan Prime', 'Happy-Wan Prime ha animato i fotogrammi di riferimento per le sequenze di pallanuoto, attraverso fal.ai.',
+      voce('Alibaba · Happy-Wan Prime', 'Happy-Wan Prime ha animato su fal.ai le sequenze in vasca, compresi l’anticipo del 5 bianco sulla boa e il rilancio in controfuga.',
         fonte('Happy-Wan Prime · Dall’immagine al video', 'https://fal.ai/models/alibaba/happy-wan/prime/image-to-video')),
       voce('MiniMax · H3 Max', 'Per la reazione del portiere, H3 Max ha animato su fal.ai un fotogramma della scena davanti alla porta.',
         fonte('H3 Max · Dall’immagine al video', 'https://fal.ai/models/minimax/h3-max/image-to-video')),
