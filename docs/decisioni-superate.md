@@ -1,3 +1,8 @@
+## v2.62 — Presa con una mano: la palla saltava all’altra mano davanti alla faccia
+
+- Dopo la presa le due mani andavano subito alla posa del rilancio e la palla passava in un ottavo di secondo da una all’altra. Ora la mano che ha preso la porta giù in acqua, come nel sesto video, e l’altra la raggiunge.
+- La presa a due mani (v2.31) resta com’era. Tempi del possesso e del rilancio invariati.
+
 ## v2.61 — Da un palo all’altro il portiere ripeteva la scivolata corta
 
 - Dalla v1.85 uno spostamento lungo era la stessa scivolata con una seconda spinta (`ancora`). Ora da 0,95 m in su è lo scivolamento lungo dei video; la seconda spinta resta per quelli più corti.
