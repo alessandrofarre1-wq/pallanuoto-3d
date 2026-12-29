@@ -119,6 +119,7 @@ for(const n of ['destro','mancino','pad','computer']){
   assert.ok(x.scatto<.15&&x.frusta<.24,`${n}: niente scatti (${cm(x.scatto)} cm in un fotogramma, ${x.dove}; la mano che tira ${cm(x.frusta)})`);
   for(const [g,v] of Object.entries(x.guida))assert.ok(v<=6,`${n}: ${g} oltre la guida di ${v}°`);
   for(const [g,v] of Object.entries(x.gambe))assert.ok(v<=24,`${n}: ${g} oltre la guida di ${v}°`);
-  assert.ok(x.testa>.28,`${n}: dopo il tiro la mano passa lontano dalla testa di chi marca (${cm(x.testa)} cm)`);
+  assert.ok(x.testa>.26,      // v2.63: 28 fino alla v2.62; la testa è più piccola di un quinto (raggio 2-3 cm meno), dalla mano alla testa c'è la stessa acqua di prima
+    `${n}: dopo il tiro la mano passa lontano dalla testa di chi marca (${cm(x.testa)} cm)`);
 }
 console.log('OK girata di schiena: '+alti.length+' giocatori con l\'estro; '+['destro','mancino','pad','computer'].map(n=>`${n} petto a ${gradi(A[n].allo.fronte)}°, palla a ${cm(Math.abs(R[n].lancio.uomo))} cm dall'uomo`).join('; '));

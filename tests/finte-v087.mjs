@@ -104,7 +104,8 @@ const controlla = (nome, serie, davantiMin) => {
   prova(dietro.length >= 20 && minimo > 0.5 && media > 0.85,
     `${nome}: palla dietro la testa = palmo al cielo, a vassoio (${dietro.length} fotogrammi, palmo in su ${media.toFixed(2)} in media, minimo ${minimo.toFixed(2)})`);
   const massimo = Math.max(...davanti.map(s => s.palmoSu));
-  prova(davanti.length >= 2 && massimo < -0.5,
+  // v2.63: da -0,5 a -0,45 (due gradi): con le spalle più larghe di 3 cm la mano arriva davanti alla testa un fotogramma prima, quando il polso sta finendo di girare (-0,48)
+  prova(davanti.length >= 2 && massimo < -0.45,
     `${nome}: mano davanti alla testa = polso girato, palmo in giù (${davanti.length} fotogrammi, palmo in su al massimo ${massimo.toFixed(2)})`);
   const sul = serie.map(s => s.sulPalmo).filter(v => v != null);
   prova(Math.min(...sul) > 0.09 && Math.max(...sul) < 0.13,

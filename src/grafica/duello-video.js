@@ -39,7 +39,7 @@ export const DUELLO_VIDEO=Object.freeze({ entra:0.8, esce:0.6, gesto:0.25, lotta
   // traverso: rad dal verso «lontano dal centroboa» a cui stanno le gambe mentre vola, cioè quasi di traverso, con la testa verso il lato nuovo (nel video passa
   // dritto dietro al centroboa, non gli salta addosso); appoggia: fotogramma dal quale il braccio che finirà sotto si appoggia al centroboa; atterra: fotogrammi fra
   // i quali, raccogliendosi, si porta ad almeno largo[0] m dal centroboa (nel video ricade a mezzo metro da lui); largo[1]: di quanto può scostarsi al massimo
-  salto:{oltre:0.3, traverso:1.2, appoggia:45, atterra:[26,38], largo:[0.22,0.4]},
+  salto:{oltre:0.3, traverso:1.2, appoggia:45, atterra:[26,38], largo:[0.22,0.43]},
   testa:[0.7,2.1], svelta:5,        // quanto la testa può girarsi dalla parte del petto (rad: di più il collo non arriva) e con che velocità
   omero:{ dietro:0.5, alto:0.35 },   // il braccio dietro la schiena: seno dell'angolo oltre il piano del petto (0,5 = 30 gradi), e quanto meno se il braccio è alzato
   collo:0.95,                       // rad: quanto il collo si piega in tutto dal verso del petto. Sdraiato di fianco il marcatore porta la testa inclinata, non dritta su un corpo orizzontale
@@ -50,7 +50,7 @@ export const DUELLO_VIDEO=Object.freeze({ entra:0.8, esce:0.6, gesto:0.25, lotta
   // v2.05, la mano si ritira se il braccio non trova una strada libera: quanto entra nell'altro prima di ritirarsi (m), quanto spazio vuole per tornare (m), in quanto si
   // ritira e in quanto torna (s)
   ritira:{dentro:0.012, libero:0.05, via:0.12, torna:0.6},
-  scosta:[0.28,0.9], grossi:{testa:.12,busto:.145,braccio:.055,avambraccio:.042,coscia:.085,gamba:.055},      // i corpi non si compenetrano: di quanto si allarga il marcatore al massimo (m) e m/s; quanto sono grossi (m)
+  scosta:[0.31,0.9], grossi:{testa:.12,busto:.145,braccio:.055,avambraccio:.042,coscia:.085,gamba:.055},      // i corpi non si compenetrano: di quanto si allarga il marcatore al massimo (m) e m/s; quanto sono grossi (m)
   // il braccio alto (Ale: «la mano va rivolta verso la palla, per intercettarla»): steso verso la palla, palmo aperto davanti a lei. su: quanto sta alto (rad; di più se la
   // palla passa alta), steso: quanto è disteso, lati: fin dove arriva dalla parte del petto (rad dalla testa), polso: quanto si piega indietro la mano, largo: appena di lato, per non coprirsi il viso (rad), testa: quanto passa lontano dalla testa del centroboa (m),
   // svelto: rad/s

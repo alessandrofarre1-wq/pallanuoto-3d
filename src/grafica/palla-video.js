@@ -86,8 +86,9 @@ export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, 
 // spinto: di quanto finisce indietro quando l'altro si spinge via di fianco (m), scivola: con che prontezza (1/s), molla: in quanto toglie le mani (s);
 // collo: quanto si raddrizza il collo di chi è disteso (0-1), così la testa resta fuori dall'acqua anche con il braccio alto o su un fianco; solleva: quanto salgono le spalle con il braccio tutto alto (m; con un braccio su il
 // punto fra le spalle sale rispetto al petto, e tenendolo fermo scendeva tutto il resto) e di quanto si alza il busto (rad), così gambe e piedi restano alla loro quota;
+// piuSu (v2.63): metri in più per chi è disteso, qualunque sia il braccio alto: con le spalle più larghe la testa stava un centimetro più bassa;
 // dorso: secondi per distendersi in avanti quando si parte dal dorso (il busto gira di quasi 80 gradi).
-export const PRESSA_VIDEO=Object.freeze({ scende:0.55, sale:0.28, lascia:0.6, attesa:0.3, alza:0.32, resta:0.25, abbassa:0.4, fase:[0.37,0.92], cambia:0.4, velocita:3.2, gira:[1.9,1], nuota:0.8, esce:0.32, sporge:[-0.25,0.3], svelto:5, palmo:0.2, basso:0.12, spinto:-0.56, scivola:12, molla:0.08, braccio:0.6, spalla:0.17, dorso:0.45, collo:0.85, solleva:[0.025,0.08] });
+export const PRESSA_VIDEO=Object.freeze({ scende:0.55, sale:0.28, lascia:0.6, attesa:0.3, alza:0.32, resta:0.25, abbassa:0.4, fase:[0.37,0.92], cambia:0.4, velocita:3.2, gira:[1.9,1], nuota:0.8, esce:0.32, sporge:[-0.25,0.3], svelto:5, palmo:0.2, basso:0.12, spinto:-0.56, scivola:12, molla:0.08, braccio:0.6, spalla:0.17, dorso:0.45, collo:0.85, solleva:[0.025,0.08], piuSu:0.012 });
 // L'AFFONDO SULLA PALLA (v2.42, terzo video della difesa): chi è disteso e prova a rubarla raccoglie le ginocchia, sale con una gambata a rana e il braccio teso alla palla,
 // ricade in avanti, si raccoglie e torna disteso. entra: secondi per entrare nel movimento; ritmo: quante volte più svelto del video fino a «cade» e poi
 // (nel video dura 2,7 s); riparte: un'altra prova conta solo da questo fotogramma in poi, prima sta ancora ricadendo; fine, esce: a che fotogramma finisce e in quanti si
@@ -235,7 +236,7 @@ function distendi(s,k,specchio){
   if(su<1)tieniBraccio(s,s.altra,s.lato>0?'_l':'_r',1-su,s.terza);
   // v2.44: con le anche verso la palla: tutto il corpo gira su un fianco, la spalla del braccio alto più su
   if(s.linea>0){qf.setFromAxisAngle(AVANTI,LINEA_VIDEO.fianco*s.lato*ease(s.linea));const giu=s.lato>0?'_r':'_l';for(const nodo of s.nodi)if(!(nodo.nome.endsWith(giu)&&BRACCIO.test(nodo.nome)))s.altra[nodo.index].premultiply(qf);}      // il braccio che tiene l'avversario resta dov'è
-  s.orma2[1]+=PRESSA_VIDEO.solleva[0]*su;inclinaBusto(s,PRESSA_VIDEO.solleva[1]*su);sposta(s,s.fase+fasePressa(s,specchio));
+  s.orma2[1]+=PRESSA_VIDEO.piuSu+PRESSA_VIDEO.solleva[0]*su;inclinaBusto(s,PRESSA_VIDEO.solleva[1]*su);sposta(s,s.fase+fasePressa(s,specchio));
   mescola(s,s.altra,k);for(let i=0;i<6;i++)s.orma[i]+=(s.orma2[i]-s.orma[i])*k;
 }
 // Un corpo disteso non si volta di colpo quando il gioco gira il giocatore: i piedi stanno a un metro dalle spalle. La figura resta girata com'era e poi va verso l'avversario

@@ -4,6 +4,8 @@
 - I movimenti del portiere letti dai video tenevano le scapole chiuse a 43-46 gradi. Ora si fermano a 18: braccia e mani restano quelle dei video.
 - Dove la mano arriva alla palla passando davanti al petto, il braccio si ferma ai 40 gradi della guida delle giunture.
 - `calotta-pregara`: i pixel richiesti sul viso alla distanza del telefono sono in proporzione all’area nuova della testa (64%); la differenza di tinta richiesta è la stessa.
+- Con le spalle più larghe: nell’alza e tira il bacino sta 3 cm più basso a corpo inclinato (`ALZA_TIRA_VISTA.scende`), se no la mano disegnata stava sopra la palla vera; chi difende disteso sta 1 cm più alto (`PRESSA_VIDEO.piuSu`); nel duello al centro il marcatore può scostarsi 3 cm in più (`DUELLO_VIDEO.scosta`, `salto.largo`).
+- `girata-tiro`: la mano passa a più di 26 cm dal centro della testa di chi marca (prima 28): la testa è più piccola, l’acqua in mezzo è la stessa. `finte-mano`: palmo in giù da −0,45 (prima −0,5, due gradi): la mano arriva davanti alla testa un fotogramma prima.
 - `dimensioni-palla`: il rapporto fra palla e testa (0,7-1) si misura sulla testa del modello. Con la testa nuova la palla, sempre di 22 cm, è larga quanto la testa con la calotta (prima quattro quinti).
 
 ## v2.62 — Presa con una mano: la palla saltava all’altra mano davanti alla faccia
