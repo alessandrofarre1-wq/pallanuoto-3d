@@ -97,8 +97,8 @@ if (protagonisti) {
     return [persone(()=>true),persone(r=>r.nomeInciso),persone(r=>r.referti),persone(r=>r.multigara),persone(r=>r.letture.length),persone(r=>r.nuove.length)];
   };
   console.log('# Copertura dei giocatori');
-  console.log('\nNazionali e club delle rose correnti. Il nome inciso è verificato nel repertorio della gara. Un referto contiene almeno una prestazione identificata. La colonna multigara richiede almeno una lettura che la regia può comporre per una coppia di squadre della rosa estesa, con edizione, cognome e somma di gol o parate tutti disponibili in audio. Un racconto personale ha un MP3 integrale, un protagonista convocabile e un incontro identificabile fra le due avversarie. L’ultima colonna conta le persone con almeno un nuovo racconto nella v2.40. Un giocatore può comparire per il club e per la nazionale. Nel totale la stessa identità conta una sola volta.\n');
-  console.log('| Squadra | Giocatori | Nome inciso | Con referto | Con statistica multigara ascoltabile | Con racconto personale | Con un nuovo racconto |');
+  console.log('\nNazionali e club delle rose correnti. Il nome inciso è verificato nel repertorio della gara. Un referto contiene almeno una prestazione identificata. La colonna multigara richiede almeno una lettura che la regia può comporre per una coppia di squadre della rosa estesa, con edizione, cognome e somma di gol o parate tutti disponibili in audio. Un racconto personale ha un MP3 integrale, un protagonista convocabile e un incontro identificabile fra le due avversarie. L’ultima colonna conta le persone con almeno un racconto che riporta i titoli delle fonti nei Crediti. Un giocatore può comparire per il club e per la nazionale. Nel totale la stessa identità conta una sola volta.\n');
+  console.log('| Squadra | Giocatori | Nome inciso | Con referto | Con statistica multigara ascoltabile | Con racconto personale | Con racconto e titoli delle fonti |');
   console.log('| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
   for (const nome of new Set(selezione.map(r=>r.nomeSquadra))) {
     console.log('| '+[nome,...conta(selezione.filter(r=>r.nomeSquadra===nome))].join(' | ')+' |');
