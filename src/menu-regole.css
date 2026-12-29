@@ -166,6 +166,7 @@
 .op-visuali b{font-size:var(--t-testo);font-weight:750;margin:8px 10px 2px}
 .op-visuali small{font-size:var(--t-nota);line-height:1.4;margin:0 10px;color:var(--m-tenue)}.op-visuali .on small{color:#d6eef0}
 .op-riga{display:flex;align-items:center;gap:var(--s2);min-height:var(--a-voce);padding:6px 0;border-top:1px solid var(--m-linea)}
+.op-visuali~.op-riga{margin-top:var(--s1);border-top:0}      /* v2.47: sotto le foto delle visuali la riga di separazione le toccherebbe */
 .op-riga>span:first-child{flex:1;min-width:0}
 .op-riga b{display:block;font-size:var(--t-testo);font-weight:750}
 .op-riga small{display:block;font-size:var(--t-nota);line-height:1.4;color:var(--m-tenue)}

@@ -96,7 +96,7 @@ export const PRESSA_VIDEO=Object.freeze({ scende:0.55, sale:0.28, lascia:0.6, at
 // sull'acqua; appoggio: di quanto la mano sull'avversario sta sotto la sua spalla mentre il corpo sale (m): più su gli finiva sul viso; testa: quanto il braccio
 // resta lontano dal centro della sua testa (m).
 export const AFFONDO_VIDEO=Object.freeze({ entra:0.12, ritmo:[1.5,2.3], cade:18, riparte:42, fine:62, esce:14, tende:[3,11,18,25], mano:0.4, palla:0.2, segue:22, va:[4,14,26,50], braccio:0.36, sporge:0.6, svelto:11, fase:0.58, schizzo:19, appoggio:0.1, testa:0.24 });
-// IL RITORNO A DORSO (v2.43, settimo video della difesa): se l'avversario la protegge con le spalle, o la mano non ci arriva, chi difende torna indietro con una
+// IL RITORNO A DORSO (v2.43, settimo video della difesa; dalla v2.46 solo per chi marca il centroboa in pressing ed è rimasto dietro di lui, s.torna): se l'avversario la protegge con le spalle, o la mano non ci arriva, chi difende torna indietro con una
 // bracciata a dorso, raccoglie le ginocchia e si gira tutto fino a ritrovarselo davanti. da: fotogramma dell'affondo in cui si decide; oltre: a quanti metri dalla
 // palla deve restare la mano perché torni (più vicino si raccoglie e resta lì, v2.42); entra: secondi per passarci dall'affondo; ritmo: quante volte più svelto del video (Ale: «dovrebbe essere più veloce») mentre il braccio passa sopra l'acqua e poi, parte: fra quali fotogrammi accelera; fretta: quanto accelera ancora se nel gioco sta già ripartendo a nuoto; girato: fino a che
 // fotogramma è di spalle o di fianco: il gioco non lo interrompe; fine, esce: come in AFFONDO_VIDEO; indietro: quanto si allontana (m) e in che fotogrammi va e torna;
@@ -236,12 +236,12 @@ function posaAffondo(s,marca,dt,nuota=0){
   const A=AFFONDO_VIDEO,nuova=!!marca?.affondo&&marca.affondo!==s.affondoDi;if(nuova)s.affondoDi=marca.affondo;
   if(nuova&&marca.palla&&s.disteso>.5&&(s.affondo<0||(s.ritorno<0?s.affondo>A.riparte:s.ritorno>RITORNO_VIDEO.riparte))){
     if(s.affondo>=0)daQuiAffondo(s,A.entra);
-    s.affondo=0;s.ritorno=-1;s.schizzo=false;s.arrivata=9;
+    s.affondo=0;s.ritorno=-1;s.schizzo=false;s.arrivata=9;s.torna=!!marca.torna;
   }
   if(s.affondo<0)return;
   // v2.43: la palla è protetta o troppo lontana: torna a dorso e si gira
   const Z=RITORNO_VIDEO;
-  if(s.ritorno<0&&s.affondo>=Z.da&&s.affondo<A.riparte&&(marca?.spalle||s.arrivata>Z.oltre)){daQuiAffondo(s,Z.entra);s.ritorno=0;s.schizzo=false;s.affondo=A.riparte;}
+  if(s.torna&&s.ritorno<0&&s.affondo>=Z.da&&s.affondo<A.riparte&&(marca?.spalle||s.arrivata>Z.oltre)){daQuiAffondo(s,Z.entra);s.ritorno=0;s.schizzo=false;s.affondo=A.riparte;}
   if(s.ritorno>=0){
     s.ritorno+=dt*dati.fps*(Z.ritmo[0]+(Z.ritmo[1]-Z.ritmo[0])*rampa(s.ritorno,Z.parte[0],Z.parte[1]))*(1+Z.fretta*clamp(nuota));s.fase=Z.fase;
     if(s.ritorno>=Z.fine){s.affondo=s.ritorno=-1;s.affondoPeso=0;}else s.affondoPeso=1-rampa(s.ritorno,Z.fine-Z.esce,Z.fine);

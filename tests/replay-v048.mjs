@@ -28,10 +28,10 @@ try{
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
   await page.evaluate(async()=>{
-    const [S,T,F,P,R,M,J,V,W,Q,A,I,PN,RG,U]=await Promise.all(['stato','tiri','fisica','partita','regole','menu','giocatori','grafica/render','grafica/scena','replay','grafica/replay','input','panchina','replay-regia','replay-ui'].map(n=>import('/src/'+n+'.js')));
+    const HL=await import('/src/highlights.js'),[S,T,F,P,R,M,J,V,W,Q,A,I,PN,RG,U]=await Promise.all(['stato','tiri','fisica','partita','regole','menu','giocatori','grafica/render','grafica/scena','replay','grafica/replay','input','panchina','replay-regia','replay-ui'].map(n=>import('/src/'+n+'.js')));
     const H=window.__pallanuoto,G=S.game,B=S.ball,dt=1/60, real=W.renderer.render;
     const need=(ok,msg)=>{if(!ok)throw new Error(msg);};
-    const D=window.__replay048={S,T,F,P,R,M,J,V,W,Q,A,I,PN,RG,U,H,G,B,need,gpu:false,draws:0,riprese:0};
+    const D=window.__replay048={HL,S,T,F,P,R,M,J,V,W,Q,A,I,PN,RG,U,H,G,B,need,gpu:false,draws:0,riprese:0};
     W.renderer.render=function(...args){
       D.draws++;need(args[1]===W.camera,'una sola camera condivisa');
       const result=D.gpu?real.apply(this,args):undefined;
@@ -332,6 +332,23 @@ try{
       Q.richiediSaltoReplay();Q.eseguiSaltoReplay(P.update);D.paint();
       while(G.state==='stop')D.step();
     }
+    // v2.47 (Ale 9/12): quanto replay lo sceglie chi gioca in Opzioni. Stesso gol del vantaggio a 21 secondi dalla fine, che intero ha tre riprese e la panchina.
+    const misure={};
+    for(const quanto of ['completo','breve','spento']){
+      D.M.imposta('replay',quanto);need(localStorage.getItem('pallanuoto-replay')===quanto&&document.getElementById('selReplay').value===quanto,'la scelta si ricorda: '+quanto);
+      D.prepare();R.giveBall(D.p);D.step(70);G.period=4;G.clock=21;T.startAct(D.p,'shot',.2,()=>T.doShoot(D.p,.85,false,0));
+      for(let i=0;i<180&&S.teams[0].score===0;i++)D.step();need(G.state==='stop'&&S.teams[0].score===1,'gol per la scelta del replay');
+      const riprese=new Set(),scritte=new Set(),r0=D.riprese,clock=G.clock;let n=0,fermo=0,festa=0,panca=false;
+      while(G.state==='stop'&&n++<1200){D.step();const pr=RG.statoPresentazioneReplay();festa+=pr?.primoPiano?1:0;
+        if(Q.trattieniMondoReplay()){fermo++;riprese.add(pr.panchina?'panchina':A.ultimaRegiaReplay()?.vista);scritte.add(document.getElementById('replayRipresa').textContent);panca||=pr.panchina;}}
+      need(G.state==='play'&&G.clock===clock&&D.riprese===r0+1&&!document.body.classList.contains('replay'),'si riparte una volta sola: '+quanto);
+      misure[quanto]={secondi:n/60,fermo:fermo/60,festa:festa/60,riprese:[...riprese].filter(Boolean),scritte:[...scritte],highlights:D.HL.elencoHighlights().length};
+    }
+    D.M.imposta('replay','completo');
+    need(misure.completo.riprese.join()==='tv,linea,porta,panchina','completo: tre riprese e la panchina '+JSON.stringify(misure));
+    need(misure.breve.riprese.join()==='linea'&&misure.breve.scritte.join()==='LINEA DI TIRO'&&misure.breve.fermo>1.5&&misure.breve.fermo<misure.completo.fermo*.6,'breve: una ripresa sola dalla linea di tiro '+JSON.stringify(misure));
+    need(misure.spento.fermo===0&&Math.abs(misure.spento.secondi-3.8)<.1,'spento: dopo il gol si riparte nei tempi del regolamento '+JSON.stringify(misure));
+    need(Object.values(misure).every(m=>m.festa>1.2&&m.highlights===1),'l’esultanza e gli highlights restano sempre '+JSON.stringify(misure));
     D.prepare();D.step(70);G.clock=0;D.manualGoal();D.M.endMatch();D.step(74);
     need(G.state==='over'&&document.body.classList.contains('replay')&&!RG.statoPresentazioneReplay().primoPiano,'gol sulla sirena: fascia del gol prima del risultato, senza primo piano a partita finita');
     const scoreFine=S.teams[0].score;Q.richiediSaltoReplay();Q.eseguiSaltoReplay(P.update);D.paint();
@@ -367,7 +384,7 @@ try{
       const prima=D.engine();A.disegnaClipReplay(.4,{dir:1,tiroX:8,tiroZ:0,xGol:12.5,zGol:0},()=>{});need(D.engine()===prima,'nessun RNG durante episodio '+e);
       const d=A.diagnosticaReplay();need(d.count<=127&&d.textures<=32&&d.bytes<24*1024*1024,'memoria limitata episodio '+e);memoria.push(d.bytes);
     }
-    return {firme,saltati,saltatiReplay,maxBytes:Math.max(...memoria),textures:A.diagnosticaReplay().textures};
+    return {misure:Object.fromEntries(Object.entries(misure).map(([k,m])=>[k,[+m.secondi.toFixed(1),+m.fermo.toFixed(1)]])),firme,saltati,saltatiReplay,maxBytes:Math.max(...memoria),textures:A.diagnosticaReplay().textures};
   });
   console.log('✓ firme, skip nell’esultanza e nel replay, pausa, reset, buffer, rigori e memoria',JSON.stringify(casi));
   await page.evaluate(()=>{

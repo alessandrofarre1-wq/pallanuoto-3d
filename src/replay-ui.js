@@ -135,7 +135,7 @@ export function mostraReplay(info = {}, modo = 'replay', riprese = null) {
 export function aggiornaReplay(progresso, regia = null) {
   if (!ui || !visibile) return;
   if (regia && Number.isInteger(regia.passo) && regia.etichetta) {
-    const testo = `${regia.passo + 1}/${regia.riprese} · ${String(regia.etichetta).toUpperCase()}`;
+    const testo = (regia.riprese > 1 ? `${regia.passo + 1}/${regia.riprese} · ` : '') + String(regia.etichetta).toUpperCase();
     if (testo !== ripresa) { ripresa = testo; ui.Ripresa.textContent = testo; }
   }
   const n = Number(progresso), p = Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;

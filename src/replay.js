@@ -7,6 +7,12 @@ import { firmaDelGol, rilascioDelMarcatore } from './replay-firme.js';
 // la durata prevista di 7 s lascia posto alla durata effettiva del montaggio.
 export const TEMPI_REPLAY=Object.freeze({gol:0.6,diretta:2.4,clip:7.0,attesaGol:2.6});
 let sessione=null, progressivo=0, salto=false;
+// v2.47 (Ale 9/12: «Va bene tutto»): quanto replay dopo un gol lo sceglie chi gioca, in Opzioni. completo: le tre riprese e a volte la panchina; breve: una ripresa sola, dalla linea
+// di tiro; spento: solo l'esultanza dal vivo. Gli highlights di fine tempo restano in tutti e tre i casi.
+const MISURE_REPLAY=['completo','breve','spento'];
+let misura=MISURE_REPLAY[0];
+export const misuraReplay=()=>misura;
+export function impostaMisuraReplay(v){ misura=MISURE_REPLAY.includes(v)?v:MISURE_REPLAY[0]; }
 export let generazioneReplay=0;
 
 export function registraTiroReplay(p,{tipo,distanza,rigore=false}={}){

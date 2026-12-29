@@ -341,6 +341,12 @@ if (window.top !== window) {
           <button type="button" data-visuale="regia" aria-pressed="false"><img src="./src/immagini/visuale-regia.webp" alt="" width="320" height="148" decoding="async"><b>Regia dinamica</b><small>Cambia inquadratura da sola.</small></button>
         </div>
         <select id="selVisuale" hidden aria-hidden="true"><option value="tv" selected>TV</option><option value="arena">Arena</option><option value="porta">Dietro la porta</option><option value="regia">Regia dinamica</option></select>
+        <div class="op-riga"><span><b id="opReplay">Replay dei gol</b></span>
+          <span class="tendina"><select id="selReplay" aria-labelledby="opReplay">
+            <option value="completo" selected>Completo</option>
+            <option value="breve">Breve</option>
+            <option value="spento">Spento</option>
+          </select></span></div>
       </section>
       <section class="op-gruppo" id="opAudio" aria-labelledby="opAudioTitolo">
         <h3 id="opAudioTitolo">Audio</h3>

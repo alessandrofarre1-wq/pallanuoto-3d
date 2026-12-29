@@ -4,7 +4,7 @@
 // passaggio dall'esultanza al replay e quello dal replay alla ripresa del gioco.
 import { game } from './stato.js';
 import { resetInput } from './input.js';
-import { attivaRiproduzioneReplay, impostaDurataReplay, generazioneReplay, interrompiReplay, richiediSaltoReplay, statoReplay, TEMPI_REPLAY } from './replay.js';
+import { attivaRiproduzioneReplay, impostaDurataReplay, generazioneReplay, interrompiReplay, misuraReplay, richiediSaltoReplay, statoReplay, TEMPI_REPLAY } from './replay.js';
 import { aggiornaReplay, indicaAutoreGol, mostraReplay, nascondiReplay, registraSalto, siglaReplay } from './replay-ui.js';
 import { azzeraArchivioReplay, disegnaClipReplay, preparaClipReplay, registraFotogrammaReplay, ripreseReplay, svuotaArchivioReplay, ultimaRegiaReplay } from './grafica/replay.js';
 import { disegnaEsultanza, preparaAltaDefinizione, preparaEsultanza } from './grafica/esultanza-vista.js';
@@ -45,7 +45,7 @@ function montaRiprese(info){
   const riprese=ripreseReplay(), durata=riprese.reduce((somma,r)=>somma+r.secondi,0);
   const decisivo=info.periodo===4&&info.secondi<=30&&['pareggio','decisivo'].includes(info.contestoGol);
   // nella variazione il primo piano usa l'esultanza piena delle riserve, come nel finale (grafica/panchina-replay.js)
-  corrente.panca=(decisivo||panchinaVariata(info))&&preparaReazionePanchina(info,!decisivo);
+  corrente.panca=!corrente.info.vista&&(decisivo||panchinaVariata(info))&&preparaReazionePanchina(info,!decisivo);
   const coda=corrente.panca?REAZIONE_PANCHINA:0, quota=durata/(durata+coda);
   corrente.viste=riprese.map(r=>({...r,inizio:r.inizio*quota,fine:r.fine*quota}));
   if(corrente.panca)corrente.viste.push({inizio:quota,fine:1,etichetta:'Panchina '+info.squadra});
@@ -69,11 +69,13 @@ export function presentaReplay(draw,now){
   if(corrente?.id!==s.id){
     // Una volta sola, allo stacco dell'esultanza: la clip si fissa adesso (l'archivio continuerebbe a scorrere e perderebbe
     // l'inizio dell'azione) e si sceglie il primo piano. Senza archivio recente (prove senza disegno) niente replay.
-    const clip=ultimoCampione!==null&&now-ultimoCampione<=120&&preparaClipReplay(s.info);
-    corrente={id:s.id,clip,esultanza:null,primoPiano:false,mostrata:false,replay:false,passo:-1,sigle:0};
+    // v2.47: quello breve è una ripresa sola (vista), come un'azione degli highlights; spento, le immagini servono solo a loro
+    const quanto=misuraReplay(), info=quanto==='breve'?{...s.info,vista:'linea'}:s.info;
+    const clip=ultimoCampione!==null&&now-ultimoCampione<=120&&preparaClipReplay(info);
+    corrente={id:s.id,info,clip:clip&&quanto!=='spento',esultanza:null,primoPiano:false,mostrata:false,replay:false,passo:-1,sigle:0};
     resetInput(); mostraReplay(s.info,'gol'); corrente.mostrata=true;
-    if(clip){ montaRiprese(s.info); depositaGolHighlights(s.info); }
-    else impostaDurataReplay(0,0);
+    if(corrente.clip) montaRiprese(s.info); else impostaDurataReplay(0,0);
+    if(clip) depositaGolHighlights(s.info);
     s=statoReplay();
     if(s.fase==='diretta') corrente.esultanza=preparaEsultanza(s.info);
   }
@@ -101,7 +103,7 @@ export function presentaReplay(draw,now){
     corrente.sullaPanchina=true; corrente.passo=corrente.viste.length-1;
     aggiornaReplay(s.progresso,{passo:corrente.passo,riprese:corrente.viste.length,etichetta:corrente.viste.at(-1).etichetta});
     if(disegnaReazionePanchina(corrente.panca,s.reazionePanchina,draw))return true;
-  }else if(disegnaClipReplay(s.progressoAzione,s.info,draw)){
+  }else if(disegnaClipReplay(s.progressoAzione,corrente.info,draw)){
     const r=ultimaRegiaReplay();
     if(r){ corrente.passo=r.passo; r.riprese=corrente.viste.length; }
     aggiornaReplay(s.progresso,r);
