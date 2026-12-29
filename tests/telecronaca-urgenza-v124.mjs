@@ -110,6 +110,46 @@ await test('un fallo ordinario coperto da una voce non viene annunciato dopo la 
   f.setTime(1600); f.calls[0].end(); f.engine.pump();
   assert.equal(f.calls.length, 1); assert.ok(f.engine.getDebug().log.some(e => e.eventId === 'f' && e.reason === 'expired'));
 });
+const attesaTiroLibero = { ...base, phase: 'pause', state: 'stop',
+  ball: { state: 'held', freeThrow: true, holder: { identity: 'ITA:7' } } };
+function timeOutSeguitoDaFallo() {
+  const f = fixture([phrase('time-out', 'timeout'), phrase('tiro libero', 'ordinary_foul')]);
+  f.engine.configure({ minGapMs: 650 });
+  f.push('t', 'timeout'); f.engine.pump();
+  f.setTime(120); f.engine.setContext(attesaTiroLibero);
+  f.push('f', 'ordinary_foul', { ttl: 5000, context: attesaTiroLibero }); f.engine.pump();
+  assert.equal(f.calls[0].stopped, false);
+  return f;
+}
+await test('fallo ancora da battere: finisce prima il time-out, poi un solo MP3 entro 1200 ms', () => {
+  // La regia periodica non è sincronizzata con la fine del file audio.
+  for (const residuo of [300, 450, 600]) for (let fase = 0; fase < 250; fase += 10) {
+    const f = timeOutSeguitoDaFallo(), fine = 120 + residuo;
+    f.setTime(fine); f.calls[0].end();
+    for (let t = fine + fase; t < 1600; t += 250) { f.setTime(t); f.engine.pump(); }
+    assert.equal(f.calls.length, 2, `coda ${residuo}, fase ${fase}`);
+    const chiamata = f.calls[1];
+    assert.equal(chiamata.u.eventId, 'f'); assert.equal(chiamata.u.speaker, 'play_by_play');
+    assert.ok(chiamata.time >= fine + 250 && chiamata.time < 1320);
+  }
+});
+await test('il fischio in attesa decade appena cambiano battitore, palla o decisione arbitrale', () => {
+  for (const cambio of ['passaggio', 'tiro', 'già battuto', 'altra persona', 'altro fallo', 'espulsione', 'tempo scaduto']) {
+    const f = timeOutSeguitoDaFallo();
+    f.setTime(720); f.calls[0].end(); f.engine.pump();
+    if (cambio === 'altro fallo' || cambio === 'espulsione') {
+      f.push('nuovo', cambio === 'altro fallo' ? 'ordinary_foul' : 'exclusion', {context:attesaTiroLibero});
+    } else if (cambio !== 'tempo scaduto') {
+      const palla = cambio === 'altra persona' ? {...attesaTiroLibero.ball, holder:{identity:'ITA:6'}}
+        : cambio === 'già battuto' ? {...attesaTiroLibero.ball, freeThrow:false}
+        : {state:'flight',kind:cambio === 'tiro' ? 'shot' : 'pass',holder:null,freeThrow:false};
+      f.engine.setContext({...base, state:'play', ball:palla});
+    }
+    f.setTime(cambio === 'tempo scaduto' ? 1320 : 1000); f.engine.pump();
+    assert.ok(!f.engine.getMemory().history.some(r => r.eventId === 'f'), cambio);
+    assert.ok(!f.engine.getDebug().queue.some(q => q.event.id === 'f'), cambio);
+  }
+});
 await test('il replay lascia spazio a B anziché raccontare un cambio ordinario', () => {
   const f = fixture([phrase('gol', 'goal'), phrase('cambio', 'substitution_completed'),
     { ...phrase('analisi', 'replay'), speaker: 'analyst' }]);

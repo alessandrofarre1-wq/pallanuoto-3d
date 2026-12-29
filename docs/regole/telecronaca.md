@@ -178,6 +178,10 @@ Su una ricezione confermata davanti alla porta, un settore dei sostenitori avvia
 - `tightFinish` nel contesto (`finaleTeso`): ultimo minuto, squadre pari o a un gol. `regiaDelMomento` accorcia le pause (metà), alza il tetto al minuto (per 1,4) e le attese fra passaggi (0,65) rispetto alla frequenza scelta nelle Opzioni.
 - `preferTightFinish` (`selettore.js`): fra le frasi del telecronista vengono prima quelle con il fatto `late_game`, che la curazione v1.24 tiene di riserva. Le guardie sui fatti restano: «Niente pareggio su questo tiro» esce solo se il portiere è avanti di uno.
 
+## Fallo semplice in diretta
+
+Il fallo semplice resta annunciabile per 1.200 ms. Se una voce era già in onda, Algieba la lascia finire. Può prendere la parola dopo 250 ms quando lo stesso giocatore ha ancora in mano il pallone da battere. Una nuova battuta, un altro fischio o la scadenza chiudono la finestra. Una frase già iniziata può terminare.
+
 ## Precedenti e protagonisti in diretta
 
 La regia può raccontare un precedente fra le squadre in acqua, un risultato storico o una statistica del giocatore in possesso. Ogni scheda porta data, fonte e identificativi di squadra e, quando pertinente, dell’atleta. Nazionali, club moderni e Leggende hanno archivi distinti. Nei club conta la competizione in corso e per le Leggende conta anche la stagione rappresentata. Il download comprende le voci pertinenti alla gara.
