@@ -158,8 +158,11 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   prima le gambe restavano ferme nella posa registrata del tiro. Braccia, busto e bacino restano quelli della carica e delle finte; il corpo non gira finché
   braccia e busto si sciolgono nella carica. Ginocchia sotto −0,33 m e piedi sotto −0,53 m: il limite entra in 0,2 s, vale anche dopo la molla delle gambe
   libere (`arti-lisci.js`) e resta finché, al rilascio, le gambe non sono tornate alla gambata del tiro. Nella finta con l’addome la gambata a rana resta
-  con la molla. Solo disegno. Non ancora: gambe diverse secondo la
-  direzione e braccio libero in appoggio andando avanti.
+  con la molla. Solo disegno.
+- Gambe di chi finta secondo dove va (v2.48, stesso video; `FINTA_GAMBE` e `gambeVerso` in `grafica/palla-video.js`, `npm run gambe-carica`). Indietro: la gamba
+  dalla parte del braccio che tira è lunga, in basso e indietro (30° dalla verticale) e fa da appoggio, l'altra lavora con il ginocchio alto. Dalla parte del
+  braccio che tira: le due gambe vanno di 11° da quella parte. Avanti: sforbiciata al 60% già alla velocità di chi finta. Dall'altra parte e da fermi: come
+  prima. Mancini allo specchio. Solo disegno. Non ancora: braccio libero in appoggio andando avanti e dall'altra parte.
 - Varianti delle finte dai video v2.10 (Ale, 26/12: «prendile da questi video: ce ne sono di diversi tipi quindi si può creare la giusta variabilità»;
   `grafica/finta-varianti-vista.js`, `VARIANTI_FINTA`, `PER_STILE`, `npm run finte-video`). Dentro gli stili larga, bomba, mezza, raffica e mista la finta si
   disegna in quattro modi in più, letti sul pallanuotista in primo piano del video delle finte varie: di lato (il braccio si apre di fianco a circa 40° sopra

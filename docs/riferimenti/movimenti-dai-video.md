@@ -81,7 +81,7 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
 - **Scivolamento all’indietro con la palla protetta**: «viene utilizzato per smarcarsi per effettuare un passaggio senza il pressing dell’avversario, in modo da
   avere più visuale». Nel gioco dalla v2.11: lo fa il computer quando è marcato davanti a un braccio.
 - **Finte**: da prendere dai video, di tipi diversi, per avere variabilità. Nel gioco dalla v2.10 le quattro del video delle finte varie (di lato, larga e bassa,
-  corta, con l’addome); dalla v2.14 le gambe lavorano mentre si finta, anche spostandosi.
+  corta, con l’addome); dalla v2.14 le gambe lavorano mentre si finta, dalla v2.48 in modo diverso secondo dove si va.
 
 ## Gli ultimi video d’attacco (27/12)
 - Ale sui video «riceve, scivola, si gira e passa al centro», «di fronte al portiere e passaggio laterale» e «scivola e passaggio laterale»: «sono movimenti comuni
@@ -92,7 +92,7 @@ di circa 60 gradi con una gamba distesa. Usato nella v1.99 (`anche`).
   un fallo subito.
 - **Finte spostandosi in verticale nelle quattro direzioni**: un atleta, palla alta, petto fuori, gambe che girano sempre a grandi falcate, ginocchio davanti alto e
   gamba dietro distesa; andando avanti si allunga con il braccio libero sull’acqua, andando indietro una gamba distesa in basso e indietro fa da appoggio. Nel gioco
-  dalla v2.14 le gambe lavorano mentre si tiene TIRO (prima ferme); non ancora le gambe diverse secondo la direzione e il braccio in appoggio.
+  dalla v2.14 le gambe lavorano mentre si tiene TIRO (prima ferme); dalla v2.48 le gambe cambiano secondo la direzione; non ancora il braccio in appoggio.
 - **Scivolamento in orizzontale, salita sulle anche e finta**: disteso a pelo d’acqua con la palla avanti, poi su in verticale con la palla alta e finta. I pezzi ci
   sono (scivolamenti v2.11 e v2.13, alzata, finte): nessun movimento nuovo.
 - **Scivolamenti, finte e passaggi fra 2, 3 e 4** e **finta e passaggio al centro**: tre giocatori che si passano la palla fintando; chi finta attira il difensore e

@@ -7,6 +7,8 @@ direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora 
 
 Nella [v2.49](docs/versioni/v249-racconti-in-diretta.md) la seconda voce entra durante un possesso tranquillo e può finire il racconto anche se arriva un tiro. Gol e rigori riprendono la precedenza. Le prove d’ascolto provengono dal mixer della partita.
 
+Nella [v2.48](docs/versioni/v248-gambe-finte.md) chi finta muove le gambe secondo dove va, come nel video delle finte nelle quattro direzioni: indietro la gamba dalla parte del braccio che tira è lunga, in basso e indietro e fa da appoggio, l’altra ha il ginocchio alto; dalla parte del braccio che tira le gambe vanno un po’ da quella parte; in avanti sforbiciata. Solo disegno (`FINTA_GAMBE`, `gambeVerso` in `grafica/palla-video.js`, `npm run gambe-carica`).
+
 Nella [v2.47](docs/versioni/v247-replay-a-scelta.md) in Opzioni si sceglie quanto replay dopo un gol: Completo (come prima, valore iniziale), Breve (una ripresa sola dalla linea di tiro) o Spento (solo l’esultanza dal vivo). Gli highlights di fine tempo restano sempre. La partita non cambia (`misuraReplay` in `replay.js`, `npm run replay`).
 
 Nella [v2.46](docs/versioni/v246-senza-giravolte.md) chi difende non fa più giravolte (Ale: «non la vedo una soluzione efficace e bella da vedere»). Il giro a dorso dopo l’affondo resta solo a chi marca il centroboa in pressing ed è rimasto dietro di lui; gli altri si raccolgono e restano sull’uomo. Vicino al suo uomo nessuno gli dà le spalle: per cambiare lato passa davanti a lui, e lontano si gira dalla parte con cui il giro totale è più piccolo. Solo disegno (`GIRO_MARCA`, `fronteMarca` in `grafica/pose.js`, `npm run senza-giravolte`).
@@ -331,7 +333,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - Corpo liscio (v2.36, `CORPO_LISCIO`): ultimissimo passo sul modello, misurato nella vasca. La velocità di ogni pezzo cambia per gradi; se la posa salta, il pezzo recupera in circa un decimo di secondo. Esatti tuffo, parata alta e tiro da metà del caricamento.
 - Giro con la palla (v2.03, `GIRO_PRESA_VISTA`): chi nuota e riceve alla mano da dietro gira tutto il corpo verso la palla, la prende in alto di fronte, finisce il giro dalla stessa parte (un giro intero, mai indietro, al massimo 8 rad/s) e riparte a nuoto; gambe raccolte sotto il corpo (`segueGiro`, `ritmoGiro`); la regola delle gambe sott’acqua abbassa la gamba attorno all’anca solo quanto basta e non fa più scatti (`arti-lisci.js`).
 - Gambe nella carica (v2.14, `GAMBE_CARICA`): chi tiene TIRO per caricare o fintare continua il giro di gambe di chi tiene la palla (prima ferme); ginocchia sotto
-  −0,33 m e piedi sotto −0,53 m anche nel tiro fino al costume e al rilascio.
+  −0,33 m e piedi sotto −0,53 m anche nel tiro fino al costume e al rilascio. Diverse secondo dove va (v2.48, `FINTA_GAMBE`): indietro gamba dietro lunga d’appoggio.
 - Disegno: raccordi senza scatti (`RACCORDO_VISTA`), pesca della palla, busto protetto, dorso d'attesa, avambracci senza salti,
   lotta al centro viva (`LOTTA_VIVA`).
 - Portiere dai video (v1.85, `PORTIERE_VIDEO`): attesa, scivolata, tuffo e parata alta (v1.88) copiati; petto al campo, testa dritta, polsi interi, gomito sotto, viso concentrato; battuto, il braccio finisce il tuffo e non segue la palla in porta (v1.86).
