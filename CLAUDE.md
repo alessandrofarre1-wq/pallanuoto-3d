@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.50](docs/versioni/v250-voci-dai-campi.md) entrano 57 racconti incisi sui precedenti delle nazionali e dei club. Le prove d’ascolto provengono da partite avviate dal menu con le convocazioni automatiche.
+
 Nella [v2.49](docs/versioni/v249-racconti-in-diretta.md) la seconda voce entra durante un possesso tranquillo e può finire il racconto anche se arriva un tiro. Gol e rigori riprendono la precedenza. Le prove d’ascolto provengono dal mixer della partita.
 
 Nella [v2.48](docs/versioni/v248-gambe-finte.md) chi finta muove le gambe secondo dove va, come nel video delle finte nelle quattro direzioni: indietro la gamba dalla parte del braccio che tira è lunga, in basso e indietro e fa da appoggio, l’altra ha il ginocchio alto; dalla parte del braccio che tira le gambe vanno un po’ da quella parte; in avanti sforbiciata. Solo disegno (`FINTA_GAMBE`, `gambeVerso` in `grafica/palla-video.js`, `npm run gambe-carica`).

@@ -1,0 +1,6 @@
+# v2.50 — Le voci dei protagonisti nei precedenti di club e nazionali
+
+57 registrazioni integrali in italiano con Orus su fal.ai. 22 riguardano Serie A1 e Coppa Italia, 15 la Champions League e 20 le nazionali. Ogni registrazione ha una data e una coppia di avversarie. I racconti personali richiedono anche la convocazione del protagonista. [Partite, registrazioni e fonti](../verifiche/v250/fonti-e-voci.md)
+I giocatori delle rose con almeno un racconto personale inciso salgono da 228 a 275 su 819. Per 557 giocatori è disponibile almeno una prestazione individuale da tabellino. [Copertura per squadra](../verifiche/v250/copertura-giocatori.md)
+In Panathinaikos–Steaua la partita IA sceglie in gioco aperto, a 2:35 del primo tempo, il racconto di Mazis sui due tempi iniziali del precedente. La frase arriva al termine. [Ascolta la diretta](../verifiche/v250/mazis-panathinaikos-steaua.mp3)
+Nel prepartita di Telimar–Olympic Roma la regia racconta la parata di Rocco Valle. In Singapore–Stati Uniti Jayden See ricorda la pressione del Mondiale in casa. Entrambe le frasi attraversano i cambi di inquadratura e arrivano all’ultima parola con le convocazioni automatiche. [Valle](../verifiche/v250/valle-olympic-roma-pregara.mp3) · [See](../verifiche/v250/see-singapore-usa.mp3)
