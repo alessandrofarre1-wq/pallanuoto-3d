@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { catalogoPartita, chiaveRosa } from '../src/telecronaca/catalogo-partita.js';
+import { FREQUENZE, REGIA } from '../src/telecronaca/avvio.js';
 import { snapshotMatch } from '../src/telecronaca/contesto.js';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
 import { creaProposteStoriche, EVENTO_STORICO, finestraStoricaValida, memoriaEpisodi, preferenzaStorica, schedaStoricaAmmessa } from '../src/telecronaca/storico.js';
@@ -291,6 +292,87 @@ const precedentiPertinenti = pack({ teams: avversarie }).storiche;
 const esordioConAltra = primaVoce(precedentiPertinenti, controCroazia);
 assert.ok(esordioConAltra && !esordi.includes(esordioConAltra.family));
 assert.ok(esordioConAltra.storia.squadre.every(c => c === 'CRO' || c === 'ITA'));
+
+// Esercita la regia con le pause e le precedenze della partita. Registriamo
+// anche le richieste di accorciare l'MP3, che il solo conteggio delle frasi non rileva.
+const notaDiretta = trova(precedente);
+const frasiDiProva = [
+  commento, notaDiretta,
+  ...[['pass', 'Scarica a destra.'], ['shot', 'Tira!'], ['save', 'Parato!'],
+    ['goal', 'Gol!'], ['penalty_awarded', 'È rigore!']].map(([event, text]) => ({
+    event, text, id: 'diretta_' + event, speaker: 'play_by_play', mode: 'allow',
+  })),
+];
+function provaVoceInDiretta() {
+  let tempo = 10000;
+  const voci = [];
+  const motore = createCommentaryEngine({
+    phrases: frasiDiProva, clock: () => tempo, config: { ...REGIA, ...FREQUENZE.normale, autoPump: false },
+    output: {
+      canPlay: () => true,
+      durationMs: u => (disponibili.get(u.phraseId)?.duration || 2) * 1000,
+      play(u, cb) {
+        const voce = { id: u.phraseId, richieste: [], fine: cb.onEnd };
+        voci.push(voce);
+        return { stop: () => voce.richieste.push('stop'), finishAtBoundary: modo => voce.richieste.push(modo) };
+      },
+    },
+  });
+  const propone = creaProposteStoriche([notaDiretta]);
+  motore.setContext(quiete);
+  return {
+    motore, voci, avanza(ms) { tempo += ms; },
+    proponi: () => assert.ok(motore.push(propone(quiete, tempo))),
+    azione(type, ctx = quiete) {
+      motore.setContext(ctx);
+      assert.ok(motore.push({ type, id: type + tempo, time: tempo, context: ctx,
+        facts: type === 'pass' ? ['pass.receptionConfirmed'] : [] }), type);
+    },
+  };
+}
+
+const tiroInVolo = snapshot({ ball: { state: 'flight', kind: 'shot' } });
+const portiereUngherese = corpo(teams[1], teams[1].rosa.find(p => p.ruolo === 0), 11);
+const presaAvversaria = snapshot({ game: { ...game, possTeam: teams[1] }, ball: { state: 'held', holder: portiereUngherese } });
+const flusso = provaVoceInDiretta();
+flusso.azione('ordinary_foul');
+assert.equal(flusso.motore.pump()?.phraseId, commento.id);
+flusso.avanza(400); flusso.proponi();
+flusso.avanza(150); flusso.azione('pass');
+assert.equal(flusso.motore.pump(), null);
+assert.deepEqual(flusso.voci[0].richieste, [], 'La proposta aspetta la battuta già in voce');
+flusso.avanza(1450); flusso.voci[0].fine();
+flusso.avanza(FREQUENZE.normale.analystGapMs);
+assert.equal(flusso.motore.pump()?.phraseId, notaDiretta.id, 'La prima nota resta disponibile dopo la ricezione');
+for (const [type, ctx] of [['pass', quiete], ['shot', tiroInVolo], ['save', presaAvversaria]]) {
+  flusso.avanza(300); flusso.azione(type, ctx);
+  assert.equal(flusso.motore.pump(), null);
+  assert.ok(flusso.voci[1].richieste.every(modo => modo === 'fine'), type + ' deve lasciare la nota fino in fondo');
+}
+flusso.avanza(disponibili.get(precedente).duration * 1000 - 900);
+assert.equal(flusso.motore.getDebug().active?.phraseId, notaDiretta.id);
+assert.deepEqual(flusso.voci.map(voce => voce.id), [commento.id, notaDiretta.id]);
+flusso.voci[1].fine(); flusso.motore.dispose();
+
+for (const [type, modo] of [['goal', 'gol'], ['penalty_awarded', 'azione']]) {
+  const gara = provaVoceInDiretta();
+  gara.proponi(); assert.equal(gara.motore.pump()?.phraseId, notaDiretta.id);
+  gara.avanza(600); gara.azione(type);
+  assert.deepEqual(gara.voci[0].richieste, [modo], type + ' deve ottenere il microfono');
+  gara.voci[0].fine(); assert.equal(gara.motore.pump()?.phraseId, 'diretta_' + type);
+  gara.voci[1].fine(); gara.motore.dispose();
+}
+
+const finestraChiusa = provaVoceInDiretta();
+finestraChiusa.azione('ordinary_foul');
+assert.equal(finestraChiusa.motore.pump()?.phraseId, commento.id);
+finestraChiusa.avanza(300); finestraChiusa.proponi();
+finestraChiusa.motore.setContext(tiroInVolo);
+finestraChiusa.voci[0].fine(); finestraChiusa.avanza(FREQUENZE.normale.analystGapMs);
+assert.equal(finestraChiusa.motore.pump(), null, 'Nessuna storia parte quando il tiro è già in volo');
+finestraChiusa.motore.setContext(quiete);
+assert.equal(finestraChiusa.motore.pump(), null, 'Serve una nuova proposta per una finestra successiva');
+finestraChiusa.motore.dispose();
 
 const chiamata = { id: 'test_rigore', event: 'penalty_awarded', speaker: 'play_by_play', text: 'Rigore!', mode: 'allow' };
 const arbitro = makeEngine([...selected.storiche, chiamata]);

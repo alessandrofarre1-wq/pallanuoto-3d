@@ -174,7 +174,7 @@ export function creaProposteStoriche(storiche, introdotta = () => false, prepara
     prepara?.(valide, context);
     prossimo = now + 2400;
     const id = `${partita}:storia:${++progressivo}`;
-    return { type: EVENTO_STORICO, id, chainId: id, context, priority: 1, ttl: 1100, time: now,
+    return { type: EVENTO_STORICO, id, chainId: id, context, priority: 1, ttl: 3200, time: now,
       facts: valide.map(p => FATTO + p.id), subjectIds: { protagonista: context.ball?.holder?.identity ?? null } };
   };
 }
