@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import dati from './dati/palla-video.js';
 import { aMeta, leggiClip, nodiClip } from './clip-video.js';
 import { scalaStatura } from '../aspetto.js';
+import { limiteBacinoTiro } from './tiro-plask-vista.js';
 import { preparaAlza, tempoAlza, applicaAlza, ricordaAlza } from './alza-video.js';
 
 // entra ed esce: secondi per prendere e lasciare la posa del video; gesto: parte del gesto entro cui si scioglie, prima che la palla lasci la
@@ -601,6 +602,9 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   s.avantiPressa+=(sporge-s.avantiPressa)*(1-Math.exp(-dt*pronta));if(Math.abs(s.avantiPressa)<1e-4)s.avantiPressa=0;
   const px=vx+Math.cos(s.psi)*s.avantiPressa*peso,pz=vz+Math.sin(s.psi)*s.avantiPressa*peso;      // x avanti, z a destra
   pv.set(-pz/C.scala-a.x,(vy+(s.orma[1]+s.su+s.sale-vy)*peso)/C.scala-a.y,px/C.scala-a.z);
+  // v2.57: all'inizio di una finta, mentre la posa del video esce, vale di nuovo il limite del bacino del gioco (limiteBacinoTiro). Prima arrivava solo a posa finita, e il corpo scendeva di
+  // 4-5 cm in un fotogramma
+  if(T.corpoFinta&&peso<1){const max=limiteBacinoTiro(T);O.bacino.getWorldPosition(b);if(b.y>max){b.y-=(b.y-max)*(1-peso);O.bacino.parent.worldToLocal(b);pv.copy(b);}}
   O.puntaD?.quaternion.slerp(C.riposo.puntaD,pesoGambe);O.puntaS?.quaternion.slerp(C.riposo.puntaS,pesoGambe);
   R.g.updateWorldMatrix(true,true);
   gambeSotto(R,true);      // v2.14: ginocchia e piedi sotto i limiti del tiro mentre lavorano solo le gambe

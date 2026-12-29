@@ -3,6 +3,8 @@ import * as THREE from 'three';
 // Pose e animazioni: nuotata, posizione verticale, gesti di tiro e passaggio
 import { BRV, GW, VIS, clamp, dist, rndGrafica } from '../costanti.js';
 import { passoGesto } from '../ritmo.js';
+import { impulsoFinta } from '../finta-movimento.js';
+import { corpoFinta } from './corpo-finta.js';
 import { FINTA_DIETRO } from '../taratura.js';
 import { fintaSenzaMotivo } from '../finta-motivo.js';
 import { aperturaUscitaPortiere, bracciaAbboccate } from '../parata-portiere.js';
@@ -1352,7 +1354,7 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     for(const k of ['hip','head','chest','sR','sL']) V[k][1]+=fv.alza+sostegno;
     for(const k of ['kL','kR','fL','fR']) if(V[k]) V[k][1]+=sostegno;
     V['s'+suff][1]-=fv.spalle; V[lato>0?'sL':'sR'][1]+=fv.spalle*0.4;
-    T.gambeFinta=fv.gambe; T.fintaVelocita=fv.svelto;
+    T.gambeFinta=fv.gambe; T.fintaVelocita=fv.svelto; T.affondaFinta=Math.min(T.affondaFinta,fv.alza*VIS);
     // il braccio della palla sale e scende insieme al corpo: la mano disegnata segue la posa con un piccolo ritardo (bracciaVista) e, quando al culmine
     // il corpo scende di colpo, restava in alto con il braccio stirato
     { const B=p.bracciaVista, y=V['s'+suff][1]; if(B&&ff.spallaY!=null) for(const k of ['e'+suff,'h'+suff]) if(B[k]) B[k][1]+=y-ff.spallaY; ff.spallaY=y; } }
@@ -1577,7 +1579,12 @@ export function updateRig(p,dt,t){
   const parataCondivisa=p.isGK&&ball.holder!==p&&p.tentativoPortiere?.attiva;
   // v1.19 (LOTTA_VIVA, lotta-vista.js): la lotta al centro disegnata, dopo la posa e prima del raccordo dei gesti
   T.guardia=guardiaAlta(p,T.oriz||0,dt); if(T.guardia?.peso>.3) T.alzato=true;      // v2.24: con il braccio in guardia il busto sta dritto e la mano è aperta
-  const vista=lottaViva(p,articolaVista(p,posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt)),T,t,gestoVista,dtG,atto),T,t,dt);
+  let postura=posturaVista(p,Jd,T.oriz||0,inclinazioneVerticale(p,T,dt));
+  // v2.57 (corpo-finta.js): per tutta la serie di finte il corpo resta alto, senza ricadere al culmine di ognuna
+  { const tiene=ball.holder===p&&!T.gestoRigore, su=p.isGK?null:corpoFinta(p,Jd.chest[0],Jd.hip[1],{finta:tiene&&atto?.kind==='fake',carica:tiene&&!!p.charging&&!p.act,accenno:impulsoFinta(atto),dt:dtG,reset:resetVista}); T.corpoFinta=!!su; T.affondaFinta=(su?.r||0)*VIS;
+    // su una copia: a corpo dritto posturaVista restituisce le giunture vere del gioco, che decidono p.ballW
+    if(su){ const V=p.giuntiFinta||(p.giuntiFinta={}); for(const key of JK){ const q=postura[key], v=V[key]||(V[key]=[0,0,0]); v[0]=q[0]+(BASSI.includes(key)?0:su.x); v[1]=q[1]+su.y; v[2]=q[2]; } postura=V; } }
+  const vista=lottaViva(p,articolaVista(p,postura,T,t,gestoVista,dtG,atto),T,t,dt);
   chiudiSpintaCentro(p,vista,T,dt);
   if(p.isGK)alzaRilancio(p,vista,T);      // v2.17: il portiere che rilancia lungo esce dall'acqua fino al costume
   if(p.lottaOff){ R.g.position.x+=p.lottaOff[0]; R.g.position.z+=p.lottaOff[1]; }      // il corpo disegnato va verso l'avversario

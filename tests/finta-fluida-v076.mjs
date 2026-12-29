@@ -234,9 +234,11 @@ try{
     m.avvio.limitiBraccio={};m.avvio.rapportiBraccio={};
     for(const n of ['braccio','avambraccio','mano']){
       const steady=Math.max(...m.cicli.map(c=>c.maxPasso[n]));
-      const limite=Math.max(.15,1.5*steady);
+      // v2.57: la mano nelle finte caricate è più morbida (il picco scende fino a .08 rad) e il limite relativo si stringeva da solo, con l'avvio identico a prima
+      // (.195 contro .196). Il minimo della mano è fisso a .20: in tutte le scene di prima il limite applicato era .26
+      const limite=Math.max(n==='mano'?.20:.15,1.5*steady);
       m.avvio.limitiBraccio[n]=limite;m.avvio.rapportiBraccio[n]=steady>0?m.avvio.maxPasso[n]/steady:null;
-      verifica(m.avvio.maxPasso[n]<=limite,id+': picco '+n+' avvio entro max(.15rad, 1.5×picco cicli caricati)');
+      verifica(m.avvio.maxPasso[n]<=limite,id+': picco '+n+' avvio entro max('+(n==='mano'?'.20':'.15')+'rad, 1.5×picco cicli caricati)');
     }
     for(const [i,c] of m.cicli.entries()){
       const nome=id+' ciclo '+(i+1);

@@ -31,7 +31,7 @@ export const TIRO_FIONDA=Object.freeze({ braccio:0.62, busto:0.30, ritorno:0.5 }
 // («braccio», rad attorno all'asse delle spalle; «busto», spalla che arretra; «gomito», quanto si distende), il braccio libero si allunga avanti sul pelo dell'acqua
 // («libero», rad verso l'alto; «teso», quanto si distende) e il bacino può salire di «quota» m in più, fino al pelo dell'acqua. Al rilascio tutto torna alla posa registrata.
 export const COSTUME_VISTA=Object.freeze({ braccio:0.62, busto:0.16, gomito:0.55, libero:0.92, teso:0.55, quota:0.155 });
-export const limiteBacinoTiro=(T,alto=-0.16)=>-0.22+(alto+0.22)*clamp(T.alzataTiro||0)+COSTUME_VISTA.quota*clamp(T.costume||0);
+export const limiteBacinoTiro=(T,alto=-0.16)=>-0.22+(alto+0.22)*clamp(T.alzataTiro||0)+COSTUME_VISTA.quota*clamp(T.costume||0)+Math.min(0,T.affondaFinta||0);      // v2.57: la finta con la gambata a rana affonda anche da lì
 const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),matrix=new THREE.Matrix4();
 const opposite=n=>n.replace(/left|right|_l$|_r$/g,s=>({left:'right',right:'left',_l:'_r',_r:'_l'})[s]);
 export function campionaPosaRegistrata(tempo,out){
@@ -218,7 +218,7 @@ function orientaPresa(R,p,T,s,n,locale,dt,passo,finta){
   return true;
 }
 function accompagnaBraccio(R,p,T,s,memoria,dt){
-  if(!memoria.hold){s.latoPrecedente=null;s.manoAvanti=null;return;}
+  if(!memoria.hold){s.latoPrecedente=null;s.manoAvanti=null;s.codaFinta=false;return;}
   const lato=T.manoS?'S':'D';
   // Nel breve intervallo fra due finte il computer ha già concluso l'atto
   // fisico, ma mostra ancora la presa carica nella posa disegnata.
@@ -226,8 +226,12 @@ function accompagnaBraccio(R,p,T,s,memoria,dt){
   // v2.10: finita una variante presa dai video (T.fintaVelocita), nell'attesa il braccio raggiunge la posa di carica con la stessa velocità del gesto,
   // invece di saltarci nel primo fotogramma (nelle finte di sempre resta com'era)
   const dopoVariante=T.fintaVelocita>0&&memoria.gesto?.kind==='fake'&&!p.act&&!p.charging;
+  // v2.57: e lo stesso nelle altre: finito l'atto il braccio del computer è ancora per strada e va avanti con il suo passo (prima 15 cm in un fotogramma)
+  // (e lo finisce anche se nel frattempo l'attesa della finta è scaduta: codaFinta)
+  if(memoria.gesto?.kind==='fake')s.codaFinta=true;else if(p.act||p.charging)s.codaFinta=false;
+  const attesaFinta=!!s.codaFinta&&!p.act&&!p.charging,coda=attesaFinta&&!memoria.gesto;
   // (v2.38: nell'alza e tira tenuto il braccio segue già la sua strada continua, alzaTira: rallentandolo resterebbe in alto invece di passare dietro la schiena)
-  const limita=!s.alza&&s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake'||polsoInAttesa||dopoVariante);
+  const limita=!s.alza&&s.precedenteValida&&s.latoPrecedente===lato&&(p.charging||p.act?.kind==='fake'||polsoInAttesa||dopoVariante||attesaFinta);
   const guida=!p.freeThrow&&(memoria.gesto?.kind==='fake'||p.charging)&&!dopoVariante;
   const finta=memoria.gesto;
   // Nei richiami veloci il braccio deve tornare in carica mentre il palmo si
@@ -242,6 +246,7 @@ function accompagnaBraccio(R,p,T,s,memoria,dt){
   if(!guida||!limita)s.manoAvanti=null;
   R.g.getWorldQuaternion(qg);
   const braccio=lato==='S'?s.braccioS:s.braccioD;
+  let indietro=false;
   for(const n of braccio){
     const pronazione=guida&&T.miraFintaX!=null&&T.fintaPolsoTeso&&s.polsi[lato]&&n===braccio[1];
     if(pronazione)avambraccioVersoPorta(n.osso,braccio[2].osso,s.polsi[lato],T);
@@ -250,16 +255,17 @@ function accompagnaBraccio(R,p,T,s,memoria,dt){
     if(limita){
       // Il braccio arriva alla tempia prima di completare il giro del polso.
       const polso=n.osso===R.corpo.ossa['mano'+lato];
-      const passo=Math.max(0,dt)*(guida&&!polso&&!pronazione?velocitaBraccio:velocitaPolso);
+      const passo=Math.max(0,dt)*((guida||coda)&&!polso&&!pronazione?velocitaBraccio:velocitaPolso);
       if(guida&&polso&&orientaPresa(R,p,T,s,n,locale,dt,passo,memoria.gesto?.kind==='fake'||p.act?.kind==='fake'))continue;
       if(n.direzionePrecedente.angleTo(locale)>passo){
         n.direzionePrecedente.rotateTowards(locale,passo);
         mondo(n.osso,qc.copy(qg).multiply(n.direzionePrecedente));
-        continue;
+        indietro=true;continue;
       }
     }
     n.direzionePrecedente.copy(locale);
   }
+  if(coda&&!indietro)s.codaFinta=false;
   s.latoPrecedente=lato;
 }
 // La posa attraversa carica, rilascio e recupero senza azzerare la velocità al lancio.
