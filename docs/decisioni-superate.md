@@ -1,3 +1,10 @@
+## v2.45 — Chi difende disteso pedalava sul posto anche mentre si spostava
+
+- Nelle v2.41-v2.44 la posa di chi è disteso era la stessa da fermo e in movimento, busto a 42-47 gradi e un giro di gambe solo un po’ più svelto. Ora si distende secondo dove va e di lato le gambe sono quelle del video.
+- `palla-video-v190`: diciassette clip. `marca-video-v194`: i piedi di chi si sposta di lato da disteso si contano a parte (99 volte su 100 a più di 12 cm sotto il pelo, mai meno di 8; nel video la gamba davanti è a 14); per tutti gli altri restano 30 cm.
+- **Provato e scartato**: far seguire alle gambe un terzo del busto che si distende. Andando indietro i piedi arrivavano a 6 cm dal pelo dell’acqua; nel video le cosce scendono. Girarle in giù rigide apriva l’anca di 20 gradi oltre la guida: ora ogni coscia va verso il fondo per la sua strada.
+- **Provato e scartato**: leggere le gambe del video rispetto al bacino del gioco. Il bacino di chi è disteso è girato verso il braccio alto e le due cosce tornavano alla stessa altezza; ora valgono così come sono nel video e il bacino le segue.
+
 ## v2.44 — Chi difende su chi non ha la palla teneva le mani basse
 
 - Nella v2.41 il braccio alto usciva solo se il suo uomo aveva la palla. Ora esce anche quando l’uomo è a un passaggio, dalla parte della palla e non da quella del palo coperto; con la palla al suo uomo torna quella del palo (`braccioMuro`).

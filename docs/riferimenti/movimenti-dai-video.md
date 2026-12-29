@@ -17,7 +17,7 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 | Centroboa: seduto con il marcatore addosso | duello al centro (v1.98) | |
 | Centroboa: riceve, si gira e protegge | gesti disegnati (v1.84, v1.45) | dal video |
 | Attacco: stacco sul dorso, palla di lato | gesti disegnati (v1.84) | dal video |
-| Difesa: distesi davanti a chi ha la palla | disteso, mano sulla spalla e braccio teso (v2.41); dritto quando l’altro tira (v1.94, v2.24) | gli spostamenti nelle quattro direzioni |
+| Difesa: distesi davanti a chi ha la palla | disteso, mano sulla spalla e braccio teso (v2.41); dritto quando l’altro tira (v1.94, v2.24); spostamenti nelle quattro direzioni (v2.45) | |
 | Difesa: affondo per rubare palla | affondo con una mano (v2.42), due mani fuori dall’acqua e ritorno a dorso (v2.43); di fianco a nuoto gesti disegnati (v1.76) | |
 | Difesa: salto in avanti per intercettare, corpo sulla linea del passaggio | salto sul passaggio e linea coperta con le anche verso la palla (v2.44) | la seconda gambata del salto |
 | Marcatore del centroboa: disteso di fianco, davanti, da un lato all’altro a nuoto, con le anche e con il salto | duello al centro (v1.98), con le anche (v1.99), con il salto (v2.18) | con la girata (video letto, è il prossimo) |
@@ -28,7 +28,7 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 - **Posizione di base** (v2.41): corpo quasi disteso (busto a circa 40 gradi), anche a una trentina di centimetri sotto il pelo dell’acqua, una mano sulla spalla di chi ha la
   palla, l’altro braccio teso fuori dall’acqua per il passaggio e il tiro. Le gambe lavorano a rana una per volta. Per un attimo le anche possono scendere e il corpo salire a murare;
   se l’altro tiene la palla tornano su con gli addominali.
-- **Spostamenti**: la stessa posizione avanti, indietro e di lato, anche sempre alte e mani che remano svelte; di lato la gamba davanti è più aperta e un po’ più alta dell’altra.
+- **Spostamenti** (v2.45): la stessa posizione avanti, indietro e di lato, anche sempre alte e mani che remano svelte; di lato la gamba davanti è più aperta e un po’ più alta dell’altra.
 - **Affondo** (v2.42): gambata a rana e braccio teso sulla palla; se non ci arriva torna alla base appoggiandosi con la mano, ginocchia aperte e vicine alla pancia.
 - **Senza fallo** (v2.43): due mani fuori dall’acqua, avanti e indietro a gambate, braccia tese quando il corpo è più veloce e più lungo.
 - **Salto in avanti** (v2.44): quasi dritto, si allunga verso l’alto con una gambata forte e un’altra per arrivare alla palla.

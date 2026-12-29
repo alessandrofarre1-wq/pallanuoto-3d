@@ -86,3 +86,7 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
 21. Il salto in avanti (v2.44), quinto video (qui `f5a.mp4`), di fianco: `chiavi_f5a.py`, `prepara_c.py f5a chiavi_f5a f5a-a`, `adatta7.py f5a a chiavi_f5a 2200`, poi
     `aggiungi-salta.py src/grafica/dati/palla-video.js` aggiunge la clip `salta` (un salto, 20 fotogrammi). Sagoma al 74%, punti a 1,7 cm. La linea del passaggio (sesto video) non ha
     una clip sua: è la posa `pressa` girata sulle anche, con le ginocchia del ritorno a dorso mentre cambia lato.
+22. Gli spostamenti da disteso (v2.45), secondo video (qui `f2a.mp4`), di fronte a pelo d’acqua: `chiavi_f2a.py`, `prepara_c.py f2a chiavi_f2a f2a-a`, `adatta7.py f2a a chiavi_f2a 2200`, poi
+    `aggiungi-sposta.py src/grafica/dati/palla-video.js` aggiunge la clip `sposta` (un giro di gambe verso la sua destra, 16 fotogrammi; nel gioco se ne usano gambe e bacino). Di fronte la
+    profondità non si vede: viene dal pezzo di fianco dello stesso video (`FONDO`). Sagoma al 77%, punti a 0,8 cm. Avanti e indietro non hanno una clip: è la posa `pressa` con il busto più
+    disteso, agli angoli letti di fianco.
