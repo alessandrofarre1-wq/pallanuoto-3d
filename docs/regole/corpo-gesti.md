@@ -229,7 +229,14 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   piegato indietro al massimo di 54 gradi, gomito in basso, mai attraverso la testa del centroboa. Cambia lato (`cambio`) solo quando è passato davvero dall’altra parte
   e girando al largo (`largo`): mai sopra il centroboa. Centroboa (`seduto`): busto e gambe del video; restano del gioco la mano con la palla, quella che chiede il
   passaggio e la spinta prima della girata.
-  **Corpi e giunture** (Ale: «Attenzione alla compenetrazione dei corpi e alle posizioni innaturali delle giunture»): il marcatore si allarga fino a 28 cm se testa, busto
+  **Posizione di base v2.65** (Ale, 29/12: «sta sdraiato con la faccia in acqua […] con una gamba sempre dritta anche quando si muove (non passa neanche più a fare
+  bicicletta)»): la clip `fianco` è riletta dal video. Il petto guarda il campo e non il fondo, busto a circa 45 gradi; la gamba di sotto scende e il tallone le torna sotto,
+  quella di sopra spinge indietro, ginocchia fra 15 e 105 gradi, mezzo giro di ritardo una dall’altra, più svelte quando si sposta (`svelte`). In ogni movimento la testa resta
+  fuori: l’osso della testa mai sotto 10 cm (`viso`), se serve sale tutto il corpo. Prende la posizione appena è in duello, anche se il centroboa si sposta (`prende`); accanto al
+  centroboa, sotto 1,2 m/s, le gambe continuano a lavorare anche se per il gioco nuota (`MARCA_VIDEO.centro`). Gli avambracci non girano oltre la guida (`torce`).
+  Il centroboa: la mano lontana dal marcatore va su di lui solo se lo ha quasi dritto davanti o dietro (`LOTTA_VIVA.lontana`); se no resta aperta sull’acqua come nel video, e non
+  passa più attraverso il petto (Ale, con la foto: «Cos’è sta roba?»). Prova: `npm run boa-posizione`.
+  **Corpi e giunture** (Ale: «Attenzione alla compenetrazione dei corpi e alle posizioni innaturali delle giunture»): il marcatore si allarga fino a 31 cm (28 fino alla v2.62) se testa, busto
   o braccia si toccano (`scosta`); le mani si fermano sulla superficie del busto dell’altro (`corpo`, `spalla`); il gomito gira dove non entra; il centroboa non porta il
   braccio dietro la schiena (`dietro`); collo e ginocchia non passano i limiti di una persona. Prova: `npm run duello-video`.
   **Cambio di lato con le anche (v1.99, `anche`)**: quando il marcatore è davanti al centroboa (`davanti`) non passa a nuoto: la testa resta dov’è e il bacino le gira

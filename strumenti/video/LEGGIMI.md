@@ -48,6 +48,8 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
     ritaglio e sagoma, `adatta6.py` è `adatta4.py` più `BUSTO` (verso della testa e della spalla destra, per chi è sdraiato) e accetta le anche incerte (`'?'`).
     `esporta-duello.py src/grafica/dati/duello-video.js`: chiude i giri di gambe, liscia, apre le ginocchia troppo chiuse e riporta davanti al petto le braccia del centroboa
     (di fronte, un braccio avanti e uno dietro hanno la stessa sagoma). Il giro su sé stesso del marcatore si toglie: lo decide il gioco. Prova: `npm run duello-video`.
+    La posizione di base del marcatore (`fianco`) è poi stata riletta (v2.65) con `rifai-fianco.py src/grafica/dati/duello-video.js`, che riscrive solo quella clip: un arto che
+    si vede corto non punta per forza verso la camera; prima si guarda dove va sul piano dell'immagine e se la posa sta in piedi (petto verso il campo, testa fuori).
 13. Cambio di lato con le anche (v1.99), stesso video `c2.mp4` da 4,24 s, con gli otto fotogrammi segnati da Ale (verde il marcatore, rosso il centroboa).
     `fogli-da-segnare.py` prepara i fogli da mandare ad Ale quando una lettura è incerta, `tratti.py` legge i suoi tratti colorati e dà i punti in pixel.
     `chiavi_c2c.py`: i polsi dai tratti di Ale sono punti certi; `GIRO` dice da che parte guarda la testa (letto sulle teste ingrandite); `PESO_ROLLIO` basso lascia
