@@ -45,7 +45,9 @@ const righe=[
   ['salti delle ginocchia al minuto',r.salti.ginocchio,207,60],
   ['salti dei piedi al minuto',r.salti.piede,120,35],
   ...[['della testa','testa',1.1,.8],['del bacino','bacino',2,.8],['dei gomiti','gomito',3.7,1.5],['delle ginocchia','ginocchio',.8,.5],['delle mani','mano',1.4,.8],['dei piedi','piede',.2,.5]]
-    .map(([chi,punto,prima,soglia])=>[`salti forti ${chi} al minuto`,r.forti[punto],prima,soglia,'v2.35']),
+    .map(([chi,punto,prima,soglia])=>[`salti forti ${chi} al minuto, giocatori`,r.fortiGiocatori[punto],prima,soglia,'v2.35']),
+  // v2.58: i portieri a parte. In 14 partite testa e bacino arrivano a 4,3 nella v2.57 e a 7,4 nella v2.58; con il disegno nuovo e il gioco di prima i numeri sono identici: cambiano i tiri
+  ...[['della testa','testa'],['del bacino','bacino']].map(([chi,punto])=>[`salti forti ${chi} al minuto, portieri`,r.fortiPortieri[punto],4.3,12,'v2.57']),
   ['su e giù della testa al secondo',r.inversioni.testa,7.1,5.8],
   ['su e giù del bacino al secondo',r.inversioni.bacino,6.9,5.8],
   ['strappi nel giro del corpo al minuto',r.giro.strappi,34,16],

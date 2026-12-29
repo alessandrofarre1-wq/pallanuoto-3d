@@ -16,6 +16,7 @@ import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
 import { humanPassTarget, liberatoDalloSchema } from '../tiri.js';
 import { liberoConUomoInPiu } from '../uomo-in-piu-movimento.js';
 import { momentoFianco } from '../palla-a-fianco.js';
+import { momentoSalto } from '../regole.js';
 import { bersaglioBattutaScadenza } from '../battuta-scadenza.js';
 import { comparseVisibili,comparsePerReplay } from '../panchina.js';
 import { FIANCO, TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
@@ -219,8 +220,9 @@ export function render(dt,now){
     }
   }
   // v1.76: anello oro sulla palla di chi nuota al fianco del giocatore comandato, nel momento in cui il suo braccio è indietro
-  else if(ctrl?.team.human&&!game.autoplay&&momentoFianco(ctrl,ball.holder)){
-    const c=ball.holder; passMark.visible=true; passMark.position.set(c.x+c.fx*FIANCO.palla,0.05,c.z+c.fz*FIANCO.palla);
+  // v2.58: e, dopo due tocchi di CONTRASTA, quando il terzo ruba la palla
+  else if(ctrl?.team.human&&!game.autoplay&&(momentoFianco(ctrl,ball.holder)||momentoSalto(ctrl,ball.holder))){
+    const c=ball.holder, P=(c.oriz||0)<=.5&&(c.ballVistaW||c.ballW); passMark.visible=true; passMark.position.set(P?P[0]:c.x+c.fx*FIANCO.palla,0.05,P?P[2]:c.z+c.fz*FIANCO.palla);
     passMark.material.color.setHex(0xfacc15); passMark.material.opacity=1; passMark.scale.setScalar(.9);
   }
   applicaCamera(dt,arcade||codaRigore.resta>0,arcade?AR:codaRigore);

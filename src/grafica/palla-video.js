@@ -97,6 +97,18 @@ export const PRESSA_VIDEO=Object.freeze({ scende:0.55, sale:0.28, lascia:0.6, at
 // sull'acqua; appoggio: di quanto la mano sull'avversario sta sotto la sua spalla mentre il corpo sale (m): più su gli finiva sul viso; testa: quanto il braccio
 // resta lontano dal centro della sua testa (m).
 export const AFFONDO_VIDEO=Object.freeze({ entra:0.12, ritmo:[1.5,2.3], cade:18, riparte:42, fine:62, esce:14, tende:[3,11,18,25], mano:0.4, palla:0.2, segue:22, va:[4,14,26,50], braccio:0.36, sporge:0.6, svelto:11, fase:0.58, schizzo:19, appoggio:0.1, testa:0.24 });
+// IL DISTURBO (v2.58, Ale 29/12: «il comando CONTRASTA fa alzare solo il braccio»): ai primi due tocchi il corpo resta disteso com'è; il braccio fuori dall'acqua si alza, scende teso verso
+// la palla e torna. Tempi in secondi dal tocco: entra: quando il braccio è alzato; scende: da quando a quando va verso la palla; esce: da quando a quando torna alla posa distesa. Un altro
+// tocco lo fa ripartire da dov'è. su e basso: quanto è alto il braccio (rad sull'orizzonte) quando si alza e, fra il minimo e il massimo, quando va verso la palla; teso: quota della lunghezza
+// del braccio; mano: di quanto può lasciare la posa distesa (m); segue: prontezza della mano (1/s). dentro: quanto il braccio può andare verso l'altra spalla
+// (seno dell'angolo dalla direzione in cui guarda), faccia: quanto resta lontano dal centro della propria testa (m): con la palla dal lato opposto gli passava davanti al viso.
+export const DISTURBO_VIDEO=Object.freeze({ entra:0.1, scende:[0.1,0.25], esce:[0.29,0.6], su:1.35, basso:[0.52,0.8], teso:0.96, mano:0.5, segue:24, dentro:0.12, faccia:0.27 });
+const avanti=new THREE.Vector3(),dentro=new THREE.Vector3();
+// (nel sistema del corpo x è avanti e z è a destra) La direzione dalla spalla alla palla, girata quanto basta perché il braccio resti dal suo lato
+function dalSuoLato(R,sf,verso,quanto){
+  verso.y=0;const n=verso.length()||1;avanti.set(1,0,0).applyQuaternion(R.g.quaternion);avanti.y=0;avanti.normalize();const m=sf==='S'?-1:1;dentro.set(avanti.z*m,0,-avanti.x*m);
+  const k=verso.dot(dentro)/n;if(k>quanto)verso.copy(avanti).multiplyScalar(Math.sqrt(1-quanto*quanto)).addScaledVector(dentro,quanto).multiplyScalar(n);return verso;
+}
 // IL RITORNO A DORSO (v2.43, settimo video della difesa; dalla v2.46 solo per chi marca il centroboa in pressing ed è rimasto dietro di lui, s.torna): se l'avversario la protegge con le spalle, o la mano non ci arriva, chi difende torna indietro con una
 // bracciata a dorso, raccoglie le ginocchia e si gira tutto fino a ritrovarselo davanti. da: fotogramma dell'affondo in cui si decide; oltre: a quanti metri dalla
 // palla deve restare la mano perché torni (più vicino si raccoglie e resta lì, v2.42); entra: secondi per passarci dall'affondo; ritmo: quante volte più svelto del video (Ale: «dovrebbe essere più veloce») mentre il braccio passa sopra l'acqua e poi, parte: fra quali fotogrammi accelera; fretta: quanto accelera ancora se nel gioco sta già ripartendo a nuoto; girato: fino a che
@@ -150,7 +162,7 @@ export function preparaPallaVideo(R,C){
   const nodi=nodiClip(dati,R,C);
   for(const nodo of nodi)if(/^hand_/.test(nodo.nome)){const l=nodo.nome.at(-1);nodo.avam=indice('lowerarm_'+l);nodo.lato=l==='l'?0:1;}
   const q=()=>nodi.map(()=>new THREE.Quaternion());
-  return {alza:preparaAlza(nodi),nodi,pose:q(),altra:q(),terza:q(),disteso:0,alto:0,suo:0,via:9,lato:1,latoDa:0,avantiPressa:0,affondo:-1,affondoPeso:0,affondoDi:0,ritorno:-1,arrivata:9,anuoto:0,linea:0,passaLato:false,salto:null,saltaAlto:false,incontroDa:0,affondoMano:new THREE.Vector3(),da:q(),gioco:q(),fisse:q(),viva:1,mondo:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),orma3:new Float32Array(6),vaLato:0,vaAvanti:0,daOrma:new Float32Array(6),
+  return {alza:preparaAlza(nodi),nodi,pose:q(),altra:q(),terza:q(),disteso:0,alto:0,suo:0,via:9,lato:1,latoDa:0,avantiPressa:0,affondo:-1,affondoPeso:0,affondoDi:0,disturbo:-1,disturboDi:0,ritorno:-1,arrivata:9,anuoto:0,linea:0,passaLato:false,salto:null,saltaAlto:false,incontroDa:0,affondoMano:new THREE.Vector3(),da:q(),gioco:q(),fisse:q(),viva:1,mondo:q(),strada:nodi.map(()=>new THREE.Quaternion(0,0,0,0)),orma:new Float32Array(6),orma2:new Float32Array(6),orma3:new Float32Array(6),vaLato:0,vaAvanti:0,daOrma:new Float32Array(6),
     chi:null,scheda:null,stato:null,f:0,mix:1,psi:0,resto:0,peso:0,gambe:0,anche:0,protetta:0,avanti:0,pompa:1,fase:0,mani:[1,1],tocca:[new THREE.Vector3(),new THREE.Vector3()],toccaV:[new THREE.Vector3(),new THREE.Vector3()],gomiti:[{asse:new THREE.Vector3(),vivo:false},{asse:new THREE.Vector3(),vivo:false}],su:0,sale:0,quota:0,rema:0,collo:0};
 }
 // Mescola due pose. La mano si mescola rispetto al suo avambraccio: ognuno per la sua strada, a metà il polso si piegava fino a 140 gradi.
@@ -236,7 +248,7 @@ function fermaGiro(R,s,k,assetto){
 function posaPressa(s,marca,dt){
   const P=PRESSA_VIDEO;s.disteso=verso(s.disteso,marca.disteso?1:0,dt/(marca.disteso?P.scende:marca.minaccia?P.sale:P.lascia));
   const L=LINEA_VIDEO,esce=marca.suo||marca.linea;s.linea=verso(s.linea,marca.linea&&s.alto>0?1:0,dt/L.entra);
-  s.suo=esce?s.suo+dt:0;s.via=esce?0:s.via+dt;const su=s.suo>P.attesa||s.alto>0&&s.via<P.resta;s.alto=verso(s.alto,su?1:0,dt/(su?P.alza:P.abbassa));
+  s.suo=esce?s.suo+dt:0;s.via=esce?0:s.via+dt;const su=s.suo>P.attesa||!!marca.disturbo||s.alto>0&&s.via<P.resta;s.alto=verso(s.alto,su?1:0,dt/(su?P.alza:P.abbassa));
   s.latoDa=marca.braccio&&marca.braccio!==s.lato?s.latoDa+dt:0;
   if(s.latoDa>P.cambia&&s.mix===1){
     if(s.disteso>0){for(let i=0;i<s.pose.length;i++)s.da[i].copy(s.pose[i]);s.daOrma.set(s.orma);s.mix=0;s.durata=L.passa;s.passaLato=true;}
@@ -408,7 +420,7 @@ export function gambeSotto(R,sullaClip=false){
 }
 export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,protegge=0,giro=0,gesto=0,prende=null,raccoglie=null,palla=null,passa=null,aspetta=false,marca=null,rema=0,alza=false,carica=false,duemani=null,salta=null}={}){
   const C=R.corpo,s=C?.pallaVideo,V=PALLA_VIDEO,K=CATENA_VIDEO,W=RACCOGLIE_VIDEO,A=ALTA_VIDEO;if(!s||p.isGK)return false;
-  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.soloGambe=false;s.sotto=0;s.collo=0;s.vaLato=s.vaAvanti=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.breve=s.arrivava=false;s.sale=s.cede=0;s.disteso=s.alto=s.suo=s.avantiPressa=s.linea=0;s.passaLato=false;s.salto=null;s.affondo=s.ritorno=-1;s.anuoto=0;s.affondoPeso=0;s.via=9;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
+  const chi=p.uid+'|'+p.num;if(s.chi!==chi||s.scheda!==p.scheda){s.chi=chi;s.scheda=p.scheda;s.peso=s.gambe=s.anche=0;s.soloGambe=false;s.sotto=0;s.collo=0;s.vaLato=s.vaAvanti=0;s.alza.peso=0;s.alza.attiva=s.alza.nuotava=s.alza.dritta=false;s.alza.vecchio=9;s.alza.passo=0;s.stato=null;s.breve=s.arrivava=false;s.sale=s.cede=0;s.disteso=s.alto=s.suo=s.avantiPressa=s.linea=0;s.passaLato=false;s.salto=null;s.affondo=s.ritorno=-1;s.anuoto=0;s.affondoPeso=0;s.disturbo=-1;s.via=9;s.fase=(p.uid*.37)%1;for(const v of s.tocca)v.set(0,0,0);for(const v of s.toccaV)v.set(0,0,0);s.gomiti[0].vivo=s.gomiti[1].vivo=false;}
   const lato=p.mano==='S'?-1:1;
   // da che parte arriva la palla alta: di fianco dalla parte della mano la prende come nel quarto video, da davanti come nel primo
   let presa='prende',fianco=0;
@@ -643,11 +655,25 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
       const k=s.ritorno>=0?0:peso*ease(s.disteso)*rampa(F,D[0],D[1])*(1-rampa(F,D[2],D[3]));O['mano'+sf].getWorldPosition(b);O['brac'+sf].getWorldPosition(a);
       if(k>0){u1.fromArray(marca.palla);u2.copy(u1).sub(a).setLength(A2.palla);spostamento.copy(u1).sub(u2).sub(b);if(spostamento.length()>A2.mano)spostamento.setLength(A2.mano);spostamento.multiplyScalar(k);}
     }
-    M.lerp(spostamento,1-Math.exp(-dt*A2.segue));
-    const vicino=mov==='marca'&&F>=0?marca?.corpo:mov==='salta'?salta?.corpo:null;
+    // v2.58: ai primi due tocchi solo il braccio va verso la palla, il corpo resta disteso
+    const Y=DISTURBO_VIDEO;if(marca?.disturbo&&marca.disturbo!==s.disturboDi){s.disturboDi=marca.disturbo;if(marca.palla)s.disturbo=0;}
+    if(s.disturbo>=0){s.disturbo+=dt;if(s.disturbo>=Y.esce[1]||mov!=='marca'||F>=0||!marca?.palla)s.disturbo=-1;}
+    const D1=s.disturbo,disturba=D1>=0?rampa(D1,0,Y.entra)*(1-rampa(D1,Y.esce[0],Y.esce[1])):0;
+    if(disturba>0){
+      O['mano'+sf].getWorldPosition(b);O['brac'+sf].getWorldPosition(a);O['avam'+sf].getWorldPosition(u1);const braccio=(u1.distanceTo(a)+u1.distanceTo(b))*Y.teso;
+      u1.fromArray(marca.palla).sub(a);const alt=u1.y,lontana=Math.hypot(u1.x,u1.z);dalSuoLato(R,sf,u1,Y.dentro);const piano=Math.hypot(u1.x,u1.z)||1,verso1=clamp(Math.atan2(alt,lontana||1),Y.basso[0],Y.basso[1]),alza=Y.su+(verso1-Y.su)*rampa(D1,Y.scende[0],Y.scende[1]);
+      spostamento.set(u1.x/piano*Math.cos(alza),Math.sin(alza),u1.z/piano*Math.cos(alza)).multiplyScalar(braccio).add(a).sub(b);
+      if(spostamento.length()>Y.mano)spostamento.setLength(Y.mano);spostamento.multiplyScalar(disturba*peso*ease(s.disteso)*ease(s.alto));
+    }
+    M.lerp(spostamento,1-Math.exp(-dt*(disturba>0?Y.segue:A2.segue)));
+    const vicino=mov==='marca'&&(F>=0||disturba>0)?marca?.corpo:mov==='salta'?salta?.corpo:null;
     if(vicino){      // e il braccio passa accanto alla testa dell'avversario, non dentro
       O['mano'+sf].getWorldPosition(b);b.add(M);O['brac'+sf].getWorldPosition(a);vicino.testa.getWorldPosition(u1);u2.subVectors(b,a);
-      const t=clamp(meta.subVectors(u1,a).dot(u2)/(u2.lengthSq()||1),.35,1);u2.multiplyScalar(t).add(a).sub(u1);const d=u2.length();if(d<A2.testa&&d>1e-4)M.addScaledVector(u2,(A2.testa-d)/d/t*.5*(mov==='salta'?1:s.affondoPeso)*peso);
+      const t=clamp(meta.subVectors(u1,a).dot(u2)/(u2.lengthSq()||1),.35,1);u2.multiplyScalar(t).add(a).sub(u1);const d=u2.length();if(d<A2.testa&&d>1e-4)M.addScaledVector(u2,(A2.testa-d)/d/t*.5*(mov==='salta'?1:Math.max(disturba,s.affondoPeso))*peso);
+    }
+    if(mov==='marca'&&(F>=0||disturba>0)){      // e non passa davanti alla propria faccia
+      O['mano'+sf].getWorldPosition(b);b.add(M);O['brac'+sf].getWorldPosition(a);O.testa.getWorldPosition(u1);u2.subVectors(b,a);
+      const t=clamp(meta.subVectors(u1,a).dot(u2)/(u2.lengthSq()||1),.35,1);u2.multiplyScalar(t).add(a).sub(u1);const d=u2.length();if(d<Y.faccia&&d>1e-4)M.addScaledVector(u2,(Y.faccia-d)/d/t*Math.max(disturba,s.affondoPeso)*peso);
     }
     if(M.lengthSq()>1e-6){O['mano'+sf].getWorldPosition(b);portaPolso(O,sf,b.add(M));R.g.updateWorldMatrix(true,true);}else M.set(0,0,0);
     if(mov==='marca'&&F>=0&&s.ritorno<0&&marca?.palla)s.arrivata=Math.min(s.arrivata,O['mano'+sf].getWorldPosition(b).distanceTo(u1.fromArray(marca.palla)));      // v2.43: quanto vicino alla palla è arrivata la mano

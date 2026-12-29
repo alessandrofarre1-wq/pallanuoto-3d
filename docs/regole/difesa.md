@@ -149,9 +149,10 @@ Numeri in partita: chi marca il portatore è disteso nell’80% dei fotogrammi c
 
 ## Affondo sulla palla (v2.42)
 
-Dal terzo video della difesa: chi è disteso e prova a rubare la palla si butta. Raccoglie le ginocchia, sale con una gambata a rana e il braccio teso alla palla, ricade in avanti, si raccoglie e torna disteso (`AFFONDO_VIDEO` in `grafica/palla-video.js`, clip `affondo`, `marcaVideo` in `grafica/pose.js`). È solo disegno: distanza, riuscita e falli del contrasto non cambiano.
+Dal terzo video della difesa: chi è disteso e prova a rubare la palla si butta. Raccoglie le ginocchia, sale con una gambata a rana e il braccio teso alla palla, ricade in avanti, si raccoglie e torna disteso (`AFFONDO_VIDEO` in `grafica/palla-video.js`, clip `affondo`, `marcaVideo` in `grafica/pose.js`). Dalla v2.58 (Ale: «se lo faccio tante volte, salta sempre») il salto si vede solo al terzo tocco di CONTRASTA; ai primi due si muove solo il braccio.
 
-- **Quando**: a ogni contrasto di chi è disteso davanti a chi ha la palla, di Ale o del computer (`fintaC`). In volo un altro tocco non lo fa ricominciare; conta di nuovo dal fotogramma 42 (`riparte`), quando si è già raccolto.
+- **Primi due tocchi** (`DISTURBO_VIDEO`, `fintaC`): il corpo resta disteso com’è. Il braccio fuori dall’acqua si alza in un decimo di secondo, scende teso verso la palla e torna; un altro tocco lo fa ripartire da dov’è. Al massimo mezzo metro dalla posa distesa, mai sulla testa dell’avversario. Prova `npm run contrasta`.
+- **Quando salta**: al terzo tocco di chi è disteso davanti a chi ha la palla, di Ale o del computer (`saltoPalla`). La riuscita dipende da dove si trova: regola in [comandi](comandi.md). In volo un altro tocco non lo fa ricominciare; conta di nuovo dal fotogramma 42 (`riparte`), quando si è già raccolto.
 - **Braccio**: quello alto della posizione distesa va fino a 40 cm verso la palla vera e si ferma a 20 cm dal suo centro; passa ad almeno 24 cm dal centro della testa dell’avversario. L’altra mano resta sulla sua spalla, 10 cm più in basso mentre il corpo sale.
 - **Corpo**: le spalle vanno avanti fino a 60 cm e si fermano a 36 cm dalla spalla dell’avversario più il polso. Sale di circa 30 cm, dura 1,1 s.
 - **Se lui carica il tiro o riparte** mentre l’altro è in volo, il corpo si raddrizza come sempre (v2.41). Se la palla è rubata prende subito la posa di chi tiene la palla.
@@ -172,6 +173,7 @@ Prova `npm run ritorno-dorso`.
 ## Chi difende non fa giravolte (v2.46)
 
 Ale il 28/12: la giravolta per non perdere la marcatura non è efficace né bella; al massimo per chi marca il centroboa. Solo disegno (`GIRO_MARCA`, `fronteMarca` in `grafica/pose.js`): il fronte del gioco (`p.fx`, `p.fz`) resta quello, il corpo sceglie da che parte arrivarci.
+Dalla v2.58, mentre il corpo passa al fronte esatto perché la palla è lì vicino, `fronteMarca` gira dalla stessa parte da cui `giroVista` chiude lo scarto (prima uno per parte: quasi un giro intero in ¼ di secondo). Chi è voltato oltre `GIRO_VISTA.ampio` (1,3 rad) ci mette più di 0,3 s, in proporzione.
 
 - **Vicino al suo uomo** (2,2 m, non a nuoto): non gli dà mai le spalle, si ferma al massimo di fianco (105 gradi) e per cambiare lato passa davanti a lui.
 - **Altrove**: ricorda per circa 2 secondi quanto si è già girato e fra le due parti prende quella con cui il giro totale è più piccolo. Tre mezzi giri dalla stessa parte non fanno più un giro intero.

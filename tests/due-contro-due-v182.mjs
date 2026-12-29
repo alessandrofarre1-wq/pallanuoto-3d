@@ -56,7 +56,7 @@ for(const dir of [1,-1]){
     G.time+=.1;assert.ok(!dueControDue(A),'una volta per azione');casi++; }
 }
 // Giocate vere del computer dall'inizio alla fine: quasi sempre nasce un tiro, un fallo grave o il gol, non un ritorno indietro.
-{ let conclusi=0,persi=0,niente=0;const N2=24;
+{ let conclusi=0,persi=0,niente=0;const N2=240;      // v2.58: 240 e non 24, con 24 il risultato andava da 10 a 14 secondo i semi (su 960: v2.57 70%, v2.58 63%)
   for(let k=0;k<N2;k++){ const l=k%2?1:-1,{A,D}=scena(k%4<2?1:-1,{h:[9+.12*(k%9),l*(1+.35*(k%7))],m:[8+.15*(k%11),-l*(1+.3*(k%5))]});
     const s0=A.score,t0=G.time;let fine=null;
     for(let i=0;i<60*8&&!fine;i++){ update(1/60);

@@ -22,6 +22,7 @@ import { guidaRigore, statoArcade } from './rigore-arcade.js';
 import { comandoInUso, senzaTasti } from './comando-in-uso.js';
 import { statoSfida } from './sfide.js';
 import { momentoFianco } from './palla-a-fianco.js';
+import { momentoSalto } from './regole.js';
 import { girataPossibile } from './girata-tiro.js';
 export const $ = id => document.getElementById(id);
 let tacKey='', schedaVista=null, uomoAperto=null, uomoChiudi=null, chiamateKey='';
@@ -110,10 +111,10 @@ export function updateHUD(){
     if(document.body.classList.contains('in-difesa')!==difesa||invitoBattuta!==pronta){
       document.body.classList.toggle('in-difesa',difesa);
       const b=document.querySelector('.tb[data-b="pass"]');
-      if(b)b.setAttribute('aria-label',pronta?'Passa al compagno per battere':difesa?'Contrasta: uno o due tocchi disturbano il portatore, il terzo ravvicinato è fallo':'Passa');
+      if(b)b.setAttribute('aria-label',pronta?'Passa al compagno per battere':difesa?'Contrasta: uno o due tocchi disturbano il portatore, il terzo salta sulla palla':'Passa');
     }
-    // v1.76: bordo oro su CONTRASTA nel momento giusto per togliere la palla a chi nuota a fianco (oro = azione richiesta)
-    { const ora=!!(difesa&&ctrl?.team.human&&!game.autoplay&&momentoFianco(ctrl,ball.holder)), b=ora!==oraFianco&&document.querySelector('.tb[data-b="pass"]');
+    // v1.76: bordo oro su CONTRASTA nel momento giusto per togliere la palla a chi nuota a fianco (oro = azione richiesta); v2.58: e quando il terzo tocco la ruba
+    { const ora=!!(difesa&&ctrl?.team.human&&!game.autoplay&&(momentoFianco(ctrl,ball.holder)||momentoSalto(ctrl,ball.holder))), b=ora!==oraFianco&&document.querySelector('.tb[data-b="pass"]');
       if(b){ oraFianco=ora; b.classList.toggle('ora',ora); } }
     if(invitoBattuta!==pronta){
       invitoBattuta=pronta;

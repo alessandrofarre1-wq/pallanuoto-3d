@@ -32,10 +32,10 @@ import { scegliRaccoglitore, scegliRicevente } from './restituzione-controfallo.
 import { schemaSquadra } from './schemi.js';
 import { formazioneScatto, stessaFormazioneScatto } from './scatto-inizio.js';
 import { leggiRigore } from './decisione-rigore.js';
-import { chiudiDirottata, provaFianco } from './palla-a-fianco.js';
+import { affiancato, chiudiDirottata, pallaScoperta, provaFianco } from './palla-a-fianco.js';
 import { giroAllaPresa } from './giro-ricezione.js';
 import { scivoloDietro } from './scivola-indietro.js';
-import { ANTICIPO, ARBITRI, CONTROFALLO, ESPULSIONI, FINTA_DIETRO, INDIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
+import { ANTICIPO, ARBITRI, CONTROFALLO, ESPULSIONI, FINTA_DIETRO, INDIETRO, INTERFERENZA, RIGORE_SCHIERA, RIGORE_TIRO, RIGORI, SALTO_PALLA, TIMEOUT, pesata } from './taratura.js';      // numeri del bilanciamento
 export { RIGORE_TIRO };
 export { battiScadenza } from './scadenza-possesso.js';
 export { ANTICIPO, ARBITRI, ESPULSIONI, INTERFERENZA, RIGORI };
@@ -659,19 +659,47 @@ function probabileGol(d,c){
 // CONTRASTO A TRE LIVELLI (richiesta di Ale, stile NBA 2K), uguale per il giocatore e per il computer:
 //  1-2 pressioni = DISTURBO: il difensore finge di entrare; l'attaccante sotto pressione non può tirare per circa un secondo e si
 //      gira a proteggere la palla (di spalle al difensore); resta una piccola probabilità di rubarla (contrasto pulito);
-//  3 pressioni in 1,5 s = il difensore INSISTE e commette fallo (con il rischio di espulsione o rigore del fallo voluto).
+//  3 pressioni in 1,5 s = il difensore INSISTE. v2.58 (Ale 29/12): si butta sulla palla (SALTO_PALLA in taratura.js) e l'esito arriva quando ci arriva la mano:
+//      se è messo bene la ruba, altrimenti è fallo (con il rischio di espulsione o rigore del fallo voluto). Prima era fallo subito, quasi sempre.
 // v1.77 (respiro): la pressione resta continua se fra un contrasto e il successivo passa al massimo «respiro» s dalla fine dell'effetto. Chi
 // contrastava ogni 1,2 s lasciava un decimo di vuoto e il conto ripartiva sempre: un'ala chiusa teneva palla fino a 6,5 s senza prendersi
 // il fallo (SBLOCCO.fallo).
+const PORTATA=d=>d===ctrl?1.35:1.15;      // a che distanza si arriva a contrastare (m)
 export const CONTRASTO={ finestra:1.5, fallo:3, pressione:1.1, respiro:0.25 };
 export function contrasto(d,c){
-  if(d.excluded||game.time<d.stunUntil) return false;
+  if(d.excluded||game.time<d.stunUntil||d.saltoPalla) return false;
   d.colpi=(d.colpi||[]).filter(t=>game.time-t<CONTRASTO.finestra); d.colpi.push(game.time);
   d.fintaC=game.time+0.35;                                     // la mano parte verso la palla (solo disegno)
-  if(d.colpi.length>=CONTRASTO.fallo){ d.colpi=[]; d.tackleCD=0; return tackle(d,c,{fallo:true}); }
+  if(d.colpi.length>=CONTRASTO.fallo){
+    d.colpi=[]; if(dist(d,c)>PORTATA(d)) return false;
+    d.saltoPalla={a:c,fino:game.time+SALTO_PALLA.arriva,bene:messoBene(d,c)};
+    d.fintaC=d.saltoPalla.fino; c.pressatoUntil=Math.max(c.pressatoUntil||0,d.saltoPalla.fino); c.pressatoDa=d;
+    return 'salto';
+  }
   if(c.pressatoDa!==d||!(c.pressatoUntil+CONTRASTO.respiro>game.time)) c.pressatoDal=game.time;      // v1.20: inizio della pressione continua (SBLOCCO.fallo in ia.js)
   c.pressatoUntil=game.time+CONTRASTO.pressione; c.pressatoDa=d;
   return provaFianco(d,c)??tackle(d,c,{soloRuba:true});      // v1.76: chi nuota a fianco cerca la palla con il braccio teso
+}
+// MESSO BENE (v2.58): la mano arriva alla palla dov'è davvero, cioè dove si vede. Chi è fermo e ha un avversario addosso la tiene indietro dalla parte della sua mano: ci si arriva
+// da quel lato, non da davanti (in mezzo c'è il corpo). Chi nuota ce l'ha davanti alla testa: ci si arriva da davanti; nuotandogli a fianco, quando il suo braccio vicino è indietro
+// (v1.76). Mai da dietro, né sulla palla alzata.
+export function messoBene(d,c){
+  const lato=latoContrasto(d,c), palla=pallaEsposta(c); if(lato==='dietro'||palla==='alzata'||scivoloDietro(c)) return false;
+  const f=affiancato(d,c); if(f) return pallaScoperta(c,f);
+  const S=SALTO_PALLA, m=c.mano==='S'?-1:1, [a,l]=palla==='palleggio'?[S.nuota,0]:[-S.dietro,S.fianco*m], dx=d.x-c.x, dz=d.z-c.z;
+  return Math.hypot(dx*c.fx+dz*c.fz-a,-dx*c.fz+dz*c.fx-l)<S.mano;
+}
+// Dopo due tocchi, adesso, il terzo ruberebbe la palla: bordo oro su CONTRASTA e anello sulla palla, come nuotando a fianco (v1.76).
+export const momentoSalto=(d,c)=>!!c&&!c.isGK&&c.team!==d.team&&game.state==='play'&&!game.penalty&&!c.freeThrow&&!d.saltoPalla&&!(game.time<d.stunUntil)&&dist(d,c)<=1.35&&
+  (d.colpi||[]).filter(t=>game.time-t<CONTRASTO.finestra-.1).length===CONTRASTO.fallo-1&&messoBene(d,c);
+// La mano arriva sulla palla: rubata, fallo, oppure a vuoto se l'avversario intanto l'ha data via o è scappato.
+export function chiudiSalto(d){
+  const s=d.saltoPalla; if(!s||game.time<s.fino) return null;
+  d.saltoPalla=null; const c=s.a;
+  if(ball.holder===d||d.excluded) return null;
+  if(ball.holder!==c||c.freeThrow||game.penalty||dist(d,c)>SALTO_PALLA.oltre){ d.stunUntil=Math.max(d.stunUntil||0,game.time+SALTO_PALLA.vuoto); return 'vuoto'; }
+  // chi era messo bene quando ha toccato la terza volta (tasto oro) lo resta, anche se in questo quarto di secondo l'altro comincia a passarla
+  d.tackleCD=0; return tackle(d,c,{fallo:true,salto:true,bene:s.bene||messoBene(d,c)});
 }
 // Da dove nascono le espulsioni (indicazione di Ale, 13/11/2026): circa il 70% dalla lotta tra centroboa e marcatore, il resto da
 // falli tattici o interventi irruenti (moltiplicatori ESPULSIONI in taratura.js, tarati sui Mondiali 2025).
@@ -686,7 +714,7 @@ export function tackle(d,c,o){
   if(d.tackleCD>0||d.excluded||game.time<d.stunUntil) return false;
   const press=d.team.defPlay===2;
   d.tackleCD = d===ctrl ? 0.45 : 0.9+rnd()*0.8;
-  if(dist(d,c)>(d===ctrl?1.35:1.15)) return false;
+  if(dist(d,c)>(o.salto?SALTO_PALLA.oltre:PORTATA(d))) return false;
   const lato=latoContrasto(d,c), palla=pallaEsposta(c), gol=probabileGol(d,c);
   // Disciplina: chi ne ha poca sbaglia più spesso il contrasto e commette più falli gravi
   const fDis=1.5-(pesata(d.s.dis)-40)/59, sev=fDis*ARBITRO;
@@ -715,8 +743,11 @@ export function tackle(d,c,o){
   const pRuba=clamp(0.021*(lato==='davanti'?1:lato==='lato'?1.1:0.12)*(palla==='palleggio'?(lato==='lato'?2.4:1.5):palla==='appoggiata'?0.8+1.6*aLungo:0.2)
     *clamp(1+1.4*diff,0.45,1.8)*(press?1.2:1)*(o.stealMul||1)*lontana,0.004,0.4);
   const pFallo=clamp(0.27*(lato==='dietro'?1.9:lato==='lato'?1:0.75)*(palla==='alzata'?1.6:1)*(0.6+0.4*fDis)*(press?1.2:1),0.05,0.7);
-  const r=rnd();
-  if(r<pRuba){ registraPallaRubata(d,c); giveBall(d); annuncia('possesso','Palla rubata!',{p:d}); return 'rubata'; }
+  const r=rnd(), ruba=o.bene?clamp((d===ctrl?SALTO_PALLA.ruba:SALTO_PALLA.computer)*clamp(1+SALTO_PALLA.bravura*diff,.45,1.4),.08,.95):pRuba;
+  if(r<ruba){
+    const P=o.salto&&(c.ballVistaW||c.ballW);      // la palla disegnata arriva nella mano da dov'era (solo disegno, RACCORDO_PRESA)
+    registraPallaRubata(d,c); giveBall(d); if(P&&ball.holder===d) ball.raccordoPresa={x:P[0],y:P[1],z:P[2],t:game.time};
+    annuncia('possesso','Palla rubata!',{p:d}); return 'rubata'; }
   if(o.soloRuba) return 'disturbo';      // disturbo: niente fallo, solo pressione
   if(o.fallo||r<pRuba+pFallo){ const g=grave(); if(g) return g; foul(d,c); return 'fallo'; }      // fallo: insistendo (contrasto) è sicuro
   // niente: l'attaccante copre la palla con il corpo e il difensore resta un attimo fuori tempo

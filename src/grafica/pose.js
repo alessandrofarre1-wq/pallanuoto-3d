@@ -282,8 +282,8 @@ THROW.girataTiro={K:[0.10,0.02,0.52],R:[0.46,0.02,0.24],F:[0.36,-0.10,0.24],lift
 // disegnato segue quel fronte come una molla smorzata: parte piano, arriva piano, e un cambio di idea di un decimo di secondo quasi non si vede. Chi ha la palla,
 // chi fa un gesto, chi aspetta un passaggio e il portiere restano sul fronte esatto del gioco, perché la mano deve essere dove il gioco mette la palla.
 // molla: prontezza (1/s; a 8 rad/s il disegno resta indietro di 2*8/molla rad); esatto: secondi per passare al fronte esatto (in 0,12 s il bacino di chi nuota
-// faceva uno scattino ogni volta che stava per ricevere la palla); vicino: metri dalla palla libera entro cui il corpo è già esatto, per raccoglierla.
-export const GIRO_VISTA=Object.freeze({ molla:26, esatto:0.3, vicino:1.6 });
+// faceva uno scattino ogni volta che stava per ricevere la palla), di più in proporzione se è girato oltre «ampio» rad; vicino: metri dalla palla libera entro cui il corpo è già esatto, per raccoglierla.
+export const GIRO_VISTA=Object.freeze({ molla:26, esatto:0.3, ampio:1.3, vicino:1.6 });
 // CHI MARCA NON FA GIRAVOLTE (v2.46, Ale 28/12: «quella giravolta che viene fatta per non perdere la marcatura non mi convince molto […] sugli altri giocatori in difesa non la
 // vedo una soluzione efficace e bella da vedere»). Il fronte del gioco gira sempre dalla parte più corta: chi si volta per nuotare un metro e poi si rimette a guardare la palla
 // finiva per fare un giro intero su se stesso, passando di spalle al suo uomo. Il disegno di chi difende sceglie da che parte girare: da fermo vicino al suo uomo non gli dà mai le
@@ -295,7 +295,12 @@ export const GIRO_MARCA=Object.freeze({ spalle:1.83, vicino:2.2, nuota:0.5, memo
 const mezzoGiro=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function fronteMarca(p,s,meta,dt,difende){
   const G=GIRO_MARCA, prima=s.h??meta; let h=meta, passo=0, scelto=false;
-  if(difende&&p.fronteVoluto!=null){
+  if(s.k>0&&s.largo!==undefined&&(difende&&p.fronteVoluto!=null||s.o)){
+    // v2.58: mentre passa al fronte esatto (la palla è lì vicino) gira dalla stessa parte da cui giroVista chiude lo scarto. Prima qui continuava per la strada lunga: le due parti
+    // si allontanavano e il corpo faceva quasi un giro intero in un quarto di secondo
+    passo=mezzoGiro(meta-prima); if(Math.abs(passo)>1.5&&passo*s.largo>0)passo-=Math.sign(passo)*2*Math.PI;
+    scelto=Math.abs(passo)>0.03; s.verso=0;
+  }else if(difende&&p.fronteVoluto!=null){
     const o=p.mesh.corpo?.pallaVideo?.uomo, voluto=-p.fronteVoluto, corto=mezzoGiro(voluto-prima), lungo=corto-(corto>0?2:-2)*Math.PI;
     if(o&&(p.oriz||0)<G.nuota&&Math.hypot(o.x-p.x,o.z-p.z)<G.vicino){      // angoli rispetto al suo uomo, fra -180 e 180: andare dall'uno all'altro passa sempre dal davanti
       // se il gioco lo vuole di spalle lo segue finché può, poi si ferma lì di fianco
@@ -318,7 +323,7 @@ function giroVista(p,meta,dt,nuovo,esatto,difende){
   const s=p.giroV||(p.giroV={a:meta,v:0,k:1,m:meta,d:0,o:0,giro:0});
   if(nuovo||!(dt>0)||dt>0.1){ s.a=s.m=s.h=meta; s.v=0; s.d=s.o=s.giro=0; s.k=esatto?1:0; return meta; }
   const gira=Math.atan2(Math.sin(meta-s.m),Math.cos(meta-s.m))/dt; s.m=meta;                                            // quanto gira il fronte del gioco adesso
-  s.k=clamp(s.k+(esatto?dt:-dt)/GIRO_VISTA.esatto,0,1);
+  s.k=clamp(s.k+(esatto?dt/Math.max(1,Math.abs(s.k>0?s.largo||0:mezzoGiro(s.a-meta))/GIRO_VISTA.ampio):-dt)/GIRO_VISTA.esatto,0,1);      // v2.58: chi è girato di molto ci mette di più (mezzo giro in 0,3 s era uno strappo)
   // sul fronte esatto la molla resta attaccata al gioco, con la sua velocità (media di pochi fotogrammi): quando lo lascia riparte da lì, senza gradino
   if(s.k>=1){ s.a=s.h=meta; s.v+=(gira-s.v)*0.35; s.d=s.o=s.giro=0; return meta; }
   const h=fronteMarca(p,s,meta,dt,difende);
@@ -816,14 +821,15 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   // v2.43: chi sta tornando a dorso ed è girato finisce di girarsi, anche se l'avversario intanto carica o se ne va
   const girato=su?.ritorno>=0&&su.ritorno<RITORNO_VIDEO.girato;
   const disteso=girato||!!o&&!minaccia&&Math.abs(verso)<PRESSA.davanti[su?.disteso>.5?1:0];
-  const affondo=disteso&&!!o&&ball.holder===o&&p.fintaC>game.time?p.fintaC:0;      // v2.42: prova a rubarla: l'affondo del video (AFFONDO_VIDEO) al posto della mano del gioco
-  if(disteso){ mani[0]=affondo&&!(su?.disteso>.5)?0:1; mani[1]=1; }
+  // v2.42: si butta sulla palla: l'affondo del video (AFFONDO_VIDEO) al posto della mano del gioco. v2.58 (Ale 29/12): solo al terzo tocco; i primi due disturbano con il braccio (DISTURBO_VIDEO)
+  const prova=disteso&&!!o&&ball.holder===o, affondo=prova&&p.saltoPalla?.a===o?p.saltoPalla.fino:0, disturbo=prova&&!affondo&&p.fintaC>game.time?p.fintaC:0;
+  if(disteso){ mani[0]=(affondo||disturbo)&&!(su?.disteso>.5)?0:1; mani[1]=1; }
   if(o?.fiancoV&&!girato) mani[0]=mani[1]=0;      // si spinge via di fianco: le mani lo lasciano subito, se no gli restano davanti mentre passa
   const linea=disteso&&!girato&&o?.mesh?lineaPassaggio(p,o,verso,su):0;
   const lui=o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null;      // dov'è disegnata la palla che ha in mano: ball.x e ball.z sono il centro di chi la tiene
   // v2.46 (Ale 28/12): il giro del ritorno a dorso lo fa solo chi marca il centroboa in pressing ed è rimasto dietro di lui; gli altri dopo l'affondo si raccolgono e restano sull'uomo
   const torna=!!affondo&&p.team.defPlay!==1&&p.team.defPlay!==3&&o===centroAttacco(o.team)&&p===difensoreCentro(o)&&leggiCentro(o,p).tipo==='dietro';
-  return {lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
+  return {lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,disturbo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
 }
 // v2.44: il suo uomo è a un passaggio dalla palla: da che parte la vede chi difende (1 sinistra, -1 destra, 0 non è a un passaggio)
 function lineaPassaggio(p,o,verso,su){

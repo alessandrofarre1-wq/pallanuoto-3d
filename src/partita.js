@@ -14,7 +14,7 @@ import { richiediHighlights } from './highlights.js';
 import { aggiornaEmergenza } from './emergenza-boa.js';
 import { aggiornaUscita } from './uscita-portiere.js';
 import { aggiornaArcade, chiudiArcade, rigoreArcade, seguiArcade, tempoRigoreFinale } from './rigore-arcade.js';
-import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, confermaParata, concludiRigoreFinale, contrasto, contropiedeAperto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
+import { RIGORE_TIRO, menuTempiAttivo, aggiornaFormazioneScatto, areaFoul, avviaRigoriFinali, callPlay, chiudiSalto, confermaParata, concludiRigoreFinale, contrasto, contropiedeAperto, controfalloRigore, deadBall, kickoff, latoContrasto, pallaEsposta, preparaProssimoRigoreFinale, reenter, risolviRigoreDifferito, tackle, targetDopoFallo, timeout } from './regole.js';
 import { affiancato, pallaScoperta } from './palla-a-fianco.js';
 import { aggiornaPallaRimessa, rimessaDallaPanchina, scegliBattitoreLaterale } from './rimessa-laterale.js';
 import { aggiornaRestituzione, fermoAlControfallo, guidatoDallaRestituzione, lasciaLaPalla, liberaLaStrada } from './restituzione-controfallo.js';
@@ -338,6 +338,7 @@ function passo(dt){
     if(p.excluded) continue;
     if(game.sfida?.fermi?.has(p)&&p!==ctrl){ movePlayer(p,0,0,false,dt); continue; }      // v1.71: «Finta e tiro», uno contro il portiere
     p.tackleCD-=dt;
+    if(p.saltoPalla){ chiudiSalto(p); if(game.state!=='play') return; }      // v2.58: la mano arriva sulla palla
     if(attraversaVarco(p,dt))continue;
     if(p===portiereInVolo){muoviVerso(p,aiTarget(p),dt);continue;}
     if(p===ctrl){

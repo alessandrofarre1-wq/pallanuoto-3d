@@ -54,6 +54,7 @@ const scena = (opzioni) => pg.evaluate(o => {
   let liberoT = 0;
   for (let f = 0; f < 120; f++) {
     for (const p of A.players) { p.decideT = 9; p.reazioneT = 9; }
+    H.ball.holdTime = .05;      // v2.58: chi ha la palla la tiene per tutta la scena; prima, secondo il caso, la passava dopo un secondo (12 volte su 40) e il comando andava a un altro
     portatore.x = xPalla; portatore.z = 0; portatore.vx = portatore.vz = 0; scappato.vx = scappato.vz = 0; scappato.x = gx - sx * 4.5; scappato.z = 3.5;
     window.__salta(1);
     const dq = Math.hypot(gx - scappato.x, scappato.z);
