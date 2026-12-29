@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.51](docs/versioni/v251-prima-voce.md) altri 56 giocatori hanno il loro primo racconto documentato e inciso. La copertura delle rose si verifica nel rapporto per squadra.
+
 Nella [v2.50](docs/versioni/v250-voci-dai-campi.md) entrano 57 racconti incisi sui precedenti delle nazionali e dei club. Le prove d’ascolto provengono da partite avviate dal menu con le convocazioni automatiche.
 
 Nella [v2.49](docs/versioni/v249-racconti-in-diretta.md) la seconda voce entra durante un possesso tranquillo e può finire il racconto anche se arriva un tiro. Gol e rigori riprendono la precedenza. Le prove d’ascolto provengono dal mixer della partita.
