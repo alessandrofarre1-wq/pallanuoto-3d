@@ -392,6 +392,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Presa con una mano (v2.62, `UNA` in `grafica/due-mani-vista.js`, prova `npm run presa-acqua`), dal video in cui il polso blocca la palla: la mano che ha preso la porta giù in acqua in 0,3 s (`giu`), passando
   davanti e non sul viso (`arco`), poi verso il centro (`centra`), dove arriva l’altra mano (`altra`). Le braccia partono dalla posa della parata (`braccia`, `gomiti`). Se il braccio ha attraversato il corpo la palla
   scende diretta al centro (`incrocia`). La presa a due mani resta quella della v2.31.
+- Testa sopra le spalle v2.63 (Ale: «la testa sia più avanti dell’asse delle spalle» era il difetto): nei movimenti del portiere letti dai video le scapole vanno
+  indietro al massimo di 18 gradi (erano 43-46) e un braccio che passa davanti al petto si ferma ai 40 gradi della guida delle giunture. Misure in `PROPORZIONI`. Prova:
+  `npm run proporzioni`.
 - Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
   - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
     (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.

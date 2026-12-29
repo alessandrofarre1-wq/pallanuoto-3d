@@ -6,4 +6,5 @@ Il portiere: le spalle erano tirate indietro di 43 gradi, gli altri 15-23, e l�
 Stesse misure per le riserve in panchina. Con l’accappatoio le spalle restano quelle di prima e le maniche sono meno gonfie. Nell’esultanza che ascolta la tribuna la mano torna vicino all’orecchio.
 Solo disegno: la partita non cambia.
 Prova nuova `npm run proporzioni`: testa, spalle e orecchio misurati in un minuto di partita vera.
-Verifiche in locale: ESITI.
+Con le spalle più larghe sono rimessi a misura l’alza e tira, chi difende disteso e il duello al centro.
+Verifiche in locale: 87 prove del disegno più quelle senza browser tutte a posto, partita identica alla v2.62.
