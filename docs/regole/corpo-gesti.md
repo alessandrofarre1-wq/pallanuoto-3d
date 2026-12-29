@@ -163,6 +163,12 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   dalla parte del braccio che tira è lunga, in basso e indietro (30° dalla verticale) e fa da appoggio, l'altra lavora con il ginocchio alto. Dalla parte del
   braccio che tira: le due gambe vanno di 11° da quella parte. Avanti: sforbiciata al 60% già alla velocità di chi finta. Dall'altra parte e da fermi: come
   prima. Mancini allo specchio. Solo disegno. Non ancora: braccio libero in appoggio andando avanti e dall'altra parte.
+- Corpo e braccio nella serie di finte (v2.57, Ale: «Parti con le finte del computer»; `grafica/corpo-finta.js`, `CORPO_FINTA`, `npm run finte-corpo`). La posa del
+  gioco alza il corpo e lo porta avanti solo fino al culmine di ogni finta. Il disegno lo tiene su per tutta la serie: comincia dalla prima finta vera (mai dalla sola
+  carica), cala di 0,16 unità al secondo fra una e l'altra, respira di circa 4 cm con l'accenno, e dopo l'ultima torna alla posa del gioco in modo graduale. Lo
+  spostamento va su una copia delle giunture (`p.giuntiFinta`), mai su `p.J`. La gambata a rana affonda anche dal limite del bacino (`T.affondaFinta` in
+  `limiteBacinoTiro`). Finito l'atto, il braccio del computer va in carica con il passo del gesto (`codaFinta` in `accompagnaBraccio`). Limiti: il corpo sale e scende di
+  meno di 14 cm (17 nella bomba) e cade di meno di 3,5 cm in un fotogramma.
 - Varianti delle finte dai video v2.10 (Ale, 26/12: «prendile da questi video: ce ne sono di diversi tipi quindi si può creare la giusta variabilità»;
   `grafica/finta-varianti-vista.js`, `VARIANTI_FINTA`, `PER_STILE`, `npm run finte-video`). Dentro gli stili larga, bomba, mezza, raffica e mista la finta si
   disegna in quattro modi in più, letti sul pallanuotista in primo piano del video delle finte varie: di lato (il braccio si apre di fianco a circa 40° sopra

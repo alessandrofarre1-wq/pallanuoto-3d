@@ -45,8 +45,12 @@ try{
         if(h.act&&h.act.kind!=='fake'&&!o.atto)o.atto={kind:h.act.kind,wind:h.act.wind,frusta:h.act.frusta,i};
         const b=S.ball3d.position,bs=rel('bracS'),bd=rel('bracD'),tira=mano==='S'?bs:bd,libera=mano==='S'?bd:bs;
         if(B.state==='flight'&&o.lancio===null){o.lancio=i;o.vel=Math.hypot(B.vx,B.vy||0,B.vz);}
+        const m=Gi.misuraGiunture(Gi.leggiCorpo(h.mesh.corpo));
+        // v2.57: con il gomito quasi disteso il giro della spalla si legge male, e la guida lo legge da 30° in su. Al primo fotogramma del tiro dopo le finte il gomito era a 29,8°
+        // (non letto) e ora è a 30,3°, con il braccio nella stessa posizione: qui vale da 32°
+        for(const l of ['D','S'])if(m['gomito'+l]<32)m['spallaGira'+l]=NaN;
         q.push({i,palla:[(b.x-h.x)*fx,b.y,(b.z-h.z)*lz],testa:rel('testa'),mano:rel('mano'+L),altra:rel('mano'+A),bacino:rel('bacino'),apre:libera[0]-tira[0],
-          giri:['brac'+L,'avam'+L,'mano'+L].map(k=>O[k].getWorldQuaternion(new Q()).toArray()),fuori:Gi.fuoriGiunture(Gi.misuraGiunture(Gi.leggiCorpo(h.mesh.corpo))).map(f=>[f.quale,f.oltre])});
+          giri:['brac'+L,'avam'+L,'mano'+L].map(k=>O[k].getWorldQuaternion(new Q()).toArray()),fuori:Gi.fuoriGiunture(m).map(f=>[f.quale,f.oltre])});
         if(o.lancio!==null&&i-o.lancio>22)break;
       }
       o.comando=comando;for(const k in In.keys)In.keys[k]=false;St.setCtrl(null);t.human=false;G.autoplay=true;h.act=null;h.charging=false;

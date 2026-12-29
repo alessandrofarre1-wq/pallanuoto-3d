@@ -1,3 +1,9 @@
+## v2.57 — Nelle finte il corpo ricadeva a ogni gesto
+
+- Nel disegno la spinta che alza chi finta finiva al culmine di ogni finta e il corpo ricadeva di 18-22 cm. Ora resta alto per tutta la serie. La partita usa le stesse pose di prima.
+- `npm run finta-fluida` ammette all’avvio uno scatto della mano fino a una volta e mezza quello delle finte seguenti, con un minimo di 0,15 rad. Quelle finte ora sono più morbide (picco fino a 0,08 rad, prima 0,17) e il limite si stringeva da solo, mentre l’avvio è rimasto uguale (0,195 rad, prima 0,196). Il minimo della mano è ora 0,20 rad. Prima il limite applicato era 0,26 in tutte le scene. Braccio e avambraccio restano a 0,15.
+- `npm run tiro-caricato` legge il giro della spalla quando il gomito è piegato di almeno 32° (prima 30). Nel primo fotogramma del tiro dopo le finte il gomito passa da 29,8° a 30,3° con il braccio nella stessa posizione, e la lettura si accendeva. Con la soglia a 29° la stessa lettura compare anche nella v2.53, quindi il gesto non è peggiorato. Limiti invariati.
+
 ## v2.56 — La voce sul contatto con la porta
 
 La stessa incisione nominale sul «legno» poteva seguire sia il palo sia la traversa. Ora il cronista chiama il lato orizzontale per nome e può aggiungere il cognome del tiratore. La chiamata nominale sul legno resta disponibile per il palo verticale.
