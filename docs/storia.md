@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.54 — Il film di apertura di WATERPOLO 7](versioni/v254-film-di-apertura.md).
 - [v2.53 — Il riscaldamento delle squadre](versioni/v253-riscaldamento-di-squadra.md).
 - [v2.52 — Gioco e comandi sullo stesso dispositivo](versioni/v252-ritiro-tv.md).
 - [v2.51 — Il primo racconto per altri 56 giocatori](versioni/v251-prima-voce.md).

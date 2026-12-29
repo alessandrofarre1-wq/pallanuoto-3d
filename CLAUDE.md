@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.54](docs/versioni/v254-film-di-apertura.md) la prima apertura di una scheda mostra il film di WATERPOLO 7. Audio, salto, movimento ridotto e avviso di installazione si verificano con `npm run apertura` sulla build di produzione.
+
 Nella [v2.53](docs/versioni/v253-riscaldamento-di-squadra.md) il prepartita inquadra separatamente i palleggi e la conclusione in elevazione. Il pallone parte dalla mano del tiratore e colpisce l’incrocio prima di entrare in rete.
 
 Nella [v2.52](docs/versioni/v252-ritiro-tv.md) il gioco si avvia sul dispositivo a cui sono collegati i comandi. I vecchi QR per la TV portano alla home.

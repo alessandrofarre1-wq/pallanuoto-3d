@@ -1,0 +1,37 @@
+#aperturaFilm {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+#aperturaFilm:not([open]) { display: none; }
+#aperturaFilm::backdrop { background: #000; }
+#aperturaFilm video { width: 100%; height: 100%; display: block; object-fit: contain; }
+.film-in-apertura #menu { visibility: hidden; }
+.apertura-comandi {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+}
+.apertura-comandi button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #ffffff73;
+  border-radius: 22px;
+  background: #06121ce8;
+  color: #fff;
+  font: 650 14px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.apertura-comandi button:focus-visible { outline: 3px solid #83e9ff; outline-offset: 2px; }

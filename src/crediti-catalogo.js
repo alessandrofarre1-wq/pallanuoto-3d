@@ -56,6 +56,20 @@ const produzione = [
     ],
   },
   {
+    titolo: 'Film di apertura',
+    voci: [
+      voce('Google · Nano Banana 3', 'I fotogrammi di riferimento del film sono stati realizzati con Nano Banana 3 su fal.ai.',
+        fonte('Nano Banana 3 · Modifica delle immagini', 'https://fal.ai/models/google/nano-banana-3/edit')),
+      voce('Alibaba · Happy-Wan Prime', 'Happy-Wan Prime ha animato i fotogrammi di riferimento per le sequenze di pallanuoto, attraverso fal.ai.',
+        fonte('Happy-Wan Prime · Dall’immagine al video', 'https://fal.ai/models/alibaba/happy-wan/prime/image-to-video')),
+      voce('Flusso · Marchio di WATERPOLO 7', 'Il cartello finale riprende il marchio scelto per la home. Il suo adattamento cinematografico è stato realizzato su fal.ai.',
+        documento('Marchio originale usato nella home', 'src/immagini/logo-flusso.svg')),
+      voce('Sound · Colonna sonora e goccia', 'Il brano rock strumentale e il suono della goccia sul marchio finale sono stati realizzati per il film con Sound.'),
+      voce('Effetti del gioco', 'L’acqua, il boato del pubblico e il colpo sul palo provengono dagli effetti della partita.',
+        fonte('Registrazioni e licenze degli effetti', './audio/effetti/LICENZA.txt')),
+    ],
+  },
+  {
     titolo: 'Voci e suoni',
     voci: [
       voce('Algieba e Orus · Telecronaca italiana', 'Algieba racconta l’azione e Orus la commenta dal punto di vista tecnico. Le due voci scelte da Ale sono state registrate con Google Gemini TTS tramite fal.ai.',

@@ -7,8 +7,9 @@ import { join } from 'node:path';
 export async function verificaAvvisoMobile(browser, root) {
   const origine = 'https://installazione.test';
   const memoria = 'waterpolo7-avviso-installazione';
+  // Questa fixture copre il timer del solo avviso, indipendentemente da video e motore.
   const html = (await readFile(join(root,'index.html'),'utf8')).replace(
-    '<script type="module" src="./src/avvio-gioco.js"></script>', '');
+    /<script type="module" src="\.\/src\/(?:apertura|avvio-gioco)\.js"><\/script>/g, '');
   async function pagina(userAgent, piattaforma, viewport, opzioni={}) {
     const contesto = await browser.newContext({userAgent, viewport, isMobile:true, hasTouch:true});
     const pg = await contesto.newPage();
@@ -56,6 +57,22 @@ export async function verificaAvvisoMobile(browser, root) {
   const ritratto = {width:390,height:844}, orizzontale = {width:844,height:390}, tablet = {width:1400,height:876};
   const aperto = pg => pg.locator('#pwaDialogo').evaluate(d => d.open);
   const clic = (pg,id) => pg.locator('#'+id).click({force:true});
+
+  // Allo scadere dei dieci secondi il film può ancora occupare la Home.
+  const duranteFilm = await pagina(android,'Linux',tablet);
+  try {
+    await duranteFilm.evaluate(() => {
+      document.body.classList.add('film-in-apertura');
+      document.getElementById('aperturaFilm').showModal();
+    });
+    await duranteFilm.clock.fastForward(10000);
+    assert.equal(await aperto(duranteFilm),false,'l’avviso aspetta che finisca il film');
+    await duranteFilm.evaluate(() => {
+      document.getElementById('aperturaFilm').close();
+      document.body.classList.remove('film-in-apertura');
+    });
+    assert.equal(await aperto(duranteFilm),true,'alla chiusura del film sono già trascorsi i dieci secondi');
+  } finally { await duranteFilm.context().close(); }
 
   const ios = await pagina(phone,'iPhone',ritratto);
   try {
