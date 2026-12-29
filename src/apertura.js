@@ -1,6 +1,7 @@
 import './apertura.css';
 
 const SESSIONE = 'waterpolo7-apertura-vista';
+const edizione = import.meta.env.VITE_EDIZIONE_FILM;
 const ATTESA_AVVIO_MS = 8000;
 const ATTESA_RIPRESA_MS = 4000;
 
@@ -9,8 +10,8 @@ export function mostraApertura() {
   const movimento = matchMedia('(prefers-reduced-motion: reduce)');
   if (!dialogo || !dialogo.showModal || dialogo.open || document.hidden || movimento.matches) return;
   try {
-    if (sessionStorage.getItem(SESSIONE)) return;
-    sessionStorage.setItem(SESSIONE, '1');
+    if (sessionStorage.getItem(SESSIONE) === edizione) return;
+    sessionStorage.setItem(SESSIONE, edizione);
   } catch { /* Il modulo di avvio gira una sola volta anche senza memoria di sessione. */ }
 
   const video = dialogo.querySelector('video');
@@ -101,7 +102,7 @@ export function mostraApertura() {
   controllaAvanzamento();
   fotogramma = requestAnimationFrame(attendiPad);
   video.muted = true;
-  video.src = './film/apertura-waterpolo7.mp4';
+  video.src = `./film/apertura-waterpolo7.mp4?v=${edizione}`;
   video.play().catch(chiudi);
 }
 

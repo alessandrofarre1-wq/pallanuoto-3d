@@ -21,16 +21,23 @@ async function prova(opzioni, verifica, verificaInstallazione=false) {
 }
 const dialogo = pagina => pagina.locator('#aperturaFilm');
 const apri = pagina => pagina.goto(url,{waitUntil:'commit'});
-const file = '**/film/apertura-waterpolo7.mp4';
+const file = /\/film\/apertura-waterpolo7\.mp4(?:\?[^#]*)?$/;
 const attendiHome = pagina => pagina.locator('#vHome.on [data-va=squadre]').waitFor({timeout:120000});
 const attendiDisegno = pagina => pagina.waitForFunction(() => window.__pallanuoto?.renderer.info.render.frame > 0,
   null,{timeout:120000,polling:150});
 
 try {
   await prova({},async pagina => {
-    const caricato = pagina.waitForResponse(r => r.url().endsWith('/film/apertura-waterpolo7.mp4') && r.ok());
+    // Valore salvato dalla prima edizione nella stessa scheda, prima dell’aggiornamento.
+    await pagina.addInitScript(() => {
+      if (!sessionStorage.getItem('waterpolo7-apertura-vista')) sessionStorage.setItem('waterpolo7-apertura-vista','1');
+    });
+    const caricato = pagina.waitForResponse(r => file.test(r.url()) && r.ok());
     await apri(pagina);
-    await caricato;
+    const risposta = await caricato;
+    const edizione = new URL(risposta.url()).searchParams.get('v');
+    assert.match(edizione ?? '', /^[0-9a-f]{16}$/);
+    assert.equal(await pagina.evaluate(() => sessionStorage.getItem('waterpolo7-apertura-vista')),edizione);
     await pagina.waitForFunction(() => document.querySelector('#aperturaFilm video').currentTime > 0,null,{polling:100});
     const video = dialogo(pagina).locator('video');
     assert.deepEqual(await video.evaluate(v => [v.muted,v.playsInline,getComputedStyle(v).objectFit]),[true,true,'contain']);
@@ -51,7 +58,7 @@ try {
     await attendiDisegno(pagina);
     await attendiHome(pagina);
     let richieste = 0;
-    pagina.on('request',r => { if (r.url().endsWith('/film/apertura-waterpolo7.mp4')) richieste++; });
+    pagina.on('request',r => { if (file.test(r.url())) richieste++; });
     await pagina.reload({waitUntil:'domcontentloaded'});
     await attendiHome(pagina);
     assert.equal(richieste,0,'alla riapertura della Home nello stesso tab il film deve restare chiuso');

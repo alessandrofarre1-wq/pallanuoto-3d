@@ -7,7 +7,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 La home apre la partita sul dispositivo in uso. L’indirizzo storico `tv.html`, anche con il codice in coda di un vecchio QR, apre la home nella stessa cartella di installazione.
 
-Il film di WATERPOLO 7 si apre una volta per sessione della scheda e parte a volume spento. «Attiva audio» accende la colonna sonora e «Salta intro» porta alla home. Il tasto Esc e il rilascio del comando sul gamepad permettono di saltarlo. Il movimento ridotto apre direttamente la home. Il film libera il lettore alla fine, in caso di errore o quando la scheda passa in secondo piano. L’avviso di installazione attende che il film sia chiuso. Durante la riproduzione il motore 3D aspetta. Quando si chiude il lettore, la prima scelta sulla home viene conservata fino al caricamento dei comandi.
+Ogni nuovo montaggio del film di WATERPOLO 7 si apre una volta per sessione della scheda e parte a volume spento. Il contenuto del video identifica sia la copia richiesta a Pages sia quella già vista. «Attiva audio» accende la colonna sonora e «Salta intro» porta alla home. Il tasto Esc e il rilascio del comando sul gamepad permettono di saltarlo. Il movimento ridotto apre direttamente la home. Il film libera il lettore alla fine, in caso di errore o quando la scheda passa in secondo piano. L’avviso di installazione attende che il film sia chiuso. Durante la riproduzione il motore 3D aspetta. Quando si chiude il lettore, la prima scelta sulla home viene conservata fino al caricamento dei comandi.
 
 ## Avviso di installazione e Crediti dalla v2.16
 
