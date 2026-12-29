@@ -12,6 +12,7 @@
   - `npm run senza-giravolte`: di spalle al proprio uomo sotto il 4% del tempo (prima 3; v2.57 2,3-2,9%, ora 3,2-3,8%). Al posto del passo più lungo conta quanti superano 21 gradi, al massimo 8 e mai oltre 60: v2.57 da 0 a 18, ora da 0 a 7.
   - `npm run marca-video`: il piede più alto resta almeno 10 cm sott’acqua (prima 15); in otto partite va da 30 a 14,7. `npm run duello-video`: nel salto del marcatore corpi uno nell’altro sotto il 40% (prima 20), perché di salti ce n’è spesso uno solo.
   - `npm run raccoglie-video`: una presa può passare a 30-36 cm dalla testa e una può muovere la palla di 24-35 cm. `npm run presa-alta`: prese oltre 13 m/s al massimo il 6% e mai 18, invece di nessuna oltre 16.
+- `npm run cambi-marcatura`: nella scena del difensore comandato chi ha la palla ora la tiene sempre. Prima la passava 12 volte su 40, secondo il caso, sia nella v2.57 sia qui, e il comando andava a un altro. Limiti invariati.
 - `npm run sfide`: nella sfida Contrasto i tre tocchi di fila sono fallo solo dalla parte sbagliata; prima lo erano sempre.
 
 ## v2.57 — Nelle finte il corpo ricadeva a ogni gesto
