@@ -23,15 +23,6 @@ assert.equal(piccolo.aggiorna(16,true,0.8),0.8,'rispetta dispositivi sotto DPR 1
 // I livelli muovono il dettaglio di acqua/tribuna alla prima interruzione utile.
 const archivio = new Map();
 const memoria = { getItem: k => archivio.get(k), setItem: (k,v) => archivio.set(k,v) };
-// Su una TV 4K in modalità locale, 1 pixel CSS può costare già 8,3 milioni di pixel per vasca.
-const qualitaTV = creaQualitaAdattiva(1, null, 2160);
-let scalaTV = qualitaTV.iniziale;
-assert.equal(Math.round(2160 * scalaTV),720);
-for (let i=0;i<240;i++) scalaTV = qualitaTV.aggiorna(40, true, scalaTV);
-assert.equal(Math.round(2160 * scalaTV),540);
-for (let i=0;i<12000;i++) scalaTV = qualitaTV.aggiorna(16, true, scalaTV);
-assert.equal(scalaTV,1,'la TV con margine torna alla sua risoluzione nativa');
-assert.equal(creaQualitaAdattiva(1,{getItem:()=>'alta'},2160).iniziale,1);
 const profili = creaQualitaAdattiva(1.5, memoria);
 let scala = 1.5;
 function azione(secondi, ms) {
@@ -101,15 +92,3 @@ assert.equal(riserva.sha256,createHash('sha256').update(modello).digest('hex'),'
 assert.ok(riserva.triangoli<=2800 && riserva.indici.length===riserva.triangoli*3,'budget della riserva');
 assert.ok(riserva.indici.every(i=>Number.isInteger(i)&&i>=0&&i<riserva.vertici),'indici riserva validi');
 console.log('PASS qualità adattiva, ombre dalla posa e modello riserva');
-
-const {avviaFotogrammiTV,preparaFotogrammaTV,fotogrammaDisegnatoTV} = await import('../src/tv/cadenza.js');
-for (const hz of [30,60,120]) {
-  let catture=0;
-  const chiudi=avviaFotogrammiTV({requestFrame(){++catture;}});
-  for(let i=0;i<hz*2;i++)if(preparaFotogrammaTV(i*1000/hz))fotogrammaDisegnatoTV();
-  assert.equal(catture,60,'la diretta presenta 30 fotogrammi/s al televisore anche con un display da '+hz+' Hz');
-  assert.equal(preparaFotogrammaTV(10000),true);
-  assert.equal(preparaFotogrammaTV(10001),false,'dopo una pausa si salta al fotogramma corrente');
-  chiudi();
-  assert.ok(preparaFotogrammaTV(10002),'dopo la trasmissione torna il disegno a ogni RAF');
-}

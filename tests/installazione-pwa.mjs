@@ -11,20 +11,21 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 if(!process.argv.includes('--no-build'))await build({root,logLevel:'warn'});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errori=[],rapporti=[];
+// Su Chromium senza GPU il caricamento iniziale della home comprende il primo disegno della vasca.
+const attendiHome = pagina => pagina.locator('#vHome.on [data-va=squadre]').waitFor({timeout:120000});
 async function verificaIngressoTV(browser,url) {
-  const tv=await browser.newPage({userAgent:'Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36'});
+  const tv=await browser.newPage({viewport:{width:844,height:390},userAgent:'Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36'});
   try {
-    // Qui si verifica l’avvio della build. L’abbinamento WebRTC si prova in tv-collegamento.
-    await tv.routeWebSocket(/peerjs\.com/,()=>{});
-    const risorse=[];
-    tv.on('request',req=>risorse.push(new URL(req.url()).pathname));
-    await tv.goto(url,{waitUntil:'commit'});
-    await tv.waitForURL(new URL('tv.html',url).href,{waitUntil:'domcontentloaded'});
-    await tv.locator('#invito-qr:not([hidden])').waitFor();
-    assert.equal(await tv.locator('#grafica-abbinata').inputValue(),'telefono');
-    assert.deepEqual(risorse.filter(p=>/\/(?:(?:main|render)-[^/]+\.js|[^/]+\.glb|[^/]+\.mp3)$/i.test(p)),[],
-      'La lobby TV deve aprirsi senza scaricare il gioco 3D');
-    assert.equal(await tv.locator('iframe').count(),0);
+    // Questa prova osserva solo la navigazione: evita di avviare il disegno continuo della vasca.
+    await tv.addInitScript(()=>{window.requestAnimationFrame=()=>1;});
+    const servizi=[];
+    tv.on('request',req=>{if(/peerjs/i.test(req.url()))servizi.push(req.url());});
+    tv.on('websocket',ws=>servizi.push(ws.url()));
+    await tv.goto(new URL('tv.html#pad=ABCD1234',url).href,{waitUntil:'commit'});
+    await tv.waitForURL(url,{waitUntil:'domcontentloaded'});
+    await attendiHome(tv);
+    assert.equal(await tv.locator('#tvHome, #invito-qr').count(),0);
+    assert.deepEqual(servizi,[],'La home e i vecchi QR devono aprire il gioco senza abbinamento');
   } finally { await tv.close(); }
 }
 
@@ -39,7 +40,11 @@ try{
       // Il controllo dell'installazione non deve far avanzare una partita.
       await pg.addInitScript(()=>{window.__pwaRealRAF=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};});
       const url=server.resolvedUrls.local[0];await pg.goto(url);
-      await pg.waitForFunction('window.__pallanuoto?.modelloPronto&&window.__raf',null,{timeout:60000,polling:100});
+      // L'avviso e i comandi della home sono utilizzabili mentre la piscina carica gli asset 3D.
+      await attendiHome(pg);
+      // Le azioni e le immagini di Playwright devono poter aspettare il prossimo fotogramma.
+      // Il ciclo del gioco, già intercettato, resta fermo.
+      await pg.evaluate(()=>{window.requestAnimationFrame=window.__pwaRealRAF;});
       const link=await pg.locator('link[rel=manifest]').getAttribute('href'),manifestURL=new URL(link,url);
       const response=await pg.request.get(manifestURL.href);assert.equal(response.status(),200);
       const m=await response.json();assert.equal(m.display,'standalone');assert.equal(m.orientation,'landscape');
@@ -75,7 +80,6 @@ try{
       await pg.getByRole('button',{name:'Informazioni',exact:true}).click();
       assert.equal(await pg.locator('#pwaInstalla').isVisible(),false);
       if(base==='/pallanuoto-3d/'){
-        await pg.evaluate(()=>{window.requestAnimationFrame=window.__pwaRealRAF;});
         await mkdir(resolve(root,'tests/screenshot'),{recursive:true});
         await pg.screenshot({path:resolve(root,'tests/screenshot/pwa-informazioni-android.png'),animations:'disabled'});
         await pg.setViewportSize({width:390,height:844});

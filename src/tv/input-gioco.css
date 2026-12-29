@@ -1,8 +1,0 @@
-/* L'iframe può perdere il focus della finestra mentre la TV continua a visualizzarlo.
-   Il contorno interno rimane visibile anche sui pulsanti ai bordi dei menu a scorrimento. */
-.controllo-tv :is(#menu,dialog,#registro,#replayOverlay,#pregaraTV) [data-tv-fuoco]{
-  outline:4px solid var(--tv-fuoco,#ffdc65) !important;
-  outline-offset:-4px !important;
-  box-shadow:inset 0 0 0 6px #372b16,0 0 0 2px #172331;
-}
-.controllo-tv [data-tv-fuoco][data-tv-regola]{--tv-fuoco:#65f3ee}

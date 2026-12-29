@@ -13,7 +13,6 @@ const SUONI_DI_FONDO=new Set(['pubblico-fondo','tensione','incitamento','applaus
 let caricamento=null, busAmbiente=null, busPalla=null, voceAttiva=false;
 export const getAudioContext=()=>actx;
 let uscita=null;
-const trasmissioni=new Set();
 function preparaContesto(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!actx&&AC)actx=new AC();
@@ -25,24 +24,6 @@ export function uscitaAudio(){
     uscita.connect(actx.destination);
   }
   return uscita;
-}
-// La traccia esiste anche prima del primo tocco. initAudio sblocca poi lo stesso
-// contesto: non serve rinegoziare la chiamata e la gara mantiene il suo mixer.
-export function apriAudioTV(){
-  const ctx=preparaContesto();
-  if(!ctx?.createMediaStreamDestination)throw Error('Questo browser non può trasmettere il suono. Aggiorna il browser del telefono o prova un altro dispositivo.');
-  const destinazione=ctx.createMediaStreamDestination(), [traccia]=destinazione.stream.getAudioTracks();
-  if(!traccia)throw Error('La traccia audio del telefono non è disponibile. Riapri il collegamento in Safari o Chrome aggiornato.');
-  const master=uscitaAudio();
-  master.connect(destinazione);
-  if(!trasmissioni.size)master.disconnect(ctx.destination);
-  trasmissioni.add(destinazione);
-  return {traccia,chiudi(){
-    if(!trasmissioni.delete(destinazione))return;
-    master.disconnect(destinazione);
-    traccia.stop();
-    if(!trasmissioni.size)master.connect(ctx.destination);
-  }};
 }
 function inizioDelSuono(buffer){
   const dati=buffer.getChannelData(0);

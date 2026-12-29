@@ -7,9 +7,7 @@ Per tornare dal portiere (v2.33) punta la levetta verso di lui e tocca PASSA: ne
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
-## Telefono e gamepad davanti alla TV
-
-Sul telefono il touch presenta i comandi disponibili per possesso, contesa e rigori. Il tiro resta caricato mentre il dito è premuto. Un gamepad standard può essere collegato al telefono oppure al browser della TV. Nel menu usa la croce per spostarti, A per scegliere e B per tornare. La perdita del segnale libera i comandi tenuti. Lo scollegamento esplicito mette in pausa la partita sulla TV.
+Il touch, la tastiera e il gamepad comandano la partita sul dispositivo a cui sono collegati. La levetta e i tasti di azione si mostrano di nuovo al primo tocco sull’acqua.
 
 ## Comandi
 - La freccia segue il giocatore selezionato. Il bordo usa le stesse soglie della barra della stamina in alto. È verde oltre il 50%, giallo oltre il 25% e fino al 50%, rosso al 25% o meno.

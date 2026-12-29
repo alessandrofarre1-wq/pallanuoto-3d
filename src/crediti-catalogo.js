@@ -88,8 +88,6 @@ const produzione = [
       voce('MediaPipe e OpenCV · Lettura dei gesti', 'Gli strumenti di analisi video estraggono punti del corpo e fotogrammi dalle riprese di riferimento.',
         fonte('MediaPipe Pose Landmarker', 'https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker'),
         fonte('OpenCV', 'https://opencv.org/')),
-      voce('PeerJS e node-qrcode · Gioco sulla TV', 'PeerJS abbina telefono e TV e collega i due browser tramite WebRTC. node-qrcode disegna il codice da inquadrare.',
-        fonte('PeerJS', 'https://peerjs.com/'), fonte('node-qrcode', 'https://github.com/soldair/node-qrcode')),
       voce('Vite e Playwright · Distribuzione e prove', 'Vite prepara il gioco per il browser. Playwright riproduce partite e interazioni sui formati di telefono, tablet e desktop.',
         fonte('Vite', 'https://vite.dev/'), fonte('Playwright', 'https://playwright.dev/')),
       voce('Apple e Google · Installazione sulla schermata Home', 'Le guide di Safari e Chrome documentano come aprire il gioco come app su telefono e tablet.',
