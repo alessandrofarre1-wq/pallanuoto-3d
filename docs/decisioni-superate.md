@@ -8,7 +8,7 @@ Prima un fallo semplice attendeva tutta la pausa della frequenza selezionata anc
 
 ## v2.54 — Il film di apertura
 
-Ale ha scelto la velocità di partita anche per il tiro finale. La prima versione prolungava il volo del pallone e la risposta della rete con il rallentatore. Le due finte hanno ciascuna il tempo per caricare il braccio. Nella ripresa verso la porta finale il pubblico occupa la tribuna a sinistra e dietro la porta si vede il mare al tramonto. [Film e prove della versione](versioni/v254-film-di-apertura.md)
+Ale ha scelto la velocità di partita anche per il tiro finale. La prima versione prolungava il volo del pallone e la risposta della rete con il rallentatore. Sul rilancio del difensore il pallone rimbalza sull’acqua e il 7 lo insegue in sprint. Nella versione precedente scivolava fino alla presa. Le due finte hanno ciascuna il tempo per caricare il braccio. Nella ripresa verso la porta finale il pubblico occupa la tribuna a sinistra e dietro la porta si vede il mare al tramonto. [Film e prove della versione](versioni/v254-film-di-apertura.md)
 
 ## v2.52 — Collegamento fra televisore e telefono
 
