@@ -386,6 +386,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Il corpo va sempre verso la palla (Ale, 29/12: «Questa posizione non mi torna», il primo tentativo pendeva dall’altra parte): spalle dalla parte della palla rispetto al bacino. La testa resta dritta finché il collo ci
   arriva (`testa.collo`, 46 gradi), poi segue il petto: serve solo quando ricade sul fianco dopo la palombella. Anca, caviglia e polso si fermano ai limiti della guida delle giunture, anche in attesa (`anca`, `caviglia`, `polsiPortiere`; scivolata, tuffo e parata alta tengono le anche lette nel video): il
   polso si corregge dopo `corpo-liscio.js`, che sui tiri forti lasciava indietro la mano.
+  Scivolamento lungo (v2.61, clip `lunga`, `PORTIERE_VIDEO.lunga`, `s.clipScivola`, prova `npm run portiere-scivola`), dai video con l’uomo in meno: parte quando gli mancano almeno 0,95 m (`strada`), anche a
+  scivolata corta già cominciata, perché durante un passaggio capisce dopo un attimo dove arriverà la palla. Entra dalla spinta (`da`), resta disteso finché non sta per arrivare (`steso`, `frena`), poi raccoglie le
+  ginocchia e torna dritto 1,3 volte più svelto del video (`torna`). La testa resta dritta. Un tiro lo interrompe e parte la parata. Sotto quella distanza resta la scivolata corta.
 - Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
   - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
     (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.

@@ -35,6 +35,10 @@ import { GIUNTURE, misuraAnca } from './giunture.js';
 export const PORTIERE_VIDEO=Object.freeze({
   attesa:{ corsa:0.35, entra:0.22, esce:0.4, vicino:3.4 },
   scivolata:{ da:0.9, a:0.6, strada:0.45, inizio:[1,6], ancora:[4,9], fine:18, entra:0.12, esce:0.24, ritmo:1.6 },
+  // v2.61, dai video del portiere con l'uomo in meno (29/12): quando gliene mancano almeno «strada» metri (da un palo all'altro, dal 4 all'1, dal 2 al 5) gira il busto,
+  // lancia il braccio e si distende a pancia sotto con una sforbiciata; quando sta per arrivare («frena» m) raccoglie le ginocchia e torna dritto passando sulle
+  // anche («torna» = quante volte la velocità del video). steso: fra questi fotogrammi scivola, più piano («scorre»), finché non è arrivato; da: da dove può partire
+  lunga:{ strada:0.95, da:[7,11], steso:[18,27], scorre:0.45, frena:0.25, torna:1.3, fine:47 },
   tuffo:{ lato:[0.32,0.6], inizio:[1,5], stacco:6.5, disteso:[15,19], quota:[0.62,0.25], ricade:25, specchio:2.3, sopra:1.5, fronte:0.25, entra:0.1, esce:0.3, gambe:1.8 },
   alta:{ quota:0.48, inizio:[0,4], stacco:7, disteso:[15,11], alto:[0.8,0.5], ricade:26, entra:0.1, esce:0.25, gambe:1.8 },
   // v2.60, dai video del portiere del 29/12. due: tutte e due le mani escono insieme davanti al viso e si aprono ai lati della testa, gambe larghe che spingono.
@@ -74,7 +78,7 @@ export function preparaPortiereVideo(R,C){
     orma:new Float32Array(6),chi:null,testaPosto:new THREE.Vector3(),nocche:C.esultanzaRegistrata.noccheMedio,...azzera({})};
 }
 function azzera(s){return Object.assign(s,{peso:0,modo:'attesa',clip:'attesa',fase:0,scivola:0,faseScivola:0,versoScivola:0,giroScivola:0,tuffo:0,alta:0,due:false,giroTesta:0,fronte:0,gira:0,volge:false,guarda:null,sceltaMano:null,manoLetta:false,mano:1,dalla:1,fronteTuffo:null,postoPronto:false,
-  persa:null,battuto:false,faseTuffo:0,faseGambe:0,collo:0,guida:1,inizioTuffo:0,versoTuffo:0,parata:0,centro:0,tentativo:null,raccordo:0,durata:0,cambio:0,pronta:false,mani:{D:0,S:0}});}
+  persa:null,battuto:false,faseTuffo:0,faseGambe:0,collo:0,guida:1,clipScivola:'scivolata',inizioTuffo:0,versoTuffo:0,parata:0,centro:0,tentativo:null,raccordo:0,durata:0,cambio:0,pronta:false,mani:{D:0,S:0}});}
 
 // Il fotogramma di una clip con le gambe più vicine a quelle di adesso.
 function piuVicino(s,nome,da,a,specchio,giro=false){
@@ -153,10 +157,18 @@ function avanza(s,p,dt,libero,braccia){
   if((s.modo==='tuffo'||s.modo==='alta')&&(!libero||s.faseTuffo>=V[s.clip].ricade||s.faseTuffo<V[s.clip].stacco&&ball.state!=='flight')){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
   // scivolata
   if(s.modo==='scivolata'){
-    if(letto||!libero||Math.abs(vl)<S.a||vl*s.versoScivola<0){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
+    const G=V.lunga;
+    if(!letto&&libero&&s.clipScivola!=='lunga'&&vl*s.versoScivola>S.a&&strada*s.versoScivola>=G.strada){s.clipScivola='lunga';s.faseScivola=piuVicino(s,'lunga',G.da[0],G.da[1],s.versoScivola>0);s.cambio=W.scivolata;}
+    if(!letto&&libero&&s.clipScivola==='lunga'){
+      const va=vl*s.versoScivola>S.a&&strada*s.versoScivola>G.frena,f=s.faseScivola;
+      s.faseScivola=va&&f<=G.steso[1]?Math.min(G.steso[1],f+dt*dati.fps*(f<G.steso[0]?1:G.scorre)):f+dt*dati.fps*(f<G.steso[0]?1:G.torna);
+      // riparte mentre si sta raccogliendo, o ha finito: dalla posa in cui è torna all'attesa, e da lì scivola di nuovo
+      if(s.faseScivola>=G.fine||!va&&f>G.steso[1]+6&&Math.abs(vl)>S.da&&Math.abs(strada)>S.strada||vl*s.versoScivola<-S.a){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
+    }else if(letto||!libero||Math.abs(vl)<S.a||vl*s.versoScivola<0){s.fase=piuVicino(s,'attesa',0,CLIP.attesa.frames-1,false,true);passaA(s,'attesa',W.attesa);}
     else if((s.faseScivola+=dt*dati.fps*clamp(Math.abs(vl)/S.ritmo,.7,1.25))>=S.fine){s.faseScivola=piuVicino(s,'scivolata',S.ancora[0],S.ancora[1],s.versoScivola>0);s.cambio=W.ancora;}
   }else if(s.modo==='attesa'&&libero&&!vivo&&Math.abs(vl)>S.da&&strada*vl>0&&Math.abs(strada)>S.strada){
-    s.versoScivola=Math.sign(vl);s.faseScivola=piuVicino(s,'scivolata',S.inizio[0],S.inizio[1],s.versoScivola>0);passaA(s,'scivolata',W.scivolata);
+    const G=V.lunga,lunga=Math.abs(strada)>=G.strada;s.versoScivola=Math.sign(vl);s.clipScivola=lunga?'lunga':'scivolata';
+    s.faseScivola=piuVicino(s,s.clipScivola,...(lunga?G.da:S.inizio),s.versoScivola>0);passaA(s,'scivolata',W.scivolata);
   }
   // si distende lungo la linea di porta, con il petto al campo, anche quando guarda la palla dall'altro lato
   if(s.modo==='scivolata')s.giroScivola=angolo((p.team.dir>0?0:Math.PI)-s.fronte);
@@ -176,7 +188,7 @@ function componi(s,p,dt,palla){
   const V=PORTIERE_VIDEO,m=s.orma,P=s.pose,fronte=s.fronte;let quota,fianco,avanti=0,giro=clamp(palla,-V.testa.palla,V.testa.palla);
   if(s.modo!=='scivolata'){campiona('attesa',s.fase,P,m,false,true);quota=m[1];fianco=(m[2]-m[5])/2;}
   if(s.modo==='scivolata'){
-    campiona('scivolata',s.faseScivola,P,m,s.versoScivola>0);const g=s.giroScivola||0,z=(m[2]-m[5])/2;
+    campiona(s.clipScivola,s.faseScivola,P,m,s.versoScivola>0);const g=s.giroScivola||0,z=(m[2]-m[5])/2;
     giro=(versoTesta(P[TESTA])+g)*V.testa.scivolata;qf.setFromAxisAngle(SU,g);for(const q of P)q.premultiply(qf);quota=m[1];fianco=z*Math.cos(g);avanti=z*Math.sin(g);
   }
   // tuffo e parata alta: resta girato com'era alla partenza, il giocatore che intanto si volta verso la palla respinta non lo fa avvitare
@@ -410,7 +422,7 @@ export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,t
     s.mani[x]=Math.max(voluto,s.mani[x]-dt/V.mani);
     meta.copy(s.prese[x]);davantiAlPetto(meta,lato,V,1-ease(s.centro)*(1-tuffo),s.clip==='palombella'&&lato===attiva?tuffo:0);dalCorpo(R,s,meta,1);allungaBraccio(R,C,s,lato,ease(s.mani[x])*(t?1:peso),lato===attiva&&!t?.dueMani?tuffo:0,lato===attiva);
   }
-  s.guida=verso(s.guida,s.modo==='attesa'||s.modo!=='scivolata'&&s.clip!=='tuffo'&&s.clip!=='alta'?1:0,dt/V.raccordo.attesa);
+  s.guida=verso(s.guida,s.modo==='attesa'||(s.modo==='scivolata'?s.clipScivola==='lunga':s.clip!=='tuffo'&&s.clip!=='alta')?1:0,dt/V.raccordo.attesa);
   for(const [coscia,gamba,piede,punta] of [[O.cosciaD,O.gambaD,O.piedeD,O.puntaD],[O.cosciaS,O.gambaS,O.piedeS,O.puntaS]]){
     if(s.guida>0)anca(O.bacino,coscia,gamba,piede,coscia===O.cosciaD?'D':'S',s.guida*Math.min(1,peso*2.5));
     piede.getWorldQuaternion(qi);

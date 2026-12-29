@@ -94,3 +94,6 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
     riprende i fotogrammi a 24 al secondo, perché la registrazione li ha a distanze diverse (i tempi segnati sono giusti); `adatta7.py p1a a chiavi_p1a 2200`, poi `aggiungi-parate.py src/grafica/dati/portiere-video.js` aggiunge
     `due` (30 fotogrammi), `bassa` (42) e `palombella` (39) senza toccare le altre. Di fianco il braccio lontano non si vede: la parata a due mani è la media fra la posa e la stessa allo specchio (`pari`), gambe escluse. Il palmo del
     braccio sott’acqua era letto girato fino a 178 gradi: `palmo` lo riporta entro la guida (`braccia_guida.py` misura il braccio come `giunture.js`). `bassa` è letta con il braccio sinistro, `palombella` con il destro. Punti a 1,0, 0,6 e 0,9 cm.
+24. Scivolamento lungo del portiere (v2.61), quinto video del 29/12 (qui `p5a.mp4`, da palo a palo; il quarto, dal 4 all’1, mostra lo stesso gesto e serve da confronto): `chiavi_p5a.py`, `prepara_portiere.py`, `adatta7.py p5a a chiavi_p5a 2200`, poi
+    `aggiungi-lunga.py src/grafica/dati/portiere-video.js` aggiunge `lunga` (48 fotogrammi; punti a 0,6 cm). `girabraccio` limita il giro su se stesso del braccio che spinge, sott’acqua e poco visibile (letto fino a 160 gradi). Lo stesso script passa
+    `palmo` sulle mani di `scivolata`, `tuffo` e `alta`.
