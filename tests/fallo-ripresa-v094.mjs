@@ -74,7 +74,7 @@ try{
         G.time+=.1;R.contrasto(d,portatore);
         check(`pressing ${dir} ${cambio}: primo intervento del nuovo duello`,G.state==='play'&&d.colpi.length===1&&portatore.pressatoUntil>G.time);
         if(cambio==='comando'){
-          G.time+=.1;R.contrasto(d,c);G.time+=.1;R.contrasto(d,c);
+          G.time+=.1;R.contrasto(d,c);G.time+=.1;R.contrasto(d,c);G.time+=.3;R.chiudiSalto(d);      // v2.58: il terzo tocco è un salto, l'arbitro fischia quando arriva la mano
           check(`pressing ${dir}: terzo tocco effettivo punibile`,G.state==='stop'&&c.freeThrow&&c.falloDa===d);
         }
         window.__rndValore=.5;

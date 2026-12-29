@@ -17,7 +17,7 @@ export function aggiornaGiocoFermo(dt=0,istantaneo=false,giocatori=allPlayers,co
   const alzata=Math.max(0,dt)/ALZATA;
   for(const p of giocatori){
     if(!conservaMoto){p.vx=p.vz=0;p.sprinting=false;p.perno=false;}
-    p.lunge=0;
+    p.lunge=0;p.saltoPalla=null;
     p.charging=false; p.chargeT=0;
     // Un gesto ancora da rilasciare non può sopravvivere al fischio e partire alla ripresa.
     // Quelli già rilasciati conservano invece la chiusura, senza richiamarne la callback.

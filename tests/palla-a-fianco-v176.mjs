@@ -8,7 +8,7 @@ globalThis.window=globalThis;
 let seme=7;window.__rnd=()=>{seme=(Math.imul(seme,1664525)+1013904223)>>>0;return(seme+.5)/4294967296;};
 const {ball:B,game:G,teams,allPlayers,setCtrl,goalX}=await import('../src/stato.js');
 const {applicaSquadre}=await import('../src/giocatori.js');
-const {contrasto,giveBall,CONTRASTO}=await import('../src/regole.js');
+const {chiudiSalto,contrasto,giveBall,CONTRASTO}=await import('../src/regole.js');
 const {updateBall,movePlayer}=await import('../src/fisica.js');
 const {affiancato,braccioVicino,chiudiDirottata,momentoFianco,nonLaRiprende,pallaScoperta,provaFianco}=await import('../src/palla-a-fianco.js');
 const {azzeraGara}=await import('../src/azzera-gara.js');
@@ -63,7 +63,10 @@ caso(()=>{ const {c,d}=scena({braccio:AVANTI});assert.equal(contrasto(d,c),'dist
   const a=corre(libero,false);libero.x=0;const b=corre(libero,true);assert.ok(a-b>.12,`${a} e ${b} m in un terzo di secondo`); });
 caso(()=>{ // uno o due tocchi non sono mai fallo; il terzo ravvicinato lo resta, anche nel momento giusto (CONTRASTO di Ale)
   for(let i=0;i<200;i++){const {c,d}=scena({braccio:AVANTI});contrasto(d,c);G.time+=.4;d.tackleCD=0;contrasto(d,c);assert.ok(G.state==='play'&&B.holder===c&&!d.excluded&&!c.freeThrow);}
-  let falli=0;for(let i=0;i<60;i++){const {c,d}=scena();d.colpi=[G.time-.8,G.time-.4];const r=contrasto(d,c);assert.ok(!d.manoFianco,'il terzo tocco non è un tentativo a fianco');if(r==='fallo'||r==='espulsione'||r==='rigore')falli++;else assert.equal(r,'rubata');}assert.ok(falli>48,'falli '+falli);      // il resto: contrasto pulito, come prima della v1.76
+  // v2.58: il terzo tocco è un salto sulla palla e l'esito arriva quando ci arriva la mano. Con il braccio vicino davanti la palla è coperta: fallo; con il braccio indietro chi gioca la ruba circa sette volte su dieci, il computer due
+  const terzo=(braccio,umano)=>{let falli=0,rubate=0;for(let i=0;i<300;i++){const {c,d}=scena({braccio,umano});d.saltoPalla=null;d.colpi=[G.time-.8,G.time-.4];assert.equal(contrasto(d,c),'salto');assert.ok(!d.manoFianco,'il terzo tocco non è un tentativo a fianco');assert.ok(G.state==='play'&&B.holder===c);
+    G.time+=.3;const r=chiudiSalto(d);if(r==='fallo'||r==='espulsione'||r==='rigore')falli++;else{assert.equal(r,'rubata');rubate++;}}setCtrl(null);return {falli,rubate};};
+  const coperta=terzo(AVANTI,true),scoperta=terzo(INDIETRO,true),computer=terzo(INDIETRO,false);assert.ok(computer.rubate>40&&computer.rubate<95,'computer '+JSON.stringify(computer));assert.ok(coperta.falli>270,'braccio davanti '+JSON.stringify(coperta));assert.ok(scoperta.rubate>170&&scoperta.rubate<250,'braccio indietro '+JSON.stringify(scoperta));
   assert.equal(CONTRASTO.fallo,3); });
 caso(()=>{ // da dietro la mano non arriva sulla palla: resta il contrasto di prima, che quasi mai ruba
   const q=volte(1500,()=>{const {c,d}=scena({avanti:-.95,largo:.1});return contrasto(d,c)==='rubata';});assert.ok(q<.02,'da dietro '+q); });

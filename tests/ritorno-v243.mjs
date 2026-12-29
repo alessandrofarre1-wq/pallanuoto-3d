@@ -27,10 +27,11 @@ try{
       const pin=()=>{h.x=gx-t.dir*7.5;h.z=z;h.vx=h.vz=0;h.fx=-t.dir;h.fz=0;h.target=null;h.pressatoUntil=h.stunUntil=0;d.x=h.x+t.dir*m;d.z=z;d.vx=m>VICINO?-t.dir*VELOCITA:0;d.vz=0;d.fx=-t.dir;d.fz=0;h.oriz=0;if(m<=VICINO)d.oriz=0;d.act=null;
         let k=0;for(const q of [...t.players,...a.players])if(q!==h&&q!==d&&q!==amico&&!q.isGK&&!q.excluded){q.x=h.x-t.dir*(6+k*1.3);q.z=-z-t.dir*5;q.vx=q.vz=0;k++;}amico.x=h.x-t.dir*3;amico.z=h.z+3;amico.vx=amico.vz=0;amico.oriz=0;};
       for(const k in In.keys)In.keys[k]=false;
-      G.state='play';G.penalty=null;pin();Re.giveBall(amico);G.time+=1;Object.assign(h,{freeThrow:false,act:null,charging:false,chargeT:0});St.setCtrl(amico);t.human=true;G.autoplay=false;d.fintaC=0;
+      G.state='play';G.penalty=null;pin();Re.giveBall(amico);G.time+=1;Object.assign(h,{freeThrow:false,act:null,charging:false,chargeT:0});St.setCtrl(amico);t.human=true;G.autoplay=false;d.fintaC=0;d.saltoPalla=null;
       const O=d.mesh.corpo.ossa,A=h.mesh.corpo.ossa,s=d.mesh.corpo.pallaVideo,q=[],pos=(X,k)=>X[k].getWorldPosition(v).clone();let prima=null;
       for(let i=0;i<FINE;i++){
-        if(i===PALLA){Re.giveBall(h);St.setCtrl(h);}if(i===PROVA)d.fintaC=G.time+.35;if(i>PALLA)m=Math.max(VICINO,m-VELOCITA*1.1/60);
+        if(i===PALLA){Re.giveBall(h);St.setCtrl(h);}if(i===PROVA)d.saltoPalla={a:h,fino:G.time+.35};else if(d.saltoPalla&&d.saltoPalla.fino-G.time<.03)d.saltoPalla=null;      // v2.58: il terzo tocco di CONTRASTA
+        if(i>PALLA)m=Math.max(VICINO,m-VELOCITA*1.1/60);
         pin();a.defPlay=2;window.__passo();H.replay.interrompiReplay();
         const mani=[pos(O,'manoD'),pos(O,'manoS')],piedi=[pos(O,'piedeD'),pos(O,'piedeS')],spalle=[pos(O,'bracD'),pos(O,'bracS')],c=spalle[0].clone().add(spalle[1]).multiplyScalar(.5),bacino=pos(O,'bacino'),
           petto=pos(A,'bracD').add(pos(A,'bracS')).multiplyScalar(.5),anche=pos(A,'bacino'),punti=[...mani,...piedi],busto=c.clone().sub(bacino),

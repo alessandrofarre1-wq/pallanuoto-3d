@@ -816,14 +816,15 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   // v2.43: chi sta tornando a dorso ed è girato finisce di girarsi, anche se l'avversario intanto carica o se ne va
   const girato=su?.ritorno>=0&&su.ritorno<RITORNO_VIDEO.girato;
   const disteso=girato||!!o&&!minaccia&&Math.abs(verso)<PRESSA.davanti[su?.disteso>.5?1:0];
-  const affondo=disteso&&!!o&&ball.holder===o&&p.fintaC>game.time?p.fintaC:0;      // v2.42: prova a rubarla: l'affondo del video (AFFONDO_VIDEO) al posto della mano del gioco
-  if(disteso){ mani[0]=affondo&&!(su?.disteso>.5)?0:1; mani[1]=1; }
+  // v2.42: si butta sulla palla: l'affondo del video (AFFONDO_VIDEO) al posto della mano del gioco. v2.58 (Ale 29/12): solo al terzo tocco; i primi due disturbano con il braccio (DISTURBO_VIDEO)
+  const prova=disteso&&!!o&&ball.holder===o, affondo=prova&&p.saltoPalla?.a===o?p.saltoPalla.fino:0, disturbo=prova&&!affondo&&p.fintaC>game.time?p.fintaC:0;
+  if(disteso){ mani[0]=(affondo||disturbo)&&!(su?.disteso>.5)?0:1; mani[1]=1; }
   if(o?.fiancoV&&!girato) mani[0]=mani[1]=0;      // si spinge via di fianco: le mani lo lasciano subito, se no gli restano davanti mentre passa
   const linea=disteso&&!girato&&o?.mesh?lineaPassaggio(p,o,verso,su):0;
   const lui=o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null;      // dov'è disegnata la palla che ha in mano: ball.x e ball.z sono il centro di chi la tiene
   // v2.46 (Ale 28/12): il giro del ritorno a dorso lo fa solo chi marca il centroboa in pressing ed è rimasto dietro di lui; gli altri dopo l'affondo si raccolgono e restano sull'uomo
   const torna=!!affondo&&p.team.defPlay!==1&&p.team.defPlay!==3&&o===centroAttacco(o.team)&&p===difensoreCentro(o)&&leggiCentro(o,p).tipo==='dietro';
-  return {lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
+  return {lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,disturbo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
 }
 // v2.44: il suo uomo è a un passaggio dalla palla: da che parte la vede chi difende (1 sinistra, -1 destra, 0 non è a un passaggio)
 function lineaPassaggio(p,o,verso,su){

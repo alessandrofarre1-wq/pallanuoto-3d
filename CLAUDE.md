@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.58](docs/versioni/v258-contrasta.md) CONTRASTA ai primi due tocchi muove solo il braccio; al terzo di fila chi difende salta sulla palla e, quando ci arriva la mano, la ruba se è messo bene, altrimenti è fallo (Ale: «se lo faccio tante volte, salta sempre»). Messo bene = dalla parte della mano che tiene la palla, non da davanti né da dietro; dopo due tocchi tasto e anello oro lo mostrano. Il computer ha la stessa regola ma ci riesce due volte su dieci, chi gioca sette (`messoBene`, `chiudiSalto` in `regole.js`, `SALTO_PALLA`, `DISTURBO_VIDEO`, `npm run contrasta`).
+
 Nella [v2.57](docs/versioni/v257-finte-computer.md) chi finta non sale e ricade più a ogni gesto: il corpo resta alto per tutta la serie (6-10 cm di su e giù, prima 18-22) e a fine finta il braccio del computer non scatta più. Solo disegno, partita identica (`grafica/corpo-finta.js`, `CORPO_FINTA`, `npm run finte-corpo`).
 
 Nella [v2.56](docs/versioni/v256-traversa.md) il cronista chiama la traversa per nome in diretta e nei replay.
@@ -310,7 +312,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ### Comandi (`docs/regole/comandi.md`)
 - Touch: levetta a sinistra. TIRO toccato = tiro rapido di polso senza finta, caricato dietro la testa anche lui (v2.26); tenuto = finte continue nel proprio
   repertorio, potenza piena in 0,9 s, tiro al rilascio; anello oro e PRONTO, nessuna barra né minigioco, nessun tiro automatico.
-  PASSA (in difesa CONTRASTA: il terzo tocco ravvicinato è fallo; oro = momento giusto per rubare a fianco, v1.76), PALOMB. solo quando compare (in difesa al suo posto PORTIERE, v1.91: il portiere esce sulla palla in acqua in controfuga; oro = arriva primo), SPRINT a tocchi (con la palla: dribbling con un avversario davanti, sforbiciata con uno alle spalle, v1.84), CAMBIA al più
+  PASSA (in difesa CONTRASTA: due tocchi disturbano con il braccio, il terzo ravvicinato salta e ruba o è fallo, v2.58; oro = momento giusto, anche a fianco, v1.76), PALOMB. solo quando compare (in difesa al suo posto PORTIERE, v1.91: il portiere esce sulla palla in acqua in controfuga; oro = arriva primo), SPRINT a tocchi (con la palla: dribbling con un avversario davanti, sforbiciata con uno alle spalle, v1.84), CAMBIA al più
   vicino; tasti colorati per funzione; TIRO e SPRINT a 26 px. Con il tiro libero fuori dai 6 m TIRO tenuto non finta: oltre 1,15 s veri
   è controfallo (alza e tira); lì anche il tocco fa il gesto intero (v2.38). Tiro al volo (TIRO mentre la palla arriva o subito dopo PASSA, v1.72; anello oro anche sul compagno che si alza dallo scivolamento di fianco, v2.13), PASSA anticipato negli ultimi 0,2 s, nel giro con la palla PASSA e TIRO aspettano la fine del giro (v2.03), colonnello e
   schizzo in controfuga, beduina/sciarpa alla boa di spalle. Rigore (v2.29, anche nella serie, `RIGORE_ARCADE`): tenendo TIRO il braccio parte e

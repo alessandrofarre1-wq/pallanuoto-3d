@@ -16,6 +16,7 @@ const E=await import('../src/entrate.js');
 const C=await import('../src/chiamate-attacco.js');
 const D=await import('../src/lettura-difesa.js');
 const M=await import('../src/smarcamento.js');
+const {uomoAlTre}=await import('../src/zona-emme.js');
 const {humanPassTarget,liberatoDalloSchema}=await import('../src/tiri.js');
 const {update}=await import('../src/partita.js');
 const {LETTURA_DIFESA:L,SMARCAMENTO:S,ZONA_EMME}=await import('../src/taratura.js');
@@ -48,7 +49,8 @@ for(const dir of [1,-1]){
   for(const difesa of [0,1,2]){scena({dir,portatore:5,umano:true,difesa});assert.ok(!E.sceltaSchema(att,'W'),'contro le altre difese no');}
 }
 // Il computer lo sceglie da solo appena ha riconosciuto la M; entra uno, il 3 prende il suo posto, il centroboa sta dall'altra parte e
-// restano così fino alla fine dell'azione. Il 3 non tira da fuori (v1.84: se nel frattempo è lui quello davanti alla porta può tirare).
+// restano così fino alla fine dell'azione. Il 3 non tira da fuori (v1.84: se nel frattempo è lui quello davanti alla porta può tirare; v2.58: né si
+// conta quando, con il doppio centroboa, ha preso il posto del 2 o del 4: lì può tirare. Prima capitava 2 volte su 360 azioni e nelle 72 della prova mai).
 {
   let partiti=0,formati=0,restano=0,vicini=0,fuori=0,tiriTre=0,tiri=0,volte=0,passi=0;
   for(let k=0;k<72;k++){
@@ -58,7 +60,7 @@ for(const dir of [1,-1]){
       if(att.entrataAzione?.tipo==='W')visto=true;
       const d=D.doppio(att);
       if(d&&att.entrataAzione?.tipo!=='W'){entra=d.dentro;lungo+=1/60;const c=E.centroAttacco(att);if(lungo>1){q++;vicini+=prof(d.dentro)<4.4&&prof(c)<4.4;fuori+=lato(d.dentro)*lato(c)<0;}}
-      if(B.kind==='shot'&&!tirato){tirato=true;tiri++;if((B.lastTouch===tre||B.shooter===tre)&&Math.hypot(prof(tre),tre.z)>ZONA_EMME.fuori)tiriTre++;break;}
+      if(B.kind==='shot'&&!tirato){tirato=true;tiri++;if((B.lastTouch===tre||B.shooter===tre)&&uomoAlTre(att)===tre&&Math.hypot(prof(tre),tre.z)>ZONA_EMME.fuori)tiriTre++;break;}
     }
     if(visto)partiti++;if(entra)formati++;if(q)restano++;passi+=q;
   }

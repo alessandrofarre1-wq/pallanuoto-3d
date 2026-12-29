@@ -759,6 +759,13 @@ export const RIGORI={ dietro:0.27, altri:0.15, voluto:0.3 };
 // CONTR_AI: contrasto del computer (sezione 2): ritmo = tentativi al secondo, insiste = moltiplicatore dopo un tocco recente,
 // fallo + indisciplina × (1 − Disciplina) = probabilità di arrivare al terzo tocco ravvicinato, che è fallo.
 export const CONTR_AI={ ritmo:1.5, insiste:2.0, fallo:0.2, indisciplina:0.4 };
+// SALTO_PALLA (v2.58, Ale 29/12: «se lo tappo per la terza volta allora fa quel salto e nel caso sia messo bene ruba la palla oppure l'arbitro fischia il
+// fallo»; contrasto e chiudiSalto in regole.js): arriva = secondi dal terzo tocco a quando la mano è sulla palla (come nell'affondo disegnato); nuota = m
+// davanti al petto della palla di chi nuota, dietro e fianco = dove la tiene chi è fermo e marcato (misurati sulla palla disegnata, 85 volte su 100 giusti);
+// mano = m di portata del salto; oltre = m oltre cui l'avversario è scappato e il salto va a vuoto; vuoto = secondi fermo dopo un salto a vuoto; ruba e bravura = quante volte
+// riesce a chi è messo bene a pari statistiche e quanto conta la differenza (chi è messo male fa fallo, come prima); computer = la stessa cosa per chi non è comandato: a 0,7
+// le palle rubate passavano da 5,9 a 14,4 per squadra a partita e le espulsioni da 8,8 a 6,2; a 0,22 sono 8,0 e 8,0 (8 partite; parità: palla persa 21%, reale 20%).
+export const SALTO_PALLA={ arriva:.26, nuota:.55, dietro:.35, fianco:.38, mano:.98, oltre:1.35, vuoto:.35, ruba:.7, computer:.22, bravura:.8 };
 // FIANCO (v1.76, palla-a-fianco.js; fondamentali di Majoni): palla = metri fra il petto e la palla spinta davanti alla testa; mano = fin
 // dove arriva il braccio teso di chi affianca (bisogna essere alla sua altezza), sotto = tanto vicino da mettere la mano sotto la palla;
 // scoperta = coseno del braccio vicino sotto cui la palla è libera (poco più di metà bracciata); riesce e bravura = probabilità nel momento
