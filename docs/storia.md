@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.49 — I racconti dei giocatori in prepartita e in diretta](versioni/v249-racconti-in-diretta.md).
 - [v2.45 — Chi difende si sposta senza rialzarsi](versioni/v245-spostamenti.md).
 - [v2.44 — Il salto sul passaggio e la linea coperta](versioni/v244-salto-e-linea.md).
 - [v2.43 — Due mani fuori dall’acqua e ritorno a dorso](versioni/v243-due-mani-e-ritorno.md).

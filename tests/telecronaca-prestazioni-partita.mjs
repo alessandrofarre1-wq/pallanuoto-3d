@@ -27,14 +27,19 @@ try{
     };
   });
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__pallanuoto.telecronaca.getDebug().engine,null,{timeout:120000,polling:150});
+  await page.waitForFunction(()=>window.__pallanuoto?.renderer,null,{timeout:120000,polling:150});
+  // La verifica ascolta il mixer. Evita il rendering software già nel menu.
+  await page.evaluate(()=>{
+    const h=window.__pallanuoto;
+    h.senzaDisegno=true;h.senzaCorpi=true;h.renderer.render=()=>{};
+  });
+  await page.waitForFunction(()=>window.__pallanuoto.modelloPronto&&window.__pallanuoto.telecronaca.getDebug().engine,null,{timeout:120000,polling:150});
   await page.locator('#vHome [data-va=squadre]').click();
   await page.locator('#vSquadre .m-cta').click();
   await page.locator('#goBtn').click();
   await page.evaluate(()=>{
     const h=window.__pallanuoto;
     for(const t of h.teams)t.human=false;
-    h.senzaDisegno=true;h.senzaCorpi=true;h.renderer.render=()=>{};
     window.passiGuidati=true;
   });
   await page.waitForFunction(()=>!!window.framePartita,null,{polling:100});

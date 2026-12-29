@@ -29,6 +29,8 @@ Gli originali SRT di Ale sono nel workspace condiviso, in `/workspace/fonti-pall
 
 La preparazione a connessione lenta alterna i tipi d’azione e i primi nomi delle due squadre. Le nuove letture usano lo stesso archivio locale e i medesimi limiti di memoria del lettore.
 
+In diretta un racconto storico ha spazio dopo una chiamata se la costruzione rimane tranquilla. Un passaggio semplice lascia il tempo alla seconda voce per entrare. Se il possesso, il punteggio o la situazione cambiano prima dell’attacco della frase, la regia scarta la proposta. A racconto iniziato, il tiro ordinario e la parata lasciano finire la voce. Un gol o un rigore possono richiamare subito il cronista. Per dare di nuovo la parola alla seconda voce a frequenza normale devono essere trascorsi almeno 45 secondi reali e 48 secondi di gioco fra due storie.
+
 ## Presentazione della partita
 
 Nel prepartita il benvenuto introduce le due squadre. Le curiosità di squadra riguardano un loro incontro già disputato. Per le prestazioni personali servono il referto della gara, la stessa identità nella rosa e una voce disponibile. Le più recenti gare giocate in Torneo o Carriera hanno la precedenza. Dal primo settembre della Carriera la cronologia sportiva prosegue con i referti del salvataggio. Per i risultati d’archivio contano sia la data della partita sia quella di pubblicazione, se nota. Un precedente ai rigori mantiene distinti i quattro tempi e la serie. La frase sul marcatore può seguire soltanto un referto ascoltato fino alla fine.

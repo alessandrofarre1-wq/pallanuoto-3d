@@ -1,3 +1,7 @@
+## v2.49 — Quando la seconda voce può finire il racconto
+
+La proposta storica durava 1,1 secondi, meno della pausa fra i due cronisti. Bastava un passaggio a cancellarla. Ora un racconto può attendere 3,2 secondi se il possesso rimane tranquillo. Quando è già in voce, un tiro ordinario o una parata gli lasciano la parola. Gol e rigori conservano la precedenza.
+
 ## v2.45 — Chi difende disteso pedalava sul posto anche mentre si spostava
 
 - Nelle v2.41-v2.44 la posa di chi è disteso era la stessa da fermo e in movimento, busto a 42-47 gradi e un giro di gambe solo un po’ più svelto. Ora si distende secondo dove va e di lato le gambe sono quelle del video.

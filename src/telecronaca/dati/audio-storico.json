@@ -52991,6 +52991,132 @@
         "model": "google/gemini-3.8-flash-tts",
         "sha256": "c89e7bbc976fa23e1a3b3f733b3d6a402bf4a1bf772552b12417596eca280722"
       }
+    },
+    {
+      "id": "ed_doha_bustos_ripartenza",
+      "phraseId": "ed_doha_bustos_ripartenza",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Doha il Sudafrica lasciò due occasioni ad Alejandro Bustos. Le trasformò entrambe, una con l’uomo in più e l’altra in contropiede.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_bustos_ripartenza_090682a7.mp3",
+      "duration": 7.8,
+      "bytes": 62636,
+      "sha256": "090682a727da6cb323db6d9a58cb8cf9651194eb9962012ed2ca9fc067dcf9a8",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09d-eb35-7063-88b2-eb50662c7407",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "eabe83b4317f4c27f6083e2f3e321089404f0019ee4b1580794cd8b4979cd58c"
+      }
+    },
+    {
+      "id": "ed_doha_de_toro_centro",
+      "phraseId": "ed_doha_de_toro_centro",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Due palloni al centro, due gol di Miguel de Toro. A Doha, contro il Sudafrica, lo spagnolo segnò anche in contropiede. Tre tiri, tre reti.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_de_toro_centro_02786153.mp3",
+      "duration": 8.136,
+      "bytes": 65324,
+      "sha256": "027861538e13ff9e823ff7ea1d5071083dd82208859cf4dd31d5c668b54aae9f",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09d-eb33-7fb3-ace6-bef0191a3ecd",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "d12681bb50fb2f3bb509452d22b4d0055baae4194525a763b1ddee1b16e3d5c2"
+      }
+    },
+    {
+      "id": "ed_doha_vujovic_quattro",
+      "phraseId": "ed_doha_vujovic_quattro",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Quattordici minuti in acqua bastarono a Jovan Vujović per segnare quattro gol all’Ungheria. A Doha, però, il Montenegro perse quella partita ai rigori.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_vujovic_quattro_da60b74e.mp3",
+      "duration": 8.688,
+      "bytes": 69740,
+      "sha256": "da60b74ef74fbd38546d4cfb1693db71f4ce4ad863c8cb1e57b1d8c25c49d8d1",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09d-eb39-7281-80eb-6dc7c534f8cf",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "8bfeaa6efa81d997371c7a57dc310f8dfab9891f772ca0077415996f8d30253f"
+      }
+    },
+    {
+      "id": "ed_doha_presciutti_finale",
+      "phraseId": "ed_doha_presciutti_finale",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Presciutti segnò due gol nella finale di Doha contro la Croazia. Poi tornò davanti al portiere nella serie dei rigori e segnò anche lì.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_presciutti_finale_77994959.mp3",
+      "duration": 7.584,
+      "bytes": 60908,
+      "sha256": "77994959057fdb2b890427f2f2a81622d4b1e7e8184ebc208cf6cae8ba1abd0c",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c0a1-8e5a-7e33-bb14-bcda11a25fc6",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "a903627de300af6a67ab75662e634e09f042d2e99bedd2f636813a024638c17d"
+      }
+    },
+    {
+      "id": "ed_doha_popadic_tre_modi",
+      "phraseId": "ed_doha_popadic_tre_modi",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Popadić segnò tre gol all’Ungheria a Doha, uno diverso dall’altro. Uno in superiorità, uno su tiro libero dai sei metri e uno su rigore.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_popadic_tre_modi_512640c2.mp3",
+      "duration": 8.184,
+      "bytes": 65708,
+      "sha256": "512640c2da8c5d50daa04c6a700b1bf0e781c7352b5a9c7c51d5f00ef1bf427b",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c0a1-8e90-7442-abc3-9eb193516b36",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "9736588e7ba59f7fef9838892eba287990edf6797d159c8457a951d8e74d1554"
+      }
+    },
+    {
+      "id": "ed_doha_kovacs_due",
+      "phraseId": "ed_doha_kovacs_due",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Doha, Kovács restò in acqua meno di dieci minuti contro il Montenegro. Gli bastarono per segnare due gol, uno al centro e l’altro in entrata.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_kovacs_due_dc17bb0c.mp3",
+      "duration": 8.64,
+      "bytes": 69356,
+      "sha256": "dc17bb0cba5ccea73812fe4eff5dbb42703a9c4eece1c75b90be46b162cdf233",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c0a1-8e92-7481-86a9-502f1b21f591",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "28ed05aa409971d64ef7ca188a23edf35138cc20d932f5f61bb9cdaf83edf4ae"
+      }
     }
   ]
 }

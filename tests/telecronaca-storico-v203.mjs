@@ -308,17 +308,17 @@ assert.ok(esordioConAltra.storia.squadre.every(c => c === 'CRO' || c === 'ITA'))
 // anche le richieste di accorciare l'MP3, che il solo conteggio delle frasi non rileva.
 const notaDiretta = trova(precedente);
 const frasiDiProva = [
-  commento, notaDiretta,
+  commento,
   ...[['pass', 'Scarica a destra.'], ['shot', 'Tira!'], ['save', 'Parato!'],
     ['goal', 'Gol!'], ['penalty_awarded', 'È rigore!']].map(([event, text]) => ({
     event, text, id: 'diretta_' + event, speaker: 'play_by_play', mode: 'allow',
   })),
 ];
-function provaVoceInDiretta() {
+function provaVoceInDiretta(note = [notaDiretta]) {
   let tempo = 10000;
   const voci = [];
   const motore = createCommentaryEngine({
-    phrases: frasiDiProva, clock: () => tempo, config: { ...REGIA, ...FREQUENZE.normale, autoPump: false },
+    phrases: [...frasiDiProva, ...note], clock: () => tempo, config: { ...REGIA, ...FREQUENZE.normale, autoPump: false },
     output: {
       canPlay: () => true,
       durationMs: u => (disponibili.get(u.phraseId)?.duration || 2) * 1000,
@@ -329,11 +329,11 @@ function provaVoceInDiretta() {
       },
     },
   });
-  const propone = creaProposteStoriche([notaDiretta]);
+  const propone = creaProposteStoriche(note);
   motore.setContext(quiete);
   return {
     motore, voci, avanza(ms) { tempo += ms; },
-    proponi: () => assert.ok(motore.push(propone(quiete, tempo))),
+    proponi: (ctx = quiete) => assert.ok(motore.push(propone(ctx, tempo))),
     azione(type, ctx = quiete) {
       motore.setContext(ctx);
       assert.ok(motore.push({ type, id: type + tempo, time: tempo, context: ctx,
@@ -384,6 +384,33 @@ assert.equal(finestraChiusa.motore.pump(), null, 'Nessuna storia parte quando il
 finestraChiusa.motore.setContext(quiete);
 assert.equal(finestraChiusa.motore.pump(), null, 'Serve una nuova proposta per una finestra successiva');
 finestraChiusa.motore.dispose();
+
+// Una ricezione ordinaria compete con il secondo racconto nel medesimo giro di regia.
+// La soglia richiede entrambi gli orologi e il portatore pertinente al momento della lettura.
+for (const [ms, secondiGiocati, cambiaPortatore, attesaInVoce] of [
+  [44999, 48, false, 'diretta_pass'],
+  [45000, 47, false, 'diretta_pass'],
+  [45000, 48, true, 'diretta_pass'],
+  [45000, 48, false, personale],
+]) {
+  const gara = provaVoceInDiretta([notaDiretta, attivo]);
+  gara.motore.setContext(altraRicezione);
+  gara.proponi(altraRicezione);
+  assert.equal(gara.motore.pump()?.phraseId, precedente);
+  const durata = disponibili.get(precedente).duration * 1000;
+  gara.avanza(durata);
+  gara.voci[0].fine();
+  gara.avanza(ms - durata);
+  const ctx = { ...quiete, playedSeconds: quiete.playedSeconds + secondiGiocati };
+  gara.motore.setContext(ctx);
+  gara.proponi(ctx);
+  gara.azione('pass', cambiaPortatore ? { ...ctx, ball: altraRicezione.ball } : ctx);
+  gara.motore.pump();
+  assert.deepEqual(gara.voci.map(v => v.id), [precedente, attesaInVoce],
+    `Seconda nota a ${ms} ms reali, ${secondiGiocati} secondi giocati, cambio portatore ${cambiaPortatore}`);
+  gara.voci[1].fine();
+  gara.motore.dispose();
+}
 
 const chiamata = { id: 'test_rigore', event: 'penalty_awarded', speaker: 'play_by_play', text: 'Rigore!', mode: 'allow' };
 const arbitro = makeEngine([...selected.storiche, chiamata]);

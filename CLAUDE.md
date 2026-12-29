@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.49](docs/versioni/v249-racconti-in-diretta.md) la seconda voce entra durante un possesso tranquillo e può finire il racconto anche se arriva un tiro. Gol e rigori riprendono la precedenza. Le prove d’ascolto provengono dal mixer della partita.
+
 Nella [v2.45](docs/versioni/v245-spostamenti.md), dal secondo video della difesa, chi è disteso sul suo uomo si sposta nelle quattro direzioni senza rialzarsi, con le anche alte: indietro quasi piatto, di lato con la coscia dalla parte in cui va aperta e quasi in orizzontale e l’altra più giù. Con questo i sette video della difesa sono tutti nel gioco. Solo disegno (`SPOSTA_VIDEO`, `versoDove` e `sposta` in `grafica/palla-video.js`, clip `sposta`, `npm run sposta`).
 
 Nella [v2.44](docs/versioni/v244-salto-e-linea.md), dal quinto e dal sesto video della difesa, chi difende su un uomo a un passaggio dalla palla copre la linea: anche girate verso la palla, una mano sull’uomo e l’altro braccio alto da quella parte; quando la palla cambia lato passa con le anche, a ginocchia raccolte. Se il passaggio gli passa a portata salta in avanti con una gambata a rana e tende la mano alla palla. Se la prende lo decide sempre il gioco. Solo disegno (`LINEA_VIDEO`, `SALTA_VIDEO` in `grafica/palla-video.js`, `lineaPassaggio` e `saltaVideo` in `grafica/pose.js`, `npm run salto-linea`).

@@ -23565,6 +23565,180 @@
         "numero": 8,
         "tiriInPorta": 16
       }
+    },
+    {
+      "id": "ed_doha_bustos_ripartenza",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "RSA",
+        "ESP"
+      ],
+      "data": "2024-02-05",
+      "pubblicato": "2024-02-05",
+      "giocatore": "ESP:p_b9db9825f90c93e2",
+      "nomeGiocatore": "Alejandro Bustos",
+      "episodio": "mondiali-2024-02-05-RSA-ESP",
+      "testo": "A Doha il Sudafrica lasciò due occasioni ad Alejandro Bustos. Le trasformò entrambe, una con l’uomo in più e l’altra in contropiede.",
+      "fonti": [
+        "https://web.archive.org/web/20240226012550/https://waterpolo.sportresult.com/pdf/WCH2024/M02.pdf"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Mondiali di Doha · Sudafrica – Spagna · 2024-02-05"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2024-02-05-RSA-ESP",
+        "squadra": "ESP",
+        "giocatore": "p_b9db9825f90c93e2",
+        "campo": "gol",
+        "numero": 2
+      }
+    },
+    {
+      "id": "ed_doha_de_toro_centro",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "RSA",
+        "ESP"
+      ],
+      "data": "2024-02-05",
+      "pubblicato": "2024-02-05",
+      "giocatore": "ESP:p_c4b7985bb0a34dbd",
+      "nomeGiocatore": "Miguel De Toro Dominguez",
+      "episodio": "mondiali-2024-02-05-RSA-ESP",
+      "testo": "Due palloni al centro, due gol di Miguel de Toro. A Doha, contro il Sudafrica, lo spagnolo segnò anche in contropiede. Tre tiri, tre reti.",
+      "fonti": [
+        "https://web.archive.org/web/20240226012550/https://waterpolo.sportresult.com/pdf/WCH2024/M02.pdf"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Mondiali di Doha · Sudafrica – Spagna · 2024-02-05"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2024-02-05-RSA-ESP",
+        "squadra": "ESP",
+        "giocatore": "p_c4b7985bb0a34dbd",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_doha_vujovic_quattro",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "MNE",
+        "HUN"
+      ],
+      "data": "2024-02-17",
+      "pubblicato": "2024-02-17",
+      "giocatore": "MNE:p_89b96d2e916ce1a9",
+      "nomeGiocatore": "Jovan Vujovic",
+      "episodio": "mondiali-2024-02-17-MNE-HUN",
+      "testo": "Quattordici minuti in acqua bastarono a Jovan Vujović per segnare quattro gol all’Ungheria. A Doha, però, il Montenegro perse quella partita ai rigori.",
+      "fonti": [
+        "https://web.archive.org/web/20240226012543id_/https://waterpolo.sportresult.com/pdf/WCH2024/M45.pdf"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Mondiali di Doha · Montenegro – Ungheria · 2024-02-17"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2024-02-17-MNE-HUN",
+        "squadra": "MNE",
+        "giocatore": "p_89b96d2e916ce1a9",
+        "campo": "gol",
+        "numero": 4
+      }
+    },
+    {
+      "id": "ed_doha_presciutti_finale",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "ITA",
+        "CRO"
+      ],
+      "data": "2024-02-17",
+      "pubblicato": "2024-02-17",
+      "giocatore": "ITA:p_e143d8f4205c7f90",
+      "nomeGiocatore": "Nicholas Presciutti",
+      "episodio": "mondiali-2024-02-17-ITA-CRO",
+      "testo": "Presciutti segnò due gol nella finale di Doha contro la Croazia. Poi tornò davanti al portiere nella serie dei rigori e segnò anche lì.",
+      "fonti": [
+        "https://web.archive.org/web/20240226012550/https://waterpolo.sportresult.com/pdf/WCH2024/M48.pdf"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Mondiali di Doha · Italia – Croazia · 2024-02-17"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2024-02-17-ITA-CRO",
+        "squadra": "ITA",
+        "giocatore": "p_e143d8f4205c7f90",
+        "campo": "gol",
+        "numero": 2
+      }
+    },
+    {
+      "id": "ed_doha_popadic_tre_modi",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "MNE",
+        "HUN"
+      ],
+      "data": "2024-02-17",
+      "pubblicato": "2024-02-17",
+      "giocatore": "MNE:p_2e752cb056796ffc",
+      "nomeGiocatore": "Vlado Popadic",
+      "episodio": "mondiali-2024-02-17-MNE-HUN",
+      "testo": "Popadić segnò tre gol all’Ungheria a Doha, uno diverso dall’altro. Uno in superiorità, uno su tiro libero dai sei metri e uno su rigore.",
+      "fonti": [
+        "https://web.archive.org/web/20240226012543id_/https://waterpolo.sportresult.com/pdf/WCH2024/M45.pdf"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Mondiali di Doha · Montenegro – Ungheria · 2024-02-17"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2024-02-17-MNE-HUN",
+        "squadra": "MNE",
+        "giocatore": "p_2e752cb056796ffc",
+        "campo": "gol",
+        "numero": 3
+      }
+    },
+    {
+      "id": "ed_doha_kovacs_due",
+      "ambito": "nazionale",
+      "genere": "prestazione",
+      "competizione": "mondiali",
+      "squadre": [
+        "MNE",
+        "HUN"
+      ],
+      "data": "2024-02-17",
+      "pubblicato": "2024-02-17",
+      "giocatore": "HUN:p_c43d17308ec9eeac",
+      "nomeGiocatore": "Peter Kovacs",
+      "episodio": "mondiali-2024-02-17-MNE-HUN",
+      "testo": "A Doha, Kovács restò in acqua meno di dieci minuti contro il Montenegro. Gli bastarono per segnare due gol, uno al centro e l’altro in entrata.",
+      "fonti": [
+        "https://web.archive.org/web/20240226012543id_/https://waterpolo.sportresult.com/pdf/WCH2024/M45.pdf"
+      ],
+      "titoliFonti": [
+        "World Aquatics / OMEGA · Mondiali di Doha · Montenegro – Ungheria · 2024-02-17"
+      ],
+      "riscontro": {
+        "gara": "mondiali-2024-02-17-MNE-HUN",
+        "squadra": "HUN",
+        "giocatore": "p_c43d17308ec9eeac",
+        "campo": "gol",
+        "numero": 2
+      }
     }
   ]
 }

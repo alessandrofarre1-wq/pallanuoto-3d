@@ -1,0 +1,7 @@
+# v2.49 — I racconti dei giocatori in prepartita e in diretta
+
+Diciassette giocatori hanno per la prima volta un racconto integrale fal.ai legato a un incontro con l’avversaria di oggi. Fra loro ci sono quattro portieri. [Gli undici di club e nazionali](../verifiche/v249/undici-protagonisti.md) · [Le sei voci di Doha](../verifiche/v249/doha.md)
+In prepartita si possono ascoltare i risultati delle 43 partite di Doha 2024 fra nazionali presenti nel gioco. L’audio identifica l’edizione. In sei partite i tabellini OMEGA documentano anche gol e parate individuali. Le fonti si consultano nei Crediti.
+Sulle 819 persone delle rose attuali, 557 hanno una prestazione documentata e 228 un racconto personale inciso. Le 125 persone individuate come primi due marcatori o primo portiere della propria squadra nei referti disponibili hanno tutte almeno un racconto. [Copertura per squadra](../verifiche/v249/copertura-giocatori.md) · [Protagonisti](../verifiche/v249/protagonisti.md)
+In Recco–Olympiacos la voce di Sukno resta udibile per tutti gli 8,51 secondi, attraverso quattro passaggi, un tiro disturbato, una parata e un corner. Gol e rigori conservano la precedenza. [Ascolta la partita](../verifiche/v249/intervista-sukno-in-partita.mp3)
+Abbiamo recuperato undici registrazioni con dizione corretta. Se il primo download di una voce del prepartita scade, il gioco può riprovare mentre c’è ancora tempo per sentire tutta la frase.

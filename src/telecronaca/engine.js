@@ -89,10 +89,10 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   }
   const replayRoutine = new Set(['pass', 'substitution_completed', 'player_returned', 'goalkeeper_restart', 'ordinary_foul', 'shot_clock_low']);
   const replayFocus = event => settings.naturalEditorial && context.phase === 'replay' && replayRoutine.has(event.type);
-  const primaStoria = event => settings.naturalEditorial && event.type === EVENTO_STORICO && heardHistoryNotes.length === 0;
+  const storiaInRegia = event => settings.naturalEditorial && event.type === EVENTO_STORICO;
   const passaggioOrdinario = event => event.type === 'pass' && !event.highlight && event.priority <= 10;
   const editorialPriority = item => item.afterGoal ? 66 : settings.naturalEditorial && item.event.type === 'replay' ? 65
-    : primaStoria(item.event) ? 11 : item.analysis ? Math.min(item.event.priority, 50) : item.event.priority;
+    : storiaInRegia(item.event) ? 11 : item.analysis ? Math.min(item.event.priority, 50) : item.event.priority;
   function sortQueue() { queue.sort((a, b) => editorialPriority(b) - editorialPriority(a) || a.event.sequence - b.event.sequence); }
   function shortShotTail(active, time) {
     if (!settings.naturalEditorial || active?.utterance.speaker !== 'play_by_play'
@@ -275,7 +275,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             || context.phase === 'replay' && context.replayChainId === event.chainId)) continue;
         const historical = event.type === EVENTO_STORICO;
         if (historical && (!finestraStoricaValida(event, context)
-            || queue.some(other => other !== item && !(primaStoria(event) && passaggioOrdinario(other.event))))) {
+            || queue.some(other => other !== item && !(storiaInRegia(event) && passaggioOrdinario(other.event))))) {
           queue.splice(index--, 1); report({ reason: 'history-window-closed', eventId: event.id }); continue;
         }
         const analysisLimit = Number.isFinite(settings.maxAnalysesPerChain) ? Math.max(0, settings.maxAnalysesPerChain) : Infinity;
@@ -384,7 +384,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           if (wait) {
             report({ reason: wait, eventId: event.id });
             // Lascia alla seconda voce il respiro dopo la chiamata del cronista.
-            if (primaStoria(event)) return null;
+            if (storiaInRegia(event)) return null;
             delayed = true;
             break;
           }
@@ -558,7 +558,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       yieldVoice('action-interrupt', precedence(prepared));
     }
     queue = queue.filter(item => item.event.type !== EVENTO_STORICO
-      || primaStoria(item.event) && passaggioOrdinario(prepared) && finestraStoricaValida(item.event, context));
+      || storiaInRegia(item.event) && passaggioOrdinario(prepared) && finestraStoricaValida(item.event, context));
     if(prepared.type===EVENTO_PRESTAZIONE)queue=queue.filter(item=>item.event.type!==EVENTO_PRESTAZIONE);
     if (prepared.type === 'pass') queue = queue.filter(item => item.analysis || item.event.type !== 'pass');
     if (!isGoalEvent(prepared) && prepared.priority >= 75 && active?.speaker === 'analyst' && prepared.priority > active.priority) {
