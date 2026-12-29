@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.56 — La traversa in telecronaca](versioni/v256-traversa.md).
 - [v2.55 — La voce sul fallo semplice](versioni/v255-fallo-semplice.md).
 - [v2.54 — Il film di apertura di WATERPOLO 7](versioni/v254-film-di-apertura.md).
 - [v2.53 — Il riscaldamento delle squadre](versioni/v253-riscaldamento-di-squadra.md).

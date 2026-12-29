@@ -121,6 +121,7 @@ for(let seme=1;seme<=24;seme++){
       assert.ok(d.fine-d.t+u<=ESITO+400,`${d.testo}: finisce prima dell'esito`);chiamate++;
     }else{
       assert.ok(ATTESO[a.tipo].includes(d.evento.type),`${a.tipo}: ${d.evento.type}`);
+      if (a.tipo === 'traversa') assert.match(d.testo, /\btraversa\b/iu);
       assert.ok(u>=ESITO-60,'l’esito non si anticipa');esiti++;
     }
   }

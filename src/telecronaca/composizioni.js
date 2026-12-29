@@ -197,12 +197,14 @@ function ruoli(p) {
   if (p.kind === 'player_name') {
     if (p.event === 'pass' && p.subject?.role === 'receiver') return ['ricevitore'];
     if (p.event === 'shot' && p.subject?.role === 'shooter') return ['tiratore'];
+    if (p.event === 'crossbar' && p.subject?.role === 'shooter') return ['nomeDopoTraversa'];
     if (p.event === 'save' && p.subject?.role === 'goalkeeper') return ['portiere'];
     if (p.event === 'goal' && p.delivery === 'gol' && p.subject?.role === 'shooter') return ['marcatore'];
     return [];
   }
   const gruppi = [...elenchi.get(p.id) || []];
   if (p.speaker === 'play_by_play') {
+    if (p.event === 'crossbar' && p.raccordo?.posizione !== 'dettaglio') gruppi.push('annuncioTraversa');
     if (p.kind !== 'azione_con_nome' && p.requiredFacts?.includes('goal.confirmed') && isGoalEvent({ type: p.event })) gruppi.push('annuncioGol');
     if ((p.event === 'shot' || p.event === 'shot_beduina' || p.event === 'shot_lob') && gesti.has(p.semanticGroup)) gruppi.push('tiro');
     if (p.event === 'save' && p.semanticGroup === 'save:generica' && !gruppi.includes('vantaggioSalvo')) gruppi.push('intervento');
@@ -228,6 +230,7 @@ function ruoli(p) {
 }
 
 const sequenze = [
+  ['annuncioTraversa', 'nomeDopoTraversa'],
   ['percorso', 'zona'], ['percorso', 'controllo'], ['lunghezza', 'altraSponda'], ['lunghezza', 'zona'], ['ricevitore', 'riceve'], ['destinazione', 'ricevitore'],
   ['origine', 'gestoBreve'], ['tiratore', 'tiro'], ['intervento', 'dopoParata'], ['parataConNome', 'portiere'], ['tecnicaParata', 'vantaggioSalvo'], ['rete', 'tabellone'], ['annuncioGol', 'marcatore'],
   ['espulsione', 'scartoEspulsione'], ['controfallo', 'possessoPerso'], ['controfalloBreve', 'perditaAlFischio'], ['fischioFinale', 'ripresaFallo'],
