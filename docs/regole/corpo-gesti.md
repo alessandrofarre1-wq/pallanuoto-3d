@@ -214,6 +214,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   all’anca solo verso il basso, quanto basta perché il piede torni al limite; di lato resta dov’è. Prima andava verso la posa esatta fino al punto in cui il piede
   tornava sotto: con la gamba rimasta indietro di lato e la posa esatta già al limite quel punto era la posa esatta intera, e la gamba ci saltava in un fotogramma
   (40 cm nel giro con la palla). Il piede resta sotto il limite in tutti i movimenti (`npm run alza-video`: −0,22 m).
+- Piede che recupera v2.64 (`grafica/arti-lisci.js`, `ARTI_LISCI.piede` 9 m/s rispetto al bacino): quando le gambe passano dalla molla alla posa esatta di un video, la distanza
+  che si chiude non si somma più al movimento della posa (13,2 m/s in chi si alza dal nuoto e si gira a raccogliere la palla, ora 10,3). Il resto lo recupera nei fotogrammi dopo.
 - Raccoglie la palla dall’acqua v1.95 (`RACCOGLIE_VIDEO` in `grafica/palla-video.js`, clip `raccoglie`, `azioneVideo` in `grafica/pose.js`): terzo video, 11,6-12,1 s, ripreso di
   fronte, 12 fotogrammi. Vale per un passaggio che arriva sotto 0,3 m (`PRESA_ACQUA.alta`) a chi è dritto e quasi fermo (sotto 0,75 m/s), non per il lancio in acqua in
   controfuga. Il braccio si allunga da 0,36 s prima; al fotogramma 2,5 la mano è sulla palla, poi ci passa sotto e la alza. Il corpo gira perché la mano ci arrivi (al
