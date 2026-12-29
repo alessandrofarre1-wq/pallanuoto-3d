@@ -128,7 +128,7 @@ try{
     return [iniziali,b.richieste,b.rilasci,b.sentinella.released];
   }),[1,3,1,false]);
   const gioco=telefono.frames().find(f=>f.parentFrame());
-  await gioco.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000});
+  await gioco.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
   // Il pad è collegato al telefono. Solo il canale dati può portare alla TV
   // i menu, che sono DOM e quindi assenti dai fotogrammi della vasca.
   await gioco.evaluate(()=>{
@@ -285,7 +285,7 @@ try{
     window.audioLocale=window.mod.gestisciAudioTVLocale(f);
   });
   const locale=paginaLocale.frames().find(f=>f.parentFrame());
-  await locale.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000});
+  await locale.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{timeout:120000,polling:100});
   await locale.evaluate(()=>document.getElementById('goBtn').click());
   const iniziale=await locale.evaluate(()=>window.__pallanuoto.audioTVLocale.contesto().state);
   // Dove Chromium permette già il suono, riproduce qui una sospensione del contesto.

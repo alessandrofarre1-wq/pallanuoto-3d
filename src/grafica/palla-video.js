@@ -170,14 +170,18 @@ export function tieniBraccio(s,altra,buona,k,fonte=s.pose){      // fonte: da do
 // CHI DIFENDE DISTESO (v2.41): sopra alla posa di chi sta dritto, a pari gambe, quella del corpo disteso. s.lato: da che parte è il braccio alto (1 sinistro, -1 destro).
 // Finché il braccio è giù sta avanti come l'altro (lo stesso braccio del video, a specchio)
 const AVANTI=new THREE.Vector3(1,0,0);
+// v2.48 le gambe di chi finta spostandosi (gambeVerso): da, pieno: m/s fra cui entrano (chi finta va a 0,2-0,3); entra: in quanti secondi; appoggio, lavora: quanto la
+// gamba dietro è distesa e di quanto continua a lavorare; indietro: di quanto va indietro dalla verticale (rad); largo: e di fianco; fianco: di quanto le gambe vanno
+// dalla parte del braccio che tira (rad); fase: quando la gamba dietro è più distesa; forbice: quanta sforbiciata andando avanti
+export const FINTA_GAMBE=Object.freeze({ da:0.06, pieno:0.2, entra:0.3, appoggio:0.68, lavora:0.22, indietro:0.55, largo:0.12, fianco:0.2, fase:0, forbice:0.6 });
 const fasePressa=(s,specchio)=>PRESSA_VIDEO.fase[(s.lato<0)!==specchio?1:0];
 // il busto della posa «altra» si alza (rad, meno di zero si distende); braccia e gambe restano girate com'erano
 const DESTRA=new THREE.Vector3(0,0,1),TRONCO=/^(pelvis|spine_|clavicle_)/;
 function inclinaBusto(s,quanto){if(quanto){qf.setFromAxisAngle(DESTRA,quanto);for(const nodo of s.nodi)if(TRONCO.test(nodo.nome))s.altra[nodo.index].premultiply(qf);}}
 // v2.45: da che parte sta andando rispetto alla figura che si vede: s.vaLato (1 tutto verso la sua destra) e s.vaAvanti (-1 tutto indietro)
-function versoDove(R,s,p,dt){
-  const Z=SPOSTA_VIDEO;R.g.getWorldQuaternion(qf);u1.set(p.vx||0,0,p.vz||0).applyQuaternion(qf.invert());
-  const c=Math.cos(s.psi),n=Math.sin(s.psi),v=Math.hypot(u1.x,u1.z),k=ease(clamp((v-Z.da)/(Z.pieno-Z.da)))*(1-ease(((p.oriz||0)-Z.nuota[0])/(Z.nuota[1]-Z.nuota[0])))/(v||1);
+function versoDove(R,s,p,dt,Z=SPOSTA_VIDEO){
+  R.g.getWorldQuaternion(qf);u1.set(p.vx||0,0,p.vz||0).applyQuaternion(qf.invert());
+  const c=Math.cos(s.psi),n=Math.sin(s.psi),v=Math.hypot(u1.x,u1.z),k=ease(clamp((v-Z.da)/(Z.pieno-Z.da)))*(1-ease(((p.oriz||0)-SPOSTA_VIDEO.nuota[0])/(SPOSTA_VIDEO.nuota[1]-SPOSTA_VIDEO.nuota[0])))/(v||1);
   s.vaLato=verso(s.vaLato,(u1.z*c-u1.x*n)*k,dt/Z.entra);s.vaAvanti=verso(s.vaAvanti,(u1.x*c+u1.z*n)*k,dt/Z.entra);
 }
 // la gamba di quel lato scende verso il fondo per la parte k dell'angolo che le manca: gira tutta intera, il ginocchio resta piegato com'era
@@ -186,6 +190,22 @@ function scendeGamba(s,lato,k){
   const coscia=s.nodi.find(n=>n.nome==='thigh'+lato);if(!(k>0)||!coscia)return;
   u1.copy(GIU).applyQuaternion(s.altra[coscia.index]);const angolo=Math.acos(clamp(u1.dot(GIU),-1,1));u1.cross(GIU);if(u1.lengthSq()<1e-6)return;
   qd.setFromAxisAngle(u1.normalize(),angolo*k);for(const nodo of s.nodi)if(nodo.gamba&&nodo.nome.endsWith(lato))s.altra[nodo.index].premultiply(qd);
+}
+// v2.48, video delle finte spostandosi nelle quattro direzioni: chi finta andando indietro tiene la gamba dietro (quella dalla parte del braccio che tira)
+// lunga, in basso e indietro, e ci si appoggia; quella davanti lavora con il ginocchio alto. Andando dalla parte del braccio che tira le due gambe vanno un po'
+// da quella parte. Avanti c'è già la sforbiciata (AVANZA_VIDEO), qui piena anche alla velocità di chi finta
+const LUNGA=new THREE.Vector3();
+function gambeVerso(s,lato){
+  const Z=FINTA_GAMBE,di=ease(Math.max(0,-s.vaAvanti)),fuori=ease(Math.max(0,s.vaLato*lato)),dietro=lato>0?'_r':'_l';
+  if(di>0){
+    const k=di*(Z.appoggio+Z.lavora*Math.cos(2*Math.PI*(s.fase+Z.fase)));LUNGA.set(-Math.sin(Z.indietro),-Math.cos(Z.indietro),lato*Z.largo).normalize();
+    for(const [osso,resto] of [['thigh',['calf','foot','ball']],['calf',['foot','ball']]]){
+      const n=s.nodi.find(x=>x.nome===osso+dietro);if(!n)continue;
+      u1.copy(GIU).applyQuaternion(s.pose[n.index]);const angolo=u1.angleTo(LUNGA);u2.crossVectors(u1,LUNGA);if(u2.lengthSq()<1e-6)continue;
+      qd.setFromAxisAngle(u2.normalize(),angolo*k);for(const x of s.nodi)if(x===n||x.gamba&&resto.some(r=>x.nome===r+dietro))s.pose[x.index].premultiply(qd);
+    }
+  }
+  if(fuori>0){qd.setFromAxisAngle(AVANTI,-lato*Z.fianco*fuori);for(const n of s.nodi)if(n.gamba)s.pose[n.index].premultiply(qd);}
 }
 function sposta(s,giro){
   const Z=SPOSTA_VIDEO,w=ease(Math.abs(s.vaLato)),av=Math.max(0,s.vaAvanti),di=Math.max(0,-s.vaAvanti),B=Z.busto;if(!(w+av+di>0))return;
@@ -412,7 +432,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
     const nuovo=s.peso===0&&!s.soloGambe||!s.stato;      // dalle sole gambe si mescola come da ogni altro movimento: le gambe non saltano
     if(!nuovo){for(let i=0;i<s.pose.length;i++)s.da[i].copy(s.pose[i]);s.daOrma.set(s.orma);}
     s.passaLato=false;s.mix=nuovo?1:0;s.durata=stato==='marca'&&s.stato==='duemani'?DUEMANI_VIDEO.esce:K.mescola[stato];if(nuovo){s.psi=s.resto=0;s.parte=!T.preparaAlVolo&&!(T.saleVolo>0);if(!s.parte)s.viva=1;}
-    if(stato==='tiene'||stato==='aspetta'||stato==='marca'){if(stato==='tiene'){s.protetta=protegge;s.avanti=0;s.pompa=pompa;}if(stato==='marca'){s.affondo=s.ritorno=-1;s.affondoPeso=0;s.disteso=marca.disteso?1:0;s.alto=s.suo=s.latoDa=s.linea=0;s.via=9;if(s.stato==='duemani'&&!nuovo){s.alto=1;s.suo=PRESSA_VIDEO.attesa+.01;}else if(marca.braccio&&!(s.stato==='salta'&&!nuovo))s.lato=marca.braccio;s.daDorso=marca.disteso?clamp(p.dorsoVista||0):0;}
+    if(stato==='tiene'||stato==='aspetta'||stato==='marca'){if(stato==='tiene'){s.protetta=protegge;s.avanti=0;s.pompa=pompa;s.vaLato=s.vaAvanti=0;}if(stato==='marca'){s.affondo=s.ritorno=-1;s.affondoPeso=0;s.disteso=marca.disteso?1:0;s.alto=s.suo=s.latoDa=s.linea=0;s.via=9;if(s.stato==='duemani'&&!nuovo){s.alto=1;s.suo=PRESSA_VIDEO.attesa+.01;}else if(marca.braccio&&!(s.stato==='salta'&&!nuovo))s.lato=marca.braccio;s.daDorso=marca.disteso?clamp(p.dorsoVista||0):0;}
       if(!nuovo)s.fase=stato==='marca'&&s.disteso?faseVicina(s,'pressa',s.lato<0)-fasePressa(s,lato<0):faseVicina(s,stato!=='tiene'?stato:protegge>.5?'protetta':'fronte',lato<0)-(stato==='tiene'&&protegge>.5?V.fase:0);}
     else if(stato==='duemani'){if(!nuovo)s.fase=faseVicina(s,'duemani',duemani.lato>0);s.lato=duemani.lato;}
     else{s.f=0;if(stato==='salta'){s.lato=salta.lato;s.schizzo=false;s.saltaAlto=salta.alto;}}
@@ -488,7 +508,8 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
     else{
       const Z=AVANZA_VIDEO;
       if(tiene){s.protetta=verso(s.protetta,protegge,dt*V.segue);s.avanti=verso(s.avanti,clamp((avanza-Z.da)/(Z.pieno-Z.da)),dt*Z.segue);s.pompa=verso(s.pompa,pompa,dt*Z.segue);}
-      else if(soloGambe&&s.peso===0){s.protetta=verso(s.protetta,0,dt*V.segue);s.avanti=verso(s.avanti,clamp((avanza-Z.da)/(Z.pieno-Z.da)),dt*Z.segue);}      // v2.14: sciolti braccia e busto, gambe di fronte (a forbice se va avanti)
+      else if(soloGambe&&s.peso===0){s.protetta=verso(s.protetta,0,dt*V.segue);s.avanti=verso(s.avanti,FINTA_GAMBE.forbice*clamp((avanza-FINTA_GAMBE.da)/(FINTA_GAMBE.pieno-FINTA_GAMBE.da)),dt*Z.segue);}      // v2.14: sciolti braccia e busto, gambe di fronte (a forbice se va avanti)
+      if(soloGambe&&s.peso===0)versoDove(R,s,p,dt,FINTA_GAMBE);else{s.vaLato=verso(s.vaLato,0,dt/FINTA_GAMBE.entra);s.vaAvanti=verso(s.vaAvanti,0,dt/FINTA_GAMBE.entra);}      // v2.48
       const k=ease(s.protetta),w=ease(s.avanti),n=CLIP.fronte.frames+(CLIP.protetta.frames-CLIP.fronte.frames)*k;
       s.fase=(s.fase+dt*dati.fps*(corsa/n*(1-w)+clamp(avanza/Z.passo,...Z.ritmo)/CLIP.avanza.frames*w))%1;campiona('fronte',s.fase*CLIP.fronte.frames,s.pose,s.orma,lato<0,true);
       if(k>0){
@@ -502,6 +523,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
         mescola(s,s.altra,w);
         for(let i=0;i<6;i++)s.orma[i]+=(s.orma2[i]-s.orma[i])*w;
       }
+      gambeVerso(s,lato);
     }
   }
   if(s.mix<1){

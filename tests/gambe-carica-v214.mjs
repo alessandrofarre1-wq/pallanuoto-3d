@@ -32,14 +32,14 @@ try {
     // in acqua solo lui e i portieri
     const via = () => { let i = 0; for (const p of H.allPlayers) if (p !== c && !p.isGK) { p.x = -d * (4 + (i % 6) * 1.4); p.z = i < 6 ? -8.6 : 8.6; p.vx = p.vz = 0; p.act = null; p.cut = null; i++; } };
     const passo = () => { via(); G.shot = 25; window.__passo(); H.replay.interrompiReplay(); };
-    const scene = { fermo: {}, avanti: { tasto: d > 0 ? 'ArrowRight' : 'ArrowLeft' }, indietro: { tasto: d > 0 ? 'ArrowLeft' : 'ArrowRight' }, lato: { tasto: 'ArrowUp' }, mancino: { tasto: 'ArrowDown', mano: 'S' }, rilascio: { rilascia: 66 } };
+    const scene = { fermo: {}, avanti: { tasto: d > 0 ? 'ArrowRight' : 'ArrowLeft' }, indietro: { tasto: d > 0 ? 'ArrowLeft' : 'ArrowRight' }, lato: { tasto: 'ArrowUp' }, braccio: { tasto: d > 0 ? 'ArrowDown' : 'ArrowUp' }, mancinoIndietro: { tasto: d > 0 ? 'ArrowLeft' : 'ArrowRight', mano: 'S' }, mancino: { tasto: 'ArrowDown', mano: 'S' }, rilascio: { rilascia: 66 } };
     for (const [nome, S] of Object.entries(scene)) {
       for (const k of Object.keys(In.keys)) In.keys[k] = false;
       Object.assign(G, { penalty: null, after: null, state: 'play', possTeam: A, shot: 25, clock: 200, sfida: null }); H.fight.active = false;
       Object.assign(c, { x: gx - d * 7, z: 0, fx: d, fz: 0, vx: 0, vz: 0, oriz: 0, act: null, cut: null, charging: false, chargeT: 0, target: null, mano: S.mano || 'D' }); R.giveBall(c); St.setCtrl(c);
       for (let i = 0; i < 50; i++) { if (G.state !== 'play') G.state = 'play'; passo(); }
       const O = c.mesh.corpo.ossa, V = O.bacino.position.constructor, w = o => o.getWorldPosition(new V()), x0 = c.x, z0 = c.z;
-      const m = out[nome] = { ginocchio: [0, 0], piede: [0, 0], ginY: -9, pieY: -9, ginInizio: -9, pieInizio: -9, ginTiro: -9, pieTiro: -9, piedeV: 0, piedeVRilascio: 0, finte: 0, volo: -1 };
+      const m = out[nome] = { ginocchio: [0, 0], piede: [0, 0], ginY: -9, pieY: -9, ginInizio: -9, pieInizio: -9, ginTiro: -9, pieTiro: -9, piedeV: 0, piedeVRilascio: 0, finte: 0, volo: -1, dietro: [], lunga: [], fianco: [] };
       const corsa = { D: [9, -9, 9, -9], S: [9, -9, 9, -9] }; let prec = null, atto = null;
       In.keys.KeyK = true; if (S.tasto) In.keys[S.tasto] = true;
       for (let f = 0; f <= 110; f++) {
@@ -59,6 +59,11 @@ try {
           // velocità del piede rispetto al bacino (il corpo intanto si sposta e sale e scende con le finte)
           if (prec) { const v = Math.hypot(pi.x - ba.x - prec[l].x, pi.y - ba.y - prec[l].y, pi.z - ba.z - prec[l].z) * 60; if (S.rilascia !== undefined && f >= S.rilascia) m.piedeVRilascio = Math.max(m.piedeVRilascio, v); else m.piedeV = Math.max(m.piedeV, v); }
         }
+        // v2.48: la gamba dalla parte del braccio che tira (dietro): di quanti gradi va indietro e quanto è lunga; i due piedi, di quanto stanno da quella parte
+        if (f >= 40 && (S.rilascia === undefined || f < S.rilascia)) {
+          const l = S.mano || 'D', k = l === 'S' ? -1 : 1, anca = w(O['coscia' + l]), g = q[l][1].clone().sub(anca);
+          m.dietro.push(Math.atan2(-g.x * d, -g.y) * 57.3); m.lunga.push(g.length()); m.fianco.push(((q.D[1].z + q.S[1].z) / 2 - ba.z) * d * k);
+        }
         prec = { D: q.D[1].clone().sub(ba), S: q.S[1].clone().sub(ba) };
         if (m.volo >= 0 && f > m.volo + 30) break;
       }
@@ -71,9 +76,10 @@ try {
   await page.close();
 } finally { await browser.close(); await server.close(); }
 
-const n = (v, c = 2) => Number(v).toFixed(c);
+const n = (v, c = 2) => Number(v).toFixed(c), media = v => v.reduce((a, b) => a + b, 0) / v.length;
 for (const [nome, m] of Object.entries(misure)) {
   console.log(`${nome}: ginocchia ${m.ginocchio.map(v => n(v)).join(' e ')} m, piedi ${m.piede.map(v => n(v)).join(' e ')} m di corsa in alto; ginocchio più alto ${n(m.ginY)} m, piede ${n(m.pieY)} m (all’inizio ${n(m.ginInizio)} e ${n(m.pieInizio)}); piede più veloce ${n(m.piedeV, 1)} m/s${m.volo >= 0 ? ` (al rilascio ${n(m.piedeVRilascio, 1)})` : ''}; finte ${m.finte}; spostato ${n(m.spostato)} m${m.volo >= 0 ? `; nel tiro ginocchio ${n(m.ginTiro)} m e piede ${n(m.pieTiro)} m` : ''}`);
+  console.log(`   gamba dietro ${n(media(m.dietro), 0)}° indietro, lunga ${n(media(m.lunga))} m; piedi ${n(media(m.fianco) * 100, 0)} cm dalla parte del braccio che tira`);
   if (nome !== 'rilascio') {
     // prima della v2.14: 0,00-0,02 m per ginocchia e piedi
     assert.ok(Math.min(...m.ginocchio) > 0.05 && Math.min(...m.piede) > 0.10, nome + ': le gambe lavorano mentre tiene TIRO');
@@ -85,6 +91,11 @@ for (const [nome, m] of Object.entries(misure)) {
   assert.ok(m.piedeV < 4.5, nome + ': nessuno scatto delle gambe mentre tiene TIRO');
 }
 assert.ok(misure.avanti.spostato > 0.3 && misure.indietro.spostato > 0.2 && misure.lato.spostato > 0.2 && misure.fermo.spostato < 0.05, 'si sposta con la levetta mentre finta, da fermo resta fermo');
+// v2.48 (stesso video): andando indietro la gamba dietro è lunga e indietro e fa da appoggio (prima 18° e 0,43 m, uguale a chi sta fermo); andando dalla parte del
+// braccio che tira le gambe vanno un po' da quella parte
+for (const nome of ['indietro', 'mancinoIndietro']) assert.ok(Math.min(...misure[nome].dietro) > 15 && media(misure[nome].dietro) > 25 && media(misure[nome].lunga) > media(misure.fermo.lunga) + 0.05, nome + ': la gamba dietro è lunga, in basso e indietro');
+assert.ok(media(misure.braccio.fianco) > media(misure.fermo.fianco) + 0.03, 'dalla parte del braccio che tira le gambe vanno da quella parte');
+assert.ok(media(misure.avanti.dietro) > media(misure.fermo.dietro) + 5, 'andando avanti la gamba dietro spinge più indietro, a forbice');
 assert.ok(misure.rilascio.volo > 66 && misure.rilascio.volo < 90, 'al rilascio il tiro parte come prima');
 // il tiro del computer, che non passa dalla tenuta, muove i piedi fino a 7 m/s nella gambata
 assert.ok(misure.rilascio.piedeVRilascio < 8, 'al rilascio le gambe tornano alla gambata del tiro senza scatti');

@@ -1,3 +1,8 @@
+## v2.48 — Le gambe di chi finta erano uguali in tutte le direzioni
+
+- Dalla v2.14 chi teneva TIRO faceva lo stesso giro di gambe da fermo, all’indietro e di lato (in avanti solo un accenno di sforbiciata). Dal video delle finte nelle quattro direzioni ora cambiano secondo dove va.
+- `tests/tv-video.mjs` aspettava il caricamento del gioco con il ritmo dei fotogrammi della pagina: nei controlli della PR 227 non si è più svegliata per 120 secondi (stesso codice passato nella PR 228). Ora guarda ogni 100 ms, come chiede la regola delle prove (`docs/regole/lavoro.md`). Limite e verifiche invariati.
+
 ## v2.47 — Il replay del gol era uguale per tutti
 
 - Dalla v1.00 ogni gol aveva le sue tre riprese e si poteva solo saltarle una volta per una. Ora in Opzioni si sceglie Completo, Breve o Spento; il valore iniziale è quello di prima.
