@@ -55,7 +55,8 @@ const packFor = teams => {
   }
   assert.ok(partenza.some(c => diretta.clips.some(p => p.id === c.id && p.event === 'pass')));
   assert.equal(clips.length, selected.manifest.clips.length, 'nessun file duplicato nell’ordine dei download');
-  assert.ok([...selected.phrases,...selected.storiche].every(p => clips.some(c => audioKey(c) === audioKey(p))),
+  const incisioni = new Set(clips.map(audioKey));
+  assert.ok([...selected.phrases,...selected.storiche].every(p => incisioni.has(audioKey(p))),
     'nessun testo privo di registrazione entra nel catalogo attivo');
   return { ...selected, clips, base:clips.filter(c => !risultatiRegistrati.has(c.id)),
     punteggi:clips.filter(c => risultatiRegistrati.has(c.id)), clubClips: clips.filter(c => c.teamCode), nameClips: clips.filter(c => c.event === 'player_name'),
@@ -83,13 +84,18 @@ function checkCacheBudgets(audio) {
   assert.equal(audio.maxPersistentBytes, maxPersistentBytes);
   assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 192 MiB su disco');
 }
-async function settleAudio(page) {
+async function settleAudio(page, idAtteso = null) {
   // Il clock finto non avanza durante la decodifica reale: la prova attende il
   // completamento fuori dal callback fisico, poi lascia pompare la regia.
-  await page.waitForFunction(() => {
+  await page.waitForFunction(id => {
     const H = window.__pallanuoto; H.telecronaca.poll();
-    const d = H.telecronaca.getDebug(); return d.audio?.prepared && !d.audio.warming;
-  }, null, { timeout: 60000, polling: 50 });
+    const d = H.telecronaca.getDebug();
+    if (!d.audio?.prepared || d.audio.warming) return false;
+    // La fine del decode sveglia la regia con un timer separato. Attendere
+    // l'esito di questo evento, anche quando si conclude con uno scarto.
+    return !id || d.memory.history.some(e => e.eventId === id && e.speaker === 'play_by_play')
+      || !d.engine.queue.some(q => q.event.id === id);
+  }, idAtteso, { timeout: 60000, polling: 50 });
   const debug = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug());
   const active = debug.engine.active;
   if (active && debug.engine.log.some(e => e.reason === 'clip-warming'
@@ -105,6 +111,48 @@ function riprodottaPerEvento(debug, evento, speaker, catalogo) {
   if (!evento) return null;
   const played = playedAt(debug, evento.id, speaker);
   return played && catalogo.some(p => p.id === played.phraseId && p.event === evento.type && p.speaker === speaker) ? played : null;
+}
+const ripetizioniNative = Number(process.argv.find(arg => arg.startsWith('--ripetizioni-native='))?.split('=')[1] ?? 1);
+assert.ok(Number.isSafeInteger(ripetizioniNative) && ripetizioniNative > 0);
+async function verificaFischiNativi(page, selected) {
+  const ascoltate = [];
+  for (const tipo of ['timeout', 'ordinary_foul', 'exclusion']) {
+    const stimolo = await page.evaluate(tipo => {
+      const H = window.__pallanuoto, t = H.teams[0], c = t.players[1], d = H.teams[1].players[1];
+      window.__frame += 15 * 60;
+      H.replay.interrompiReplay(); Object.assign(H.game, { state: 'play', after: null, penalty: null, shot: 20 });
+      c.x = -t.dir * 5; c.z = 0; d.pf = 0; d.excluded = false;
+      H.regole.giveBall(c); H.telecronaca.poll();
+      const prima = H.telecronaca.getDebug();
+      if (tipo === 'timeout') { t.timeouts = 2; H.regole.timeout(t); }
+      else if (tipo === 'ordinary_foul') H.regole.foul(d, c);
+      else H.regole.exclude(d, c, 'trattenuta');
+      H.telecronaca.poll();
+      const evento = H.telecronaca.getDebug().events.findLast(e => e.type === tipo);
+      return {id:evento?.id, precedente:prima.events.findLast(e => e.type === tipo)?.id, avvii:prima.audio.played};
+    }, tipo);
+    assert.ok(stimolo.id && stimolo.id !== stimolo.precedente, `nuovo evento nativo ${tipo}`);
+    const debug = await settleAudio(page, stimolo.id);
+    const voce = debug.memory.history.findLast(e => e.eventId === stimolo.id && e.speaker === 'play_by_play');
+    const traccia = debug.engine.log.filter(e => e.eventId === stimolo.id && !e.phraseId).slice(-3).map(e => e.reason);
+    assert.ok(voce, `${tipo} ${stimolo.id}: nessuna voce di Algieba. ${traccia.join(', ')}`);
+    assert.equal(voce.eventType, tipo);
+    const primaBattuta = selected.phrases.find(p => p.id === voce.phraseId);
+    assert.equal(primaBattuta?.event, tipo, `${tipo}: inciso iniziale ${voce.phraseId}`);
+    assert.ok(debug.audio.played > stimolo.avvii, `${tipo}: la sorgente Web Audio è partita`);
+    await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio.activeSources === 0,
+      null, {timeout:10000, polling:100});
+    const finita = await page.evaluate(id => window.__pallanuoto.telecronaca.getDebug().memory.history
+      .findLast(h => h.eventId === id && h.speaker === 'play_by_play'), stimolo.id);
+    // La memoria aggiunge il secondo frammento al momento del suo vero avvio.
+    for (const parte of finita.parts ?? [finita]) {
+      const p = selected.phrases.find(p => p.id === parte.phraseId);
+      assert.ok(p && p.speaker === 'play_by_play' && p.text === parte.text, `${tipo}: incisione ${parte.phraseId}`);
+      assert.ok(selected.clips.some(c => audioKey(c) === audioKey(p)), `${tipo}: MP3 di ${p.text}`);
+    }
+    ascoltate.push(finita);
+  }
+  return ascoltate;
 }
 async function open(enabled, search) {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
@@ -407,26 +455,10 @@ try {
       // della prova avanza tra una clip e l'altra, senza abbassare i silenzi.
       await page.evaluate(() => window.__pallanuoto.pausa());
       const nativePlayed = [];
-      for (const type of ['timeout', 'ordinary_foul', 'exclusion']) {
-        let debug = await page.evaluate(type => {
-          const H = window.__pallanuoto, t = H.teams[0], c = t.players[1], d = H.teams[1].players[1];
-          window.__frame += 15 * 60;
-          H.replay.interrompiReplay(); Object.assign(H.game, { state: 'play', after: null, penalty: null, shot: 20 });
-          c.x = -t.dir * 5; c.z = 0; d.pf = 0; d.excluded = false;
-          H.regole.giveBall(c); H.telecronaca.poll();
-          if (type === 'timeout') { t.timeouts = 2; H.regole.timeout(t); }
-          else if (type === 'ordinary_foul') H.regole.foul(d, c);
-          else H.regole.exclude(d, c, 'trattenuta');
-          H.telecronaca.poll(); return H.telecronaca.getDebug();
-        }, type);
-        debug = await settleAudio(page);
-        const event = debug.events.findLast(event => event.type === type);
-        const played = riprodottaPerEvento(debug, event, 'play_by_play', selected.phrases);
-        assert.ok(event, `evento nativo ${type} osservato`);
-        assert.ok(played && played.eventId === event.id, `${type} riproduce la registrazione Algieba del fatto corrente`);
-        nativePlayed.push(played);
-        await page.waitForFunction(() => window.__pallanuoto.telecronaca.getDebug().audio.activeSources === 0, null, { timeout: 10000, polling: 100 });
+      for (let giro = 0; giro < ripetizioniNative; giro++) {
+        nativePlayed.push(...await verificaFischiNativi(page, selected));
       }
+      console.log(`Voci native offline: ${nativePlayed.length} su ${3 * ripetizioniNative} (${ripetizioniNative} sequenze consecutive).`);
       assert.equal(audioRequests.length, beforeNetwork, 'gol, replay, time-out, fallo ed espulsione funzionano senza nuovi download');
       assert.ok(coldPlays.length > 0, 'almeno una clip non decodificata inizialmente viene scaldata e pronunciata offline');
       const offlineCache = await page.evaluate(() => window.__pallanuoto.telecronaca.getDebug().audio);

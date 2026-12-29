@@ -24,6 +24,15 @@ export function sanzioneConPocoTempo(event, context = event.context) {
     && Number.isFinite(context.shotClock) && context.shotClock > 0 && context.shotClock <= 7;
 }
 
+// Il tiro libero appartiene a chi lo ha ricevuto. Dopo la battuta, anche la
+// stessa persona può riprendere la palla senza riaprire il vecchio fischio.
+export function attendeLoStessoTiroLibero(event, context) {
+  const prima = event.context?.ball, ora = context.ball;
+  return event.type === 'ordinary_foul' && prima?.freeThrow && prima.holder?.identity != null
+    && (context.state === 'stop' || context.state === 'play') && (context.phase === 'live' || context.phase === 'pause')
+    && ora?.state === 'held' && ora.freeThrow && ora.holder?.identity === prima.holder.identity;
+}
+
 export function compositionWindowMs(event, context = event.context) {
   if (sanzioneConPocoTempo(event, context)) return 1400;
   if (event.type === 'shot' || event.type.startsWith('shot_') || event.alternativeTypes?.includes('shot')) return 2400;
@@ -157,6 +166,8 @@ export function staleReason(event, current, now, config, { playing = false, anal
   }
   if (before.period != null && current.period != null && before.period !== current.period) return 'stale-period';
   if (current.phase === 'menu') return 'menu';
+  if (!playing && event.type === 'ordinary_foul' && before.ball?.freeThrow && before.ball.holder?.identity != null
+      && !attendeLoStessoTiroLibero(event, current)) return 'tiro-libero-superato';
   if (event.type === 'replay') {
     const replayId = event.replayId ?? before.replay?.id;
     if (current.phase !== 'replay' || (replayId != null
