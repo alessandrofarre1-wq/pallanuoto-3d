@@ -64,7 +64,7 @@ const produzione = [
         fonte('Happy-Wan Prime · Dall’immagine al video', 'https://fal.ai/models/alibaba/happy-wan/prime/image-to-video')),
       voce('Flusso · Marchio di WATERPOLO 7', 'Il cartello finale riprende il marchio scelto per la home. Il suo adattamento cinematografico è stato realizzato su fal.ai.',
         documento('Marchio originale usato nella home', 'src/immagini/logo-flusso.svg')),
-      voce('Sound · Colonna sonora e goccia', 'Il brano rock strumentale e il suono della goccia sul marchio finale sono stati realizzati per il film con Sound.'),
+      voce('Sound · Colonna sonora e goccia', 'Sound ha fornito il brano rock strumentale, le pennate di chitarra che accompagnano le lettere di Waterpolo 7 e il suono della goccia.'),
       voce('Effetti del gioco', 'L’acqua, il boato del pubblico e il colpo sul palo provengono dagli effetti della partita.',
         fonte('Registrazioni e licenze degli effetti', './audio/effetti/LICENZA.txt')),
     ],
