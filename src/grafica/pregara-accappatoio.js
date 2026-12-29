@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { caricaAtletaPanchina, vestibilitaAccappatoio } from './divise-panchina.js';
 import { geometriaAltaDefinizione } from './corpo-hd.js';
 import { raccordaShaderGomito } from './gomito-atleta.js';
-import { formaAtletaGLSL } from './forma-atleta.js';
+import { formaAtletaGLSL, spalleSottoVeste } from './forma-atleta.js';
 import { atlanteCostumi } from './costumi.js';
 
 let modelli, caricamento;
@@ -61,7 +61,10 @@ function materialeSquadra(p, modello) {
         // Il filato segue vita, torace e braccia. La definizione della pelle appartiene al corpo.
         transformed+=scartoFormaAtleta(position,vec4(0.,0.,0.,formaAtleta.w))
                     +scartoFisicoAtleta(position,vec3(fisicoVeste.xy,0.))
-                    +scartoCosciaAtleta(position,fisicoVeste,true)+agioAccappatoio(position,gonfiaAtleta);`)
+                    +scartoCosciaAtleta(position,fisicoVeste,true)+agioAccappatoio(position,gonfiaAtleta);
+        // v2.63: con la testa più piccola la manica gonfia faceva un armadio. Dalla spalla al gomito la stoffa si stringe attorno al braccio.
+        float manica=smoothstep(.11,.23,abs(position.x))*(1.-smoothstep(.42,.60,abs(position.x)))*smoothstep(1.15,1.25,position.y);
+        transformed+=manica*vec3(-.02*sign(position.x),.24*(vec2(1.385,-.056)-position.yz));`)
       .replace('#include <uv_vertex>',
       '#include <uv_vertex>\nvToppa=(uv1-vec2(.105,1.31))/vec2(.105,.068)+.5; vToppaValida=step(1.0,uv1.y);\n float lato=abs(position.x); vGiroManica=smoothstep(.13,.21,lato)*(1.-smoothstep(.42,.52,lato))*smoothstep(1.15,1.32,position.y);');
     shader.vertexShader = raccordaShaderGomito(shader.vertexShader);
@@ -145,6 +148,7 @@ export function vestiFigurante(p, fase) {
     const mesh=rig.veste.mesh;
     mesh.visible=true;mesh.geometry=modelli[0].geometry;mesh.material=materialeSquadra(p,modelli[0]);
   }
+  spalleSottoVeste(rig.corpo,!!rig.veste?.mesh.visible);
   atleta.geometry=scegliCorpo(p,0);
 }
 

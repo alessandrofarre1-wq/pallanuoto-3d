@@ -11,7 +11,7 @@ import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
 import { preparaTatuaggi, atlanteTatuaggi, codiceTatuaggio, tatuaggioGLSL } from './tatuaggi-atleta.js';
-import { formaAtletaGLSL } from './forma-atleta.js';
+import { formaAtletaGLSL, PROPORZIONI } from './forma-atleta.js';
 import { preparaLuceGomito, raccordaShaderGomito } from './gomito-atleta.js';
 import { preparaMani } from './mani.js';
 import { limiteBacinoTiro, preparaTiroRegistrato } from './tiro-plask-vista.js';
@@ -74,6 +74,13 @@ function preparaFumetto(scena){
   }
   baseF={ scena, geometriaRiserva, indiciBraccia, scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material,
     numeri:geometrieNumeroECiocche(g,invTesta) };
+  proporziona(scena);
+}
+function proporziona(scena){
+  const sposta=(nome,x,z)=>{ const o=scena.getObjectByName(FUMETTO.ossa[nome]),p=new THREE.Vector3();scena.updateMatrixWorld(true);o.getWorldPosition(p);p.x+=x;p.z+=z;if(x)o.userData.sottoVeste=o.position.toArray();o.position.copy(o.parent.worldToLocal(p));return o; };
+  sposta('testa',0,-PROPORZIONI.indietro).scale.setScalar(PROPORZIONI.testa);
+  for(const nome of ['bracD','bracS']) sposta(nome,Math.sign(scena.getObjectByName(FUMETTO.ossa[nome]).getWorldPosition(new THREE.Vector3()).x)*PROPORZIONI.spalle,0);
+  scena.updateMatrixWorld(true);
 }
 function numeroCuffia(tex,num,colore){
   const c=tex.image, x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);

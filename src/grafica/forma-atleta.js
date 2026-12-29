@@ -91,3 +91,13 @@ export const formaAtletaGLSL = `
     return scartoFormaAtleta(riposo, riposo, forma);
   }
 `;
+
+// v2.63 (Ale: «la testa mi sembra troppo grande rispetto al corpo … le spalle di un giocatore sono più larghe»): nel modello la testa con la calotta era il 17%
+// della statura, in un uomo vero circa il 13. testa: quanto resta della misura del modello; spalle: metri in più per parte; indietro: metri di cui la testa
+// arretra, così la nuca resta in linea con la schiena. Si cambiano le ossa una volta sola, prima delle copie: calotta, numero e replay
+// seguono da soli; le riserve in panchina, senza ossa, prendono le stesse misure in divise-panchina.js.
+export const PROPORZIONI=Object.freeze({ testa:.8, spalle:.03, indietro:.01 });
+// L'accappatoio ha già la sua imbottitura: con la veste addosso le spalle tornano strette, se no sembrano un armadio.
+export function spalleSottoVeste(C,vestito){
+  for(const o of [C.ossa.bracD,C.ossa.bracS]){ if(!o.userData.sottoVeste)continue;o.userData.nuda??=o.position.toArray();o.position.fromArray(vestito?o.userData.sottoVeste:o.userData.nuda); }
+}

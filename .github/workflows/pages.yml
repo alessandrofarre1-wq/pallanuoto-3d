@@ -277,6 +277,7 @@ jobs:
       - run: npm run parate-video
       - run: npm run portiere-scivola
       - run: npm run presa-acqua
+      - run: npm run proporzioni
       - run: npm run portiere-nuota
       - run: npm run rilancio-portiere
       - uses: actions/upload-artifact@v4
