@@ -17,6 +17,8 @@ import { allPlayers, ball, fight, game, goalX, teams } from '../stato.js';
 import { infoGolInDiretta, stessaIdentitaGol, TEMPI_REPLAY } from '../replay.js';
 import { preparaPrimaIntenzione, shotKind } from '../tiri.js';
 import { braccioMuro, braccioVerso } from '../muro.js';
+import { difensoreCentro, leggiCentro } from '../centroboa.js';
+import { centroAttacco } from '../entrate.js';
 import { visoGiocatore } from './espressioni.js';
 import { aggiornaMani, presaFintaPolso } from './mani.js';
 import { puoMuoversiSuFallo } from '../gioco-fermo.js';
@@ -280,16 +282,48 @@ THROW.girataTiro={K:[0.10,0.02,0.52],R:[0.46,0.02,0.24],F:[0.36,-0.10,0.24],lift
 // molla: prontezza (1/s; a 8 rad/s il disegno resta indietro di 2*8/molla rad); esatto: secondi per passare al fronte esatto (in 0,12 s il bacino di chi nuota
 // faceva uno scattino ogni volta che stava per ricevere la palla); vicino: metri dalla palla libera entro cui il corpo è già esatto, per raccoglierla.
 export const GIRO_VISTA=Object.freeze({ molla:26, esatto:0.3, vicino:1.6 });
-function giroVista(p,meta,dt,nuovo,esatto){
-  const s=p.giroV||(p.giroV={a:meta,v:0,k:1,m:meta,d:0});
-  if(nuovo||!(dt>0)||dt>0.1){ s.a=s.m=meta; s.v=0; s.d=0; s.k=esatto?1:0; return meta; }
+// CHI MARCA NON FA GIRAVOLTE (v2.46, Ale 28/12: «quella giravolta che viene fatta per non perdere la marcatura non mi convince molto […] sugli altri giocatori in difesa non la
+// vedo una soluzione efficace e bella da vedere»). Il fronte del gioco gira sempre dalla parte più corta: chi si volta per nuotare un metro e poi si rimette a guardare la palla
+// finiva per fare un giro intero su se stesso, passando di spalle al suo uomo. Il disegno di chi difende sceglie da che parte girare: da fermo vicino al suo uomo non gli dà mai le
+// spalle (passa sempre dal suo lato), e se ha appena fatto mezzo giro da una parte torna indietro da dov'è venuto. Il fronte del gioco resta quello.
+// spalle: di quanto può essere girato rispetto al suo uomo (rad), vicino: entro quanti metri, nuota: assetto oltre cui sta nuotando e guarda dove va; memoria: per quanti secondi conta
+// il giro già fatto: fra le due parti vince quella con cui alla fine si è girato di meno; minimo: sotto questo angolo segue il gioco; cambia: vantaggio della parte già scelta (rad);
+// svelto, disteso, risposta: velocità del giro, come nel gioco (fisica.js).
+export const GIRO_MARCA=Object.freeze({ spalle:1.83, vicino:2.2, nuota:0.5, memoria:2.2, minimo:0.3, cambia:0.35, svelto:7.5, disteso:4.4, risposta:9 });
+const mezzoGiro=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function fronteMarca(p,s,meta,dt,difende){
+  const G=GIRO_MARCA, prima=s.h??meta; let h=meta, passo=0, scelto=false;
+  if(difende&&p.fronteVoluto!=null){
+    const o=p.mesh.corpo?.pallaVideo?.uomo, voluto=-p.fronteVoluto, corto=mezzoGiro(voluto-prima), lungo=corto-(corto>0?2:-2)*Math.PI;
+    if(o&&(p.oriz||0)<G.nuota&&Math.hypot(o.x-p.x,o.z-p.z)<G.vicino){      // angoli rispetto al suo uomo, fra -180 e 180: andare dall'uno all'altro passa sempre dal davanti
+      // se il gioco lo vuole di spalle lo segue finché può, poi si ferma lì di fianco
+      const uomo=Math.atan2(p.z-o.z,o.x-p.x), q=mezzoGiro(prima-uomo), v=mezzoGiro(voluto-uomo), g=mezzoGiro(meta-uomo), fino=Math.abs(v)>G.spalle, segue=fino&&Math.abs(g)<=G.spalle;
+      passo=(!fino?v:segue?g:(q>0?1:-1)*G.spalle)-q; scelto=Math.abs(passo-(segue?mezzoGiro(meta-prima):corto))>1e-6;
+    }else{
+      const costo=x=>Math.max(Math.abs(x),Math.abs(s.giro+x))+(x*(s.verso||0)<0?G.cambia:0);
+      passo=Math.abs(corto)>G.minimo&&costo(lungo)<costo(corto)?lungo:corto; scelto=passo!==corto;
+    }
+    s.verso=Math.abs(corto)>G.minimo?Math.sign(passo):0;
+  }else{ passo=mezzoGiro(meta-prima); s.verso=0; }
+  p.fronteVoluto=null;
+  if(scelto||s.o){
+    const max=(G.svelto-G.disteso*(p.oriz||0)*clamp(Math.hypot(p.vx,p.vz)/1.4,0,1))*dt;
+    h=prima+clamp(passo*Math.min(1,dt*G.risposta),-max,max); s.o=mezzoGiro(h-meta); if(!scelto&&Math.abs(s.o)<0.03){ s.o=0; h=meta; }
+  }
+  s.giro=(s.giro+mezzoGiro(h-prima))*Math.exp(-dt/G.memoria); s.h=h; return h;
+}
+function giroVista(p,meta,dt,nuovo,esatto,difende){
+  const s=p.giroV||(p.giroV={a:meta,v:0,k:1,m:meta,d:0,o:0,giro:0});
+  if(nuovo||!(dt>0)||dt>0.1){ s.a=s.m=s.h=meta; s.v=0; s.d=s.o=s.giro=0; s.k=esatto?1:0; return meta; }
   const gira=Math.atan2(Math.sin(meta-s.m),Math.cos(meta-s.m))/dt; s.m=meta;                                            // quanto gira il fronte del gioco adesso
   s.k=clamp(s.k+(esatto?dt:-dt)/GIRO_VISTA.esatto,0,1);
   // sul fronte esatto la molla resta attaccata al gioco, con la sua velocità (media di pochi fotogrammi): quando lo lascia riparte da lì, senza gradino
-  if(s.k>=1){ s.a=meta; s.v+=(gira-s.v)*0.35; s.d=0; return meta; }
-  const w=GIRO_VISTA.molla, e0=Math.atan2(Math.sin(s.a-meta),Math.cos(s.a-meta)), c=s.v+w*e0, x=Math.exp(-w*dt);      // molla smorzata critica, passo esatto
-  s.a=meta+(e0+c*dt)*x; s.v=(s.v-c*w*dt)*x;
-  s.d=Math.atan2(Math.sin(s.a-meta),Math.cos(s.a-meta))*(1-ease(s.k));      // quanto il disegno è girato rispetto al gioco
+  if(s.k>=1){ s.a=s.h=meta; s.v+=(gira-s.v)*0.35; s.d=s.o=s.giro=0; return meta; }
+  const h=fronteMarca(p,s,meta,dt,difende);
+  const w=GIRO_VISTA.molla, e0=Math.atan2(Math.sin(s.a-h),Math.cos(s.a-h)), c=s.v+w*e0, x=Math.exp(-w*dt);      // molla smorzata critica, passo esatto
+  s.a=h+(e0+c*dt)*x; s.v=(s.v-c*w*dt)*x;
+  // quanto il disegno è girato rispetto al gioco; mentre passa al fronte esatto l'angolo resta dalla sua parte anche oltre mezzo giro, se no il corpo scatterebbe dall'altra
+  const scarto=mezzoGiro(s.a-meta); s.largo=s.k>0&&s.largo!==undefined?s.largo+mezzoGiro(scarto-s.largo):scarto; s.d=s.largo*(1-ease(s.k));
   return meta+s.d;
 }
 // GOMITO CHE GIRA CON LA MANO (v1.99, Ale 26/12: «togliere i "salti" e "tremori", il movimento deve essere sempre fluido»). Quando una posa del disegno entra
@@ -759,7 +793,7 @@ const SOPRA_TESTA=0.38;      // unità del corpo: riferimento della freccia sopr
 const VICINO_PRESA=0.6;      // m: a questa distanza la palla è presa (fisica.js)
 // v1.99: l'angolo è rispetto al corpo disegnato, che può essere un po' indietro rispetto al fronte del gioco (GIRO_VISTA): chi aspetta la palla la guarda davvero
 // v2.03: e alla figura che fa il giro con la palla (giro-vista.js); lì l'angolo torna fra -π e π
-const versoLocale=(p,x,z)=>{ const a=Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz)+(p.giroV?.d||0), g=p.giroPV?.g; return g?Math.atan2(Math.sin(a+g),Math.cos(a+g)):a; };
+const versoLocale=(p,x,z)=>{ const a=Math.atan2(-(x-p.x)*p.fz+(z-p.z)*p.fx,(x-p.x)*p.fx+(z-p.z)*p.fz)+(p.giroV?.d||0), g=p.giroPV?.g; return g||Math.abs(a)>Math.PI?mezzoGiro(a+(g||0)):a; };
 // CHI DIFENDE DRITTO (v1.94, quinto video): con un avversario a portata di mano gli mette le mani addosso e si gira verso di lui; lontano da tutti e
 // fermo aspetta come chi attacca. Ogni braccio che il gioco tiene alzato (muro, mano verso la palla, contrasto) resta com'è.
 // v2.41: davanti: rad entro cui si distende e oltre cui si raddrizza: più di lato l'avversario non è davanti e il corpo disteso gli passerebbe accanto; resta: m di vantaggio di chi sta già marcando e di chi ha la palla; mura: quota della mano sopra la spalla oltre cui il gioco sta
@@ -785,7 +819,9 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   if(o?.fiancoV&&!girato) mani[0]=mani[1]=0;      // si spinge via di fianco: le mani lo lasciano subito, se no gli restano davanti mentre passa
   const linea=disteso&&!girato&&o?.mesh?lineaPassaggio(p,o,verso,su):0;
   const lui=o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null;      // dov'è disegnata la palla che ha in mano: ball.x e ball.z sono il centro di chi la tiene
-  return {lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
+  // v2.46 (Ale 28/12): il giro del ritorno a dorso lo fa solo chi marca il centroboa in pressing ed è rimasto dietro di lui; gli altri dopo l'affondo si raccolgono e restano sull'uomo
+  const torna=!!affondo&&p.team.defPlay!==1&&p.team.defPlay!==3&&o===centroAttacco(o.team)&&p===difensoreCentro(o)&&leggiCentro(o,p).tipo==='dietro';
+  return {lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
 }
 // v2.44: il suo uomo è a un passaggio dalla palla: da che parte la vede chi difende (1 sinistra, -1 destra, 0 non è a un passaggio)
 function lineaPassaggio(p,o,verso,su){
@@ -1482,7 +1518,8 @@ export function updateRig(p,dt,t){
   const resetVista=!p.giuntiVista||game.state==='countdown'||(!p.act&&!p.charging&&game.state!=='play'&&!puoMuoversiSuFallo(p));
   // v2.03: chi fa il giro con la palla gira tutta la figura in più rispetto al gioco (giro-vista.js); petto, bacino e gambe vengono dietro come per ogni giro
   const giroPalla=p.isGK?0:giroPresaVista(p,dt,nuovaVista); if(!p.isGK) p.giroVista=giroPalla;
-  const rv=giroPalla+giroVista(p,ry,dt,resetVista,ball.holder===p||!!p.act||!!p.charging||p.isGK||(ball.state==='flight'&&ball.target===p)||(!ball.holder&&Math.hypot(ball.x-p.x,ball.z-p.z)<GIRO_VISTA.vicino));
+  const rv=giroPalla+giroVista(p,ry,dt,resetVista,ball.holder===p||!!p.act||!!p.charging||p.isGK||(ball.state==='flight'&&ball.target===p)||(!ball.holder&&Math.hypot(ball.x-p.x,ball.z-p.z)<GIRO_VISTA.vicino),
+    game.state==='play'&&!!game.possTeam&&p.team!==game.possTeam&&!p.excluded&&!p.uscendo&&!(fight.active&&fight.def===p));
   const SV=resetVista||!p.spinaV?(p.spinaV={petto:rv+dPet,bacino:rv+dBac,gambe:rv+dGam}):p.spinaV;
   const vPet=segui('petto',0.07,0.3,SV,rv), vBac=segui('bacino',0.17+0.05*disteso,0.42+0.3*disteso,SV,rv), vGam=segui('gambe',0.3+0.1*disteso,0.6+0.5*disteso,SV,rv);
   // v1.96: chi si ferma di colpo contro un altro perde velocità in un istante: le gambe disegnate ci arrivano in un decimo di secondo, non in un fotogramma

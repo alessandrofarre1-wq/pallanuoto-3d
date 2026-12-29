@@ -33,7 +33,7 @@ Regola (Ale, 25/12): vanno bene anche i pezzi con pallanuotiste, ma ogni movimen
 - **Senza fallo** (v2.43): due mani fuori dall’acqua, avanti e indietro a gambate, braccia tese quando il corpo è più veloce e più lungo.
 - **Salto in avanti** (v2.44): quasi dritto, si allunga verso l’alto con una gambata forte e un’altra per arrivare alla palla.
 - **Linea del passaggio** (v2.44): disteso con le anche verso la palla, una mano sull’uomo e l’altra fuori; quando la palla gira cambia posto passando con le anche.
-- **Ritorno a dorso** (v2.43): dopo l’affondo andato a vuoto, una bracciata a dorso e una girata riportano davanti all’uomo. Ale: nel gioco più veloce che nel video.
+- **Ritorno a dorso** (v2.43): dopo l’affondo andato a vuoto, una bracciata a dorso e una girata riportano davanti all’uomo. Ale: nel gioco più veloce che nel video. Dalla v2.46 solo per chi marca il centroboa in pressing ed è rimasto dietro di lui.
 
 ## Marcatore del centroboa, primo video (25/12)
 Che cosa si legge. Chi difende sta disteso di fianco, con il bacino lontano dal centroboa, e spinge con le gambe a bicicletta. La mano interna sta

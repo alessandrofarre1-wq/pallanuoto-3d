@@ -404,6 +404,7 @@ jobs:
       - run: npm run difesa-distesa
       - run: npm run affondo
       - run: npm run ritorno-dorso
+      - run: npm run senza-giravolte
       - run: npm run salto-linea
       - run: npm run sposta
       - run: npm run guardia-alta
