@@ -97,8 +97,9 @@ export function stazioneAcqua(p, sec) {
   }
   if (p.gesto === 'portiere') {
     // Il secondo portiere può seguire le conclusioni accanto alla porta.
-    p.x = lato*(HL-(posto ? .78 : .49));
-    p.z = posto ? -3.12-.25*posto : .19*Math.sin(sec*1.1+p.team.idx);
+    p.x = lato*(posto ? 6.85 : HL-.49);
+    // La riserva fa scivolamenti laterali sul lato opposto al palleggio, fuori dai pali.
+    p.z = posto ? -7.80+.48*Math.sin(sec*1.25+p.uid) : .19*Math.sin(sec*1.1+p.team.idx);
     p.fx = -lato; p.fz = 0;
   } else if (p.gesto === 'tiro') {
     const angolo = p.postiEsercizio<2 ? 0 : (posto/(p.postiEsercizio-1)-.5)*2.12;
@@ -107,9 +108,9 @@ export function stazioneAcqua(p, sec) {
     p.z = raggio*Math.sin(angolo);
     p.fx = lato*Math.cos(angolo); p.fz = -Math.sin(angolo);
   } else {
-    const angolo = giro*posto/p.postiEsercizio+.31;
-    const centroX = lato*8.46, centroZ = 7.55;
-    const dx = lato*2.35*Math.cos(angolo), dz = 1.30*Math.sin(angolo);
+    const angolo = giro*posto/p.postiEsercizio+.31+.09*Math.sin(2.4*posto);
+    const centroX = lato*8.55, centroZ = 7.82;
+    const dx = lato*2.25*Math.cos(angolo), dz = 1.17*Math.sin(angolo);
     p.x = centroX+dx; p.z = centroZ+dz;
     const d = Math.hypot(dx,dz);
     p.fx = -dx/d; p.fz = -dz/d;
@@ -147,20 +148,33 @@ function lancio(da, aChi, numero, t, rilascio, volo, inPorta=false) {
   aChi.tiene = t>=arrivo;
   aChi.riceve = dolce((t-rilascio+.10)/Math.min(.38,volo))*(1-dolce((t-arrivo-.12)/.36));
   aChi.direzioneRicezione = aChi.isGK ? (aChi.mano==='S'?-1:1) : 0;
-  return {da,aChi,numero,volo:limita((t-rilascio)/volo),inPorta};
+  return {da,aChi,numero,volo:limita((t-rilascio)/volo),eta:t-rilascio,durataVolo:volo,inPorta};
+}
+
+function tempoPassaggio(da,aChi){
+  const metri=Math.hypot(aChi.x-da.x,aChi.z-da.z);
+  return Math.min(.46,Math.max(.31,metri/8.4));
 }
 
 function palleggio(passaggi, t) {
-  const passo = 1.60, n = passaggi.length;
+  const passo = 1.10, n = passaggi.length;
   const numero = Math.floor(t/passo), locale = t-numero*passo;
   for (let i=0;i<n;i++) {
     const eta = (t+(n-i)*passo+.34)%(n*passo)-.34;
     // Alla presa si guarda ancora il mittente. Spalle e viso si girano
     // verso il compagno seguente durante la preparazione, poi tornano aperti.
-    const guardaUscita = dolce((eta+.30)/.65)*(1-dolce((eta-.90)/.78));
+    const guardaUscita = dolce((eta+.25)/.52)*(1-dolce((eta-.60)/.61));
     fronteFra(passaggi[i],passaggi[(i+n-1)%n],passaggi[(i+1)%n],guardaUscita);
   }
-  return lancio(passaggi[numero%n],passaggi[(numero+1)%n],numero,locale,.60,.59);
+  const da=passaggi[numero%n], aChi=passaggi[(numero+1)%n];
+  const precedente=passaggi[(numero+n-1)%n];
+  const scambio=lancio(da,aChi,numero,locale,.52,tempoPassaggio(da,aChi));
+  // Il gomito ammortizza l’arrivo anche nei primi fotogrammi del turno successivo.
+  if(numero>0){
+    const dallaPresa=locale+passo-.52-tempoPassaggio(precedente,da);
+    da.riceve=1-dolce((dallaPresa-.12)/.36);
+  }
+  return scambio;
 }
 
 function tiroInPorta(portiere, arco, sec) {
@@ -192,8 +206,9 @@ function tiroInPorta(portiere, arco, sec) {
   if(tiratore.act)tiratore.act.aim=[angolo.x,angolo.z];
   // La spinta delle gambe porta il busto fuori; in cima la mano conclude
   // la frustata registrata. Il disegno scende con la ricaduta del giocatore.
-  tiratore.quota+=.34*dolce((eta+.62)/.54)*(1-dolce((eta-.02)/.50));
+  tiratore.quota+=.39*dolce((eta+.59)/.53)*(1-dolce((eta-.02)/.50));
   portiere.tiene=false;portiere.riceve=0;
+  portiere.attesaTiro=dolce((eta+.52)/.36)*(1-dolce((eta-.01)/.23));
   const parata=dolce((eta-.045)/.28)*(1-dolce((eta-.34)/.58));
   portiere.tuffoSulTiro=parata;
   portiere.z-=.46*parata;

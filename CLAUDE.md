@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.53](docs/versioni/v253-riscaldamento-di-squadra.md) il prepartita inquadra separatamente i palleggi e la conclusione in elevazione. Il pallone parte dalla mano del tiratore e colpisce l’incrocio prima di entrare in rete.
+
 Nella [v2.52](docs/versioni/v252-ritiro-tv.md) il gioco si avvia sul dispositivo a cui sono collegati i comandi. I vecchi QR per la TV portano alla home.
 
 Nella [v2.51](docs/versioni/v251-prima-voce.md) altri 56 giocatori hanno il loro primo racconto documentato e inciso. La copertura delle rose si verifica nel rapporto per squadra.
