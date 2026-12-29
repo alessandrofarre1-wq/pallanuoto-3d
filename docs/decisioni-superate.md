@@ -1,3 +1,10 @@
+## v2.63 — La testa era troppo grande e nel portiere stava davanti alle spalle
+
+- Le proporzioni del corpo erano quelle del modello (testa con la calotta 17% della statura). Ora testa all’80% e 3 cm in più per spalla (`PROPORZIONI`): scelta di Ale fra quattro versioni.
+- I movimenti del portiere letti dai video tenevano le scapole chiuse a 43-46 gradi. Ora si fermano a 18: braccia e mani restano quelle dei video.
+- Dove la mano arriva alla palla passando davanti al petto, il braccio si ferma ai 40 gradi della guida delle giunture.
+- `calotta-pregara`: i pixel richiesti sul viso alla distanza del telefono sono in proporzione all’area nuova della testa (64%); la differenza di tinta richiesta è la stessa.
+
 ## v2.62 — Presa con una mano: la palla saltava all’altra mano davanti alla faccia
 
 - Dopo la presa le due mani andavano subito alla posa del rilancio e la palla passava in un ottavo di secondo da una all’altra. Ora la mano che ha preso la porta giù in acqua, come nel sesto video, e l’altra la raggiunge.

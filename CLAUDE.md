@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.63](docs/versioni/v263-testa-e-spalle.md) tutti i giocatori hanno la testa un quinto più piccola e le spalle 6 cm più larghe, versione scelta da Ale fra quattro. Nel portiere la testa torna sopra l’asse delle spalle (Ale: «la schiena si chiude e si inarca»): le scapole erano tirate indietro di 43 gradi, ora al massimo 18. Stesse misure in panchina; con l’accappatoio le spalle restano strette. Solo disegno (`PROPORZIONI` in `grafica/forma-atleta.js`, `apriSchiena` in `grafica/portiere-video.js`, `npm run proporzioni`).
+
 Nella [v2.62](docs/versioni/v262-palla-in-acqua.md) il portiere che prende la palla con una mano la porta giù in acqua davanti a sé, con la mano sopra, e l’altra mano la raggiunge prima del rilancio (sesto video di Ale); prima la palla saltava da una mano all’altra davanti alla faccia. Solo disegno (`UNA` in `grafica/due-mani-vista.js`, `npm run presa-acqua`).
 
 Nella [v2.61](docs/versioni/v261-scivolamento-portiere.md) il portiere che deve andare da un palo all’altro (almeno un metro) fa lo scivolamento dei video di Ale: gira il busto, lancia il braccio, si distende a pelo d’acqua con una sforbiciata, raccoglie le ginocchia e torna dritto. Per gli spostamenti brevi resta la scivolata di prima. Solo disegno, partita identica (clip `lunga`, `PORTIERE_VIDEO.lunga`, `s.clipScivola`, `npm run portiere-scivola`).
@@ -393,6 +395,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`; dalla v2.23 con il suo gesto e la palla che parte dalla mano disegnata), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; sul fallo in attacco la palla la raccoglie il difensore più vicino e la passa al portiere, mentre tutti vanno già ai posti dell'azione dopo (v2.33); alla laterale chi batte è già sul punto (o il portiere dietro) e la palla arriva dalla panchina (v1.50); interferenza solo se
   ostacola; fallo tattico in ripartenza = espulsione anche per chi gioca (v1.74); arbitro in `taratura.js`. Superiorità contata sugli effettivi.
 ### Grafica (`docs/regole/grafica.md`)
+- Proporzioni (v2.63, `PROPORZIONI`): testa all’80% del modello, spalle 3 cm più larghe per parte, testa sopra l’asse delle spalle.
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di
   Ale; dintorni anonimi, dieci esultanze del marcatore, due del portiere e 14 corpi completi. Le tre aggiunte nella v1.36 sono due tocchi sul petto, l’ascolto della tribuna e il richiamo dei compagni. Nello schiaffo rivisto i palmi colpiscono l’acqua uno dopo l’altro. La mimica segue i tempi di ogni esultanza. v1.31: spalti illuminati, reazioni per settore, ombre
