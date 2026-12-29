@@ -38,7 +38,7 @@ import { applicaIndietro } from './indietro-vista.js';
 import { fiancoVista, pesoSulFianco, saleDalFianco } from './scivolo-vista.js';
 import { lisciaArti, ARTI_LISCI } from './arti-lisci.js';
 import { CORPO_LISCIO, lisciaCorpo } from './corpo-liscio.js';
-import { AFFONDO_VIDEO, DUEMANI_VIDEO, LINEA_VIDEO, MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, RITORNO_VIDEO, SALTA_VIDEO, accompagnaPalla, applicaPallaVideo, giroProtezione, gambeSotto } from './palla-video.js';
+import { AFFONDO_VIDEO, DUEMANI_VIDEO, LINEA_VIDEO, MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, DISTURBO_VIDEO, RITORNO_VIDEO, SALTA_VIDEO, accompagnaPalla, attornoTesta, applicaPallaVideo, giroProtezione, gambeSotto } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { MANO_SOPRA, VARIANTI_FINTA, gambeRanaVista, varianteFinta } from './finta-varianti-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
@@ -829,7 +829,9 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   const lui=o&&ball.holder===o?o.ballVistaW||[ball.x,ball.y,ball.z]:null;      // dov'è disegnata la palla che ha in mano: ball.x e ball.z sono il centro di chi la tiene
   // v2.46 (Ale 28/12): il giro del ritorno a dorso lo fa solo chi marca il centroboa in pressing ed è rimasto dietro di lui; gli altri dopo l'affondo si raccolgono e restano sull'uomo
   const torna=!!affondo&&p.team.defPlay!==1&&p.team.defPlay!==3&&o===centroAttacco(o.team)&&p===difensoreCentro(o)&&leggiCentro(o,p).tipo==='dietro';
-  return {lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,disturbo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
+  // v2.59: per disturbare e per saltare serve il braccio dalla parte della palla, anche se era alzato l'altro (1 sinistro, -1 destro, 0 la palla è davanti)
+  const la=(affondo||disturbo)&&lui?versoLocale(p,lui[0],lui[2]):0, tocca=Math.abs(la)>DISTURBO_VIDEO.lato?(la>0?-1:1):0;
+  return {tocca,lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,disturbo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
 }
 // v2.44: il suo uomo è a un passaggio dalla palla: da che parte la vede chi difende (1 sinistra, -1 destra, 0 non è a un passaggio)
 function lineaPassaggio(p,o,verso,su){
@@ -1646,6 +1648,7 @@ export function updateRig(p,dt,t){
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria,prepara:preparaPortiere(p)});
     if(p.rilancioVista){ const s=p.rilancioVista; gestoRilancio(R,p,T.manoS,RILANCIO_PORTIERE.gesto,braccioRilancio(p,dt),liberoRilancio(p,dt),s.dx,s.dz); }      // v2.17: braccio indietro con la palla, mano libera avanti
     else { applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); schizzoAffondo(p,R); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
+      if(T.ballHand&&!p.isGK&&!atto&&!p.charging)attornoTesta(R,T,Jv,(p.guardiaPalla??0)*(1-clamp(Math.max(T.ballDavanti||0,T.pescaPalla||0)*2,0,1))); 
       applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0});      // v1.98: il centroboa seduto e il marcatore di fianco
       gambeRanaVista(R,T);      // v2.10: gambata a rana nella finta fatta con l'addome
       if(p.scivoloDietro||p.scivoloV)applicaIndietro(R,p,T,Jv,dt,nuovaVista); }      // v2.11: scivolamento all'indietro con la palla protetta (indietro-vista.js)

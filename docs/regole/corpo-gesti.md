@@ -129,7 +129,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   marca, busto inclinato dalla parte della palla, palla a braccio teso sulla mano appena sopra l’acqua, testa dritta verso l’avversario (girata al massimo di 1,3 rad
   rispetto al petto), mano libera sull’acqua verso di lui, gambe sotto con una sforbiciata (lo stinco piega solo nel verso del ginocchio, la gamba lontana scende con la
   vicina); al ritorno ginocchia sotto il corpo e palla di nuovo alta, già girato verso il compagno. La palla non va mai sott’acqua. Prova: `npm run scivola-indietro`.
-  Dalla v2.35, con le stature vere, le spalle di chi è più basso scendono meno, secondo la distanza vera fra spalle e testa: l’acqua arriva al mento a tutti e la testa resta fuori almeno 4 cm.
+  Dalla v2.35, con le stature vere, le spalle di chi è più basso scendono meno, secondo la distanza vera fra spalle e testa: l’acqua arriva al mento a tutti e la testa resta fuori almeno 4 cm. Dalla v2.59 anche il limite di quanto è disteso il braccio entra e esce con la posa, e chi passa comincia a girare il busto piano (`CATENA_VIDEO.passa.avvio` e `pieno`): prima all’inizio del passaggio i gomiti scattavano di 6-7 cm.
 - Tre regole del disegno dalla v2.11: un passaggio annullato al rilascio e rifatto subito si mescola dalla posa di adesso, come a ogni cambio di movimento
   (`palla-video.js`); chi difende lontano da tutti e arretra piano aspetta come gli altri, senza cambiare movimento a ogni fotogramma (`azioneVideo`); la palla che non è
   nella mano (sull’acqua davanti a chi nuota, o pescata) resta a 28 cm dal centro della testa disegnata, e durante un gesto questa guardia si spegne in 0,12 s
@@ -221,7 +221,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   massimo di 40 cm; il punto della presa lo ricorda il movimento, perché quello del gioco sparisce dopo un decimo di secondo. Se il corpo non è ancora nella posa del
   video vale la pesca di prima. `RIPARTE_ACQUA` in `grafica/pose.js`: chi riparte a nuoto entro 0,4 s non la alza, la palla gira attorno alla testa ad almeno 27 cm e
   arriva davanti in 0,26 s; la mano la lascia e si apre di lato per la bracciata. Una palla che scende sull’acqua non fa più alzare il braccio del tiro al volo
-  (`attendeAlVolo`): il computer non la tira mai di prima. Prova: `npm run raccoglie-video`.
+  (`attendeAlVolo`): il computer non la tira mai di prima. Prova: `npm run raccoglie-video`. Dalla v2.59 la palla in mano non passa davanti al viso (`attornoTesta` in `grafica/palla-video.js`): finché è a meno di 34 cm dal centro della testa la mano la porta in fuori, in pianta; vale anche per chi la alza mentre smette di nuotare, mai durante un gesto.
 - Duello al centro v1.98 (`grafica/duello-video.js`, `DUELLO_VIDEO`, dati in `grafica/dati/duello-video.js`): copiato da quattro video sul difensore centrale, sopra a
   `LOTTA_VIVA`, che continua a dare ritmo, spinte e distanza fra i due. Vale finché la lotta disegnata è viva e nessuno dei due fa un gesto (tiro, girata, sciarpa,
   beduina, contrasto). Marcatore (`fianco`): disteso di fianco, testa verso il centroboa, petto verso il campo; davanti ha le gambe verso la palla, di fianco di fianco,

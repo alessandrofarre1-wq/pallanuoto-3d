@@ -54,7 +54,8 @@ function braccio(O,s,punto,verso,w,teso){
   brac.getWorldPosition(spalla); avam.getWorldPosition(gomito); mano.getWorldPosition(polso);
   const l1=gomito.distanceTo(spalla), l2=polso.distanceTo(gomito);
   meta.copy(polso).lerp(punto,w).sub(spalla);
-  const lungoBraccio=clamp(meta.length(),.4*(l1+l2),teso*(l1+l2)); meta.normalize();
+  // v2.59: anche il limite di quanto è disteso entra e esce con la posa: a peso zero piegava ancora il braccio libero, che scattava di 5 cm appena partiva il passaggio
+  const lungoBraccio=clamp(meta.length(),.4*(l1+l2)*w,(1-(1-teso)*w)*(l1+l2)); meta.normalize();
   // da che parte sta il gomito: dov'è adesso, poi sempre più dove lo vuole la posa
   polo.copy(gomito).sub(spalla); polo.addScaledVector(meta,-polo.dot(meta)); if(polo.lengthSq()>1e-8) polo.normalize();
   e.copy(verso).addScaledVector(meta,-verso.dot(meta)); if(e.lengthSq()>1e-8) polo.lerp(e.normalize(),w);
