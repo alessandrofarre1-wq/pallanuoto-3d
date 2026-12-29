@@ -9,9 +9,9 @@ const gol = { event: 'goal', role: 'shooter', facts: ['goal.confirmed', 'goal.co
 const LETTURE = {
   ricezione: { event: 'pass', ...EVENTI.pass },
   pericolo: { event: 'pass', role: 'receiver', facts: [...EVENTI.pass.facts, 'pass.centerReception'] },
-  tiro: { event: 'shot', ...EVENTI.shot },
+  tiro: { events: ['shot', 'crossbar'], ...EVENTI.shot },
   gol,
-  legno_nominale: { events: ['post', 'crossbar'], role: 'shooter', semanticGroup: 'tiro:legno:tiratore',
+  legno_nominale: { event: 'post', role: 'shooter', semanticGroup: 'tiro:legno:tiratore',
     facts: ['shot.actualGoalFrameContact', 'contact.correctGoalFramePart'] },
   fuori_nominale: { event: 'shot_wide', role: 'shooter', semanticGroup: 'tiro:fuori:tiratore',
     facts: ['shot.finalOutcomeResolved', 'shot.finalOutcomeOutsideGoalFrame'] },
@@ -24,6 +24,9 @@ const LETTURE = {
   rete_nominale: { ...gol, semanticGroup: 'goal:marcatore' },
   parata_nominale: { event: 'save', ...EVENTI.save, semanticGroup: 'save:portiere' },
 };
+// La lettura di tiro può identificare l’autore dopo l’annuncio completo della traversa.
+const nomeDopoTraversa = { role: 'shooter', facts: ['shot.actualGoalFrameContact', 'contact.correctGoalFramePart'],
+  raccordo: { posizione: 'dettaglio', dimensione: 'tiratore', antecedente: false } };
 // Incisioni della diretta in cui si sente «compagno/compagni». Restano
 // disponibili per le ricezioni anonime. Vale anche per il secondo frammento.
 const passaggiAnonimi = new Set();
@@ -109,7 +112,7 @@ export function creaFrasiNomi({ manifest, teams = [] } = {}) {
     const subjects = Array.isArray(clip.subjectIds) ? clip.subjectIds : [clip.subjectId];
     for (const event of events) {
       if (typeof event !== 'string' || !lettura && !Object.hasOwn(EVENTI, event)) continue;
-      const config = lettura || EVENTI[event];
+      const config = event === 'crossbar' && delivery === 'tiro' ? nomeDopoTraversa : lettura || EVENTI[event];
       if (!config || (clip.subjectRole != null && clip.subjectRole !== config.role)) continue;
       for (const identity of new Set(subjects.flatMap(subject => bindings.get(subject) || []))) {
         const id = `${clipId}:${event}:${identity}`;
@@ -118,6 +121,7 @@ export function creaFrasiNomi({ manifest, teams = [] } = {}) {
         phrases.push(Object.freeze({
           id, event, speaker: clip.speaker, text: clip.text, mode: 'guarded',
           kind: lettura?.semanticGroup ? 'azione_con_nome' : 'player_name', clipId,
+          ...(config.raccordo ? { raccordo: config.raccordo } : {}),
           ...(lettura ? { audioId: clipId, delivery, relevance: delivery === 'ricezione' ? 1 : 2 } : {}),
           ...(lettura?.semanticGroup ? {
             semanticGroup: lettura.semanticGroup,

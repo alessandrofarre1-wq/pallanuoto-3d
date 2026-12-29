@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.56 — La traversa in telecronaca](versioni/v256-traversa.md).
 - [v2.55 — La voce sul fallo semplice](versioni/v255-fallo-semplice.md).
 - [v2.53 — Il riscaldamento delle squadre](versioni/v253-riscaldamento-di-squadra.md).
 - [v2.52 — Gioco e comandi sullo stesso dispositivo](versioni/v252-ritiro-tv.md).

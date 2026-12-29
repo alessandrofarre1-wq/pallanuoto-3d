@@ -142,6 +142,8 @@ try {
       for (const p of team.rosa) assert.ok(scaricato(team.codice + ':' + p.id, prime.length), 'convocato a cache fredda');
     }
     for (const esito of ['goal', 'save', 'shot']) assert.ok(prime.slice(0, 8).some(c => c.event === esito), esito);
+    assert.ok(prime.slice(0, 30).some(c => c.phraseId === 'w7v104_crossbar_hit_play_by_play_001'),
+      '«Traversa!» deve arrivare fra le prime 30 registrazioni anche a cache vuota');
     const primoPassaggioDiretta = prime.slice(0, 40).find(c => passaggiDiretta.has(c.id));
     assert.ok(primoPassaggioDiretta, 'anche il repertorio di passaggi in diretta arriva nelle prime 40 risorse');
     assert.doesNotMatch(primoPassaggioDiretta.text, /\bcompagn[oi]\b/i, 'il primo passaggio in diretta è utilizzabile con ricevitore noto');
