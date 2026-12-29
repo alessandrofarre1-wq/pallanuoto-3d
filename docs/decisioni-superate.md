@@ -1,3 +1,10 @@
+## v2.59 — Il braccio sbagliato, la palla davanti al viso, il passaggio che scattava
+
+- Con CONTRASTA si allungava il braccio già alzato, quello che mura il tiro, anche con la palla dall’altra parte. Ora decide la palla. Il braccio del muro (v0.30, v0.56) resta quello di prima quando non si tocca CONTRASTA.
+- `npm run contrasta` ha una terza scena, con l’altro braccio alzato, e controlla che le gambe non si incrocino. «Va verso la palla» si misura da quando la mano è in alto a quando è più vicina (almeno 12 cm): prima dalla posa ferma, ma con il braccio giusto già alzato la mano parte a 61 cm e non a 117.
+- Tempi del disturbo: si alza in 0,12 s (prima 0,10), va verso la palla fra 0,15 e 0,28 s (prima 0,10-0,25), torna entro 0,62 (prima 0,60).
+- I due difetti noti della v2.07 e della v2.11 sono corretti: la palla raccolta proprio sotto la testa e la partenza brusca del passaggio dopo lo scivolamento. `npm run scivola-indietro` ha i limiti dimezzati: gomiti 4,5 cm (prima 11), mani 5,5 (11), ginocchia 6 (9,5), piedi 6,5 (7), palla 4,5 (8).
+
 ## v2.58 — Il terzo tocco di CONTRASTA era sempre fallo
 
 - Dalla v0.45 il terzo tocco in 1,5 s fermava subito il gioco con un fallo, quasi sempre. Ale (29/12): «se lo tappo per la terza volta allora fa quel salto e nel caso sia messo bene ruba la palla oppure l'arbitro fischia il fallo». Ora l’esito arriva 0,26 s dopo, quando la mano è sulla palla, e dipende da dove si trova chi difende.

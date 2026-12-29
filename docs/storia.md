@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.59 — Tre gesti più puliti](versioni/v259-gesti-puliti.md).
 - [v2.58 — CONTRASTA: due tocchi di braccio, il terzo salta](versioni/v258-contrasta.md).
 - [v2.57 — Nelle finte il corpo resta alto e il braccio non scatta](versioni/v257-finte-computer.md).
 - [v2.56 — La traversa in telecronaca](versioni/v256-traversa.md).

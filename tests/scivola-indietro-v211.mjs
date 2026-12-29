@@ -204,8 +204,8 @@ try{
     const S=e.scatti,lim={testa:1,bacino:1,gomiti:3.5,mani:3.5,ginocchia:4,piedi:4.5,palla:3.5};
     for(const k of Object.keys(lim))assert.ok(S[k][0]<lim[k],`${nome}: ${k} senza scatti da un fotogramma all'altro: ${S[k][0]} cm (limite ${lim[k]})`);
     assert.ok(S.testa[1]<3.5&&S.bacino[1]<3&&S.piedi[1]<14&&S.mani[1]<10,`${nome}: nessun punto corre troppo: ${JSON.stringify(S)}`);
-    const P=e.scattiPassaggio;
-    assert.ok(P.testa[0]<2&&P.bacino[0]<2.5&&P.gomiti[0]<11&&P.mani[0]<11&&P.ginocchia[0]<9.5&&P.piedi[0]<7&&P.palla[0]<8,`${nome}: il passaggio parte senza strappi dopo lo scivolamento: ${JSON.stringify(P)}`);
+    const P=e.scattiPassaggio;      // v2.59: limiti dimezzati, il braccio libero non scatta più e il busto comincia a girarsi piano
+    assert.ok(P.testa[0]<2&&P.bacino[0]<2.5&&P.gomiti[0]<4.5&&P.mani[0]<5.5&&P.ginocchia[0]<6&&P.piedi[0]<6.5&&P.palla[0]<4.5,`${nome}: il passaggio parte senza strappi dopo lo scivolamento: ${JSON.stringify(P)}`);
   }
   console.log(`confronto, passaggio di chi è rimasto a proteggerla: ${JSON.stringify(r.senza.scattiPassaggio)}`);
   // 4. IL DISEGNO NON CAMBIA IL GIOCO: stessa scena in una pagina nuova con il disegno spento

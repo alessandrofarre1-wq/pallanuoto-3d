@@ -35,15 +35,17 @@ try{
     const oro=(avanti,mano,tocchi)=>{da_capo(avanti,mano);d.colpi=Array.from({length:tocchi},(_,i)=>G.time-.3*(i+1));return Re.momentoSalto(d,c);};
     out.regola.oro={dueTocchi:oro(-.2,.95,2),unTocco:oro(-.2,.95,1),davanti:oro(1,0,2),dietro:oro(-1,0,2)};
     // --- il gesto: due tocchi e il terzo, dal lato e da davanti
-    for(const [nome,avanti,mano] of [['di fronte',1.1,0],['dalla parte della mano',.35,1.05]]){
+    // v2.59: la terza volta parte con il braccio alzato dalla parte sbagliata, quello che mura il tiro: al primo tocco si scambiano
+    for(const [nome,avanti,mano,altro] of [['di fronte',1.1,0],['dalla parte della mano',.35,1.05],['con l’altro braccio alzato',.35,1.05,true]]){
       for(const k in In.keys)In.keys[k]=false;da_capo(avanti,mano);G.autoplay=false;D.human=true;A.human=false;const q=[];let prima=null,esito=null;
       const O=d.mesh.corpo.ossa,L=c.mesh.corpo.ossa,s=d.mesh.corpo.pallaVideo,pos=(X,k)=>X[k].getWorldPosition(v).clone();
       const seg=(p,z,x)=>{const n=z.clone().sub(p),k=Math.max(0,Math.min(1,x.clone().sub(p).dot(n)/(n.lengthSq()||1)));return p.clone().addScaledVector(n,k).distanceTo(x);};
       for(let i=0;i<150;i++){
         metti(avanti,mano);c.decideT=5;B.holdTime=.05;if(d.saltoPalla&&d.saltoPalla.fino-G.time<.03){d.saltoPalla=null;esito=i;}      // qui si guarda solo il gesto
+        if(altro&&i<20)s.perPalla=0;
         if(i===80||i===101||i===122)Re.contrasto(d,c);window.__passo();H.replay.interrompiReplay();
         const alto=s.lato>0?1:0,mani=[pos(O,'manoD'),pos(O,'manoS')],gomiti=[pos(O,'avamD'),pos(O,'avamS')],spalle=[pos(O,'bracD'),pos(O,'bracS')],testa=pos(L,'testa'),sua=pos(O,'testa'),palla=new V3(...(c.ballVistaW||[B.x,B.y,B.z])),punti=[...mani,...gomiti,pos(O,'piedeD'),pos(O,'piedeS')];
-        q.push({i,stato:s.stato,affondo:s.affondo>=0,spalle:(spalle[0].y+spalle[1].y)/2,bacino:pos(O,'bacino').y,mano:mani[alto].y,verso:mani[alto].distanceTo(palla),testa:Math.min(seg(spalle[alto],gomiti[alto],testa),seg(gomiti[alto],mani[alto],testa)),
+        q.push({i,lato:s.lato,caviglie:pos(O,'piedeD').distanceTo(pos(O,'piedeS')),stato:s.stato,affondo:s.affondo>=0,spalle:(spalle[0].y+spalle[1].y)/2,bacino:pos(O,'bacino').y,mano:mani[alto].y,verso:mani[alto].distanceTo(palla),testa:Math.min(seg(spalle[alto],gomiti[alto],testa),seg(gomiti[alto],mani[alto],testa)),
           faccia:seg(gomiti[alto],mani[alto],sua),passo:prima?Math.max(...punti.map((p,k)=>p.distanceTo(prima[k]))):0,fuori:Gi.fuoriGiunture(Gi.misuraGiunture(Gi.leggiCorpo(d.mesh.corpo))).map(f=>f.quale+' '+f.oltre)});prima=punti;
       }
       D.human=false;G.autoplay=true;out.gesto[nome]={q,esito};
@@ -72,11 +74,15 @@ for(const [nome,{q,esito}] of Object.entries(r.gesto)){
   assert.ok(terzo.some(e=>e.affondo)&&salta>.18,`${nome}: al terzo salta: ${cm(salta)} cm`);
   // il braccio invece si muove tutte e due le volte: prima si alza, poi scende verso la palla
   for(const da of [80,101]){const g=tra(da,da+21),alta=g.reduce((m,e)=>e.mano>m.mano?e:m),vicina=min(g.filter(e=>e.i>alta.i),e=>e.verso),riposo=min(fermo,e=>e.verso);
-    assert.ok(alta.mano-min(g,e=>e.mano)>.08,`${nome}: il braccio si alza e scende: ${cm(alta.mano)} e ${cm(min(g,e=>e.mano))} cm`);assert.ok(riposo-vicina>.15,`${nome}: va verso la palla: da ${cm(riposo)} a ${cm(vicina)} cm`);}
+    assert.ok(alta.mano-min(g,e=>e.mano)>.08,`${nome}: il braccio si alza e scende: ${cm(alta.mano)} e ${cm(min(g,e=>e.mano))} cm`);assert.ok((alta.verso-vicina>.12||riposo-vicina>.3)&&vicina<riposo,`${nome}: e va verso la palla: da ${cm(alta.verso)} a ${cm(vicina)} cm (fermo ${cm(riposo)})`);}
   assert.ok(min(tra(80,150),e=>e.testa)>.16,`${nome}: il braccio passa accanto alla sua testa: ${cm(min(tra(80,150),e=>e.testa))} cm`);
   assert.ok(min(tra(80,150),e=>e.faccia)>.3,`${nome}: e non davanti alla propria faccia: ${cm(min(tra(80,150),e=>e.faccia))} cm dal centro della testa`);
   assert.ok(max(due,e=>e.passo)<.1&&max(terzo,e=>e.passo)<.18,`${nome}: senza scatti: ${cm(max(due,e=>e.passo))} e ${cm(max(terzo,e=>e.passo))} cm per fotogramma`);
   const oltre=Math.max(0,...q.slice(76).flatMap(e=>e.fuori.map(f=>+f.split(' ').at(-1))));assert.ok(oltre<=15,`${nome}: giunture ${oltre} gradi oltre la guida`);
+  assert.ok(new Set(tra(90,150).map(e=>e.lato)).size===1,`${nome}: il braccio è sempre lo stesso`);
+  assert.ok(min(tra(80,150),e=>e.caviglie)>.35,`${nome}: le gambe non si incrociano: caviglie a ${cm(min(tra(80,150),e=>e.caviglie))} cm`);
+  if(nome.startsWith('con')){const accanto=r.gesto['dalla parte della mano'].q,v=l=>min(l.filter(e=>e.i>=101&&e.i<122),e=>e.verso);
+    assert.ok(fermo.every(e=>e.lato===-q.at(-1).lato)&&v(q)<v(accanto)+.05,`${nome}: passa a quello dalla parte della palla: a ${cm(v(q))} cm, come chi l'aveva già alzato (${cm(v(accanto))})`);}
   righe.push(`${nome}: due tocchi con il corpo fermo (${cm(su)} cm), al terzo sale di ${cm(salta)} cm, giunture al massimo ${oltre} gradi oltre la guida`);
 }
 console.log(`OK CONTRASTA: DUE TOCCHI DI BRACCIO, IL TERZO SALTA · dalla parte della sua mano la ruba ${Math.round(quota(R.manoSua)*100)} volte su 100, da davanti ${Math.round(quota(R.davanti)*100)}, da dietro ${Math.round(quota(R.dietro)*100)}; ${righe.join(' · ')}`);

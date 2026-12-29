@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.59](docs/versioni/v259-gesti-puliti.md) tre gesti più puliti, solo disegno: con CONTRASTA si allunga il braccio dalla parte della palla (se era alzato l’altro, al primo tocco si scambiano); la palla raccolta sotto la testa gira attorno al viso invece di passargli davanti; il passaggio dopo lo scivolamento all’indietro parte senza scatto (`perPalla`, `attornoTesta` in `grafica/palla-video.js`, `CATENA_VIDEO.passa.avvio`, `npm run contrasta`, `npm run scivola-indietro`).
+
 Nella [v2.58](docs/versioni/v258-contrasta.md) CONTRASTA ai primi due tocchi muove solo il braccio; al terzo di fila chi difende salta sulla palla e, quando ci arriva la mano, la ruba se è messo bene, altrimenti è fallo (Ale: «se lo faccio tante volte, salta sempre»). Messo bene = dalla parte della mano che tiene la palla, non da davanti né da dietro; dopo due tocchi tasto e anello oro lo mostrano. Il computer ha la stessa regola ma ci riesce due volte su dieci, chi gioca sette (`messoBene`, `chiudiSalto` in `regole.js`, `SALTO_PALLA`, `DISTURBO_VIDEO`, `npm run contrasta`).
 
 Nella [v2.57](docs/versioni/v257-finte-computer.md) chi finta non sale e ricade più a ogni gesto: il corpo resta alto per tutta la serie (6-10 cm di su e giù, prima 18-22) e a fine finta il braccio del computer non scatta più. Solo disegno, partita identica (`grafica/corpo-finta.js`, `CORPO_FINTA`, `npm run finte-corpo`).
