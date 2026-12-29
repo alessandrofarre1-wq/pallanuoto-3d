@@ -1,5 +1,17 @@
 # I 57 racconti della v2.51
 
+## Ascolto dal vivo · Ortigia–Posillipo
+
+Nel secondo tempo, a 2′55″ dalla sirena e sullo 0–3, Zeno Bertoli aveva il pallone (`POS:club-POS-3`). Durante la costruzione del Posillipo, la regia ha scelto `ed_v251_it_bertoli_sirena` per l’evento `match:1:storia:3`. Orus ha raccontato il gol di Bertoli del 21 novembre 2026 a Siracusa. Le due squadre hanno effettuato dieci passaggi prima della fine della battuta. [Ascolta l’uscita del mixer di gioco](bertoli-in-partita.mp3)
+
+La partita è partita dalla selezione delle squadre e dalle rose automatiche, con le due formazioni controllate dall’IA. Il test ha identificato il file riprodotto confrontando tutti i suoi campioni PCM con quelli del master decodificato a 24 kHz. La voce dura 11,36 secondi. Web Audio ha notificato la fine naturale dopo 11,398 secondi. Il mix con gli effetti di vasca dura 11,52 secondi. Allineato al master, il coefficiente di correlazione è 0,9808 sull’intero tratto comune e 0,953 sull’ultimo secondo parlato. Per ripetere la cattura con il seme 41 e la frequenza normale, dalla radice del progetto eseguire
+
+```sh
+ID_RACCONTO=ed_v251_it_bertoli_sirena ATTESA_RACCONTO_MS=960000 \
+  ESTRATTO_PARTITA=/tmp/bertoli-in-partita.mp3 node tests/telecronaca-storie-partita.mjs
+```
+
+
 Scegli una partita per trovare il protagonista, la data dell’incontro e la registrazione integrale. I collegamenti alle cronache e ai referti si trovano anche nei Crediti del gioco. Le interviste sono raccontate in forma indiretta.
 
 ## Serie A1 e Coppa Italia

@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.55](docs/versioni/v255-fallo-semplice.md) il cronista può annunciare un fallo semplice dopo la fine della battuta precedente finché il giocatore ha ancora il tiro libero da eseguire.
+
 Nella [v2.54](docs/versioni/v254-film-di-apertura.md) la prima apertura di una scheda mostra il film di WATERPOLO 7. Audio, salto, movimento ridotto e avviso di installazione si verificano con `npm run apertura` sulla build di produzione.
 
 Nella [v2.53](docs/versioni/v253-riscaldamento-di-squadra.md) il prepartita inquadra separatamente i palleggi e la conclusione in elevazione. Il pallone parte dalla mano del tiratore e colpisce l’incrocio prima di entrare in rete.
@@ -245,6 +247,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   10 righe** (richiesta, cosa cambia, numeri, verifiche, non fatto), usato come descrizione della PR; una riga con il link in cima
   a «Versioni dopo il riordino» in `docs/storia.md`; regole toccate aggiornate qui (sintesi) e in `docs/regole/` (completo); ogni
   decisione cambiata nella PR e in `docs/decisioni-superate.md`.
+- Ogni PR deve avere `main` come base. Se dipende da un’altra PR, indicare nella descrizione il suo numero e l’ordine di integrazione.
 - **Prove**: in locale solo `npm run lint` e le prove legate ai file modificati (un `npm run build`, poi `-- --no-build`; i passi
   sono in `tests/prove.mjs` e nella CI). La serie completa (`prove`, `verifica` con sei partite e cinque immagini, `aspetto`) gira
   solo nella CI di GitHub, in job paralleli scelti dai file toccati (`strumenti/ci-filtro.mjs`): solo documenti nessuna

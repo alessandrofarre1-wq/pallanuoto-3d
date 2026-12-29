@@ -13,6 +13,7 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   che è anche la descrizione della PR; in cima a «Versioni dopo il riordino» in `docs/storia.md` una sola riga con il link al
   rapporto; aggiornamento delle regole toccate (sintesi in `CLAUDE.md`, testo completo in `docs/regole/`); ogni decisione cambiata
   va segnalata nella PR e in `docs/decisioni-superate.md`.
+- Ogni PR deve avere `main` come base. Se dipende da un’altra PR, indicare nella descrizione il suo numero e l’ordine di integrazione.
 - **Prove (dalla v1.12, per ridurre i consumi)**: in locale solo `npm run lint` e le prove legate ai file modificati (un solo
   `npm run build`, poi ogni prova con `-- --no-build` dove esiste; quali prove guardano un file: i passi in `tests/prove.mjs` e
   in `.github/workflows/pages.yml`, i nomi in `package.json`, le prove citate nelle regole dell'area in `docs/regole/`). La serie

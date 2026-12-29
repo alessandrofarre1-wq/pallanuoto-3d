@@ -6,7 +6,7 @@ import { creaCompositore, golDiSoloPunteggio } from './composizioni.js';
 import { eligiblePhrase, resolvePhrase, selectPhrase } from './selettore.js';
 import { EVENTO_STORICO, finestraStoricaValida, preferenzaStorica, schedaStoricaAmmessa } from './storico.js';
 import { createScheduler } from './scheduler.js';
-import { codaDiRilascioIntera, rilascioInDiretta, pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isShotOutcome, isShotRelease, isUrgentEvent, keeperAnalysisWindow, prepareEvent, regiaDelMomento, sanzioneConPocoTempo, speechDelay, staleReason } from './regia.js';
+import { attendeLoStessoTiroLibero, codaDiRilascioIntera, rilascioInDiretta, pausaFraIncisioni, compositionWindowMs, DEFAULT_CONFIG, analystAllowed, immutableSnapshot, isGoalEvent, isShotOutcome, isShotRelease, isUrgentEvent, keeperAnalysisWindow, prepareEvent, regiaDelMomento, sanzioneConPocoTempo, speechDelay, staleReason } from './regia.js';
 
 // Motore osservativo: il chiamante fornisce fatti, contesto e clock monotono in ms.
 // Nessun timer interno; push e pump sono sincroni, l'output conclude via callback.
@@ -378,8 +378,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           // ciascuna clip mancante nella ricerca del fallback audio.
           if (rejected.size) pool = pool.filter(phrase => !rejected.has(phrase.id));
           if (!selected) break;
+          // Il fischio non interrompe la voce. Finita l’incisione, un respiro
+          // breve basta finché la stessa persona deve ancora battere.
+          const tiroLibero = settings.naturalEditorial && !analysis && attendeLoStessoTiroLibero(event, context);
           const cadence = settings.naturalEditorial && !analysis && isUrgentEvent(event)
-            ? ritmo : { ...ritmo, urgentGapMs: undefined };
+            ? ritmo : { ...ritmo, urgentGapMs: undefined, minGapMs: tiroLibero ? Math.min(ritmo.minGapMs, 250) : ritmo.minGapMs };
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), cadence, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) {
             report({ reason: wait, eventId: event.id });
@@ -530,6 +533,14 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       if (settings.naturalEditorial) wake();
       if (settings.autoPump !== false) pump();
       return true;
+    }
+    if (settings.naturalEditorial && (isUrgentEvent(prepared)
+        || ['ordinary_foul', 'offensive_foul', 'timeout', 'period_end'].includes(prepared.type))) {
+      queue = queue.filter(item => {
+        if (item.event.type !== 'ordinary_foul' || item.event.highlight) return true;
+        report({reason:'tiro-libero-superato', eventId:item.event.id});
+        return false;
+      });
     }
     const active = scheduler.getActive()?.utterance;
     const newRelease = isShotRelease(prepared);

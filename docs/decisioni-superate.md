@@ -1,3 +1,7 @@
+## v2.55 — Pausa vocale prima del fallo semplice
+
+Prima un fallo semplice attendeva tutta la pausa della frequenza selezionata anche quando restava da battere lo stesso tiro libero. Ora, terminata la voce precedente, il cronista può prendere la parola dopo 250 ms mentre la battuta è ancora disponibile. [Rapporto della versione](versioni/v255-fallo-semplice.md)
+
 ## v2.52 — Collegamento fra televisore e telefono
 
 Il browser del televisore proponeva l’abbinamento tramite QR. Il telefono poteva inviare i comandi oppure elaborare la partita e trasmettere il video. La fluidità e il ritardo segnalati da Ale hanno portato al ritiro di questa modalità. La pagina TV salvata e i QR già distribuiti aprono la home locale.
