@@ -85,14 +85,20 @@ function checkCacheBudgets(audio) {
   assert.ok(audio.persistentBytes <= maxPersistentBytes, 'archivio locale compresso entro 192 MiB su disco');
 }
 async function settleAudio(page, idAtteso = null) {
-  // Il clock finto non avanza durante la decodifica reale: la prova attende il
-  // completamento fuori dal callback fisico, poi lascia pompare la regia.
+  // Durante la decodifica l’orologio guidato della prova resta fermo. Quando
+  // aspettiamo un fischio, il respiro fra le voci e il TTL seguono tempo reale.
   await page.waitForFunction(id => {
-    const H = window.__pallanuoto; H.telecronaca.poll();
-    const d = H.telecronaca.getDebug();
+    const tc = window.__pallanuoto.telecronaca, misura = window.__attesaFischio;
+    if (id) {
+      const ora = window.__orologioReale(), inDecode = tc.getDebug().audio.warming > 0;
+      if (!misura.inDecode && !inDecode) misura.trascorso += Math.max(0, ora - misura.ultimo);
+      misura.ultimo = ora;
+      window.__frame = misura.fotogramma + Math.floor(misura.trascorso * 60 / 1000);
+    }
+    tc.poll();
+    const d = tc.getDebug();
+    if (id) misura.inDecode = d.audio.warming > 0;
     if (!d.audio?.prepared || d.audio.warming) return false;
-    // La fine del decode sveglia la regia con un timer separato. Attendere
-    // l'esito di questo evento, anche quando si conclude con uno scarto.
     return !id || d.memory.history.some(e => e.eventId === id && e.speaker === 'play_by_play')
       || !d.engine.queue.some(q => q.event.id === id);
   }, idAtteso, { timeout: 60000, polling: 50 });
@@ -128,14 +134,19 @@ async function verificaFischiNativi(page, selected) {
       else if (tipo === 'ordinary_foul') H.regole.foul(d, c);
       else H.regole.exclude(d, c, 'trattenuta');
       H.telecronaca.poll();
-      const evento = H.telecronaca.getDebug().events.findLast(e => e.type === tipo);
-      return {id:evento?.id, precedente:prima.events.findLast(e => e.type === tipo)?.id, avvii:prima.audio.played};
+      const dopo = H.telecronaca.getDebug(), evento = dopo.events.findLast(e => e.type === tipo);
+      window.__attesaFischio = { fotogramma:window.__frame, ultimo:window.__orologioReale(), trascorso:0, inDecode:dopo.audio.warming > 0 };
+      return { id:evento?.id, precedente:prima.events.findLast(e => e.type === tipo)?.id, avvii:prima.audio.played,
+        tempo:performance.now(), eraInOnda:prima.engine.active?.sourceEvent.type, finestra:dopo.engine.context.historyWindow };
     }, tipo);
     assert.ok(stimolo.id && stimolo.id !== stimolo.precedente, `nuovo evento nativo ${tipo}`);
     const debug = await settleAudio(page, stimolo.id);
     const voce = debug.memory.history.findLast(e => e.eventId === stimolo.id && e.speaker === 'play_by_play');
     const traccia = debug.engine.log.filter(e => e.eventId === stimolo.id && !e.phraseId).slice(-3).map(e => e.reason);
-    assert.ok(voce, `${tipo} ${stimolo.id}: nessuna voce di Algieba. ${traccia.join(', ')}`);
+    assert.ok(voce, `${tipo} ${stimolo.id}: nessuna voce di Algieba. ` + JSON.stringify({
+      stimolo, traccia, attiva:debug.engine.active?.sourceEvent.type, ultime:debug.memory.history.slice(-3).map(e => [e.eventId, e.eventType, e.time]) }));
+    if (tipo === 'ordinary_foul') assert.ok(voce.time >= stimolo.tempo && voce.time - stimolo.tempo < 1200,
+      `inizio del fallo dopo ${voce.time - stimolo.tempo} ms`);
     assert.equal(voce.eventType, tipo);
     const primaBattuta = selected.phrases.find(p => p.id === voce.phraseId);
     assert.equal(primaBattuta?.event, tipo, `${tipo}: inciso iniziale ${voce.phraseId}`);
@@ -168,6 +179,7 @@ async function open(enabled, search) {
     // Conserva il timer reale solo per la misura della prova; il clock della
     // partita e della telecronaca resta quello deterministico dei fotogrammi.
     const nativeNow = performance.now.bind(performance);
+    window.__orologioReale = nativeNow;
     window.__commentaryPollMs = [];
     let seed = 41; window.__randomCalls = 0;
     // Il caso editoriale rimane privato e ripetibile nella prova browser.
