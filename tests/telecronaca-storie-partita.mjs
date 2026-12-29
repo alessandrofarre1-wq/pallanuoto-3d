@@ -29,9 +29,10 @@ try {
     window.__rnd=()=>{seme=seme+0x6d2b79f5|0;let t=Math.imul(seme^seme>>>15,1|seme);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
   },seed);
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'commit',timeout:120000});
-  await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__pallanuoto.telecronaca.getDebug().engine,null,{timeout:120000,polling:150});
-  // Evita la rasterizzazione software anche mentre si scelgono le due rose.
+  await page.waitForFunction(()=>window.__pallanuoto?.renderer,null,{timeout:120000,polling:150});
+  // Evita la rasterizzazione software anche durante il caricamento iniziale e la scelta delle rose.
   await page.evaluate(()=>{const h=window.__pallanuoto;h.senzaDisegno=true;h.senzaCorpi=true;h.renderer.render=()=>{};});
+  await page.waitForFunction(()=>window.__pallanuoto.modelloPronto&&window.__pallanuoto.telecronaca.getDebug().engine,null,{timeout:120000,polling:150});
   await page.locator('#vHome [data-va=squadre]').click();
   await page.locator('#sezioniSq [data-sezione=champions]').click();
   await page.locator('#elencoSq [data-sq=PRO]').click();
@@ -67,13 +68,20 @@ try {
       const sorgente=this,inizio=ctx.currentTime;
       avvia.apply(sorgente,args);
       queueMicrotask(()=>{
-        const d=h.telecronaca.getDebug().engine?.active;
+        const debug=h.telecronaca.getDebug(),d=debug.engine?.active;
         if(d?.eventType!=='historical_note'||!d.phraseId?.startsWith('ed_'))return;
+        const eventiPrecedenti=new Set(debug.events.map(evento=>evento.id));
         const e=d.sourceEvent,c=e.context;
         const risultato={id:d.phraseId,evento:e.id,frase:d.text,fatti:e.facts,tipo:e.type,finestra:c.historyWindow,stato:c.state,
           squadre:c.teams.map(t=>t.code||t.codice),periodo:c.period,tempo:c.clock,minutiGiocati:c.playedSeconds/60,
           punteggio:c.score,iniziato:inizio,durata:sorgente.buffer.duration,picco:0};
         window.risultatiStorie.push(risultato);
+        const stop=sorgente.stop;
+        sorgente.stop=function(...argomenti){
+          const secondo=Math.max(ctx.currentTime,argomenti[0]??0)-inizio;
+          if(secondo<risultato.durata-.08)risultato.tagliataA=secondo;
+          return stop.apply(this,argomenti);
+        };
         const misura=setInterval(()=>{
           analisi.getFloatTimeDomainData(onda);
           for(const valore of onda)risultato.picco=Math.max(risultato.picco,Math.abs(valore));
@@ -82,11 +90,15 @@ try {
           const registratore=new MediaRecorder(linea.stream,{mimeType:'audio/webm;codecs=opus'}),pezzi=[];
           registratore.ondataavailable=ev=>pezzi.push(ev.data);
           registratore.onstop=async()=>{risultato.estratto=Array.from(new Uint8Array(await new Blob(pezzi).arrayBuffer()));};
-          registratore.start();sorgente.addEventListener('ended',()=>registratore.stop(),{once:true});
+          registratore.start();
+          // Il MediaRecorder comprime a blocchi. Lascia defluire anche il blocco che contiene l'ultima sillaba.
+          sorgente.addEventListener('ended',()=>setTimeout(()=>registratore.stop(),200),{once:true});
         }
         sorgente.addEventListener('ended',()=>{
           clearInterval(misura);risultato.ascoltati=ctx.currentTime-inizio;
-          risultato.integra=risultato.ascoltati>=risultato.durata-.08;
+          risultato.azioniDurante=h.telecronaca.getDebug().events.filter(evento=>!eventiPrecedenti.has(evento.id)).map(evento=>evento.type);
+          risultato.integra=risultato.tagliataA===undefined&&risultato.ascoltati>=risultato.durata-.08;
+          console.log('Regia in partita '+JSON.stringify({id:risultato.id,ascoltati:risultato.ascoltati,durata:risultato.durata,tagliataA:risultato.tagliataA,azioniDurante:risultato.azioniDurante}));
         },{once:true});
       });
     };

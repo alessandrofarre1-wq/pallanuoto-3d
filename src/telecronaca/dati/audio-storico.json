@@ -52760,6 +52760,237 @@
         "model": "google/gemini-3.8-flash-tts",
         "sha256": "c64da4c5680723b51be2fff4deaa5b8efab5a36a79c454f790dc10a03e84af99"
       }
+    },
+    {
+      "id": "ed_protagonista_renzuto_iodice_bologna",
+      "phraseId": "ed_protagonista_renzuto_iodice_bologna",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Contro Bologna il Posillipo era sotto quattro a zero. Vincenzo Renzuto Iodice riaprì la partita in superiorità e, sempre con l’uomo in più, firmò il tredici a dodici. Era il suo quinto gol.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_renzuto_iodice_bologna_c913111a.mp3",
+      "duration": 11.568,
+      "bytes": 92780,
+      "sha256": "c913111a1d292ae6d2c6dd115e6c9855205a9abbad94d838371bd17f03d2c838",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09e-a06a-7db2-85d5-8842eee26969",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "9c867f6521badb535435a45106c66b71e1d6409ceaf04b129e3494c4f4104541"
+      }
+    },
+    {
+      "id": "ed_protagonista_maffei_telimar",
+      "phraseId": "ed_protagonista_maffei_telimar",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Palermo il quinto gol di Maurizio Maffei portò la Vis Nova avanti quattordici a undici. Sembrava fatta. Invece Massaro gli parò un rigore e il Telimar vinse di uno.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_maffei_telimar_c2b1ecce.mp3",
+      "duration": 9.6,
+      "bytes": 77036,
+      "sha256": "c2b1ecceb55ee9401fcd4f612066f135195fe606439730d1664f713081b861cc",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09b-de18-79e1-9a5a-044edb818cf6",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "616357b50e58810ec89113b01d9baa587dc22c46b82b041d7f12191f8c641462"
+      }
+    },
+    {
+      "id": "ed_protagonista_trimarchi_vis_nova",
+      "phraseId": "ed_protagonista_trimarchi_vis_nova",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Un minuto e ventiquattro secondi. È quanto bastò a Federico Trimarchi per segnare tre volte alla Vis Nova nell’ultimo quarto. L’Ortigia passò dal nove a otto al dodici a otto.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_trimarchi_vis_nova_0cdc005f.mp3",
+      "duration": 10.128,
+      "bytes": 81260,
+      "sha256": "0cdc005f9c2b4f9499da0b517ed10b26936f986431b58a46500a9708c302989c",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-185c-7fe3-9aa2-c325713cb509",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "749024045345b4694dfc766b92175ff56521e2dccf5201f351ec2545e5429de5"
+      }
+    },
+    {
+      "id": "ed_protagonista_de_simone_ortigia",
+      "phraseId": "ed_protagonista_de_simone_ortigia",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A metà gara l’Ortigia aveva segnato quattro gol. Antonio De Simone, da solo, era già a cinque. Col sesto portò il Brescia a quindici. Fu l’ultimo gol dei lombardi.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_de_simone_ortigia_aebce59f.mp3",
+      "duration": 11.04,
+      "bytes": 88556,
+      "sha256": "aebce59fe7e53eca33da8529ce6d600b1ddea9a9fce5912825f623ed54717f4e",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09b-fb87-7251-b96a-98400e046256",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "a5d25cc8a99d0b22b3fb64f30c4a04a53a8865090e4ed26be412ce05134dc832"
+      }
+    },
+    {
+      "id": "ed_protagonista_perkovic_spalato",
+      "phraseId": "ed_protagonista_perkovic_spalato",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Lo Jadran Spalato aveva due gol di vantaggio a metà gara. Poi il Novi Beograd ribaltò tutto. Miroslav Perković chiuse con quattro reti, tre su tre con l’uomo in più.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_perkovic_spalato_bb441a7f.mp3",
+      "duration": 9.504,
+      "bytes": 76268,
+      "sha256": "bb441a7f7fdeb487ae7401b3c1c25fdd512fc98119501538b35ab0230c7660d1",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09b-f39b-7750-a0b5-88758c1a33f1",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "e227d2f093ec5c4f5034ee16792c56a33edc64a00ed2acb7a62633b4f6754fee"
+      }
+    },
+    {
+      "id": "ed_protagonista_massenza_radnicki",
+      "phraseId": "ed_protagonista_massenza_radnicki",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Kragujevac il Brescia concesse venticinque tiri nello specchio. Francesco Massenza Milani ne parò sette, quattro sui tiri in azione a uomini pari.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_massenza_radnicki_28fe2429.mp3",
+      "duration": 8.64,
+      "bytes": 69356,
+      "sha256": "28fe2429a79f96923039ad12e57416dffadb4e37c33ac743e02f1b6884e6151e",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09e-aa28-7900-976b-7da160740a90",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "c7b7c0a4d8ab45f3dd7e4568788832a07d3bc54afd09dfa69f15654682b17ef0"
+      }
+    },
+    {
+      "id": "ed_protagonista_balogh_israele",
+      "phraseId": "ed_protagonista_balogh_israele",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Contro Israele Filip Balogh parò dodici tiri. Sei di quelle parate arrivarono con la Slovacchia in inferiorità. È anche così che a Belgrado difese quell’undici a otto.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_balogh_israele_1e1576ae.mp3",
+      "duration": 9.84,
+      "bytes": 78956,
+      "sha256": "1e1576aefdeaf48cc393adbaad24c3e798db2e7f836c2fb5b24c02ed9798cd60",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09b-e692-7700-b0c8-c26ac772df64",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "df7b06357f2079f3aa3acf2ba583cbd48c69f1b72795844a5b3f38248deaec78"
+      }
+    },
+    {
+      "id": "ed_protagonista_canovas_montenegro",
+      "phraseId": "ed_protagonista_canovas_montenegro",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Belgrado Lorris Canovas rimase in acqua meno di dieci minuti contro il Montenegro. Gli bastarono per segnare cinque gol, tre in superiorità. Alla Francia mancò una rete per il pari.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_canovas_montenegro_be4ca69c.mp3",
+      "duration": 10.44,
+      "bytes": 83756,
+      "sha256": "be4ca69c6a95c44f75ed024ee03227c8d0885f54c050d137fc7a41d66315d457",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-20aa-75b0-b553-33bbeb06f8c1",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "fd8da8e9ef667fd290a9940a96c308ba9f07ed6ec39126e9792a579f8d69503d"
+      }
+    },
+    {
+      "id": "ed_protagonista_papanastasiou_turchia",
+      "phraseId": "ed_protagonista_papanastasiou_turchia",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Ogni volta che Papanastasiou alzò il braccio per tirare, la Turchia dovette ripartire da centrovasca. Sei tiri, sei gol per il greco agli Europei di Belgrado.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_papanastasiou_turchia_eeabbf7d.mp3",
+      "duration": 9.0,
+      "bytes": 72236,
+      "sha256": "eeabbf7d10370a4035ee0bb87939ac42f4c6422f51c51b2f852661f7fab2563b",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-2f0d-76d2-924c-05056360d982",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "fb7e81dc1a2dd14aa3ebdf1dc1620dcc2f33eb22b594cd3a154b513a7acadcc6"
+      }
+    },
+    {
+      "id": "ed_protagonista_andreadis_cina",
+      "phraseId": "ed_protagonista_andreadis_cina",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Singapore la Grecia cambiò portiere contro la Cina. Andreadis giocò ventiquattro minuti e fece dieci parate. Ben nove sui tiri in azione, a uomini pari.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_andreadis_cina_80bc632a.mp3",
+      "duration": 10.44,
+      "bytes": 83756,
+      "sha256": "80bc632abc28d0f47667abebc0a03da52bbc9d670fb6818b3d41fffc57b593fc",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-02ef-7903-a73b-13075493fe82",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "dd4e25ec9d817e62bab8579cf95f0bb3cc3a7fdb7e90a471eee69b6f24da71f6"
+      }
+    },
+    {
+      "id": "ed_protagonista_andric_cina",
+      "phraseId": "ed_protagonista_andric_cina",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Nel tredici a otto del Montenegro sulla Cina, Lazar Andrić fermò anche un rigore. A Singapore chiuse quella partita con otto parate su sedici palloni arrivati in porta.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_andric_cina_c90e3191.mp3",
+      "duration": 9.216,
+      "bytes": 73964,
+      "sha256": "c90e31912355f7b86f82d656ad0a47a885968f9b2236e4275e45adf7cbe16ece",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-0b43-78d2-89cc-466966d92b3c",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "c89e7bbc976fa23e1a3b3f733b3d6a402bf4a1bf772552b12417596eca280722"
+      }
     }
   ]
 }

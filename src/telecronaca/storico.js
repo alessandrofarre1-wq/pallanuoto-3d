@@ -39,7 +39,7 @@ export function storieDellaGara({ schedeStoriche, teams, nazionali, club = [], l
         || (pubblicazione != null && (!dataISO(pubblicazione) || pubblicazione > al || data >= al))
         || !Array.isArray(fonti) || !fonti.length || !fonti.every(f => typeof f === 'string' && f.startsWith('https://'))
         || (giocatore && (typeof giocatore !== 'string' || !squadre.includes(giocatore.split(':')[0]) || !rosa.has(giocatore)))) continue;
-    if (pubblicazione && giocatore?.includes(':club-')) {
+    if (giocatore?.includes(':club-')) {
       const [squadra,id] = giocatore.split(':');
       const team = teams.find(t => codice(t) === squadra);
       if (!(team.rosa || team.roster || []).some(p => identitaDaReferto(p,{id,nome:scheda.nomeGiocatore}))) continue;

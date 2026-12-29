@@ -94,6 +94,17 @@ for (const s of redazione) {
     assert.deepEqual(selezione(sostituzione,oggi),[],'Un posto in rosa riassegnato non autorizza il ricordo');
   }
 }
+// Il vecchio archivio usa un posto in rosa per Mezzarobba. Un salvataggio
+// con un altro atleta nello stesso posto non deve presentarlo con il suo nome.
+const storiaTrieste = 'storico_a1_20210515_trieste_ortigia_giocatore';
+const idTrieste = 'club-TRI-10';
+const giocatoreTrieste = { ...societa.get('TRI').giocatori[9], id: idTrieste };
+const presenteNelDossier = atleta => pack({ teams: [
+  { ...squadra('TRI', 0), rosa: [atleta] }, squadra('ORT', 1),
+] }).storiche.some(s => s.id === storiaTrieste);
+assert.ok(presenteNelDossier(giocatoreTrieste));
+assert.equal(presenteNelDossier({ ...giocatoreTrieste, nome: 'Altro', nomeIntero: 'Altro atleta' }), false);
+
 assert.ok(!selected.storiche.some(p => p.storia.squadre.includes('CRO')));
 assert.ok(!pack({ al: '2024-01-01' }).storiche.some(p => p.id === precedente));
 assert.ok(!pack({ teams: [teams[1], squadra('CRO', 0)] }).storiche.some(p => p.id === precedente));
