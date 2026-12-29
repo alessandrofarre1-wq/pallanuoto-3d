@@ -230,6 +230,7 @@
     "portiere-scivola": "node tests/portiere-scivola-v261.mjs",
     "presa-acqua": "node tests/presa-acqua-v262.mjs",
     "proporzioni": "node tests/proporzioni-v263.mjs",
+    "nuota-passa": "node tests/nuota-passa-v264.mjs",
     "palla-video": "node tests/palla-video-v190.mjs",
     "alza-video": "node tests/alza-video-v193.mjs",
     "duello-video": "node tests/duello-video-v198.mjs",

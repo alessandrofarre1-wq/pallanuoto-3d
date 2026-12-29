@@ -120,6 +120,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - La squadra sale per corsie, scaglionata per ruolo: nessuno va tutto sulla palla (richiesta di Ale).
 - Rientro sul tiro v0.96: in parità anticipano il ritorno punto e mezzi secondo il posto attualmente occupato (`postoAttacco`), anche dopo scambi e tagli. In superiorità resta l'indice `p.i` usato dallo schema dell'uomo in più. Il tiratore e il portiere restano esclusi; velocità, mete e altri comportamenti conservati.
 - Recupero dopo slancio manuale: se il contrasto cambia possessore, si rilegge il comando umano invece di continuare verso il vecchio portatore; niente sfondamento causato da quel bersaglio ormai superato, nessuna immunità generale ai falli.
+- Portiere del computer con la palla e un avversario addosso (v2.64, settimo video del portiere; `NUOTA_PASSA`, `portiere-scappa.js`): prima prova le aperture di sempre; se
+  dopo 0,35 s non c’è nessuno da servire e un avversario è entro 2,2 m, nuota 2,8 m verso il punto con più acqua attorno (fra 0,8 e 5 m dalla sua linea, entro 6 m dal centro),
+  torna dritto e passa. Una volta sola per ogni palla, mai negli ultimi 6 s dell’azione né nelle sfide. Prova `npm run nuota-passa`.
 - Ripartenza dopo ogni recupero: partono tutti subito verso i posti, ma scatta solo chi può guadagnare un vantaggio (non è dietro
   al difensore più vicino o non ha nessuno entro 3 m; dalla v1.16 scattano anche la prima linea e il rimorchio, vedi sotto); in rientro scatta solo chi ha il suo uomo più vicino alla porta (`SCATTI`,
   scelta di Ale v0.67); nelle transizioni niente scatto automatico da lontano; aperture del portiere («base» e «apertura2»; v0.90:

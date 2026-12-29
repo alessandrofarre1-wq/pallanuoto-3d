@@ -169,6 +169,8 @@ Nessun gioco di pallanuoto open source trovato (Water Polo Revolution non lo è)
 | Difetto di disegno raro uscito nelle prove della v2.07: palla raccolta proprio sotto la testa che sale davanti alla faccia (l’altro, la palla pescata da chi si sta alzando dal nuoto che gli sfiorava la testa, è corretto nella v2.11) | misurato in `raccoglie-video`, descritto in `decisioni-superate.md` | fatto (v2.59) |
 | Marcatore di boa: posizione riletta dal video, testa fuori, gambe che lavorano, braccia al loro posto ([v2.65](../versioni/v265-marcatore-boa.md)) | Fatto | Ale 29/12 |
 | Portiere dai video del 29/12: due mani, angolo basso e palombella fatti nella [v2.60](../versioni/v260-parate-dai-video.md), scivolamento lungo (da 4 a 1, da 2 a 5, da palo a palo) nella [v2.61](../versioni/v261-scivolamento-portiere.md); palla portata giù in acqua dopo la presa nella [v2.62](../versioni/v262-palla-in-acqua.md); resta nuota e passa | sette video di Ale | in parte (v2.62) |
+| Portiere dai video del 29/12: due mani, angolo basso e palombella fatti nella [v2.60](../versioni/v260-parate-dai-video.md), scivolamento lungo (da 4 a 1, da 2 a 5, da palo a palo) nella [v2.61](../versioni/v261-scivolamento-portiere.md); palla portata giù in acqua dopo la presa nella [v2.62](../versioni/v262-palla-in-acqua.md); nuota e passa nella [v2.64](../versioni/v264-nuota-e-passa.md) | sette video di Ale | **fatto v2.64** |
+| Carriera: convocazioni e infortuni, mercato in A1, news; poi altri campionati e mercato con l’estero (Ale, 29/12) | [piano](carriera-e-campionati.md) | **dopo i video del portiere**, nell’ordine del piano |
 
 ## Cosa serve da Ale
 - E: l'ok al costo delle nuove voci e chi le fa.

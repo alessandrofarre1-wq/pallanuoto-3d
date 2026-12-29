@@ -990,6 +990,12 @@ export const CONTROFALLO = { portiere:14, oltre:4, fermo:0.3, ripartenza:13 };
 // «quante» volte: di solito si porta avanti la palla o ci si prende il fallo.
 export const RETROPASSAGGIO = { cono:26, scarto:6, lungo:18, metà:12.5, stretto:1.3, libero:1.6, largo:3, presa:0.7, da:3.5, a:15, rischio:0.12, quante:0.3 };
 
+// v2.64 IL PORTIERE NUOTA E PASSA (portiere-scappa.js, settimo video del portiere). Con un avversario entro «vicino» m, dopo «attesa» s senza un compagno da
+// servire, nuota «strada» m verso l'acqua libera; il punto deve dare almeno «guadagno» m in più dall'avversario, con nessuno a meno di «largo» m a metà
+// strada e nessun compagno a meno di «compagni» m. porta: fra quanti m dalla sua linea resta; lato: m dal centro della porta. Finisce a «arrivo» m
+// dal punto o dopo «durata» s; poi torna dritto (inclinazione sotto «dritto», al massimo «torna» s) e passa. tempo: s d'azione sotto i quali non lo fa.
+export const NUOTA_PASSA = { vicino:2.2, attesa:.35, strada:2.8, guadagno:.6, largo:1.1, compagni:1.3, porta:[.8,5], lato:6, arrivo:.35, durata:2.2, dritto:.25, torna:.6, tempo:6 };
+
 // ---------- LA REALTÀ A CUI PUNTIAMO (per squadra a partita) ----------
 // voce = come la stampa `npm run taratura`; dato = dove sta nel riassunto di tests/bilancio.mjs (--salva); reale = riferimento
 // (un numero o un intervallo); banda = intervallo che consideriamo a posto; numeri = i numeri qui sopra che la spostano di più.

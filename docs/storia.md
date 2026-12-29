@@ -12,6 +12,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 ## Versioni dopo il riordino
 
 - [v2.65 — Il marcatore di boa con la testa fuori e le gambe che lavorano](versioni/v265-marcatore-boa.md).
+- [v2.64 — Il portiere del computer nuota e passa](versioni/v264-nuota-e-passa.md).
 - [v2.63 — Testa più piccola e spalle più larghe](versioni/v263-testa-e-spalle.md).
 - [v2.62 — Presa con una mano: la palla va giù in acqua](versioni/v262-palla-in-acqua.md).
 - [v2.61 — Lo scivolamento lungo del portiere](versioni/v261-scivolamento-portiere.md).

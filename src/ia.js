@@ -35,6 +35,7 @@ import { giroDopo } from './giro-ricezione.js';
 import { bersaglioScivolo, faseScivolo, guardaScivolo, provaScivolo } from './scivola-indietro.js';
 import { avanzaControZona, dentroDoppio, doppio, postoDoppio, schemaControDifesa } from './lettura-difesa.js';
 import { trattieneDueMani } from './decisione-parata.js';
+import { portiereScappa } from './portiere-scappa.js';
 import { CIRCOLAZIONE, CONTROFUGA, RETROPASSAGGIO, LETTURA_DIFESA, COSTRUZIONE, DIFESA_COORDINATA, POSIZIONE_DIFESA, ZONA_EMME, ZONA_MISTA, ENTRATA, FINE_AZIONE, FINTA_RITMO, MOVIMENTI_ATTACCO as M, OCCASIONE_CHIARA, OCCASIONE_PALESE, VANTAGGIO, TRANSIZIONE, UOMO_SCHEMI, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE, PORTIERE_FELINO, SCHEMI_PRESSING, MARCATURA, RADDOPPIO, SPAZI, STAT_PARTITA, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CIRCOLAZIONE, COSTRUZIONE, ENTRATA, FINE_AZIONE, OCCASIONE_CHIARA, PAZIENZA, RIENTRO_SCAMBI, RIPARTENZA, SCATTI, SUPERIORITA, TIMEOUT, TIRO_LIBERATO, USCITA_PORTIERE };
 // Il confronto riguarda i giocatori di movimento, come il conteggio in exclude().
@@ -1830,6 +1831,7 @@ export function aiCarrier(p,dt){
     if(ball.holdTime>0.3&&lanciaInAcqua(p)) return;
     if(t.contro&&ball.holdTime>0.45){ const m=lancioLungo(p); if(m){ aiPass(p,m); return; } }      // v0.91: seconda apertura, lancio lungo
     if(t.contro&&ball.holdTime>0.3){ const m=serviApertura(p); if(m){ aiPass(p,m); return; } }      // v1.74: apertura al centro, in corsa
+    if(portiereScappa(p)) return;      // v2.64: avversario addosso e nessuno da servire, nuota verso l'acqua libera, torna dritto e poi passa
     const r=t.contro?.schema==='centrale'?null:riceventeApertura(t);
     if(t.contro?.schema==='centrale'&&ball.holdTime>0.45){ const m=primaApertura(p); if(m){ aiPass(p,m); return; } }
     if(r&&ball.holdTime>0.45&&ball.holdTime<4){ const tg=contropiedeTarget(r,t.contro); if(tg&&Math.hypot(tg.x-r.x,tg.z-r.z)<2.5&&openness(r)>1.1&&laneClear(p,r.x,r.z,t)){ aiPass(p,r); return; } if(ball.holdTime<(t.contro.schema==='apertura2'?3.6:2.4)) return; }

@@ -8,6 +8,10 @@
 - Le due mani del centroboa cercavano il marcatore a turno anche se lui era da un lato (v1.19). Ora la mano lontana resta aperta sull’acqua.
 - `npm run duello-video`: il busto del marcatore può stare fino a 53 gradi dal pelo dell’acqua (prima 37), perché quello vero sta a circa 45. L’altezza della testa era misurata solo nei cambi di lato: la misura per la posizione di base sta in `npm run boa-posizione`.
 
+## v2.64 — Il portiere del computer con un avversario addosso non resta più fermo
+
+- Prima, preso il pallone, il portiere del computer non si muoveva mai: aspettava un compagno anche con un avversario a un metro. Ora, se non c’è nessuno da servire, nuota circa 3 m verso l’acqua libera, torna dritto e passa (`NUOTA_PASSA`).
+
 ## v2.63 — La testa era troppo grande e nel portiere stava davanti alle spalle
 
 - Le proporzioni del corpo erano quelle del modello (testa con la calotta 17% della statura). Ora testa all’80% e 3 cm in più per spalla (`PROPORZIONI`): scelta di Ale fra quattro versioni.
