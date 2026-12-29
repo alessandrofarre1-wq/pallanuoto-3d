@@ -6,5 +6,5 @@ Se il tiro parte mentre è disteso, para lo stesso. Per gli spostamenti brevi re
 I due video mostrano lo stesso gesto: è letto quello da palo a palo, l’altro è servito per il confronto.
 Corrette anche le mani in tre movimenti del 24/12 (scivolata, tuffo, parata alta): mentre il braccio partiva o tornava il palmo girava fino a 175°, ora al massimo 99.
 Solo disegno: posto, velocità e parate del portiere non cambiano.
-Verifiche in locale: gesto uguale al video entro mezzo grado in media ai due lati, testa dritta, nessuno scatto; 18 prove di portiere, movimenti e replay e 42 senza browser OK.
+Verifiche in locale: gesto uguale al video entro mezzo grado in media ai due lati, testa dritta, nessuno scatto; 18 prove di portiere, movimenti e replay e 42 senza browser OK; partita simulata identica a quella della v2.60.
 Non fatto: polso che abbassa la palla davanti, nuota e passa (sesto e settimo video).
