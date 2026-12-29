@@ -90,3 +90,7 @@ trova sulle misure del corpo del gioco, che è un uomo; anche forza e velocità 
     `aggiungi-sposta.py src/grafica/dati/palla-video.js` aggiunge la clip `sposta` (un giro di gambe verso la sua destra, 16 fotogrammi; nel gioco se ne usano gambe e bacino). Di fronte la
     profondità non si vede: viene dal pezzo di fianco dello stesso video (`FONDO`). Sagoma al 77%, punti a 0,8 cm. Avanti e indietro non hanno una clip: è la posa `pressa` con il busto più
     disteso, agli angoli letti di fianco.
+23. Tre parate del portiere (v2.60), video del 29/12 (qui `p1a.mp4`, `p2a.mp4`, `p3a.mp4`): due mani di fianco, angolo basso e palombella dal campo. `chiavi_p1a.py`, `chiavi_p2a.py`, `chiavi_p3a.py`; `prepara_portiere.py p1a chiavi_p1a p1a-a`
+    riprende i fotogrammi a 24 al secondo, perché la registrazione li ha a distanze diverse (i tempi segnati sono giusti); `adatta7.py p1a a chiavi_p1a 2200`, poi `aggiungi-parate.py src/grafica/dati/portiere-video.js` aggiunge
+    `due` (30 fotogrammi), `bassa` (42) e `palombella` (39) senza toccare le altre. Di fianco il braccio lontano non si vede: la parata a due mani è la media fra la posa e la stessa allo specchio (`pari`), gambe escluse. Il palmo del
+    braccio sott’acqua era letto girato fino a 178 gradi: `palmo` lo riporta entro la guida (`braccia_guida.py` misura il braccio come `giunture.js`). `bassa` è letta con il braccio sinistro, `palombella` con il destro. Punti a 1,0, 0,6 e 0,9 cm.

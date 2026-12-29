@@ -61,6 +61,12 @@ export function misuraAvambraccio(lato,spalla,gomito,mano,qMano){
   const v=arto(MONDO,lato),a=v(uni(sub(gomito,spalla))),f=v(uni(sub(mano,gomito)));
   return {gomito:acosg(dot(a,f)),gira:attorno(f,uni(cross(a,f)),tolto(v(assi(qMano).av),f))};
 }
+// Quanto gira l'anca su se stessa (come `ancaGira` in `misuraGiunture`) e quanto si vede: 0 a ginocchio quasi dritto o con la coscia tutta di lato, dove la misura
+// salta. `bacino` = quaternione [x,y,z,w]; i punti sono nel mondo
+export function misuraAnca(bacino,lato,anca,ginocchio,piede){
+  const v=arto(assi(bacino),lato),d=v(uni(sub(ginocchio,anca))),t=v(uni(sub(piede,ginocchio))),largo=Math.hypot(d[1],d[2]),sale=Math.atan2(d[1],d[2]);
+  return {gira:-attorno(d,tolto([0,-Math.cos(sale),Math.sin(sale)],d),tolto(t,d)),si:clamp((acosg(dot(d,t))-25)/12,0,1)*clamp((largo-.35)/.15,0,1)};
+}
 // Quanto gira il petto sul bacino (gradi con segno), dai loro quaternioni [x,y,z,w] nel mondo
 export const giraSchiena=(bacino,petto)=>piegaGira(assi(bacino),assi(petto)).gira;
 // Legge lo scheletro disegnato di un giocatore (corpo.js): posizioni delle giunture e orientamento di bacino, petto, testa e mani, nel mondo

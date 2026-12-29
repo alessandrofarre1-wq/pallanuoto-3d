@@ -31,7 +31,7 @@ import { raccordaCatenaTiroVista } from './tiro-vista.js';
 import { applicaTiroRegistrato, gestoRilancio, COSTUME_VISTA, eAlzaTira, tenutaAlzaTira, spazioAlza, ALZA_TIRA_VISTA } from './tiro-plask-vista.js';
 import { RILANCIO_PORTIERE, rilancioPortiere, braccioRilancio, liberoRilancio } from './rilancio-portiere.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
-import { applicaPortiereVideo } from './portiere-video.js';
+import { applicaPortiereVideo, polsiPortiere } from './portiere-video.js';
 import { applicaDueMani } from './due-mani-vista.js';
 import { giroPresaVista, restoGiroAllArrivo, testaGiroPresa } from './giro-vista.js';
 import { applicaIndietro } from './indietro-vista.js';
@@ -1664,7 +1664,7 @@ export function updateRig(p,dt,t){
     // (anche il braccio che si alza a murare e il marcatore che cambia lato, a contatto con l'altro)
     const modoGK=p.isGK&&R.corpo.portiereVideo?.modo, sD=R.corpo.duello, alzato=T.guardia?.peso>0||!p.isGK&&(Jv.hR[1]-Jv.sR[1]>.25||Jv.hL[1]-Jv.sL[1]>.25), cambiaLato=sD?.peso>0&&(sD.stato==='anche'||sD.stato==='cambio'||sD.stato==='salto');
     const gesto=modoGK==='tuffo'||modoGK==='alta'||atto&&atto.kind!=='pass'&&atto.t>atto.wind*CORPO_LISCIO.carico?2:atto||p.charging||alzato||cambiaLato||T.gestoRigore||p.pesca||T.pescaPalla>0||modoGK==='scivolata'||ball.state==='flight'&&(p.isGK||ball.target===p)?1:0;
-    lisciaCorpo(R,dt,t,{gesto,vuota:ball.holder!==p&&!(atto&&!atto.done)&&!p.isGK&&!(ball.state==='flight'&&ball.target===p),daCapo:nuovaVista}); } }      // v2.36: l'ultimissimo passo, nessun pezzo del corpo cambia velocità di colpo (corpo-liscio.js)
+    lisciaCorpo(R,dt,t,{gesto,vuota:ball.holder!==p&&!(atto&&!atto.done)&&!p.isGK&&!(ball.state==='flight'&&ball.target===p),daCapo:nuovaVista});if(p.isGK)polsiPortiere(R.corpo); } }      // v2.36: l'ultimissimo passo, nessun pezzo del corpo cambia velocità di colpo (corpo-liscio.js)
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
     setSeg(R.bar,J.sL,J.sR); R.shR.position.set(J.sR[0],J.sR[1],J.sR[2]); R.shL.position.set(J.sL[0],J.sL[1],J.sL[2]);

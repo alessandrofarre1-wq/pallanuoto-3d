@@ -12,7 +12,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),gradi
 // --- Dati: ossa, quaternioni e giro dell'attesa che si chiude
 const crudi=Buffer.from(dati.packed,'base64'),Q=new Int16Array(crudi.buffer,crudi.byteOffset,crudi.length/2),n=dati.ossa.length;
 const fra=(a,b)=>{let d=0;for(let i=0;i<4;i++)d+=Q[a+i]*Q[b+i];return gradi(2*Math.acos(Math.min(1,Math.abs(d)/32767**2)));};
-assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['attesa','scivolata','tuffo','alta']);
+assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['attesa','scivolata','tuffo','alta','due','bassa','palombella']);
 assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
 for(let i=0;i<Q.length;i+=4)assert.ok(Math.abs(Math.hypot(Q[i],Q[i+1],Q[i+2],Q[i+3])/32767-1)<.001,'rotazione valida');
 for(const c of dati.clips){assert.equal(c.orma.length,c.frames*6);assert.equal(dati.ossa[0],'pelvis');}
@@ -24,7 +24,7 @@ const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',p
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}),errori=[];
 try{
   const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(240000);page.on('pageerror',e=>errori.push(e.message));
-  await page.addInitScript(()=>{ let seed=21;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
+  await page.addInitScript(()=>{ let seed=21;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return window.__caso??(seed+.5)/4294967296;};
     window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;window.__raf(window.__now);}; });
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
@@ -43,9 +43,11 @@ try{
       Object.assign(c,{x:gx-d*5.2,z:lato,fx:d,fz:0});Object.assign(e,{x:gx-d*5.2,z:5.4*verso,fx:d,fz:0});R.giveBall(c);
       for(let f=0;f<=(tipo==='scivola'?170:190);f++){ via();g.shot=25;if(g.state!=='play'&&f<90)g.state='play';c.vx=c.vz=e.vx=e.vz=0;c.decideT=e.decideT=9;Object.assign(c,{x:gx-d*5.2,z:lato});Object.assign(e,{x:gx-d*5.2,z:5.4*verso});
         if(tipo==='scivola'&&f===60)R.giveBall(e);
-        if(tipo!=='scivola'&&tipo!=='dietro'&&f===72){k.z=k.vz=0;const zp=davanti.includes(tipo)?.1*verso:1.2*verso;Tiri.launch(c,gx,{sopra:.82,alto:.72,centro:.55,petto:.3}[tipo]||.2,zp,.5,'shot',0);Object.assign(B,{distTiro:5.2,tipoTiro:'perimetro',crossZ:zp,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false});}
+        if(tipo!=='scivola'&&tipo!=='dietro'&&f===72){k.z=k.vz=0;const zp=davanti.includes(tipo)?.1*verso:1.2*verso;Tiri.launch(c,gx,{sopra:.82,alto:.72,centro:.55,petto:.3}[tipo]||.2,zp,tipo==='alto'?.43:.5,'shot',0);Object.assign(B,{distTiro:5.2,tipoTiro:'perimetro',crossZ:zp,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false});}
+        // (v2.60: «alto» parte a 12 m/s; prima a 10, una palla lenta che il gioco legge come palombella e che ora ha il suo movimento: tests/parate-video-v260.mjs)
         // la palla cade fra lui e la porta: il gioco lo gira verso la porta, poi la raccoglie
         if(tipo==='dietro'&&f>=60&&f<=72){const a=(f-60)/12*Math.PI*verso;k.fx=k.team.dir*Math.cos(a);k.fz=Math.sin(a);if(f===72)R.giveBall(k);}
+        window.__caso=tipo==='alto'&&f>=72&&!k.tentativoPortiere?.bersaglio?.02:null;      // il tiro forte lo legge bene
         window.__passo();H.replay.interrompiReplay();if(f<50)continue;
         if((k.oriz||0)>=.25)nuota=f;      // arrivato a nuoto sulla palla fra lui e la porta: mezzo secondo per rimettersi verso il campo
         if(B.holder===k&&f-nuota>30){const G=k.mesh.g;G.getWorldQuaternion(qb);v.set(1,0,0).applyQuaternion(qb);esito.tiene=Math.min(esito.tiene??1,v.x*k.team.dir/Math.hypot(v.x,v.z));esito.presa=Math.max(esito.presa||0,f>95&&k.ballVistaW?Math.hypot(...K().prese[k.mano==='S'?'S':'D'].getWorldPosition(w).toArray().map((x,i)=>x-k.ballVistaW[i])):0);}
@@ -54,7 +56,7 @@ try{
         w.copy(pos(O.bracD)).sub(pos(O.bracS));if(Math.hypot(w.x,w.z)>.2){const r=Math.atan2(-w.z,w.x),g=girava===null?0:Math.abs(Math.atan2(Math.sin(r-girava),Math.cos(r-girava)))*180/Math.PI;girava=r;if(g>esito.giro){esito.giro=g;esito.quandoGiro=f+' '+s.modo+' '+s.peso.toFixed(2);}}else girava=null;
         // e quanto si spostano testa e piedi rispetto al bacino: dalla parata al nuoto senza passare di colpo da corpo dritto a corpo disteso
         const dal={};for(const o of ['testa','piedeD','piedeS']){dal[o]=pos(O[o]).sub(pos(O.bacino));const L=dalPrima?dal[o].distanceTo(dalPrima[o]):0;if(L>esito.scatto){esito.scatto=L;esito.quandoScatto=f+' '+s.modo+' '+o;}}dalPrima=dal;
-        if(s.peso<1)continue;esito.modi[s.modo]=(esito.modi[s.modo]||0)+1;
+        if(s.peso<1)continue;esito.modi[s.modo]=(esito.modi[s.modo]||0)+1;if(s.modo==='tuffo')esito.clip=s.clip;
         // testa dritta: quanto il suo asse si scosta dalla verticale
         const nodo=n=>s.nodi[D.ossa.indexOf(n)],ruota=n=>{const x=nodo(n);G.getWorldQuaternion(qb).invert();return x.osso.getWorldQuaternion(new q()).premultiply(qb).multiply(qa.copy(x.riposo).invert());};
         if(s.centro===0){const t=ruota('head');v.set(0,1,0).applyQuaternion(t);esito.testa=Math.max(esito.testa,Math.acos(Math.min(1,v.y))*180/Math.PI);}
@@ -71,8 +73,8 @@ try{
           t.invert();
           for(const [x,l] of [['D',1],['S',-1]]){w.copy(pos(O['mano'+x])).sub(pos(O.bracD).add(pos(O.bracS)).multiplyScalar(.5)).applyQuaternion(t);if(w.z*l<.12)esito.schiena=Math.min(esito.schiena,w.x);}}
         // identità con il video quando nessun raccordo è in corso
-        if(s.raccordo===0&&s.modo!=='attesa'){const salto=s.modo!=='scivolata',spec=(s.modo==='alta'?-s.versoTuffo:s.modo==='tuffo'?s.versoTuffo:s.versoScivola)>0,giro=salto?0:s.giroScivola,su=new q().setFromAxisAngle(new V(0,1,0),giro);
-          for(const [nome,lista] of [['gambe',gambe],['busto',s.modo==='alta'&&s.due?['pelvis']:busto]])for(const o of lista){const f0=salto?nome==='gambe'||o==='pelvis'?s.faseGambe:s.faseTuffo:s.faseScivola,vero=leggi(s.modo,f0,D.ossa.indexOf(o),spec).premultiply(su);let mio=ruota(o);
+        if(s.raccordo===0&&s.modo!=='attesa'){const salto=s.modo!=='scivolata',quale=salto?s.clip:s.modo,spec=(!salto?s.versoScivola:['tuffo','bassa'].includes(quale)?s.versoTuffo:-s.versoTuffo)>0,giro=salto?0:s.giroScivola,su=new q().setFromAxisAngle(new V(0,1,0),giro);
+          for(const [nome,lista] of [['gambe',gambe],['busto',busto]])for(const o of lista){const f0=salto?nome==='gambe'||o==='pelvis'?s.faseGambe:s.faseTuffo:s.faseScivola,vero=leggi(quale,f0,D.ossa.indexOf(o),spec).premultiply(su);let mio=ruota(o);
             mio=mio.premultiply(new q().setFromAxisAngle(new V(0,1,0),mioFronte(G)-(salto?s.fronteTuffo:s.fronte)));esito.posa[nome].push(mio.angleTo(vero)*180/Math.PI);}}
         const ora={};for(const o of ['piedeD','piedeS','gambaD','gambaS','testa','bacino','manoD','manoS'])ora[o]=G.worldToLocal(pos(O[o]));
         if(prima)for(const o in ora){const L=ora[o].distanceTo(prima[o]);if(o.startsWith('mano'))esito.saltoMano=Math.max(esito.saltoMano,L);else esito.salto=Math.max(esito.salto,L);}
@@ -94,6 +96,7 @@ try{
     assert.ok(c.scatto<.32,`${chi}: gambe e testa senza scatti (${(c.scatto*100).toFixed(0)} cm in un fotogramma, ${c.quandoScatto})`);
     if(c.tipo==='dietro'){assert.ok(c.tiene!==undefined&&c.presa<.35,`la palla resta in mano (${(c.presa*100).toFixed(0)} cm)`);continue;}
     if(c.tipo!=='petto')assert.ok(c.modi[{scivola:'scivolata',sopra:'alta',centro:'alta'}[c.tipo]||'tuffo']>8,chi+': il movimento del video si vede');
+    if(c.tipo==='alto')assert.equal(c.clip,'tuffo',`${chi}: il tuffo della palla alta`);
     assert.ok(c.testa<2,`${chi}: testa dritta (${c.testa.toFixed(1)}°)`);
     // nella scivolata del video il petto arriva a 80 gradi dal campo (0,17), nel tuffo a 75: mai oltre 84, nemmeno nei raccordi
     assert.ok(c.petto>.1,`${chi}: il petto resta verso il campo (${c.petto.toFixed(2)}, fotogramma ${c.quando})`);
