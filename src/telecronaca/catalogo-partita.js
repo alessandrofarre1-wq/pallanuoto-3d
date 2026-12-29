@@ -11,7 +11,7 @@ export const chiaveRosa = teams => JSON.stringify([
 // Servono subito gli esiti e la partenza, quindi azioni diverse, seconda voce
 // e nomi dei convocati. La coda di quattro richieste vive in audio.prepare().
 const primiEventi = ['period_start', 'goal', 'save', 'shot', 'sprint_won', 'pass', 'player_name',
-  'equalizer', 'lead_change', 'ordinary_foul', 'exclusion', 'historical_note'];
+  'equalizer', 'lead_change', 'ordinary_foul', 'exclusion', 'historical_note', 'crossbar'];
 
 // Il turno indica quale giocatore di movimento coinvolgere per primo fra i
 // titolari convocati. Per i portieri si prende sempre il primo disponibile.

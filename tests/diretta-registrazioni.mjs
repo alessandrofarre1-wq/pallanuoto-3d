@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { applicaCurazione } from '../src/telecronaca/editoriale.js';
+import { applicaCurazione, metadatiEditoriali } from '../src/telecronaca/editoriale.js';
 import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 import { resolvePhrase } from '../src/telecronaca/selettore.js';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
@@ -17,8 +17,21 @@ const bordocampo = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/dire
 const raccordi = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/raccordi218.json', import.meta.url), 'utf8'));
 import { azioniDecisive } from '../src/telecronaca/dati/voci-di-gara.js';
 const {phrases, manifest} = catalogoPartita({diretta,bordovasca,azioni,bordocampo,raccordi,azioniDecisive});
-const abilitate = applicaCurazione(phrases).filter(p => !p.clipId || p.clipId === p.id);
-assert.equal(abilitate.length, diretta.clips.length + bordovasca.clips.length + azioni.clips.length + bordocampo.clips.length + raccordi.clips.length + azioniDecisive.clips.length);
+const registrate = phrases.filter(p => !p.clipId || p.clipId === p.id);
+const abilitate = applicaCurazione(registrate);
+assert.equal(registrate.length, diretta.clips.length + bordovasca.clips.length + azioni.clips.length + bordocampo.clips.length + raccordi.clips.length + azioniDecisive.clips.length);
+const archiviate = registrate.filter(p => !metadatiEditoriali(p).matchEligible);
+assert.equal(archiviate.length, 12);
+assert.ok(archiviate.every(p => p.curazione.editorialReason === 'termine-impreciso-per-la-traversa'));
+const frasiDiBase = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/frasi-audio-v123.json', import.meta.url)));
+const audioDiBase = JSON.parse(readFileSync(new URL('../src/telecronaca/dati/audio-v123.json', import.meta.url)));
+const baseRegistrata = catalogoPartita({ catalog: frasiDiBase, manifest: audioDiBase });
+const inPartita = [...applicaCurazione(baseRegistrata.phrases), ...abilitate];
+const contatti = inPartita.filter(p => p.event === 'crossbar');
+const ribattute = inPartita.filter(p => p.requiredFacts.includes('shot.secondChanceAfterCrossbar'));
+assert.ok(contatti.length >= 23 && ribattute.length >= 9);
+assert.ok([...contatti, ...ribattute].every(p => /\btraversa\b/iu.test(p.text)),
+  'la voce chiama la traversa per nome sul contatto, sulla ribattuta e nel replay');
 assert.ok(azioni.clips.length >= 40);
 const nuove = [...azioni.clips,...bordocampo.clips,...raccordi.clips,...azioniDecisive.clips];
 const azioniIds = new Set(nuove.map(c=>c.id));
@@ -26,15 +39,16 @@ assert.equal(new Set(nuove.map(c=>c.sha256)).size,nuove.length);
 assert.equal(new Set(nuove.map(c=>c.source.requestId)).size,nuove.length);
 assert.deepEqual(new Set(azioni.clips.map(c=>c.voice)),new Set(['Algieba','Orus']));
 assert.equal(new Set(azioni.clips.map(c=>c.sha256)).size,azioni.clips.length);
-assert.equal(new Set(abilitate.map(p=>p.id)).size, abilitate.length);
+assert.equal(new Set(registrate.map(p=>p.id)).size, registrate.length);
 const chiaveVoce = p=>JSON.stringify([p.speaker,p.text.toLocaleLowerCase('it'),p.audioId??null]);
-assert.equal(new Set(abilitate.map(chiaveVoce)).size, abilitate.length);
-for(const p of abilitate) {
+assert.equal(new Set(registrate.map(chiaveVoce)).size, registrate.length);
+for(const p of registrate) {
   const c = manifest.clips.find(c=>c.id===p.id);
   assert.equal(c.voice, p.speaker==='play_by_play' ? 'Algieba' : 'Orus');
   assert.equal(c.text, p.text);
   assert.equal(c.audioId,p.audioId);
-  assert.equal(p.editorialTier, 'preferred');
+  const meta = metadatiEditoriali(p);
+  assert.equal(meta.editorialTier, meta.matchEligible ? 'preferred' : 'archive');
   const bytes = readFileSync(new URL('../public/'+c.url.slice(2), import.meta.url));
   assert.equal(bytes.length,c.bytes);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),c.sha256);
@@ -53,7 +67,7 @@ for(const p of abilitate) {
 }
 const prova = {...diretta, clips:diretta.clips.slice(1)};
 assert.ok(!catalogoPartita({diretta:prova}).phrases.some(p=>p.id===diretta.clips[0].id));
-console.log(abilitate.length+' incisioni controllate su testo, voce, file locale e fatti necessari in partita.');
+console.log(registrate.length+' incisioni controllate su testo, voce, file locale e fatti necessari in partita.');
 
 // Riproduce una chiamata A e lascia alla regia la scelta di B. Si usano le
 // incisioni e le famiglie reali, il timer del manifest e le pause di «Normale».
@@ -141,9 +155,9 @@ console.log(analisi.length+' risposte di Orus verificate dopo la fine reale dell
 // nei sette secondi della moviola standard dopo una chiamata A breve, realmente incisa.
 const dallePartite = abilitate.filter(p => p.id.startsWith('campo218_'));
 const dalReferto = abilitate.filter(p => p.id.startsWith('referto218_'));
-assert.equal(dallePartite.length, 78);
+assert.equal(dallePartite.length, 77);
 assert.equal(dalReferto.length, 22);
-assert.equal(dallePartite.filter(p => p.speaker === 'play_by_play' && p.event !== 'pass').length, 35);
+assert.equal(dallePartite.filter(p => p.speaker === 'play_by_play' && p.event !== 'pass').length, 34);
 // Un fischio semplice, un angolo o un palo hanno già tutti i fatti che li
 // definiscono. Ripetere una guardia di base non dà un vantaggio alla nuova clip.
 const esitiDiBase = new Set(['ordinary_foul','offensive_foul','corner_awarded','post','crossbar',
