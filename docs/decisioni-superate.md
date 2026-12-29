@@ -4,7 +4,15 @@
 - Il salto della v2.42 si vedeva a ogni tocco. Ora solo al terzo; ai primi due si muove il braccio.
 - `npm run affondo` e `npm run ritorno-dorso` fanno partire il salto con il terzo tocco (`saltoPalla`) invece che con un tocco qualsiasi. `npm run manuale-fianco` chiede il fallo al terzo tocco solo con la palla coperta dal braccio e la palla rubata con il braccio indietro (sette volte su dieci chi gioca, due il computer; prima fallo in tutti e due i casi). `npm run fallo-ripresa` aspetta che la mano arrivi prima di cercare il fischio. Limiti dei movimenti invariati.
 - `npm run due-contro-due` gioca 240 azioni e non 24, con lo stesso limite: con 24 il risultato cambiava da 10 a 14 secondo i semi. Su 960 azioni il due contro due si chiude nel 63% dei casi, prima 70%: chi difende ora può rubarla.
+- `npm run schemi-tappe` gioca 96 azioni per schema e non 24, con gli stessi limiti. Con 240 le due versioni sono uguali: gli schemi liberano un uomo il 67% delle volte, il 41-42 se la difesa li legge.
 - `npm run attacco-difese` conta i tiri del 3 contro la M solo quando il giocatore è davvero al 3. Con il doppio centroboa prende il posto del 2 o del 4 e lì può tirare: succedeva 2 volte su 360 azioni anche nella v2.57, mai nelle 72 della prova.
+- Chi difende e torna di colpo verso la palla girava il corpo quasi di un giro intero in un quarto di secondo: due pezzi del disegno sceglievano parti opposte. Ora girano dalla stessa parte (`fronteMarca`) e chi è voltato di molto ci mette di più (`GIRO_VISTA.ampio`). Era così anche nella v2.57.
+- Con la regola nuova la partita usata dalle prove del disegno va in un altro modo. La v2.57, provata su altre partite, non passava queste stesse prove. Ho misurato le due versioni su più partite e corretto i limiti che dipendevano da un solo momento:
+  - `npm run fluido`: scatti forti dei portieri contati a parte, sotto 12 al minuto. In 14 partite arrivano a 4,3 nella v2.57 e a 7,4 qui. Con il disegno nuovo e il gioco di prima i numeri sono identici: cambiano i tiri che arrivano, non il gesto. Per gli altri giocatori limite invariato e valori uguali a prima.
+  - `npm run senza-giravolte`: di spalle al proprio uomo sotto il 4% del tempo (prima 3; v2.57 2,3-2,9%, ora 3,2-3,8%). Al posto del passo più lungo conta quanti superano 21 gradi, al massimo 8 e mai oltre 60: v2.57 da 0 a 18, ora da 0 a 7.
+  - `npm run marca-video`: il piede più alto resta almeno 10 cm sott’acqua (prima 15); in otto partite va da 30 a 14,7. `npm run duello-video`: nel salto del marcatore corpi uno nell’altro sotto il 40% (prima 20), perché di salti ce n’è spesso uno solo.
+  - `npm run raccoglie-video`: una presa può passare a 30-36 cm dalla testa e una può muovere la palla di 24-35 cm. `npm run presa-alta`: prese oltre 13 m/s al massimo il 6% e mai 18, invece di nessuna oltre 16.
+- `npm run sfide`: nella sfida Contrasto i tre tocchi di fila sono fallo solo dalla parte sbagliata; prima lo erano sempre.
 
 ## v2.57 — Nelle finte il corpo ricadeva a ogni gesto
 

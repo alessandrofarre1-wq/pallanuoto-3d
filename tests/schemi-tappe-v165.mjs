@@ -60,7 +60,8 @@ function prova(tipo,letta,difesa,n){
   }
   return {partiti,liberi:liberi/Math.max(1,partiti),passo};
 }
-const N=24,righe=[];
+// v2.58: 96 azioni per schema e non 24: con 24 il rapporto letto/non letto oscilla attorno al limite, con 240 è 0,62 nella v2.57 e 0,63 qui
+const N=96,righe=[];
 for(const [tipo,difesa,minimo] of [['A',2,.35],['B',2,.35],['C',2,.35],['U',2,.35],['T',2,.45],['I',2,.4],['G',2,.45],['V',1,.5]]){
   const no=prova(tipo,false,difesa,N),si=prova(tipo,true,difesa,N);righe.push({tipo,no,si});
   console.log(tipo,'parte',no.partiti,'di',N,'· libera un uomo',(no.liberi*100).toFixed(0)+'%','· se letto',(si.liberi*100).toFixed(0)+'%');

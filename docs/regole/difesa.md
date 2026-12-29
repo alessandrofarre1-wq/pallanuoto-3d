@@ -173,6 +173,7 @@ Prova `npm run ritorno-dorso`.
 ## Chi difende non fa giravolte (v2.46)
 
 Ale il 28/12: la giravolta per non perdere la marcatura non è efficace né bella; al massimo per chi marca il centroboa. Solo disegno (`GIRO_MARCA`, `fronteMarca` in `grafica/pose.js`): il fronte del gioco (`p.fx`, `p.fz`) resta quello, il corpo sceglie da che parte arrivarci.
+Dalla v2.58, mentre il corpo passa al fronte esatto perché la palla è lì vicino, `fronteMarca` gira dalla stessa parte da cui `giroVista` chiude lo scarto (prima uno per parte: quasi un giro intero in ¼ di secondo). Chi è voltato oltre `GIRO_VISTA.ampio` (1,3 rad) ci mette più di 0,3 s, in proporzione.
 
 - **Vicino al suo uomo** (2,2 m, non a nuoto): non gli dà mai le spalle, si ferma al massimo di fianco (105 gradi) e per cambiare lato passa davanti a lui.
 - **Altrove**: ricorda per circa 2 secondi quanto si è già girato e fra le due parti prende quella con cui il giro totale è più piccolo. Tre mezzi giri dalla stessa parte non fanno più un giro intero.

@@ -101,15 +101,16 @@ try{
   await page.evaluate(()=>{ const {fight,teams}=window.M.stato;window.__passi(5);window.__pallanuoto.regole.exclude(fight.def||teams[1].players[1],window.M.stato.ctrl,'prova','centro');window.__passi(2); });
   s=await S();assert.deepEqual([s.esiti,s.ultimoMotivo],[[2,1],'espulsione']);assert.match(s.cronaca,/Espulsione guadagnata/);await prossimo();assert.deepEqual((await S()).espulsi,[0,0]);await esci();
 
-  // --- Contrasto: tocca con calma e non tira; fermo a guardare tira; tre tocchi di fila sono fallo; palla rubata due punti ---
+  // --- Contrasto: tocca con calma e non tira; fermo a guardare tira; il terzo tocco di fila dalla parte sbagliata è fallo; palla rubata due punti ---
   await avvia('contrasto');s=await S();await scatto('contrasto');assert.ok(s.difendi&&!s.palla.nostra&&s.ctrl.nostro&&s.acqua==='2+1p',JSON.stringify(s));
   await page.evaluate(()=>window.__finche(()=>window.__pallanuoto.game.sfida.fase==='esito',400));s=await S();assert.deepEqual([s.esiti,s.ultimoMotivo],[[0],'tiro'],'lasciato solo, tira');
   await prossimo();
   // il difensore resta addosso; un tocco ogni secondo tiene la pressione senza arrivare al terzo in un secondo e mezzo
-  const addosso=ogni=>page.evaluate(ogni=>{ const {game:G,ball:B}=window.__pallanuoto;let n=0;while(G.sfida.fase==='gioco'&&n<1200){ const h=B.holder,c=window.M.stato.ctrl;if(h&&h.team!==c.team){ c.x=h.x+c.team.dir*-.9;c.z=h.z; }
-    window.__tasto('KeyD',n%ogni<3);window.__passi(1);n++; } window.__tasto('KeyD',false);return n; },ogni);
+  const addosso=(ogni,lontano=false)=>page.evaluate(({ogni,lontano})=>{ const {game:G,ball:B}=window.__pallanuoto;let n=0;while(G.sfida.fase==='gioco'&&n<1200){ const h=B.holder,c=window.M.stato.ctrl;if(h&&h.team!==c.team){ c.x=h.x+c.team.dir*-.9;c.z=h.z;
+      if(lontano&&h.ballW){ const l=Math.sign((h.ballW[0]-h.x)*-h.fz+(h.ballW[2]-h.z)*h.fx)||1;c.x=h.x+h.fz*l*.9;c.z=h.z-h.fx*l*.9; } }      // v2.58: dalla parte opposta alla palla
+    window.__tasto('KeyD',n%ogni<3);window.__passi(1);n++; } window.__tasto('KeyD',false);return n; },{ogni,lontano});
   const n=await addosso(58);s=await S();assert.ok(s.esiti[1]>=1&&['fermato','rubata'].includes(s.ultimoMotivo),`${s.ultimoMotivo} dopo ${n/60} s`);
-  await prossimo();await addosso(14);s=await S();assert.deepEqual([s.esiti[2],s.ultimoMotivo],[0,'fallo'],'tre tocchi di fila');
+  await prossimo();await addosso(14,true);s=await S();assert.deepEqual([s.esiti[2],s.ultimoMotivo],[0,'fallo'],'tre tocchi di fila dalla parte sbagliata');
   await prossimo();await dai(0,6);s=await S();assert.deepEqual([s.esiti[3],s.ultimoMotivo],[2,'rubata']);await esci();
 
   // --- Palla a fianco (v1.76): si nuota accanto a chi scende; bordo oro su CONTRASTA e anello sulla palla nel momento giusto, un tocco e la palla si stacca ---

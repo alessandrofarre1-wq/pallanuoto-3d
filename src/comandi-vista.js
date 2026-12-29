@@ -44,7 +44,7 @@ const MOMENTI={
     ['girata',{ tastiera:'Con la palla, spalle alla porta, si gira.', pad:'Con la palla, spalle alla porta, si gira.' }]
   ],
   difesa:[
-    ['contrasta','Due tocchi disturbano chi ha la palla. Al terzo di fila salti: la rubi oppure è fallo.'],
+    ['contrasta','Due tocchi disturbano chi ha la palla. Al terzo salti: la rubi o è fallo.'],
     ['contrasta',{ touch:'Quando il tasto è oro puoi rubare la palla.', tastiera:'Quando l’anello sulla palla è oro puoi rubarla.', pad:'Quando l’anello sulla palla è oro puoi rubarla.' }],
     ['portiere',{ touch:'Esce sulla palla: toccalo quando è oro.', tastiera:'Esce sulla palla: premi quando è oro.', pad:'Esce sulla palla: premi quando è oro.' }],
     ['cambia','Passi al compagno più vicino alla palla.'],
