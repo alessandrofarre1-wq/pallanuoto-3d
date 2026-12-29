@@ -1,5 +1,5 @@
 import * as replay from './replay.js';
-import { aggiornaScenaSonora, sospendiScenaSonora, apriAudioTV, getAudioContext, initAudio } from './audio.js';
+import { aggiornaScenaSonora, sospendiScenaSonora } from './audio.js';
 import { collegaVoceIntervallo } from './telecronaca/voce-intervallo.js';
 import { installaTelecronaca } from './telecronaca/avvio.js';
 import './telecronaca/stile.css';
@@ -54,7 +54,6 @@ import { allPlayers, ball, ctrl, fight, game, setCtrl, teams } from './stato.js'
 import {ambientePronto,diagnosiAmbiente,preparaAmbienteAnimato} from './grafica/ambiente-animato.js';
 
 import { qualitaVisiva } from './grafica/qualita.js';
-import { avviaFotogrammiTV, preparaFotogrammaTV } from './tv/cadenza.js';
 import { raggioAnello, statoArcade } from './rigore-arcade.js';
 import { RIGORE_ARCADE } from './taratura.js';
 preparaAmbienteAnimato(scene,PZ).catch(e=>console.error('Ambiente animato',e));
@@ -71,26 +70,23 @@ const verticale=()=>innerHeight>innerWidth, menuEl=document.getElementById('menu
 // v1.52: il menu ha un fondo opaco; nella home e nella pausa la piscina dietro si disegna solo all'apertura e quando cambiano qualità,
 // risoluzione, piscina o misure dello schermo. Ridisegnarla a ogni fotogramma non si vedeva e sul telefono rubava tempo allo
 // scorrimento delle schermate.
-let firmaDietroMenu='', tempoPregara=0;
+let firmaDietroMenu='';
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sospendiScenaSonora();});
 window.addEventListener('pagehide',sospendiScenaSonora);
 function loop(now){
-  input.comandiTV?.fotogramma();
   const frameMs=now-last;
   const raw=Math.min(0.1,frameMs/1000); last=now;
   const inPartita=menuEl.style.display==='none'||!!replay.statoReplay()||highlightsAttivi();
   document.body.classList.toggle('gioco',inPartita);
   if(pregaraAttivo()){
     if(document.hidden||verticale()){
-      sospendiScenaSonora(); sospendiPregara(); tempoPregara=0;
+      sospendiScenaSonora(); sospendiPregara();
     }else{
       aggiornaScenaSonora('pregara',impiantoAttuale(),ball,camera.matrixWorld.elements);
-      tempoPregara+=raw;
-      if(preparaFotogrammaTV(now)){ aggiornaPregara(tempoPregara); tempoPregara=0; }
+      aggiornaPregara(raw);
     }
     requestAnimationFrame(loop); return;
   }
-  tempoPregara=0;
   if(verticale()&&inPartita){ sospendiScenaSonora(); replay.interrompiReplay(); chiudiHighlights(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
   // v1.56: la partita corre a SPEED; dal gol alla fine del replay (esultanza, moviola, panchina) il tempo resta quello vero.
   // window.__ritmo serve solo alle prove che contano i fotogrammi a passi di 1/60 di secondo di gioco.
@@ -149,9 +145,6 @@ const telecronaca = installaTelecronaca({
 });
 collegaPregara(telecronaca,input.resetInput);
 collegaVoceIntervallo(telecronaca?.catturaVoceInOnda, telecronaca?.voceHighlightInCorso);
-window.__pallanuoto.avviaFotogrammiTV = avviaFotogrammiTV;
-window.__pallanuoto.apriAudioTV = apriAudioTV;
-window.__pallanuoto.audioTVLocale = { contesto:getAudioContext, attiva:initAudio };
 window.__pallanuoto.pregara = { stato: statoPregara, salta: chiudiPregara };
 if (telecronaca) window.__pallanuoto.telecronaca = telecronaca;
 requestAnimationFrame(loop);

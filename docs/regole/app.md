@@ -3,14 +3,9 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
-## Giocare sulla TV
+## Apertura del gioco
 
-Apri WATERPOLO 7 nel browser della TV. Da **Gioca sulla TV**, inquadra il QR con il telefono oppure apri la stessa voce sul telefono e inserisci gli otto caratteri. Il codice vale per la pagina aperta sulla TV e accetta un telefono alla volta.
-Lascia **Telefono (consigliata)** per disegnare la partita sul telefono. La TV riceve la diretta con audio e tabellone. Puoi usare i comandi touch oppure associare un gamepad al telefono. Nei menu, la croce e la levetta spostano la scelta visibile sulla TV. Le frecce indicano le voci raggiungibili dal punto selezionato.
-Su un televisore con prestazioni adeguate puoi scegliere **Televisore** prima di collegare il telefono per eseguire il motore 3D sul televisore. Con un gamepad associato direttamente alla TV puoi anche scegliere **Gioca solo con il gamepad della TV**.
-I due browser devono poter raggiungere via Internet il servizio di abbinamento PeerJS. È preferibile usare lo stesso Wi-Fi. Per ospitare il servizio su un proprio PeerServer, impostare `VITE_TV_SEGNALE` al suo indirizzo HTTPS durante la build. WebRTC riceve il video del canvas e il mix della partita, senza accesso a videocamera e microfono.
-
-Durante la diretta il telefono disegna la vasca fino a 30 volte al secondo e continua a leggere il gamepad a ogni aggiornamento dello schermo. La TV può mostrare i dati del collegamento. Il mittente usa i tempi di codifica, l’attesa di invio, il ritorno della rete e i ritardi del decoder per regolare il formato video. Il ricevitore chiede al browser una coda breve e, se possibile, mantiene acceso lo schermo. In modalità 3D locale il dettaglio automatico parte al massimo da 720p e adatta il disegno al tempo impiegato. [Misure della diretta](../verifiche/v239/sonda-diretta.md)
+La home apre la partita sul dispositivo in uso. L’indirizzo storico `tv.html`, anche con il codice in coda di un vecchio QR, apre la home nella stessa cartella di installazione.
 
 ## Avviso di installazione e Crediti dalla v2.16
 

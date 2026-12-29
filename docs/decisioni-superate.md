@@ -1,3 +1,7 @@
+## v2.52 — Collegamento fra televisore e telefono
+
+Il browser del televisore proponeva l’abbinamento tramite QR. Il telefono poteva inviare i comandi oppure elaborare la partita e trasmettere il video. La fluidità e il ritardo segnalati da Ale hanno portato al ritiro di questa modalità. La pagina TV salvata e i QR già distribuiti aprono la home locale.
+
 ## v2.49 — Quando la seconda voce può finire il racconto
 
 La proposta storica durava 1,1 secondi, meno della pausa fra i due cronisti. Bastava un passaggio a cancellarla. Ora un racconto può attendere 3,2 secondi se il possesso rimane tranquillo. Quando è già in voce, un tiro ordinario o una parata gli lasciano la parola. Gol e rigori conservano la precedenza.

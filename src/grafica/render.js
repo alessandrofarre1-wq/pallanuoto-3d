@@ -1,4 +1,3 @@
-import { preparaFotogrammaTV, fotogrammaDisegnatoTV } from '../tv/cadenza.js';
 import { presentaReplay, registraDirettaReplay } from '../replay-regia.js';
 import { trattieniMondoReplay } from '../replay.js';
 import { highlightsAttivi } from '../highlights.js';
@@ -54,7 +53,6 @@ const fasciaTouch=TOUCH?misuraComandiDiretta():null;
 const spazioTouch={arretra:0,abbassa:0};
 // Il replay applica camera e pose prima di invocare questa callback, anche
 // nel primo fotogramma. Il budget va calcolato sulla scena che verrà disegnata.
-let oraDisegno=0;
 function disegnaScena(){
   // v1.15: nelle partite simulate senza immagine (window.__pallanuoto.senzaDisegno, come senzaCorpi) si salta la preparazione che
   // serve solo al disegno: dettaglio di palla e arbitro, limiti dei giocatori e budget del pubblico (stimacostoScena), il 60% del
@@ -62,7 +60,6 @@ function disegnaScena(){
   if(window.__pallanuoto?.senzaDisegno){ renderer.render(scene,camera); return; }
   // Le pose, la fisica e i replay hanno già ricevuto il passo corrente.
   // Un menu fermo deve poter pubblicare anche il suo unico fotogramma.
-  if(!preparaFotogrammaTV(oraDisegno,game.state==='menu'||game.state==='paused'))return false;
   const altezza=renderer.domElement.clientHeight||innerHeight;
   aggiornaDettaglioPalla(ball3d,camera,altezza);
   preparaArbitro(camera,altezza);
@@ -71,10 +68,8 @@ function disegnaScena(){
   aggiornaOmbreAcqua(allPlayers,comparsePerReplay);
   preparaPubblico(camera,altezza,stimacostoScena(scene,camera,{altezzaCSS:altezza}));
   renderer.render(scene,camera);
-  fotogrammaDisegnatoTV();
 }
 export function render(dt,now){
-  oraDisegno=now;
   if(trattieniMondoReplay()){
     renderer.info.reset();
     if(presentaReplay(disegnaScena,now)) return;

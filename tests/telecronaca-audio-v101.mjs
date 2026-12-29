@@ -254,13 +254,6 @@ await prova('mixer reale: campioni locali, segnali ufficiali diretti, effetti de
     mixer.duckDecorative(true);
     const master=mixer.uscitaAudio();
     assert.deepEqual(master.connections,[destination]);assert.deepEqual(bus.connections,[master]);assert.equal(bus.gain.value,.48);
-    const tvA=mixer.apriAudioTV(),tvB=mixer.apriAudioTV();
-    assert.equal(contexts,1);assert.equal(master.connections.length,2);
-    assert.ok(!master.connections.includes(destination),'con la TV il telefono resta silenzioso');
-    tvA.chiudi();tvA.chiudi();
-    assert.ok(!tvA.traccia.pronta&&tvB.traccia.pronta);assert.equal(master.connections.length,1);
-    tvB.chiudi();assert.ok(!tvB.traccia.pronta);
-    assert.deepEqual(master.connections,[destination],'dopo l’ultima TV si torna agli altoparlanti del gioco');
     assert.deepEqual([.18,.35,.6].map(l=>file(suono(()=>mixer.whistle(l))[0])),['fischio-corto','fischio','fischio-lungo']);
     const contro=suono(()=>mixer.fischioControfallo());
     assert.deepEqual(contro.map(file),['fischio-corto','fischio'],'controfallo: due fischi');

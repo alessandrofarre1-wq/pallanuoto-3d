@@ -1,4 +1,3 @@
-import { fotogrammaDisegnatoTV } from '../tv/cadenza.js';
 import { coloriCorpoSquadra } from './colori-corpo-squadra.js';
 import { scalaStatura } from '../aspetto.js';
 import * as THREE from 'three';
@@ -337,7 +336,7 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   }
   regia.ultimoFrame=secondi;
   preparaTribunaPregara(camera,h,costo,dt,cambio&&(fase==='tribuna'||fase==='presentazione'),seduti);
-  renderer.info.reset();renderer.render(scene,camera);fotogrammaDisegnatoTV();regia.ultimaFase=fase;
+  renderer.info.reset();renderer.render(scene,camera);regia.ultimaFase=fase;
   return renderer.domElement;
 }
 export function chiudiScenaPregara(){

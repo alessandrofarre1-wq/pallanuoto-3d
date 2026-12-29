@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.52 — Gioco e comandi sullo stesso dispositivo](versioni/v252-ritiro-tv.md).
 - [v2.51 — Il primo racconto per altri 56 giocatori](versioni/v251-prima-voce.md).
 - [v2.50 — Le voci dei protagonisti nei precedenti di club e nazionali](versioni/v250-voci-dai-campi.md).
 - [v2.49 — I racconti dei giocatori in prepartita e in diretta](versioni/v249-racconti-in-diretta.md).
