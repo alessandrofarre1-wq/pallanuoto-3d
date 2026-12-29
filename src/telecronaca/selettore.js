@@ -11,13 +11,10 @@ const momentiDecisivi = new Set(['shot', 'goal', 'save', 'block', 'post', 'cross
   'exclusion', 'simultaneous_exclusions', 'second_personal_foul', 'third_personal_foul', 'player_returned',
   'penalty_awarded', 'penalty_goal', 'penalty_saved', 'shootout_goal', 'shootout_save', 'shot_wide']);
 
-// Il palo e la traversa condividono la stessa lettura «legno». Un cognome
-// appena sentito su uno dei due lascia spazio alla descrizione del successivo.
 function famigliaEsitoNominale(type) {
   if (isGoalEvent({ type })) return 'goal';
-  if (['post', 'crossbar'].includes(type)) return 'legno';
   if (['exclusion', 'second_personal_foul'].includes(type)) return 'exclusion';
-  if (['shot_wide', 'save', 'penalty_saved', 'shootout_save'].includes(type)) return type;
+  if (['post', 'shot_wide', 'save', 'penalty_saved', 'shootout_save'].includes(type)) return type;
   return null;
 }
 

@@ -7,6 +7,8 @@ direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora 
 
 Nella [v2.57](docs/versioni/v257-finte-computer.md) chi finta non sale e ricade più a ogni gesto: il corpo resta alto per tutta la serie (6-10 cm di su e giù, prima 18-22) e a fine finta il braccio del computer non scatta più. Solo disegno, partita identica (`grafica/corpo-finta.js`, `CORPO_FINTA`, `npm run finte-corpo`).
 
+Nella [v2.56](docs/versioni/v256-traversa.md) il cronista chiama la traversa per nome in diretta e nei replay.
+
 Nella [v2.55](docs/versioni/v255-fallo-semplice.md) il cronista può annunciare un fallo semplice dopo la fine della battuta precedente finché il giocatore ha ancora il tiro libero da eseguire.
 
 Nella [v2.53](docs/versioni/v253-riscaldamento-di-squadra.md) il prepartita inquadra separatamente i palleggi e la conclusione in elevazione. Il pallone parte dalla mano del tiratore e colpisce l’incrocio prima di entrare in rete.
@@ -388,6 +390,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   senza nomi di città. Vasca, arena, pubblico e acqua restano; cambiano dintorni (un oggetto, stesso materiale), luci, luce riflessa,
   foschia, cielo nell’acqua, seggiolini e cartelloni. Si monta alla partenza; «Sul mare» è identico a prima. Da fuori le sale si aprono.
 ### Telecronaca (`docs/regole/telecronaca.md`)
+- Quando il tiro tocca il lato orizzontale della porta la voce dice «traversa». Può poi aggiungere il nome verificato del tiratore.
 - Algieba/Orus: archivio2.300frasi+477nomi conservato; nessuna nuova produzione v124. Curazione separata per ID: qualità editoriale distinta da numero di registrazioni. Opzioni/flag invariati, nessuna AI in partita.
 - Regia v124: esiti chiari, passaggi/nomi con cadenza comune, nomi globali12s; urgenze fuori dal callback fisico, clip breve pronta per il tiro; analisi utile e nuova nella stessa catena entro il replay. Fatti/ID/RNG privato invariati.
 - Effetti (v1.66): solo registrazioni libere in `public/audio/effetti`, nessun suono costruito; fischi e tromba non si abbassano sotto le voci. Finale in bilico (v1.68): tifo a ondate e frasi `late_game` per prime.
