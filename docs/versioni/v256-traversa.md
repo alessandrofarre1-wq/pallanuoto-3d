@@ -5,4 +5,5 @@ Se il tiratore è identificato, il suo cognome può seguire la chiamata. Il moto
 Le 11 perifrasi sul contatto e la battuta «Ritira dopo il legno!» sono uscite dalla rotazione. Le 854 incisioni nominali sul legno restano disponibili per il palo verticale.
 In una nuova installazione «Traversa!» entra nei primi 30 download verificati per Italia–Ungheria e Pro Recco–Brescia.
 In Chromium il tiro controllato di Bruni colpisce la traversa. La voce incisa si sente per intero nel mix con il rumore dell’urto e il pubblico. [Ascolta il tiro di Bruni](../verifiche/v256/traversa-in-partita.mp3)
+In un altro tiro di Bruni la regia concatena le due registrazioni. Nel primo tempo, con 2′02″ sul cronometro, si sente «Va a battere sulla traversa! Bruni!». [Ascolta la chiamata con il nome](../verifiche/v256/traversa-con-bruni.mp3)
 Integrazione prevista dopo la #236 (v2.55).
