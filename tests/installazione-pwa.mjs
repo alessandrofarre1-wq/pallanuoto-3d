@@ -11,10 +11,11 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 if(!process.argv.includes('--no-build'))await build({root,logLevel:'warn'});
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errori=[],rapporti=[];
+// Queste pagine verificano l’installazione con il movimento ridotto; il primo film e l’avviso insieme sono coperti da apertura.mjs.
 // Su Chromium senza GPU il caricamento iniziale della home comprende il primo disegno della vasca.
 const attendiHome = pagina => pagina.locator('#vHome.on [data-va=squadre]').waitFor({timeout:120000});
 async function verificaIngressoTV(browser,url) {
-  const tv=await browser.newPage({viewport:{width:844,height:390},userAgent:'Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36'});
+  const tv=await browser.newPage({reducedMotion:'reduce',viewport:{width:844,height:390},userAgent:'Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36'});
   try {
     // Questa prova osserva solo la navigazione: evita di avviare il disegno continuo della vasca.
     await tv.addInitScript(()=>{window.requestAnimationFrame=()=>1;});
@@ -34,7 +35,7 @@ try{
     const server=await preview({root,base,logLevel:'warn',preview:{host:'127.0.0.1',port:0}});
     try{
       const android=base==='/pallanuoto-3d/';
-      const pg=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true,
+      const pg=await browser.newPage({reducedMotion:'reduce',viewport:{width:844,height:390},hasTouch:true,isMobile:true,
         ...(android && {userAgent:'Mozilla/5.0 (Linux; Android 13; SM-T970) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'})});
       pg.on('pageerror',e=>errori.push(e.message));
       // Il controllo dell'installazione non deve far avanzare una partita.
@@ -126,7 +127,7 @@ try{
   const server=await preview({root,logLevel:'warn',preview:{host:'127.0.0.1',port:0}});
   try{
     for(const modo of ['android','ios']){
-      const pg=await browser.newPage({viewport:{width:667,height:375},hasTouch:true,isMobile:true});
+      const pg=await browser.newPage({reducedMotion:'reduce',viewport:{width:667,height:375},hasTouch:true,isMobile:true});
       await pg.addInitScript(modo=>{
         const nativa=window.matchMedia.bind(window);
         window.matchMedia=q=>q==='(display-mode: standalone)'?{matches:true,addEventListener(){},removeEventListener(){}}:nativa(q);

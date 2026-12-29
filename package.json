@@ -267,6 +267,7 @@
     "schemi-parita": "node tests/schemi-parita-v128.mjs",
     "gioco-tattico": "node tests/gioco-tattico-v106.mjs",
     "installazione": "node tests/installazione-pwa.mjs",
+    "apertura": "node tests/apertura.mjs",
     "icone-pwa": "node strumenti/icone-pwa.mjs",
     "tattica-campo": "node tests/tattica-campo-v117.mjs",
     "telecronaca-repertorio": "node tests/telecronaca-repertorio-v122.mjs",

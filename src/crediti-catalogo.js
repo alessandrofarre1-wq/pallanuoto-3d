@@ -56,6 +56,25 @@ const produzione = [
     ],
   },
   {
+    titolo: 'Film di apertura',
+    voci: [
+      voce('Google · Nano Banana 3', 'Nano Banana 3 su fal.ai ha realizzato i fotogrammi di riferimento e la baia mediterranea al tramonto visibile dalle due porte.',
+        fonte('Nano Banana 3 · Modifica delle immagini', 'https://fal.ai/models/google/nano-banana-3/edit'),
+        fonte('Nano Banana 3 · Panorama della baia', 'https://fal.ai/models/google/nano-banana-3')),
+      voce('Alibaba · Happy-Wan Prime', 'Happy-Wan Prime ha animato su fal.ai le sequenze in vasca, compresi l’anticipo alla boa, la controfuga, i gesti del portiere e il moto dell’acqua in piscina e nella baia.',
+        fonte('Happy-Wan Prime · Dall’immagine al video', 'https://fal.ai/models/alibaba/happy-wan/prime/image-to-video')),
+      voce('MiniMax · H3 Max', 'H3 Max su fal.ai ha animato la risposta del portiere al tiro, l’arbitro, il personale a bordo vasca e gli spettatori della prima inquadratura.',
+        fonte('H3 Max · Dall’immagine al video', 'https://fal.ai/models/minimax/h3-max/image-to-video')),
+      voce('ByteDance · Seedance', 'Seedance ha animato su fal.ai i gesti del pubblico della tribuna laterale, a partire dalla fotografia della vasca.',
+        fonte('Seedance 2.5 · Dall’immagine al video', 'https://fal.ai/models/bytedance/seedance-2.5/us/image-to-video')),
+      voce('Flusso · Marchio di WATERPOLO 7', 'Il cartello finale riprende il marchio scelto per la home. Il suo adattamento cinematografico è stato realizzato su fal.ai.',
+        documento('Marchio originale usato nella home', 'src/immagini/logo-flusso.svg')),
+      voce('Sound · Colonna sonora', 'La registrazione rock originale, realizzata con Sound, accompagna l’azione e dà il ritmo alle lettere del titolo.'),
+      voce('Effetti del gioco', 'Le bracciate, i battimani, l’incitamento, il boato sul gol e il colpo sul telaio provengono dagli effetti della partita.',
+        fonte('Registrazioni e licenze degli effetti', './audio/effetti/LICENZA.txt')),
+    ],
+  },
+  {
     titolo: 'Voci e suoni',
     voci: [
       voce('Algieba e Orus · Telecronaca italiana', 'Algieba racconta l’azione e Orus la commenta dal punto di vista tecnico. Le due voci scelte da Ale sono state registrate con Google Gemini TTS tramite fal.ai.',

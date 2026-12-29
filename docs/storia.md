@@ -14,6 +14,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 - [v2.57 — Nelle finte il corpo resta alto e il braccio non scatta](versioni/v257-finte-computer.md).
 - [v2.56 — La traversa in telecronaca](versioni/v256-traversa.md).
 - [v2.55 — La voce sul fallo semplice](versioni/v255-fallo-semplice.md).
+- [v2.54 — Il film di apertura di WATERPOLO 7](versioni/v254-film-di-apertura.md).
 - [v2.53 — Il riscaldamento delle squadre](versioni/v253-riscaldamento-di-squadra.md).
 - [v2.52 — Gioco e comandi sullo stesso dispositivo](versioni/v252-ritiro-tv.md).
 - [v2.51 — Il primo racconto per altri 56 giocatori](versioni/v251-prima-voce.md).

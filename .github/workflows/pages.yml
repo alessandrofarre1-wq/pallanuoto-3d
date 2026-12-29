@@ -345,6 +345,7 @@ jobs:
           browser: true
           dist: true
       - run: npm run installazione -- --no-build
+      - run: npm run apertura -- --no-build
       - run: npm run tornei-menu -- --no-build
       - run: npm run carriera-menu -- --no-build
       - run: npm run club-menu -- --no-build
