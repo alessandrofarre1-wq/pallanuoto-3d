@@ -49,11 +49,11 @@ function sciogliSpalla(J,lato,fase){
 function posaSulBordo(p,t){
   const fase=t*(5.28+.13*((p.i*3+p.team.idx)%5))+p.i*2.39996+p.team.idx*.91;
   const skip=p.gesto==='ginocchia'?1:0;
-  const busto=.045*Math.sin(fase)*skip;
-  const giro=p.gesto==='torsione'?.47*Math.sin(t*2.35+p.i):0;
+  const busto=.035*Math.cos(2*fase)*skip;
+  const giro=p.gesto==='torsione'?.56*Math.sin(t*(1.9+.08*(p.i%3))+p.i):0;
   const saluta=p.gesto==='saluto',respira=saluta?.011*Math.sin(t*2.7+p.i):0;
-  const J={hip:[-busto,-.52,0],chest:[0,respira,0],head:[.02,.20,0],oriz:1,angoloTuffo:1e-8,
-    testaGiro:saluta?.17*Math.sin(.85*t+p.i*2):0};
+  const J={hip:[-busto,-.52,.04*Math.sin(fase)*skip],chest:[.025*skip,respira,0],head:[.02,.20,0],oriz:1,angoloTuffo:1e-8,
+    testaGiro:saluta?.17*Math.sin(.85*t+p.i*2):-.38*giro};
   for(const lato of [1,-1]){
     const n=lato>0?'R':'L',a=fase+(lato>0?0:Math.PI),s=Math.sin(a), solleva=Math.max(0,s);
     J['s'+n]=[lato*.20*Math.sin(giro),0,lato*.20*Math.cos(giro)];
@@ -63,7 +63,13 @@ function posaSulBordo(p,t){
     if(skip)J['punta'+n]=.42*solleva;
     if(p.gesto==='spalle'){
       sciogliSpalla(J,lato,t*(2.04+.18*Math.cos(p.i))+p.i*2.40+(lato<0?Math.PI:0));
-    }else if(p.gesto==='torsione')braccio(J,lato,.31,.05+.08*Math.cos(t*2.35+p.i),.09,[.2,-.8,.1]);
+    }else if(p.gesto==='torsione'){
+      // Mani davanti alle clavicole: seguono lo sterno, mentre i piedi restano appoggiati.
+      braccio(J,lato,.24*Math.cos(giro)-lato*.09*Math.sin(giro),.02,.01-lato*.20*Math.sin(giro),[.25,-.28,-.85],[-.18,-.68,.7]);
+    }else if(skip){
+      // Il braccio opposto al ginocchio sale davanti al petto, l'altro torna al fianco.
+      braccio(J,lato,.16-.17*s,-.30-.10*s,.11,[.20,-.26,-.86],[-.38,-.88,.20]);
+    }
     else if(saluta&&p.i%3===0&&lato===(p.mano==='S'?-1:1))salutaIlPubblico(J,p,lato);
     else if(saluta&&p.i%3===1&&lato===-1)braccio(J,lato,.16,-.37,-.07,[.12,-.15,-1]);
     else if(saluta&&p.i%3===2&&lato===1)braccio(J,lato,.21,-.37+.20*p.saluto,-.11,[.1,-.28,-1]);
@@ -134,6 +140,15 @@ export function animaFigurante(p,t,dt){
       const quota=p.isGK?.45:.29,altezza=p.isGK?.20*u:0;
       braccio(J,lato,(prima[0]-s[0])*(1-u)+.28*u,(prima[1]-s[1])*(1-u)+quota*u,lato*(prima[2]-s[2])*(1-u)+.22*u,[.9,.26,.1]);
       R.g.position.y+=altezza;
+    }
+    if(p.attesaTiro>0){
+      // Aumenta la superficie coperta al culmine della carica, con i gomiti ancora piegati.
+      for(const lato of [-1,1]){
+        const n=lato>0?'R':'L',s=J['s'+n],h=J['h'+n],u=p.attesaTiro;
+        braccio(J,lato,(h[0]-s[0])*(1-u)+.16*u,(h[1]-s[1])*(1-u)+.13*u,
+          lato*(h[2]-s[2])*(1-u)+.39*u,[.9,.05,.22],[-.14,-.38,.8]);
+      }
+      R.g.position.y+=.08*p.attesaTiro;
     }
     if(p.tuffoSulTiro>0){
       const u=p.tuffoSulTiro,lato=p.team.dir>0?-1:1,n=lato>0?'R':'L';

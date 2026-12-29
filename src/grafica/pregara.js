@@ -2,6 +2,7 @@ import { coloriCorpoSquadra } from './colori-corpo-squadra.js';
 import { scalaStatura } from '../aspetto.js';
 import * as THREE from 'three';
 import { VIS } from '../scala-grafica.js';
+import { G } from '../costanti.js';
 import { quotaBordo, SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
 import { acquaInquadrata, urtoLegno } from '../audio.js';
 import { aggiornaColori, attaccaCorpo } from './corpo.js';
@@ -242,18 +243,15 @@ function centroMano(p,mano,destinazione){
 function disegnaPalloni(scambi){
   const lotto=attrezzatura.palloni;
   for(let i=0;i<scambi.length;i++){
-    const {da,aChi,numero,volo,inPorta,gol}=scambi[i],mano=p=>p.mano==='S'?'S':'D';
+    const {da,aChi,numero,volo,gol,eta,durataVolo}=scambi[i],mano=p=>p.mano==='S'?'S':'D';
     centroMano(da,mano(da),partenza);
     let voloPrima=regia.voli.get(i);
     if(!voloPrima||voloPrima.numero!==numero){voloPrima={numero,partenza:partenza.clone()};regia.voli.set(i,voloPrima);}
-    if(volo<=0)voloPrima.partenza.copy(partenza);
+    // Interpola la presa all'istante del rilascio anche sui telefoni a 30 Hz.
+    if(eta<=0)voloPrima.partenza.copy(partenza);
+    else if(voloPrima.eta<=0)voloPrima.partenza.lerp(partenza,-voloPrima.eta/(eta-voloPrima.eta));
     if(gol){
-      if(gol.eta>0&&voloPrima.eta<=0){
-        const u=-voloPrima.eta/(gol.eta-voloPrima.eta);
-        voloPrima.partenza.lerp(partenza,u);
-      }
       if(voloPrima.eta<GOL_PREGARA.contatto && gol.eta>=GOL_PREGARA.contatto)urtoLegno(14,'traversa');
-      voloPrima.eta=gol.eta;
       const pelo=quotaSuperficie(gol.verso*(GOL_PREGARA.lineaPorta+GOL_PREGARA.ricaduta),GOL_PREGARA.latoAcqua)+quotaGalleggiamentoVistaPalla;
       traiettoriaGolPregara(partenza,voloPrima.partenza,gol.verso,gol.eta,pelo);
       const etaOnda=(gol.eta-GOL_PREGARA.acqua)/.58;
@@ -264,8 +262,9 @@ function disegnaPalloni(scambi){
     }else{
       centroMano(aChi,aChi.direzioneRicezione&&volo>0?(aChi.direzioneRicezione>0?'D':'S'):mano(aChi),arrivo);
       partenza.copy(voloPrima.partenza).lerp(arrivo,volo);
-      partenza.y+=(inPorta?.23:.67)*4*volo*(1-volo);
+      partenza.y+=.5*G*durataVolo*durataVolo*volo*(1-volo);
     }
+    voloPrima.eta=eta;
     const pelo=quotaSuperficie(partenza.x,partenza.z)+quotaGalleggiamentoVistaPalla;
     istanza(lotto,partenza.x,Math.max(pelo,partenza.y),partenza.z,1,1,volo*6.4+numero);
   }

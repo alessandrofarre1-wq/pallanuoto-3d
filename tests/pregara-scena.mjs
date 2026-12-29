@@ -294,11 +294,24 @@ for(const formato of [4/3,19.5/9]){
   }
   for(const dir of [1,-1]){
     const gruppo=preparaFiguranti({...casa,dir});
+    let ultimo,rilasci=0;
+    for(let i=0;i<5*60;i++){
+      const sec=i/60;
+      for(const p of gruppo)posizionaPregara(p,'acqua',sec/11,sec+19);
+      const passaggio=preparaScambi([gruppo],sec)[0];
+      if(passaggio.volo>0 && ultimo?.volo===0)rilasci++;
+      ultimo=passaggio;
+    }
+    assert.ok(rilasci>=4,'La prima inquadratura comprende almeno quattro passaggi visibili');
     for(const t of [.2,2.4,4.9]){
       inquadraPregara(camera,'acqua',t/11,false,undefined,dir);
       for(const p of gruppo.eserciziAcqua.passaggi){
         posizionaPregara(p,'acqua',t/11,19+t);
         assert.ok(dentro(p.x,.82,p.z,.86),'Sono visibili tutte le ricezioni del gruppo di palleggio');
+      }
+      for(const p of [...gruppo.eserciziAcqua.arco,gruppo.eserciziAcqua.portiere]){
+        posizionaPregara(p,'acqua',t/11,19+t);
+        assert.ok(!dentro(p.x,.73,p.z,.86),'La ripresa del palleggio distingue il gruppo dal semicerchio al tiro');
       }
     }
     for(const t of [6.6,7.94,8.22,8.64]){
