@@ -4,6 +4,10 @@
 - `npm run finta-fluida` ammette all’avvio uno scatto della mano fino a una volta e mezza quello delle finte seguenti, con un minimo di 0,15 rad. Quelle finte ora sono più morbide (picco fino a 0,08 rad, prima 0,17) e il limite si stringeva da solo, mentre l’avvio è rimasto uguale (0,195 rad, prima 0,196). Il minimo della mano è ora 0,20 rad. Prima il limite applicato era 0,26 in tutte le scene. Braccio e avambraccio restano a 0,15.
 - `npm run tiro-caricato` legge il giro della spalla quando il gomito è piegato di almeno 32° (prima 30). Nel primo fotogramma del tiro dopo le finte il gomito passa da 29,8° a 30,3° con il braccio nella stessa posizione, e la lettura si accendeva. Con la soglia a 29° la stessa lettura compare anche nella v2.53, quindi il gesto non è peggiorato. Limiti invariati.
 
+## v2.55 — Pausa vocale prima del fallo semplice
+
+Prima un fallo semplice attendeva tutta la pausa della frequenza selezionata anche quando restava da battere lo stesso tiro libero. Ora, terminata la voce precedente, il cronista può prendere la parola dopo 250 ms mentre la battuta è ancora disponibile. [Rapporto della versione](versioni/v255-fallo-semplice.md)
+
 ## v2.52 — Collegamento fra televisore e telefono
 
 Il browser del televisore proponeva l’abbinamento tramite QR. Il telefono poteva inviare i comandi oppure elaborare la partita e trasmettere il video. La fluidità e il ritardo segnalati da Ale hanno portato al ritiro di questa modalità. La pagina TV salvata e i QR già distribuiti aprono la home locale.

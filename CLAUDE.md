@@ -7,6 +7,8 @@ direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora 
 
 Nella [v2.57](docs/versioni/v257-finte-computer.md) chi finta non sale e ricade più a ogni gesto: il corpo resta alto per tutta la serie (6-10 cm di su e giù, prima 18-22) e a fine finta il braccio del computer non scatta più. Solo disegno, partita identica (`grafica/corpo-finta.js`, `CORPO_FINTA`, `npm run finte-corpo`).
 
+Nella [v2.55](docs/versioni/v255-fallo-semplice.md) il cronista può annunciare un fallo semplice dopo la fine della battuta precedente finché il giocatore ha ancora il tiro libero da eseguire.
+
 Nella [v2.53](docs/versioni/v253-riscaldamento-di-squadra.md) il prepartita inquadra separatamente i palleggi e la conclusione in elevazione. Il pallone parte dalla mano del tiratore e colpisce l’incrocio prima di entrare in rete.
 
 Nella [v2.52](docs/versioni/v252-ritiro-tv.md) il gioco si avvia sul dispositivo a cui sono collegati i comandi. I vecchi QR per la TV portano alla home.
@@ -245,6 +247,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   10 righe** (richiesta, cosa cambia, numeri, verifiche, non fatto), usato come descrizione della PR; una riga con il link in cima
   a «Versioni dopo il riordino» in `docs/storia.md`; regole toccate aggiornate qui (sintesi) e in `docs/regole/` (completo); ogni
   decisione cambiata nella PR e in `docs/decisioni-superate.md`.
+- Ogni PR deve avere `main` come base. Se dipende da un’altra PR, indicare nella descrizione il suo numero e l’ordine di integrazione.
 - **Prove**: in locale solo `npm run lint` e le prove legate ai file modificati (un `npm run build`, poi `-- --no-build`; i passi
   sono in `tests/prove.mjs` e nella CI). La serie completa (`prove`, `verifica` con sei partite e cinque immagini, `aspetto`) gira
   solo nella CI di GitHub, in job paralleli scelti dai file toccati (`strumenti/ci-filtro.mjs`): solo documenti nessuna
