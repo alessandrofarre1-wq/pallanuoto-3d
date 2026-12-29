@@ -151,6 +151,15 @@ const citate = new Set(sezioniSport.flatMap(s=>s.voci.flatMap(v=>v.fonti.map(f=>
 // anche dai Crediti. Le cronache di giornata possono coprire più incontri.
 const nomiArchivio = {a1:'Serie A1 · FIN', champions:'Champions League · European Aquatics',
   europei:'Europei · European Aquatics / Microplus', mondiali:'Mondiali · World Aquatics / Omega'};
+const fasiMondiali = {
+  'group-a':'Girone A', 'group-b':'Girone B', 'group-c':'Girone C', 'group-d':'Girone D',
+  'round-of-16':'Spareggi per i quarti', quarterfinals:'Quarti di finale', semifinals:'Semifinali', finals:'Finali',
+  classification:'Partite di piazzamento',
+};
+function titoloRisultatiMondiali(url) {
+  if (url.startsWith('https://api.worldaquatics.com/fina/events/')) return 'Risultati e formazioni di tutto il torneo';
+  if (url.startsWith('https://www.worldaquatics.com/competitions/')) return fasiMondiali[new URL(url).searchParams.get('unit')];
+}
 const annate = new Map();
 for (const gara of referti) {
   const nome = nomiArchivio[gara.competizione] + ' · ' + gara.stagione;
@@ -158,7 +167,10 @@ for (const gara of referti) {
   const voci = annate.get(nome);
   for (const url of gara.fonti) {
     if (citate.has(url)) continue;
-    if (voci.has(url)) {
+    const fase = gara.competizione === 'mondiali' && titoloRisultatiMondiali(url);
+    if (fase) {
+      voci.set(url,{titolo:fase,url});
+    } else if (voci.has(url)) {
       voci.get(url).titolo = gara.data + ' · Risultati della giornata';
     } else {
       const tipo = /\.json$/i.test(url) ? ' · dati ufficiali' : '';

@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.49 — I racconti dei giocatori in prepartita e in diretta](versioni/v249-racconti-in-diretta.md).
 - [v2.48 — Chi finta muove le gambe secondo dove va](versioni/v248-gambe-finte.md).
 - [v2.47 — Quanto replay dopo un gol lo scegli tu](versioni/v247-replay-a-scelta.md).
 - [v2.46 — Chi difende non fa più giravolte](versioni/v246-senza-giravolte.md).

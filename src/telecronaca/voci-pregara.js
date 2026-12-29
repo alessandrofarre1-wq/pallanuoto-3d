@@ -4,6 +4,8 @@ import { pausaPartiPregara } from './pregara.js';
 // diretta. Si scaldano nell’ordine della regia, senza aspettare tutto il pacchetto.
 export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, clock = () => performance.now() }) {
   const chiusura = new AbortController(), usati = new Set(), caricati = new Set(), ritenti = new Map();
+  const daRecuperare = new Set();
+  let recuperoInCorso = false;
   let istante = null, attiva = null, chiusa = false, terminata = -Infinity, timer = null;
   let sospesa = false, ultimaCompleta = null;
   function pronta(cue) { return cue.parti.every(p => audio.canPlay(p) === true); }
@@ -13,10 +15,17 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
         if (chiusa) return;
         if (caricati.has(clip.id)) continue;
         caricati.add(clip.id);
-        try { await audio.preparaClip(clip, { signal: chiusura.signal }); }
-        catch { /* Una registrazione assente non deve bloccare la scena seguente. */ }
+        try {
+          if (await audio.preparaClip(clip, { signal: chiusura.signal }) === false) daRecuperare.add(clip.id);
+        } catch { daRecuperare.add(clip.id); }
       }
     }
+  }
+  async function riprovaDownload(clip) {
+    recuperoInCorso = true;
+    try { await audio.preparaClip(clip, { signal: chiusura.signal }); }
+    catch { /* Il prepartita prosegue con le voci disponibili. */ }
+    finally { recuperoInCorso = false; }
   }
   function parte(cue, i) {
     if (chiusa || sospesa || attiva !== cue) return;
@@ -64,7 +73,11 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
       // Una registrazione di fine presentazione può essere stata espulsa
       // mentre si scaldavano le voci della partita. Recupero solo in finestra.
       for (const p of (apertura || candidate[0])?.parti || []) {
-        if (audio.canPlay(p) !== 'clip-not-ready' || clock() < (ritenti.get(p.id) || 0)) continue;
+        const stato = audio.canPlay(p);
+        if (stato === 'not-ready' && !recuperoInCorso && daRecuperare.delete(p.id)) {
+          void riprovaDownload(p);
+        }
+        if (stato !== 'clip-not-ready' || clock() < (ritenti.get(p.id) || 0)) continue;
         ritenti.set(p.id, clock() + 500);
         void audio.warm({ ...p, priority: 110 });
       }

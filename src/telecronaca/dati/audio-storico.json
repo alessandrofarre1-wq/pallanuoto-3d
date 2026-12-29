@@ -48567,19 +48567,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "A Bologna il Chiavari segnò quindici volte. A cambiare il conto, in quel dicembre del duemilaventisei, furono anche gli otto gol di Eduardo Campopiano per la De Akker.",
-      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_dea_gol.mp3",
-      "duration": 8.616,
-      "bytes": 69164,
-      "sha256": "b83fb97b87ca2076724e4971b6d3b3193eb8b3ea64791735938cf6a3639ae2a2",
+      "text": "A Bologna il Chiavari trovò quindici gol. Dall’altra parte Campopiano ne fece otto da solo, e la De Akker vinse di tre.",
+      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_dea_gol_843282f0.mp3",
+      "duration": 7.224,
+      "bytes": 58028,
+      "sha256": "843282f0536c63ed65a668b9d076643bf57f8f5010dbb06d7e28ea0004be96f0",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdbe-8159-77c0-aa51-487ffa1cb81c",
+        "requestId": "01a2bde2-6ce1-7fe1-a2bd-5cee6c8f8a37",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "4bc4261a40ed107ef22f123ff17f74cf1f6c60897a921eaaaa03eb7b645ca0be"
+        "sha256": "e67a2c21beccb0b231ff304492d4b2b7d38b0a316f8e14390fca08316893fc50"
       }
     },
     {
@@ -48736,18 +48736,18 @@
       "voice": "Orus",
       "speaker": "analyst",
       "text": "A Singapore la Spagna passò solo ai rigori. Nei quattro tempi segnò sette gol a Tzortzatos, che le aveva parato altre dodici conclusioni.",
-      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_gre_parate.mp3",
-      "duration": 7.848,
-      "bytes": 63020,
-      "sha256": "745e119b364c89b93a4a60f771105578d53ffe3c1ead7b6064a1740f3caa7b2c",
+      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_gre_parate_10e7019b.mp3",
+      "duration": 7.992,
+      "bytes": 64172,
+      "sha256": "10e7019b6233d480333bc63a6c3fc44876a96e514c53f65c38308a0ad7d78535",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdbe-9e38-7af2-b18d-7866a2b37193",
+        "requestId": "01a2bddf-fa55-7061-b470-6974e696c663",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "c4621b705467d162b0db2e2c9c5df56a8bcc12fd57fc0b4e71a3f39034d0a254"
+        "sha256": "3a5e01fa6421e0122a72f5c1a6ba7d952a4da5f72a0398f6acd68681da565e39"
       }
     },
     {
@@ -48987,19 +48987,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "La Romania ha già incontrato un Balša Vučković da sei gol. Fu a Belgrado, nel ventuno a quindici con cui il Montenegro chiuse quel confronto.",
-      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_mne_gol.mp3",
-      "duration": 8.88,
-      "bytes": 71276,
-      "sha256": "0d3ef48becb937a1b4c61c5b6cafec52567fccbb42952d23cc6d7996fca1beee",
+      "text": "A Belgrado la Romania segnò quindici gol al Montenegro e perse di sei. Sei furono anche i gol di Balša Vučković.",
+      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_mne_gol_825bb4d5.mp3",
+      "duration": 7.2,
+      "bytes": 57836,
+      "sha256": "825bb4d54bf0f9fb2a4b585c8c4de76d713f92dbea5cd1c953fb058e3d037995",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdbe-ab97-7593-a5dd-c67ea58cfb6b",
+        "requestId": "01a2bde2-6ce0-73c3-b85f-485876520a9c",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "64b9a8735bb04709211e45f930a923809960425faf782368fc4e8f136def632f"
+        "sha256": "326d721e87819088bc2c12df7a45230a53797e343d954db44c9a2aade944b009"
       }
     },
     {
@@ -49365,19 +49365,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "A Belgrado Jure Beton fece nove parate nei quattro tempi contro la Slovacchia. Finì dieci pari, poi la Slovenia vinse la serie dai cinque metri.",
-      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_slo_parate.mp3",
-      "duration": 8.088,
-      "bytes": 64940,
-      "sha256": "aae227f398fc3a506577353d184cbb787a8ab2df80d8c8654dd093aed232861f",
+      "text": "A Belgrado Jure Beton fece nove parate nei quattro tempi contro la Slovacchia. Finì dieci pari, poi la Slovenia vinse ai rigori.",
+      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_slo_parate_dbe90df4.mp3",
+      "duration": 7.368,
+      "bytes": 59180,
+      "sha256": "dbe90df4e756d2de6758316b0508324d8221960db9f6009adbc8f681fbb5f033",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdbe-8aa7-7dd3-a236-7a01d6b77df2",
+        "requestId": "01a2bddf-fa99-7520-a821-acecca562488",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "5bd7fa80845b188a6638c133a3f6523dae341773acde021fe5d34d5ee0099b7c"
+        "sha256": "855310380b37f6fe89d38aafef75888e678035add2debef62ce244c6cc271b03"
       }
     },
     {
@@ -49533,19 +49533,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "Cinque gol di Yuşa Han Düzenli contro la Romania. Belgrado, fase a gironi: la Turchia arrivò a diciannove, i rumeni a venti.",
-      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_tur_gol.mp3",
-      "duration": 8.448,
-      "bytes": 67820,
-      "sha256": "607a078c5b5f565732f9b1a54fff29a92f9e5faf74d881000f6daeffdfa6a947",
+      "text": "Düzenli segnò cinque gol contro la Romania. A Belgrado, nella fase a gironi, la Turchia arrivò a diciannove. I romeni a venti.",
+      "url": "./audio/telecronaca/storico/redazione/ed_fed_albo_tur_gol_9790858e.mp3",
+      "duration": 7.608,
+      "bytes": 61100,
+      "sha256": "9790858e10a42914e8e0d660486e8c4aea7e9cfb3732a6468c55ad9fa80f4778",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdbe-8bcf-7033-9f33-28fcedc54dd6",
+        "requestId": "01a2bddf-fa93-7c41-b671-83fe90bcb2a1",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "c37135c935dcb0a31e6f51e8af40ab080bd3197c0211b3b69453feeb19bff16e"
+        "sha256": "456f17a022b3f66ce599fa2230b321de630dbf198c316feb4f7f360d333f4f42"
       }
     },
     {
@@ -51928,18 +51928,18 @@
       "voice": "Orus",
       "speaker": "analyst",
       "text": "A Savona, Baggi Necchi fermò Bruni sull’ultima superiorità. Poi parò il rigore di Occhione, proprio l’uomo che aveva rimesso in parità la partita.",
-      "url": "./audio/telecronaca/storico/redazione/ed_it_baggi_necchi_bruni_occhione.mp3",
-      "duration": 7.512,
-      "bytes": 60332,
-      "sha256": "248e85bb11913f8d5079399edb7c0de73c5d6a7fd491e5380b6dfc4a52b2a7e5",
+      "url": "./audio/telecronaca/storico/redazione/ed_it_baggi_necchi_bruni_occhione_0af43f61.mp3",
+      "duration": 7.92,
+      "bytes": 63596,
+      "sha256": "0af43f61ed6e108fd13aa06cdc355b05ec268fa9ccd0449917c632ef3887c61d",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdae-2a6c-7de3-a393-ab5fba3ad43c",
+        "requestId": "01a2bddf-fa91-7620-8145-3c267b363aa7",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "6cb35b525bb3a1111b2e721a41aa124a5b379bbdfcd8723ac0a383afa8afff6c"
+        "sha256": "ad57391dd2fc1cbc66c8ca09ee816550fc34667fe901ac7fcd382db67bd70c39"
       }
     },
     {
@@ -52074,19 +52074,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "Nel finale contro l’Hannover, Zerdevas parò due tiri nello stesso possesso. Per chiudere quell’attacco, durato quarantasei secondi, servì anche il muro di Genidounias sulla terza conclusione.",
-      "url": "./audio/telecronaca/storico/redazione/ed_it_club_zerdevas_quarantasei.mp3",
-      "duration": 9.888,
-      "bytes": 79340,
-      "sha256": "1655309e2936565e492fc83e681066cae30f983cf05b661c2f142d6d54dfeeb0",
+      "text": "Contro l’Hannover, il portiere Zerdevas respinse due tiri nello stesso possesso. Per chiudere quell’attacco, durato quarantasei secondi, servì il muro di Genidounias sulla terza conclusione.",
+      "url": "./audio/telecronaca/storico/redazione/ed_it_club_zerdevas_quarantasei_b18e6e79.mp3",
+      "duration": 10.752,
+      "bytes": 86252,
+      "sha256": "b18e6e798168672b49e4c3e8633e8c1667bd744dc2843d4b559aee97914975eb",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdc7-fbd7-77e1-bd7b-dfc1e9088dc0",
+        "requestId": "01a2bddf-fa97-7c81-bb80-f8783cd437e2",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "dacd56a294c84bf05b3ce5a81b00a4cfadc8d8e0c1b6286f16e8aeb299598c13"
+        "sha256": "2032faefe7fa2280f761b0eaaf64c7e9dd439150fd8ac56b13e676f874596baf"
       }
     },
     {
@@ -52158,19 +52158,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "Dopo il tredici a nove al Savona, il capitano del Telimar Lo Cascio spiegò perché avevano lavorato tanto sulla difesa. Nelle partite precedenti concedevano troppi gol.",
-      "url": "./audio/telecronaca/storico/redazione/ed_it_locascio_difesa.mp3",
-      "duration": 8.88,
-      "bytes": 71276,
-      "sha256": "d189e28f3113f250fa4cf47e9b4e473d9965d4ccd67f0115463c77061ec80e86",
+      "text": "Il Telimar segnò tredici gol contro i nove del Savona. Il capitano Lo Cascio spiegò quanto avevano lavorato in difesa: nelle partite precedenti concedevano troppo.",
+      "url": "./audio/telecronaca/storico/redazione/ed_it_locascio_difesa_8f0a20f7.mp3",
+      "duration": 9.504,
+      "bytes": 76268,
+      "sha256": "8f0a20f713d4fb8cd235b167b5ae36fbecd8ab07ce79327d716f77fe5b072a80",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdae-1606-7ae1-9820-4725394cd1fc",
+        "requestId": "01a2bddf-fa98-7380-bd81-e980183b0678",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "2c17f59f7ab63a63e6ceb3a2894d97110cef2604241a91cf9614d5ee5f1eb458"
+        "sha256": "ee4c5a8d5b8e65c4fa9d5dda9febcec9303533c3e4ed275e7d68ec5b214b84a8"
       }
     },
     {
@@ -52242,19 +52242,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "A un minuto e ventisette dalla fine, Eduardo Campopiano tolse il pareggio alla sua ex squadra. Era il suo quarto gol, quello del quattordici a tredici per Bologna sulla Canottieri Napoli.",
-      "url": "./audio/telecronaca/storico/redazione/ed_it_profilo_campopiano_ex.mp3",
-      "duration": 9.648,
-      "bytes": 77420,
-      "sha256": "7e4b160a8a4026c7667adb6e9a4c73432416528b5b9e0c2a65ff7f247baa291e",
+      "text": "A un minuto e ventisette dalla fine, Campopiano tolse il pareggio alla sua ex squadra. Il suo quarto gol valeva il quattordici a tredici per Bologna contro la Canottieri Napoli.",
+      "url": "./audio/telecronaca/storico/redazione/ed_it_profilo_campopiano_ex_c04999ef.mp3",
+      "duration": 9.744,
+      "bytes": 78188,
+      "sha256": "c04999ef3228468d9e887a17ad3dfc7b6f00c408ebc0a96649d4450da910c2e8",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdba-a0ef-7412-9825-3acc8e1561de",
+        "requestId": "01a2bde2-6cdf-76e2-9676-c0ab86cf869c",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "a4b08b31ef0a0ad0073e76979bacad6636424dc827d401daea807668cc3013f9"
+        "sha256": "e27992edf5f148eeb96f39f1f237a935b4e819890396ffa88154edf31aa65106"
       }
     },
     {
@@ -52494,19 +52494,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "A Kragujevac bastarono undici secondi dell’ultimo tempo a Rašović per colpire il Recco dall’ala sinistra. Più tardi, in superiorità, segnò anche il quindici a dodici.",
-      "url": "./audio/telecronaca/storico/redazione/ed_it_profilo_rasovic_undici_secondi.mp3",
-      "duration": 9.432,
-      "bytes": 75692,
-      "sha256": "62dc281f2501668e13208ea099fcdf954c8e3e8437c3033c33fcdd1cee5e8b2a",
+      "text": "In casa contro il Recco, a Rašović bastarono undici secondi dell’ultimo tempo per segnare dall’ala sinistra. Più tardi, con l’uomo in più, firmò il quindici a dodici.",
+      "url": "./audio/telecronaca/storico/redazione/ed_it_profilo_rasovic_undici_secondi_cf737ef9.mp3",
+      "duration": 8.472,
+      "bytes": 68012,
+      "sha256": "cf737ef94ed3ce02b67fdf72e6fa95603ff65dc05025499ff29da1da094af5d8",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdbe-b65b-7fe2-b641-2ca224232d8d",
+        "requestId": "01a2bde2-6d44-70e3-81cc-264f116feca4",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "0cd75df4e25fb4b14171fe8b3e3d9a086ee0461dcf10c3cde545ba3b2c5fae56"
+        "sha256": "0e878d5a893dc38ccdac2cb6f155fec8644534b33e19bca991017bc178005ec2"
       }
     },
     {
@@ -52620,19 +52620,19 @@
       "event": "historical_note",
       "voice": "Orus",
       "speaker": "analyst",
-      "text": "Il Ferencváros tirò quarantanove volte contro la Steaua. In una partita finita ventitré a sette, il portiere dei romeni, Tic, riuscì comunque a fare quattordici parate.",
-      "url": "./audio/telecronaca/storico/redazione/ed_it_profilo_tic_quattordici.mp3",
-      "duration": 10.152,
-      "bytes": 81452,
-      "sha256": "49fb9274ac901811e7356451ffca1f281c99ef75c29b8dedb1ce8363e382ce60",
+      "text": "Il Ferencváros tirò quarantanove volte contro il club di Bucarest. Il portiere romeno Țic fece quattordici parate, in una partita finita ventitré a sette.",
+      "url": "./audio/telecronaca/storico/redazione/ed_it_profilo_tic_quattordici_550d9edb.mp3",
+      "duration": 8.64,
+      "bytes": 69356,
+      "sha256": "550d9edb7ecba50f768faaf932f7c4af34879e54718717d6dec799fe0fd88237",
       "codec": "mp3",
       "sampleRate": 24000,
       "channels": 1,
       "source": {
         "provider": "fal.ai",
-        "requestId": "01a2bdbe-8cb1-72f3-88a2-b0037dd1065a",
+        "requestId": "01a2bddf-fb93-7263-9dea-091d647b0623",
         "model": "google/gemini-3.8-flash-tts",
-        "sha256": "cf4eaaf5287ad4ca178e1a50024d5618b09b63d93815897493e0dc17b843076b"
+        "sha256": "2e18aa37538b28274887ddfdde8e35f68afdc3f77ec1f311295df6de71a33a3a"
       }
     },
     {
@@ -52759,6 +52759,363 @@
         "requestId": "01a2bdae-2a6e-7632-ab70-5daf789bb177",
         "model": "google/gemini-3.8-flash-tts",
         "sha256": "c64da4c5680723b51be2fff4deaa5b8efab5a36a79c454f790dc10a03e84af99"
+      }
+    },
+    {
+      "id": "ed_protagonista_renzuto_iodice_bologna",
+      "phraseId": "ed_protagonista_renzuto_iodice_bologna",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Contro Bologna il Posillipo era sotto quattro a zero. Vincenzo Renzuto Iodice riaprì la partita in superiorità e, sempre con l’uomo in più, firmò il tredici a dodici. Era il suo quinto gol.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_renzuto_iodice_bologna_c913111a.mp3",
+      "duration": 11.568,
+      "bytes": 92780,
+      "sha256": "c913111a1d292ae6d2c6dd115e6c9855205a9abbad94d838371bd17f03d2c838",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09e-a06a-7db2-85d5-8842eee26969",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "9c867f6521badb535435a45106c66b71e1d6409ceaf04b129e3494c4f4104541"
+      }
+    },
+    {
+      "id": "ed_protagonista_maffei_telimar",
+      "phraseId": "ed_protagonista_maffei_telimar",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Palermo il quinto gol di Maurizio Maffei portò la Vis Nova avanti quattordici a undici. Sembrava fatta. Invece Massaro gli parò un rigore e il Telimar vinse di uno.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_maffei_telimar_c2b1ecce.mp3",
+      "duration": 9.6,
+      "bytes": 77036,
+      "sha256": "c2b1ecceb55ee9401fcd4f612066f135195fe606439730d1664f713081b861cc",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09b-de18-79e1-9a5a-044edb818cf6",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "616357b50e58810ec89113b01d9baa587dc22c46b82b041d7f12191f8c641462"
+      }
+    },
+    {
+      "id": "ed_protagonista_trimarchi_vis_nova",
+      "phraseId": "ed_protagonista_trimarchi_vis_nova",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Un minuto e ventiquattro secondi. È quanto bastò a Federico Trimarchi per segnare tre volte alla Vis Nova nell’ultimo quarto. L’Ortigia passò dal nove a otto al dodici a otto.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_trimarchi_vis_nova_0cdc005f.mp3",
+      "duration": 10.128,
+      "bytes": 81260,
+      "sha256": "0cdc005f9c2b4f9499da0b517ed10b26936f986431b58a46500a9708c302989c",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-185c-7fe3-9aa2-c325713cb509",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "749024045345b4694dfc766b92175ff56521e2dccf5201f351ec2545e5429de5"
+      }
+    },
+    {
+      "id": "ed_protagonista_de_simone_ortigia",
+      "phraseId": "ed_protagonista_de_simone_ortigia",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A metà gara l’Ortigia aveva segnato quattro gol. Antonio De Simone, da solo, era già a cinque. Col sesto portò il Brescia a quindici. Fu l’ultimo gol dei lombardi.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_de_simone_ortigia_aebce59f.mp3",
+      "duration": 11.04,
+      "bytes": 88556,
+      "sha256": "aebce59fe7e53eca33da8529ce6d600b1ddea9a9fce5912825f623ed54717f4e",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09b-fb87-7251-b96a-98400e046256",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "a5d25cc8a99d0b22b3fb64f30c4a04a53a8865090e4ed26be412ce05134dc832"
+      }
+    },
+    {
+      "id": "ed_protagonista_perkovic_spalato",
+      "phraseId": "ed_protagonista_perkovic_spalato",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Lo Jadran Spalato aveva due gol di vantaggio a metà gara. Poi il Novi Beograd ribaltò tutto. Miroslav Perković chiuse con quattro reti, tre su tre con l’uomo in più.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_perkovic_spalato_bb441a7f.mp3",
+      "duration": 9.504,
+      "bytes": 76268,
+      "sha256": "bb441a7f7fdeb487ae7401b3c1c25fdd512fc98119501538b35ab0230c7660d1",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09b-f39b-7750-a0b5-88758c1a33f1",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "e227d2f093ec5c4f5034ee16792c56a33edc64a00ed2acb7a62633b4f6754fee"
+      }
+    },
+    {
+      "id": "ed_protagonista_massenza_radnicki",
+      "phraseId": "ed_protagonista_massenza_radnicki",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Kragujevac il Brescia concesse venticinque tiri nello specchio. Francesco Massenza Milani ne parò sette, quattro sui tiri in azione a uomini pari.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_massenza_radnicki_28fe2429.mp3",
+      "duration": 8.64,
+      "bytes": 69356,
+      "sha256": "28fe2429a79f96923039ad12e57416dffadb4e37c33ac743e02f1b6884e6151e",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09e-aa28-7900-976b-7da160740a90",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "c7b7c0a4d8ab45f3dd7e4568788832a07d3bc54afd09dfa69f15654682b17ef0"
+      }
+    },
+    {
+      "id": "ed_protagonista_balogh_israele",
+      "phraseId": "ed_protagonista_balogh_israele",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Contro Israele Filip Balogh parò dodici tiri. Sei di quelle parate arrivarono con la Slovacchia in inferiorità. È anche così che a Belgrado difese quell’undici a otto.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_balogh_israele_1e1576ae.mp3",
+      "duration": 9.84,
+      "bytes": 78956,
+      "sha256": "1e1576aefdeaf48cc393adbaad24c3e798db2e7f836c2fb5b24c02ed9798cd60",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09b-e692-7700-b0c8-c26ac772df64",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "df7b06357f2079f3aa3acf2ba583cbd48c69f1b72795844a5b3f38248deaec78"
+      }
+    },
+    {
+      "id": "ed_protagonista_canovas_montenegro",
+      "phraseId": "ed_protagonista_canovas_montenegro",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Belgrado Lorris Canovas rimase in acqua meno di dieci minuti contro il Montenegro. Gli bastarono per segnare cinque gol, tre in superiorità. Alla Francia mancò una rete per il pari.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_canovas_montenegro_be4ca69c.mp3",
+      "duration": 10.44,
+      "bytes": 83756,
+      "sha256": "be4ca69c6a95c44f75ed024ee03227c8d0885f54c050d137fc7a41d66315d457",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-20aa-75b0-b553-33bbeb06f8c1",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "fd8da8e9ef667fd290a9940a96c308ba9f07ed6ec39126e9792a579f8d69503d"
+      }
+    },
+    {
+      "id": "ed_protagonista_papanastasiou_turchia",
+      "phraseId": "ed_protagonista_papanastasiou_turchia",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Ogni volta che Papanastasiou alzò il braccio per tirare, la Turchia dovette ripartire da centrovasca. Sei tiri, sei gol per il greco agli Europei di Belgrado.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_papanastasiou_turchia_eeabbf7d.mp3",
+      "duration": 9.0,
+      "bytes": 72236,
+      "sha256": "eeabbf7d10370a4035ee0bb87939ac42f4c6422f51c51b2f852661f7fab2563b",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-2f0d-76d2-924c-05056360d982",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "fb7e81dc1a2dd14aa3ebdf1dc1620dcc2f33eb22b594cd3a154b513a7acadcc6"
+      }
+    },
+    {
+      "id": "ed_protagonista_andreadis_cina",
+      "phraseId": "ed_protagonista_andreadis_cina",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Singapore la Grecia cambiò portiere contro la Cina. Andreadis giocò ventiquattro minuti e fece dieci parate. Ben nove sui tiri in azione, a uomini pari.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_andreadis_cina_80bc632a.mp3",
+      "duration": 10.44,
+      "bytes": 83756,
+      "sha256": "80bc632abc28d0f47667abebc0a03da52bbc9d670fb6818b3d41fffc57b593fc",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-02ef-7903-a73b-13075493fe82",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "dd4e25ec9d817e62bab8579cf95f0bb3cc3a7fdb7e90a471eee69b6f24da71f6"
+      }
+    },
+    {
+      "id": "ed_protagonista_andric_cina",
+      "phraseId": "ed_protagonista_andric_cina",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Nel tredici a otto del Montenegro sulla Cina, Lazar Andrić fermò anche un rigore. A Singapore chiuse quella partita con otto parate su sedici palloni arrivati in porta.",
+      "url": "./audio/telecronaca/storico/redazione/ed_protagonista_andric_cina_c90e3191.mp3",
+      "duration": 9.216,
+      "bytes": 73964,
+      "sha256": "c90e31912355f7b86f82d656ad0a47a885968f9b2236e4275e45adf7cbe16ece",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-0b43-78d2-89cc-466966d92b3c",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "c89e7bbc976fa23e1a3b3f733b3d6a402bf4a1bf772552b12417596eca280722"
+      }
+    },
+    {
+      "id": "ed_doha_bustos_ripartenza",
+      "phraseId": "ed_doha_bustos_ripartenza",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Doha il Sudafrica lasciò due occasioni ad Alejandro Bustos. Le trasformò entrambe, una con l’uomo in più e l’altra in contropiede.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_bustos_ripartenza_090682a7.mp3",
+      "duration": 7.8,
+      "bytes": 62636,
+      "sha256": "090682a727da6cb323db6d9a58cb8cf9651194eb9962012ed2ca9fc067dcf9a8",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09d-eb35-7063-88b2-eb50662c7407",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "eabe83b4317f4c27f6083e2f3e321089404f0019ee4b1580794cd8b4979cd58c"
+      }
+    },
+    {
+      "id": "ed_doha_de_toro_centro",
+      "phraseId": "ed_doha_de_toro_centro",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Due palloni al centro, due gol di Miguel de Toro. A Doha, contro il Sudafrica, lo spagnolo segnò anche in contropiede. Tre tiri, tre reti.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_de_toro_centro_02786153.mp3",
+      "duration": 8.136,
+      "bytes": 65324,
+      "sha256": "027861538e13ff9e823ff7ea1d5071083dd82208859cf4dd31d5c668b54aae9f",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09d-eb33-7fb3-ace6-bef0191a3ecd",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "d12681bb50fb2f3bb509452d22b4d0055baae4194525a763b1ddee1b16e3d5c2"
+      }
+    },
+    {
+      "id": "ed_doha_vujovic_quattro",
+      "phraseId": "ed_doha_vujovic_quattro",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Quattordici minuti in acqua bastarono a Jovan Vujović per segnare quattro gol all’Ungheria. A Doha, però, il Montenegro perse quella partita ai rigori.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_vujovic_quattro_da60b74e.mp3",
+      "duration": 8.688,
+      "bytes": 69740,
+      "sha256": "da60b74ef74fbd38546d4cfb1693db71f4ce4ad863c8cb1e57b1d8c25c49d8d1",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09d-eb39-7281-80eb-6dc7c534f8cf",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "8bfeaa6efa81d997371c7a57dc310f8dfab9891f772ca0077415996f8d30253f"
+      }
+    },
+    {
+      "id": "ed_doha_presciutti_finale",
+      "phraseId": "ed_doha_presciutti_finale",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Presciutti segnò due gol nella finale di Doha contro la Croazia. Poi tornò davanti al portiere nella serie dei rigori e segnò anche lì.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_presciutti_finale_77994959.mp3",
+      "duration": 7.584,
+      "bytes": 60908,
+      "sha256": "77994959057fdb2b890427f2f2a81622d4b1e7e8184ebc208cf6cae8ba1abd0c",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c0a1-8e5a-7e33-bb14-bcda11a25fc6",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "a903627de300af6a67ab75662e634e09f042d2e99bedd2f636813a024638c17d"
+      }
+    },
+    {
+      "id": "ed_doha_popadic_tre_modi",
+      "phraseId": "ed_doha_popadic_tre_modi",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "Popadić segnò tre gol all’Ungheria a Doha, uno diverso dall’altro. Uno in superiorità, uno su tiro libero dai sei metri e uno su rigore.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_popadic_tre_modi_512640c2.mp3",
+      "duration": 8.184,
+      "bytes": 65708,
+      "sha256": "512640c2da8c5d50daa04c6a700b1bf0e781c7352b5a9c7c51d5f00ef1bf427b",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c0a1-8e90-7442-abc3-9eb193516b36",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "9736588e7ba59f7fef9838892eba287990edf6797d159c8457a951d8e74d1554"
+      }
+    },
+    {
+      "id": "ed_doha_kovacs_due",
+      "phraseId": "ed_doha_kovacs_due",
+      "event": "historical_note",
+      "voice": "Orus",
+      "speaker": "analyst",
+      "text": "A Doha, Kovács restò in acqua meno di dieci minuti contro il Montenegro. Gli bastarono per segnare due gol, uno al centro e l’altro in entrata.",
+      "url": "./audio/telecronaca/storico/redazione/ed_doha_kovacs_due_dc17bb0c.mp3",
+      "duration": 8.64,
+      "bytes": 69356,
+      "sha256": "dc17bb0cba5ccea73812fe4eff5dbb42703a9c4eece1c75b90be46b162cdf233",
+      "codec": "mp3",
+      "sampleRate": 24000,
+      "channels": 1,
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c0a1-8e92-7481-86a9-502f1b21f591",
+        "model": "google/gemini-3.8-flash-tts",
+        "sha256": "28ed05aa409971d64ef7ca188a23edf35138cc20d932f5f61bb9cdaf83edf4ae"
       }
     }
   ]

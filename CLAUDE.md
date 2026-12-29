@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.49](docs/versioni/v249-racconti-in-diretta.md) la seconda voce entra durante un possesso tranquillo e può finire il racconto anche se arriva un tiro. Gol e rigori riprendono la precedenza. Le prove d’ascolto provengono dal mixer della partita.
+
 Nella [v2.48](docs/versioni/v248-gambe-finte.md) chi finta muove le gambe secondo dove va, come nel video delle finte nelle quattro direzioni: indietro la gamba dalla parte del braccio che tira è lunga, in basso e indietro e fa da appoggio, l’altra ha il ginocchio alto; dalla parte del braccio che tira le gambe vanno un po’ da quella parte; in avanti sforbiciata. Solo disegno (`FINTA_GAMBE`, `gambeVerso` in `grafica/palla-video.js`, `npm run gambe-carica`).
 
 Nella [v2.47](docs/versioni/v247-replay-a-scelta.md) in Opzioni si sceglie quanto replay dopo un gol: Completo (come prima, valore iniziale), Breve (una ripresa sola dalla linea di tiro) o Spento (solo l’esultanza dal vivo). Gli highlights di fine tempo restano sempre. La partita non cambia (`misuraReplay` in `replay.js`, `npm run replay`).

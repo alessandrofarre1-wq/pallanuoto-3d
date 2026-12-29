@@ -10452,6 +10452,29 @@
       },
       "phase": "profiloPrecedenti",
       "variant": "parate-2"
+    },
+    {
+      "id": "pregara_v249_edizione_mondiali_2024",
+      "phraseId": "pregara_v249_edizione_mondiali_2024",
+      "event": "pregame",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Ai Mondiali di Doha, nel duemilaventiquattro.",
+      "phase": "edizione",
+      "variant": "mondiali-2024",
+      "url": "./audio/telecronaca/pregara/precedenti/pregara_v249_edizione_mondiali_2024_3791c46f.mp3",
+      "duration": 2.736,
+      "bytes": 22124,
+      "sha256": "3791c46fff52dde89d9273927e1c22cad5f7b5545066c03203270e9706d2c3e7",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "requestId": "01a2c09c-27e4-7d53-aa3d-d304a0dc7b0b",
+        "sha256": "8279d09720701e7310f002a20cbbfa4c7709250ac660619f90ad279640249f9f",
+        "model": "google/gemini-3.8-flash-tts"
+      }
     }
   ]
 }

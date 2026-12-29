@@ -54,4 +54,10 @@ assert.deepEqual([bar.golCasa,bar.golOspite,bar.rigoriCasa,bar.rigoriOspite],[9,
 const spagna = cerca('ESP','HUN','2025-07-25').find(r=>r.data==='2025-07-24');
 assert.ok(spagna.portieri.some(p=>p.nome==='Unai Aguirre' && p.parate===12 && p.tiriInPorta===23));
 assert.ok(spagna.marcatori.some(p=>p.id==='p_cc9d61fbf3373b0d' && p.gol===5));
+// Il rigore di Presciutti nella serie di Doha resta separato dai suoi gol in gara.
+const doha = cerca('CRO','ITA','2024-02-18').find(r => r.data === '2024-02-17');
+assert.deepEqual([doha.golCasa,doha.golOspite,doha.rigoriCasa,doha.rigoriOspite],[11,11,2,4]);
+assert.equal(doha.marcatori.find(p => p.nome === 'Nicholas Presciutti').gol,2);
+assert.ok(doha.portieri.some(p => p.nome === 'Marco Del Lungo' && p.parate === 7 && p.tiriInPorta === 18));
+assert.ok(!cerca('CRO','ITA',doha.data).some(r => r.id === doha.id));
 console.log(archivio.length+' precedenti verificati con date, coppie esatte, rigori e identità individuali.');

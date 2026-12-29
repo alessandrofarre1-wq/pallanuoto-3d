@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { catalogoPartita, chiaveRosa } from '../src/telecronaca/catalogo-partita.js';
+import { FREQUENZE, REGIA } from '../src/telecronaca/avvio.js';
 import { snapshotMatch } from '../src/telecronaca/contesto.js';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
 import { creaProposteStoriche, EVENTO_STORICO, finestraStoricaValida, memoriaEpisodi, preferenzaStorica, schedaStoricaAmmessa } from '../src/telecronaca/storico.js';
@@ -93,6 +94,17 @@ for (const s of redazione) {
     assert.deepEqual(selezione(sostituzione,oggi),[],'Un posto in rosa riassegnato non autorizza il ricordo');
   }
 }
+// Il vecchio archivio usa un posto in rosa per Mezzarobba. Un salvataggio
+// con un altro atleta nello stesso posto non deve presentarlo con il suo nome.
+const storiaTrieste = 'storico_a1_20210515_trieste_ortigia_giocatore';
+const idTrieste = 'club-TRI-10';
+const giocatoreTrieste = { ...societa.get('TRI').giocatori[9], id: idTrieste };
+const presenteNelDossier = atleta => pack({ teams: [
+  { ...squadra('TRI', 0), rosa: [atleta] }, squadra('ORT', 1),
+] }).storiche.some(s => s.id === storiaTrieste);
+assert.ok(presenteNelDossier(giocatoreTrieste));
+assert.equal(presenteNelDossier({ ...giocatoreTrieste, nome: 'Altro', nomeIntero: 'Altro atleta' }), false);
+
 assert.ok(!selected.storiche.some(p => p.storia.squadre.includes('CRO')));
 assert.ok(!pack({ al: '2024-01-01' }).storiche.some(p => p.id === precedente));
 assert.ok(!pack({ teams: [teams[1], squadra('CRO', 0)] }).storiche.some(p => p.id === precedente));
@@ -291,6 +303,114 @@ const precedentiPertinenti = pack({ teams: avversarie }).storiche;
 const esordioConAltra = primaVoce(precedentiPertinenti, controCroazia);
 assert.ok(esordioConAltra && !esordi.includes(esordioConAltra.family));
 assert.ok(esordioConAltra.storia.squadre.every(c => c === 'CRO' || c === 'ITA'));
+
+// Esercita la regia con le pause e le precedenze della partita. Registriamo
+// anche le richieste di accorciare l'MP3, che il solo conteggio delle frasi non rileva.
+const notaDiretta = trova(precedente);
+const frasiDiProva = [
+  commento,
+  ...[['pass', 'Scarica a destra.'], ['shot', 'Tira!'], ['save', 'Parato!'],
+    ['goal', 'Gol!'], ['penalty_awarded', 'È rigore!']].map(([event, text]) => ({
+    event, text, id: 'diretta_' + event, speaker: 'play_by_play', mode: 'allow',
+  })),
+];
+function provaVoceInDiretta(note = [notaDiretta]) {
+  let tempo = 10000;
+  const voci = [];
+  const motore = createCommentaryEngine({
+    phrases: [...frasiDiProva, ...note], clock: () => tempo, config: { ...REGIA, ...FREQUENZE.normale, autoPump: false },
+    output: {
+      canPlay: () => true,
+      durationMs: u => (disponibili.get(u.phraseId)?.duration || 2) * 1000,
+      play(u, cb) {
+        const voce = { id: u.phraseId, richieste: [], fine: cb.onEnd };
+        voci.push(voce);
+        return { stop: () => voce.richieste.push('stop'), finishAtBoundary: modo => voce.richieste.push(modo) };
+      },
+    },
+  });
+  const propone = creaProposteStoriche(note);
+  motore.setContext(quiete);
+  return {
+    motore, voci, avanza(ms) { tempo += ms; },
+    proponi: (ctx = quiete) => assert.ok(motore.push(propone(ctx, tempo))),
+    azione(type, ctx = quiete) {
+      motore.setContext(ctx);
+      assert.ok(motore.push({ type, id: type + tempo, time: tempo, context: ctx,
+        facts: type === 'pass' ? ['pass.receptionConfirmed'] : [] }), type);
+    },
+  };
+}
+
+const tiroInVolo = snapshot({ ball: { state: 'flight', kind: 'shot' } });
+const portiereUngherese = corpo(teams[1], teams[1].rosa.find(p => p.ruolo === 0), 11);
+const presaAvversaria = snapshot({ game: { ...game, possTeam: teams[1] }, ball: { state: 'held', holder: portiereUngherese } });
+const flusso = provaVoceInDiretta();
+flusso.azione('ordinary_foul');
+assert.equal(flusso.motore.pump()?.phraseId, commento.id);
+flusso.avanza(400); flusso.proponi();
+flusso.avanza(150); flusso.azione('pass');
+assert.equal(flusso.motore.pump(), null);
+assert.deepEqual(flusso.voci[0].richieste, [], 'La proposta aspetta la battuta già in voce');
+flusso.avanza(1450); flusso.voci[0].fine();
+flusso.avanza(FREQUENZE.normale.analystGapMs);
+assert.equal(flusso.motore.pump()?.phraseId, notaDiretta.id, 'La prima nota resta disponibile dopo la ricezione');
+for (const [type, ctx] of [['pass', quiete], ['shot', tiroInVolo], ['save', presaAvversaria]]) {
+  flusso.avanza(300); flusso.azione(type, ctx);
+  assert.equal(flusso.motore.pump(), null);
+  assert.ok(flusso.voci[1].richieste.every(modo => modo === 'fine'), type + ' deve lasciare la nota fino in fondo');
+}
+flusso.avanza(disponibili.get(precedente).duration * 1000 - 900);
+assert.equal(flusso.motore.getDebug().active?.phraseId, notaDiretta.id);
+assert.deepEqual(flusso.voci.map(voce => voce.id), [commento.id, notaDiretta.id]);
+flusso.voci[1].fine(); flusso.motore.dispose();
+
+for (const [type, modo] of [['goal', 'gol'], ['penalty_awarded', 'azione']]) {
+  const gara = provaVoceInDiretta();
+  gara.proponi(); assert.equal(gara.motore.pump()?.phraseId, notaDiretta.id);
+  gara.avanza(600); gara.azione(type);
+  assert.deepEqual(gara.voci[0].richieste, [modo], type + ' deve ottenere il microfono');
+  gara.voci[0].fine(); assert.equal(gara.motore.pump()?.phraseId, 'diretta_' + type);
+  gara.voci[1].fine(); gara.motore.dispose();
+}
+
+const finestraChiusa = provaVoceInDiretta();
+finestraChiusa.azione('ordinary_foul');
+assert.equal(finestraChiusa.motore.pump()?.phraseId, commento.id);
+finestraChiusa.avanza(300); finestraChiusa.proponi();
+finestraChiusa.motore.setContext(tiroInVolo);
+finestraChiusa.voci[0].fine(); finestraChiusa.avanza(FREQUENZE.normale.analystGapMs);
+assert.equal(finestraChiusa.motore.pump(), null, 'Nessuna storia parte quando il tiro è già in volo');
+finestraChiusa.motore.setContext(quiete);
+assert.equal(finestraChiusa.motore.pump(), null, 'Serve una nuova proposta per una finestra successiva');
+finestraChiusa.motore.dispose();
+
+// Una ricezione ordinaria compete con il secondo racconto nel medesimo giro di regia.
+// La soglia richiede entrambi gli orologi e il portatore pertinente al momento della lettura.
+for (const [ms, secondiGiocati, cambiaPortatore, attesaInVoce] of [
+  [44999, 48, false, 'diretta_pass'],
+  [45000, 47, false, 'diretta_pass'],
+  [45000, 48, true, 'diretta_pass'],
+  [45000, 48, false, personale],
+]) {
+  const gara = provaVoceInDiretta([notaDiretta, attivo]);
+  gara.motore.setContext(altraRicezione);
+  gara.proponi(altraRicezione);
+  assert.equal(gara.motore.pump()?.phraseId, precedente);
+  const durata = disponibili.get(precedente).duration * 1000;
+  gara.avanza(durata);
+  gara.voci[0].fine();
+  gara.avanza(ms - durata);
+  const ctx = { ...quiete, playedSeconds: quiete.playedSeconds + secondiGiocati };
+  gara.motore.setContext(ctx);
+  gara.proponi(ctx);
+  gara.azione('pass', cambiaPortatore ? { ...ctx, ball: altraRicezione.ball } : ctx);
+  gara.motore.pump();
+  assert.deepEqual(gara.voci.map(v => v.id), [precedente, attesaInVoce],
+    `Seconda nota a ${ms} ms reali, ${secondiGiocati} secondi giocati, cambio portatore ${cambiaPortatore}`);
+  gara.voci[1].fine();
+  gara.motore.dispose();
+}
 
 const chiamata = { id: 'test_rigore', event: 'penalty_awarded', speaker: 'play_by_play', text: 'Rigore!', mode: 'allow' };
 const arbitro = makeEngine([...selected.storiche, chiamata]);

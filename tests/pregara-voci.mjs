@@ -194,6 +194,38 @@ try {
   }});
   regiaFredda.aggiorna(momentoPregara(voceVera.da+.01));regiaFredda.aggiorna(momentoPregara(voceVera.entro+.01));regiaFredda.chiudi();
   assert.deepEqual(emesse,[]);
+  // Un primo download lento può scadere prima di scrivere il file in cache.
+  // Durante la finestra si riprova una sola volta, la fine del caricamento non parla da sé.
+  for (const esito of ['pronta', 'scaduta', 'chiusa', 'ancora assente']) {
+    let tentativi = 0, pronta = false, sblocca, segnale;
+    const letture = [];
+    const regia = creaVociPregara({ piano: { cues: [voceVera] }, audio: {
+      canPlay: () => pronta || 'not-ready',
+      async preparaClip(p, {signal}) {
+        assert.equal(p.id, idParigi);
+        if (++tentativi === 1) return false;
+        segnale = signal;
+        await new Promise(resolve => { sblocca = resolve; });
+        pronta = !signal.aborted && esito !== 'ancora assente';
+        return pronta;
+      },
+      play(p) { letture.push(p.id); }, stop() {},
+    } });
+    await regia.pronto;
+    regia.aggiorna(momentoPregara(voceVera.da - .1));
+    assert.equal(tentativi, 1, 'Nessun ritento prima della finestra');
+    const inFinestra = momentoPregara(voceVera.da + .1);
+    regia.aggiorna(inFinestra); regia.aggiorna(inFinestra);
+    assert.equal(tentativi, 2, 'Una sola richiesta durante il ritento');
+    if (esito === 'chiusa') { regia.chiudi(); assert.ok(segnale.aborted); }
+    sblocca(); await Promise.resolve();
+    assert.deepEqual(letture, []);
+    const adesso = esito === 'scaduta' ? momentoPregara(voceVera.entro + .1) : inFinestra;
+    regia.aggiorna(adesso); regia.aggiorna(adesso);
+    assert.deepEqual(letture, esito === 'pronta' ? [idParigi] : []);
+    assert.equal(tentativi, 2);
+    regia.chiudi();
+  }
   const grecia=episodi('ITA','GRE'),bruni=grecia.archivio.storiche.find(s=>s.id==='storico_ita_bruni_singapore');
   assert.ok(bruni?.clip);
   const conBruni=(d,scheda)=>estrai(creaScalettaPregara({...d,storieLocali:()=>[scheda]},grecia.archivio));

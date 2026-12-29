@@ -1,3 +1,7 @@
+## v2.49 — Quando la seconda voce può finire il racconto
+
+La proposta storica durava 1,1 secondi, meno della pausa fra i due cronisti. Bastava un passaggio a cancellarla. Ora un racconto può attendere 3,2 secondi se il possesso rimane tranquillo. Quando è già in voce, un tiro ordinario o una parata gli lasciano la parola. Gol e rigori conservano la precedenza.
+
 ## v2.48 — Le gambe di chi finta erano uguali in tutte le direzioni
 
 - Dalla v2.14 chi teneva TIRO faceva lo stesso giro di gambe da fermo, all’indietro e di lato (in avanti solo un accenno di sforbiciata). Dal video delle finte nelle quattro direzioni ora cambiano secondo dove va.
