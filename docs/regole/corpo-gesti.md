@@ -231,9 +231,13 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   passaggio e la spinta prima della girata.
   **Posizione di base v2.65** (Ale, 29/12: «sta sdraiato con la faccia in acqua […] con una gamba sempre dritta anche quando si muove (non passa neanche più a fare
   bicicletta)»): la clip `fianco` è riletta dal video. Il petto guarda il campo e non il fondo, busto a circa 45 gradi; la gamba di sotto scende e il tallone le torna sotto,
-  quella di sopra spinge indietro, ginocchia fra 15 e 105 gradi, mezzo giro di ritardo una dall’altra, più svelte quando si sposta (`svelte`). In ogni movimento la testa resta
+  quella di sopra spinge indietro, ginocchia fra 15 e 105 gradi, mezzo giro di ritardo una dall’altra, più svelte quando si sposta (`svelte`); le spalle salgono e scendono di 3 cm
+  con la loro spinta (4,6 nel video). In ogni movimento la testa resta
   fuori: l’osso della testa mai sotto 10 cm (`viso`), se serve sale tutto il corpo. Prende la posizione appena è in duello, anche se il centroboa si sposta (`prende`); accanto al
-  centroboa, sotto 1,2 m/s, le gambe continuano a lavorare anche se per il gioco nuota (`MARCA_VIDEO.centro`). Gli avambracci non girano oltre la guida (`torce`).
+  centroboa, sotto 1,2 m/s, le gambe continuano a lavorare anche se per il gioco nuota (`MARCA_VIDEO.centro`). Braccio di sotto davanti al petto (rema sott’acqua, palmo in giù) o sul centroboa, mai piegato dietro la schiena;
+  braccio alto almeno a 90 gradi dalla testa, e se la palla è più da quella parte sale invece di chiudersi davanti al viso (`mira.lati`, `alza`); la sua spalla va in su e in avanti con lui
+  e l’osso non gira su se stesso oltre 49 gradi (`mira.omero`, `svolgi`): di più la pelle della spalla si accartoccia, e allora il gomito esce un po’ di lato. Gli avambracci non girano oltre
+  la guida (`torce`).
   Il centroboa: la mano lontana dal marcatore va su di lui solo se lo ha quasi dritto davanti o dietro (`LOTTA_VIVA.lontana`); se no resta aperta sull’acqua come nel video, e non
   passa più attraverso il petto (Ale, con la foto: «Cos’è sta roba?»). Prova: `npm run boa-posizione`.
   **Corpi e giunture** (Ale: «Attenzione alla compenetrazione dei corpi e alle posizioni innaturali delle giunture»): il marcatore si allarga fino a 31 cm (28 fino alla v2.62) se testa, busto

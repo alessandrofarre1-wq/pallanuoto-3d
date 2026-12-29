@@ -89,7 +89,8 @@ try{
   // v2.58: da 0,2 a 0,4 come per il resto del duello: di salti in una partita ce n'è uno (mezzo secondo). In otto partite 0 · 2 · 5 · 8 · 9 · 14 · 20 · 37%
   assert.ok(r.saltoDentro<.4,`nel salto i due corpi non si compenetrano: ${(r.saltoDentro*100).toFixed(0)}% dei momenti oltre 3 cm`);
   assert.ok(r.sopra>.3,`nel cambio di lato gira al largo, il bacino non passa sopra il centroboa: ${r.sopra.toFixed(2)} m`);
-  assert.ok(r.disteso>.8&&r.testaVicina>.1,`il marcatore è disteso, testa verso il centroboa e gambe lontane: ${r.disteso.toFixed(2)}, ${r.testaVicina.toFixed(2)} m`);
+  // v2.65: da 0,8 a 0,6 (il busto da 37 a 53 gradi dal pelo dell'acqua): la posizione di base è riletta dal video, busto a circa 45 gradi con la testa fuori. Prima, a pancia sotto, 0,9
+  assert.ok(r.disteso>.6&&r.testaVicina>.1,`il marcatore è disteso, testa verso il centroboa e gambe lontane: ${r.disteso.toFixed(2)}, ${r.testaVicina.toFixed(2)} m`);
   assert.ok(r.mira50<15&&r.mira90<60,`il braccio alto punta la palla: ${r.mira50.toFixed(0)} gradi di solito, ${r.mira90.toFixed(0)} nei casi peggiori`);
   assert.ok(r.palmo50>.75&&r.su10>.12,`palmo verso la palla e mano fuori dall'acqua: ${r.palmo50.toFixed(2)}, ${r.su10.toFixed(2)} m`);
   assert.ok(r.dentro<.4,`i corpi quasi non si compenetrano: ${(r.dentro*100).toFixed(0)}% dei momenti oltre 3 cm (prima 81%)`);

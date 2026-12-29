@@ -1,9 +1,12 @@
 ## v2.65 — Il marcatore di boa stava a pancia sotto con la faccia in acqua
 
 - La clip `fianco` della v1.98 era letta male: visto di fronte, un arto che sembrava corto era stato preso per un arto puntato verso la camera. Il petto guardava il fondo e le cosce andavano di lato. Ora gli arti sono letti come si vedono nel video.
+- Il braccio di sotto della stessa clip finiva piegato dietro la schiena; quello alto poteva chiudersi fino a 20 gradi dalla testa e passava davanti al viso, con il gomito
+  sempre dritto in giù: la spalla si accartocciava. Ora il gomito esce un po’ di lato.
+- `npm run marcatore-boa`: rialzarsi e ridistendersi entro due secondi conta solo se in mezzo non ha nuotato oltre 1,5 m/s dietro al centroboa.
 - «Chi nuota non lotta» (`LOTTA_VIVA.disteso`): per il marcatore in duello la posizione vale anche mentre il centroboa si sposta, e accanto a lui sotto 1,2 m/s.
 - Le due mani del centroboa cercavano il marcatore a turno anche se lui era da un lato (v1.19). Ora la mano lontana resta aperta sull’acqua.
-- `npm run duello-video` misurava l’altezza della testa solo nei cambi di lato: la misura per la posizione di base sta in `npm run boa-posizione`.
+- `npm run duello-video`: il busto del marcatore può stare fino a 53 gradi dal pelo dell’acqua (prima 37), perché quello vero sta a circa 45. L’altezza della testa era misurata solo nei cambi di lato: la misura per la posizione di base sta in `npm run boa-posizione`.
 
 ## v2.63 — La testa era troppo grande e nel portiere stava davanti alle spalle
 

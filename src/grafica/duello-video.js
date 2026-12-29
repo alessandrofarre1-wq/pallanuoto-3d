@@ -55,9 +55,10 @@ export const DUELLO_VIDEO=Object.freeze({ entra:0.8, esce:0.6, gesto:0.25, lotta
   torce:420,                         // gradi al secondo con cui un avambraccio troppo girato torna entro la guida delle giunture
   scosta:[0.31,0.9], grossi:{testa:.12,busto:.145,braccio:.055,avambraccio:.042,coscia:.085,gamba:.055},      // i corpi non si compenetrano: di quanto si allarga il marcatore al massimo (m) e m/s; quanto sono grossi (m)
   // il braccio alto (Ale: «la mano va rivolta verso la palla, per intercettarla»): steso verso la palla, palmo aperto davanti a lei. su: quanto sta alto (rad; di più se la
-  // palla passa alta), steso: quanto è disteso, lati: fin dove arriva dalla parte del petto (rad dalla testa), polso: quanto si piega indietro la mano, largo: appena di lato, per non coprirsi il viso (rad), testa: quanto passa lontano dalla testa del centroboa (m),
+  // palla passa alta), steso: quanto è disteso, lati: fin dove arriva dalla parte del petto (rad dalla testa; v2.65: da 0,35 a 1,6, se no il braccio passava davanti al viso e la spalla si accartocciava),
+  // alza: con la palla più dalla parte della testa il braccio sale invece di chiudersi (rad per rad), polso: quanto si piega indietro la mano, largo: appena di lato, per non coprirsi il viso (rad), testa: quanto passa lontano dalla testa del centroboa (m),
   // svelto: rad/s
-  mira:{su:[.5,1.15],steso:.93,lati:[.35,2.95],polso:.95,largo:.16,testa:.3,svelto:7,entra:.25,dal:{cambio:46,anche:39,salto:47}},
+  mira:{su:[.5,1.15],steso:.93,lati:[1.6,2.95],alza:.7,omero:.85,polso:.95,largo:.16,testa:.3,svelto:7,entra:.25,dal:{cambio:46,anche:39,salto:47}},
   viso:0.1,                         // m: l'osso della testa (la base del cranio) del marcatore non sta mai più in basso: bocca e mento restano fuori dall'acqua
   sotto:-0.13 });                  // m: caviglie e ginocchia restano sotto il pelo dell'acqua
 const {CLIP,campiona,indice,SPECCHIO}=leggiClip(dati), D=DUELLO_VIDEO, G=Math.PI/180;
@@ -248,15 +249,15 @@ function miraPalla(s,C,Q,dt,peso,vivo){
   const M=D.mira,O=C.ossa,sf=s.alto,brac=O['brac'+sf],avam=O['avam'+sf],mano=O['mano'+sf],presa=C.prese?.[sf],suo=sf===(s.specchio?'S':'D');
   s.mira=verso(s.mira,vivo&&suo&&(s.stato==='fianco'||CAMBI[s.stato]&&s.f>M.dal[s.stato])?1:0,dt/M.entra);if(s.mira===0||!presa)return;
   const k=ease(s.mira)*peso,seg=sf==='S'?-1:1;brac.getWorldPosition(a);b.set(ball.x,Math.max(0,ball.y)*VIS,ball.z).sub(a);const piano=Math.hypot(b.x,b.z);
-  let g=angolo(Math.atan2(b.z,b.x)-s.giro)*seg;if(g<-1.75)g+=2*Math.PI;g=clamp(g+M.largo,...M.lati);
+  let g=angolo(Math.atan2(b.z,b.x)-s.giro)*seg;if(g<-1.75)g+=2*Math.PI;const stretto=Math.max(0,M.lati[0]-g-M.largo);g=clamp(g+M.largo,...M.lati);
   if(Q){Q.testa.getWorldPosition(e).sub(a);const lontano=Math.hypot(e.x,e.z);if(lontano<1)g=clamp(Math.max(g,angolo(Math.atan2(e.z,e.x)-s.giro)*seg+Math.atan2(M.testa,lontano)),...M.lati);}      // non attraverso la testa del centroboa
-  const su=clamp(Math.atan2(b.y,piano||1e-3),...M.su);
+  const su=clamp(Math.atan2(b.y,piano||1e-3)+stretto*M.alza,...M.su);
   if(s.mira<.2){s.versoMira=g;s.altoMira=su;}else{s.versoMira=verso(s.versoMira,g,M.svelto*dt);s.altoMira=verso(s.altoMira,su,M.svelto*dt);}
   const an=s.giro+s.versoMira*seg;c.set(Math.cos(an)*Math.cos(s.altoMira),Math.sin(s.altoMira),Math.sin(an)*Math.cos(s.altoMira));
   qf.copy(brac.quaternion);qt.copy(avam.quaternion);qb.copy(mano.quaternion);
   avam.getWorldPosition(b);mano.getWorldPosition(e);const lung=b.distanceTo(a)+e.distanceTo(b);
   portaPolso(O,sf,e.copy(a).addScaledVector(c,lung*M.steso));
-  gomitoVerso(brac,avam,mano,GIU);
+  gomitoVerso(brac,avam,mano,GIU);svolgi(brac,avam,mano,C.riposo['brac'+sf],M.omero);
   // palmo verso la palla: prima gira l'avambraccio, poi il polso si piega indietro fin dove arriva
   const palmo=v=>v.copy(C.normaliPrese[sf]).applyQuaternion(presa.getWorldQuaternion(qa));
   polsi[0].set(ball.x,Math.max(0,ball.y)*VIS,ball.z);avam.getWorldPosition(b);mano.getWorldPosition(e);polsi[0].sub(e).normalize();e.sub(b).normalize();
@@ -271,6 +272,12 @@ function gomitoVerso(brac,avam,mano,dir){
   brac.getWorldPosition(u);mano.getWorldPosition(v).sub(u).normalize();avam.getWorldPosition(w).sub(u);w.addScaledVector(v,-w.dot(v));u.copy(dir).addScaledVector(v,-dir.dot(v));
   if(w.lengthSq()<1e-6||u.lengthSq()<1e-4)return;w.normalize();u.normalize();giraMondo(brac,qa.setFromAxisAngle(v,Math.atan2(z.crossVectors(w,u).dot(v),w.dot(u))));
 }
+// v2.65: con il gomito dritto in giù il braccio alto era girato su se stesso di quasi 100 gradi e la pelle della spalla si accartocciava. Oltre «max» il gomito esce di lato
+// (resta sotto la linea fra spalla e mano) e la mano non si muove.
+function svolgi(brac,avam,mano,riposo,max){
+  qa.copy(riposo).invert().multiply(brac.quaternion);v.copy(avam.position).normalize();const t=angolo(2*Math.atan2(qa.x*v.x+qa.y*v.y+qa.z*v.z,qa.w)),troppo=t-clamp(t,-max,max);if(!troppo)return;
+  brac.getWorldPosition(u);mano.getWorldPosition(v).sub(u).normalize();giraMondo(brac,qa.setFromAxisAngle(v,-troppo));
+}
 // Una mano sull'altro, senza entrarci: il marcatore tiene quella di sotto sul busto del centroboa, il centroboa la sua sulla spalla bassa del marcatore. Mentre si cambia lato
 // (quale: null) le mani sono della bracciata; passando con le anche, quella che finirà sotto si appoggia a lui già durante il passaggio.
 function tieni(s,O,quale,Q,dt,peso,sulBusto){
@@ -283,9 +290,9 @@ function tieni(s,O,quale,Q,dt,peso,sulBusto){
     a.addScaledVector(e,clamp(lungo-Math.sqrt(Math.max(0,comodo*comodo-fuori)),.15*lung,(sulBusto?.9:D.spalla)*lung));
     // (di lato al busto, mai dentro; il centroboa appoggia la sua in alto, verso il pelo dell'acqua, e i due bracci non si incrociano)
     const alto=c.copy(e).negate();brac.getWorldPosition(e).sub(a);const quanto=e.length();if(!sulBusto)e.y+=D.sopra;e.addScaledVector(alto,-e.dot(alto)*.8).normalize();c.copy(a).addScaledVector(e,D.corpo).sub(b);
-    // da dove arriva: non più lontano del braccio e, per il centroboa, non con il braccio dietro la schiena
+    // da dove arriva: non più lontano del braccio e non con il braccio dietro la schiena (v2.65: anche il marcatore)
     let k=1-ease((quanto-D.corpo-D.tocca[0])/(D.tocca[1]-D.tocca[0]));
-    if(!sulBusto){O.bracD.getWorldPosition(u);O.bracS.getWorldPosition(v);w.subVectors(u,v).normalize();z.addVectors(u,v).multiplyScalar(.5).sub(O.bacino.getWorldPosition(v)).normalize();z.cross(w).normalize();      // z: avanti del petto
+    {O.bracD.getWorldPosition(u);O.bracS.getWorldPosition(v);w.subVectors(u,v).normalize();z.addVectors(u,v).multiplyScalar(.5).sub(O.bacino.getWorldPosition(v)).normalize();z.cross(w).normalize();      // z: avanti del petto
       brac.getWorldPosition(u);k*=1-ease((-v.copy(c).add(b).sub(u).normalize().dot(z)-D.dietro[0])/(D.dietro[1]-D.dietro[0]));}
     c.multiplyScalar(k*(1-ease(s.ritira)));
   }

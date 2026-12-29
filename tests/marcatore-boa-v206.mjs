@@ -29,7 +29,7 @@ if(!soloGomito){
       const H=window.__pallanuoto,St=await import('/src/stato.js'),CB=await import('/src/centroboa.js'),G=H.game,V=H.allPlayers[0].mesh.g.position.constructor;H.renderer.render=()=>{};
       H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
       const testa=p=>p.mesh.corpo.ossa.testa.getWorldPosition(new V()),tratti=[];
-      let ultimo=-9,chi=null,tratto=[],giu=false,uscito=-999,duello=0,rientri=0,vicine=9,gomito=0;
+      let ultimo=-9,chi=null,tratto=[],giu=false,uscito=-999,duello=0,rientri=0,svelto=0,vicine=9,gomito=0;
       const piega=(O,l)=>{const a=O['brac'+l].getWorldPosition(new V()),b=O['avam'+l].getWorldPosition(new V()),c=O['mano'+l].getWorldPosition(new V());return b.clone().sub(a).angleTo(c.sub(b))*180/Math.PI;};
       const chiudi=()=>{if(tratto.length>=40)tratti.push(tratto);tratto=[];};
       for(let i=0;i<60*150;i++){
@@ -40,7 +40,8 @@ if(!soloGomito){
         const coppia=def.uid+'|'+boa.uid,nuovo=i!==ultimo+1||chi!==coppia;ultimo=i;chi=coppia;if(nuovo){chiudi();giu=false;uscito=-999;}
         duello++;def.mesh.g.updateWorldMatrix(true,true);boa.mesh.g.updateWorldMatrix(true,true);const td=testa(def);
         // disteso: la posa del video conta per più di metà. Rialzarsi e ridistendersi entro 2 s è il difetto
-        const disteso=S.peso>.5&&!!S.stato;if(disteso&&!giu&&i-uscito<120)rientri++;if(!disteso&&giu)uscito=i;giu=disteso;
+        // v2.65: se in mezzo ha nuotato davvero dietro al centroboa (oltre 1,5 m/s) non si è rialzato, l'ha inseguito: ora la posizione la prende anche mentre lui si sposta
+        const disteso=S.peso>.5&&!!S.stato;svelto=giu?0:Math.max(svelto,Math.hypot(def.vx,def.vz));if(disteso&&!giu&&i-uscito<120&&svelto<1.5)rientri++;if(!disteso&&giu)uscito=i;giu=disteso;
         if(S.peso>0||Sb.peso>0)vicine=Math.min(vicine,td.distanceTo(testa(boa)));
         if(S.peso>=1&&!def.act)gomito=Math.max(gomito,piega(def.mesh.corpo.ossa,'D'),piega(def.mesh.corpo.ossa,'S'));
         if(S.stato==='fianco'&&S.peso>=1&&S.mix>=1)tratto.push(td.y);else chiudi();
