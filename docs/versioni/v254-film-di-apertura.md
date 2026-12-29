@@ -1,9 +1,9 @@
-# v2.54 — Il film di apertura di WATERPOLO 7
+# v2.54 — Il film di apertura di Waterpolo 7
 
-Sei coppie in marcatura aprono l’azione. Il 4 blu cerca l’11 alla boa. Il 5 bianco recupera, si gira verso la porta opposta e lancia il 7 in controfuga. Il 7 guadagna acqua, raccoglie, finta due volte e tira all’incrocio. Sulla seconda finta il portiere alza una mano e si sostiene in acqua con l’altra. [Il portiere a 13,08 s](../verifiche/v254/seconda-finta-portiere.webp)
+Il 4 blu cerca l’11 alla boa. Il 5 bianco devia il passaggio, raggiunge la palla e la raccoglie una volta sola. Girato verso la porta opposta, lancia il 7 in controfuga.
 
-La palla tocca l’incrocio a 16,94 s. A 18,25 s comincia il finale con il marchio Flusso e il suono della goccia. Il film dura 23,29 s e pesa 10.699.326 byte. I 559 fotogrammi a 1280 × 720 sono codificati in H.264 a 24 fotogrammi al secondo, con audio AAC stereo a 48 kHz.
+Le due finte e il tiro seguono il movimento dello stesso braccio. Sulla seconda finta il portiere alza una mano. Il pallone lascia le dita a 13,33 s e colpisce l’incrocio a 13,76 s. [Il portiere sulla seconda finta](../verifiche/v254/seconda-finta-portiere.webp)
 
-Ogni nuovo montaggio si vede una volta per scheda. Si può attivare l’audio o saltare l’intro con un tocco, la tastiera o il gamepad. Con il movimento ridotto si apre direttamente la home. Il motore 3D attende la chiusura del lettore. La home conserva la prima scelta mentre si caricano i comandi e l’avviso di installazione aspetta la fine del film.
+A 14,96 s il boato si attenua e dall’acqua emerge Waterpolo 7. Durata 20,00 s, 480 fotogrammi a 1280 × 720, H.264 a 24 fps con AAC stereo a 48 kHz, 8.956.506 byte.
 
-I Crediti raccolgono gli strumenti usati per le immagini, il marchio Flusso, la colonna rock e la goccia originali, e gli effetti ambientali del gioco.
+Ogni montaggio si vede una volta per scheda. «Attiva audio» apre il sonoro e «Salta intro» porta alla Home. Con il movimento ridotto si apre direttamente la Home. I Crediti raccolgono gli strumenti per le immagini, la musica originale e gli effetti.
