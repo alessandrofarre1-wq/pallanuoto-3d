@@ -324,15 +324,17 @@ function fronteMarca(p,s,meta,dt,difende){
     const max=(G.svelto-G.disteso*(p.oriz||0)*clamp(Math.hypot(p.vx,p.vz)/1.4,0,1))*dt;
     h=prima+clamp(passo*Math.min(1,dt*G.risposta),-max,max); s.o=mezzoGiro(h-meta); if(!scelto&&Math.abs(s.o)<0.03){ s.o=0; h=meta; }
   }
-  s.giro+=mezzoGiro(h-prima); s.h=h; for(const q of s.scia) q[0]-=dt; while(s.scia.length&&s.scia[0][0]<=0) s.scia.shift(); s.scia.push([G.memoria,s.giro]); return h;
+  s.giro+=mezzoGiro(h-prima); s.h=h; for(const q of s.scia) q[0]-=dt; while(s.scia.length&&s.scia[0][0]<=0) s.scia.shift(); s.scia.push([G.memoria,s.giro]);
+  const via=s.scia[0][1]; if(via){ s.giro-=via; for(const q of s.scia) q[1]-=via; }      // si conta dal punto più vecchio ancora ricordato: il numero non cresce per tutta la partita
+  return h;
 }
 function giroVista(p,meta,dt,nuovo,esatto,difende){
   const s=p.giroV||(p.giroV={a:meta,v:0,k:1,m:meta,d:0,o:0,giro:0,scia:[]});
-  if(nuovo||!(dt>0)||dt>0.1){ s.a=s.m=s.h=meta; s.v=0; s.d=s.o=0; s.scia.length=0; s.k=esatto?1:0; return meta; }
+  if(nuovo||!(dt>0)||dt>0.1){ s.a=s.m=s.h=meta; s.v=0; s.d=s.o=s.giro=0; s.scia.length=0; s.k=esatto?1:0; return meta; }
   const gira=Math.atan2(Math.sin(meta-s.m),Math.cos(meta-s.m))/dt; s.m=meta;                                            // quanto gira il fronte del gioco adesso
   s.k=clamp(s.k+(esatto?dt/Math.max(1,Math.abs(s.k>0?s.largo||0:mezzoGiro(s.a-meta))/GIRO_VISTA.ampio):-dt)/GIRO_VISTA.esatto,0,1);      // v2.58: chi è girato di molto ci mette di più (mezzo giro in 0,3 s era uno strappo)
   // sul fronte esatto la molla resta attaccata al gioco, con la sua velocità (media di pochi fotogrammi): quando lo lascia riparte da lì, senza gradino
-  if(s.k>=1){ s.a=s.h=meta; s.v+=(gira-s.v)*0.35; s.d=s.o=0; s.scia.length=0; return meta; }
+  if(s.k>=1){ s.a=s.h=meta; s.v+=(gira-s.v)*0.35; s.d=s.o=s.giro=0; s.scia.length=0; return meta; }
   const h=fronteMarca(p,s,meta,dt,difende);
   const w=GIRO_VISTA.molla, e0=Math.atan2(Math.sin(s.a-h),Math.cos(s.a-h)), c=s.v+w*e0, x=Math.exp(-w*dt);      // molla smorzata critica, passo esatto
   s.a=h+(e0+c*dt)*x; s.v=(s.v-c*w*dt)*x;
