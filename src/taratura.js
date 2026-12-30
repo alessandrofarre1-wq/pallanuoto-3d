@@ -914,11 +914,12 @@ export const PRESSING_CONSUMO=0.008;
 export const RIGORE_TIRO={ fermo:0.5*SPEED };
 // CINQUE METRI (v2.29, richiesta di Ale). Nelle rilevazioni internazionali la conversione è circa il 77–80% (Lupo e altri, Int. J. Perf.
 // Analysis in Sport 11(2), 2011). Tempi scritti in secondi veri e moltiplicati per SPEED: valgono qualunque sia il ritmo della partita.
-// - Chi tira fa un solo movimento, che non si ferma e non si annulla. Premuto TIRO la palla sale e il braccio va indietro: al «culmine»
-//   è nel punto più alto, poi parte la frustata («frusta», in secondi del gesto); «coda» s dopo il culmine la palla lascia la mano. La forza
-//   è piena a «piena» s. L'anello di precisione è largo all'inizio («anello» m di raggio), stretto al culmine («minimo») e si riapre in
-//   «riapre» s. Rilasciare fissa forza e precisione; chi tiene premuto oltre «limite» s perde la coordinazione e tira fuori. In tutto
-//   1,2 s, dentro gli 1,2-1,5 che ha chiesto Ale.
+// - v2.74 (Ale: «la scelta della direzione, della potenza e del tempismo deve avvenire in asincrono, altrimenti il rischio è che il giocatore rimanga
+//   in alto bloccando il tiro»): si sceglie da fermi in acqua, poi il corpo fa tutto di seguito. Tenendo TIRO la forza cresce fino a «piena» s; l'anello
+//   di precisione è largo all'inizio («anello» m di raggio), stretto al «culmine» («minimo») e si riapre in «riapre» s; oltre «limite» s si tira
+//   fuori. Alzando il dito l'arbitro fischia e il movimento parte: «salita» s dopo la palla lascia la mano (0,82 s dal punto più basso allo stacco nei
+//   due video di Ale). La mira si sposta fino a «coda» s prima dello stacco; «frusta» = durata della frustata, in secondi del gesto. In tutto 1,45 s.
+//   Il computer resta basso «raccoglie» s dopo il fischio, più «ritardoTiro»: la sua palla parte 1,2-1,4 s dopo il fischio, come prima.
 // - Il portiere muove un cerchio sulla porta (raggio in metri): da «cerchio» si stringe a «cerchioMinimo», circa due palloni di diametro; con
 //   una buona Posizione (secondo valore) resta un po' più largo, quindi copre di più. La velocità «cursore» dipende dai Riflessi.
 // - «Bicicletta»: la spinta cresce da «spinta» a 1 e il corpo sale di «rialzo» m; il verde comincia «verdePrima» s prima che la palla lasci la
@@ -931,14 +932,15 @@ export const RIGORE_TIRO={ fermo:0.5*SPEED };
 // - La CPU in porta intuisce lato e altezza guardando il braccio, con probabilità intuitoLato/intuitoAltezza secondo i Riflessi, e parte
 //   «anticipo» s prima che la palla lasci la mano. La CPU che tira sceglie fra angolo alto, filo d'acqua, tiro piazzato e palomba («tiri»).
 export const RIGORE_ARCADE={
-  culmine:0.95*SPEED, coda:0.25*SPEED, frusta:0.18, limite:1.25*SPEED, piena:0.72*SPEED, riapre:0.24*SPEED, fuori:[0.4,0.75],
+  culmine:0.62*SPEED, salita:0.82*SPEED, coda:0.25*SPEED, frusta:0.18, limite:0.92*SPEED, piena:0.5*SPEED, riapre:0.24*SPEED, fuori:[0.4,0.75],
+  raccoglie:0.38*SPEED,
   anello:0.55, minimo:0.08, precisione:1, stanchezza:0.8, miraLaterale:2.8, miraVerticale:1.15, miraDito:3.6,
   larghezza:1.42, alto:0.84, basso:0.14,
   cerchio:0.31, cerchioMinimo:[0.2,0.235], cursore:[2.2,4.6],
   spinta:0.45, verdePrima:0.26*SPEED, verde:[0.16*SPEED,0.38*SPEED], calo:0.3*SPEED,
   portata:[0.4,1.3], quota:[0.4,0.95], lenta:[0.165,0.215], mano:[0.6,1.1,1.15], pronto:0.04, tardi:0.1, abbassa:0.3, corregge:2.6,
   rialzo:0.13, leva:0.72, levaFerma:0.2, levaPremuta:0.45, tocco:180,
-  attesa:[0.75*SPEED,1.5*SPEED], fischioTiro:0.3*SPEED, ritardoTiro:[0,0.2*SPEED],
+  attesa:[0.75*SPEED,1.5*SPEED], ritardoTiro:[0,0.2*SPEED],
   tiri:{ alto:0.34, basso:0.33, piazzato:0.15, palomba:0.06 },
   angoloZ:[1.08,1.3], angoloBasso:[0.14,0.25], angoloAlto:[0.65,0.8], mezzaZ:[0.55,0.85], mezzaY:[0.38,0.52], sopraZ:0.25, sopraY:[0.7,0.8],
   forte:[0.82,1], piano:[0.25,0.45],
@@ -946,8 +948,8 @@ export const RIGORE_ARCADE={
   // v1.63: reazione al tuffo comandato, i valori di prima (nelle azioni ora dipende di più dai Riflessi: PARATA_PORTIERE).
   reazione:[0.05,0.08],
   tenuta:0.34, ricaduta:0.25, vicino:0.45, maniAlte:0.85,
-  // il corpo di chi tira parla da «da» a «a» s dopo il fischio
-  leggi:[0.4*SPEED,0.75*SPEED],
+  // il corpo di chi tira parla da «leggi»[0] a «leggi»[1] s prima che la palla lasci la mano
+  leggi:[0.8*SPEED,0.45*SPEED],
   intuitoLato:[0.35,0.5], intuitoAltezza:[0.5,0.6], alCentro:0.1, anticipo:[[-0.05,0.2],[0.0,0.28]] };
 // SCHIERAMENTO DEL RIGORE (v0.90, Ale; regole.js setupPenalty): vicino al tiratore, sulla linea dei 6 metri, «difensori» difensori e al
 // massimo «attaccanti» attaccanti; gli altri a coppie affiancate a metà campo, a «meta» m dalla linea di metà campo nella metà di chi

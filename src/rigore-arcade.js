@@ -1,5 +1,6 @@
 // Cinque metri in partita, in allenamento e nella serie finale (v2.29, richiesta di Ale).
-// Chi tira fa un solo movimento: TIRO lo comincia, la levetta sposta il mirino mentre il braccio sale, il rilascio fissa forza e precisione.
+// Chi tira sceglie prima e tira dopo (v2.74): la levetta sposta il mirino quando vuole, TIRO tenuto dà forza e stringe l'anello mentre il corpo resta
+// basso in acqua. Alzando il dito l'arbitro fischia e parte un solo movimento, che non si ferma mai: su fino al costume e tiro.
 // Chi para muove un cerchio sulla porta mentre le gambe caricano la spinta: azzurro è presto, verde è il momento, giallo e rosso è tardi.
 // Tempi e misure: RIGORE_ARCADE in taratura.js. La parata resta un contatto vero fra la palla e il portiere (fisica.js, parata-portiere.js).
 import { GESTO, SPEED, clamp, rnd } from './costanti.js';
@@ -18,7 +19,7 @@ const stat=(gk,k)=>clamp((pesata(gk.s?.[k]??70)-40)/59,0,1);
 const fuori=m=>({ x:Math.abs(m.z), y:m.y });
 
 // ---------------- chi tira ----------------
-// L'anello è largo mentre la palla lascia l'acqua, stretto quando il braccio è nel punto più alto, poi si riapre in fretta.
+// L'anello è largo all'inizio, stretto al «culmine», poi si riapre in fretta.
 const precisioneA=t=>t<=RA.culmine?(t/RA.culmine)**3:1-clamp((t-RA.culmine)/RA.riapre,0,1)**1.3;
 const potenzaA=t=>clamp(t/RA.piena,0,1);
 export function raggioAnello(p,precisione){
@@ -33,7 +34,7 @@ function puntoFuori(m){
   const {x,y}=fuori(m), lato=m.z<0?-1:1;
   return y>.5&&x<1.1?{ z:m.z, y:.9+tra(RA.fuori) }:{ z:lato*(1.5+tra(RA.fuori)), y:m.y };
 }
-// Il tiratore del computer: che tiro, dove, quanto aspetta il braccio nel punto più alto.
+// Il tiratore del computer: che tiro, dove, quanto resta basso prima di salire.
 function pianoTiratore(s){
   const pre01=clamp(((s.s?.pre??75)-50)/45,0,1), lato=rnd()<0.5?-1:1, u=rnd(), T=RA.tiri;
   const alto=u<T.alto, basso=!alto&&u<T.alto+T.basso, piazzato=!alto&&!basso&&u<T.alto+T.basso+T.piazzato;
@@ -41,27 +42,29 @@ function pianoTiratore(s){
   const bersaglio=palomba?{ z:(rnd()*2-1)*RA.sopraZ, y:tra(RA.sopraY) }
     :alto||basso||piazzato?{ z:lato*tra(RA.angoloZ), y:tra(alto||piazzato&&rnd()<.5?RA.angoloAlto:RA.angoloBasso) }
     :{ z:lato*tra(RA.mezzaZ), y:tra(RA.mezzaY) };
-  return { attesa:tra(RA.attesa), durata:RA.culmine+tra(RA.ritardoTiro), bersaglio, palomba, potenza:tra(piazzato||palomba?RA.piano:RA.forte),
+  return { attesa:tra(RA.attesa), durata:RA.raccoglie+tra(RA.ritardoTiro), bersaglio, palomba, potenza:tra(piazzato||palomba?RA.piano:RA.forte),
     precisione:1-((rnd()+rnd()-1)*(.55-.3*pre01))**2 };
 }
 function comincia(A,s){ A.inizio=true; A.tenuto=0; s.charging=true; s.chargeT=0; }
 function tira(A,s,punto,palomba=false){
   const {potenza,precisione,tardi}=A.presa, r=raggioAnello(s,precisione);
-  A.via=A.tenuto;
   A.vista.polso=clamp((A.presa.mira??A.mira).z*A.s.team.dir/5,-.35,.35);
   A.rilascio={r,precisione,tardi:!!tardi,palomba,mira:{...A.presa.mira??A.mira},punto,potenza,t:game.time};
 }
-// Dal braccio alto alla palla che parte passa sempre «coda»: la frustata dura «frusta» del gesto e comincia di conseguenza.
+// Quando il corpo parte (v2.74): da qui alla palla che lascia la mano passa sempre «salita». La mira si può ancora spostare fino a «coda» s
+// prima dello stacco; la frustata dura «frusta» del gesto e comincia di conseguenza.
+const parte=A=>{ A.via=A.tenuto; };
+const siDecide=A=>A.via!=null&&!A.rilascio&&A.tenuto>=stacco(A)-RA.coda;
 function frusta(A,s){
   const {potenza,palomba,punto}=A.rilascio;
-  if(A.tenuto<A.via+RA.coda-RA.frusta/GESTO)return;
+  if(A.tenuto<stacco(A)-RA.frusta/GESTO)return;
   startAct(s,'shot',0,()=>doShoot(s,potenza,palomba,null,{mira:punto}),null,punto.z);
   if(s.act)s.act.potenza=potenza;
 }
-// Mentre il braccio va indietro il corpo esce dall'acqua, fino al punto più alto (il disegno segue s.chargeT: 0,5 = tutto fuori).
-const solleva=(A,s)=>{ s.chargeT=.5*morbida(A.tenuto/RA.culmine); };
+// Il corpo esce dall'acqua solo quando il movimento è partito (il punto da cui la palla parte segue s.chargeT: 0,5 = tutto fuori).
+const solleva=(A,s)=>{ s.chargeT=A.via==null?0:.5*morbida((A.tenuto-A.via)/(RA.salita-RA.coda)); };
 // quando la palla lascia la mano, contato dall'inizio del movimento
-const stacco=A=>(A.via??Math.max(A.tiratore?.durata??RA.culmine,A.tenuto))+RA.coda;
+const stacco=A=>(A.via??Math.max(A.tiratore?.durata??RA.culmine,A.tenuto))+RA.salita;
 
 // ---------------- chi para ----------------
 // Il portiere del computer: quando parte rispetto allo stacco e se intuisce lato e altezza dal braccio.
@@ -125,15 +128,15 @@ function correggi(A,dt){
 }
 
 const GUIDA={
-  tiro:{ dito:'Tieni TIRO e mira: rilascia quando l’anello è stretto', tastiera:'Tieni Spazio e mira con le frecce: rilascia quando l’anello è stretto',
-    pad:'Tieni R2 e mira con la levetta sinistra: rilascia quando l’anello è stretto' },
+  tiro:{ dito:'Mira, tieni TIRO e rilascia quando l’anello è stretto', tastiera:'Mira con le frecce, tieni Spazio e rilascia quando l’anello è stretto',
+    pad:'Mira con la levetta sinistra, tieni R2 e rilascia quando l’anello è stretto' },
   parata:{ dito:'Sposta il cerchio, tuffati quando è verde', tastiera:'Sposta il cerchio con le frecce, Spazio quando è verde',
     pad:'Sposta il cerchio con la levetta destra, R2 quando è verde' }
 };
 export function guidaRigore(ruolo){return GUIDA[ruolo][comandoInUso()]||GUIDA[ruolo].dito;}
 function avvia(s){
   const gk=other(s.team).players[0], ruolo=s.team.human?'tiro':'parata';
-  game.arcade={ s, gk, ruolo, fase:'mira', mira:{z:0,y:0.45}, meta:null, inizio:false, tenuto:0, via:null, presa:null, fischiato:false,
+  game.arcade={ s, gk, ruolo, fase:'mira', mira:{z:0,y:0.45}, meta:null, inizio:false, tenuto:0, via:null, presa:null, levaLibera:false,
     tuffoT:null, lancioT:null, ctrlPrima:ctrl, vista:{ lato:0, alto:0, k:0, torsione:0 }, levaMax:0, levaSu:false, miraFerma:null, miraVista:{z:0,y:0.45},
     tiratore:ruolo==='parata'?pianoTiratore(s):null, portiere:ruolo==='tiro'?pianoPortiere(gk):null, dueMani:false };
   gk.portiereManuale=true; maniBassePortiere(gk);
@@ -183,8 +186,9 @@ const puntoToccato=A=>inp.miraRigore?nellaPorta({ z:inp.miraRigore.x*A.s.team.di
 function miraTiratore(A,dt){
   const x=inp.schermoX||0, y=inp.schermoY||0, dir=A.s.team.dir;
   A.meta=puntoToccato(A)||A.meta;
-  if(!A.inizio) return;
-  if(x||y){ A.meta=null; A.mira.z+=x*dir*RA.miraLaterale*dt; A.mira.y-=y*RA.miraVerticale*dt; nellaPorta(A.mira); }
+  // v2.74: si mira anche prima di premere. Chi arriva al rigore con la levetta ancora spinta dall'azione prima la lascia, poi vale.
+  if(!x&&!y||A.inizio) A.levaLibera=true;
+  if((x||y)&&A.levaLibera){ A.meta=null; A.mira.z+=x*dir*RA.miraLaterale*dt; A.mira.y-=y*RA.miraVerticale*dt; nellaPorta(A.mira); }
   else if(A.meta) muovi(A,A.meta,RA.miraDito*dt);
   for(const k of ['z','y'])A.miraVista[k]+=(A.mira[k]-A.miraVista[k])*Math.min(1,dt*8);
 }
@@ -208,7 +212,7 @@ function miraPortiere(A,dt){
 // d'acqua. «lato» è la parte dello schermo, «alto» l'altezza: gomito e mano (rigore-vista.js).
 function mostraIntenzione(A,dt){
   const v=A.vista, m=A.rilascio?.mira??A.tiratore.bersaglio, k=Math.min(1,dt*16), x=clamp(m.z*A.s.team.dir/1.1,-1,1);
-  v.k+=(clamp((A.tenuto-RA.leggi[0])/(RA.leggi[1]-RA.leggi[0]),0,1)-v.k)*k;
+  v.k+=(clamp((RA.leggi[0]-stacco(A)+A.tenuto)/(RA.leggi[0]-RA.leggi[1]),0,1)-v.k)*k;
   v.lato=x; v.alto=clamp((m.y-.45)/.25,-1,1);
   v.torsione=(.5-.5*x*(A.s.mano==='S'?-1:1))*(.775+.225*v.alto);
 }
@@ -216,7 +220,7 @@ function mostraIntenzione(A,dt){
 export function tempoRigoreFinale(s,tempo){
   if(!s.act)return tempo>=7&&!(game.arcade?.s===s&&game.arcade.inizio);
   const durata=s.act.wind+s.act.frusta;
-  return tempo>=7+Math.max(1.8,durata+1/30);
+  return tempo>=7+Math.max(RA.limite+RA.salita+.1,durata+1/30);
 }
 // Un passo del rigore (solo mentre il tiratore ha la palla). scaduto: 'tira' in partita (dopo 7 s il movimento parte da solo),
 // 'perso' nella serie (rigore non eseguito). Restituisce 'tempo' o null.
@@ -226,15 +230,15 @@ export function aggiornaArcade(dt,{scaduto='tira'}={}){
   if(A.inizio) A.tenuto+=dt;
   if(A.ruolo==='tiro'){
     setCtrl(s);
-    if(!A.fischiato&&game.penT>=RA.fischioTiro){ A.fischiato=true; whistle(.35); }
     if(!A.rilascio) miraTiratore(A,dt);
     if(!A.inizio){
       if(pressed('shoot')||inp.toccoTiroRigore||scaduto==='tira'&&game.penT>7) comincia(A,s);
     } else if(!s.act){
-      solleva(A,s);
+      // il dito alzato (o il tempo scaduto) è il fischio: forza e precisione sono decise, il corpo parte e non si ferma più
       const troppo=A.tenuto>=RA.limite;
-      if(!A.presa&&(!inp.shoot||troppo)) A.presa={ potenza:potenzaA(A.tenuto), precisione:troppo?0:precisioneA(A.tenuto), tardi:troppo };
-      if(A.presa&&!A.rilascio&&A.tenuto>=RA.culmine) tira(A,s,A.presa.tardi?puntoFuori(A.mira):puntoNellAnello(A.mira,raggioAnello(s,A.presa.precisione)));
+      if(!A.presa&&(!inp.shoot||troppo)){ A.presa={ potenza:potenzaA(A.tenuto), precisione:troppo?0:precisioneA(A.tenuto), tardi:troppo }; parte(A); whistle(.35); }
+      solleva(A,s);
+      if(siDecide(A)) tira(A,s,A.presa.tardi?puntoFuori(A.mira):puntoNellAnello(A.mira,raggioAnello(s,A.presa.precisione)));
       if(A.rilascio) frusta(A,s);
     }
     if(A.inizio&&A.tuffoT==null) galleggia(A,dt);
@@ -250,8 +254,9 @@ export function aggiornaArcade(dt,{scaduto='tira'}={}){
   if(!A.inizio&&game.penT>=P.attesa){ whistle(.35); comincia(A,s); }
   if(A.inizio){
     mostraIntenzione(A,dt);
+    if(A.via==null&&A.tenuto>=P.durata) parte(A);
     if(!s.act)solleva(A,s);
-    if(!A.rilascio&&A.tenuto>=P.durata){
+    if(siDecide(A)){
       A.presa={ potenza:P.potenza, precisione:P.precisione, mira:nellaPorta({...P.bersaglio}) };
       tira(A,s,puntoNellAnello(A.presa.mira,raggioAnello(s,P.precisione)),P.palomba);
     }

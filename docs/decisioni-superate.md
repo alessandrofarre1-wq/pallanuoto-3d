@@ -1,3 +1,13 @@
+## v2.74 — Il rigore si sceglie da fermi e il corpo fa quello del video
+
+- v2.29: tenendo TIRO il braccio saliva subito e la mira valeva solo mentre saliva. Ale: «la scelta della direzione, della potenza e del tempismo deve avvenire in asincrono, altrimenti il rischio è che il giocatore rimanga in alto bloccando il tiro». Ora si mira anche prima, tenendo TIRO si resta in acqua e il movimento parte alzando il dito (`RIGORE_ARCADE.salita`). L'anello è stretto a 0,62 s invece di 0,95, il limite è 0,92 s invece di 1,25.
+- v2.29: l'arbitro fischiava 0,3 s dopo lo schieramento. Ora fischia quando si alza il dito e per il computer quando comincia a tirare.
+- v1.43 e v1.49, solo per il rigore: la mano scorreva sotto la palla e dopo il tiro le spalle non passavano la porta. Ora, come nei video e per richiesta di Ale, la mano sta sempre sopra la palla, le spalle chiudono il tiro (circa 75° oltre la porta) e il polso si chiude. `npm run tiro-avanti` tiene per il rigore i limiti del video; per gli altri tiri non cambia niente.
+- v2.36: la mano vuota aveva un limite di velocità anche a rigore finito. Nel rigore non vale più: teneva il polso aperto.
+- v2.29: chi para leggeva alto o basso dalle spalle mentre il braccio saliva. Ora lo legge prima, dalla palla in acqua: più premuta = alto, più a galla = basso.
+- v0.79: la palla disegnata si univa a quella vera in 0,08 s dopo il rilascio. Ora lungo il volo (`USCITA_PALLA`).
+- Prove aggiornate ai tempi nuovi: `rigore`, `rigore-arcade`, `rigore-gesto`, `rigori-finali`, `tiro-avanti`, `contatto-portiere`. In `rigore-arcade` i tiri centrali sono 40 (prima 16) sempre dallo stesso seme: a due mani circa 95 volte su 100 prima e dopo, con 16 capitava che lo fossero tutti.
+
 ## v2.72 — I compagni si dispongono attorno a chi gioca, con ogni difesa
 
 - v1.39: la consegna a chi gioca valeva solo in pressing, un compagno alla volta, e nella zona e nella M «conservano le proprie regole». Ale: il compagno «viene a difendere con me sullo stesso uomo e perde il suo». Ora vale con ogni difesa e i cinque uomini rimasti si ridividono in una volta sola (`difesa-intorno.js`). `npm run pressing-giocatore`: nei casi «zona» e «zona M» la consegna ora è attesa; la catena a tre arriva subito al risultato finale, senza il passaggio intermedio.

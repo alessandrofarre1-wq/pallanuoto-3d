@@ -9,6 +9,7 @@ import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-pa
 import { updateRig } from './pose.js';
 import { presaDellaPalla } from './presa-palla.js';
 import { pallaBloccataInSerie } from './due-mani-vista.js';
+import { USCITA_PALLA, restaUscita, stradaUscita } from './uscita-palla.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
 import { animateWater, aggiornaFreccia, aggiornaMirinoRigore, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
@@ -36,6 +37,8 @@ const rotazionePresa=new THREE.Quaternion(), rotazioneRelativa=new THREE.Quatern
 const ultimoCentro=new THREE.Vector3(), scartoRilascio=new THREE.Vector3();
 const latoSciarpa=new THREE.Vector3();
 let fineUscitaSciarpa=null;
+// v2.74: strada entro cui la palla disegnata si unisce a quella vera, e quel che resta della distanza se viene toccata prima
+const uscita={strada:0,fine:null,spegni:0,resta:new THREE.Vector3()};
 export const RACCORDO_PRESA=0.12;      // secondi in cui la palla disegnata arriva nella mano dopo la presa (v0.56)
 export const camPos=new THREE.Vector3(0,10.5,16), camLook=new THREE.Vector3(), _cv=new THREE.Vector3();
 export let prevBY=quotaGalleggiamentoVistaPalla;
@@ -90,7 +93,7 @@ export function render(dt,now){
   for(const c of comparseVisibili()) updateRig(c,dt,t);      // chi entra o esce con un cambio
   // palla
   const h=ball.holder; let by;
-  if(ball.state==='held'&&h&&h.ballW){ const w=h.ballVistaW||h.ballW; by=Math.max(quotaGalleggiamentoVistaPalla,w[1]); ball3d.position.set(w[0],by,w[2]);
+  if(ball.state==='held'&&h&&h.ballW){ const w=h.ballVistaW||h.ballW; by=h.rigoreV?w[1]:Math.max(quotaGalleggiamentoVistaPalla,w[1]); ball3d.position.set(w[0],by,w[2]);      // nel rigore la mano sta sopra la palla e la preme un po' sott'acqua
     // presa (v0.56): la palla disegnata non salta nella mano, ci arriva in RACCORDO_PRESA secondi da dove l'ha presa
     const rp=ball.raccordoPresa, u=rp?(game.time-rp.t+(rp.pausa||0))/RACCORDO_PRESA:1;
     if(rp&&u>=0&&u<1){ const k=1-u*u*(3-2*u); ball3d.position.x+=(rp.x-ball3d.position.x)*k; ball3d.position.y+=(rp.y-ball3d.position.y)*k; ball3d.position.z+=(rp.z-ball3d.position.z)*k; by=ball3d.position.y; }
@@ -127,15 +130,17 @@ export function render(dt,now){
   const raccordo=ball.raccordoVista;
   const sciarpa=raccordo?.origine&&ball.shooter?.act?.kind==='sciarpa';
   if(sciarpa&&(ball.kind!=='shot'||ball.toccoDifesa||ball.spruzzo||ball.skipped))fineUscitaSciarpa=raccordo;
-  if(ball.state==='flight'&&raccordo&&(sciarpa?fineUscitaSciarpa!==raccordo:ball.flightT<raccordo.durata)){
+  const tocco=ball.toccoDifesa||ball.toccoPortiere||ball.skipped, inUscita=ball.state==='flight'&&raccordo&&(sciarpa?fineUscitaSciarpa!==raccordo:uscita.fine!==raccordo&&!tocco);
+  if(inUscita){
     if(ultimoRaccordo!==raccordo){
       ultimoRaccordo=raccordo;
       if(ultimoPortatore===ball.shooter&&game.time>=tempoUltimaPresa&&game.time-tempoUltimaPresa<.12&&raccordo.origine){
         scartoRilascio.fromArray(raccordo.origine).negate().add(ultimoCentro);
       }else scartoRilascio.set(raccordo.x,raccordo.y,raccordo.z);
       if(sciarpa)latoSciarpa.set(-ball.shooter.fz,0,ball.shooter.fx).normalize();
+      else uscita.strada=stradaUscita(ball,raccordo.origine);
     }
-    let u=clamp(ball.flightT/raccordo.durata,0,1),spostamentoLaterale=0;
+    let u=0,spostamentoLaterale=0;
     if(sciarpa){
       // La sciarpa esce accanto alla spalla opposta. Prima avanza oltre la
       // sagoma, poi converge sulla diagonale del tiro. Misure in metri.
@@ -146,10 +151,17 @@ export function render(dt,now){
       spostamentoLaterale=versoTesta*Math.max(0,versoTesta*(dx*latoSciarpa.x+dz*latoSciarpa.z));
       if(u===1)fineUscitaSciarpa=raccordo;
     }
-    const k=1-u*u*(3-2*u);
+    // v2.74: la palla disegnata si unisce a quella vera lungo il volo, non in 0,08 s (uscita-palla.js)
+    const k=sciarpa?1-u*u*(3-2*u):restaUscita(Math.hypot(ball.x-raccordo.origine[0],ball.z-raccordo.origine[2]),uscita.strada);
+    if(!sciarpa){uscita.resta.copy(scartoRilascio).multiplyScalar(k);uscita.spegni=1;if(k===0)uscita.fine=raccordo;}
     ball3d.position.addScaledVector(scartoRilascio,k);
     if(sciarpa)ball3d.position.addScaledVector(latoSciarpa,-spostamentoLaterale*k);
     by=ball3d.position.y;
+  }
+  // Toccata o presa prima di unirsi alla strada vera (muro, intercetto): quel che manca si chiude in un attimo.
+  if(!inUscita&&uscita.spegni>0){
+    uscita.fine=raccordo;uscita.spegni=Math.max(0,uscita.spegni-dt/USCITA_PALLA.spegni);
+    ball3d.position.addScaledVector(uscita.resta,uscita.spegni);by=ball3d.position.y;
   }
   // Sul tiro di prima la presa può essere ancora in raccordo. Il volo
   // parte dal centro già mostrato, anche quando il polso si trova più in alto.
