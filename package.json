@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.64.0",
+  "version": "2.65.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -236,6 +236,7 @@
     "duello-video": "node tests/duello-video-v198.mjs",
     "giunture": "node tests/giunture-v218.mjs",
     "marcatore-boa": "node tests/marcatore-boa-v206.mjs",
+    "boa-posizione": "node tests/boa-posizione-v265.mjs",
     "fluido": "node tests/fluido-v199.mjs",
     "corpo-liscio": "node tests/corpo-liscio-v236.mjs",
     "parte-video": "node tests/parte-video-v197.mjs",

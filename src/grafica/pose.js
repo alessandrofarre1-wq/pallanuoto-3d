@@ -813,6 +813,8 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   for(const q of allPlayers){ if(q.team===p.team||q.excluded||q.assente||q.isGK) continue; const d=Math.hypot(q.x-p.x,q.z-p.z); if(d>=MARCA_VIDEO.vicino[gia?1:0]) continue;
     const conto=d-(gia&&su.uomo===q?PRESSA.resta:0)-(ball.holder===q?PRESSA.resta:0); if(conto<od){ od=conto; o=q; } }
   if(su) su.uomo=o;
+  // v2.65 (Ale, 29/12: «una gamba sempre dritta anche quando si muove»): accanto al centroboa, finché si sposta piano, resta nella posa di chi marca con le gambe che lavorano, anche se per il gioco nuota
+  const centro=!!o&&o===centroAttacco(o.team)&&Math.hypot(p.vx||0,p.vz||0)<MARCA_VIDEO.centro[su?.centro&&gia?1:0]; if(su) su.centro=centro;
   const [da,a]=MARCA_VIDEO.alzato, libero=s=>1-ease(clamp((J['h'+s][1]-J['s'+s][1]-da)/(a-da),0,1));
   const mani=[p.fintaC>game.time?0:libero('R'),libero('L')];
   const verso=o?versoLocale(p,o.x,o.z):0;
@@ -831,7 +833,7 @@ function marcaVideo(p,T,J,atto,altro,fermo){
   const torna=!!affondo&&p.team.defPlay!==1&&p.team.defPlay!==3&&o===centroAttacco(o.team)&&p===difensoreCentro(o)&&leggiCentro(o,p).tipo==='dietro';
   // v2.59: per disturbare e per saltare serve il braccio dalla parte della palla, anche se era alzato l'altro (1 sinistro, -1 destro, 0 la palla è davanti)
   const la=(affondo||disturbo)&&lui?versoLocale(p,lui[0],lui[2]):0, tocca=Math.abs(la)>DISTURBO_VIDEO.lato?(la>0?-1:1):0;
-  return {tocca,lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,disturbo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
+  return {tocca,centro:centro&&disteso,lontano:!o&&!girato&&fermo&&mani[0]+mani[1]>1.9,verso,corpo:o?.mesh.corpo?.ossa,mani,su:girato?0:Math.max(0,(J.sR[1]+J.sL[1])/2-MARCA_VIDEO.sale),disteso,minaccia:minaccia&&!girato,via:!!o?.fiancoV&&!girato,affondo,disturbo,torna,spalle:!!o&&(p.x-o.x)*(o.fx||0)+(p.z-o.z)*(o.fz||0)<0,palla:lui,suo:!!o&&ball.holder===o,linea:!!linea,braccio:linea||(o?(braccioMuro(p,o)==='S'?1:-1):0)};
 }
 // v2.44: il suo uomo è a un passaggio dalla palla: da che parte la vede chi difende (1 sinistra, -1 destra, 0 non è a un passaggio)
 function lineaPassaggio(p,o,verso,su){

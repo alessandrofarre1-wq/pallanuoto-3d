@@ -69,11 +69,12 @@ export const CATENA_VIDEO=Object.freeze({ tocco:11, lascia:8.5, ritmo:1.1,
 // alle sue spalle (rad) non si volta: il corpo resta verso la palla;
 // alzato: di quanto la mano del gioco sta sopra la spalla (da metà a niente del video, unità del corpo); mani: secondi per cambiare un braccio;
 // tocca: metri fra la mano e il corpo dell'avversario entro cui ci arriva tutta e oltre cui lascia stare; corpo: quanto sta il polso dal centro del busto di lui (m); arriva: prontezza della molla che ce la porta (1/s; fino alla v1.99 una velocità fissa di 2,2 m/s);
+// centro (v2.65): m/s entro cui chi marca il centroboa resta in questa posa anche se nuota, e oltre cui la lascia;
 // sale: da quanto sopra il petto il corpo che salta a murare si alza anche nella posa del video.
 // gomito (v2.00): rad/s con cui il gomito del braccio che marca può girare attorno alla linea spalla-mano (vedi portaPolso).
 // v2.05: «tocca» da 0,36-0,6 a 0,5-0,75 m. Con l'avversario davanti a meno di un metro le mani gli arrivavano addosso una volta su tre o su quattro (36% nella
 // partita di prova della v2.03, 24% in quella della v2.05, che dopo lo scatto d'inizio va in un altro modo): adesso arrivano anche da un po' più lontano.
-export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, velocita:6, dietro:[1.6,2.3], alzato:[-0.10,0.08], mani:0.18, tocca:[0.5,0.75], corpo:0.27, arriva:16, sale:0.02, gomito:9 });
+export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, velocita:6, dietro:[1.6,2.3], alzato:[-0.10,0.08], mani:0.18, tocca:[0.5,0.75], corpo:0.27, arriva:16, sale:0.02, gomito:9, centro:[1.2,1.5] });
 // CHI DIFENDE DISTESO (v2.41), secondi se non detto. scende: per distendersi (le anche risalgono con gli addominali, piano); sale: per raddrizzarsi quando
 // l'avversario carica o tira; lascia: per raddrizzarsi negli altri casi; attesa: da quanto l'avversario deve avere la palla perché il braccio esca (un passaggio
 // di prima non lo fa alzare e abbassare); alza, resta, abbassa: per alzare il braccio, quanto resta alto dopo che la palla se n'è andata, per riabbassarlo;
@@ -452,7 +453,7 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   // di assetto: prima aspettava di essere quasi dritto e la mano saliva dall'acqua alla palla in quattro fotogrammi (20 m/s)
   // (si decide a ogni passaggio: chi ha già cominciato la presa da dritto resta com'è; finita la presa, o sparita la posa, si riparte da capo)
   const inPresa=(s.stato==='prende'||s.stato==='alta')&&s.peso>0;s.breve=prende?!!s.arrivava&&!!s.breve||!inPresa&&prende.manca<K.prende.breve:inPresa&&!!s.breve;s.arrivava=!!prende;
-  const giraAncora=s.ritorno>=0&&s.ritorno<RITORNO_VIDEO.girato,assetto=x=>x==='duemani'||x==='salta'||x==='marca'&&giraAncora?9:x==='prende'||x==='alta'?(s.breve?K.prende.nuota:K.prende.dritto):x==='marca'?V.dritto+(marca?.via?0:(PRESSA_VIDEO.nuota-V.dritto)*ease(s.disteso)):V.dritto,dritto=(p.oriz||0)<assetto(salta?'salta':duemani?'duemani':prende?'prende':marca&&s.stato==='marca'?'marca':'');      // chi smette di nuotare prende la posa quando è quasi dritto, non mentre si alza
+  const giraAncora=s.ritorno>=0&&s.ritorno<RITORNO_VIDEO.girato,assetto=x=>x==='duemani'||x==='salta'||x==='marca'&&giraAncora?9:x==='prende'||x==='alta'?(s.breve?K.prende.nuota:K.prende.dritto):x==='marca'?marca?.centro?9:V.dritto+(marca?.via?0:(PRESSA_VIDEO.nuota-V.dritto)*ease(s.disteso)):V.dritto,dritto=(p.oriz||0)<assetto(salta?'salta':duemani?'duemani':prende?'prende':marca&&(s.stato==='marca'||marca.centro)?'marca':'');      // chi smette di nuotare prende la posa quando è quasi dritto, non mentre si alza
   // quale movimento: quelli cominciati si finiscono (la mano che accompagna la palla, la palla presa che va indietro) se il gioco non chiede altro
   // v2.14 (video delle finte fatte spostandosi: le gambe lavorano sempre, più svelte mentre si finta): chi carica il tiro o tiene TIRO per fintare continua il
   // giro di gambe di chi tiene la palla; braccia, busto e bacino restano quelli della carica. Prima le gambe restavano ferme nella posa registrata del tiro

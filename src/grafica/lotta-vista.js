@@ -26,6 +26,7 @@ export const LOTTA_VIVA={
   torsione:0.14, spalle:0.022,   // rotazione del busto (rad) e spalle che salgono e scendono con le braccia (unità)
   premi:0.05,                    // quanto la mano che spinge entra nel corpo dell'altro durante la spinta (unità; resta fuori dal busto)
   busto:0.17,                    // il polso si ferma a questa distanza dall'asse del busto dell'altro (il palmo lo tocca, non entra)
+  lontana:3,                     // quanto in fretta la mano del centroboa dall'altra parte del marcatore smette di cercarlo quando lui passa da un lato (v2.65)
   portata:1.5,                   // oltre questa distanza tra i centri (m) la lotta disegnata si spegne
   // i due corpi disegnati si avvicinano: nel gioco il marcatore sta a 0,8-0,95 m dal centroboa (sonda-lotta-vista: colli a 90 cm, nessuna
   // mano sul corpo dell'altro); disegnati, ciascuno va verso l'altro fino a «avvicina» metri, finché i centri distano «distanza» metri
@@ -128,6 +129,9 @@ export function lottaViva(p,V,T,t,dt){
     const k=s>0?'sR':'sL', S=V[k], Sv=[S[0]+scarto[k][0],S[1]+scarto[k][1],S[2]+scarto[k][2]];      // spalla disegnata
     const spalla=mondo(p,Sv), turno=transizione(s*cambio);      // turno 1: questa mano trattiene; 0: spinge
     const premi=LV.premi*mio, vicina=clamp(0.5+lato*s*2.5,0,1);      // al fianco lavora la mano dalla parte dell'altro
+    // v2.65 (Ale, 29/12, con la foto del centroboa senza braccia): la mano lontana arriva sull'altro solo se è quasi dritto davanti o dietro. Con il marcatore dietro ma da un lato, il
+    // braccio dell'altra parte gli passava attraverso il petto e la mano spuntava accanto al collo
+    const arriva=clamp(1+lato*s*LV.lontana,0,1);
     const sulla=superficie(spallaVicina(s),spalla,true,premi);
     let r;
     if(sono==='def') r=somma([
@@ -140,9 +144,9 @@ export function lottaViva(p,V,T,t,dt){
     else r=somma([
       // marcatore dietro: la mano libera va dietro di sé sul suo petto e sul braccio (lo tiene e lo sente); senza palla le due mani
       // si danno il cambio, l'altra rema davanti
-      [dietro*(hold?1:0.35+0.65*turno),superficie(asse(0.35),spalla,false,premi*0.6),[-0.35,-0.45,s]],
+      [dietro*arriva*(hold?1:0.35+0.65*turno),superficie(asse(0.35),spalla,false,premi*0.6),[-0.35,-0.45,s]],
       // marcatore davanti (anticipo): lo spinge sulla schiena con le due mani a turno
-      [fronte,mix3(sulla,superficie(asse(0.3),spalla,false,0),turno),[-0.2,-0.6,s*0.8]],
+      [fronte*arriva,mix3(sulla,superficie(asse(0.3),spalla,false,0),turno),[-0.2,-0.6,s*0.8]],
       // di fianco: il braccio tiene lontano il marcatore
       [fianco*vicina,superficie(asse(0.5),spalla,false,premi),[-0.1,-0.6,s]]]);
     if(!r) continue;
