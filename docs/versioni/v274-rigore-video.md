@@ -7,5 +7,5 @@ In porta: chi para legge il lato dalle spalle e l’altezza dalla palla ancora i
 Palla: in tutti i tiri e passaggi parte dalla mano e segue una linea sola. Piega massima fra due fotogrammi 1° (prima 5-19°), scarto dalla retta 3-4 cm, quasi tutto peso della palla (prima 9-22).
 Equilibrio dei rigori: chi mira gli angoli segna 33 su 40 (reale 77-80%); in porta parate 28% a caso, 55% leggendo il corpo.
 Prova nuova `npm run rigore-video`: destro, mancino e computer, fotogrammi di durata diversa, giunture, scatti e linea della palla.
-@@
+Verifiche in locale: partita simulata del computer identica a quella della v2.72; passano le prove di rigore, tiri, passaggi, palla, parate, finte, replay ed esultanze, e il lint. Nel rigore al massimo 43 oggetti e 126.448 triangoli. La serie completa gira nella CI.
 Non fatto: il tiro libero «alza e tira» con questo stesso movimento, e quello difficile solo ai campioni con estro. È la prossima PR.
