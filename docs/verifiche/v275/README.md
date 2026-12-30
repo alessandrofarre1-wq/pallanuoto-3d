@@ -1,6 +1,6 @@
 # Ascolti della telecronaca v2.75
 
-[Rilascio del tiro](../../../public/audio/telecronaca/tiri-e-parate/vasca222tp_shot_002_1275a42a.mp3). «Va alla conclusione!» è l’incisione associata al momento in cui la palla lascia la mano del tiratore.
+[Rilascio del tiro](tiro.mp3). La palla lascia la mano del tiratore e si sente «Va alla conclusione!». La prova usa il segnale di tiro del gioco e confronta i 26.689 campioni della voce inviata al mixer con la registrazione prevista.
 
 [Traversa in Italia–Ungheria](traversa.mp3). La palla urta la traversa. Si sente la chiamata dal mixer della partita.
 
