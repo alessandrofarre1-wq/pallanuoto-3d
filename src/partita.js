@@ -24,7 +24,7 @@ import { aggiornaScatto } from './espulsioni-tempi.js';
 import { aggiornaAzione, annullaAzione } from './statistiche.js';
 import { allPlayers, ball, ctrl, game, goalX, other, setCtrl, teams } from './stato.js';
 import { doShoot, startAct, updateActs, updateRecuperi } from './tiri.js';
-import { aggiornaPanchina, obiettivoUscita } from './panchina.js';
+import { aggiornaPanchina, entraDallaPanchina, obiettivoUscita } from './panchina.js';
 import { imboccoPozzetto, obiettivoEspulso, obiettivoRientro, recuperoPozzetto } from './pozzetto.js';
 import { aggiornaGiocoFermo } from './gioco-fermo.js';
 import { muoviPortiere, portiereANuoto } from './portiere-movimento.js';
@@ -219,7 +219,7 @@ function chiudiPeriodoSeFinito(){
     // parte quando si riprende
     // v1.59: prima del menu si rivedono le azioni migliori del tempo appena finito (highlights.js)
     deadBall(2.5,()=>{
-      const finito=game.period; game.period++; game.clock=PERIOD_LEN; kickoff();
+      const finito=game.period; game.period++; game.clock=PERIOD_LEN; entraDallaPanchina(); kickoff();
       if(menuTempiAttivo()){ game.menuTempi={tipo:'tempo'}; richiediHighlights('tempo',finito); }
     });
     game.intervalloDopoStop=true;

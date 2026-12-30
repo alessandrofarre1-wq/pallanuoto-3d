@@ -140,6 +140,8 @@ assert.equal(votoPartita({minuti:32,parate:12,subiti:6},1,0),8.5,'portiere: para
 assert.equal(votoPartita({minuti:32,parate:5,subiti:7},0,0),6,'portiere nella media');
 
 // ---------- stagione 2026-27 giocata tutta, vincendo sempre ----------
+// v2.66: la nazionale non è più garantita (tests/convocazioni.mjs); qui l'atleta è già stato chiamato per i Mondiali
+c.chiamate.mondiali='si';
 let m=prossimaPartita(c), ultima=-1, prima=null; const per={}, resoconti=[];
 assert.equal(m.tipo,'a1'); assert.equal(m.partita.turno,1,'si comincia dalla prima giornata di A1');
 while(m){

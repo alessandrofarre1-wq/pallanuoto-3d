@@ -5,4 +5,4 @@ Le 4.581 registrazioni fal.ai comprendono 2.208 racconti nuovi, 2.308 aperture e
 In diretta un precedente individuale può entrare quando il pallone è al giocatore interessato e l’azione lascia il tempo di raccontarlo.
 Prova Pro Recco–Savona per il racconto di Cannella sul derby. Gli [estratti dal mixer](../verifiche/v269/README.md) comprendono tre dialoghi di prepartita e la tripletta di Burić ricordata durante Pro Recco–Telimar.
 Verificati tutti i 4.581 MP3 nella build e tutti i 2.308 nuovi dialoghi nella rotazione delle partite.
-Da unire dopo le PR #247, #248 e #249, nell’ordine.
+Le PR #247 e #249 sono già su main. La #248 riguarda il caricamento della Home.
