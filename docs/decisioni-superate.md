@@ -1,3 +1,7 @@
+## v2.73 — Il racconto di prepartita in una presa continua
+
+- La v2.69 alternava due registrazioni per ogni domanda e risposta. Nelle presentazioni poteva leggere anche più precedenti e comporre il punteggio da singoli frammenti. Ora i cronisti seguono un solo episodio con un’incisione continua. I numeri degli altri confronti passano nei cartelli e la redazione conserva i precedenti originali.
+
 ## v2.72 — I compagni si dispongono attorno a chi gioca, con ogni difesa
 
 - v1.39: la consegna a chi gioca valeva solo in pressing, un compagno alla volta, e nella zona e nella M «conservano le proprie regole». Ale: il compagno «viene a difendere con me sullo stesso uomo e perde il suo». Ora vale con ogni difesa e i cinque uomini rimasti si ridividono in una volta sola (`difesa-intorno.js`). `npm run pressing-giocatore`: nei casi «zona» e «zona M» la consegna ora è attesa; la catena a tre arriva subito al risultato finale, senza il passaggio intermedio.

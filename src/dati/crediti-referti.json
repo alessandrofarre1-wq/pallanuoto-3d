@@ -194,10 +194,6 @@
     },
     {
      "titolo": "Ferencváros – Novi Beograd · 05.06.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-new/?c=ASM&g=1&t=A71&gr=2&s1=FTC&s2=NBG&st=2&sch=05062024"
-    },
-    {
-     "titolo": "Ferencváros – Novi Beograd · 05.06.2024",
      "url": "https://championsleague.len.eu/match-details-new/?c=ASM&g=1&t=A71&gr=2&s1=FTC&s2=NBG&st=2&sch=05062024"
     },
     {
@@ -267,6 +263,30 @@
    "contributo": "Risultati, classifiche e referti delle partite di coppa.",
    "fonti": [
     {
+     "titolo": "AN Brescia – Atlètic-Barceloneta · 23.04.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREBAR/STA_ASM1A022BREBAR6484.JSON"
+    },
+    {
+     "titolo": "AN Brescia – Ferencváros · 19.03.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREFTC/STA_ASM1A022BREFTC6482.JSON"
+    },
+    {
+     "titolo": "AN Brescia – Olympiacos · 02.04.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREOLY/STA_ASM1A022BREOLY6483.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – AN Brescia · 08.03.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BARBRE/STA_ASM1A022BARBRE6473.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – Ferencváros · 02.04.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BARFTC/STA_ASM1A022BARFTC6474.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – Olympiacos · 03.05.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BAROLY/STA_ASM1A022BAROLY6474.JSON"
+    },
+    {
      "titolo": "CN Marseille – Jadran Split · 14.05.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021MARJSP/RESMATCH6469.JSON"
     },
@@ -283,12 +303,52 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021MARNBG/STA_ASM1A021MARNBG6467.JSON"
     },
     {
-     "titolo": "Ferencváros – Novi Beograd · 05.06.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A712FTCNBG/RESMATCHCF24.JSON"
+     "titolo": "CN Marseille – Pro Recco · 23.04.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021MARREC/STA_ASM1A021MARREC6468.JSON"
+    },
+    {
+     "titolo": "CN Marseille – Pro Recco · 23.04.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021MARREC/PBP_ASM1A021MARREC6468.JSON"
+    },
+    {
+     "titolo": "Ferencváros – AN Brescia · 03.05.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCBRE/STA_ASM1A022FTCBRE6477.JSON"
+    },
+    {
+     "titolo": "Ferencváros – Atlètic-Barceloneta · 14.05.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCBAR/STA_ASM1A022FTCBAR6478.JSON"
     },
     {
      "titolo": "Ferencváros – Novi Beograd · 05.06.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A712FTCNBG/STA_ASM1A712FTCNBGCF24.JSON"
+    },
+    {
+     "titolo": "Ferencváros – Novi Beograd · 05.06.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A712FTCNBG/PBP_ASM1A712FTCNBGCF24.JSON"
+    },
+    {
+     "titolo": "Ferencváros – Olympiacos · 09.03.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCOLY/STA_ASM1A022FTCOLY6476.JSON"
+    },
+    {
+     "titolo": "Jadran Split – CN Marseille · 02.04.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPMAR/STA_ASM1A021JSPMAR6471.JSON"
+    },
+    {
+     "titolo": "Jadran Split – Novi Beograd · 23.04.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPNBG/STA_ASM1A021JSPNBG6472.JSON"
+    },
+    {
+     "titolo": "Jadran Split – Pro Recco · 19.03.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPREC/STA_ASM1A021JSPREC6470.JSON"
+    },
+    {
+     "titolo": "Jadran Split – Pro Recco · 19.03.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPREC/PBP_ASM1A021JSPREC6470.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – CN Marseille · 03.05.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021NBGMAR/STA_ASM1A021NBGMAR6463.JSON"
     },
     {
      "titolo": "Novi Beograd – Pro Recco · 02.04.2024",
@@ -297,6 +357,14 @@
     {
      "titolo": "Novi Beograd – Pro Recco · 02.04.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021NBGREC/STA_ASM1A021NBGREC6462.JSON"
+    },
+    {
+     "titolo": "Olympiacos – AN Brescia · 14.05.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022OLYBRE/STA_ASM1A022OLYBRE6481.JSON"
+    },
+    {
+     "titolo": "Olympiacos – Atlètic-Barceloneta · 19.03.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022OLYBAR/STA_ASM1A022OLYBAR6479.JSON"
     },
     {
      "titolo": "Olympiacos – Ferencváros · 23.04.2024",
@@ -339,6 +407,10 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021RECJSP/STA_ASM1A021RECJSP6465.JSON"
     },
     {
+     "titolo": "Pro Recco – Novi Beograd · 15.05.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021RECNBG/STA_ASM1A021RECNBG6466.JSON"
+    },
+    {
      "titolo": "Pro Recco – Olympiacos · 05.06.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A711RECOLY/RESMATCHCF24.JSON"
     },
@@ -353,16 +425,8 @@
    "contributo": "Risultati, classifiche e referti delle partite di coppa.",
    "fonti": [
     {
-     "titolo": "Atlètic-Barceloneta – CN Marseille · 01.06.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=B81&gr=1&s1=BAR&s2=MAR&st=2&sch=01062025"
-    },
-    {
      "titolo": "Atlètic-Barceloneta – CSM Oradea · 26.02.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A02&gr=2&s1=BAR&s2=ORA&st=2&curDayWeb="
-    },
-    {
-     "titolo": "Atlètic-Barceloneta – Jadran Herceg Novi · 19.11.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=3&s1=BAR&s2=JHN&st=2&sch=19112024"
     },
     {
      "titolo": "Atlètic-Barceloneta – Jadran Herceg Novi · 19.11.2024",
@@ -430,10 +494,6 @@
     },
     {
      "titolo": "CN Sabadell – RN Savona · 12.11.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=SAV&st=2&sch=12112024"
-    },
-    {
-     "titolo": "CN Sabadell – RN Savona · 12.11.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=SAV&st=0&sch=12112024"
     },
     {
@@ -478,10 +538,6 @@
     },
     {
      "titolo": "CSM Oradea – Waspo 98 Hannover · 13.11.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=HAN&s2=ORA&st=2&sch=08102024"
-    },
-    {
-     "titolo": "CSM Oradea – Waspo 98 Hannover · 13.11.2024",
      "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=ORA&s2=HAN&st=2&sch=12112024"
     },
     {
@@ -494,23 +550,11 @@
     },
     {
      "titolo": "Ferencváros – Jadran Split · 29.10.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=FTC&s2=JSP&st=2&sch=29102024"
-    },
-    {
-     "titolo": "Ferencváros – Jadran Split · 29.10.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=FTC&s2=JSP&st=0&sch=29102024"
     },
     {
      "titolo": "Ferencváros – Radnički Kragujevac · 20.11.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=FTC&s2=RAD&st=2&sch=19112024"
-    },
-    {
-     "titolo": "Ferencváros – Radnički Kragujevac · 20.11.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=FTC&s2=RAD&st=0&sch=19112024"
-    },
-    {
-     "titolo": "Ferencváros – RN Savona · 22.04.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=SAV&st=2&sch=22042025"
     },
     {
      "titolo": "Ferencváros – RN Savona · 22.04.2025",
@@ -523,10 +567,6 @@
     {
      "titolo": "Jadran Herceg Novi – Atlètic-Barceloneta · 16.10.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=3&s1=JHN&s2=BAR&st=2&sch=15102024"
-    },
-    {
-     "titolo": "Jadran Herceg Novi – CN Marseille · 12.11.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=3&s1=JHN&s2=MAR&st=2&sch=12112024"
     },
     {
      "titolo": "Jadran Herceg Novi – CN Marseille · 12.11.2024",
@@ -590,15 +630,7 @@
     },
     {
      "titolo": "Novi Beograd – Steaua București · 08.10.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=NBG&s2=STE&st=2&sch=08102024"
-    },
-    {
-     "titolo": "Novi Beograd – Steaua București · 08.10.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=NBG&s2=STE&st=2&sch=08102024"
-    },
-    {
-     "titolo": "Novi Beograd – Waspo 98 Hannover · 29.10.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=NBG&s2=HAN&st=2&sch=29102024"
     },
     {
      "titolo": "Novi Beograd – Waspo 98 Hannover · 29.10.2024",
@@ -646,10 +678,6 @@
     },
     {
      "titolo": "Radnički Kragujevac – Jadran Split · 12.11.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=RAD&s2=JSP&st=2&sch=12112024"
-    },
-    {
-     "titolo": "Radnički Kragujevac – Jadran Split · 12.11.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=RAD&s2=JSP&st=0&sch=12112024"
     },
     {
@@ -678,15 +706,7 @@
     },
     {
      "titolo": "RN Savona – Olympiacos · 03.12.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAV&s2=OLY&st=2&sch=03122024"
-    },
-    {
-     "titolo": "RN Savona – Olympiacos · 03.12.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAV&s2=OLY&st=0&sch=03122024"
-    },
-    {
-     "titolo": "Steaua București – CSM Oradea · 29.10.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=STE&s2=ORA&st=2&sch=29102024"
     },
     {
      "titolo": "Steaua București – CSM Oradea · 29.10.2024",
@@ -722,10 +742,6 @@
     },
     {
      "titolo": "Waspo 98 Hannover – Steaua București · 20.11.2024",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=HAN&s2=STE&st=2&sch=19112024"
-    },
-    {
-     "titolo": "Waspo 98 Hannover – Steaua București · 20.11.2024",
      "url": "https://championsleague.len.eu/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=HAN&s2=STE&st=0&sch=19112024"
     }
    ]
@@ -736,19 +752,23 @@
    "fonti": [
     {
      "titolo": "Atlètic-Barceloneta – CN Marseille · 01.06.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1B811BARMAR/RESMATCHCH25.JSON"
-    },
-    {
-     "titolo": "Atlètic-Barceloneta – CN Marseille · 01.06.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1B811BARMAR/STA_ASM1B811BARMARCH25.JSON"
     },
     {
-     "titolo": "Atlètic-Barceloneta – Jadran Herceg Novi · 19.11.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013BARJHN/RESMATCHCH25.JSON"
+     "titolo": "Atlètic-Barceloneta – CN Marseille · 01.06.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1B811BARMAR/PBP_ASM1B811BARMARCH25.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – CN Marseille · 30.10.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013BARMAR/STA_ASM1A013BARMARCH25.JSON"
     },
     {
      "titolo": "Atlètic-Barceloneta – Jadran Herceg Novi · 19.11.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013BARJHN/STA_ASM1A013BARJHNCH25.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – Jadran Herceg Novi · 19.11.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013BARJHN/PBP_ASM1A013BARJHNCH25.JSON"
     },
     {
      "titolo": "Atlètic-Barceloneta – RN Savona · 14.05.2025",
@@ -787,16 +807,52 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SABSAV/RESMATCHCH25.JSON"
     },
     {
+     "titolo": "CN Sabadell – RN Savona · 12.11.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SABSAV/STA_ASM1A014SABSAVCH25.JSON"
+    },
+    {
+     "titolo": "CN Sabadell – RN Savona · 12.11.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SABSAV/PBP_ASM1A014SABSAVCH25.JSON"
+    },
+    {
      "titolo": "CSM Oradea – Atlètic-Barceloneta · 22.04.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022ORABAR/RESMATCHCH25.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Atlètic-Barceloneta · 22.04.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022ORABAR/STA_ASM1A022ORABARCH25.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Atlètic-Barceloneta · 22.04.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022ORABAR/PBP_ASM1A022ORABARCH25.JSON"
     },
     {
      "titolo": "CSM Oradea – Novi Beograd · 15.10.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORANBG/RESMATCHCH25.JSON"
     },
     {
+     "titolo": "CSM Oradea – Novi Beograd · 15.10.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORANBG/STA_ASM1A011ORANBGCH25.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Novi Beograd · 15.10.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORANBG/PBP_ASM1A011ORANBGCH25.JSON"
+    },
+    {
      "titolo": "CSM Oradea – Steaua București · 03.12.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORASTE/RESMATCHCH25.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Steaua București · 03.12.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORASTE/STA_ASM1A011ORASTECH25.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Steaua București · 03.12.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORASTE/PBP_ASM1A011ORASTECH25.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Steaua București · 29.10.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011STEORA/PBP_ASM1A011STEORACH25.JSON"
     },
     {
      "titolo": "CSM Oradea – Waspo 98 Hannover · 13.11.2024",
@@ -811,6 +867,14 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORAHAN/RESMATCHCH25.JSON"
     },
     {
+     "titolo": "CSM Oradea – Waspo 98 Hannover · 13.11.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORAHAN/STA_ASM1A011ORAHANCH25.JSON"
+    },
+    {
+     "titolo": "CSM Oradea – Waspo 98 Hannover · 13.11.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORAHAN/PBP_ASM1A011ORAHANCH25.JSON"
+    },
+    {
      "titolo": "Ferencváros – CN Marseille · 30.05.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A712FTCMAR/RESMATCHCH25.JSON"
     },
@@ -819,32 +883,48 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A712FTCMAR/STA_ASM1A712FTCMARCH25.JSON"
     },
     {
-     "titolo": "Ferencváros – Jadran Split · 29.10.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCJSP/RESMATCHCH25.JSON"
+     "titolo": "Ferencváros – CSM Oradea · 14.05.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022FTCORA/STA_ASM1A022FTCORACH25.JSON"
     },
     {
      "titolo": "Ferencváros – Jadran Split · 29.10.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCJSP/STA_ASM1A012FTCJSPCH25.JSON"
     },
     {
-     "titolo": "Ferencváros – Radnički Kragujevac · 20.11.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCRAD/RESMATCHCH25.JSON"
+     "titolo": "Ferencváros – Jadran Split · 29.10.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCJSP/PBP_ASM1A012FTCJSPCH25.JSON"
     },
     {
-     "titolo": "Ferencváros – RN Savona · 22.04.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022FTCSAV/RESMATCHCH25.JSON"
+     "titolo": "Ferencváros – Radnički Kragujevac · 20.11.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCRAD/STA_ASM1A012FTCRADCH25.JSON"
+    },
+    {
+     "titolo": "Ferencváros – Radnički Kragujevac · 20.11.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCRAD/PBP_ASM1A012FTCRADCH25.JSON"
     },
     {
      "titolo": "Ferencváros – RN Savona · 22.04.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022FTCSAV/STA_ASM1A022FTCSAVCH25.JSON"
     },
     {
-     "titolo": "Jadran Herceg Novi – CN Marseille · 12.11.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013JHNMAR/RESMATCHCH25.JSON"
+     "titolo": "Ferencváros – RN Savona · 22.04.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022FTCSAV/PBP_ASM1A022FTCSAVCH25.JSON"
+    },
+    {
+     "titolo": "Jadran Herceg Novi – Atlètic-Barceloneta · 15.10.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013JHNBAR/STA_ASM1A013JHNBARCH25.JSON"
     },
     {
      "titolo": "Jadran Herceg Novi – CN Marseille · 12.11.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013JHNMAR/STA_ASM1A013JHNMARCH25.JSON"
+    },
+    {
+     "titolo": "Jadran Herceg Novi – CN Marseille · 12.11.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013JHNMAR/PBP_ASM1A013JHNMARCH25.JSON"
+    },
+    {
+     "titolo": "Jadran Split – CN Marseille · 22.04.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021JSPMAR/STA_ASM1A021JSPMARCH25.JSON"
     },
     {
      "titolo": "Jadran Split – Ferencváros · 04.12.2024",
@@ -857,6 +937,10 @@
     {
      "titolo": "Jadran Split – Novi Beograd · 14.05.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021JSPNBG/RESMATCHCH25.JSON"
+    },
+    {
+     "titolo": "Jadran Split – Novi Beograd · 14.05.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021JSPNBG/STA_ASM1A021JSPNBGCH25.JSON"
     },
     {
      "titolo": "Jadran Split – Radnički Kragujevac · 08.10.2024",
@@ -887,16 +971,24 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A811NBGFTC/STA_ASM1A811NBGFTCCH25.JSON"
     },
     {
-     "titolo": "Novi Beograd – Steaua București · 08.10.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGSTE/RESMATCHCH25.JSON"
+     "titolo": "Novi Beograd – Olympiacos · 22.04.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021NBGOLY/STA_ASM1A021NBGOLYCH25.JSON"
     },
     {
-     "titolo": "Novi Beograd – Waspo 98 Hannover · 29.10.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGHAN/RESMATCHCH25.JSON"
+     "titolo": "Novi Beograd – Steaua București · 08.10.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGSTE/STA_ASM1A011NBGSTECH25.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – Steaua București · 08.10.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGSTE/PBP_ASM1A011NBGSTECH25.JSON"
     },
     {
      "titolo": "Novi Beograd – Waspo 98 Hannover · 29.10.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGHAN/STA_ASM1A011NBGHANCH25.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – Waspo 98 Hannover · 29.10.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGHAN/PBP_ASM1A011NBGHANCH25.JSON"
     },
     {
      "titolo": "Olympiacos – CN Marseille · 14.05.2025",
@@ -905,6 +997,14 @@
     {
      "titolo": "Olympiacos – CN Marseille · 14.05.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021OLYMAR/STA_ASM1A021OLYMARCH25.JSON"
+    },
+    {
+     "titolo": "Olympiacos – CN Sabadell · 19.11.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014OLYSAB/STA_ASM1A014OLYSABCH25.JSON"
+    },
+    {
+     "titolo": "Olympiacos – RN Savona · 29.10.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014OLYSAV/STA_ASM1A014OLYSAVCH25.JSON"
     },
     {
      "titolo": "Radnički Kragujevac – Ferencváros · 15.10.2024",
@@ -916,15 +1016,27 @@
     },
     {
      "titolo": "Radnički Kragujevac – Jadran Split · 12.11.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012RADJSP/RESMATCHCH25.JSON"
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012RADJSP/STA_ASM1A012RADJSPCH25.JSON"
     },
     {
-     "titolo": "RN Savona – Olympiacos · 03.12.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SAVOLY/RESMATCHCH25.JSON"
+     "titolo": "Radnički Kragujevac – Jadran Split · 12.11.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012RADJSP/PBP_ASM1A012RADJSPCH25.JSON"
+    },
+    {
+     "titolo": "RN Savona – CN Sabadell · 08.10.2024",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SAVSAB/STA_ASM1A014SAVSABCH25.JSON"
+    },
+    {
+     "titolo": "RN Savona – CN Sabadell · 08.10.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SAVSAB/PBP_ASM1A014SAVSABCH25.JSON"
     },
     {
      "titolo": "RN Savona – Olympiacos · 03.12.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SAVOLY/STA_ASM1A014SAVOLYCH25.JSON"
+    },
+    {
+     "titolo": "RN Savona – Olympiacos · 03.12.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SAVOLY/PBP_ASM1A014SAVOLYCH25.JSON"
     },
     {
      "titolo": "Steaua București – CSM Oradea · 29.10.2024",
@@ -951,6 +1063,10 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011STEHAN/STA_ASM1A011STEHANCH25.JSON"
     },
     {
+     "titolo": "Waspo 98 Hannover – CSM Oradea · 08.10.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011HANORA/PBP_ASM1A011HANORACH25.JSON"
+    },
+    {
      "titolo": "Waspo 98 Hannover – Novi Beograd · 04.12.2024",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011HANNBG/RESMATCHCH25.JSON"
     },
@@ -960,11 +1076,11 @@
     },
     {
      "titolo": "Waspo 98 Hannover – Steaua București · 20.11.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011HANSTE/RESMATCHCH25.JSON"
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011HANSTE/STA_ASM1A011HANSTECH25.JSON"
     },
     {
-     "titolo": "Waspo 98 Hannover – Steaua București · 20.11.2024",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011HANSTE/STA_ASM1A011HANSTECH25.JSON"
+     "titolo": "Waspo 98 Hannover – Steaua București · 20.11.2024 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011HANSTE/PBP_ASM1A011HANSTECH25.JSON"
     }
    ]
   },
@@ -1013,10 +1129,6 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=BAR&s2=NBG&st=2&sch=24032026"
     },
     {
-     "titolo": "Atlètic-Barceloneta – Olympiacos · 31.03.2026",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=BAR&s2=OLY&st=2&sch=31032026"
-    },
-    {
      "titolo": "Atlètic-Barceloneta – Waspo 98 Hannover · 11.02.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=BAR&s2=HAN&st=0&sch=10022026"
     },
@@ -1031,18 +1143,6 @@
     {
      "titolo": "CN Marseille – CN Sabadell · 12.11.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=MAR&s2=SAB&st=1&sch=11112025"
-    },
-    {
-     "titolo": "CN Marseille – CN Sabadell · 12.11.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=MAR&s2=SAB&st=2&sch=11112025"
-    },
-    {
-     "titolo": "CN Marseille – Waspo 98 Hannover · 14.10.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=MAR&s2=HAN&st=2&sch=14102025"
-    },
-    {
-     "titolo": "CN Sabadell – Atlètic-Barceloneta · 15.10.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=BAR&st=2&sch=14102025"
     },
     {
      "titolo": "CN Sabadell – CN Marseille · 11.02.2026",
@@ -1065,10 +1165,6 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=ORA&s2=KOT&st=2&sch=28102025"
     },
     {
-     "titolo": "Ferencváros – CSM Oradea · 15.10.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=FTC&s2=ORA&st=2&sch=14102025"
-    },
-    {
      "titolo": "Ferencváros – HAVK Mladost · 20.05.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=MLA&st=0&sch=20052026"
     },
@@ -1089,10 +1185,6 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=HAN&st=0&sch=12052026"
     },
     {
-     "titolo": "Ferencváros – Waspo 98 Hannover · 12.05.2026",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=HAN&st=2&sch=12052026"
-    },
-    {
      "titolo": "HAVK Mladost – Ferencváros · 01.04.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=MLA&s2=FTC&st=0&sch=31032026"
     },
@@ -1103,10 +1195,6 @@
     {
      "titolo": "HAVK Mladost – Pro Recco · 12.05.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=MLA&s2=REC&st=0&sch=12052026"
-    },
-    {
-     "titolo": "HAVK Mladost – Radnički Kragujevac · 28.10.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=1&s1=MLA&s2=RAD&st=2&sch=28102025"
     },
     {
      "titolo": "HAVK Mladost · 11.02.2026",
@@ -1149,32 +1237,12 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=NBG&s2=BRE&st=0&sch=20052026"
     },
     {
-     "titolo": "Novi Beograd – AN Brescia · 20.05.2026",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=NBG&s2=BRE&st=2&sch=20052026"
-    },
-    {
-     "titolo": "Novi Beograd – Jadran Herceg Novi · 11.11.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=NBG&s2=JHN&st=2&sch=11112025"
-    },
-    {
-     "titolo": "Novi Beograd – Jadran Split · 02.12.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=NBG&s2=JSP&st=2&sch=02122025"
-    },
-    {
      "titolo": "Novi Beograd · 02.12.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=NBG&s2=JSP&st=0&sch=02122025"
     },
     {
      "titolo": "Novi Beograd · 22.04.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=OLY&s2=NBG&st=0&sch=21042026"
-    },
-    {
-     "titolo": "Olympiacos – Atlètic-Barceloneta · 20.05.2026",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=OLY&s2=BAR&st=2&sch=20052026"
-    },
-    {
-     "titolo": "Olympiacos – HAVK Mladost · 14.10.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=1&s1=OLY&s2=MLA&st=2&sch=14102025"
     },
     {
      "titolo": "Olympiacos – Radnički Kragujevac · 11.02.2026",
@@ -1185,24 +1253,12 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=REC&s2=MLA&st=0&sch=24032026"
     },
     {
-     "titolo": "Pro Recco – Jadran Herceg Novi · 28.10.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=REC&s2=JHN&st=2&sch=28102025"
-    },
-    {
-     "titolo": "Pro Recco – Olympiacos · 11.06.2026",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A71&gr=2&s1=REC&s2=OLY&st=2&sch=11062026"
-    },
-    {
      "titolo": "Pro Recco – Waspo 98 Hannover · 20.05.2026",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=REC&s2=HAN&st=2&sch=20052026"
     },
     {
      "titolo": "Radnički Kragujevac – HAVK Mladost · 02.12.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=1&s1=RAD&s2=MLA&st=0&sch=02122025"
-    },
-    {
-     "titolo": "Radnički Kragujevac – Olympiacos · 11.11.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=1&s1=RAD&s2=OLY&st=2&sch=11112025"
     },
     {
      "titolo": "Radnički Kragujevac – Olympiacos · 12.11.2025",
@@ -1215,10 +1271,6 @@
     {
      "titolo": "Radnički Kragujevac · 19.11.2025",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=1&s1=VSC&s2=RAD&st=0&sch=18112025"
-    },
-    {
-     "titolo": "Waspo 98 Hannover – Atlètic-Barceloneta · 12.11.2025",
-     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=HAN&s2=BAR&st=2&sch=11112025"
     },
     {
      "titolo": "Waspo 98 Hannover – CN Marseille · 18.11.2025",
@@ -1243,12 +1295,20 @@
    "contributo": "Risultati, classifiche e referti delle partite di coppa.",
    "fonti": [
     {
+     "titolo": "AN Brescia – Atlètic-Barceloneta · 03.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BREBAR/STA_ASM1A021BREBARCL26.JSON"
+    },
+    {
      "titolo": "AN Brescia – Ferencváros · 28.10.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013BREFTC/RESMATCHCL26.JSON"
     },
     {
      "titolo": "AN Brescia – Ferencváros · 28.10.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013BREFTC/STA_ASM1A013BREFTCCL26.JSON"
+    },
+    {
+     "titolo": "AN Brescia – Novi Beograd · 31.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BRENBG/STA_ASM1A021BRENBGCL26.JSON"
     },
     {
      "titolo": "AN Brescia – Olympiacos · 13.05.2026",
@@ -1259,8 +1319,28 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BREOLY/STA_ASM1A021BREOLYCL26.JSON"
     },
     {
+     "titolo": "Atlètic-Barceloneta – AN Brescia · 21.04.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BARBRE/STA_ASM1A021BARBRECL26.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – AN Brescia · 21.04.2026 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BARBRE/PBP_ASM1A021BARBRECL26.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – CN Marseille · 28.10.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014BARMAR/STA_ASM1A014BARMARCL26.JSON"
+    },
+    {
      "titolo": "Atlètic-Barceloneta – CN Sabadell · 18.11.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014BARSAB/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – CN Sabadell · 18.11.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014BARSAB/STA_ASM1A014BARSABCL26.JSON"
+    },
+    {
+     "titolo": "Atlètic-Barceloneta – Ferencváros · 11.06.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A711BARFTC/STA_ASM1A711BARFTCCL26.JSON"
     },
     {
      "titolo": "Atlètic-Barceloneta – Novi Beograd · 24.03.2026",
@@ -1272,7 +1352,7 @@
     },
     {
      "titolo": "Atlètic-Barceloneta – Olympiacos · 31.03.2026",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BAROLY/RESMATCHCL26.JSON"
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BAROLY/STA_ASM1A021BAROLYCL26.JSON"
     },
     {
      "titolo": "Atlètic-Barceloneta – Pro Recco · 13.06.2026",
@@ -1283,24 +1363,36 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARBAR/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "CN Marseille – CN Sabadell · 12.11.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARSAB/RESMATCHCL26.JSON"
+     "titolo": "CN Marseille – Atlètic-Barceloneta · 02.12.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARBAR/STA_ASM1A014MARBARCL26.JSON"
     },
     {
-     "titolo": "CN Marseille – Waspo 98 Hannover · 14.10.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARHAN/RESMATCHCL26.JSON"
+     "titolo": "CN Marseille – CN Sabadell · 12.11.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARSAB/STA_ASM1A014MARSABCL26.JSON"
+    },
+    {
+     "titolo": "CN Marseille – CN Sabadell · 12.11.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARSAB/PBP_ASM1A014MARSABCL26.JSON"
     },
     {
      "titolo": "CN Marseille – Waspo 98 Hannover · 14.10.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARHAN/STA_ASM1A014MARHANCL26.JSON"
     },
     {
-     "titolo": "CN Sabadell – Atlètic-Barceloneta · 14.10.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014SABBAR/RESMATCHCL26.JSON"
+     "titolo": "CN Marseille – Waspo 98 Hannover · 14.10.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARHAN/PBP_ASM1A014MARHANCL26.JSON"
     },
     {
      "titolo": "CN Sabadell – Atlètic-Barceloneta · 14.10.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014SABBAR/STA_ASM1A014SABBARCL26.JSON"
+    },
+    {
+     "titolo": "CN Sabadell – Atlètic-Barceloneta · 14.10.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014SABBAR/PBP_ASM1A014SABBARCL26.JSON"
+    },
+    {
+     "titolo": "CN Sabadell – Waspo 98 Hannover · 03.12.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014SABHAN/STA_ASM1A014SABHANCL26.JSON"
     },
     {
      "titolo": "CSM Oradea – AN Brescia · 11.11.2025",
@@ -1319,12 +1411,16 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013ORAFTC/STA_ASM1A013ORAFTCCL26.JSON"
     },
     {
-     "titolo": "Ferencváros – CSM Oradea · 15.10.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013FTCORA/RESMATCHCL26.JSON"
+     "titolo": "Ferencváros – AN Brescia · 02.12.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013FTCBRE/STA_ASM1A013FTCBRECL26.JSON"
     },
     {
      "titolo": "Ferencváros – CSM Oradea · 15.10.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013FTCORA/STA_ASM1A013FTCORACL26.JSON"
+    },
+    {
+     "titolo": "Ferencváros – CSM Oradea · 15.10.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013FTCORA/PBP_ASM1A013FTCORACL26.JSON"
     },
     {
      "titolo": "Ferencváros – HAVK Mladost · 20.05.2026",
@@ -1348,11 +1444,15 @@
     },
     {
      "titolo": "Ferencváros – Waspo 98 Hannover · 12.05.2026",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022FTCHAN/RESMATCHCL26.JSON"
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022FTCHAN/STA_ASM1A022FTCHANCL26.JSON"
     },
     {
-     "titolo": "Ferencváros – Waspo 98 Hannover · 12.05.2026",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022FTCHAN/STA_ASM1A022FTCHANCL26.JSON"
+     "titolo": "Ferencváros – Waspo 98 Hannover · 12.05.2026 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022FTCHAN/PBP_ASM1A022FTCHANCL26.JSON"
+    },
+    {
+     "titolo": "HAVK Mladost – Ferencváros · 31.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022MLAFTC/STA_ASM1A022MLAFTCCL26.JSON"
     },
     {
      "titolo": "HAVK Mladost – Olympiacos · 18.11.2025",
@@ -1364,19 +1464,35 @@
     },
     {
      "titolo": "HAVK Mladost – Olympiacos · 18.11.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011OLYMLA/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "HAVK Mladost – Olympiacos · 18.11.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011OLYMLA/STA_ASM1A011OLYMLACL26.JSON"
     },
     {
      "titolo": "HAVK Mladost – Radnički Kragujevac · 28.10.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011MLARAD/RESMATCHCL26.JSON"
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011MLARAD/STA_ASM1A011MLARADCL26.JSON"
     },
     {
-     "titolo": "HAVK Mladost – Radnički Kragujevac · 28.10.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011MLARAD/STA_ASM1A011MLARADCL26.JSON"
+     "titolo": "HAVK Mladost – Radnički Kragujevac · 28.10.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011MLARAD/PBP_ASM1A011MLARADCL26.JSON"
+    },
+    {
+     "titolo": "HAVK Mladost – Waspo 98 Hannover · 03.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022MLAHAN/STA_ASM1A022MLAHANCL26.JSON"
+    },
+    {
+     "titolo": "HAVK Mladost – Waspo 98 Hannover · 03.03.2026 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022MLAHAN/PBP_ASM1A022MLAHANCL26.JSON"
+    },
+    {
+     "titolo": "Jadran Herceg Novi – Pro Recco · 02.12.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012JHNREC/STA_ASM1A012JHNRECCL26.JSON"
+    },
+    {
+     "titolo": "Jadran Herceg Novi – Pro Recco · 02.12.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012JHNREC/PBP_ASM1A012JHNRECCL26.JSON"
+    },
+    {
+     "titolo": "Jadran Herceg Novi – Pro Recco · 28.10.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012RECJHN/PBP_ASM1A012RECJHNCL26.JSON"
     },
     {
      "titolo": "Jadran Split – Jadran Herceg Novi · 19.11.2025",
@@ -1392,35 +1508,83 @@
     },
     {
      "titolo": "Novi Beograd – AN Brescia · 20.05.2026",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGBRE/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "Novi Beograd – AN Brescia · 20.05.2026",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGBRE/STA_ASM1A021NBGBRECL26.JSON"
     },
     {
-     "titolo": "Novi Beograd – Jadran Herceg Novi · 11.11.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJHN/RESMATCHCL26.JSON"
+     "titolo": "Novi Beograd – AN Brescia · 20.05.2026 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGBRE/PBP_ASM1A021NBGBRECL26.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – Atlètic-Barceloneta · 12.05.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGBAR/STA_ASM1A021NBGBARCL26.JSON"
     },
     {
      "titolo": "Novi Beograd – Jadran Herceg Novi · 11.11.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJHN/STA_ASM1A012NBGJHNCL26.JSON"
     },
     {
-     "titolo": "Novi Beograd – Jadran Split · 02.12.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJSP/RESMATCHCL26.JSON"
+     "titolo": "Novi Beograd – Jadran Herceg Novi · 11.11.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJHN/PBP_ASM1A012NBGJHNCL26.JSON"
     },
     {
      "titolo": "Novi Beograd – Jadran Split · 02.12.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJSP/STA_ASM1A012NBGJSPCL26.JSON"
     },
     {
-     "titolo": "Olympiacos – Atlètic-Barceloneta · 20.05.2026",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBAR/RESMATCHCL26.JSON"
+     "titolo": "Novi Beograd – Jadran Split · 02.12.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJSP/PBP_ASM1A012NBGJSPCL26.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – Olympiacos · 03.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGOLY/STA_ASM1A021NBGOLYCL26.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – Pro Recco · 15.10.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGREC/STA_ASM1A012NBGRECCL26.JSON"
+    },
+    {
+     "titolo": "Novi Beograd – Pro Recco · 15.10.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGREC/PBP_ASM1A012NBGRECCL26.JSON"
+    },
+    {
+     "titolo": "Olympiacos – AN Brescia · 24.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBRE/STA_ASM1A021OLYBRECL26.JSON"
+    },
+    {
+     "titolo": "Olympiacos – AN Brescia · 24.03.2026 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBRE/PBP_ASM1A021OLYBRECL26.JSON"
     },
     {
      "titolo": "Olympiacos – Atlètic-Barceloneta · 20.05.2026",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBAR/STA_ASM1A021OLYBARCL26.JSON"
+    },
+    {
+     "titolo": "Olympiacos – Atlètic-Barceloneta · 20.05.2026 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBAR/PBP_ASM1A021OLYBARCL26.JSON"
+    },
+    {
+     "titolo": "Olympiacos – HAVK Mladost · 14.10.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011OLYMLA/PBP_ASM1A011OLYMLACL26.JSON"
+    },
+    {
+     "titolo": "Olympiacos – Novi Beograd · 21.04.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYNBG/STA_ASM1A021OLYNBGCL26.JSON"
+    },
+    {
+     "titolo": "Olympiacos – Novi Beograd · 21.04.2026 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYNBG/PBP_ASM1A021OLYNBGCL26.JSON"
+    },
+    {
+     "titolo": "Pro Recco – Ferencváros · 21.04.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECFTC/STA_ASM1A022RECFTCCL26.JSON"
+    },
+    {
+     "titolo": "Pro Recco – HAVK Mladost · 24.03.2026",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECMLA/STA_ASM1A022RECMLACL26.JSON"
+    },
+    {
+     "titolo": "Pro Recco – HAVK Mladost · 24.03.2026 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECMLA/PBP_ASM1A022RECMLACL26.JSON"
     },
     {
      "titolo": "Pro Recco – Jadran Herceg Novi · 28.10.2025",
@@ -1429,6 +1593,14 @@
     {
      "titolo": "Pro Recco – Jadran Herceg Novi · 28.10.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012RECJHN/STA_ASM1A012RECJHNCL26.JSON"
+    },
+    {
+     "titolo": "Pro Recco – Jadran Split · 11.11.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012RECJSP/STA_ASM1A012RECJSPCL26.JSON"
+    },
+    {
+     "titolo": "Pro Recco – Jadran Split · 11.11.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012RECJSP/PBP_ASM1A012RECJSPCL26.JSON"
     },
     {
      "titolo": "Pro Recco – Novi Beograd · 18.11.2025",
@@ -1452,27 +1624,23 @@
     },
     {
      "titolo": "Radnički Kragujevac – Olympiacos · 11.11.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011RADOLY/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "Radnički Kragujevac – Olympiacos · 11.11.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011RADOLY/STA_ASM1A011RADOLYCL26.JSON"
     },
     {
-     "titolo": "Waspo 98 Hannover – Atlètic-Barceloneta · 12.11.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014HANBAR/RESMATCHCL26.JSON"
+     "titolo": "Radnički Kragujevac – Olympiacos · 11.11.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011RADOLY/PBP_ASM1A011RADOLYCL26.JSON"
     },
     {
      "titolo": "Waspo 98 Hannover – Atlètic-Barceloneta · 12.11.2025",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014HANBAR/STA_ASM1A014HANBARCL26.JSON"
     },
     {
-     "titolo": "Waspo 98 Hannover – CN Marseille · 18.11.2025",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014HANMAR/STA_ASM1A014HANMARCL26.JSON"
+     "titolo": "Waspo 98 Hannover – Atlètic-Barceloneta · 12.11.2025 · Cronologia delle azioni",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014HANBAR/PBP_ASM1A014HANBARCL26.JSON"
     },
     {
-     "titolo": "Waspo 98 Hannover – Ferencváros · 25.03.2026",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022HANFTC/RESMATCHCL26.JSON"
+     "titolo": "Waspo 98 Hannover – CN Marseille · 18.11.2025",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014HANMAR/STA_ASM1A014HANMARCL26.JSON"
     },
     {
      "titolo": "Waspo 98 Hannover – Ferencváros · 25.03.2026",
@@ -1777,28 +1945,12 @@
      "url": "https://total-waterpolo.com/novi-beograd-returns-atop-group-a-marseille-to-face-ferencvaros-in-semis/"
     },
     {
-     "titolo": "Olympiacos beats jadran in shootout radnicki sinks brescia",
-     "url": "https://total-waterpolo.com/olympiacos-beats-jadran-in-shootout-radnicki-sinks-brescia/"
-    },
-    {
      "titolo": "Pro recco joins ftc barceloneta jumps to top of group d",
      "url": "https://total-waterpolo.com/pro-recco-joins-ftc-barceloneta-jumps-to-top-of-group-d/"
     },
     {
-     "titolo": "Radnicki and recco reach top 8 jadran edges sabadell after comeback",
-     "url": "https://total-waterpolo.com/radnicki-and-recco-reach-top-8-jadran-edges-sabadell-after-comeback/"
-    },
-    {
-     "titolo": "Radnicki overcomes pro recco olympiacos too strong for sabadell",
-     "url": "https://total-waterpolo.com/radnicki-overcomes-pro-recco-olympiacos-too-strong-for-sabadell/"
-    },
-    {
      "titolo": "Recco and brescia return to champions league with away wins",
      "url": "https://total-waterpolo.com/recco-and-brescia-return-to-champions-league-with-away-wins/"
-    },
-    {
-     "titolo": "Sabadell earns three points in montenegro recco struggles in italian derby",
-     "url": "https://total-waterpolo.com/sabadell-earns-three-points-in-montenegro-recco-struggles-in-italian-derby/"
     },
     {
      "titolo": "Six champions league berths up for grabs as 11 teams vie for them",
@@ -1835,10 +1987,6 @@
     {
      "titolo": "Ferencvaros and novi beograd set for champions league final showdown in malta",
      "url": "https://waterpolo360news.com/ferencvaros-and-novi-beograd-set-for-champions-league-final-showdown-in-malta/"
-    },
-    {
-     "titolo": "Hungary knock out champions spain after shootout drama in belgrade",
-     "url": "https://waterpolo360news.com/hungary-knock-out-champions-spain-after-shootout-drama-in-belgrade/"
     },
     {
      "titolo": "Italian clubs shine on opening night of the 2026 champions league",
@@ -1883,10 +2031,6 @@
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-ac-group-canottieri-napoli-roma-vis-nova-20-14/"
     },
     {
-     "titolo": "A1 m de akker telimar 14 13",
-     "url": "https://www.wpdworld.com/risultati-commenti/a1-m-de-akker-telimar-14-13/"
-    },
-    {
      "titolo": "A1 m de akker training academy olympic roma 17 14",
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-de-akker-training-academy-olympic-roma-17-14/"
     },
@@ -1895,16 +2039,8 @@
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-iren-quinto-telimar-18-17/"
     },
     {
-     "titolo": "A1 m lazio de akker 15 14",
-     "url": "https://www.wpdworld.com/risultati-commenti/a1-m-lazio-de-akker-15-14/"
-    },
-    {
      "titolo": "A1 m ortigia de akker 14 12",
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-ortigia-de-akker-14-12/"
-    },
-    {
-     "titolo": "A1 m ortigia iren quinto 10 6",
-     "url": "https://www.wpdworld.com/risultati-commenti/a1-m-ortigia-iren-quinto-10-6/"
     },
     {
      "titolo": "A1 m ortigia posillipo 12 14",
@@ -2475,6 +2611,16 @@
    ]
   },
   {
+   "nome": "Giochi di Rio 2016 · Olympedia",
+   "contributo": "Risultati e azioni degli incontri olimpici.",
+   "fonti": [
+    {
+     "titolo": "Stati Uniti – Italia · 14.08.2016",
+     "url": "https://www.olympedia.org/results/396348"
+    }
+   ]
+  },
+  {
    "nome": "Interviste e cronache di gara · AN Brescia",
    "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
    "fonti": [
@@ -2613,6 +2759,110 @@
      "url": "https://championsleague.europeanaquatics.org/champions-league-men-sabadell-recco-olympiacos-and-radnicki-all-head-home-with-three-points/"
     },
     {
+     "titolo": "European Aquatics · Champions League · Barceloneta – Jadran Herceg Novi · 2024-11-19",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=3&s1=BAR&s2=JHN&st=2&sch=19112024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Barceloneta – Marsiglia · 2025-06-01",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=B81&gr=1&s1=BAR&s2=MAR&st=2&sch=01062025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Ferencváros – Jadran Spalato · 2024-10-29",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=FTC&s2=JSP&st=2&sch=29102024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Ferencváros – Novi Beograd · 2024-06-05",
+     "url": "https://championsleague.europeanaquatics.org/match-details-new/?c=ASM&g=1&t=A71&gr=2&s1=FTC&s2=NBG&st=2&sch=05062024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Ferencváros – Oradea · 2025-10-15",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=3&s1=FTC&s2=ORA&st=2&sch=14102025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Ferencváros – Radnički · 2024-11-20",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=FTC&s2=RAD&st=2&sch=19112024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Ferencváros – Savona · 2025-04-22",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=SAV&st=2&sch=22042025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Ferencváros – Waspo Hannover · 2026-05-12",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=HAN&st=2&sch=12052026"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Jadran Herceg Novi – Marsiglia · 2024-11-12",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=3&s1=JHN&s2=MAR&st=2&sch=12112024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Marsiglia – Sabadell · 2025-11-12",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=MAR&s2=SAB&st=2&sch=11112025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Marsiglia – Waspo Hannover · 2025-10-14",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=MAR&s2=HAN&st=2&sch=14102025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Mladost – Radnički · 2025-10-28",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=1&s1=MLA&s2=RAD&st=2&sch=28102025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Novi Beograd – Brescia · 2026-05-20",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=NBG&s2=BRE&st=2&sch=20052026"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Novi Beograd – Jadran Herceg Novi · 2025-11-11",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=NBG&s2=JHN&st=2&sch=11112025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Novi Beograd – Jadran Spalato · 2025-12-02",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=NBG&s2=JSP&st=2&sch=02122025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Novi Beograd – Steaua Bucarest · 2024-10-08",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=NBG&s2=STE&st=2&sch=08102024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Novi Beograd – Waspo Hannover · 2024-10-29",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=NBG&s2=HAN&st=2&sch=29102024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Olympiacos – Barceloneta · 2026-05-20",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=OLY&s2=BAR&st=2&sch=20052026"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Olympiacos – Mladost · 2025-10-14",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=1&s1=OLY&s2=MLA&st=2&sch=14102025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Radnički – Jadran Spalato · 2024-11-12",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=2&s1=RAD&s2=JSP&st=2&sch=12112024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Radnički – Olympiacos · 2025-11-11",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=1&s1=RAD&s2=OLY&st=2&sch=11112025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Sabadell – Barceloneta · 2025-10-14",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=BAR&st=2&sch=14102025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Savona – Olympiacos · 2024-12-03",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAV&s2=OLY&st=2&sch=03122024"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Waspo Hannover – Barceloneta · 2025-11-12",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=4&s1=HAN&s2=BAR&st=2&sch=11112025"
+    },
+    {
+     "titolo": "European Aquatics · Champions League · Waspo Hannover – Steaua Bucarest · 2024-11-20",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=HAN&s2=STE&st=2&sch=19112024"
+    },
+    {
+     "titolo": "European Aquatics · CN Sabadell – RN Savona · 2024-11-12",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAB&s2=SAV&st=2&sch=12112024"
+    },
+    {
      "titolo": "European Aquatics · Ferencváros – Barceloneta, 2024-05-14 · Champions League",
      "url": "https://championsleague.europeanaquatics.org/match-details-new/?c=ASM&g=1&t=A02&gr=2&s1=FTC&s2=BAR&st=2&sch=14052024"
     },
@@ -2713,6 +2963,10 @@
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=REC&s2=FTC&st=2&sch=21042026"
     },
     {
+     "titolo": "European Aquatics · Pro Recco – Jadran Herceg Novi · 2025-10-28",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=REC&s2=JHN&st=2&sch=28102025"
+    },
+    {
      "titolo": "European Aquatics · Pro Recco – Jadran Spalato, 2025-11-11 · Champions League",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=REC&s2=JSP&st=2&sch=11112025"
     },
@@ -2731,6 +2985,14 @@
     {
      "titolo": "European Aquatics · Savona – Sabadell, 2024-10-08 · Champions League",
      "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=4&s1=SAV&s2=SAB&st=2&sch=08102024"
+    },
+    {
+     "titolo": "European Aquatics · Steaua București – CSM Oradea · 2024-10-29",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=STE&s2=ORA&st=2&sch=29102024"
+    },
+    {
+     "titolo": "European Aquatics · Waspo 98 Hannover – CSM Oradea · 2024-10-08",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2425/?c=ASM&g=1&t=A01&gr=1&s1=HAN&s2=ORA&st=2&sch=08102024"
     },
     {
      "titolo": "Final Hungary v Croatia 9-10",
@@ -2755,6 +3017,14 @@
     {
      "titolo": "Referto ufficiale · 2026-04-01",
      "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=2&s1=HAN&s2=REC&st=2&sch=31032026"
+    },
+    {
+     "titolo": "Referto ufficiale · Champions League · Barceloneta – Olympiacos · 2026-03-31",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A02&gr=1&s1=BAR&s2=OLY&st=2&sch=31032026"
+    },
+    {
+     "titolo": "Referto ufficiale della partita del 2026-06-11",
+     "url": "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A71&gr=2&s1=REC&s2=OLY&st=2&sch=11062026"
     }
    ]
   },
@@ -2773,6 +3043,18 @@
     {
      "titolo": "Federazione Italiana Nuoto · Olimpiadi. Pallanuoto. Settebello. Italia-Montenegro 11-9",
      "url": "https://www.federnuoto.it/home/galleria-fotografica/galleria-fotografica/2024/olimpiadi-pallanuoto-settebello-italia-montenegro-11-9.html"
+    },
+    {
+     "titolo": "Sardinia Cup. Italia-Georgia 16-9, mercoledì alle 9.30 la Croazia",
+     "url": "https://www.federnuoto.it/home/pallanuoto/news-pallanuoto/43730-sardinia-cup-italia-georgia,-mercoled%C3%AC-alle-9-30-la-croazia.html"
+    },
+    {
+     "titolo": "Sardinia Cup. Italia-Ungheria 17-16, martedì la Georgia alle 19.30 su Raiplay Sport 1",
+     "url": "https://www.federnuoto.it/home/pallanuoto/news-pallanuoto/43728-sardinia-cup-italia-ungheria-xxx-xxx,-marted%C3%AC-la-georgia.html"
+    },
+    {
+     "titolo": "Sardinia Cup. Settebello che rimonta! Croazia battuta 19-16",
+     "url": "https://www.federnuoto.it/home/pallanuoto/news-pallanuoto/43732-sardinia-cup-italia-croazia-xxx-xxx.html"
     }
    ]
   },
@@ -2785,324 +3067,160 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BARBRE/RESMATCH6473.JSON"
     },
     {
-     "titolo": "European Aquatics · Barceloneta – Brescia, 2024-03-08 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BARBRE/STA_ASM1A022BARBRE6473.JSON"
-    },
-    {
      "titolo": "European Aquatics · Barceloneta – Brescia, 2026-04-21 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BARBRE/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Barceloneta – Brescia, 2026-04-21 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BARBRE/STA_ASM1A021BARBRECL26.JSON"
     },
     {
      "titolo": "European Aquatics · Barceloneta – Ferencváros, 2024-04-02 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BARFTC/RESMATCH6474.JSON"
     },
     {
-     "titolo": "European Aquatics · Barceloneta – Ferencváros, 2024-04-02 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BARFTC/STA_ASM1A022BARFTC6474.JSON"
-    },
-    {
      "titolo": "European Aquatics · Barceloneta – Marsiglia, 2024-10-30 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013BARMAR/RESMATCHCH25.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Barceloneta – Marsiglia, 2024-10-30 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013BARMAR/STA_ASM1A013BARMARCH25.JSON"
     },
     {
      "titolo": "European Aquatics · Barceloneta – Marsiglia, 2025-10-28 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014BARMAR/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "European Aquatics · Barceloneta – Marsiglia, 2025-10-28 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014BARMAR/STA_ASM1A014BARMARCL26.JSON"
-    },
-    {
      "titolo": "European Aquatics · Barceloneta – Olympiacos, 2024-05-03 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BAROLY/RESMATCH6474.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Barceloneta – Olympiacos, 2024-05-03 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BAROLY/STA_ASM1A022BAROLY6474.JSON"
     },
     {
      "titolo": "European Aquatics · Brescia – Barceloneta, 2024-04-23 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREBAR/RESMATCH6484.JSON"
     },
     {
-     "titolo": "European Aquatics · Brescia – Barceloneta, 2024-04-23 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREBAR/STA_ASM1A022BREBAR6484.JSON"
-    },
-    {
      "titolo": "European Aquatics · Brescia – Barceloneta, 2026-03-03 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BREBAR/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Brescia – Barceloneta, 2026-03-03 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BREBAR/STA_ASM1A021BREBARCL26.JSON"
     },
     {
      "titolo": "European Aquatics · Brescia – Ferencváros, 2024-03-19 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREFTC/RESMATCH6482.JSON"
     },
     {
-     "titolo": "European Aquatics · Brescia – Ferencváros, 2024-03-19 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREFTC/STA_ASM1A022BREFTC6482.JSON"
-    },
-    {
      "titolo": "European Aquatics · Brescia – Novi Beograd, 2026-03-31 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BRENBG/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Brescia – Novi Beograd, 2026-03-31 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BRENBG/STA_ASM1A021BRENBGCL26.JSON"
     },
     {
      "titolo": "European Aquatics · Brescia – Olympiacos, 2024-04-02 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREOLY/RESMATCH6483.JSON"
     },
     {
-     "titolo": "European Aquatics · Brescia – Olympiacos, 2024-04-02 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022BREOLY/STA_ASM1A022BREOLY6483.JSON"
-    },
-    {
      "titolo": "European Aquatics · Ferencváros – Barceloneta, 2024-05-14 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCBAR/RESMATCH6478.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Ferencváros – Barceloneta, 2024-05-14 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCBAR/STA_ASM1A022FTCBAR6478.JSON"
     },
     {
      "titolo": "European Aquatics · Ferencváros – Brescia, 2024-05-03 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCBRE/RESMATCH6477.JSON"
     },
     {
-     "titolo": "European Aquatics · Ferencváros – Brescia, 2024-05-03 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCBRE/STA_ASM1A022FTCBRE6477.JSON"
-    },
-    {
      "titolo": "European Aquatics · Ferencváros – Brescia, 2025-12-02 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013FTCBRE/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Ferencváros – Brescia, 2025-12-02 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013FTCBRE/STA_ASM1A013FTCBRECL26.JSON"
     },
     {
      "titolo": "European Aquatics · Ferencváros – Olympiacos, 2024-03-09 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCOLY/RESMATCH6476.JSON"
     },
     {
-     "titolo": "European Aquatics · Ferencváros – Olympiacos, 2024-03-09 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022FTCOLY/STA_ASM1A022FTCOLY6476.JSON"
-    },
-    {
      "titolo": "European Aquatics · Ferencváros – Oradea, 2025-05-14 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022FTCORA/RESMATCHCH25.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Ferencváros – Oradea, 2025-05-14 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022FTCORA/STA_ASM1A022FTCORACH25.JSON"
     },
     {
      "titolo": "European Aquatics · Jadran Herceg Novi – Barceloneta, 2024-10-15 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013JHNBAR/RESMATCHCH25.JSON"
     },
     {
-     "titolo": "European Aquatics · Jadran Herceg Novi – Barceloneta, 2024-10-15 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013JHNBAR/STA_ASM1A013JHNBARCH25.JSON"
-    },
-    {
      "titolo": "European Aquatics · Jadran Herceg Novi – Pro Recco, 2025-12-02 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012JHNREC/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Jadran Herceg Novi – Pro Recco, 2025-12-02 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012JHNREC/STA_ASM1A012JHNRECCL26.JSON"
     },
     {
      "titolo": "European Aquatics · Jadran Spalato – Marsiglia, 2024-04-02 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPMAR/RESMATCH6471.JSON"
     },
     {
-     "titolo": "European Aquatics · Jadran Spalato – Marsiglia, 2024-04-02 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPMAR/STA_ASM1A021JSPMAR6471.JSON"
-    },
-    {
      "titolo": "European Aquatics · Jadran Spalato – Marsiglia, 2025-04-22 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021JSPMAR/RESMATCHCH25.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Jadran Spalato – Marsiglia, 2025-04-22 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021JSPMAR/STA_ASM1A021JSPMARCH25.JSON"
     },
     {
      "titolo": "European Aquatics · Jadran Spalato – Novi Beograd, 2024-04-23 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPNBG/RESMATCH6472.JSON"
     },
     {
-     "titolo": "European Aquatics · Jadran Spalato – Novi Beograd, 2024-04-23 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPNBG/STA_ASM1A021JSPNBG6472.JSON"
-    },
-    {
      "titolo": "European Aquatics · Jadran Spalato – Pro Recco, 2024-03-19 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPREC/RESMATCH6470.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Jadran Spalato – Pro Recco, 2024-03-19 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021JSPREC/STA_ASM1A021JSPREC6470.JSON"
     },
     {
      "titolo": "European Aquatics · Marsiglia – Pro Recco, 2024-04-23 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021MARREC/RESMATCH6468.JSON"
     },
     {
-     "titolo": "European Aquatics · Marsiglia – Pro Recco, 2024-04-23 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021MARREC/STA_ASM1A021MARREC6468.JSON"
-    },
-    {
      "titolo": "European Aquatics · Mladost Zagabria – Ferencváros, 2026-03-31 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022MLAFTC/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Mladost Zagabria – Ferencváros, 2026-03-31 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022MLAFTC/STA_ASM1A022MLAFTCCL26.JSON"
     },
     {
      "titolo": "European Aquatics · Mladost Zagabria – Waspo Hannover, 2026-03-03 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022MLAHAN/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "European Aquatics · Mladost Zagabria – Waspo Hannover, 2026-03-03 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022MLAHAN/STA_ASM1A022MLAHANCL26.JSON"
-    },
-    {
      "titolo": "European Aquatics · Novi Beograd – Barceloneta, 2026-05-12 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGBAR/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Novi Beograd – Barceloneta, 2026-05-12 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGBAR/STA_ASM1A021NBGBARCL26.JSON"
     },
     {
      "titolo": "European Aquatics · Novi Beograd – Marsiglia, 2024-05-03 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021NBGMAR/RESMATCH6463.JSON"
     },
     {
-     "titolo": "European Aquatics · Novi Beograd – Marsiglia, 2024-05-03 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021NBGMAR/STA_ASM1A021NBGMAR6463.JSON"
-    },
-    {
      "titolo": "European Aquatics · Novi Beograd – Olympiacos, 2025-04-22 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021NBGOLY/RESMATCHCH25.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Novi Beograd – Olympiacos, 2025-04-22 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021NBGOLY/STA_ASM1A021NBGOLYCH25.JSON"
     },
     {
      "titolo": "European Aquatics · Novi Beograd – Olympiacos, 2026-03-03 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGOLY/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "European Aquatics · Novi Beograd – Olympiacos, 2026-03-03 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGOLY/STA_ASM1A021NBGOLYCL26.JSON"
-    },
-    {
      "titolo": "European Aquatics · Novi Beograd – Pro Recco, 2025-10-15 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGREC/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Novi Beograd – Pro Recco, 2025-10-15 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGREC/STA_ASM1A012NBGRECCL26.JSON"
     },
     {
      "titolo": "European Aquatics · Olympiacos – Barceloneta, 2024-03-19 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022OLYBAR/RESMATCH6479.JSON"
     },
     {
-     "titolo": "European Aquatics · Olympiacos – Barceloneta, 2024-03-19 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022OLYBAR/STA_ASM1A022OLYBAR6479.JSON"
-    },
-    {
      "titolo": "European Aquatics · Olympiacos – Brescia, 2024-05-14 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022OLYBRE/RESMATCH6481.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Olympiacos – Brescia, 2024-05-14 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A022OLYBRE/STA_ASM1A022OLYBRE6481.JSON"
     },
     {
      "titolo": "European Aquatics · Olympiacos – Brescia, 2026-03-24 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBRE/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "European Aquatics · Olympiacos – Brescia, 2026-03-24 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBRE/STA_ASM1A021OLYBRECL26.JSON"
-    },
-    {
      "titolo": "European Aquatics · Olympiacos – Novi Beograd, 2026-04-21 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYNBG/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Olympiacos – Novi Beograd, 2026-04-21 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYNBG/STA_ASM1A021OLYNBGCL26.JSON"
     },
     {
      "titolo": "European Aquatics · Olympiacos – Savona, 2024-10-29 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014OLYSAV/RESMATCHCH25.JSON"
     },
     {
-     "titolo": "European Aquatics · Olympiacos – Savona, 2024-10-29 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014OLYSAV/STA_ASM1A014OLYSAVCH25.JSON"
-    },
-    {
      "titolo": "European Aquatics · Pro Recco – Ferencváros, 2026-04-21 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECFTC/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Pro Recco – Ferencváros, 2026-04-21 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECFTC/STA_ASM1A022RECFTCCL26.JSON"
     },
     {
      "titolo": "European Aquatics · Pro Recco – Jadran Spalato, 2025-11-11 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012RECJSP/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "European Aquatics · Pro Recco – Jadran Spalato, 2025-11-11 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012RECJSP/STA_ASM1A012RECJSPCL26.JSON"
-    },
-    {
      "titolo": "European Aquatics · Pro Recco – Mladost Zagabria, 2026-03-24 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECMLA/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Pro Recco – Mladost Zagabria, 2026-03-24 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022RECMLA/STA_ASM1A022RECMLACL26.JSON"
     },
     {
      "titolo": "European Aquatics · Pro Recco – Novi Beograd, 2024-05-15 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021RECNBG/RESMATCH6466.JSON"
     },
     {
-     "titolo": "European Aquatics · Pro Recco – Novi Beograd, 2024-05-15 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A021RECNBG/STA_ASM1A021RECNBG6466.JSON"
-    },
-    {
      "titolo": "European Aquatics · Savona – Sabadell, 2024-10-08 · Champions League",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SAVSAB/RESMATCHCH25.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Savona – Sabadell, 2024-10-08 · Champions League",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SAVSAB/STA_ASM1A014SAVSABCH25.JSON"
-    },
-    {
-     "titolo": "European Aquatics · Statistiche ufficiali · BAR–FTC · 2026-06-11",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A711BARFTC/STA_ASM1A711BARFTCCL26.JSON"
     },
     {
      "titolo": "European Aquatics / Microplus · BAR–FTC · RESMATCH",
@@ -3111,10 +3229,6 @@
     {
      "titolo": "European Aquatics / Microplus · BAR–PRO · RESMATCH",
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A811BARREC/RESMATCHCL26.JSON"
-    },
-    {
-     "titolo": "European Aquatics / Microplus · CN MARSEILLE – CN SABADELL · 2025-11-12",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARSAB/STA_ASM1A014MARSABCL26.JSON"
     },
     {
      "titolo": "European Aquatics / Microplus · FTC–OLY · RESMATCH",
@@ -3129,60 +3243,112 @@
      "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A712RECOLY/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Barceloneta – Olympiacos · 2026-03-31",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BAROLY/STA_ASM1A021BAROLYCL26.JSON"
+     "titolo": "Referto ufficiale · Champions League · Barceloneta – Olympiacos · 2026-03-31",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021BAROLY/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Barceloneta – Sabadell · 2025-11-18",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014BARSAB/STA_ASM1A014BARSABCL26.JSON"
+     "titolo": "Referto ufficiale · Champions League · Waspo Hannover – Ferencváros · 2026-03-25",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022HANFTC/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Ferencváros – Radnički · 2024-11-20",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCRAD/STA_ASM1A012FTCRADCH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Barceloneta – Jadran Herceg Novi · 2024-11-19",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013BARJHN/RESMATCHCH25.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Jadran Spalato – Novi Beograd · 2025-05-14",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A021JSPNBG/STA_ASM1A021JSPNBGCH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Barceloneta – Marsiglia · 2025-06-01",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1B811BARMAR/RESMATCHCH25.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Marsiglia – Barceloneta · 2025-12-02",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARBAR/STA_ASM1A014MARBARCL26.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Ferencváros – Jadran Spalato · 2024-10-29",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCJSP/RESMATCHCH25.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Novi Beograd – Steaua Bucarest · 2024-10-08",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGSTE/STA_ASM1A011NBGSTECH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Ferencváros – Novi Beograd · 2024-06-05",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202324/export/PNChampionsLeague/ASM1A712FTCNBG/RESMATCHCF24.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Olympiacos – Sabadell · 2024-11-19",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014OLYSAB/STA_ASM1A014OLYSABCH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Ferencváros – Oradea · 2025-10-15",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A013FTCORA/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Oradea – Barceloneta · 2025-04-22",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022ORABAR/STA_ASM1A022ORABARCH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Ferencváros – Radnički · 2024-11-20",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012FTCRAD/RESMATCHCH25.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Oradea – Novi Beograd · 2024-10-15",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORANBG/STA_ASM1A011ORANBGCH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Ferencváros – Savona · 2025-04-22",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A022FTCSAV/RESMATCHCH25.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Oradea – Steaua Bucarest · 2024-12-03",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORASTE/STA_ASM1A011ORASTECH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Ferencváros – Waspo Hannover · 2026-05-12",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A022FTCHAN/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Oradea – Waspo Hannover · 2024-11-13",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011ORAHAN/STA_ASM1A011ORAHANCH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Jadran Herceg Novi – Marsiglia · 2024-11-12",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A013JHNMAR/RESMATCHCH25.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Radnički – Jadran Spalato · 2024-11-12",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012RADJSP/STA_ASM1A012RADJSPCH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Marsiglia – Sabadell · 2025-11-12",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARSAB/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Sabadell – Savona · 2024-11-12",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SABSAV/STA_ASM1A014SABSAVCH25.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Marsiglia – Waspo Hannover · 2025-10-14",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014MARHAN/RESMATCHCL26.JSON"
     },
     {
-     "titolo": "Statistiche European Aquatics e Microplus · Sabadell – Waspo Hannover · 2025-12-03",
-     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014SABHAN/STA_ASM1A014SABHANCL26.JSON"
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Mladost – Radnički · 2025-10-28",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011MLARAD/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Novi Beograd – Brescia · 2026-05-20",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021NBGBRE/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Novi Beograd – Jadran Herceg Novi · 2025-11-11",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJHN/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Novi Beograd – Jadran Spalato · 2025-12-02",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A012NBGJSP/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Novi Beograd – Steaua Bucarest · 2024-10-08",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGSTE/RESMATCHCH25.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Novi Beograd – Waspo Hannover · 2024-10-29",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011NBGHAN/RESMATCHCH25.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Olympiacos – Barceloneta · 2026-05-20",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A021OLYBAR/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Olympiacos – Mladost · 2025-10-14",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011OLYMLA/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Radnički – Jadran Spalato · 2024-11-12",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A012RADJSP/RESMATCHCH25.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Radnički – Olympiacos · 2025-11-11",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A011RADOLY/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Sabadell – Barceloneta · 2025-10-14",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014SABBAR/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Savona – Olympiacos · 2024-12-03",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A014SAVOLY/RESMATCHCH25.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Waspo Hannover – Barceloneta · 2025-11-12",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202526/export/PNChampionsLeague/ASM1A014HANBAR/RESMATCHCL26.JSON"
+    },
+    {
+     "titolo": "Statistiche ufficiali Microplus · Champions League · Waspo Hannover – Steaua Bucarest · 2024-11-20",
+     "url": "https://len.microplustimingservices.com/lenchampionsleague202425/export/PNChampionsLeague/ASM1A011HANSTE/RESMATCHCH25.JSON"
     }
    ]
   },
@@ -3211,6 +3377,18 @@
     {
      "titolo": "La beffa per la Pro Recco arriva nel finale: il Barceloneta rimonta e vince la Champions",
      "url": "https://www.oasport.it/2026/06/la-beffa-per-la-pro-recco-arriva-nel-finale-il-barceloneta-rimonta-e-vince-la-champions/"
+    },
+    {
+     "titolo": "LIVE AN Brescia-RN Savona 15-11, Coppa Italia pallanuoto 2026 in DIRETTA: vittoria in rimonta per i lombardi che sfideranno la Pro Recco in finale!",
+     "url": "https://www.oasport.it/2026/12/live-an-brescia-rn-savona-coppa-italia-pallanuoto-2026-in-diretta-seconda-semifinale-aperta/"
+    },
+    {
+     "titolo": "LIVE Pro Recco-Brescia 14-13, Coppa Italia 2026 in DIRETTA: Iocchi Gratta regala all’ultimo secondo il trofeo ai liguri!",
+     "url": "https://www.oasport.it/2026/12/live-pro-recco-brescia-coppa-italia-2026-in-diretta-va-in-scena-la-finale-piu-attesa/"
+    },
+    {
+     "titolo": "LIVE Pro Recco-CN Posillipo 19-10, Coppa Italia pallanuoto 2026 in DIRETTA: facile vittoria per i liguri che volano in finale!",
+     "url": "https://www.oasport.it/2026/12/live-pro-recco-cn-posillipo-coppa-italia-pallanuoto-2026-in-diretta-liguri-favoriti-nella-prima-semifinale/"
     },
     {
      "titolo": "OA Sport · Pallanuoto, la Pro Recco piega il Brescia a 2\" dalla sirena e vince la Coppa Italia!",
@@ -3351,6 +3529,10 @@
      "url": "https://total-waterpolo.com/final-chl-2022/"
     },
     {
+     "titolo": "Ferencvaros  edges Pro Recco in crazy derby in Genoa; first win for Hannover",
+     "url": "https://total-waterpolo.com/ferencvaros-edges-pro-recco-in-crazy-derby-in-genoa-first-win-for-hannover/"
+    },
+    {
      "titolo": "Ferencvaros demolishes Barceloneta in big derby",
      "url": "https://total-waterpolo.com/ferencvaros-demolishes-barceloneta-in-big-derby/"
     },
@@ -3403,8 +3585,24 @@
      "url": "https://total-waterpolo.com/water-polo-world-championships-gwangju2019-men-day6-3/"
     },
     {
+     "titolo": "Italy downs Spain and wins first world crown after eight years!",
+     "url": "https://total-waterpolo.com/water-polo-world-championships-gwangju2019-men-day7-3/"
+    },
+    {
+     "titolo": "Jadran defeats Olympiacos; Brescia overpowers Radnicki by 5 goals",
+     "url": "https://total-waterpolo.com/jadran-defeats-olympiacos-brescia-overpowers-radnicki-by-5-goals/"
+    },
+    {
+     "titolo": "Marseille back on Euro Cup throne, survives drama in Split",
+     "url": "https://total-waterpolo.com/marseille-back-on-the-euro-cup-throne-survives-drama-in-split/"
+    },
+    {
      "titolo": "Marseille downs Ferencvaros after great comeback; PAO and NBG move from zero",
      "url": "https://total-waterpolo.com/marseille-downs-ferencvaros-after-great-comeback-pao-and-nbg-move-from-zero/"
+    },
+    {
+     "titolo": "Mladost ends title-holder’s winning streak to advance; Pro Recco blows Radnicki away",
+     "url": "https://total-waterpolo.com/mladost-ends-title-holders-winning-streak-to-advance-pro-recco-blows-radnicki-away/"
     },
     {
      "titolo": "Montenegro claims narrow victory in first big derby of men’s tournament in Singapore",
@@ -3439,8 +3637,16 @@
      "url": "https://total-waterpolo.com/olympiacos-and-novi-beograd-take-points-with-narrow-wins/"
     },
     {
+     "titolo": "Olympiacos beats Jadran in shootout; Radnicki sinks Brescia",
+     "url": "https://total-waterpolo.com/olympiacos-beats-jadran-in-shootout-radnicki-sinks-brescia/"
+    },
+    {
      "titolo": "Perrone: It is hard to explain what happened…",
      "url": "https://total-waterpolo.com/perrone-it-is-hard-to-explain-what-happened/"
+    },
+    {
+     "titolo": "Pro Recco cruises past Olympiacos to set up clash with Barceloneta",
+     "url": "https://total-waterpolo.com/pro-recco-cruises-past-olympiacos-to-set-up-clash-with-barceloneta/"
     },
     {
      "titolo": "Pro Recco takes points in another derby; Ferencvaros starts slowly but makes no mistake in Hannover",
@@ -3449,6 +3655,18 @@
     {
      "titolo": "Pro Recco wins 9th European crown!",
      "url": "https://total-waterpolo.com/pro-recco-wins-9th-european-crown/"
+    },
+    {
+     "titolo": "Radnicki and Recco reach Top 8; Jadran edges Sabadell after comeback",
+     "url": "https://total-waterpolo.com/radnicki-and-recco-reach-top-8-jadran-edges-sabadell-after-comeback/"
+    },
+    {
+     "titolo": "Radnicki overcomes Pro Recco; Olympiacos too strong for Sabadell",
+     "url": "https://total-waterpolo.com/radnicki-overcomes-pro-recco-olympiacos-too-strong-for-sabadell/"
+    },
+    {
+     "titolo": "Recco controls Brescia at start of gold-medal series",
+     "url": "https://total-waterpolo.com/recco-controls-brescia-at-start-of-gold-medal-series/"
     },
     {
      "titolo": "Romania goes to World Championships; Greece makes no mistake",
@@ -3461,6 +3679,14 @@
     {
      "titolo": "Rudić: Olympiacos had all the merits for this win, they deserved it!",
      "url": "https://total-waterpolo.com/rudic-olympiacos-had-all-the-merits-for-this-win-they-deserved-it/"
+    },
+    {
+     "titolo": "Sabadell earns three points in Montenegro; Recco struggles in Italian derby",
+     "url": "https://total-waterpolo.com/sabadell-earns-three-points-in-montenegro-recco-struggles-in-italian-derby/"
+    },
+    {
+     "titolo": "Savona loses two back-to-back derbies – to Recco and Brescia",
+     "url": "https://total-waterpolo.com/savona-loses-two-back-to-back-derbies-to-recco-and-brescia/"
     },
     {
      "titolo": "Serbia  secures first European medal after eight years",
@@ -3505,6 +3731,10 @@
    "contributo": "Articoli sui precedenti fra le squadre. Le dichiarazioni di atleti e tecnici sono raccontate in italiano dai telecronisti.",
    "fonti": [
     {
+     "titolo": "Catching up with USA Water Polo’s John Abdou",
+     "url": "https://www.waterpoloplanet.com/catching-usa-water-polos-john-abdou/"
+    },
+    {
      "titolo": "Interview with Dragan Jovanovic: We Need North American Water Polo Professional League",
      "url": "https://www.waterpoloplanet.com/interview-with-dragan-jovanovic-we-need-north-american-water-polo-professional-league/"
     }
@@ -3545,6 +3775,10 @@
     {
      "titolo": "Hungary edge Australia as Greece hold off Italy to set up World Cup final",
      "url": "https://waterpolo360news.com/hungary-edge-australia-as-greece-hold-off-italy-to-set-up-world-cup-final/"
+    },
+    {
+     "titolo": "Hungary knock out champions Spain after shootout drama in Belgrade - Waterpolo 360",
+     "url": "https://waterpolo360news.com/hungary-knock-out-champions-spain-after-shootout-drama-in-belgrade/"
     },
     {
      "titolo": "Olympiacos edge Radnički in Kragujevac thriller; Ferencváros, Barceloneta and Sabadell celebrate key wins",
@@ -3601,8 +3835,16 @@
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-telimar-posillipo-13-14-d-t-r/"
     },
     {
+     "titolo": "A1 M, Trieste-Banco BPM Savona 17-19",
+     "url": "https://www.wpdworld.com/risultati-commenti/a1-m-trieste-banco-bpm-savona-17-19/"
+    },
+    {
      "titolo": "A1 M, Trieste-Savona 14-16",
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-trieste-savona-14-16/"
+    },
+    {
+     "titolo": "A1 M: il Brescia batte l’emergenza, Telimar-Savona è un caso",
+     "url": "https://www.wpdworld.com/news/a1-m-1a-giornata-2026-27-risultati-tabellini/"
     },
     {
      "titolo": "A1 maschile: Brescia premiato dai rigori a Savona, Recco solo in testa",
@@ -3613,12 +3855,32 @@
      "url": "https://www.wpdworld.com/news/a1-m-11a-giornata-2026-27-risultati-tabellini-classifica/"
     },
     {
+     "titolo": "A1 maschile: il Brescia si libera del Savona e guarda al Recco. Trieste-Quinto: che battaglia",
+     "url": "https://www.wpdworld.com/news/a1-maschile-risultati-classifica-19a-giornata-2025-26/"
+    },
+    {
+     "titolo": "A1 maschile: il Brescia supera il test Posillipo, che balzo di Lazio e Ortigia",
+     "url": "https://www.wpdworld.com/news/a1-m-4a-giornata-2026-27-risultati-tabellini-classifica/"
+    },
+    {
      "titolo": "A1 maschile: il Chiavari sbatte su Del Lungo, derby al Savona",
      "url": "https://www.wpdworld.com/news/a1-maschile-12a-giornata-posticipo-chiavari-savona/"
     },
     {
+     "titolo": "A1 maschile: il Posillipo ferma il Telimar, stasera c'è Savona-Brescia",
+     "url": "https://www.wpdworld.com/news/a1-maschile-presentazione-9a-giornata-2026-27-arbitri-orari-streaming/"
+    },
+    {
+     "titolo": "A1 maschile: il Recco liquida Trieste, Ortigia quarta forza, colpacci Vis Nova e Telimar",
+     "url": "https://www.wpdworld.com/news/a1-m-6a-giornata-2026-27-risultati-tabellini-classifica/"
+    },
+    {
      "titolo": "A1 maschile: il Savona soffre, Telimar domato solo nel finale",
      "url": "https://www.wpdworld.com/news/a1-maschile-savona-soffre-telimar-domato-solo-nel-finale/"
+    },
+    {
+     "titolo": "A1 maschile: Trieste batte e avvicina il Posillipo, squilli di Salerno e Ortigia",
+     "url": "https://www.wpdworld.com/news/a1-maschile-17a-giornata-2025-2026-risultati-classifica/"
     },
     {
      "titolo": "A1 maschile: vittorie pesanti per Trieste e Posillipo, tris del Telimar",
@@ -3665,6 +3927,14 @@
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-de-akker-savona-6-13/"
     },
     {
+     "titolo": "Waterpolo Development World · A1 M, De Akker-Telimar 14-13",
+     "url": "https://www.wpdworld.com/risultati-commenti/a1-m-de-akker-telimar-14-13/"
+    },
+    {
+     "titolo": "Waterpolo Development World · A1 M, Lazio-De Akker 15-14",
+     "url": "https://www.wpdworld.com/risultati-commenti/a1-m-lazio-de-akker-15-14/"
+    },
+    {
      "titolo": "Waterpolo Development World · A1 M, Lazio-Telimar 17-14",
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-lazio-telimar-17-14/"
     },
@@ -3675,6 +3945,10 @@
     {
      "titolo": "Waterpolo Development World · A1 M, Ortigia-Chiavari 11-9",
      "url": "https://www.wpdworld.com/risultati-commenti/a1-m-ortigia-chiavari-11-9/"
+    },
+    {
+     "titolo": "Waterpolo Development World · A1 M, Ortigia-Iren Quinto 10-6",
+     "url": "https://www.wpdworld.com/risultati-commenti/a1-m-ortigia-iren-quinto-10-6/"
     },
     {
      "titolo": "Waterpolo Development World · A1 M, Telimar-Training Academy Olympic Roma 16-15",
@@ -3707,6 +3981,10 @@
      "url": "https://www.waterpolopeople.com/news/a1-maschile/ac--group-circolo-canottieri-napoliroma-vis-nova-1011/"
     },
     {
+     "titolo": "AC Group Circolo Canottieri Napoli-Roma Vis Nova 20-14",
+     "url": "https://www.waterpolopeople.com/news/a1-maschile/ac-group-circolo-canottieri-napoliroma-vis-nova-2014/"
+    },
+    {
      "titolo": "AN Brescia-Circolo Canottieri Ortigia 15-9",
      "url": "https://www.waterpolopeople.com/news/a1-maschile/an-bresciacircolo-canottieri-ortigia-159/"
     },
@@ -3717,6 +3995,10 @@
     {
      "titolo": "Circolo Canottieri Ortigia 1928-Telimar 8-8",
      "url": "https://www.waterpolopeople.com/news/a1-maschile/circolo-canottieri-ortigia-1928telimar--88/"
+    },
+    {
+     "titolo": "Circolo Nautico Posillipo-SS Lazio Nuoto 13-9",
+     "url": "https://www.waterpolopeople.com/news/a1-maschile/circolo-nautico-posilliposs-lazio-nuoto-139/"
     },
     {
      "titolo": "De Akker Team-Pallanuoto Trieste 14-13",

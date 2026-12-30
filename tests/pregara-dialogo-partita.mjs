@@ -1,4 +1,4 @@
-// Dal menu della partita al mixer: identifica le due incisioni confrontando
+// Dal menu della partita al mixer: identifica il servizio o lo scambio confrontando
 // il PCM della sorgente effettiva con i rispettivi MP3 decodificati a parte.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -18,10 +18,11 @@ for (const s of schede.schede) {
     && s.fonti.some(f=>fontiDirette.has(chiaveFonte(s,f)))) attese.add(s.id);
 }
 const domande = pregara.clips.filter(c => attese.has(rispostaAllaDomanda(c)));
-assert.ok(domande.length, 'Serve almeno un dialogo registrato per '+casa+'–'+ospite);
-const risposte = new Set(domande.map(rispostaAllaDomanda));
-const elenco = [...domande,...storico.clips.filter(c => risposte.has(c.id))];
-const campioni = await Promise.all(elenco.map(async c => ({id:c.id, domandaPer:rispostaAllaDomanda(c),
+const servizi = pregara.clips.filter(c => c.phase === 'servizio' && c.squadre.includes(casa) && c.squadre.includes(ospite));
+assert.ok(domande.length || servizi.length, 'Serve almeno un dialogo registrato per '+casa+'–'+ospite);
+const autonome = new Set(schede.schede.filter(s=>attese.has(s.id) && !s.soloInDialogo).map(s=>s.id));
+const elenco = process.env.SOLO_SERVIZIO_INTERO ? servizi : [...servizi,...storico.clips.filter(c => autonome.has(c.id))];
+const campioni = await Promise.all(elenco.map(async c => ({id:c.id, servizio:c.phase==='servizio',
   bytes:(await readFile(new URL('../public/'+c.url,import.meta.url))).toString('base64')})));
 const server = await createServer({logLevel:'error',server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});
 let browser;
@@ -32,6 +33,21 @@ try {
   page.setDefaultTimeout(45000);
   page.on('pageerror', e => console.error('Eccezione della pagina',e.message));
   page.on('response', r => { if (r.status()>=400) console.error('Errore HTTP',r.status(),r.url()); });
+  let salvataggio;
+  if (process.env.PREGARA_CARRIERA) {
+    const {creaCarriera,bozzaAtleta,prossimaPartita,simulaGara,statoGara,inGara}=await server.ssrLoadModule('/src/carriera.js');
+    for(let seme=1;seme<=20 && !salvataggio;seme++) {
+      const carriera=creaCarriera({...bozzaAtleta(null,seme),club:casa,nome:'Andrea',cognome:'Prova'},seme);
+      for(let m=prossimaPartita(carriera);m;m=prossimaPartita(carriera)) {
+        if(m.tipo===sezione && [m.partita.casa,m.partita.ospite].includes(ospite) && inGara(statoGara(carriera,m))) {
+          salvataggio=carriera;break;
+        }
+        simulaGara(carriera);
+      }
+    }
+    assert.ok(salvataggio,'Serve la coppia richiesta nel calendario della carriera');
+    await page.addInitScript(c=>localStorage.setItem('pallanuoto-carriera',JSON.stringify(c)),salvataggio);
+  }
   await page.addInitScript(() => {
     localStorage.setItem('waterpolo7-telecronaca-v1',JSON.stringify({enabled:true,volume:.85,frequency:'normale'}));
     localStorage.setItem('waterpolo7-avviso-installazione','chiuso');
@@ -42,19 +58,24 @@ try {
   // Il rendering software non influisce sull'orologio o sulla selezione delle voci.
   await page.evaluate(()=>{const h=window.__pallanuoto;h.senzaCorpi=true;h.senzaDisegno=true;h.renderer.render=()=>{};});
   await page.waitForFunction(()=>window.__pallanuoto.modelloPronto,null,{polling:100,timeout:120000});
-  await page.locator('#vHome [data-va=squadre]').click();
-  await page.locator(`#sezioniSq [data-sezione=${sezione}]`).click();
-  await page.locator(`#elencoSq [data-sq=${casa}]`).click();
-  await page.locator('.card-sq[data-lato="1"]').click();
-  await page.locator(`#elencoSq [data-sq=${ospite}]`).click();
-  await page.locator('#vSquadre .m-cta').click();
+  if (salvataggio) {
+    await page.locator('#vHome [data-va=carriera]').click();
+    await page.locator('#carrieraGioca').click();
+  } else {
+    await page.locator('#vHome [data-va=squadre]').click();
+    await page.locator(`#sezioniSq [data-sezione=${sezione}]`).click();
+    await page.locator(`#elencoSq [data-sq=${casa}]`).click();
+    await page.locator('.card-sq[data-lato="1"]').click();
+    await page.locator(`#elencoSq [data-sq=${ospite}]`).click();
+    await page.locator('#vSquadre .m-cta').click();
+  }
   await page.evaluate(async ({campioni, registra}) => {
     const mixer = await import('/src/audio.js'), ctx = mixer.getAudioContext();
     const decoder = new OfflineAudioContext(1,1,window.__pallanuoto.telecronaca.getDebug().audio?.decodeSampleRate || 24000);
     const riferimenti = await Promise.all(campioni.map(async c => {
       const bytes = Uint8Array.from(atob(c.bytes),v=>v.charCodeAt(0));
       const buffer = await decoder.decodeAudioData(bytes.buffer);
-      return {id:c.id,domandaPer:c.domandaPer,onda:buffer.getChannelData(0)};
+      return {id:c.id,servizio:c.servizio,onda:buffer.getChannelData(0)};
     }));
     const condivisa = (a,b) => a.length === b.length && a.every((v,i)=>v===b[i]);
     window.dialoghiUditi = [];
@@ -63,13 +84,8 @@ try {
     let registratore;
     const avvia = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function(...args) {
-      avvia.apply(this,args);
-      if(!this.buffer || window.__pallanuoto.game.state!=='pregara')return;
-      const c=riferimenti.find(c=>condivisa(c.onda,this.buffer.getChannelData(0)));
-      if(!c)return;
-      const r={id:c.id,domandaPer:c.domandaPer,inizio:ctx.currentTime,durata:this.buffer.duration,picco:0};
-      window.dialoghiUditi.push(r);
-      if (uscita && c.domandaPer && !registratore) {
+      if(!this.buffer || window.__pallanuoto.game.state!=='pregara')return avvia.apply(this,args);
+      if (uscita && !registratore) {
         registratore = new MediaRecorder(uscita.stream,{mimeType:'audio/webm;codecs=opus'});
         const pezzi = [];
         registratore.ondataavailable = e => pezzi.push(e.data);
@@ -78,19 +94,33 @@ try {
         };
         registratore.start();
       }
+      const c=riferimenti.find(c=>condivisa(c.onda,this.buffer.getChannelData(0)));
+      if(!c)return avvia.apply(this,args);
+      const r={id:c.id,servizio:c.servizio,durata:this.buffer.duration,picco:0,terzi:[0,0,0],fasi:[]};
+      window.dialoghiUditi.push(r);
       const analisi=ctx.createAnalyser(),onda=new Float32Array(analisi.fftSize);this.connect(analisi);
       const misura=setInterval(()=>{
+        const fase=window.__pallanuoto.pregara.stato()?.fase;
         analisi.getFloatTimeDomainData(onda);
-        for(const v of onda)r.picco=Math.max(r.picco,Math.abs(v));
+        let picco=0;
+        for(const v of onda)picco=Math.max(picco,Math.abs(v));
+        const terzo=Math.min(2,Math.floor(3*(ctx.currentTime-r.inizio)/r.durata));
+        r.terzi[terzo]=Math.max(r.terzi[terzo],picco);
+        r.picco=Math.max(r.picco,picco);
+        if(picco>.005 && fase && !r.fasi.includes(fase))r.fasi.push(fase);
       },20);
       this.addEventListener('ended',()=>{
         clearInterval(misura);analisi.disconnect();r.fine=ctx.currentTime;
-        if (registratore?.state === 'recording' && !c.domandaPer) setTimeout(()=>registratore.stop(),250);
+        if (registratore?.state === 'recording') setTimeout(()=>registratore.stop(),250);
       },{once:true});
+      // La ricerca nel PCM può impiegare più di un quanto audio su un telefono.
+      // L'orologio parte al vero start(), dopo aver collegato misuratore e mixer.
+      r.inizio=Math.max(ctx.currentTime,args[0] || 0);
+      return avvia.apply(this,args);
     };
   },{campioni,registra:!!process.env.ESTRATTO_PREGARA});
   const soleRepliche = new Set(schede.schede.filter(s=>s.soloInDialogo).map(s=>s.id));
-  const studio = new Map([...pregara.clips.filter(c=>rispostaAllaDomanda(c)),...storico.clips.filter(c=>soleRepliche.has(c.id))]
+  const studio = new Map([...pregara.clips.filter(c=>rispostaAllaDomanda(c) || c.phase==='servizio'),...storico.clips.filter(c=>soleRepliche.has(c.id))]
     .map(c=>[new URL(c.url,server.resolvedUrls.local[0]).pathname,c]));
   const dirette = new Set(schede.schede.filter(s=>s.squadre.length===2).map(s=>s.id));
   const storichePerUrl = new Map(storico.clips.filter(c=>dirette.has(c.id)).map(c=>[new URL(c.url,server.resolvedUrls.local[0]).pathname,c]));
@@ -104,7 +134,7 @@ try {
   });
   await page.locator('#giocaConPregara').click();
   try {
-    await page.waitForFunction(()=>window.dialoghiUditi.some(r=>r.fine && !r.domandaPer),null,{polling:150,timeout:125000});
+    await page.waitForFunction(()=>window.dialoghiUditi.some(r=>r.fine),null,{polling:150,timeout:125000});
   } catch(error) {
     console.error('Richieste di studio', [...richieste].map(c=>c.id));
     console.error(await page.evaluate(()=>{
@@ -114,24 +144,39 @@ try {
     }));throw error;
   }
   const voci=await page.evaluate(()=>window.dialoghiUditi);
-  const risposta=voci.find(r=>r.fine && !r.domandaPer), domanda=voci[voci.indexOf(risposta)-1];
-  assert.equal(domanda?.domandaPer,risposta.id,'La battuta di Algieba introduce il fatto che Orus racconta davvero');
-  if (process.env.SOLO_REPERTORIO_MASSIVO) assert.match(risposta.id,/^ed_m(?:g|r|i|t)_/,'Un nuovo racconto della raccolta estesa deve essere arrivato al mixer');
-  for(const voce of [domanda,risposta]){
-    assert.ok(voce.picco>.005 && voce.fine-voce.inizio>=voce.durata-.08, 'Voce integra e udibile: '+voce.id);
-  }
-  assert.ok(risposta.inizio>=domanda.fine-.01 && risposta.inizio-domanda.fine<1.5,'La risposta segue la domanda senza sovrapporsi');
+  const partitaVerificata=await page.evaluate(()=>{
+    const h=window.__pallanuoto;
+    return {carriera:!!h.game.torneoMatch?.carriera,al:h.game.archivioAl,codici:h.teams.map(t=>t.codice)};
+  });
+  assert.equal(partitaVerificata.carriera,!!salvataggio);
+  assert.deepEqual(partitaVerificata.codici.sort(),[casa,ospite].sort());
+  if (salvataggio) assert.equal(partitaVerificata.al,salvataggio.anno+'-09-01');
+  const [risposta] = voci;
+  assert.equal(voci.length,1,'Un solo MP3 arriva al mixer per tutta la conversazione');
+  assert.ok(risposta.servizio ? servizi.some(c=>c.id===risposta.id) : autonome.has(risposta.id));
+  if (process.env.SOLO_SERVIZIO_INTERO) assert.ok(risposta.servizio,'Serve la registrazione continua nella partita vera');
+  if (process.env.ID_SERVIZIO_ATTESO) assert.equal(risposta.id,process.env.ID_SERVIZIO_ATTESO);
+  assert.ok(risposta.terzi.every(n=>n>.005),'Resta parlato udibile in tutte le parti del servizio');
+  assert.ok(risposta.fine-risposta.inizio>=risposta.durata-.08,'Voce integra: '+JSON.stringify(risposta));
+  if(risposta.servizio) assert.ok(risposta.fasi.length>=2,'La conversazione supera almeno un cambio di camera');
   if (process.env.ESTRATTO_PREGARA) {
     await page.waitForFunction(()=>window.ascoltoPregara?.length,null,{timeout:10000});
     await writeFile(process.env.ESTRATTO_PREGARA,Buffer.from(await page.evaluate(()=>window.ascoltoPregara)));
   }
-  const ricordato = await page.evaluate(coppia=>JSON.parse(localStorage.getItem('waterpolo7-telecronaca-ultimo-dialogo') || '{}')[coppia],
-    [casa,ospite].sort().join('|'));
-  assert.equal(ricordato,risposta.id,'La rivincita ricorderà la risposta passata davvero dal mixer');
+  const coppia=[casa,ospite].sort().join('|');
+  const ricordato = await page.evaluate(coppia=>({
+    episodio:JSON.parse(localStorage.getItem('waterpolo7-telecronaca-ultimo-dialogo') || '{}')[coppia],
+    saluto:JSON.parse(localStorage.getItem('waterpolo7-telecronaca-ultimo-saluto') || '{}')[coppia],
+  }),coppia);
+  assert.equal(ricordato.episodio,risposta.id,'La rivincita ricorderà la risposta passata davvero dal mixer');
+  const saluto=pregara.clips.find(c=>c.id===ricordato.saluto);
+  assert.ok(saluto && (saluto.phase==='incontroIntero' ? saluto.variant===coppia
+    : saluto.phase==='saluto' || saluto.variant==='benvenuto'),'Memoria per la prossima apertura');
   const fileStudio=[...richieste];
   assert.deepEqual([...altriPrecedenti],[],'Nessun precedente di altre squadre arriva al prepartita');
-  assert.ok(fileStudio.some(c=>c.id===domanda.id),'La domanda selezionata arriva dal server del gioco');
-  assert.ok(fileStudio.every(c=>c.id===domanda.id || c.id===risposta.id),'Solo gli MP3 dello scambio selezionato devono essere richiesti');
+  const scaricate=new Set(fileStudio.map(c=>c.id));
+  if (risposta.servizio) assert.ok(scaricate.has(risposta.id),'La prima incisione selezionata arriva dal server del gioco');
+  assert.ok(fileStudio.every(c=>risposta.id===c.id),'Solo gli MP3 dello scambio selezionato devono essere richiesti');
   console.log('Download di studio',fileStudio.map(c=>c.id),fileStudio.reduce((n,c)=>n+c.bytes,0),'byte');
-  console.log('Dialogo ascoltato in prepartita',casa,ospite,JSON.stringify([domanda,risposta]));
+  console.log('Dialogo ascoltato in prepartita',partitaVerificata,JSON.stringify(risposta));
 } finally { await browser?.close(); await server.close(); }

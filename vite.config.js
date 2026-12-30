@@ -67,10 +67,23 @@ const configurazione = defineConfig({
         const dati = JSON.parse(testo);
         if (id.endsWith('/schede-storiche.json')) {
           for (const scheda of dati.schede) {
+            if (scheda.riscontro?.campo || scheda.riscontroTiri
+                || (scheda.riscontroIndividuale && scheda.riscontroIndividuale.tipo !== 'rigore')) scheda.soloTabellino = true;
             for (const campo of ['titoliFonti','intervista','riscontro','riscontroTiri','riscontroIndividuale']) delete scheda[campo];
           }
         } else {
-          for (const clip of dati.clips) delete clip.source;
+          if (id.endsWith('/audio-pregara.json')) {
+            // Le vecchie domande separate restano nell'archivio di redazione.
+            dati.clips = dati.clips.filter(c => c.phase !== 'domandaArchivio' && (c.phase !== 'dossier' || c.variant === 'benvenuto'));
+          }
+          for (const clip of dati.clips) {
+            delete clip.source;
+            if (clip.phase === 'servizio') {
+              delete clip.turni;
+              delete clip.riscontro;
+              delete clip.titoliFonti;
+            }
+          }
         }
         return {code:JSON.stringify(dati),map:null};
       },
