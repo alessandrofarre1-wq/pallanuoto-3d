@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.75](docs/versioni/v275-voce-in-vasca.md) la telecronaca chiama direttamente il gesto e racconta gli episodi partendo dai protagonisti. I nuovi MP3 sostituiscono anche quelli conservati nella cache del telefono.
+
 Nella [v2.73](docs/versioni/v273-duelli-prepartita.md) la regia del prepartita segue una sola storia fra le due avversarie. I duelli richiedono entrambi i protagonisti in rosa e una fonte già pubblicata alla data di gara. Algieba e Orus registrano l’intero scambio nella stessa presa. Le fonti si consultano nei Crediti.
 
 Nella [v2.72](docs/versioni/v272-difesa-chiara.md) la difesa schierata è più chiara, sui tre punti di Ale («casino in campo»). Quando chi gioca va su un uomo il compagno glielo lascia e gli altri cinque si dividono i rimasti, con pressing, zone e M (`difesa-intorno.js`, `INTORNO`). Di fianco a un avversario, spingendo verso la propria porta, si ripassa davanti: il contatto non toglie più quasi metà della velocità (`RECUPERO_LEVETTA`). Negli schemi chi attraversa gira largo attorno al centroboa e al suo marcatore (`giro-largo.js`). Nel disegno chi difende gira meno su sé stesso: 44 giri interi in 14 partite, prima 67 (`GIRO_MARCA`, `npm run difesa-chiara`, `npm run senza-giravolte`, `strumenti/sonda-difesa-giocatore.mjs`).

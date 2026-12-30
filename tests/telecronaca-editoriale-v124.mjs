@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { applicaCurazione, metadatiEditoriali } from '../src/telecronaca/editoriale.js';
 import curazione from '../src/telecronaca/dati/curazione-v124.js';
-import { resolvePhrase } from '../src/telecronaca/selettore.js';
+import { resolvePhrase, selectPhrase } from '../src/telecronaca/selettore.js';
+import { createMemory } from '../src/telecronaca/memoria.js';
+import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 
 const source = JSON.parse(await readFile(new URL('../src/telecronaca/dati/frasi-audio-v123.json', import.meta.url), 'utf8'));
 const before = JSON.stringify(source);
@@ -59,6 +61,33 @@ check('frasi burocratiche e lezioni astratte restano archiviate, senza cancellar
     assert.ok(original.has(id), id);
     assert.equal(byId.has(id), false, id);
     assert.equal(metadatiEditoriali(original.get(id)).matchEligible, false, id);
+  }
+});
+
+const audioStorico = JSON.parse(await readFile(new URL('../src/telecronaca/dati/audio-v123.json', import.meta.url), 'utf8'));
+check('le vecchie formule sul palo e sul recupero restano mute anche se sono le uniche in cache', () => {
+  for (const [famiglia, ritirate, attiva] of [
+    ['azione_post_contatto', '02 05 06 07 08 09 10 13 14 16 17 18', '03'],
+    ['contesto_palla_rubata', '01 02 04 05 06 07 08 09 10 11 12 13 14', '03'],
+  ]) {
+    const id = numero => 'w7v123_v123_' + famiglia + '_' + numero;
+    const ritirateIds = new Set(ritirate.split(' ').map(id));
+    const clips = audioStorico.clips.filter(c => ritirateIds.has(c.id));
+    assert.equal(clips.length, ritirateIds.size);
+    for (const c of clips) assert.equal(metadatiEditoriali(original.get(c.id)).editorialTier, 'archive', c.id);
+    const naturale = original.get(id(attiva));
+    const scegliDa = disponibili => {
+      const registrate = catalogoPartita({ catalog: source, manifest: { clips: disponibili } });
+      return applicaCurazione(registrate.phrases);
+    };
+    const vecchie = scegliDa(clips);
+    const alternative = scegliDa([...clips, audioStorico.clips.find(c => c.id === naturale.id)]);
+    for (const tipo of [naturale.event, 'replay']) {
+      const event = { type: tipo, alternativeTypes: [naturale.event], facts: naturale.requiredFacts };
+      const scegli = pool => selectPhrase({ phrases: pool, event, memory: createMemory({ seed: 1 }), now: 0 });
+      assert.equal(scegli(vecchie), null);
+      assert.equal(scegli(alternative)?.phrase.id, naturale.id);
+    }
   }
 });
 

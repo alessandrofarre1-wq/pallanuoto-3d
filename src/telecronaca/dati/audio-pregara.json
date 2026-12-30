@@ -63733,29 +63733,6 @@
       }
     },
     {
-      "id": "pq_m_ed_it_club_vogel_campanile",
-      "phraseId": "pq_m_ed_it_club_vogel_campanile",
-      "event": "pregame",
-      "speaker": "play_by_play",
-      "voice": "Algieba",
-      "text": "Quanto si rischia a inseguire un pallone lungo lasciando la porta vuota? Chiedilo a Vogel.",
-      "phase": "domandaArchivio",
-      "variant": "ed_it_club_vogel_campanile",
-      "url": "./audio/telecronaca/pregara/dialogo/pq_m_ed_it_club_vogel_campanile_a400d004.mp3",
-      "duration": 5.208,
-      "bytes": 41900,
-      "sha256": "a400d00454d8dba7ca0dfce0b3c21f8b70b56c12e4ba0647849176106d0818ef",
-      "channels": 1,
-      "sampleRate": 24000,
-      "codec": "mp3",
-      "source": {
-        "provider": "fal.ai",
-        "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c62d-7797-7493-9749-1f5d4b15d1fd",
-        "sha256": "06e13e96eb5ad27d61d5a495002b0f7ca38aabeb0d52b7316a8eaf80d61b7bf9"
-      }
-    },
-    {
       "id": "pq_m_ed_it_club_zerdevas_quarantasei",
       "phraseId": "pq_m_ed_it_club_zerdevas_quarantasei",
       "event": "pregame",
@@ -69097,30 +69074,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Che cosa se ne fa il Ferencváros delle parate di Vogel? Contro la Steaua il portiere riuscì anche a servire un assist e a recuperare due palloni."
+          "testo": "Contro la Steaua il portiere del Ferencváros, Soma Vogel, recuperò due palloni e servì anche un assist."
         },
         {
           "voce": "Orus",
-          "testo": "E intanto, dall’altra parte, Argyropoulos segnava quattro volte su cinque tiri. In quella partita per raccontare Vogel non bastava stare a guardarlo quando gli avversari tiravano."
+          "testo": "Davanti, ad Argyropoulos bastarono cinque tiri per segnare quattro gol."
         }
       ],
       "phraseId": "pg273_archivio_ed_mg_cl_2026_10_07_ftc_ste_ftc_p_1c48dcab7b49b51a_parate",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Che cosa se ne fa il Ferencváros delle parate di Vogel? Contro la Steaua il portiere riuscì anche a servire un assist e a recuperare due palloni. E intanto, dall’altra parte, Argyropoulos segnava quattro volte su cinque tiri. In quella partita per raccontare Vogel non bastava stare a guardarlo quando gli avversari tiravano.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_archivio_ed_mg_cl_2026_10_07_ftc_ste_ftc_p_1c48dcab7b49b51a_parate_0ba0bc59.mp3",
-      "duration": 17.928,
-      "bytes": 143661,
-      "sha256": "0ba0bc59a754cfb2a4a34470c98d469483fd462feaea69e1f5b2ee23ebc0d939",
+      "text": "Contro la Steaua il portiere del Ferencváros, Soma Vogel, recuperò due palloni e servì anche un assist. Davanti, ad Argyropoulos bastarono cinque tiri per segnare quattro gol.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_archivio_ed_mg_cl_2026_10_07_ftc_ste_ftc_p_1c48dcab7b49b51a_parate_008ade54.mp3",
+      "duration": 9.744,
+      "bytes": 78189,
+      "sha256": "008ade54dc9d6e847ba6bbfacd013f89ba636449a3b57e01ec46f021357700ec",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c845-8732-7121-abe4-c91ada51cf4b",
-        "sha256": "b2d08a7557d211691e706fa9ef8565f13ba632b930f8949b418bf6e6b7a5159a"
+        "requestId": "01a2c8d3-8508-77e2-8304-5e2ec010374f",
+        "sha256": "071e9b6ff0697f027ef6ba9972662fb21735aba942054a231229fb5ff669b59d"
       }
     },
     {
@@ -70715,30 +70692,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Sai cosa avevano in comune i tre gol di Duilio Puccio alla Pro Recco? Il Quinto li segnò tutti con un uomo in più."
+          "testo": "Duilio Puccio ha già segnato tre gol al Recco nella stessa partita. Il Quinto lo trovò tutte e tre le volte con l’uomo in più."
         },
         {
           "voce": "Orus",
-          "testo": "E il primo arrivò quando erano i genovesi a comandare. Quando Puccio tornò a segnare nel terzo tempo dovette farlo da inseguitore. Stesso uomo in più, partita completamente cambiata."
+          "testo": "Sul suo primo gol i genovesi erano davanti. Quando Puccio tornò a segnare nel terzo tempo il Recco aveva già rovesciato la partita."
         }
       ],
       "phraseId": "pg273_archivio_ed_mg_fin_47285_qui_club_qui_12_gol",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Sai cosa avevano in comune i tre gol di Duilio Puccio alla Pro Recco? Il Quinto li segnò tutti con un uomo in più. E il primo arrivò quando erano i genovesi a comandare. Quando Puccio tornò a segnare nel terzo tempo dovette farlo da inseguitore. Stesso uomo in più, partita completamente cambiata.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_archivio_ed_mg_fin_47285_qui_club_qui_12_gol_64aa6809.mp3",
-      "duration": 18.408,
-      "bytes": 147501,
-      "sha256": "64aa6809ca5df1babcf1714b89350695940749fa9cabe6267ee37b3c12e43d36",
+      "text": "Duilio Puccio ha già segnato tre gol al Recco nella stessa partita. Il Quinto lo trovò tutte e tre le volte con l’uomo in più. Sul suo primo gol i genovesi erano davanti. Quando Puccio tornò a segnare nel terzo tempo il Recco aveva già rovesciato la partita.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_archivio_ed_mg_fin_47285_qui_club_qui_12_gol_6e555b6d.mp3",
+      "duration": 13.44,
+      "bytes": 107757,
+      "sha256": "6e555b6db45ff50d7b318255d027361159e1a48fe1010e766b5b0afe90b4c3d5",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c841-e41e-7323-b127-1c4d2b1a1ffa",
-        "sha256": "0eb3acf7147ac34450de30b4d3e20bd8c75509be2b5f6c2038eb11a80f9c3d7f"
+        "requestId": "01a2c8d3-8514-74c1-812c-fc6e4c5d1848",
+        "sha256": "b71b75cc543fdbc46d4b7b41e7d1b500f4499d9143fd295e341f9fc1860e8840"
       }
     },
     {
@@ -71065,30 +71042,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Al cambio di campo, quanto tempo pensi che abbia lasciato Granados alla difesa del Chiavari per sistemarsi?"
+          "testo": "Il Chiavari aveva già subito due gol su azione da Granados quando le squadre cambiarono campo. Al Recco bastarono diciotto secondi per mandarlo di nuovo al tiro."
         },
         {
           "voce": "Orus",
-          "testo": "Diciotto secondi. Aveva già segnato due volte su azione per il Recco. La terza rete la fece appena ripreso il gioco, con l’uomo in più."
+          "testo": "Quella volta arrivò al gol con l’uomo in più. Per Granados era già il terzo della partita."
         }
       ],
       "phraseId": "pg273_archivio_ed_mg_fin_65663_pro_p_cc9d61fbf3373b0d_gol",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Al cambio di campo, quanto tempo pensi che abbia lasciato Granados alla difesa del Chiavari per sistemarsi? Diciotto secondi. Aveva già segnato due volte su azione per il Recco. La terza rete la fece appena ripreso il gioco, con l’uomo in più.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_archivio_ed_mg_fin_65663_pro_p_cc9d61fbf3373b0d_gol_93f2ca83.mp3",
-      "duration": 12.72,
-      "bytes": 101997,
-      "sha256": "93f2ca834c8cd443c1af282c0c2725405a9b128a891a53f3b5f4fd3904952157",
+      "text": "Il Chiavari aveva già subito due gol su azione da Granados quando le squadre cambiarono campo. Al Recco bastarono diciotto secondi per mandarlo di nuovo al tiro. Quella volta arrivò al gol con l’uomo in più. Per Granados era già il terzo della partita.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_archivio_ed_mg_fin_65663_pro_p_cc9d61fbf3373b0d_gol_9d6d7a9d.mp3",
+      "duration": 13.32,
+      "bytes": 106797,
+      "sha256": "9d6d7a9d2f8ee60eeff450e4116c6a440f91628ab6520813faefb082ab88a84b",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c841-d81b-7f62-a021-7422da94b871",
-        "sha256": "8ca62d3290044ab748f27028e4c3f1ea81943e3bb4c7dcabd7e8868e1c3c5b9b"
+        "requestId": "01a2c8d3-850c-7581-a7d6-7bce77a699af",
+        "sha256": "a2af5204dfd7edd10188f1ef9e90096dfa95ae46bb8301a5bac3cf61d9d8b677"
       }
     },
     {
@@ -71115,30 +71092,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Sai quando Alesiani fece più male al Telimar? Aveva già segnato in superiorità prima di cambiare campo, ma i palermitani lo rividero nell’ultimo quarto."
+          "testo": "Contro il Telimar, Alesiani aveva segnato in superiorità prima del cambio di campo. Nell’ultimo quarto i palermitani lo persero anche a uomini pari."
         },
         {
           "voce": "Orus",
-          "testo": "Due reti su azione in poco più di due minuti. Per il Brescia era un altro modo di arrivare in porta, anche quando il Telimar aveva tutti i suoi uomini in acqua."
+          "testo": "Due gol su azione in poco più di due minuti. In quel finale Brescia riuscì a liberarlo al tiro anche contro la difesa al completo."
         }
       ],
       "phraseId": "pg273_archivio_ed_mg_fin_65665_bre_p_da2c30aeb9fd636e_gol",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Sai quando Alesiani fece più male al Telimar? Aveva già segnato in superiorità prima di cambiare campo, ma i palermitani lo rividero nell’ultimo quarto. Due reti su azione in poco più di due minuti. Per il Brescia era un altro modo di arrivare in porta, anche quando il Telimar aveva tutti i suoi uomini in acqua.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_archivio_ed_mg_fin_65665_bre_p_da2c30aeb9fd636e_gol_d954d9cb.mp3",
-      "duration": 16.896,
-      "bytes": 135405,
-      "sha256": "d954d9cbe764cc0dc7df8cc8748d57672872614ddda88ffdf1100be9015cc380",
+      "text": "Contro il Telimar, Alesiani aveva segnato in superiorità prima del cambio di campo. Nell’ultimo quarto i palermitani lo persero anche a uomini pari. Due gol su azione in poco più di due minuti. In quel finale Brescia riuscì a liberarlo al tiro anche contro la difesa al completo.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_archivio_ed_mg_fin_65665_bre_p_da2c30aeb9fd636e_gol_964f88bf.mp3",
+      "duration": 14.328,
+      "bytes": 114861,
+      "sha256": "964f88bf8262d7f61b8696d75666f60bcdbaf0767710979213f14027d294fc8a",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c841-d823-7a40-ba22-7124db2d7f54",
-        "sha256": "ad2ca07fd0990ac96ecd09d614574df53004b20790bac3a838d3b58ad3ee512b"
+        "requestId": "01a2c8d3-851f-7993-b53c-a7f321b2b274",
+        "sha256": "bc08c8d84f83d94b8689642c76c73b32bbadecab30eae884a818592d0718243b"
       }
     },
     {
@@ -83471,30 +83448,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Se volete seguire Del Basso, guardate i due metri del Quinto. A Mompiano lui e Rouwenhorst misero in difficoltà i liguri proprio sui due metri."
+          "testo": "A Mompiano il Quinto faticò a difendere sui due metri. Del Basso e Rouwenhorst ricevevano al centro e mettevano in difficoltà i liguri."
         },
         {
           "voce": "Orus",
-          "testo": "E in porta c’era Nishimura. Nel secondo quarto prese un rigore a Leinweber. Uno di quei gesti che si perdono, guardando solo il risultato."
+          "testo": "Il Quinto aveva però Nishimura in porta. Nel secondo tempo il Brescia mandò Leinweber sui cinque metri e Nishimura gli parò il rigore."
         }
       ],
       "phraseId": "pg273_duello_club_brescia_quinto_centro",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Se volete seguire Del Basso, guardate i due metri del Quinto. A Mompiano lui e Rouwenhorst misero in difficoltà i liguri proprio sui due metri. E in porta c’era Nishimura. Nel secondo quarto prese un rigore a Leinweber. Uno di quei gesti che si perdono, guardando solo il risultato.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_brescia_quinto_centro_518f73dc.mp3",
-      "duration": 15.288,
-      "bytes": 122541,
-      "sha256": "518f73dca7418a57871249a581ea3d2842e87b60e6035ac05c1bf88fc9cf35c8",
+      "text": "A Mompiano il Quinto faticò a difendere sui due metri. Del Basso e Rouwenhorst ricevevano al centro e mettevano in difficoltà i liguri. Il Quinto aveva però Nishimura in porta. Nel secondo tempo il Brescia mandò Leinweber sui cinque metri e Nishimura gli parò il rigore.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_brescia_quinto_centro_bb9feac5.mp3",
+      "duration": 15.792,
+      "bytes": 126573,
+      "sha256": "bb9feac50fb1661b5730e3ae818949394ebace1a129628a7dbfc98fcdad4f057",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c837-f006-7ae1-b6f0-8881cb677f49",
-        "sha256": "873aa0fefc143ab47ad13b615702346c3639e80f86522e8977860d327812a815"
+        "requestId": "01a2c8d2-9684-7881-8fa1-16cb35e1b87c",
+        "sha256": "691d308ad64bd8d11e46c449e6d1d2c2c3dde5593a0953855a151f9a28c164cb"
       }
     },
     {
@@ -83657,30 +83634,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Quanti ne puoi segnare in un tempo? Jacob Mercep alla Scandone ne ha fatti cinque nel primo quarto. E ha chiuso con otto."
+          "testo": "Alla Scandone Jacob Mercep segnò cinque gol nel primo quarto. Ne aggiunse altri tre, eppure la Vis Nova perse quella partita."
         },
         {
           "voce": "Orus",
-          "testo": "Il bello è che dall’altra parte Confuorto ne ha messi sei. La differenza si è vista con l’uomo in più: la Vis Nova ha avuto quindici occasioni e ne ha sfruttate solo quattro."
+          "testo": "Per la Canottieri rispose Confuorto con sei reti. E quando Napoli rimase con un uomo in meno, Roma segnò solo quattro volte su quindici."
         }
       ],
       "phraseId": "pg273_duello_club_canottieri_mercep",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Quanti ne puoi segnare in un tempo? Jacob Mercep alla Scandone ne ha fatti cinque nel primo quarto. E ha chiuso con otto. Il bello è che dall’altra parte Confuorto ne ha messi sei. La differenza si è vista con l’uomo in più: la Vis Nova ha avuto quindici occasioni e ne ha sfruttate solo quattro.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_canottieri_mercep_5950d071.mp3",
-      "duration": 15.768,
-      "bytes": 126381,
-      "sha256": "5950d0718b06cd022cfa56ae7af4339bd1ab741ba5b70476d83fe99000c7db09",
+      "text": "Alla Scandone Jacob Mercep segnò cinque gol nel primo quarto. Ne aggiunse altri tre, eppure la Vis Nova perse quella partita. Per la Canottieri rispose Confuorto con sei reti. E quando Napoli rimase con un uomo in meno, Roma segnò solo quattro volte su quindici.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_canottieri_mercep_32fa2ba0.mp3",
+      "duration": 15.96,
+      "bytes": 127917,
+      "sha256": "32fa2ba0e21230c2a08d02de4860d763556fa5cce9aabff903ba87bdf2e9671f",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c837-f003-7880-b7f2-4920e37dcc4f",
-        "sha256": "7672616face5f2db3be0086c239eacd2ceaa43e68b4a5ac70d8eeac56004f6f1"
+        "requestId": "01a2c8d2-94e3-7722-b0e7-9e9b845d09c1",
+        "sha256": "bddd051f83b5038476bcd50bfc987de5f7e5ce87aa16e662a6a498450d2abebc"
       }
     },
     {
@@ -84027,30 +84004,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "A Budapest ci volle quasi un tempo intero perché qualcuno trovasse il varco davanti a Vogel. Ti ricordi chi ci riuscì?"
+          "testo": "A Budapest il Barceloneta dovette aspettare quasi tutto il primo quarto per battere Soma Vogel. Ci riuscì Unai Biel a quaranta secondi dalla sirena."
         },
         {
           "voce": "Orus",
-          "testo": "Unai Biel, a quaranta secondi dalla prima sirena. Fino a quel momento Vogel aveva respinto tutto. Sette parate nel solo primo quarto. Per il Barceloneta fu una fatica enorme arrivare a quel primo gol."
+          "testo": "Fino a quel momento gli spagnoli erano arrivati più volte al tiro. Vogel chiuse il primo tempo con sette parate."
         }
       ],
       "phraseId": "pg273_duello_club_ferenc_biel_vogel",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "A Budapest ci volle quasi un tempo intero perché qualcuno trovasse il varco davanti a Vogel. Ti ricordi chi ci riuscì? Unai Biel, a quaranta secondi dalla prima sirena. Fino a quel momento Vogel aveva respinto tutto. Sette parate nel solo primo quarto. Per il Barceloneta fu una fatica enorme arrivare a quel primo gol.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_ferenc_biel_vogel_defcf0fb.mp3",
-      "duration": 18.048,
-      "bytes": 144621,
-      "sha256": "defcf0fb321066ff65058ea3c927c498110ae8f940f5abaa6254a819ebae64a3",
+      "text": "A Budapest il Barceloneta dovette aspettare quasi tutto il primo quarto per battere Soma Vogel. Ci riuscì Unai Biel a quaranta secondi dalla sirena. Fino a quel momento gli spagnoli erano arrivati più volte al tiro. Vogel chiuse il primo tempo con sette parate.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_ferenc_biel_vogel_090719a6.mp3",
+      "duration": 15.168,
+      "bytes": 121581,
+      "sha256": "090719a6fe475d06aa493ce3cacb1fcae0fa33e62f88b0f51df8f52e16061e04",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c831-6d8e-70b1-b62c-b00e4058fd07",
-        "sha256": "772a5119274eff72e31698827f65e307848470521eae74e0552176a3013720fd"
+        "requestId": "01a2c8d2-9544-76d3-bd60-4c8299f4841f",
+        "sha256": "e73a727e0bdb99ce0daf747eff70f777c396e948a80fa9a3c54783393f505cf2"
       }
     },
     {
@@ -84147,30 +84124,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Sedici secondi possono sembrare tanti o pochissimi. Chiedilo a Ferrero: alla Sciorba aveva appena segnato il rigore del pareggio nella finale di Coppa Italia."
+          "testo": "Nella finale di Coppa Italia alla Sciorba, Filippo Ferrero riporta il Brescia in parità su rigore. Mancano sedici secondi."
         },
         {
           "voce": "Orus",
-          "testo": "Chiedilo anche a Iocchi Gratta. Per vincere quella coppa gli bastò l’ultimo secondo. Gli arbitri dovettero perfino rivedere le immagini per convalidare il gol."
+          "testo": "Al Recco resta un attacco. Iocchi Gratta segna a un secondo dalla sirena. Gli arbitri rivedono le immagini, convalidano il gol e la coppa è del Recco."
         }
       ],
       "phraseId": "pg273_duello_club_ferrero_iocchi_gratta",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Sedici secondi possono sembrare tanti o pochissimi. Chiedilo a Ferrero: alla Sciorba aveva appena segnato il rigore del pareggio nella finale di Coppa Italia. Chiedilo anche a Iocchi Gratta. Per vincere quella coppa gli bastò l’ultimo secondo. Gli arbitri dovettero perfino rivedere le immagini per convalidare il gol.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_ferrero_iocchi_gratta_f0ebb4c2.mp3",
-      "duration": 18.024,
-      "bytes": 144429,
-      "sha256": "f0ebb4c281806b6d7c869f6c784499bd698772415e854f8c513e7985c231af38",
+      "text": "Nella finale di Coppa Italia alla Sciorba, Filippo Ferrero riporta il Brescia in parità su rigore. Mancano sedici secondi. Al Recco resta un attacco. Iocchi Gratta segna a un secondo dalla sirena. Gli arbitri rivedono le immagini, convalidano il gol e la coppa è del Recco.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_ferrero_iocchi_gratta_8ccb1f45.mp3",
+      "duration": 14.664,
+      "bytes": 117549,
+      "sha256": "8ccb1f45656fc6aaf57df2c8beb89a6cfc115bc22b7613973e8ec4e4bc75dd28",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c843-be20-7af1-961e-dc375b0fc496",
-        "sha256": "dc4c2fbb55160041b0035fedcce2dd25122e9564caac1e8a5152fa26aa4fed38"
+        "requestId": "01a2c8d8-404b-79f3-b21f-6888d002dbf6",
+        "sha256": "03f0790da69e698d407520f51ee65f6bda80549039d1cf174a731e718785b66c"
       }
     },
     {
@@ -84515,30 +84492,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Per capire cosa significhi una finale in casa, basta chiedere a Butić. A Spalato ha segnato otto volte contro il Marsiglia."
+          "testo": "Nella finale di Euro Cup il Marsiglia aveva vinto l’andata con tre gol di scarto. Al ritorno, a Spalato, Butić segnò otto volte contro i francesi."
         },
         {
           "voce": "Orus",
-          "testo": "E ogni volta bisognava rifare i conti col vantaggio dei francesi all’andata. Quando Butić ha segnato all’inizio dell’ultimo quarto, Thomas Vernoux gli ha risposto subito. Alla fine ai francesi è bastato perdere di due."
+          "testo": "A inizio ultimo quarto Thomas Vernoux rispose subito a uno dei gol di Butić. Quel gol pesò. Il Marsiglia perse di due e vinse la coppa per una rete."
         }
       ],
       "phraseId": "pg273_duello_club_marsiglia_finale_butic",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Per capire cosa significhi una finale in casa, basta chiedere a Butić. A Spalato ha segnato otto volte contro il Marsiglia. E ogni volta bisognava rifare i conti col vantaggio dei francesi all’andata. Quando Butić ha segnato all’inizio dell’ultimo quarto, Thomas Vernoux gli ha risposto subito. Alla fine ai francesi è bastato perdere di due.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_marsiglia_finale_butic_c034b79b.mp3",
-      "duration": 17.616,
-      "bytes": 141165,
-      "sha256": "c034b79ba22d8ac2e1fca6ddb688a60a44b87b9396878bd6c86e12d34953a938",
+      "text": "Nella finale di Euro Cup il Marsiglia aveva vinto l’andata con tre gol di scarto. Al ritorno, a Spalato, Butić segnò otto volte contro i francesi. A inizio ultimo quarto Thomas Vernoux rispose subito a uno dei gol di Butić. Quel gol pesò. Il Marsiglia perse di due e vinse la coppa per una rete.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_marsiglia_finale_butic_6ff32a8c.mp3",
+      "duration": 19.824,
+      "bytes": 158829,
+      "sha256": "6ff32a8ca81a4bea145b624db33855f0ef48422e01ba6587a7ee88cddd0abb61",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c837-efbd-73b2-af4e-6cce849c38c5",
-        "sha256": "70288de4b36fdb7c3809254c60150da952f869145926764a26a23dac92475c0e"
+        "requestId": "01a2c8d2-9482-7b13-a19f-6bcc5710c60d",
+        "sha256": "9562ad3517618d88aa27e15fdd5175ead2e2a365de1e4fa671930b35ce0cde35"
       }
     },
     {
@@ -84763,30 +84740,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Mettiamoci nei panni di Zerdevas. Come prepari la partita quando il Recco riesce a mandare in gol sette giocatori diversi già nel primo quarto?"
+          "testo": "Nella semifinale di Malta il Recco mandò in gol sette giocatori diversi già nel primo quarto. Cannella segnò con due uomini in più."
         },
         {
           "voce": "Orus",
-          "testo": "È successo in semifinale a Malta. Cannella ha trovato il varco con due uomini in più. E nella prima metà di gara l’Olympiacos ha continuato ad alternare Zerdevas e Tzortzatos in porta."
+          "testo": "L’Olympiacos provò anche a cambiare portiere. Nei primi due tempi si alternarono più volte Zerdevas e Tzortzatos."
         }
       ],
       "phraseId": "pg273_duello_club_olympiacos_cannella",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Mettiamoci nei panni di Zerdevas. Come prepari la partita quando il Recco riesce a mandare in gol sette giocatori diversi già nel primo quarto? È successo in semifinale a Malta. Cannella ha trovato il varco con due uomini in più. E nella prima metà di gara l’Olympiacos ha continuato ad alternare Zerdevas e Tzortzatos in porta.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_olympiacos_cannella_4b3c2e1c.mp3",
-      "duration": 17.424,
-      "bytes": 139629,
-      "sha256": "4b3c2e1cad49a7ba12303e4254f8f22d23147638bacd363411842c5dd10da5ac",
+      "text": "Nella semifinale di Malta il Recco mandò in gol sette giocatori diversi già nel primo quarto. Cannella segnò con due uomini in più. L’Olympiacos provò anche a cambiare portiere. Nei primi due tempi si alternarono più volte Zerdevas e Tzortzatos.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_olympiacos_cannella_ced4de1d.mp3",
+      "duration": 14.52,
+      "bytes": 116397,
+      "sha256": "ced4de1d3857c873bee4e52ccf19d5225373b561613285eae836351584add0f9",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c837-efef-72b1-a245-df8a734efa16",
-        "sha256": "b26d89dd06a61c2412b02721ac34c63d6d25ab2863362631712190758ab97bcc"
+        "requestId": "01a2c8d2-9516-7be3-8b75-ed9bcd200f2b",
+        "sha256": "4050787bafc160a92d94cd126e6efa79f7341f77b1afb5fa947719f3c263927e"
       }
     },
     {
@@ -85073,30 +85050,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Come fai a giocare senza il tuo portiere e senza il centroboa? A Trieste il Savona dovette fare a meno di Del Lungo e Bruni."
+          "testo": "A Trieste il Savona era senza Del Lungo in porta e senza Bruni al centro. Occhione raccontò che Angelini aveva preparato la squadra a giocare anche senza di loro."
         },
         {
           "voce": "Orus",
-          "testo": "Occhione raccontò che Angelini li aveva allenati proprio a questo. Gli servì fino in fondo: mancava poco più di un minuto e Cubranic trovò ancora il gol per riaprire la partita."
+          "testo": "Fu una partita aperta quasi fino alla sirena. A poco più di un minuto dalla fine Cubranic segnò il gol che riportava Trieste a due reti dal Savona."
         }
       ],
       "phraseId": "pg273_duello_club_trieste_occhione_cubranic",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Come fai a giocare senza il tuo portiere e senza il centroboa? A Trieste il Savona dovette fare a meno di Del Lungo e Bruni. Occhione raccontò che Angelini li aveva allenati proprio a questo. Gli servì fino in fondo: mancava poco più di un minuto e Cubranic trovò ancora il gol per riaprire la partita.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_trieste_occhione_cubranic_0af0e9f2.mp3",
-      "duration": 16.968,
-      "bytes": 135981,
-      "sha256": "0af0e9f22e173612612fd97627796da854678d3022c53b756e7b2182297a3cd9",
+      "text": "A Trieste il Savona era senza Del Lungo in porta e senza Bruni al centro. Occhione raccontò che Angelini aveva preparato la squadra a giocare anche senza di loro. Fu una partita aperta quasi fino alla sirena. A poco più di un minuto dalla fine Cubranic segnò il gol che riportava Trieste a due reti dal Savona.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_trieste_occhione_cubranic_a421f7ba.mp3",
+      "duration": 16.584,
+      "bytes": 132909,
+      "sha256": "a421f7baace0dd332e30d38c1cb01b13d5e979119d4acf2663fe51e18eab7999",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c843-be20-7a40-9c30-a808c441c428",
-        "sha256": "5dc7ea7ff08f21b1d7dc662e32bf87533e8525dc8457553d836ae865562f0bb5"
+        "requestId": "01a2c8d2-96dc-7092-9c92-dcab15fba393",
+        "sha256": "ee31bad61b3d687fdb0a2fc2cb9dbd4cf4a1dd4e59fd84157a387caf29f829b6"
       }
     },
     {
@@ -85197,30 +85174,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Undici secondi alla fine, una Coppa dei Campioni in palio. Se sei Marc Valls e hai il pallone, tiri o cerchi di tenerlo?"
+          "testo": "A Malta Marc Valls aveva già battuto Nicosia con l’uomo in più. A undici secondi dalla fine tirò ancora, con il Barceloneta in vantaggio."
         },
         {
           "voce": "Orus",
-          "testo": "Lui tirò. Nicosia arrivò sul pallone, ma lo mandò in angolo. Valls aveva già battuto il portiere in superiorità nel secondo quarto. Stavolta bastò riprendere la palla e far passare quegli ultimi secondi."
+          "testo": "Questa volta Nicosia deviò in angolo. La palla rimase agli spagnoli e il Recco non ebbe più un attacco per pareggiare la finale."
         }
       ],
       "phraseId": "pg273_duello_club_valls_angolo",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Undici secondi alla fine, una Coppa dei Campioni in palio. Se sei Marc Valls e hai il pallone, tiri o cerchi di tenerlo? Lui tirò. Nicosia arrivò sul pallone, ma lo mandò in angolo. Valls aveva già battuto il portiere in superiorità nel secondo quarto. Stavolta bastò riprendere la palla e far passare quegli ultimi secondi.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_valls_angolo_88093fae.mp3",
-      "duration": 19.968,
-      "bytes": 159981,
-      "sha256": "88093faebdea65404a599df351ccb2464e7204f5988c4683c2c6e636df5872e7",
+      "text": "A Malta Marc Valls aveva già battuto Nicosia con l’uomo in più. A undici secondi dalla fine tirò ancora, con il Barceloneta in vantaggio. Questa volta Nicosia deviò in angolo. La palla rimase agli spagnoli e il Recco non ebbe più un attacco per pareggiare la finale.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_valls_angolo_4f7b263b.mp3",
+      "duration": 14.136,
+      "bytes": 113325,
+      "sha256": "4f7b263b58c038af7b4853f06ca9a03daeb125591546550f67809ea806ac823e",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c834-a5bf-7970-8889-227b16d181fc",
-        "sha256": "d4ac69c3cdf01f595ed328d1010a4dc60861eca8e8f6d98b8e5620353f4d247f"
+        "requestId": "01a2c8d2-9549-7c73-920d-f5ff15789f70",
+        "sha256": "6931815564549cf52dadcc666adebfacfc433435d2cf446ec39773ec48df7d1a"
       }
     },
     {
@@ -85319,30 +85296,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Otto minuti senza segnare, per il Ferencváros. A Marsiglia avresti detto che potesse succedere a un attacco così?"
+          "testo": "Dopo l’intervallo, a Marsiglia, il Ferencváros ebbe due superiorità e le sprecò entrambe. In porta Tešanović teneva in partita i francesi."
         },
         {
           "voce": "Orus",
-          "testo": "Pensa che dopo l’intervallo gli ungheresi hanno giocato due superiorità senza ricavarne niente. Tesanovic parava, i francesi ripartivano in controfuga. È stato Fekete a trovare finalmente il gol che mancava."
+          "testo": "Da quelle parate partivano le controfughe del Marsiglia. Dopo otto minuti senza segnare, il Ferencváros ritrovò il gol con Fekete."
         }
       ],
       "phraseId": "pg273_duello_club_vernoux_fekete",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Otto minuti senza segnare, per il Ferencváros. A Marsiglia avresti detto che potesse succedere a un attacco così? Pensa che dopo l’intervallo gli ungheresi hanno giocato due superiorità senza ricavarne niente. Tesanovic parava, i francesi ripartivano in controfuga. È stato Fekete a trovare finalmente il gol che mancava.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_vernoux_fekete_fbc49bda.mp3",
-      "duration": 19.32,
-      "bytes": 154797,
-      "sha256": "fbc49bda4926fee20008d5495b6ecbe460f15fe1b787171fac12c3fad0c41575",
+      "text": "Dopo l’intervallo, a Marsiglia, il Ferencváros ebbe due superiorità e le sprecò entrambe. In porta Tešanović teneva in partita i francesi. Da quelle parate partivano le controfughe del Marsiglia. Dopo otto minuti senza segnare, il Ferencváros ritrovò il gol con Fekete.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_club_vernoux_fekete_ddbe66d8.mp3",
+      "duration": 15.744,
+      "bytes": 126189,
+      "sha256": "ddbe66d862450d49bf88b60df6fd9ff4246cabe5722d078676a444f0d9fe9700",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c834-a58b-7b23-bb85-7648d4b99f1e",
-        "sha256": "28dd8aec8e437bfb536aa7e66e1c2fb660a70fab85804dc68b153c9b81a00ee3"
+        "requestId": "01a2c8d2-9547-7203-8d4e-64b252086cf5",
+        "sha256": "ad4f43df289b86c425adbfaa929d77eb0bfb3c61e5442fa61f919d06de486ec0"
       }
     },
     {
@@ -86887,30 +86864,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "La Francia si gioca un rigore davanti al suo pubblico, a Parigi. Vernoux può pareggiare. Ricordi dove è finita quella palla?"
+          "testo": "Nell’ultimo quarto a Parigi Thomas Vernoux ebbe il rigore per riportare la Francia in parità. Nic Porter lo respinse col braccio destro."
         },
         {
           "voce": "Orus",
-          "testo": "Altissima, dopo aver preso il braccio destro di Nic Porter. Maksimović a fine partita ha dato il merito alle braccia dei difensori e al portiere. Vernoux, quel giorno, è uscito dall’acqua senza aver segnato."
+          "testo": "Alla fine Vernoux rimase senza gol. Maksimović diede il merito a Porter e ai difensori australiani, che avevano murato tanti tiri prima ancora che arrivassero in porta."
         }
       ],
       "phraseId": "pg273_duello_vernoux_porter",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "La Francia si gioca un rigore davanti al suo pubblico, a Parigi. Vernoux può pareggiare. Ricordi dove è finita quella palla? Altissima, dopo aver preso il braccio destro di Nic Porter. Maksimović a fine partita ha dato il merito alle braccia dei difensori e al portiere. Vernoux, quel giorno, è uscito dall’acqua senza aver segnato.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_vernoux_porter_70f01572.mp3",
-      "duration": 17.784,
-      "bytes": 142509,
-      "sha256": "70f015722ad75893ee6b5eef5db497c49fe81e7b9b36965043e4f53673ce9927",
+      "text": "Nell’ultimo quarto a Parigi Thomas Vernoux ebbe il rigore per riportare la Francia in parità. Nic Porter lo respinse col braccio destro. Alla fine Vernoux rimase senza gol. Maksimović diede il merito a Porter e ai difensori australiani, che avevano murato tanti tiri prima ancora che arrivassero in porta.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_duello_vernoux_porter_8a6c2184.mp3",
+      "duration": 17.592,
+      "bytes": 140973,
+      "sha256": "8a6c2184d4a2b589f9ae4599e992dcbdee143e24451e09ed207b48cfb9ae54c5",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c834-b205-7b43-97a2-788b22c0562c",
-        "sha256": "76d61abd7a007aefb8a3632b2c47e88bdbf9b0ef3b7d5191f2cd194fc94ef1d2"
+        "requestId": "01a2c8d2-9546-7e31-914f-bced789f5d77",
+        "sha256": "8e9beadcf4da9ee3a1388d1b8c2b4cac7b04d28ba49f7f56ad72012e1ec61ea8"
       }
     },
     {
@@ -99702,30 +99679,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "A Palermo il pubblico infreddolito rimase fino alla fine per vedere il Telimar battere il Savona. Il capitano ci tenne a ringraziarlo. Ma sai di che cosa era davvero soddisfatto?"
+          "testo": "Prima della partita col Savona il capitano del Telimar, Lo Cascio, raccontò su cosa si erano concentrati in allenamento. Il Palermo prendeva troppi gol e aveva lavorato soprattutto in difesa."
         },
         {
           "voce": "Orus",
-          "testo": "Della difesa. Disse che ci avevano lavorato tanto, perché nelle partite precedenti concedevano troppi gol. In quella partita i savonesi sfruttarono appena tre superiorità su dodici."
+          "testo": "Contro i savonesi quel lavoro si vide quando il Telimar rimase in inferiorità. Il Savona ebbe dodici superiorità e ne trasformò soltanto tre."
         }
       ],
       "phraseId": "pg273_squadre_palermo_lavoro_difesa",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "A Palermo il pubblico infreddolito rimase fino alla fine per vedere il Telimar battere il Savona. Il capitano ci tenne a ringraziarlo. Ma sai di che cosa era davvero soddisfatto? Della difesa. Disse che ci avevano lavorato tanto, perché nelle partite precedenti concedevano troppi gol. In quella partita i savonesi sfruttarono appena tre superiorità su dodici.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_squadre_palermo_lavoro_difesa_9a1b9a1c.mp3",
-      "duration": 19.368,
-      "bytes": 155181,
-      "sha256": "9a1b9a1cb6f71d05327254eb9ad95eb991f349950c1910f2fd38da567fc5b223",
+      "text": "Prima della partita col Savona il capitano del Telimar, Lo Cascio, raccontò su cosa si erano concentrati in allenamento. Il Palermo prendeva troppi gol e aveva lavorato soprattutto in difesa. Contro i savonesi quel lavoro si vide quando il Telimar rimase in inferiorità. Il Savona ebbe dodici superiorità e ne trasformò soltanto tre.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_squadre_palermo_lavoro_difesa_f40cb376.mp3",
+      "duration": 19.296,
+      "bytes": 154605,
+      "sha256": "f40cb3768c1f6a76aa18eab6808471e373e974bd208f6272d85ab5db3df402b9",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c84f-3cd0-70d1-a52d-66db0c800676",
-        "sha256": "33bda5cada6d40f3cbed6134bf91ffd2c170b72a388e64d9eaa3980d67ca82ac"
+        "requestId": "01a2c8d3-8501-7031-831b-fd12a2894f45",
+        "sha256": "1138215a3b4eebf5dba4f46610463299e024edfd7ec1faa85cb191328d0fb822"
       }
     },
     {

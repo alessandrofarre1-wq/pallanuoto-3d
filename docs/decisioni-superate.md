@@ -1,3 +1,7 @@
+## v2.75 — Le chiamate su passaggio, recupero e tiro
+
+La redazione precedente teneva in rotazione alcune perifrasi sul palo e sul cambio di possesso. Venticinque di quelle letture passano in archivio. Per la diretta e i replay il gioco seleziona le nuove incisioni sul gesto effettivo. Il prepartita di Brescia–Recco racconta il rigore di Ferrero e l’ultimo attacco del Recco.
+
 ## v2.73 — Il racconto di prepartita in una presa continua
 
 - La v2.69 alternava due registrazioni per ogni domanda e risposta. Nelle presentazioni poteva leggere anche più precedenti e comporre il punteggio da singoli frammenti. Ora i cronisti seguono un solo episodio con un’incisione continua. I numeri degli altri confronti passano nei cartelli e la redazione conserva i precedenti originali.

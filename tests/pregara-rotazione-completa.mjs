@@ -17,6 +17,9 @@ const schede = new Map(editoriale.schede.map(s=>[s.id,s]));
 const risposte = new Map(storico.clips.map(c=>[c.id,c]));
 const domande = studio.clips.filter(q=>rispostaAllaDomanda(q));
 const servizi = studio.clips.filter(c => c.phase === 'servizio');
+for (const c of [...studio.clips, ...storico.clips]) {
+  assert.doesNotMatch(c.text, /\b(?:chied(?:ilo|etelo)|basta\s+chiedere\s+a)\b/iu, c.id + ' deve raccontare il fatto direttamente');
+}
 const aperture = studio.clips.filter(c => c.phase === 'incontroIntero');
 const saluti = studio.clips.filter(c => c.variant === 'benvenuto' || ['pregara_saluto_standard_02','pregara_saluto_standard_03'].includes(c.id));
 assert.ok(saluti.length>=2);
