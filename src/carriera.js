@@ -10,6 +10,9 @@ import dati from './dati/squadre.json';
 import { profiloVisivo } from './aspetto.js';
 import { LIMITI_ATLETA, campiModificabili, caratteristicheAtleta, interoAtleta } from './atleta-carriera.js';
 import { CHIAVE, ovr } from './dati/rose.js';
+import { CONVOCAZIONE, postoInSquadra } from './convocazione.js';
+import { casoDa, infortunioDopoGara, settimaneMancanti } from './infortuni.js';
+import { offerteEstate, piuPreziosi, stipendio, valoreGiocatore, vociValore } from './mercato.js';
 import { COMPETIZIONI, OSPITI_OLIMPIADI, classificaGirone, creaTorneo, prossimaPartita as prossimaTorneo, registraPartita, simulaProssima } from './tornei.js';
 import { votoPartita } from './voto.js';
 
@@ -18,11 +21,13 @@ export const CARRIERA=Object.freeze({
   eta:18,                    // età del primo anno
   // statistiche di partenza: le tre chiave del ruolo (CHIAVE in dati/rose.js) più alte, le altre basse (valutazione circa 56)
   partenza:Object.freeze({ chiave:62, resistenza:58, disciplina:60, altre:50 }),
+  // chi comincia più grande parte più forte: fino a +10 a 26 anni, e dai 33 perde qualcosa ogni anno (v2.66)
+  partenzaEta:Object.freeze({ da:18, anno:1.25, massimo:10, calo:33, caloAnno:0.8 }),
   livello:500,               // punti esperienza per salire di livello (v1.48: 100 con 5 gare a stagione, ora una stagione ne ha 30-55)
   crescita:2,                // punti statistica a ogni livello, sulle statistiche chiave del ruolo a turno
   massimo:99,
   // esperienza: dal voto (sopra il 5), dai gol o dalle parate, dalla vittoria; bonus per ogni obiettivo raggiunto e per ogni trofeo
-  esperienza:Object.freeze({ voto:25, gol:8, parata:2, vittoria:10, obiettivo:150, trofeo:200 }),
+  esperienza:Object.freeze({ voto:25, gol:8, parata:2, vittoria:10, obiettivo:150, trofeo:200, allenamento:20 }),      // allenamento: gara vista da fuori (v2.66)
   champions:2,               // posti italiani in Champions dalla seconda stagione: le prime due della A1 appena finita
   obiettivi:Object.freeze({ gol:12, golCentro:10, parate:90, voto:6.5, postoA1:4 }),
 });
@@ -38,10 +43,12 @@ const completata=p=>Number.isInteger(p.golCasa)&&Number.isInteger(p.golOspite);
 export const stagioneTesto=anno=>`${anno}-${String((anno+1)%100).padStart(2,'0')}`;
 export const squadraDi=(c,tipo)=>DEL_CLUB.has(tipo)?c.club:c.nazionale;
 
-export function statistichePartenza(ruolo){
-  const P=CARRIERA.partenza, s=Object.fromEntries(STAT.map(k=>[k,P.altre]));
+export function statistichePartenza(ruolo,eta=CARRIERA.eta){
+  const P=CARRIERA.partenza, E=CARRIERA.partenzaEta, s=Object.fromEntries(STAT.map(k=>[k,P.altre]));
   s.res=P.resistenza; s.dis=P.disciplina;
   for(const k of CHIAVE[ruolo]) s[k]=P.chiave;
+  const piu=Math.round(Math.min(E.massimo,Math.max(0,eta-E.da)*E.anno)-Math.max(0,eta-E.calo)*E.caloAnno);
+  for(const k of STAT) s[k]=Math.max(40,s[k]+piu);
   return s;
 }
 
@@ -83,6 +90,7 @@ function apriStagione(c){
   if(imp.europei) comp.europei=creaTorneo('europei',c.nazionale,seme('europei'));
   if(imp.estate) comp[imp.estate]=creaTorneo(imp.estate,c.nazionale,seme(imp.estate),imp.estate==='olimpiadi'?{ ospite:OSPITI_OLIMPIADI[c.anno+1]??null }:{});
   c.competizioni=comp; c.obiettivi=obiettivi(c); c.statoStagione='in_corso'; c.esitoStagione=null;
+  c.chiamate={}; c.infortunio=null; c.infortuni=[]; c.rientroAnticipato=null;
 }
 
 const semeCarriera=seme=>Number.isFinite(seme)?seme>>>0:hash(seme);
@@ -100,8 +108,8 @@ function atletaDaBozza(b,seed){
   const ruolo=interoAtleta(b.ruolo,[0,6],0);
   const base=bozzaAtleta(null,seed);
   base.numero=ruolo===0?13:9;
-  return { id:base.id, ...campiModificabili(b,base), ruolo, eta:interoAtleta(b.eta,LIMITI_ATLETA.eta,CARRIERA.eta),
-    s:statistichePartenza(ruolo), xp:0, livello:1 };
+  const eta=interoAtleta(b.eta,LIMITI_ATLETA.eta,CARRIERA.eta);
+  return { id:base.id, ...campiModificabili(b,base), ruolo, eta, s:statistichePartenza(ruolo,eta), xp:0, livello:1 };
 }
 
 /** Genera il modello dalla stessa scheda di una gara, senza creare o simulare i tornei per ogni cambio. */
@@ -120,7 +128,7 @@ export function creaCarriera(b,seme=b.seed??Date.now()){
   const seed=semeCarriera(seme);
   const c={ versione:2, seed, nazionale, club, anno:CARRIERA.annoInizio, stagione:1,
     atleta:atletaDaBozza(b,seed), storico:[], bacheca:[], qualificateChampions:null };
-  apriStagione(c);
+  apriStagione(c); c.contratto=contrattoNuovo(c); c.trasferimenti=[];
   return c;
 }
 
@@ -134,7 +142,7 @@ export function convertiCarriera(vecchia,club,seme=vecchia?.seed??Date.now()){
   if(!CLUB_CARRIERA.includes(club)) throw new Error('Club sconosciuto');
   const c={ versione:2, seed:(seme>>>0)||1, nazionale:vecchia.nazionale, club, anno:CARRIERA.annoInizio, stagione:(vecchia.stagione|0)+(vecchia.statoStagione==='finita'?1:0)||1,
     atleta:{ ...vecchia.atleta, eta:vecchia.atleta.eta+(vecchia.statoStagione==='finita'?1:0), s:{ ...vecchia.atleta.s } }, storico:(vecchia.storico||[]).map(s=>({ ...s, soloNazionale:true })), bacheca:[], qualificateChampions:null };
-  apriStagione(c);
+  apriStagione(c); c.contratto=contrattoNuovo(c); c.trasferimenti=[];
   return c;
 }
 
@@ -167,6 +175,83 @@ export function prossimaPartita(c){
     if(!migliore||s<migliore.settimana) migliore={ tipo, partita:p, settimana:s, squadra:squadraDi(c,tipo) };
   }
   return migliore;
+}
+// ---------- convocazioni e infortuni (v2.66) ----------
+/** Una carriera salvata prima della v2.66 finisce la stagione com'era: almeno in panchina nel club e sempre in nazionale. */
+export function completaCarriera(c){
+  if(c?.versione===2&&!c.chiamate) Object.assign(c,{ chiamate:{}, infortunio:null, infortuni:[], rientroAnticipato:null, garantito:c.anno });
+  if(c?.versione===2&&!c.contratto) Object.assign(c,{ contratto:contrattoNuovo(c,1), trasferimenti:[] });      // v2.68: chi c'era già è in scadenza d'estate
+  return c;
+}
+// gli ultimi voti per la forma: chi non è convocato o è fermo conta come un 6,5, le gare simulate per scelta non contano
+export const votiRecenti=c=>gareStagione(c).filter(g=>completata(g.partita)&&(g.partita.voto!=null||['fuori','infortunato'].includes(g.partita.presenza))).map(g=>g.partita.voto);
+/** Il posto nel club (o nella nazionale) indipendente dalla gara: serve anche per scegliere il club. */
+export function postoIn(c,codice,{ club=true, garantito=false }={}){
+  return postoInSquadra({ codice, id:c.atleta.id, ruolo:c.atleta.ruolo, valutazione:valutazione(c), eta:c.atleta.eta, voti:c.competizioni?votiRecenti(c):[], club, garantito });
+}
+function fuoriDiFila(c){
+  const G=gareStagione(c).filter(g=>DEL_CLUB.has(g.tipo)&&completata(g.partita)); let n=0;
+  while(n<G.length&&G[G.length-1-n].partita.presenza==='fuori') n++;
+  return n;
+}
+/** Come arriva l'atleta alla gara: titolare, panchina (entra al 2° o 3° tempo), fuori o infortunato. In nazionale si decide alla prima
+ *  gara del torneo e vale fino alla fine. */
+export function statoGara(c,m=prossimaPartita(c)){
+  if(!m) return null;
+  const nazionale=!DEL_CLUB.has(m.tipo), garantito=c.garantito===c.anno, mancano=settimaneMancanti(c.infortunio,m.settimana), scelta=c.chiamate[m.tipo];
+  const posto=postoIn(c,m.squadra,{ club:!nazionale, garantito:garantito||scelta==='si'||!nazionale&&fuoriDiFila(c)>=CONVOCAZIONE.occasione });
+  if(nazionale&&scelta!=='si'&&(scelta==='no'||posto.presenza==='fuori'||mancano>1)) return { ...posto, presenza:'fuori', tempo:0, mancano };
+  return mancano?{ ...posto, presenza:'infortunato', tempo:0, mancano }:{ ...posto, mancano:0 };
+}
+export const inGara=stato=>stato?.presenza==='titolare'||stato?.presenza==='panchina';
+function segnaPresenza(c,m){
+  const stato=statoGara(c,m); m.partita.presenza=stato.presenza;
+  if(!DEL_CLUB.has(m.tipo)&&!c.chiamate[m.tipo]) c.chiamate[m.tipo]=stato.presenza==='fuori'?'no':'si';
+  if(c.infortunio&&!stato.mancano) c.infortunio=null;
+  return stato;
+}
+function controllaInfortunio(c,m){
+  const inf=infortunioDopoGara(casoDa(`${c.seed}:${c.anno}:${m.tipo}:${m.partita.id}:infortunio`),{ eta:c.atleta.eta, settimana:m.settimana, prima:c.rientroAnticipato });
+  c.rientroAnticipato=null; if(!inf) return null;
+  c.infortunio=inf; c.infortuni.push({ nome:inf.nome, settimane:inf.settimane, da:inf.da }); m.partita.infortunio=inf.tipo;
+  return inf;
+}
+/** Nell'ultima settimana di stop si può rientrare subito, con il rischio di una ricaduta. */
+export function puoRientrare(c,m=prossimaPartita(c)){ return !!(m&&c.infortunio&&c.infortunio.settimane>1&&!c.infortunio.ricaduta&&settimaneMancanti(c.infortunio,m.settimana)===1&&statoGara(c,m).presenza==='infortunato'); }
+export function rientraSubito(c){ if(!puoRientrare(c)) return false; c.rientroAnticipato=c.infortunio; c.infortunio=null; return true; }
+/** Simula le gare senza l'atleta fino alla prima in cui può giocare (o alla fine della stagione). */
+export function saltaAlRientro(c){
+  let gare=0, ultima=null;
+  while(prossimaPartita(c)&&!inGara(statoGara(c))){ ultima=simulaGara(c); gare++; }
+  return gare?{ ...ultima, gare }:null;
+}
+// ---------- valore e contratto (v2.68) ----------
+/** Contratto: stipendio a stagione e anno dell'estate in cui finisce. */
+function contrattoNuovo(c,anni=2){ return { stipendio:stipendio(valutazione(c),postoIn(c,c.club).presenza,c.club,CLUB_CARRIERA), fino:c.anno+anni }; }
+/** Anni di contratto che restano: durante la stagione conta anche quella in corso. */
+export const anniContratto=c=>Math.max(0,c.contratto.fino-c.anno-(c.statoStagione==='finita'?1:0));
+/** I dati dell'atleta per la formula del valore (valore.js): la stagione in corso, più metà di quella passata finché le gare sono poche. */
+export function datiValore(c){
+  const a=c.atleta, finita=c.statoStagione==='finita', T=totaliStagione(c), passata=c.storico.at(finita?-2:-1), giocate=T.giocate, peso=passata?.giocate?passata.giocate*.5:0;
+  const prod=x=>a.ruolo===0?x.parate:x.gol, voto=giocate+peso?((T.voto||0)*giocate+(passata?.voto||0)*peso)/(giocate+peso):null;
+  const mie=gareStagione(c).map(g=>g.partita).filter(completata), convocabili=mie.filter(p=>p.voto!=null||p.presenza==='fuori').length;
+  return { ovr:valutazione(c), ruolo:a.ruolo, eta:a.eta, mano:a.mano, voto, giocate:giocate+peso, produzione:giocate+peso?(prod(T)||0)+(peso?(prod(passata)||0)*.5:0):null, convocabili:convocabili+peso,
+    nazionale:Object.values(c.chiamate).includes('si')||!!passata?.nazionaleSi, medaglie:c.bacheca.filter(t=>t.tipo!=='a1'&&t.tipo!=='champions').length, titoli:c.bacheca.filter(t=>t.tipo==='a1'||t.tipo==='champions').length,
+    contratto:anniContratto(c), settimaneFermo:c.infortuni.reduce((s,i)=>s+i.settimane,0) };
+}
+export const valoreAtleta=c=>valoreGiocatore(datiValore(c));
+export const vociAtleta=c=>vociValore(datiValore(c));
+export const listaPreziosi=(c,quanti)=>piuPreziosi(CLUB_CARRIERA,{ nome:c.atleta.cognome, club:c.club, valore:valoreAtleta(c) },quanti);
+/** Mercato d'estate: le offerte dipendono solo dalla carriera, ricaricare non le cambia. */
+export function offerteMercato(c){
+  if(c.statoStagione!=='finita') return null;
+  return offerteEstate({ id:c.atleta.id, ruolo:c.atleta.ruolo, eta:c.atleta.eta+1, ovr:valutazione(c), valore:valoreAtleta(c), anniRimasti:anniContratto(c), club:c.club },CLUB_CARRIERA,`${c.seed}:${c.anno}:mercato`);
+}
+/** Firma (o resta) e comincia la stagione nuova. */
+export function firma(c,k){
+  const M=offerteMercato(c), o=M?.resta?.club===k?M.resta:M?.offerte.find(x=>x.club===k);
+  if(!o) throw new Error('Offerta non disponibile');
+  return nuovaStagione(c,{ club:k, contratto:o.contratto?c.contratto:{ stipendio:o.stipendio, fino:c.anno+1+o.anni }, cartellino:o.cartellino });
 }
 /** Tutte le gare dell'atleta già in calendario (giocate, simulate o da giocare), in ordine di settimana. */
 export function gareStagione(c){
@@ -213,7 +298,7 @@ export function progressoObiettivo(c,o){
 export function esitiCompetizioni(c){
   return COMPETIZIONI_CARRIERA.filter(k=>c.competizioni[k]).map(tipo=>{
     const t=c.competizioni[tipo], k=squadraDi(c,tipo), posto=t.piazzamenti?.[k]??null;
-    return { tipo, nome:COMPETIZIONI[tipo].nome, squadra:k, concluso:t.faseAttiva==='concluso', posto, medaglia:DEL_CLUB.has(tipo)?null:t.medaglia,
+    return { tipo, nome:COMPETIZIONI[tipo].nome, squadra:k, escluso:c.chiamate?.[tipo]==='no', concluso:t.faseAttiva==='concluso', posto, medaglia:DEL_CLUB.has(tipo)?null:t.medaglia,
       titolo:posto===1?(tipo==='a1'?'Scudetto':DEL_CLUB.has(tipo)?COMPETIZIONI[tipo].nome:`Oro · ${COMPETIZIONI[tipo].nome}`):null, fase:t.fase };
   });
 }
@@ -222,7 +307,7 @@ function controllaFine(c,crescite){
   if(prossimaPartita(c)) return null;
   c.statoStagione='finita';
   const E=CARRIERA.esperienza, esiti=esitiCompetizioni(c), raggiunti=c.obiettivi.filter(o=>progressoObiettivo(c,o).ok).map(o=>o.id);
-  const trofei=esiti.filter(e=>e.titolo||e.medaglia).map(e=>({ anno:c.anno, stagione:stagioneTesto(c.anno), tipo:e.tipo, squadra:e.squadra, titolo:e.titolo||`Medaglia di ${e.medaglia} · ${e.nome}`, medaglia:e.medaglia||'oro' }));
+  const trofei=esiti.filter(e=>!e.escluso&&(e.titolo||e.medaglia)).map(e=>({ anno:c.anno, stagione:stagioneTesto(c.anno), tipo:e.tipo, squadra:e.squadra, titolo:e.titolo||`Medaglia di ${e.medaglia} · ${e.nome}`, medaglia:e.medaglia||'oro' }));
   const bonus=raggiunti.length*E.obiettivo+trofei.filter(x=>x.medaglia==='oro').length*E.trofeo;
   guadagna(c,bonus,crescite);
   const T=totaliStagione(c), a1=c.competizioni.a1;
@@ -231,7 +316,8 @@ function controllaFine(c,crescite){
   c.bacheca.push(...trofei);
   c.storico.push({ stagione:c.stagione, anno:c.anno, eta:c.atleta.eta, club:c.club, nazionale:c.nazionale,
     esiti:esiti.map(e=>({ tipo:e.tipo, posto:e.posto, medaglia:e.medaglia })), partite:T.partite, giocate:T.giocate, gol:T.gol, parate:T.parate, voto:T.voto,
-    raggiunti:raggiunti.length, obiettivi:c.obiettivi.length, valutazione:valutazione(c) });
+    raggiunti:raggiunti.length, obiettivi:c.obiettivi.length, valutazione:valutazione(c), nazionaleSi:Object.values(c.chiamate).includes('si') });
+  c.storico.at(-1).valore=valoreAtleta(c);
   return c.esitoStagione;
 }
 function garaDisponibile(c,tipo,id){
@@ -246,6 +332,7 @@ const VOCI=['gol','tiri','falli','parate','subiti','assist','recuperi','muri','c
  *  Restituisce il resoconto: voto, esperienza, statistiche cresciute e, all'ultima gara, l'esito della stagione. */
 export function registraGara(c,{tipo,id},{golCasa,golOspite,rigoriCasa=null,rigoriOspite=null,prestazione}){
   const m=garaDisponibile(c,tipo,id), p=m.partita, t=c.competizioni[tipo], k=m.squadra;
+  segnaPresenza(c,m);
   registraPartita(t,id,{ golCasa,golOspite,rigoriCasa,rigoriOspite });
   const inCasa=p.casa===k, nostri=inCasa?golCasa:golOspite, loro=inCasa?golOspite:golCasa;
   const esito=Math.sign(nostri-loro)||Math.sign((inCasa?rigoriCasa-rigoriOspite:rigoriOspite-rigoriCasa)||0);
@@ -255,19 +342,21 @@ export function registraGara(c,{tipo,id},{golCasa,golOspite,rigoriCasa=null,rigo
   const E=CARRIERA.esperienza, crescite=[];
   const xp=p.voto==null?0:Math.max(0,Math.round((p.voto-5)*E.voto))+(c.atleta.ruolo===0?E.parata*pr.parate:E.gol*pr.gol)+(esito>0?E.vittoria:0);
   p.xp=xp; guadagna(c,xp,crescite);
-  const stagione=controllaFine(c,crescite);
-  return { voto:p.voto, xp, crescite, livello:c.atleta.livello, stagione };
+  const infortunio=controllaInfortunio(c,m), stagione=controllaFine(c,crescite);
+  return { voto:p.voto, xp, crescite, livello:c.atleta.livello, stagione, infortunio };
 }
-/** Simula la prossima gara (l'atleta resta senza voto e senza esperienza); a stagione finita restituisce anche l'esito. */
+/** Simula la prossima gara (l'atleta resta senza voto; se non è convocato dal club si allena); a stagione finita restituisce anche l'esito. */
 export function simulaGara(c){
   const m=prossimaPartita(c); if(!m) return null;
+  const stato=segnaPresenza(c,m), crescite=[];
   simulaProssima(c.competizioni[m.tipo]); m.partita.voto=null;
-  const crescite=[], stagione=controllaFine(c,crescite);
-  return { tipo:m.tipo, partita:m.partita, crescite, stagione };
+  if(stato.presenza==='fuori'&&DEL_CLUB.has(m.tipo)) guadagna(c,CARRIERA.esperienza.allenamento,crescite);
+  const infortunio=inGara(stato)?controllaInfortunio(c,m):null, stagione=controllaFine(c,crescite);
+  return { tipo:m.tipo, partita:m.partita, crescite, stagione, infortunio };
 }
 
 /** Passa alla stagione successiva (solo a stagione finita): un anno in più, nuovi calendari; con {club} l'atleta cambia squadra. */
-export function nuovaStagione(c,{club=c.club}={}){
+export function nuovaStagione(c,{club=c.club,contratto=null,cartellino=0}={}){
   if(c.statoStagione!=='finita') throw new Error('La stagione non è finita');
   if(!CLUB_CARRIERA.includes(club)) throw new Error('Club sconosciuto');
   // Prima che il nuovo calendario sostituisca quello concluso conserviamo i
@@ -280,6 +369,8 @@ export function nuovaStagione(c,{club=c.club}={}){
       return { tipo, id, casa, ospite, golCasa, golOspite, ...(rigoriCasa != null ? { rigoriCasa, rigoriOspite } : {}) };
     });
   }
-  c.club=club; c.anno++; c.stagione++; c.atleta.eta++; apriStagione(c);
+  const da=c.club; c.club=club; c.anno++; c.stagione++; c.atleta.eta++; apriStagione(c);
+  if(contratto) c.contratto=contratto; else if(club!==da||c.contratto.fino<=c.anno) c.contratto=contrattoNuovo(c);
+  if(club!==da) c.trasferimenti.push({ anno:c.anno, da, a:club, cartellino });
   return c;
 }

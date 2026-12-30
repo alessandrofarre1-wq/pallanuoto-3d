@@ -87,3 +87,7 @@
 @media(max-width:680px) and (orientation:portrait) and (max-height:590px){
   .atleta-editor{grid-template-rows:auto auto}
 }
+/* v2.66: titolare, in panchina o non convocato, accanto alla squadra scelta */
+.atleta-campo>span{display:flex;align-items:baseline;gap:var(--s1);justify-content:space-between}
+.atleta-posto{font-size:var(--t-nota);font-weight:800;white-space:nowrap}
+.atleta-posto.presenza-titolare{color:var(--h-verde)}.atleta-posto.presenza-panchina{color:var(--h-oro)}.atleta-posto.presenza-fuori{color:#ff9d9f}

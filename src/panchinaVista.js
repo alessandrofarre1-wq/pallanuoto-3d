@@ -6,6 +6,7 @@
 // il voto della partita fin qui, quello delle pagelle, e accanto ai falli la valutazione dell'atleta, come in panchina (v1.83). Si può partire da chi esce o da chi entra: resta acceso solo chi va bene.
 import { PANCHINA, RUOLI_BREVI, annullaRichiesta, cambiConsigliati, chiediCambio, consiglioInGioco, valoreAdesso } from './panchina.js';
 import { game, teams } from './stato.js';
+import { nonAncora } from './giocatori.js';
 import { annuncia } from './cronaca.js';
 import { haAgito, prestazioneDi } from './pagelle.js';
 import { votoPartita, votoTesto } from './voto.js';
@@ -36,7 +37,7 @@ export const VASCA = '<svg class="pc-linee" viewBox="0 0 100 100" preserveAspect
 // dove gioca una riserva: lo stesso semicerchio in piccolo, con il suo posto acceso
 export const POSTINI = POSTI.map((_, i) => `<svg class="pc-posto" viewBox="0 0 100 74" role="img" aria-label="${RUOLI_BREVI[i]}">${POSTI.map(([x, y], k) => `<circle cx="${x}" cy="${y * .74}" r="${k === i ? 10 : 6}"${k === i ? ' class="qui"' : ''}/>`).join('')}</svg>`);
 const bloccato = p => p.excluded && p.pf >= 3;      // terzo fallo grave: esce comunque, entra la riserva in automatico
-const adatti = (p, g) => !g.fuori && !bloccato(p) && (g.ruolo === 0) === p.isGK;
+const adatti = (p, g) => !g.fuori && !nonAncora(g) && !bloccato(p) && (g.ruolo === 0) === p.isGK;
 function pedina(t, p, coda, cons, migliore) {
   const g = p.scheda, q = coda.find(x => x.esce === p), c = q ? null : cons.find(x => x.p === p), e = q?.entra || c?.g;
   const luce = entra ? !q && adatti(p, entra) ? ' puo' : ' no' : bloccato(p) || esce && esce !== p ? ' no' : '';
@@ -45,8 +46,8 @@ function pedina(t, p, coda, cons, migliore) {
 }
 function riserva(t, g, coda, migliore) {
   const q = coda.some(x => x.entra === g), ok = esce && !q && adatti(esce, g);
-  return `<button type="button" class="pc-g pc-riserva${ok ? ' puo' : esce || g.fuori || q || entra && entra !== g ? ' no' : ''}${entra === g ? ' scelto' : ''}${ok && g === migliore ? ' migliore' : ''}" data-riserva="${g.num}" aria-label="${pulito(g.nomeIntero || g.nome)}, ${RUOLI_BREVI[g.ruolo]}, energia ${energia(g.stamina)}%">`
-    + `<span class="pc-coppia">${tondo(g, g.stamina)}${voto(t, g)}</span><span class="pc-nome">${pulito(g.nome)}</span>${g.fuori || g.pf ? falli(g.fuori ? 3 : g.pf) : '<span class="pc-falli"></span>'}<span class="pc-sotto">${POSTINI[g.ruolo]}<b>${g.ovr}</b></span></button>`;
+  return `<button type="button" class="pc-g pc-riserva${ok ? ' puo' : esce || g.fuori || nonAncora(g) || q || entra && entra !== g ? ' no' : ''}${entra === g ? ' scelto' : ''}${ok && g === migliore ? ' migliore' : ''}" data-riserva="${g.num}" aria-label="${pulito(g.nomeIntero || g.nome)}, ${RUOLI_BREVI[g.ruolo]}, energia ${energia(g.stamina)}%">`
+    + `<span class="pc-coppia">${tondo(g, g.stamina)}${voto(t, g)}</span><span class="pc-nome">${pulito(g.nome)}</span>${g.fuori || g.pf ? falli(g.fuori ? 3 : g.pf) : `<span class="pc-falli">${nonAncora(g) ? `<b>dal ${g.dalTempo}° tempo</b>` : ''}</span>`}<span class="pc-sotto">${POSTINI[g.ruolo]}<b>${g.ovr}</b></span></button>`;
 }
 export function disegnaPanchina() {
   const t = teams[0], box = document.getElementById('panchinaBox'); if (!box || !t.rosa) return;
@@ -76,7 +77,7 @@ export function disegnaPanchina() {
     esce = esce === p ? null : p;
   });
   tocca('[data-riserva]', b => {
-    const g = t.rosa.find(x => x.num === +b.dataset.riserva); if (g.fuori || coda.some(x => x.entra === g)) return false;
+    const g = t.rosa.find(x => x.num === +b.dataset.riserva); if (g.fuori || nonAncora(g) || coda.some(x => x.entra === g)) return false;
     if (esce) { if (adatti(esce, g)) scambia(esce, g); return; }
     entra = entra === g ? null : g;
   });

@@ -4,7 +4,7 @@ import { RUOLI, rosa, squadra, valoriMotore } from './dati/rose.js';
 import { coloraGiocatore, makePlayerMesh } from './grafica/modello.js';
 import { coloriCorpoSquadra } from './grafica/colori-corpo-squadra.js';
 import { profiloCostume } from './grafica/costumi.js';
-import { allPlayers, setCtrl, teams } from './stato.js';
+import { allPlayers, game, setCtrl, teams } from './stato.js';
 export let uid=0;
 for(const t of teams){
   for(let i=0;i<7;i++){
@@ -49,15 +49,17 @@ export function applicaSquadre(codA,codB){
     // formazione scelta nella schermata Squadre (se c'è ed è valida)
     const F=formazioni[cod]; if(formazioneValida(R,F)) for(let i=0;i<7;i++) posto[i]=R.findIndex(g=>g.id===F[i]);
     // la panchina riparte da capo: tutti freschi, nessun gol, nessun fallo; in acqua i titolari
-    for(const g of R){ g.inAcqua=false; g.stamina=1; g.gol=0; g.tiriP=0; g.pf=0; g.fuori=false; g.minuti=0; g.tab=null; }
+    for(const g of R){ g.inAcqua=false; g.stamina=1; g.gol=0; g.tiriP=0; g.pf=0; g.fuori=false; g.minuti=0; g.tab=null; g.entrato=false; }
     t.cambio=null; t.coda=[];
     for(const p of t.players){ p.scheda=null; vesti(p,R[posto[p.i]]); }
   });
 }
 // prossima riserva per il ruolo di chi esce (portiere per portiere), tra quelle non ancora entrate
 // la riserva migliore per il posto di p (portiere per portiere): stesso ruolo se c'è, poi la più fresca
+// v2.66: l'atleta della carriera che parte dalla panchina entra dal tempo deciso dall'allenatore (dalTempo, convocazione.js)
+export const nonAncora=g=>(g.dalTempo||0)>game.period;
 export function riservaPer(p,escluse){
-  const t=p.team, libere=t.rosa.filter(g=>!g.inAcqua&&!g.fuori&&(g.ruolo===0)===p.isGK&&!(escluse&&escluse.has(g)));
+  const t=p.team, libere=t.rosa.filter(g=>!g.inAcqua&&!g.fuori&&!nonAncora(g)&&(g.ruolo===0)===p.isGK&&!(escluse&&escluse.has(g)));
   libere.sort((a,b)=>((b.ruolo===p.i)-(a.ruolo===p.i))||((b.stamina??1)-(a.stamina??1)));
   return libere[0]||null;
 }

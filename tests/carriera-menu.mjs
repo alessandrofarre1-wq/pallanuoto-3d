@@ -1,5 +1,5 @@
 // Carriera nel menu (v1.44; v1.48 nel club): creazione dell'atleta con nazionale e club, centro carriera della stagione 2026-27, gara di
-// Serie A1 da titolare nel club con la piscina di casa, pareggio deciso ai rigori, voto ed esperienza, ritorno al centro carriera, gara
+// Serie A1 nel club con la piscina di casa, partendo dalla panchina ed entrando al suo tempo (v2.66), pareggio deciso ai rigori, voto ed esperienza, ritorno al centro carriera, gara
 // simulata, fine stagione simulando e cambio di club, partita singola pulita, carriera della v1.44 che continua nel club. Risultato e
 // rigori si impongono (come tests/tornei-menu.mjs): qui si prova il percorso, la logica è in tests/carriera.mjs.
 import assert from 'node:assert/strict';
@@ -16,6 +16,7 @@ const attendi={timeout:60000,polling:100};
 try{
   const context=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1});
   await context.addInitScript(()=>{
+    Date.now=()=>1790000000000;      // il seme della carriera viene dall'ora: fisso, così gli infortuni sono sempre gli stessi
     performance.now=()=>0;window.__f=0;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
     window.__step=n=>{const R=window.__pallanuoto.renderer,draw=R.render;R.render=()=>{};try{for(let i=0;i<n;i++)window.__raf(++window.__f*1000/60);}finally{R.render=draw;}};
   });
@@ -44,6 +45,11 @@ try{
   await page.selectOption('#carTatuaggio','bussola');
   await page.selectOption('#carPosizioneTatuaggio','braccio_destro');
   await page.selectOption('#carTatuaggio','ancora');
+  // v2.66: accanto a club e nazionale si legge subito se si giocherà
+  await page.getByRole('tab',{name:'Profilo',exact:true}).click();
+  const posto=k=>page.locator(`[data-posto="${k}"]`).textContent();
+  assert.equal(await posto('club'),'In panchina');assert.equal(await posto('nazionale'),'Non convocato');
+  await page.selectOption('#carClub','LAZ');assert.equal(await posto('club'),'Titolare');await page.selectOption('#carClub','BRE');
   await page.waitForFunction(()=>document.querySelector('#atletaScena canvas') && !document.querySelector('#atletaScena [role=status]'),null,attendi);
   await scatta('creazione');
   await page.locator('#carrieraForm button[type=submit]').click({timeout:90000});
@@ -57,15 +63,24 @@ try{
   assert.equal(prima.atleta.aspetto.posizioneTatuaggio,'braccio_destro');
   assert.deepEqual(prima.atleta.aspetto.tatuaggi,{braccio_destro:'ancora',schiena:'bussola'});
   assert.equal(prima.atleta.aspetto.definizione,100);
+  const presenza=await page.locator('#carrieraPresenza').textContent(), entra=Number(presenza.match(/#7 · In panchina · entri nel ([23])° tempo/)?.[1]);
+  assert.ok(entra,`in panchina: ${presenza}`);assert.equal(await page.locator('#carrieraPosto div.tu').count(),1,'il suo posto fra i compagni di ruolo');
   const g1=prima.competizioni.a1.partite.find(p=>p.turno===1&&(p.casa==='BRE'||p.ospite==='BRE'));
   await scatta('centro');
-  // gara 1 di A1: nel club, titolare nel suo ruolo, nella piscina della squadra di casa
+  // gara 1 di A1: nel club, dalla panchina e poi nel suo ruolo, nella piscina della squadra di casa
   await page.locator('#carrieraGioca').click();
   assert.equal(await page.locator('#menu').getAttribute('data-vista'),'impostazioni');
   assert.match(await page.locator('#vImpostazioni h2').textContent(),/Carriera · 2026-27 · Serie A1 · giornata 1 di 26/);
   assert.equal(await page.locator('#selPiscina').inputValue(),IMPIANTO_CLUB[g1.casa],'piscina della squadra di casa');
   assert.ok(await page.locator('#selPiscina').isDisabled());
   await page.locator('#goBtn').click();
+  const fuori=await page.evaluate(({id,entra})=>{
+    const H=window.__pallanuoto,g=H.teams[0].rosa.find(x=>x.id===id),prima={ inRosa:!!g, inAcqua:g?.inAcqua };
+    H.game.autoplay=true;H.game.state='play';H.game.period=entra-1;H.game.clock=.001;H.game.shot=28;
+    const q=H.teams[0].players[6];q.x=q.z=0;H.regole.giveBall(q);window.__step(240);H.game.autoplay=false;
+    return {...prima,periodo:H.game.period};
+  },{id:prima.atleta.id,entra});
+  assert.deepEqual(fuori,{inRosa:true,inAcqua:false,periodo:entra},'parte dalla panchina');
   const inAcqua=await page.evaluate(id=>{
     const H=window.__pallanuoto,p=H.teams[0].players.find(q=>q.scheda?.id===id);
     const corpo=p?.mesh.corpo;
@@ -74,7 +89,7 @@ try{
   },prima.atleta.id);
   assert.equal(inAcqua.codice,'BRE','il club dell’atleta');
   assert.equal(inAcqua.avversario,g1.casa==='BRE'?g1.ospite:g1.casa);
-  assert.ok(inAcqua.titolare,'l’atleta è titolare');
+  assert.ok(inAcqua.titolare,`l’atleta entra nel ${entra}° tempo`);
   assert.equal(inAcqua.posto,4,'nel posto del suo ruolo (mezzo destro)');
   assert.equal(inAcqua.num,7);assert.equal(inAcqua.calottina,7,'numero assegnato alla calottina del modello in acqua');
   assert.equal(inAcqua.costume,'BRE');assert.equal(inAcqua.definizione,1,'la geometria in acqua riceve la definizione scelta');
@@ -147,18 +162,26 @@ try{
   assert.equal((await salvata()).competizioni.a1.partite.find(p=>p.turno===2&&(p.casa==='BRE'||p.ospite==='BRE')).voto,null);
   await scatta('dopo');
   // la stagione fino alla fine simulando, poi il cambio di club
-  for(let i=0;i<70&&await page.locator('#carrieraSimula').count();i++) await page.locator('#carrieraSimula').click();
+  let salti=0;
+  for(let i=0;i<70&&await page.locator('#carrieraSimula,#carrieraSalta').count();i++){ salti+=await page.locator('#carrieraSalta').count();await page.locator('#carrieraSimula,#carrieraSalta').click(); }
+  assert.ok(salti>=1,'ai Mondiali non è convocato: un tasto porta avanti');
+  assert.match(await contenuto(),/Mondiali\s*Non convocato/);assert.match(await contenuto(),/· non convocato/);
   assert.equal(await page.locator('#carrieraMercato').count(),1,'stagione finita: si sceglie il club');
+  // v2.68: si resta (contratto fino al 2028) oppure si accetta un'offerta, con posto, anni, stipendio e quanto paga il club nuovo
+  assert.match(await page.locator('[data-offerta="BRE"]').textContent(),/Contratto fino al 2028/);assert.match(await page.locator('#carrieraStagione').textContent(),/Resta · AN Brescia/);
+  const nuovo=await page.locator('[data-offerta]:not([data-offerta="BRE"])').first().getAttribute('data-offerta'), nomeNuovo=await page.locator(`[data-offerta="${nuovo}"] b`).textContent();
+  assert.match(await page.locator(`[data-offerta="${nuovo}"]`).textContent(),/(Titolare|In panchina)[\s\S]*2 anni · [\d.]+ € l’anno[\s\S]*Paga [\d.]+ € per averti/);
   assert.match(await contenuto(),/STAGIONE 2026-27 CONCLUSA/);
-  await page.selectOption('#carrieraClub','SAV');
+  await page.locator(`[data-offerta="${nuovo}"]`).click();assert.ok((await page.locator('#carrieraStagione').textContent()).includes(`Firma · ${nomeNuovo}`));
   await scatta('mercato');
   await page.locator('#carrieraStagione').click();
   testo=await contenuto();
-  assert.match(testo,/STAGIONE 2027-28 · 28 ANNI/);assert.match(await page.locator('.carriera-squadre').textContent(),/Savona/);
+  assert.match(testo,/STAGIONE 2027-28 · 28 ANNI/);assert.ok((await page.locator('.carriera-squadre').textContent()).includes(nomeNuovo));
+  assert.match(await page.locator('#carrieraContratto').textContent(),/Contratto fino al 2029 · [\d.]+ € l’anno/);assert.equal(await page.locator('#carrieraPreziosi div').count(),6,'i cinque più preziosi e lui');
   assert.match(testo,/Europei/,'2027-28: gli Europei di gennaio');assert.match(testo,/Olimpiadi/,'e le Olimpiadi d’estate');
   assert.match(testo,/Stagioni passate/);
   const seconda=await salvata();
-  assert.equal(seconda.club,'SAV');assert.equal(seconda.storico.length,1);assert.equal(seconda.storico[0].club,'BRE');
+  assert.equal(seconda.club,nuovo);assert.equal(seconda.trasferimenti.length,1);assert.ok(seconda.trasferimenti[0].cartellino>0);assert.equal(seconda.storico.length,1);assert.equal(seconda.storico[0].club,'BRE');
   // la partita singola dopo la carriera torna con i giocatori veri (liste e formazioni di prima)
   await page.locator('#vCarriera [data-home]').click();
   await page.locator('#vHome [data-va="squadre"]').click();
@@ -179,5 +202,5 @@ try{
   const convertita=await salvata();
   assert.equal(convertita.versione,2);assert.equal(convertita.club,'PRO');assert.equal(convertita.stagione,3);
   assert.deepEqual(errori,[]);
-  console.log('PASS carriera nel menu: anteprima 3D, tatuaggio e definizione sul corpo in gara, ricaricamento e modifica conservano la carriera, gara di A1 da titolare nella piscina di casa, pareggio ai rigori con voto 8, gara simulata, stagione finita e cambio di club, partita singola pulita, carriera v1.44 nel club');
+  console.log('PASS carriera nel menu: anteprima 3D, tatuaggio e definizione sul corpo in gara, ricaricamento e modifica conservano la carriera, gara di A1 dalla panchina nella piscina di casa, pareggio ai rigori con voto 8, gara simulata, stagione finita e cambio di club, partita singola pulita, carriera v1.44 nel club');
 }finally{await browser.close();await server.close();}

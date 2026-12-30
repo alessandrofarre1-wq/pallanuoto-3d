@@ -5,7 +5,11 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.68](docs/versioni/v268-mercato.md) ogni giocatore di A1 ha un valore in euro: la curva di base viene da undici cifre vere (stipendi e trasferimenti), poi contano età, voti, gol o parate, presenze, nazionale, titoli, mano, contratto e infortuni. D’estate in carriera si resta, si rinnova o si accetta l’offerta di un’altra squadra di A1, con posto, anni, stipendio e quanto paga il club nuovo; a stagione iniziata non si cambia (regola FIN). Pesi e budget intermedi sono stime (`valore.js`, `mercato.js`, `CIFRE_VERE`, `offerteMercato` e `firma` in `carriera.js`, `npm run mercato`).
+
 Nella [v2.67](docs/versioni/v267-home-durante-il-film.md) la home prepara tornei salvati e trofei mentre passa il film. Quando il resto del video è in memoria anticipa anche il download dei comandi, se la connessione lo permette.
+
+Nella [v2.66](docs/versioni/v266-convocazioni-infortuni.md) in carriera il posto si conquista: titolare, in panchina (si entra al 2° o al 3° tempo), non convocato o infortunato, nel club e in nazionale, secondo valutazione, ultimi voti ed età. Infortuni rari e quasi sempre brevi come nei dati veri, con il rientro anticipato e il rischio di ricaduta. Le carriere già salvate finiscono la stagione almeno in panchina (`convocazione.js`, `infortuni.js`, `statoGara` in `carriera.js`, `entraDallaPanchina`, `npm run convocazioni`).
 
 Nella [v2.65](docs/versioni/v265-marcatore-boa.md) la posizione del marcatore di boa è rifatta da capo (Ale: «sta sdraiato con la faccia in acqua […] con una gamba sempre dritta anche quando si muove»): era letta male dal video fin dalla v1.98. Ora sta su un fianco con il petto verso il campo, testa sempre fuori, le due gambe che si danno il cambio anche quando segue piano il centroboa, il braccio di sotto davanti al petto e quello alto lontano dal viso. Al centroboa il braccio lontano dal marcatore non passa più attraverso il petto. Solo disegno (`DUELLO_VIDEO`, `MARCA_VIDEO.centro`, `LOTTA_VIVA.lontana`, `strumenti/video/rifai-fianco.py`, `npm run boa-posizione`).
 
@@ -297,7 +301,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 
 ## Mappa del codice (`src/`)
 - Partita e regole: `ritmo.js` (velocità della partita e dei gesti), `partita.js` (ciclo di gioco), `regole.js` (falli, espulsioni, rigori, possesso, `giveBall`), `stato.js`,
-  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `gesto-rigore.js` (dito sulla porta nel rigore), `carriera.js` (carriera del giocatore), `voto.js` e `pagelle.js` (voti di fine partita), `finale.js` (ultimo minuto in bilico), `record.js` (record personali), `sfide.js` e `allenamento.js` (training center), `azzera-gara.js` (gara da capo).
+  `costanti.js`, `statistiche.js` (contatori ed esiti delle azioni), `gioco-fermo.js`, `pozzetto.js`, `panchina.js`, `rigore-arcade.js`, `gesto-rigore.js` (dito sulla porta nel rigore), `carriera.js` (carriera del giocatore), `convocazione.js` e `infortuni.js` (chi gioca e chi è fermo, v2.66), `valore.js` e `mercato.js` (valore in euro e offerte, v2.68), `voto.js` e `pagelle.js` (voti di fine partita), `finale.js` (ultimo minuto in bilico), `record.js` (record personali), `sfide.js` e `allenamento.js` (training center), `azzera-gara.js` (gara da capo).
 - Numeri del bilanciamento: `taratura.js` (con i riferimenti reali; i moduli li importano e riesportano con lo stesso nome).
 - Movimento e palla: `fisica.js` (nuoto, parata, muro, intercetto, presa, uscite), `palla.js` (Rapier), `fisica-palla/`; `portiere-movimento.js`/`contatto-portiere.js`/`parata-portiere.js`/`palombella-portiere.js`/`portiere-scappa.js` (nuota e passa)/`decisione-parata.js` e `deviazione-tiro.js`; `profili-traiettorie.js`.
 - Computer: `ia.js` (attacco `aiCarrier`, posti, marcature, difese, ripartenza), `entrate.js`, `schemi-tappe.js`, `chiamate-attacco.js`, `difesa-cambi.js`, `difesa-coordinata.js`, `zona-emme.js`, `zona-mista.js` (zone 1-4), `palla-a-fianco.js` (dirottamento e levarpalla), `uscita-portiere.js` (uscita a comando sulla palla in acqua), `lotta.js` (centroboa), `centroboa.js`,
@@ -420,7 +424,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - 24 nazionali con i giocatori veri del database di Ale (`npm run rose-db`); statistiche 40-99 che contano (`STAT_PARTITA`,
   `MIRA`); 14 in partita scelti per ruolo; valutazione della squadra dai 14; Mondiali ed Europei con campagna salvata; carriera
   del giocatore (v1.44, `CARRIERA`; nel club dalla v1.48): atleta con club di A1 e nazionale, stagione con A1, Champions se qualificato e
-  Europei/Mondiali/Olimpiadi secondo l’anno, gare giocate da titolare o simulate, voto, esperienza (500 a livello), obiettivi, bacheca.
+  Europei/Mondiali/Olimpiadi secondo l’anno, gare giocate da titolare o dalla panchina, secondo la convocazione (v2.66, `CONVOCAZIONE`, `INFORTUNI`), contratto e mercato d’estate in A1 (v2.68, `MERCATO`, `VALORE`), o simulate, voto, esperienza (500 a livello), obiettivi, bacheca.
 - Club (v1.46): 28 club di A1 e Champions 2026-27 con rose da Wikipedia, statistiche del database per i nazionali e stimate per gli
   altri, forza dalla valutazione dei 14; A1 andata e ritorno (3/2/1/0) e play-off scudetto a serie; Champions gironi, quarti a gironi,
   Final Four. `squadre` resta solo nazionali; `squadra()` e `tutti()` valgono anche per i club.
