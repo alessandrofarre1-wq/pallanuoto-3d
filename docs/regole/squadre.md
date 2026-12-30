@@ -60,6 +60,19 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   ogni competizione, trofei e medaglie in bacheca (scudetto, Champions League, oro/argento/bronzo con la nazionale), stagione nello
   storico, scelta del club per l’anno dopo. Le carriere della v1.44 continuano nel club scelto (`convertiCarriera`: livello,
   statistiche e stagioni passate restano).
+- Convocazioni (v2.66, `convocazione.js`, `CONVOCAZIONE`): il giudizio dell’allenatore è valutazione + forma + età. Forma: media degli
+  ultimi 5 voti meno 6,5, per 3, fra −5 e +5; una gara fuori o da infortunato conta 6,5, una simulata per scelta non conta. Età: +4 fino
+  a 19 anni, poi un punto in meno all’anno. Titolare se il giudizio è almeno quello di chi gioca nel suo ruolo; in panchina se non è
+  sotto il più debole della lista di oltre 12 punti (fino a 20 anni, 4 dai 26 in poi); se no è fuori. In nazionale nessun margine, e la scelta
+  fatta alla prima gara del torneo vale fino alla fine. Dalla panchina si entra all’inizio del 2° tempo se mancano al massimo 5 punti al titolare,
+  altrimenti del 3° (`dalTempo`, `entraDallaPanchina` in `panchina.js`); prima non si può mettere in acqua nemmeno dai Cambi. Fuori dal club
+  si guadagnano 20 punti esperienza di allenamento; dopo 4 gare fuori di fila una in panchina. Un tasto solo simula fino alla prossima
+  gara giocabile (`saltaAlRientro`). Le carriere salvate prima della v2.66 finiscono la stagione almeno in panchina (`garantito`).
+- Infortuni (v2.66, `infortuni.js`, `INFORTUNI`): 2 ogni 100 gare in cui l’atleta era in lista, l’8% in più per ogni anno oltre i 30. Reale: uno con
+  assenza ogni 92 presenze ai Mondiali e alle Olimpiadi 2004-2016, 11 su 100 di tre settimane o più ([studio](https://pubmed.ncbi.nlm.nih.gov/30194222/));
+  parti del corpo dalle università USA ([studio](https://pubmed.ncbi.nlm.nih.gov/35898203/)). Le settimane di ogni tipo sono stime. Le settimane
+  sono quelle del calendario: chi è fermo salta le gare di club e di nazionale. Nell’ultima si può rientrare subito, con 3 ricadute su 10 da
+  almeno due settimane. L’esito dipende dal seme della carriera e dalla gara. A fine stagione si riparte sani.
 - Le squadre Leggenda si scelgono in partita singola. Ogni scheda identifica una stagione e riporta il contesto sportivo. Nella Rari Nantes Cagliari 2009–10 i nomi attribuiti al solo 2010–11 si leggono nella scheda storica. Le valutazioni sono stime per il gioco. [Rapporto v2.01](../versioni/v201-rigori-piscine-leggende.md).
 - Club e competizioni dei club (v1.46, Ale 20/12: «senza Club questa cosa non ha senso… il campionato italiano di A1 e la Champions
   League»; scelte: rose vere dal web, formato vero, a tappe). 28 club: i 14 della Serie A1 2026-27 e i 16 della Champions League

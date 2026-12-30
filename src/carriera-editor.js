@@ -1,6 +1,7 @@
 import { LIMITI_ATLETA, OPZIONI_ATLETA } from './atleta-carriera.js';
-import { CLUB_CARRIERA, schedaAnteprimaAtleta } from './carriera.js';
-import { RUOLI, squadra, squadre } from './dati/rose.js';
+import { CLUB_CARRIERA, schedaAnteprimaAtleta, statistichePartenza } from './carriera.js';
+import { postoInSquadra } from './convocazione.js';
+import { RUOLI, ovr, squadra, squadre } from './dati/rose.js';
 import { montaAnteprimaCarriera } from './grafica/anteprima-carriera.js';
 import './carriera-editor.css';
 
@@ -21,8 +22,8 @@ const titolo = valore => NOMI[valore] || (valore.charAt(0).toUpperCase() + valor
 const idCampo = nome => 'car' + nome.charAt(0).toUpperCase() + nome.slice(1);
 const numerici = new Set(['ruolo', 'numero', 'eta', 'altezza', 'peso', 'definizione']);
 
-function scelta(nome, etichetta, opzioni, bloccata = false) {
-  return `<label class="atleta-campo" for="${idCampo(nome)}">${etichetta}
+function scelta(nome, etichetta, opzioni, bloccata = false, posto = false) {
+  return `<label class="atleta-campo" for="${idCampo(nome)}"><span>${etichetta}${posto ? ` <output class="atleta-posto" data-posto="${nome}"></output>` : ''}</span>
     <select name="${nome}" id="${idCampo(nome)}"${bloccata ? ' disabled' : ''}>
       ${opzioni.map(([id, testo]) => `<option value="${id}">${testo}</option>`).join('')}
     </select></label>`;
@@ -47,8 +48,8 @@ function pannelli(modifica) {
   const anagrafica = `
     <label class="atleta-campo" for="carNome">Nome<input name="nome" id="carNome" maxlength="18" required pattern=".*\\S.*" autocapitalize="words"></label>
     <label class="atleta-campo" for="carCognome">Cognome<input name="cognome" id="carCognome" maxlength="18" required pattern=".*\\S.*" autocapitalize="words"></label>
-    ${scelta('nazionale', 'Nazionalità', nazioni.map(q => [q.codice, q.nome]), modifica)}
-    ${scelta('club', 'Club di Serie A1', club.map(q => [q.codice, q.nome]), modifica)}
+    ${scelta('nazionale', 'Nazionalità', nazioni.map(q => [q.codice, q.nome]), modifica, !modifica)}
+    ${scelta('club', 'Club', club.map(q => [q.codice, q.nome]), modifica, !modifica)}
     ${scelta('ruolo', 'Ruolo d’elezione', RUOLI.map((v, i) => [i, v]), modifica)}
     ${scelta('mano', 'Mano forte', [['D', 'Destra'], ['S', 'Sinistra']])}
     ${scelta('numero', 'Calottina', Array.from({length: 15}, (_, i) => [i + 1, i + 1]))}
@@ -129,7 +130,17 @@ export function montaEditorAtleta(contenitore, bozza, {modifica, salva, annulla}
     if (indice === 3) mostraTatuaggio();
     else ruota(-angolo);
   }
+  // v2.66: scegliendo squadra, ruolo ed età si vede subito se si giocherà
+  function aggiornaPosto() {
+    for (const [nome, club] of [['club', true], ['nazionale', false]]) {
+      const { presenza } = postoInSquadra({codice: bozza[nome], id: '', ruolo: bozza.ruolo, eta: bozza.eta, club, valutazione: ovr(statistichePartenza(bozza.ruolo, bozza.eta), bozza.ruolo)});
+      const segno = form.querySelector(`[data-posto="${nome}"]`);
+      segno.textContent = {titolare: 'Titolare', panchina: 'In panchina', fuori: 'Non convocato'}[presenza];
+      segno.className = 'atleta-posto presenza-' + presenza;
+    }
+  }
   function aggiornaDidascalie() {
+    if (!modifica) aggiornaPosto();
     const nome = [bozza.nome, bozza.cognome].filter(Boolean).join(' ');
     contenitore.querySelector('#atletaNome').textContent = '#' + bozza.numero + (nome ? ' · ' + nome : '');
     for (const option of divisa.options) option.textContent = squadra(bozza[option.value]).nome;

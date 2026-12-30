@@ -1,3 +1,10 @@
+## v2.66 — In carriera il posto si conquista
+
+- v1.44 e v1.48: «in ogni gara l’atleta è titolare nel posto del suo ruolo». Ora può essere titolare, in panchina, non convocato o infortunato (`statoGara` in `carriera.js`).
+- v1.48: la nazionale chiamava sempre. Ora si decide alla prima gara del torneo (`chiamate`); chi non è convocato non ha la medaglia in bacheca.
+- v1.44: statistiche di partenza uguali a ogni età. Ora salgono fino a +10 a 26 anni e scendono dai 33 (`CARRIERA.partenzaEta`); a 18 anni sono quelle di prima.
+- `npm run carriera`: la stagione vinta con l’oro mondiale parte con l’atleta già chiamato in nazionale. `npm run carriera-menu`: l’atleta di Brescia entra al suo tempo e non più dal via.
+
 ## v2.65 — Il marcatore di boa stava a pancia sotto con la faccia in acqua
 
 - La clip `fianco` della v1.98 era letta male: visto di fronte, un arto che sembrava corto era stato preso per un arto puntato verso la camera. Il petto guardava il fondo e le cosce andavano di lato. Ora gli arti sono letti come si vedono nel video.

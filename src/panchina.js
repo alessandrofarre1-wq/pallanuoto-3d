@@ -9,7 +9,7 @@
 import { HW, clamp, dist } from './costanti.js';
 import { P as VASCA } from './fisica-palla/parametri.js';
 import { annuncia } from './cronaca.js';
-import { colora, riservaPer, vesti } from './giocatori.js';
+import { colora, nonAncora, riservaPer, vesti } from './giocatori.js';
 import { makePlayerMesh } from './grafica/modello.js';
 import { valoriMotore } from './dati/rose.js';
 import { ball, ctrl, game, ownGoalX, setCtrl, teams } from './stato.js';
@@ -68,7 +68,7 @@ export function suggerimento(p, escluse) {
 // chiede un cambio volante (per la squadra del giocatore: dalla schermata Panchina in pausa)
 // subito = cambio al volo dal pulsante CAMBI (parte adesso); altrimenti (dalla pausa) si aspetta il primo momento utile
 export function chiediCambio(t, p, g, subito = false) {
-  if (!p || !g || g.inAcqua || g.fuori || (g.ruolo === 0) !== p.isGK) return false;
+  if (!p || !g || g.inAcqua || g.fuori || nonAncora(g) || (g.ruolo === 0) !== p.isGK) return false;
   t.coda = (t.coda || []).filter(x => x.esce !== p && x.entra !== g);
   t.coda.push({ esce: p, entra: g, attesa: !subito });
   return true;
@@ -161,6 +161,18 @@ function cambiLiberiDelComputer(t) {
   for (const p of stanchi.slice(0, PANCHINA.liberiMax)) {
     const g = riservaPer(p, usate); if (!g || (g.stamina ?? 1) < PANCHINA.fresco) continue;
     usate.add(g); scambia(t, p, g);
+  }
+}
+// v2.66 (carriera): all'inizio del tempo scelto dall'allenatore l'atleta che partiva dalla panchina entra al posto di chi fa il suo ruolo;
+// se quello è nel pozzetto entra per un altro del reparto. Si chiama quando il tempo nuovo è già cominciato, a gioco fermo.
+export function entraDallaPanchina() {
+  for (const t of teams) for (const g of t.rosa || []) {
+    if (!g.dalTempo || g.dalTempo > game.period || g.entrato) continue;
+    g.entrato = true; if (g.inAcqua || g.fuori) continue;
+    const p = [t.players[g.ruolo], ...t.players.filter(q => q.isGK === (g.ruolo === 0) && q.i !== g.ruolo)].find(q => !q.excluded); if (!p) continue;
+    if (t.cambio?.esce === p || t.cambio?.entra === g) annullaCambio(t);
+    t.coda = (t.coda || []).filter(x => x.esce !== p && x.entra !== g);
+    scambia(t, p, g);
   }
 }
 // a ogni fotogramma di gioco
@@ -265,7 +277,7 @@ export const valoreAdesso = (ovr, stamina) => ovr * (0.8 + 0.2 * (stamina ?? 1))
 function migliorRiserva(t, p, usate) {
   let best = null, bv = -1e9;
   for (const g of t.rosa) {
-    if (g.inAcqua || g.fuori || usate.has(g) || (g.ruolo === 0) !== p.isGK) continue;
+    if (g.inAcqua || g.fuori || nonAncora(g) || usate.has(g) || (g.ruolo === 0) !== p.isGK) continue;
     // stesso ruolo prima di tutto; poi lo stesso tipo (ala con ala, mezzo con mezzo, centroboa e punto tra loro); poi gli altri
     const a = g.ruolo, b = p.scheda.ruolo, tipoR = r => r === 1 || r === 6 ? 'c' : r === 2 || r === 3 ? 'a' : 'm';
     const v = valoreAdesso(g.ovr, g.stamina) + (a === b ? 12 : tipoR(a) === tipoR(b) ? 7 : 0);
