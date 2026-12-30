@@ -1,3 +1,9 @@
+## v2.70 — La testa all’80% era troppo piccola
+
+- v2.63: testa all’80% del modello. Ale: «non sembra che abbia le braccia troppo grosse e la testa troppo piccola?». Ora 85% (`PROPORZIONI`) e braccia più sottili (`BRACCIO_ATLETA`).
+- `npm run proporzioni`: la testa con la calotta sta fra il 14 e il 15,6% della statura (prima fra 12,5 e 15).
+- `calotta-pregara` (parte di `npm run pregara`): verde contro azzurro degli occhi, da lontano, almeno 53,5 come media su sedici posizioni dei pixel; prima 56 su una posizione sola, dove lo stesso volto dava da 33 a 67.
+
 ## v2.69 — I precedenti nel prepartita
 
 Prima, per due risultati del calendario si sentivano fino a quattro letture dei nomi e tornava lo stesso annuncio della stagione. Ora i cronisti presentano le squadre in apertura e possono conversare su un singolo episodio della sfida. Chi ascolta un punteggio sente prima chi ha vinto.

@@ -96,7 +96,30 @@ export const formaAtletaGLSL = `
 // della statura, in un uomo vero circa il 13. testa: quanto resta della misura del modello; spalle: metri in più per parte; indietro: metri di cui la testa
 // arretra, così la nuca resta in linea con la schiena. Si cambiano le ossa una volta sola, prima delle copie: calotta, numero e replay
 // seguono da soli; le riserve in panchina, senza ossa, prendono le stesse misure in divise-panchina.js.
-export const PROPORZIONI=Object.freeze({ testa:.8, spalle:.03, indietro:.01 });
+// v2.70 (Ale: «la testa troppo piccola?»): da .80 a .85, il 15% della statura con la calotta.
+export const PROPORZIONI=Object.freeze({ testa:.85, spalle:.03, indietro:.01 });
+// v2.70 (Ale, sull'anteprima della Carriera: «non sembra che abbia le braccia troppo grosse e la testa troppo piccola?»): nel modello, riportato a 1,80 m,
+// il braccio aveva 43-46 cm di circonferenza e l'avambraccio 39 (in un pallanuotista circa 36 e 30), il polso 13 (circa 17). Qui la superficie si stringe
+// attorno all'asse del braccio, una volta sola sulla geometria caricata; spalla, mano e punti di presa restano fermi.
+// profilo: [distanza dal centro del corpo, quanto resta dello spessore, asse y, asse z] nella posa di riposo.
+export const BRACCIO_ATLETA=Object.freeze([[.17,1,1.372,-.059],[.24,.90,1.382,-.061],[.29,.81,1.381,-.061],[.35,.80,1.378,-.057],[.42,.80,1.380,-.060],[.49,.755,1.383,-.062],[.54,.77,1.376,-.064],[.60,.90,1.372,-.063],[.66,1.09,1.380,-.050],[.71,1.14,1.386,-.042],[.75,1,1.392,-.039]]);
+const daProfilo=(x,k)=>{ const B=BRACCIO_ATLETA; if(x<=B[0][0]||x>=B.at(-1)[0]) return k===1?1:0; let i=1; while(B[i][0]<x) i++; const a=B[i-1],b=B[i],t=(x-a[0])/(b[0]-a[0]),u=k===1?t*t*(3-2*t):t; return a[k]+(b[k]-a[k])*u; };
+/** Lo stesso profilo per le riserve in panchina, che non hanno ossa: quanto resta dello spessore a quella distanza dal centro. */
+export const spessoreBraccioGLSL=`
+  float spessoreBraccio(float x){
+    float f=1.;
+${BRACCIO_ATLETA.slice(1).map((b,i)=>{ const a=BRACCIO_ATLETA[i]; return `    f+=${(b[1]-a[1]).toFixed(3)}*smoothstep(${a[0].toFixed(3)},${b[0].toFixed(3)},x);`; }).join('\n')}
+    return f;
+  }`;
+export function assottigliaBraccia(geometria){
+  const P=geometria.getAttribute('position');
+  for(let i=0;i<P.count;i++){
+    const x=Math.abs(P.getX(i)+.0002),y=P.getY(i); if(y<1.2||y>1.55) continue;
+    const f=daProfilo(x,1); if(f===1) continue;
+    const ay=daProfilo(x,2),az=daProfilo(x,3); P.setY(i,ay+f*(y-ay)); P.setZ(i,az+f*(P.getZ(i)-az));
+  }
+  P.needsUpdate=true; return geometria;
+}
 // L'accappatoio ha già la sua imbottitura: con la veste addosso le spalle tornano strette, se no sembrano un armadio.
 export function spalleSottoVeste(C,vestito){
   for(const o of [C.ossa.bracD,C.ossa.bracS]){ if(!o.userData.sottoVeste)continue;o.userData.nuda??=o.position.toArray();o.position.fromArray(vestito?o.userData.sottoVeste:o.userData.nuda); }
