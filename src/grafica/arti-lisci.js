@@ -10,8 +10,9 @@ import * as THREE from 'three';
 // delle gambe di un movimento copiato dai video oltre il quale le gambe sono esatte; fondo: la molla non porta un piede più su di così (m rispetto al pelo
 // dell'acqua), a meno che ci sia già la posa esatta: le gambe non escono dall'acqua; salto: spostamento del corpo in un fotogramma (m) oltre il quale si
 // ricomincia da capo, senza molla (un giocatore rimesso al suo posto); gomito: la molla non piega il gomito più di così (rad, 0 = braccio teso), a meno che lo
-// chieda la posa: 130°, la piega più stretta che fa portaPolso; apre: rad/s con cui si riapre un gomito più piegato di così, perché non scatti
-export const ARTI_LISCI=Object.freeze({ braccia:24, gambe:40, torna:40, video:0.98, fondo:-0.25, salto:0.5, gomito:2.27, apre:6 });
+// chieda la posa: 130°, la piega più stretta che fa portaPolso; apre: rad/s con cui si riapre un gomito più piegato di così, perché non scatti;
+// piede (v2.64): m/s rispetto al bacino oltre cui non va un piede che recupera la distanza dalla posa esatta, a meno che lo chieda la posa
+export const ARTI_LISCI=Object.freeze({ braccia:24, gambe:40, torna:40, video:0.98, fondo:-0.25, salto:0.5, gomito:2.27, apre:6, piede:9 });
 // la spalla e il ginocchio rispetto all'osso prima; la coscia rispetto alla vasca, così non salta se il bacino cambia inclinazione di colpo e non conta da che
 // parte è girata la figura (i movimenti del video la girano e contro-girano le ossa: il corpo resta dov'è, la figura no)
 const GRUPPI={ braccia:[['bracD',false],['avamD',false],['bracS',false],['avamS',false]], gambe:[['cosciaD',true],['gambaD',false],['cosciaS',true],['gambaS',false]] };
@@ -26,7 +27,24 @@ const qd=new THREE.Quaternion(),qp=new THREE.Quaternion(),voluto=new THREE.Quate
 const vettore=(q,v)=>{if(q.w<0)q.set(-q.x,-q.y,-q.z,-q.w);const l=Math.hypot(q.x,q.y,q.z);if(l<1e-9)return v.set(0,0,0);const a=2*Math.atan2(l,q.w)/l;return v.set(q.x*a,q.y*a,q.z*a);};
 const rotazione=(v,q)=>{const a=v.length();if(a<1e-9)return q.set(0,0,0,1);const s=Math.sin(a/2)/a;return q.set(v.x*s,v.y*s,v.z*s,Math.cos(a/2));};
 const Q=ossa=>ossa.map(()=>new THREE.Quaternion()),V=ossa=>ossa.map(()=>new THREE.Vector3());
-const nuovo=ossa=>({libero:false,ora:-1,dove:new THREE.Vector3(),q:Q(ossa),v:V(ossa),t:Q(ossa),p:V(ossa),scarto:ossa.map(()=>0),gomiti:null});
+const nuovo=ossa=>({libero:false,ora:-1,dove:new THREE.Vector3(),q:Q(ossa),v:V(ossa),t:Q(ossa),p:V(ossa),scarto:ossa.map(()=>0),gomiti:null,prima:Q(ossa),resta:V(ossa),visto:[new THREE.Vector3(),new THREE.Vector3()],posa:[new THREE.Vector3(),new THREE.Vector3()]});
+// dov'è un piede visto dal bacino, nel verso della vasca (m); lo lascia in «punto»
+const piedeDalBacino=(O,n)=>O[n].getWorldPosition(punto).sub(O.bacino.getWorldPosition(anca));
+// PIEDE (v2.64): una gamba rimasta 40 cm indietro diventa esatta mentre la posa chiesta la sta già spostando a 9 m/s (chi si alza dal nuoto e intanto si gira a
+// raccogliere la palla): la distanza che si chiudeva si sommava al movimento e il piede arrivava a 13 m/s. Qui la gamba si ferma, fra dov'era e dove la molla
+// la porta, dove il piede non supera «piede», e il resto lo recupera nei fotogrammi dopo. Se è la posa a chiedere di più, va come chiede la posa
+function frenaPiedi(O,S,ossa,svelto,dt){
+  for(let l=0;l<2;l++){
+    const c=l*2,g=c+1;if(S.scarto[c]+S.scarto[g]<1e-3)continue;
+    const v=piedeDalBacino(O,PIEDI[l]).distanceTo(S.visto[l])/dt,tetto=Math.max(ARTI_LISCI.piede,svelto[l]);if(v<=tetto)continue;
+    for(const i of [c,g]){
+      const osso=O[ossa[i][0]],q=S.q[i];q.copy(qd.copy(S.prima[i]).slerp(q,tetto/v));
+      vettore(qd.copy(S.t[i]).invert().premultiply(q),r);S.v[i].copy(r).sub(S.resta[i]).divideScalar(dt);S.scarto[i]=r.length();
+      if(ossa[i][1]){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qp.multiply(q)).normalize();}else osso.quaternion.copy(q);
+      osso.updateWorldMatrix(false,true);
+    }
+  }
+}
 // R: figura del giocatore; quale: 'braccia' o 'gambe'; libero: l'arto può restare un attimo indietro; ora: tempo del disegno; daCapo: la scena è cambiata di
 // colpo (cambio di inquadratura, giocatore spostato): l'arto riparte dalla posa chiesta, come quando manca un fotogramma
 export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
@@ -44,11 +62,13 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
         giu:new THREE.Vector3().subVectors(d,anca).normalize().applyQuaternion(O[gomito].getWorldQuaternion(qp).invert())};
     }
   }
-  const piedi=gambe&&continua?PIEDI.map(n=>O[n].getWorldPosition(punto).y):null;
+  const piedi=gambe&&continua?PIEDI.map(n=>O[n].getWorldPosition(punto).y):null,svelto=[0,0];
+  if(gambe)PIEDI.forEach((n,l)=>{piedeDalBacino(O,n);if(piedi)svelto[l]=punto.distanceTo(S.posa[l])/dt;S.posa[l].copy(punto);});
   ossa.forEach(([nome,vasca],i)=>{
     const osso=O[nome],q=S.q[i],v=S.v[i],t=S.t[i],p=S.p[i];S.scarto[i]=0;
     if(vasca)osso.getWorldQuaternion(voluto);else voluto.copy(osso.quaternion);
     const G=S.gomiti?.[i],chiesta=G?piega(voluto,G):0,prima=G?G.prima:0;if(G)G.prima=chiesta;      // prima: la piega disegnata un fotogramma fa; se la molla non lavora è quella della posa
+    S.prima[i].copy(q);
     if(!continua){q.copy(voluto);t.copy(voluto);v.set(0,0,0);p.set(0,0,0);return;}
     // di quanto è girata la posa chiesta in questo fotogramma, e a che velocità. Fra questa velocità e quella del fotogramma prima vale la più piccola: se la
     // posa cambia di colpo in un fotogramma solo, quella non è una velocità
@@ -57,7 +77,7 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
     // v è la velocità dell'arto se è libero, quella della sua distanza dalla posa chiesta se è esatto: quando cambia si converte, e l'arto prosegue come andava
     if(S.libero!==era)v.addScaledVector(b,S.libero?1:-1);
     if(!S.libero)q.premultiply(qp);      // esatto: gira con la posa chiesta, e si porta dietro la distanza che aveva
-    vettore(qd.copy(voluto).invert().premultiply(q),r);
+    vettore(qd.copy(voluto).invert().premultiply(q),r);S.resta[i].copy(r);
     if(!S.libero&&r.lengthSq()<1e-10&&v.lengthSq()<1e-8){q.copy(voluto);v.set(0,0,0);return;}
     // la distanza dalla posa chiesta si chiude come una molla smorzata al limite, passo esatto (come ASSETTO_VISTA in pose.js)
     b.copy(v).addScaledVector(r,w);v.addScaledVector(b,-w*dt).multiplyScalar(ex);r.addScaledVector(b,dt).multiplyScalar(ex);S.scarto[i]=r.length();
@@ -73,7 +93,8 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
     if(vasca){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qp.multiply(q)).normalize();osso.updateWorldMatrix(false,true);}
     else osso.quaternion.copy(q);
   });
-  if(!piedi)return;
+  if(!piedi){if(gambe)PIEDI.forEach((n,l)=>S.visto[l].copy(piedeDalBacino(O,n)));return;}
+  if(!S.libero)frenaPiedi(O,S,ossa,svelto,dt);
   // GAMBE SOTT'ACQUA: la gamba rimasta indietro non porta il piede più su del «fondo», o di dove lo mette la posa esatta se è già più su
   for(let l=0;l<2;l++){
     if(S.scarto[l*2]+S.scarto[l*2+1]<1e-4)continue;
@@ -90,4 +111,5 @@ export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
     coscia.quaternion.copy(qp.multiply(qd.multiply(voluto))).normalize();coscia.updateWorldMatrix(false,true);
     coscia.getWorldQuaternion(S.q[l*2]);S.q[l*2+1].copy(gamba.quaternion);
   }
+  PIEDI.forEach((n,l)=>S.visto[l].copy(piedeDalBacino(O,n)));
 }
