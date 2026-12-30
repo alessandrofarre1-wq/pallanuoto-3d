@@ -18,6 +18,8 @@ import { impostaQualita, preferenzaQualita } from './grafica/qualita.js';
 import { $, aggiornaTabellone, fmt, fpsIniziale, setFps } from './hud.js';
 import { RUOLI, candidati, club, convocati, eClub, leggenda, liste, listaPartita, ratingLista, roseTornei, squadra, squadre, tutti } from './dati/rose.js';
 import { bandiera } from './dati/bandiere.js';
+import { CHIAVE_BACHECA, CHIAVE_TORNEO } from './chiavi-tornei.js';
+import { bacheca, campagne, disegnaHome, torneoFinito as finito } from './home-salvataggi.js';
 import { LOGO } from './logo.js';
 import { applicaSquadre, formazioneValida, formazioni } from './giocatori.js';
 import { annullaCambio } from './panchina.js';
@@ -51,7 +53,7 @@ import { impostaImpianto } from './grafica/impianti.js';
 
 const salva=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){ /* senza memoria si va avanti lo stesso */ } };
 const leggi=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
-for(const id of ['logoHome','logoPausa','logoFine']) $(id).innerHTML=LOGO();
+for(const id of ['logoPausa','logoFine']) $(id).innerHTML=LOGO();
 
 // ---------- navigazione tra le schermate ----------
 const VISTE={ home:'vHome', squadre:'vSquadre', impostazioni:'vImpostazioni', comandi:'vComandi', info:'vInfo', crediti:'vCrediti', opzioni:'vOpzioni', pausa:'vPausa', intervallo:'vIntervallo', panchina:'vPanchina', fine:'vFine', pagelle:'vPagelle', nazionale:'vNazionale', torneo:'vTorneo', convocazione:'vConvocazione', bacheca:'vBacheca', tattiche:'vTattiche', carriera:'vCarriera', club:'vClub', cerimonia:'vCerimonia', strategie:'vStrategie', uomo:'vUomo', provatasti:'vProvaTasti', allenamento:'vAllenamento', sfida:'vSfida' };
@@ -292,20 +294,11 @@ $('scambia').onclick=()=>{ if(!(game.state==='menu'||game.state==='over')) retur
 { let a='ITA', b='HUN'; const v=(leggi('pallanuoto-squadre')||'').split(','); if(v.length===2&&sq(v[0])&&sq(v[1])) [a,b]=v; scegliSquadre(a,b); }
 
 // ---------- campagne: uno slot indipendente per competizione ----------
-const CHIAVE_TORNEO='pallanuoto-torneo-', CHIAVE_BACHECA='pallanuoto-bacheca';
-const campagne={};
 let ultimePagelle=null;      // { voti, mio } dell'ultima partita finita (v1.67)
 let sezioneBacheca=null;     // 'trofei' o 'record' (v1.69); null = quella che ha qualcosa da mostrare
 let ultimaCarriera=false, tipoScelto='mondiali', nazionaleScelta='ITA', torneoAttivo=null, partitaTorneo=null, fineTimer=null, cerimoniaTimer=null, memoriaDisponibile=true;
-function leggiJSON(k){ try{ return JSON.parse(leggi(k)); }catch(e){ return null; } }
 function salvaJSON(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ memoriaDisponibile=false; return false; } }
-for(const tipo of Object.keys(COMPETIZIONI)){
-  const t=leggiJSON(CHIAVE_TORNEO+tipo);
-  if(t&&t.tipo===tipo&&sq(t.nazionale)&&Array.isArray(t.partite)&&t.gruppi) campagne[tipo]=t;
-}
-let bacheca=leggiJSON(CHIAVE_BACHECA); if(!Array.isArray(bacheca)) bacheca=[];
 const nome=c=>sq(c)?.nome||c;
-const finito=t=>['campione','concluso','eliminato'].includes(t.stato);
 const faseNome=nomeFase;
 const sfida=m=>`${nome(m.casa)} – ${nome(m.ospite)}`;
 const risultato=m=>m.golCasa==null?'Da giocare':`${m.golCasa} – ${m.golOspite}${m.rigoriCasa!=null?` (${m.rigoriCasa}–${m.rigoriOspite} dcr)`:''}`;
@@ -319,16 +312,6 @@ function coppa(tipo,medaglia='oro'){
   if(medaglia!=='oro') return `<svg class="trofeo-svg medaglia-svg ${tipo}" viewBox="0 0 120 150" role="img" aria-label="Medaglia di ${medaglia} ${COMPETIZIONI[tipo].nome}"><path d="M26 8h23l22 57-18 14z" fill="#4dc7d1"/><path d="M71 8h23L67 79 49 65z" fill="#12627c"/><circle cx="60" cy="98" r="35" fill="${colore}" stroke="#fff2c0" stroke-width="2"/><circle cx="60" cy="98" r="28" fill="none" stroke="#384651" stroke-opacity=".35"/><text x="60" y="111" fill="#263440" font-size="42" font-weight="900" font-family="system-ui" text-anchor="middle">${medaglia==='argento'?'2':'3'}</text><path d="M41 121q19-13 38 0" fill="none" stroke="#fff2c0" stroke-width="2"/></svg>`;
   const gradiente=`metallo-${tipo}-${++coppeDisegnate}`;
   return `<svg class="trofeo-svg ${tipo}" viewBox="0 0 120 150" role="img" aria-label="Coppa ${COMPETIZIONI[tipo].nome}"><defs><linearGradient id="${gradiente}" x2="1" y2=".6"><stop stop-color="#fff4c1"/><stop offset=".45" stop-color="${colore}"/><stop offset="1" stop-color="#a66c23"/></linearGradient></defs><g fill="url(#${gradiente})" stroke="${colore}" stroke-width="2">${tipo==='mondiali'?'<circle cx="60" cy="35" r="25"/><path d="M37 67q23-18 46 0l-11 39H48z"/><path d="M32 30q28 15 56 0M37 48q23-14 46 0" fill="none"/><path d="M60 10q-17 25 0 50q17-25 0-50" fill="none"/>':'<path d="M38 19h44l-6 44q-2 16-16 23q-14-7-16-23z"/><path d="M39 28H23q-4 37 25 39M81 28h16q4 37-25 39" fill="none" stroke-width="7"/><path d="M54 83h12v24H54z"/>'}<path d="M45 108h30l8 14H37z"/><path d="M31 126h58v12H31z"/></g><path d="M40 91q10-9 20 0t20 0" stroke="#59e3e2" stroke-width="4" fill="none"/></svg>`;
-}
-function disegnaHome(){
-  const salvate=Object.values(campagne).filter(t=>!finito(t));
-  // v1.52: in verticale, con tre o quattro tornei salvati, la home si compatta (stile.css) per restare nello schermo
-  $('vHome').dataset.salvati=String(salvate.length);
-  $('continuaTornei').innerHTML=salvate.map(t=>{
-    const m=t.partite.find(p=>p.golCasa==null&&(p.casa===t.nazionale||p.ospite===t.nazionale));
-    return `<button type="button" class="continua-torneo" data-continua="${t.tipo}"><span>${bandiera(t.nazionale)}</span><span><small><span class="continua-parola">CONTINUA </span>${COMPETIZIONI[t.tipo].nome.toUpperCase()}</small><b>${nome(t.nazionale)}</b><em>${faseNome(t.fase)}${m?` · ${nome(m.casa===t.nazionale?m.ospite:m.casa)}`:''}</em></span><i>›</i></button>`;
-  }).join('');
-  $('numeroTrofei').textContent=bacheca.filter(t=>t.medaglia).length;
 }
 const FORMULE={
   a1:'14 club, andata e ritorno. Una gara pari finisce ai rigori: 2 punti a chi vince, 1 a chi perde. Le prime 8 giocano i play-off scudetto.',

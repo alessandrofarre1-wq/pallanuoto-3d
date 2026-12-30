@@ -137,9 +137,14 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
           club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
         const prestazioni = creaPrestazioni(selected.manifest.clips, selected.phrases);
         const punteggi = creaAttesaPunteggi(selected.manifest, selected.phrases);
+        // Le repliche di studio si scaricano insieme alla domanda scelta per
+        // questa presentazione. Il riscaldamento della diretta non le richiede.
+        const soloInStudio = new Set(selected.storiche.filter(s => !s.matchEligible).map(s => s.id));
+        const manifestDiretta = {...selected.manifest, clips:selected.manifest.clips.filter(c => !soloInStudio.has(c.id))};
         const audio = createCommentaryAudio({ differitiPerPunteggio:punteggi.ids, ...mixerTelecronaca,
-          manifest: selected.manifest, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
-        const engine = createCommentaryEngine({ phrases: [...applicaCurazione(selected.phrases), ...selected.storiche], clock, output: audio, onWake: requestPump,
+          manifest: manifestDiretta, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
+        const storieInDiretta = selected.storiche.filter(s => s.matchEligible);
+        const engine = createCommentaryEngine({ phrases: [...applicaCurazione(selected.phrases), ...storieInDiretta], clock, output: audio, onWake: requestPump,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
         // selezione e avvio avvengono solo nei timer indipendenti.
           config: { onPrestazione:prestazioni.ascoltata, autoPump: false, recentHistoryEpisodes: memoriaStorica.recenti, onHistoricalNote: memoriaStorica.ascoltata, familyCooldownMs: FAMIGLIE, seed, seedPerMatch: true, ...REGIA,
@@ -147,9 +152,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         const introdotta = p => introduzione?.generazione === runtime?.generazione && !!introduzione?.date.has(p.storia.data);
         // Al primo avvio il download generale può avere ancora centinaia di
         // cognomi davanti all’articolo. Prepariamo il solo contributo pertinente.
-        const articoli = new Set(selected.storiche.filter(s => s.storia.genere).map(s => s.id));
+        const articoli = new Set(storieInDiretta.filter(s => s.storia.genere).map(s => s.id));
         const editoriali = new Map(selected.manifest.clips.filter(c => articoli.has(c.id)).map(c => [c.id,c]));
-        const primeStorie = selected.storiche.filter(s => articoli.has(s.id) && !s.storia.giocatore)
+        const primeStorie = storieInDiretta.filter(s => articoli.has(s.id) && !s.storia.giocatore)
           .sort((a,b) => memoriaStorica.recenti.lastIndexOf(a.family) - memoriaStorica.recenti.lastIndexOf(b.family))
           .slice(0,2).map(s => editoriali.get(s.id));
         const inCaricamento = new Set();
@@ -161,7 +166,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
           inCaricamento.add(clip.id);
           void audio.preparaClip(clip).finally(() => inCaricamento.delete(clip.id));
         }
-        return { engine, audio, punteggi, prestazioni, primeStorie, proponiStoria: creaProposteStoriche(selected.storiche, introdotta, preparaStoria), rosterKey: selected.rosterKey, archivioAl: al, matchId: null,
+        return { engine, audio, punteggi, prestazioni, primeStorie, proponiStoria: creaProposteStoriche(storieInDiretta, introdotta, preparaStoria), rosterKey: selected.rosterKey, archivioAl: al, matchId: null,
           nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))] };
       }
       const adapter = createCommentaryAdapter({ onReplaySkipped: () => runtime?.engine.skipReplay(), now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
@@ -247,8 +252,8 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       const archivio = runtime.archivioPregara(sessione.dati, intro.default);
       Object.assign(sessione.piano, creaScalettaPregara(sessione.dati, archivio));
       sessione.voci = mod.creaVociPregara({ piano: sessione.piano, audio: runtime.audio,
-        frequenza: preferences.frequency, clock, onCue: sessione.onCue, onEpisodio: p => {
-          memoriaStorica.ascoltata(p);
+        frequenza: preferences.frequency, clock, onCue: sessione.onCue, onEpisodio: (p,dialogo) => {
+          memoriaStorica.ascoltata(p,dialogo);
           introduzione.date.add(p.storia.data);
         } });
     }).catch(report).finally(() => { sessione.caricamento = false; });
@@ -257,7 +262,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     chiudiVociPregara();
     introduzione = { generazione: readState()?.generation, date: new Set() };
     memoriaStorica ??= memoriaEpisodi(storage);
-    const progetto = { ...dati, variante: numeroPregara++, episodiRecenti: memoriaStorica.recenti.slice() };
+    const progetto = { ...dati, variante: numeroPregara++, ultimoDialogo: memoriaStorica.ultimoDialogo((dati.teams || []).map(t => t.codice || t.short)), episodiRecenti: memoriaStorica.recenti.slice() };
     if (preferences.enabled) {
       try { storage?.setItem('waterpolo7-pregara-rotazione', String(numeroPregara)); } catch { /* rotazione in memoria */ }
     }

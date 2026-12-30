@@ -5,6 +5,8 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { DURATA_PREGARA, momentoPregara } from '../src/pregara.js';
 import { creaVociPregara } from '../src/telecronaca/voci-pregara.js';
+import { dossierPregara } from '../src/telecronaca/dossier-pregara.js';
+import { memoriaEpisodi } from '../src/telecronaca/storico.js';
 import { creaScalettaPregara } from '../src/telecronaca/pregara.js';
 const manifest = JSON.parse(await readFile(new URL('../src/telecronaca/dati/audio-pregara.json', import.meta.url)));
 const atleta = { id: 'mio', nome: 'Test', nomeIntero: 'Marco Test', carriera: true, ovr: 75 };
@@ -22,7 +24,7 @@ const identita = 'PRO:mio', indiscrezione = { stato: 'indiscrezione', data: '202
 const prima = JSON.stringify(dati);
 const piano = creaScalettaPregara({ ...dati, rumors: [indiscrezione] }, manifest);
 assert.equal(JSON.stringify(dati), prima);
-const consentite = new Set(['dossier','saluto','squadra','competizione','stagione','marcatorePrecedente','cronacaPrecedente','precedente','referto','punteggio','risultati','classifica']);
+const consentite = new Set(['dossier','saluto','squadra','competizione','stagioneBreve','edizione','esitoPrecedente','marcatorePrecedente','cronacaPrecedente','precedente','referto','punteggio','risultati','classifica']);
 for (const frequenza of ['discreta','normale','vivace']) {
   for (let variante = 0; variante < 5; variante++) {
     const p = creaScalettaPregara({ ...dati, variante }, manifest);
@@ -108,9 +110,10 @@ assert.deepEqual(creaScalettaPregara(dati).cartelli,piano.cartelli,'Voce disatti
 const scontro=piano.cues.find(c=>c.id==='incrocio');
 assert.equal(scontro.fatto.id,'a1');
 assert.deepEqual([scontro.fatto.casa,scontro.fatto.ospite,scontro.fatto.golCasa,scontro.fatto.golOspite],['BRE','PRO',5,6]);
-assert.deepEqual(scontro.parti.slice(0,2).map(p=>p.teamCode),['BRE','PRO']);
-assert.equal(scontro.parti[2].variant,'incrocio');
-assert.deepEqual(scontro.parti.slice(3).map(p=>p.value),[5,6]);
+assert.deepEqual(scontro.parti.filter(p=>p.teamCode).map(p=>[p.variant,p.teamCode]),[['vince','PRO']]);
+assert.equal(scontro.parti[0].variant,'ultimo');
+assert.deepEqual(scontro.parti.filter(p=>p.phase==='punteggio').map(p=>p.value),[6,5]);
+assert.equal(piano.cues.filter(c=>c.fatto?.tipo==='risultato').length,1,'Si legge un solo risultato, pur conservando tutti i tabellini.');
 // Due Europei fra le stesse avversarie e un Mondiale deciso ai rigori. Il
 // calendario non può anticipare il bronzo del 25 gennaio nella gara del 19.
 const nazionale=(a,b,al,competizione)=>creaScalettaPregara({teams:[{codice:a},{codice:b}],competizione,al},manifest);
@@ -131,8 +134,13 @@ const coppaDiretta={...coppa,partite:[aiRigori,...coppa.partite]};
 const ritorno=creaScalettaPregara({...dati,carriera:{...carriera,competizioni:{a1:campionato,champions:coppaDiretta}}},manifest);
 const shootout=ritorno.cues.find(c=>c.fatto?.id==='dcr');
 assert.ok(shootout,'Precedente in altra competizione contro lo stesso avversario');
-assert.deepEqual(shootout.parti.slice(0,2).map(p=>p.teamCode),['PRO','BRE']);
-assert.deepEqual(shootout.parti.slice(3).map(p=>p.value),[4,5]);
+assert.deepEqual(shootout.parti.filter(p=>p.phase==='esitoPrecedente').map(p=>p.variant),['ultimo','rigori','vince']);
+assert.deepEqual(shootout.parti.filter(p=>p.teamCode).map(p=>p.teamCode),['BRE']);
+assert.deepEqual(shootout.parti.filter(p=>p.phase==='punteggio').map(p=>p.value),[5,4]);
+const pari=creaScalettaPregara({...dati,carriera:null,torneo:{tipo:'a1',partite:[gara('pareggio','BRE','PRO',1,7,7),oggi]}},manifest).cues.find(c=>c.id==='incrocio');
+assert.ok(pari.parti.some(p=>p.variant==='pari'));
+assert.deepEqual(pari.parti.filter(p=>p.teamCode),[]);
+assert.deepEqual(pari.parti.filter(p=>p.phase==='punteggio').map(p=>p.value),[7,7]);
 const senzaStoria={...dati,teams:[{codice:'RN09'},{codice:'PR07'}],valutazioni:[60,97],carriera:null,
   partita:gara('ora','RN09','PR07',4),torneo:{tipo:'a1',partite:[
     gara('contro-terzi','RN09','BRE',2,14,9), gara('ora','RN09','PR07',4), gara('futura','PR07','RN09',5,12,10)
@@ -159,7 +167,7 @@ try {
   const { rosa } = await server.ssrLoadModule('/src/dati/rose.js');
   assert.deepEqual(tabellino(nazioni.map(t=>({...t,rosa:rosa(t.codice)}))),marcatori,'Entrambi i marcatori sono tra i convocati predefiniti');
   const { LEGGENDE } = await import('../src/dati/leggende.js');
-  const { selezionaSchede } = await import('../src/telecronaca/storico.js');
+  const { selezionaSchede, schedaStoricaAmmessa, creaProposteStoriche } = await import('../src/telecronaca/storico.js');
   const db = async f => JSON.parse(await readFile(new URL('../src/'+f+'.json', import.meta.url)));
   const base = { schedeStoriche: await db('telecronaca/dati/schede-storiche'), audioStorico: await db('telecronaca/dati/audio-storico'),
     nazionali:(await db('dati/squadre')).squadre.map(s=>s.codice), club:(await db('dati/club')).club.map(c=>c.codice), leggende:LEGGENDE };
@@ -180,14 +188,116 @@ try {
     assert.equal(new Set(scelte.map(c=>c.episodio.family)).size,scelte.length);
     for(const c of scelte){
       assert.deepEqual([...c.fatto.squadre].sort(),[a,b].sort(),'Entrambe le squadre nella stessa fonte');
-      assert.ok(c.fatto.data<=dati.al && c.parti.length===1 && c.parti[0].id===c.fatto.id);
-      assert.equal(c.parti[0].text,c.fatto.testo);
+      assert.ok(c.fatto.data<=dati.al && c.parti.at(-1).id===c.fatto.id);
+      assert.equal(c.parti.at(-1).text,c.fatto.testo);
+      if(c.parti.length===2)assert.equal(c.parti[0].scheda || c.parti[0].variant,c.fatto.id);
       assert.doesNotMatch(c.fatto.testo,/riscaldamento|si tuffano|si stringe il cerchio|si danno il cinque|le mani si incontrano/i);
     }
   }
   const parigi=episodi('ITA','HUN'), idParigi='storico_ita_hun_parigi';
   const storico=creaScalettaPregara({...parigi.dati,storieLocali:()=>parigi.archivio.storiche.filter(s=>s.id===idParigi)},parigi.archivio);
   const voceVera=estrai(storico).find(c=>c.fatto.id===idParigi);assert.ok(voceVera);
+  assert.equal(voceVera.parti[0].scheda || voceVera.parti[0].variant,idParigi);
+  for(const [pronta,attese] of [[voceVera.parti[0],[]],[voceVera.parti[1],[idParigi]]]) {
+    const uscite=[];
+    const selezione=creaVociPregara({piano:{cues:[voceVera]},audio:{
+      preparaClip:async()=>{},canPlay:c=>c.id===pronta.id || 'not-ready',
+      play:c=>uscite.push(c.id),stop:()=>{},warm:async()=>{},
+    }});
+    selezione.aggiorna(momentoPregara(voceVera.da+.05));selezione.chiudi();
+    assert.deepEqual(uscite,attese,'Solo una risposta autonoma può andare in onda da sola');
+  }
+  // Due domande sullo stesso avversario: le risposte dialogiche hanno un
+  // solo posto disponibile. I referti autonomi restano leggibili in diretta.
+  const derby = episodi('PRO','SAV');
+  const obbligatorie = derby.archivio.storiche.filter(s => s.storia.soloInDialogo);
+  assert.ok(obbligatorie.length >= 2 && obbligatorie.every(s => s.matchEligible === false));
+  const autonome = derby.archivio.storiche.filter(s => s.matchEligible && !s.storia.giocatore && s.storia.squadre.length === 2);
+  assert.ok(autonome.length);
+  const contesto = {matchId:'derby',historyWindow:'quiet',playedSeconds:20,teams:derby.dati.teams};
+  assert.ok(obbligatorie.every(s => !schedaStoricaAmmessa(s,contesto,[],0)));
+  const evento = creaProposteStoriche([...obbligatorie,...autonome])(contesto,1000);
+  assert.deepEqual(evento.facts,autonome.map(s => 'history.card:'+s.id));
+  // Simula un catalogo cresciuto oltre la memoria delle 32 famiglie più
+  // recenti. Il turno di una coppia sopravvive al riavvio e alla gara di altri.
+  const verificaGiro = (schede, codici, prepara) => {
+    const kv=new Map(),storage={getItem:k=>kv.get(k),setItem:(k,v)=>kv.set(k,v)};
+    const uscite=[];
+    for (let i=0;i<Math.max(8,schede.length+1);i++) {
+      const m=memoriaEpisodi(storage),ultimo=m.ultimoDialogo([...codici].reverse());
+      const scelta=prepara({ultimoDialogo:ultimo,episodiRecenti:m.recenti,variante:i});
+      assert.ok(scelta);
+      uscite.push(scelta.id);
+      m.ascoltata(scelta);
+      assert.equal(m.ultimoDialogo(codici),ultimo,'La stessa cronaca in diretta non brucia il dialogo');
+      m.ascoltata(scelta,true);
+      assert.equal(m.ultimoDialogo(codici),scelta.id);
+      assert.equal(m.ultimoDialogo(['SPL','RAD']),undefined);
+    }
+    assert.equal(new Set(uscite.slice(0,schede.length)).size,schede.length,'Tutto il catalogo ha avuto un giro');
+    assert.equal(uscite[0],uscite[schede.length]);
+    assert.deepEqual(new Set(uscite),new Set(schede.map(s=>s.id)));
+    return uscite;
+  };
+  const primeOtto = {};
+  for(const codici of [['PRO','BRE'],['PRO','SAV']]) {
+    const duello=episodi(...codici);
+    const domande=new Set(duello.archivio.clips.map(c=>c.scheda || (c.phase==='domandaArchivio' && c.variant)).filter(Boolean));
+    const reali=duello.archivio.storiche.filter(s=>domande.has(s.id) && s.storia.squadreIncontro?.length===2
+      && s.storia.squadreIncontro.every(c=>codici.includes(c)) && s.storia.data<duello.dati.al);
+    const primi=verificaGiro(reali,codici,opt=>estrai(creaScalettaPregara({...duello.dati,competizione:'a1',...opt},duello.archivio))[0].episodio).slice(0,8);
+    assert.equal(new Set(primi).size,Math.min(8,reali.length));
+    primeOtto[codici.join('–')]=primi;
+  }
+  const ampia=Array.from({length:67},(_,i)=>({...obbligatorie[0],id:'intervento-'+i,family:'storia:partita-'+Math.floor(i/2),
+    storia:{...obbligatorie[0].storia,data:'2025-'+String(1+Math.floor(i/4)%12).padStart(2,'0')+'-'+String(1+i%3).padStart(2,'0'),
+      genere:i%5===0?'intervista':'cronaca',giocatore:i%5===1?'PRO:nome':null,competizione:i%4===0?'a1':'champions'}}));
+  const domandeAmpie=new Set(ampia.map(s=>s.id));
+  const ciclo=verificaGiro(ampia,['PRO','SAV'],opt=>dossierPregara(ampia,{codici:['PRO','SAV'],competizione:'a1',domande:domandeAmpie,
+    variante:opt.variante,recenti:opt.episodiRecenti,ultimoDialogo:opt.ultimoDialogo})[0]);
+  verificaGiro(ampia,['PRO','SAV'],opt=>dossierPregara(ampia,{codici:['PRO','SAV'],
+    competizione:opt.variante%2?'champions':'a1',domande:domandeAmpie,variante:opt.variante,
+    recenti:opt.episodiRecenti,ultimoDialogo:opt.ultimoDialogo})[0]);
+  const generi=ciclo.slice(0,8).map(id=>ampia.find(s=>s.id===id).storia);
+  assert.ok(generi[0].genere==='intervista' && generi[0].competizione==='a1' && generi.some(s=>s.giocatore));
+  assert.equal(new Set(ciclo.slice(0,8)).size,8);
+  console.log('Prime otto aperture, coppie di club',primeOtto,'· archivio ampio, scambi diversi',new Set(ciclo).size);
+  const senzaDomande = {...derby.archivio,clips:manifest.clips.filter(c => !obbligatorie.some(s => s.id === c.variant))};
+  assert.ok(estrai(creaScalettaPregara(derby.dati,senzaDomande)).every(c => !c.episodio.storia.soloInDialogo));
+  const dialogoDerby = estrai(creaScalettaPregara(derby.dati,derby.archivio)).filter(c => c.episodio.storia.soloInDialogo);
+  assert.equal(dialogoDerby.length,1);
+  const [dialogo] = dialogoDerby;
+  assert.equal(dialogo.parti[0].variant,dialogo.episodio.id);
+  const rispostaLunga={...dialogo.parti[1],duration:29};
+  const solaStoriaLunga=derby.archivio.storiche.filter(s=>s.id===rispostaLunga.id).map(s=>({...s,clip:rispostaLunga}));
+  const pianoLungo=creaScalettaPregara({...derby.dati,storieLocali:()=>solaStoriaLunga},{...derby.archivio,storiche:solaStoriaLunga});
+  const storiaLunga=pianoLungo.cues.find(c=>c.episodio?.id===rispostaLunga.id);
+  assert.ok(storiaLunga.entro >= pianoLungo.cues.find(c=>c.id==='incontro').entro + storiaLunga.durata + .3,
+    'Un dialogo lungo ha tempo per andare in onda anche dopo l’ultima sillaba della presentazione');
+  for (const [parti,secondi,pronta] of [
+    [dialogo.parti,dialogo.da,dialogo.parti[0]], [dialogo.parti,dialogo.da,dialogo.parti[1]],
+    [dialogo.parti,dialogo.entro-dialogo.parti[1].duration-.2,null], [[dialogo.parti[1]],dialogo.da,null],
+  ]) {
+    const uscite=[];
+    const canale=creaVociPregara({piano:{cues:[{...dialogo,parti}]},audio:{supportsCompositions:true,
+      canPlay:c => !pronta || c.id === pronta.id || 'not-ready',preparaClip:async()=>{},stop(){},play:c=>uscite.push(c.id),
+    }});
+    canale.aggiorna(momentoPregara(secondi)); canale.chiudi();
+    assert.deepEqual(uscite,[],'Una risposta dialogica richiede la sua domanda e tempo per entrambe');
+  }
+  // L’intervista deve cominciare a scaricarsi mentre il benvenuto è ancora bloccato.
+  const richieste=[],blocco={};
+  const prefila=creaVociPregara({piano:{cues:[saluto,dialogo]},audio:{
+    supportsCompositions:true,canPlay:()=>false,play(){},stop(){},
+    async preparaClip(c, opzioni) {
+      assert.equal(opzioni.pregara,true);
+      richieste.push(c.id);
+      if (c.id===saluto.parti[0].id) await new Promise(resolve=>{blocco.lascia=resolve;});
+    },
+  }});
+  await Promise.resolve();
+  assert.ok(blocco.lascia && dialogo.parti.every(c=>richieste.includes(c.id)));
+  blocco.lascia(); await prefila.pronto; prefila.chiudi();
   const emesse=[];
   const regiaFredda=creaVociPregara({piano:{cues:[voceVera]},audio:{
     canPlay:()=>'clip-not-ready',preparaClip:async()=>{},warm:async()=>{},play:p=>emesse.push(p.id),stop:()=>{},
@@ -196,10 +306,11 @@ try {
   assert.deepEqual(emesse,[]);
   // Un primo download lento può scadere prima di scrivere il file in cache.
   // Durante la finestra si riprova una sola volta, la fine del caricamento non parla da sé.
+  const solaRisposta = {...voceVera, parti:[voceVera.parti.at(-1)], durata:voceVera.parti.at(-1).duration};
   for (const esito of ['pronta', 'scaduta', 'chiusa', 'ancora assente']) {
     let tentativi = 0, pronta = false, sblocca, segnale;
     const letture = [];
-    const regia = creaVociPregara({ piano: { cues: [voceVera] }, audio: {
+    const regia = creaVociPregara({ piano: { cues: [solaRisposta] }, audio: {
       canPlay: () => pronta || 'not-ready',
       async preparaClip(p, {signal}) {
         assert.equal(p.id, idParigi);
@@ -271,14 +382,15 @@ try {
   const nomi=new Map(catalogo.phrases.filter(p=>p.kind==='player_name'&&p.event==='pass'&&(!p.delivery||p.delivery==='ricezione'))
     .map(p=>[p.subject.id,perId.get(p.clipId)]));
   const refertoFin={teams:squadreFin,al:'2026-10-04',competizione:'a1'};
-  const partitaFin=creaScalettaPregara({...refertoFin,variante:1},{...manifest,nomi});
+  const senzaPresa={...manifest,nomi,clips:manifest.clips.filter(c=>c.phase!=='cronacaPrecedente')};
+  const partitaFin=creaScalettaPregara({...refertoFin,variante:1},senzaPresa);
   const interoFin=creaScalettaPregara({...refertoFin,variante:0},{...manifest,nomi}).cues.find(c=>c.id==='incrocio');
   assert.deepEqual(interoFin.parti.map(p=>[p.phase,p.variant]),[['cronacaPrecedente','fin-65653']]);
   const precedenteFin=partitaFin.cues.find(c=>c.id==='incrocio'),golFin=partitaFin.cues.find(c=>c.dopo===precedenteFin.id);
   assert.equal(precedenteFin.fatto.id,'fin-65653');assert.equal(precedenteFin.fatto.data,'2026-10-03');
   assert.ok(precedenteFin.fatto.fonte.some(url=>url.includes('federnuoto.it/')&&url.includes('65653')));
   assert.deepEqual([precedenteFin.fatto.casa,precedenteFin.fatto.ospite,precedenteFin.fatto.golCasa,precedenteFin.fatto.golOspite],['ORT','DEA',14,12]);
-  assert.ok(precedenteFin.parti.some(p=>p.phase==='stagione'&&p.variant===precedenteFin.fatto.stagione.replace(/[–—]/g,'-')));
+  assert.ok(precedenteFin.parti.some(p=>p.phase==='stagioneBreve'&&p.variant===precedenteFin.fatto.stagione.replace(/[–—]/g,'-')));
   assert.equal(golFin.fatto.idGara,precedenteFin.fatto.id);
   const retiUfficiali=new Map(precedenteFin.fatto.marcatori.filter(m=>m.id).map(m=>[m.squadra+':'+m.id,m.gol]));
   assert.deepEqual(['ORT:euro2026_GEO_11','ORT:club-ORT-16','DEA:p_4fd0e5ad402bf04b'].map(id=>retiUfficiali.get(id)),[5,5,3]);
@@ -353,10 +465,11 @@ try {
   }, {piano,storico:voceVera,precedenteFin,golFin,interoFin});
   assert.equal(esito.daDisco, true); assert.equal(esito.richiesteOffline, 0);
   assert.equal(esito.completa, true, 'Referto incompleto: ' + JSON.stringify(esito.tabellino));
-  assert.deepEqual(esito.tabellino,[idParigi],'La clip storica di Italia–Ungheria deve essere decodificata e riprodotta fino alla fine');
+  assert.equal(voceVera.parti.length,2,'Il dialogo usa domanda e risposta incise');
+  assert.deepEqual(esito.tabellino,voceVera.parti.map(p=>p.id),'Domanda di Algieba e risposta di Orus riprodotte sino alla fine, in ordine');
   assert.deepEqual(esito.audioIntero,interoFin.parti.map(p=>p.id),'Intero referto FIN ascoltato dalla registrazione dedicata');
   assert.deepEqual(esito.attivate,[precedenteFin.id,golFin.id]);
-  assert.deepEqual(esito.audioFin,[...precedenteFin.parti,...golFin.parti].map(p=>p.id),'Squadre, stagione, punteggio, nome e reti del marcatore realmente avviati in ordine sul canale audio');
+  assert.deepEqual(esito.audioFin,[...precedenteFin.parti,...golFin.parti].map(p=>p.id),'Stagione, vincitore, punteggio, nome e reti del marcatore realmente avviati in ordine sul canale audio');
   assert.deepEqual(esito.chiamate, ['saluto', 'incontro']);
   assert.equal(esito.attiva.activeSources, 1); assert.equal(esito.attiva.volume, .55);
   assert.equal(esito.pausa.activeSources, 0); assert.equal(esito.fine.activeSources, 0);
@@ -364,6 +477,7 @@ try {
   assert.ok(esito.fine.peakReservedDecodedBytes <= 24 * 1024 * 1024);
   // Il cronometro, i cambi d’inquadratura e tutte le altre battute restano attivi.
   // Misuriamo il segnale prima dell’uscita Web Audio per distinguere una clip muta.
+  const durataRispostaSukno = intervistaSukno.parti.find(p => p.id === idIntervista).duration;
   const intervistaUdita = await page.evaluate(async ({ piano, id, durata }) => {
     const [{ createCommentaryAudio }, { creaVociPregara }, { momentoPregara }] = await Promise.all([
       import('/src/telecronaca/audio.js'), import('/src/telecronaca/voci-pregara.js'), import('/src/pregara-tempi.js'),
@@ -403,9 +517,9 @@ try {
       }
       return { motivo, durata: fine - inizio, fasi: [...fasi], emesse, vocePrimaMeta, voceUltimoQuarto };
     } finally { regia.chiudi(); audio.dispose(); analisi.disconnect(); await ctx.close(); }
-  }, { piano: garaMalta, id: idIntervista, durata: intervistaSukno.durata });
+  }, { piano: garaMalta, id: idIntervista, durata: durataRispostaSukno });
   assert.equal(intervistaUdita.motivo, 'ended', JSON.stringify(intervistaUdita));
-  assert.ok(intervistaUdita.durata >= intervistaSukno.durata - .3);
+  assert.ok(intervistaUdita.durata >= durataRispostaSukno - .3);
   assert.ok(intervistaUdita.vocePrimaMeta && intervistaUdita.voceUltimoQuarto, 'Voce udibile nella prima metà e nell’ultimo quarto');
   assert.ok(intervistaUdita.fasi.length > 1, 'La telecronaca attraversa il cambio di camera');
   assert.equal(intervistaUdita.emesse[0], 'saluto');

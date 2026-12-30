@@ -1,0 +1,22 @@
+{
+  "nuoviMP3": 4581,
+  "nuoviRacconti": 2208,
+  "registrazioniIntroduzione": 2308,
+  "altriRaccordi": 65,
+  "ore": 7.57,
+  "bytes": 220613618,
+  "testiDiversi": 4581,
+  "lettureDistintePerVoce": 4581,
+  "coppie": 297,
+  "squadre": 52,
+  "identitaConNome": 610,
+  "primoRacconto": 315,
+  "compiti": {
+    "cronaca": 2070,
+    "intervista": 138
+  },
+  "fontiDistinte": 1011,
+  "nuoviEpisodiConIntervista": 138,
+  "gareConData": 759,
+  "audioStorieTotali": 3768
+}
