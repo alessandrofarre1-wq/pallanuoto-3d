@@ -1,3 +1,8 @@
+## v2.71 — Il fisico non dipende più soprattutto dal ruolo
+
+- Prima ogni centroboa era massiccio e ogni esterno asciutto, con il peso che spostava poco. Ale, con la foto di Kásás: «non è il fisico di un centro boa». Ora comandano altezza e peso (`FISICO` in `src/aspetto.js`); il ruolo sposta poco e serve soprattutto quando il peso non si conosce.
+- v2.63: 3 cm in più per spalla uguali per tutti. Ora sono la misura del giocatore medio; da 1,6 a 3,8 cm secondo la corporatura (`SPALLE_ATLETA`).
+
 ## v2.70 — La testa all’80% era troppo piccola
 
 - v2.63: testa all’80% del modello. Ale: «non sembra che abbia le braccia troppo grosse e la testa troppo piccola?». Ora 85% (`PROPORZIONI`) e braccia più sottili (`BRACCIO_ATLETA`).

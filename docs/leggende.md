@@ -18,6 +18,8 @@ Giammario Dore e Alessandro Loi figurano tra le alternative del ciclo associate 
 
 ## Valutazioni e limiti dei dati
 
+Altezza e peso (v2.71) danno il fisico in vasca. Kásás 200 cm e 94 kg (Olympedia), Figlioli 192 cm e 97 kg (CONI). Per gli altri, finché manca una fonte, valgono quelli generati per ruolo.
+
 Ogni giocatore ha un livello individuale stimato per la stagione rappresentata. Il motore applica gli stessi pesi di ruolo e la stessa scala 40–99 usati per i club. I portieri ricevono riflessi, posizione e uscita, i centroboa forza e potenza, i giocatori perimetrali qualità di tiro, passaggio e visione. Alcuni profili ricevono scostamenti espliciti, come la precisione di Mattesini. Il valore della scheda dipende dai pesi del suo ruolo. Le valutazioni sono parametri di bilanciamento e possono essere riviste in seguito alle partite di prova.
 
 I tabellini europei pubblicano soprattutto nomi e reti. Nel gioco i numeri delle quattro vincitrici sono indicati come stimati. La distribuzione nelle posizioni 1–5, le alternative di ruolo e la mano impostata quando manca una fonte sono assegnazioni di gioco. Per Cagliari si usano i numeri e i ruoli indicati nella consegna. L’aspetto degli atleti utilizza i profili procedurali esistenti.
