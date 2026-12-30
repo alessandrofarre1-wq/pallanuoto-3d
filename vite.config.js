@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, mergeConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -54,12 +54,13 @@ function risorseHome() {
 }
 
 // base relativa: il gioco funziona sia su GitHub Pages (sottocartella) sia aperto da qualunque altro indirizzo
-export default defineConfig({
+const configurazione = defineConfig({
   base: './',
-  plugins: [risorseHome()],
   define: {
     __VERSIONE__: JSON.stringify(etichetta),
     'import.meta.env.VITE_EDIZIONE_FILM': JSON.stringify(edizioneFilm),
   },
   build: { outDir: 'dist', rollupOptions: { input: { index: 'index.html', tv: 'tv.html' } }, chunkSizeWarningLimit: 6000 },
 });
+
+export default mergeConfig(configurazione, { plugins: [risorseHome()] });
