@@ -323,7 +323,7 @@ function davantiAlPetto(v,lato,V,quanto,incrocia=0){
   if(v.z*lato<-V.mezzo)v.z+=(-V.mezzo*lato-v.z)*quanto*(1-incrocia*ease((v.y-V.palombella.quota+.15)/.15));
   const largo=1-ease((v.z*lato-.2)/.2),sotto=1-ease((v.y-.75)/.2),x=V.avanti*largo*sotto;if(largo*sotto>0&&v.x<x)v.x+=(x-v.x)*quanto;
 }
-function allungaBraccio(R,C,s,lato,peso,tuffo,corpo){
+function allungaBraccio(R,C,s,lato,peso,tuffo,corpo,gomiti=peso){
   const V=PORTIERE_VIDEO,x=lato===1?'D':'S',O=C.ossa,brac=O['brac'+x],avam=O['avam'+x],mano=O['mano'+x],presa=C.prese[x],medio=s.nocche[lato===1?0:1];
   if(!presa)return;
   if(peso>.001){
@@ -343,12 +343,13 @@ function allungaBraccio(R,C,s,lato,peso,tuffo,corpo){
     // la mano segue l'avambraccio: il palmo si sposta con lei, pochi passi bastano per arrivare sul punto
     for(let giro=0;giro<4;giro++){
       presa.getWorldPosition(presaV);mano.getWorldPosition(polso);d.copy(meta).sub(presaV).add(polso);
-      giraBraccio(brac,avam,mano,miraV.copy(d),s.nodi[BRACCIO[x]].riposo,O['brac'+(lato===1?'S':'D')],peso);raddrizzaPolso(avam,mano,medio,V.polso);
+      giraBraccio(brac,avam,mano,miraV.copy(d),s.nodi[BRACCIO[x]].riposo,O['brac'+(lato===1?'S':'D')],gomiti);raddrizzaPolso(avam,mano,medio,V.polso);
     }
   }else raddrizzaPolso(avam,mano,medio,V.polso);
 }
-// v2.31: porta un palmo su un punto (mondo) con lo stesso braccio della parata, gomito in basso e polso dritto (due-mani-vista.js)
-export function portaPalmo(R,lato,punto,peso){ const C=R.corpo,s=C?.portiereVideo;if(!s)return;meta.copy(punto);allungaBraccio(R,C,s,lato,peso,0,false); }
+// v2.31: porta un palmo su un punto (mondo) con lo stesso braccio della parata, gomito in basso e polso dritto (due-mani-vista.js); gomiti (v2.62): quanto il gomito
+// va in basso, 0 = resta dalla parte dov'è
+export function portaPalmo(R,lato,punto,peso,gomiti=peso){ const C=R.corpo,s=C?.portiereVideo;if(!s)return;meta.copy(punto);allungaBraccio(R,C,s,lato,peso,0,false,gomiti); }
 // Dita: unite e distese quando la mano rema, aperte e distese nella mano che va sulla palla (come nel video, da 28,6 s).
 // fotogramma da cui la mano che va sulla palla si apre
 const APRE_DITA={tuffo:9,alta:6,due:10,bassa:9,palombella:13,attesa:6};

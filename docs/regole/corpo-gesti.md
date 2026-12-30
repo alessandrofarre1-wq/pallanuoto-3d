@@ -389,6 +389,9 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Scivolamento lungo (v2.61, clip `lunga`, `PORTIERE_VIDEO.lunga`, `s.clipScivola`, prova `npm run portiere-scivola`), dai video con l’uomo in meno: parte quando gli mancano almeno 0,95 m (`strada`), anche a
   scivolata corta già cominciata, perché durante un passaggio capisce dopo un attimo dove arriverà la palla. Entra dalla spinta (`da`), resta disteso finché non sta per arrivare (`steso`, `frena`), poi raccoglie le
   ginocchia e torna dritto 1,3 volte più svelto del video (`torna`). La testa resta dritta. Un tiro lo interrompe e parte la parata. Sotto quella distanza resta la scivolata corta.
+  Presa con una mano (v2.62, `UNA` in `grafica/due-mani-vista.js`, prova `npm run presa-acqua`), dal video in cui il polso blocca la palla: la mano che ha preso la porta giù in acqua in 0,3 s (`giu`), passando
+  davanti e non sul viso (`arco`), poi verso il centro (`centra`), dove arriva l’altra mano (`altra`). Le braccia partono dalla posa della parata (`braccia`, `gomiti`). Se il braccio ha attraversato il corpo la palla
+  scende diretta al centro (`incrocia`). La presa a due mani resta quella della v2.31.
 - Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
   - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
     (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.
