@@ -12,6 +12,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 ## Versioni dopo il riordino
 
 - [v2.75 — Il linguaggio della telecronaca](versioni/v275-voce-in-vasca.md).
+- [v2.74 — Il rigore come nei video e la palla che parte dritta](versioni/v274-rigore-video.md).
 - [v2.73 — I duelli da seguire in prepartita](versioni/v273-duelli-prepartita.md).
 - [v2.72 — Difesa schierata più chiara](versioni/v272-difesa-chiara.md).
 - [v2.71 — Ognuno il suo fisico](versioni/v271-fisici.md).

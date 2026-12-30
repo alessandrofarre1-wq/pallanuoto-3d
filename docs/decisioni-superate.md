@@ -2,6 +2,16 @@
 
 La redazione precedente teneva in rotazione alcune perifrasi sul palo e sul cambio di possesso. Venticinque di quelle letture passano in archivio. Per la diretta e i replay il gioco seleziona le nuove incisioni sul gesto effettivo. Il prepartita di Brescia–Recco racconta il rigore di Ferrero e l’ultimo attacco del Recco.
 
+## v2.74 — Il rigore si sceglie da fermi e il corpo fa quello del video
+
+- v2.29: tenendo TIRO il braccio saliva subito e la mira valeva solo mentre saliva. Ale: «la scelta della direzione, della potenza e del tempismo deve avvenire in asincrono, altrimenti il rischio è che il giocatore rimanga in alto bloccando il tiro». Ora si mira anche prima, tenendo TIRO si resta in acqua e il movimento parte alzando il dito (`RIGORE_ARCADE.salita`). L'anello è stretto a 0,62 s invece di 0,95, il limite è 0,92 s invece di 1,25.
+- v2.29: l'arbitro fischiava 0,3 s dopo lo schieramento. Ora fischia quando si alza il dito e per il computer quando comincia a tirare.
+- v1.43 e v1.49, solo per il rigore: la mano scorreva sotto la palla e dopo il tiro le spalle non passavano la porta. Ora, come nei video e per richiesta di Ale, la mano sta sempre sopra la palla, le spalle chiudono il tiro (circa 75° oltre la porta) e il polso si chiude. `npm run tiro-avanti` tiene per il rigore i limiti del video; per gli altri tiri non cambia niente.
+- v2.36: la mano vuota aveva un limite di velocità anche a rigore finito. Nel rigore non vale più: teneva il polso aperto.
+- v2.29: chi para leggeva alto o basso dalle spalle mentre il braccio saliva. Ora lo legge prima, dalla palla in acqua: più premuta = alto, più a galla = basso.
+- v0.79: la palla disegnata si univa a quella vera in 0,08 s dopo il rilascio. Ora lungo il volo (`USCITA_PALLA`).
+- Prove aggiornate ai tempi nuovi: `rigore`, `rigore-arcade`, `rigore-gesto`, `rigori-finali`, `tiro-avanti`, `contatto-portiere`, `ritocchi`. In `rigore-arcade` i tiri centrali sono 40 (prima 16) sempre dallo stesso seme: a due mani circa 95 volte su 100 prima e dopo, con 16 capitava che lo fossero tutti.
+
 ## v2.73 — Il racconto di prepartita in una presa continua
 
 - La v2.69 alternava due registrazioni per ogni domanda e risposta. Nelle presentazioni poteva leggere anche più precedenti e comporre il punteggio da singoli frammenti. Ora i cronisti seguono un solo episodio con un’incisione continua. I numeri degli altri confronti passano nei cartelli e la redazione conserva i precedenti originali.

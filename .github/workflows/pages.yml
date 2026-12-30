@@ -276,6 +276,7 @@ jobs:
       - run: npm run rigore -- --no-build
       - run: npm run rigore-arcade -- --no-build
       - run: npm run rigore-gesto
+      - run: npm run rigore-video
       - run: npm run due-mani
       - run: npm run parate-video
       - run: npm run portiere-scivola

@@ -85,7 +85,7 @@ function prepara(dir,{z=0,y=.65,dist=6.5,vel=13,anticipo=null,avanza=.7,semeTiro
     Object.assign(inp,{x:0,z:0,schermoX:0,schermoY:0,shoot:false});Object.assign(prev,inp);
     assert.ok(rigoreArcade(p));
     // v2.29: la palla parte a fine movimento, con le gambe del portiere al massimo (prima la spinta era sempre uguale)
-    Object.assign(G.arcade,{mira:{y,z:miraZ*dir},inizio:true,tenuto:RIGORE_ARCADE.culmine+RIGORE_ARCADE.coda,via:RIGORE_ARCADE.culmine});
+    Object.assign(G.arcade,{mira:{y,z:miraZ*dir},inizio:true,tenuto:RIGORE_ARCADE.culmine+RIGORE_ARCADE.salita,via:RIGORE_ARCADE.culmine});
     if(anticipo>0){
       // Sonda fisica del portiere CPU che può anticipare: la partenza in
       // ricaduta usa il medesimo gesto, indipendentemente dai comandi umani.

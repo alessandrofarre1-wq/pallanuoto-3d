@@ -21,14 +21,14 @@ Dopo due campioni visibili il portiere stima dove e quando incontrerà il pallon
 
 Se ha già accorciato l'angolo e vede che il pallone scenderà a portata, può prendere una spinta ulteriore verso il tiratore fino a 68 cm, secondo il tempo disponibile. Il contatto prima dello schizzo richiede che mano e pallone si incontrino davvero. Altrimenti la fisica dell'acqua decide il rimbalzo e inizia la lettura del nuovo volo. Dopo la raccolta la palla può ripartire dalla mano in aria. Per registrare un nuovo schizzo occorrono un nuovo contatto con l’acqua e la successiva risalita. Per un portiere impegnato su una palombella rimane possibile una conclusione alle sue spalle.
 
-### Rigori dai cinque metri (v2.29, `RIGORE_ARCADE`)
+### Rigori dai cinque metri (v2.29, tempi della v2.74, `RIGORE_ARCADE`)
 
 La camera guarda la porta da dietro il tiratore in entrambi i ruoli e dopo l'esito resta lì 0,6 s. Il portiere controllato dal giocatore aspetta sulla linea a mani basse.
 
 - **Cerchio**: raggio da 31 cm a 20-23,5 (`cerchioMinimo`, più largo con più Posizione); si sposta a 2,2-4,6 m/s secondo i Riflessi. Se la palla passa dentro il cerchio la mano si corregge verso la palla, fuori va dove si era scelto.
 - **Gambe**: la spinta cresce dal fischio; il verde comincia 0,26 s prima che la palla lasci la mano e dura 0,16-0,38 s secondo Forza, Resistenza e fiato (`elevazione`); poi in 0,3 s il portiere ricade. Il corpo sale e scende davvero.
 - **Slancio**: dato presto arriva poco lontano e in basso con il braccio lento (salva tiri piazzati e palombelle), nel verde arriva all'incrocio con il braccio più veloce, nel calo parte in ritardo e con le braccia più basse. Senza conferma parte al distacco della palla, senza la spinta in più del verde.
-- **Lettura**: chi tira gira il busto verso il palo lontano (tanto = incrocio, poco = primo palo) fra 0,4 e 0,75 s dal via; le spalle dicono anche alto o basso. Il tiratore del computer sceglie prima di sapere cosa fa chi para: angolo alto, filo d'acqua, piazzato o palombella.
+- **Lettura**: chi tira gira il busto verso il palo lontano (tanto = incrocio, poco = primo palo) da 0,8 a 0,45 s prima che la palla parta, con la palla ancora in acqua; palla più premuta = tiro alto, più a galla = tiro basso. Il tiratore del computer sceglie prima di sapere cosa fa chi para: angolo alto, filo d'acqua, piazzato o palombella.
 - **Portiere del computer**: intuisce lato e altezza dalle stesse cose, 35-50% e 50-60% secondo i Riflessi, a volte resta al centro.
 
 Un tuffo angolato si esegue a una mano. A due mani nel rigore: slancio nel verde con il cerchio non oltre 70 cm dal corpo (`DUE_MANI.rigore`). Una respinta può restare in gioco. Prove: `npm run rigore-arcade`, `npm run rigore-gesto`.

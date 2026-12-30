@@ -273,11 +273,13 @@ export function applicaEsultanzaRegistrata(R,p,T,J,esulta,dt){
     n.osso.parent.getWorldQuaternion(qp).invert();qa.copy(n.obiettivo).premultiply(qp).normalize();n.osso.quaternion.slerp(qa,peso);
   }
   // spalle dove le mette il gioco, più la salita della clip in proporzione al busto; il bacino non sale oltre E.bacino
-  const O=C.ossa,pv=O.bacino.position;pv.set(0,0,0);
+  const O=C.ossa,pv=O.bacino.position,dopoRigore=T.gestoRigore?pv.toArray():null;pv.set(0,0,0);
   O.bracD.getWorldPosition(a);O.bracS.getWorldPosition(b);a.add(b).multiplyScalar(.5);C.radice.worldToLocal(a);
   pv.set(-(J.sL[2]+J.sR[2])/2/C.scala-a.x,((J.sL[1]+J.sR[1])/2+su)/C.scala-a.y,(J.sL[0]+J.sR[0])/2/C.scala-a.z);
   O.bacino.getWorldPosition(a);
   if(a.y>E.bacino){a.y=E.bacino;O.bacino.parent.worldToLocal(a);pv.copy(a);}
+  // v2.74: chi ha appena segnato un rigore sta ancora chiudendo il gesto (rigore-vista.js): il bacino ci arriva per gradi, come il resto
+  if(dopoRigore)pv.lerp(a.fromArray(dopoRigore),1-peso);
   for(const [thigh,knee,foot,toe,fq,tq]of [[O.cosciaD,O.gambaD,O.piedeD,O.puntaD,s.footD,s.toeD],[O.cosciaS,O.gambaS,O.piedeS,O.puntaS,s.footS,s.toeS]]){
     foot.getWorldQuaternion(fq);toe.getWorldQuaternion(tq);
     const c1=abbassaEstremo(thigh,knee,E.ginocchio),c2=abbassaEstremo(knee,foot,E.piede);
