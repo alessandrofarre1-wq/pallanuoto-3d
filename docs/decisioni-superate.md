@@ -4,6 +4,10 @@
 - La parete della vasca arrivava a 0,30 m, nello stesso posto del frontale della cimasa (da 0,23 a 0,33): le due superfici lampeggiavano. Ale: «l'acqua vicino al bordo che sfarfalla». Ora la parete finisce a 0,23 (`CIMA_PARETE`), anche in partita.
 - Nel riscaldamento in acqua le braccia dei figuranti seguivano la posa chiesta fotogramma per fotogramma, con un salto a ogni cambio di gesto. Ora passano dalla molla della partita (`lisciaArti`).
 
+## v2.75 — Le chiamate su passaggio, recupero e tiro
+
+La redazione precedente teneva in rotazione alcune perifrasi sul tiro, sul palo e sul cambio di possesso. Trentuno di quelle letture passano in archivio. Per la diretta e i replay il gioco seleziona le nuove incisioni sul gesto effettivo. Il prepartita di Brescia–Recco racconta il rigore di Ferrero e l’ultimo attacco del Recco.
+
 ## v2.74 — Il rigore si sceglie da fermi e il corpo fa quello del video
 
 - v2.29: tenendo TIRO il braccio saliva subito e la mira valeva solo mentre saliva. Ale: «la scelta della direzione, della potenza e del tempismo deve avvenire in asincrono, altrimenti il rischio è che il giocatore rimanga in alto bloccando il tiro». Ora si mira anche prima, tenendo TIRO si resta in acqua e il movimento parte alzando il dito (`RIGORE_ARCADE.salita`). L'anello è stretto a 0,62 s invece di 0,95, il limite è 0,92 s invece di 1,25.
