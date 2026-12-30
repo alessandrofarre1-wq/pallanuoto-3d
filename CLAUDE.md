@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.69](docs/versioni/v269-dialogo-prepartita.md) le due voci del prepartita dialogano su interviste e precedenti documentati delle avversarie. Sono incisi 2.208 racconti nuovi, 2.308 interventi di apertura e 65 raccordi. Durante il gioco la regia può richiamare una prestazione passata del portatore nel confronto con l’avversaria in acqua. Nei [quattro ascolti dal mixer](docs/verifiche/v269/README.md) ci sono tre prepartita e il racconto di Burić in Pro Recco–Telimar. La prova del dialogo dal menu è in `tests/pregara-dialogo-partita.mjs`.
+
 Nella [v2.68](docs/versioni/v268-mercato.md) ogni giocatore di A1 ha un valore in euro: la curva di base viene da undici cifre vere (stipendi e trasferimenti), poi contano età, voti, gol o parate, presenze, nazionale, titoli, mano, contratto e infortuni. D’estate in carriera si resta, si rinnova o si accetta l’offerta di un’altra squadra di A1, con posto, anni, stipendio e quanto paga il club nuovo; a stagione iniziata non si cambia (regola FIN). Pesi e budget intermedi sono stime (`valore.js`, `mercato.js`, `CIFRE_VERE`, `offerteMercato` e `firma` in `carriera.js`, `npm run mercato`).
 
 Nella [v2.67](docs/versioni/v267-home-durante-il-film.md) la home prepara tornei salvati e trofei mentre passa il film. Quando il resto del video è in memoria anticipa anche il download dei comandi, se la connessione lo permette.

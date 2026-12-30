@@ -11,9 +11,15 @@ export const DEFAULT_CONFIG = Object.freeze({
 });
 
 // Una cesura breve fra registrazioni complete, già dotate delle proprie pause.
+// Ogni domanda di studio identifica la sola registrazione che la completa.
+export function rispostaAllaDomanda(clip) {
+  if (clip?.phase === 'dossier' && clip.variant === 'domanda') return clip.scheda;
+  if (clip?.phase === 'domandaArchivio') return clip.variant;
+}
 export function pausaFraIncisioni(prima, dopo) {
   // Il cognome e il gesto si legano. Due periodi compiuti, soprattutto
   // nell'analisi di un replay, si distinguono con un respiro più ampio.
+  if (rispostaAllaDomanda(prima)) return 250;
   if (prima.phase === 'punteggio' && dopo.phase === 'punteggio') return 55;
   if (prima.kind === 'player_name' || dopo.kind === 'player_name') return 65;
   return prima.speaker === 'analyst' ? 220 : 145;

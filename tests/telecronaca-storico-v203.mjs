@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { catalogoPartita, chiaveRosa } from '../src/telecronaca/catalogo-partita.js';
 import { FREQUENZE, REGIA } from '../src/telecronaca/avvio.js';
+import { rispostaAllaDomanda } from '../src/telecronaca/regia.js';
 import { snapshotMatch } from '../src/telecronaca/contesto.js';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
 import { creaProposteStoriche, EVENTO_STORICO, finestraStoricaValida, memoriaEpisodi, preferenzaStorica, schedaStoricaAmmessa } from '../src/telecronaca/storico.js';
@@ -29,6 +30,18 @@ const attivo = trova(personale);
 const disponibili = new Map(audioStorico.clips.map(c => [c.phraseId, c]));
 assert.equal(disponibili.size, audioStorico.clips.length);
 assert.equal(disponibili.size, schedeStoriche.schede.length);
+const domande = new Map();
+for (const clip of json('src/telecronaca/dati/audio-pregara.json').clips) {
+  const id = rispostaAllaDomanda(clip);
+  if (!id) continue;
+  assert.ok(disponibili.has(id), 'La risposta alla domanda deve essere incisa: ' + clip.id);
+  assert.equal(clip.speaker, 'play_by_play', clip.id);
+  assert.equal(clip.voice, 'Algieba', clip.id);
+  const bytes = read('public/' + clip.url.replace(/^\.?\//, ''));
+  assert.equal(bytes.length, clip.bytes, clip.id);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), clip.sha256, clip.id);
+  domande.set(id,clip);
+}
 const oggi = new Date().toISOString().slice(0, 10);
 for (const s of schedeStoriche.schede) {
   const clip = disponibili.get(s.id);
@@ -38,6 +51,15 @@ for (const s of schedeStoriche.schede) {
   assert.equal(new Date(s.data + 'T00:00:00Z').toISOString().slice(0, 10), s.data); assert.ok(s.data <= oggi);
   const bytes = read('public/' + clip.url.replace(/^\.?\//, ''));
   assert.equal(bytes.length, clip.bytes); assert.equal(createHash('sha256').update(bytes).digest('hex'), clip.sha256);
+  if (s.soloInDialogo) assert.ok(domande.has(s.id), 'Risposta senza domanda registrata: ' + s.id);
+  if (s.riscontroTiri) {
+    const { categoria, squadre } = s.riscontroTiri;
+    assert.ok(['superiorità','contropiede','centro','entrata','sei metri','rigore'].includes(categoria),s.id);
+    assert.deepEqual(Object.keys(squadre).sort(),[...s.squadre].sort(),s.id);
+    for (const { gol, tiri, golTotali } of Object.values(squadre)) {
+      assert.ok([gol,tiri,golTotali].every(Number.isSafeInteger) && gol >= 0 && gol <= tiri && gol <= golTotali,s.id);
+    }
+  }
   if (s.giocatore) {
     const [codice, id] = s.giocatore.split(':'); assert.ok(s.squadre.includes(codice));
     const lista = s.ambito === 'leggenda' ? leggende.find(l => l.codice === codice)?.giocatori
@@ -72,6 +94,15 @@ for (const s of redazione) {
     const dato = tabella.find(p => p.id === r.giocatore && p.squadra === r.squadra);
     assert.equal(dato[r.campo],r.numero,s.id);
     if (r.campo === 'parate') assert.equal(dato.tiriInPorta,r.tiriInPorta,s.id);
+  }
+  if (s.riscontroIndividuale) {
+    const prova = s.riscontroIndividuale;
+    assert.equal(s.giocatore, prova.squadra + ':' + prova.giocatore, s.id);
+    assert.ok(prova.nomeReferto && prova.ruolo && s.fonti.includes(prova.fonte), s.id);
+    assert.ok(Object.values(prova.statistiche).every(v => Number.isSafeInteger(v) && v >= 0), s.id);
+    if (prova.tipo === 'tiri') assert.ok(prova.statistiche.segnati <= prova.statistiche.tiri, s.id);
+    if (prova.tipo === 'parate') assert.ok(prova.statistiche.parate <= prova.statistiche.inPorta, s.id);
+    if (prova.tipo === 'rigore') assert.ok(prova.statistiche.quarto >= 1 && prova.statistiche.quarto <= 4, s.id);
   }
   if (s.genere === 'intervista') {
     assert.ok(s.intervista.persona && s.intervista.ruolo,s.id);

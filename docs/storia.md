@@ -11,6 +11,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.69 — Il dialogo sul precedente della partita](versioni/v269-dialogo-prepartita.md).
 - [v2.68 — Carriera: valore dei giocatori e mercato in Serie A1](versioni/v268-mercato.md).
 - [v2.67 — La home si prepara durante il film](versioni/v267-home-durante-il-film.md).
 - [v2.66 — Carriera: convocazioni e infortuni](versioni/v266-convocazioni-infortuni.md).

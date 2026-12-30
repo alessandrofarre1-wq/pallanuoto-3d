@@ -56,6 +56,26 @@ function risorseHome() {
 // base relativa: il gioco funziona sia su GitHub Pages (sottocartella) sia aperto da qualunque altro indirizzo
 const configurazione = defineConfig({
   base: './',
+  plugins: [{
+    name: 'cataloghi-voce-per-la-partita',
+    enforce: 'pre',
+    // La redazione conserva referti e ricevute fal.ai nei JSON sorgente. Al
+    // telefono servono solo i dati della regia, gli URL e le impronte dei file.
+    transform: {
+      filter: { id: /\/telecronaca\/dati\/(?:audio-pregara|audio-storico|schede-storiche)\.json$/ },
+      handler(testo, id) {
+        const dati = JSON.parse(testo);
+        if (id.endsWith('/schede-storiche.json')) {
+          for (const scheda of dati.schede) {
+            for (const campo of ['titoliFonti','intervista','riscontro','riscontroTiri','riscontroIndividuale']) delete scheda[campo];
+          }
+        } else {
+          for (const clip of dati.clips) delete clip.source;
+        }
+        return {code:JSON.stringify(dati),map:null};
+      },
+    },
+  }],
   define: {
     __VERSIONE__: JSON.stringify(etichetta),
     'import.meta.env.VITE_EDIZIONE_FILM': JSON.stringify(edizioneFilm),

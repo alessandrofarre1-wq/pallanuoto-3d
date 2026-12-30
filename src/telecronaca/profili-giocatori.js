@@ -40,7 +40,7 @@ export function lettureProfili({ teams, competizione, al, nomi, prendi, giaRacco
         if (!aggregati.length) continue;
         const edizione = prendi('edizione', profilo.competizione + '-' + profilo.stagione);
         const quando = edizione ? [edizione] : [prendi('competizione', profilo.competizione),
-          prendi('stagione', profilo.stagione.replace(/[–—]/g, '-'))];
+          prendi('stagioneBreve', profilo.stagione.replace(/[–—]/g, '-'))];
         if (quando.some(c => !c)) continue;
         for (const { campo, totale, gare, referti } of aggregati) {
           const variante = campo + '-' + gare;

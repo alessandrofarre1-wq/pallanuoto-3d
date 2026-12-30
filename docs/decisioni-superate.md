@@ -1,3 +1,7 @@
+## v2.69 — I precedenti nel prepartita
+
+Prima, per due risultati del calendario si sentivano fino a quattro letture dei nomi e tornava lo stesso annuncio della stagione. Ora i cronisti presentano le squadre in apertura e possono conversare su un singolo episodio della sfida. Chi ascolta un punteggio sente prima chi ha vinto.
+
 ## v2.68 — Il club si sceglie fra le offerte
 
 - v1.48: a fine stagione si sceglieva un club qualsiasi dei 14 da un elenco. Ora si resta, si rinnova o si firma con chi ha fatto un’offerta (`offerteMercato`, `firma`).
