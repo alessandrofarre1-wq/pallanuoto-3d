@@ -80,7 +80,8 @@ export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, 
 // di prima non lo fa alzare e abbassare); alza, resta, abbassa: per alzare il braccio, quanto resta alto dopo che la palla se n'è andata, per riabbassarlo;
 // fase: di quanto il giro di gambe è avanti rispetto a quello di chi sta dritto, dallo stesso lato e a specchio; cambia: da quanto il braccio giusto deve essere
 // l'altro prima di cambiarlo (come passa dall'altra parte: LINEA_VIDEO); velocita e gira: rad/s con cui un corpo disteso si volta e di quanto può restare girato
-// rispetto al gioco (rad), da fermo e quando è già a nuoto; nuota: assetto oltre cui nuota (chi è disteso si sposta così com'è finché non parte davvero); esce: per lasciare la posa; sporge:
+// rispetto al gioco (rad), da fermo e quando è già a nuoto; nuota: assetto oltre cui nuota (chi è disteso si sposta così com'è finché non parte davvero); esce: per lasciare la posa;
+// sfuma (v2.72): per lasciarla quando chi marcava il centroboa smette mentre nuota; piede (v2.72): quota più alta di un piede disteso (m dal pelo dell'acqua); sporge:
 // quanto le spalle stanno indietro (avversario troppo vicino) o avanti perché la mano arrivi (m); svelto: prontezza (1/s); braccio: quanto arriva lontano la
 // mano dalle spalle (m); spalla: quanto sta il polso dalla spalla dell'avversario (m);
 // palmo: quanto il suo braccio sta da quelli dell'avversario, che remano davanti (m), e basso: quanto può salire la mano per farlo (m sull'acqua);
@@ -89,7 +90,7 @@ export const MARCA_VIDEO=Object.freeze({ vicino:[1.5,1.9], arretra:1, gira:1.1, 
 // punto fra le spalle sale rispetto al petto, e tenendolo fermo scendeva tutto il resto) e di quanto si alza il busto (rad), così gambe e piedi restano alla loro quota;
 // piuSu (v2.63): metri in più per chi è disteso, qualunque sia il braccio alto: con le spalle più larghe la testa stava un centimetro più bassa;
 // dorso: secondi per distendersi in avanti quando si parte dal dorso (il busto gira di quasi 80 gradi).
-export const PRESSA_VIDEO=Object.freeze({ scende:0.55, sale:0.28, lascia:0.6, attesa:0.3, alza:0.32, resta:0.25, abbassa:0.4, fase:[0.37,0.92], cambia:0.4, velocita:3.2, gira:[1.9,1], nuota:0.8, esce:0.32, sporge:[-0.25,0.3], svelto:5, palmo:0.2, basso:0.12, spinto:-0.56, scivola:12, molla:0.08, braccio:0.6, spalla:0.17, dorso:0.45, collo:0.85, solleva:[0.025,0.08], piuSu:0.012 });
+export const PRESSA_VIDEO=Object.freeze({ scende:0.55, sale:0.28, lascia:0.6, attesa:0.3, alza:0.32, resta:0.25, abbassa:0.4, fase:[0.37,0.92], cambia:0.4, velocita:3.2, gira:[1.9,1], nuota:0.8, esce:0.32, sfuma:0.3, piede:-0.12, sporge:[-0.25,0.3], svelto:5, palmo:0.2, basso:0.12, spinto:-0.56, scivola:12, molla:0.08, braccio:0.6, spalla:0.17, dorso:0.45, collo:0.85, solleva:[0.025,0.08], piuSu:0.012 });
 // L'AFFONDO SULLA PALLA (v2.42, terzo video della difesa): chi è disteso e prova a rubarla raccoglie le ginocchia, sale con una gambata a rana e il braccio teso alla palla,
 // ricade in avanti, si raccoglie e torna disteso. entra: secondi per entrare nel movimento; ritmo: quante volte più svelto del video fino a «cade» e poi
 // (nel video dura 2,7 s); riparte: un'altra prova conta solo da questo fotogramma in poi, prima sta ancora ricadendo; fine, esce: a che fotogramma finisce e in quanti si
@@ -480,7 +481,10 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   s.anche=verso(s.anche,corpo?1:0,dt/V.gambe);s.gambe=verso(s.gambe,attivo?1:0,dt/(!attivo&&gesto?V.spinta:V.gambe));
   // v2.43: chi arriva a due mani, o si sta girando dopo il dorso, sta in quella posa anche se nel gioco nuota; quando si distende sull'uomo la posa torna un po' alla volta a dipendere da quanto nuota
   s.anuoto=(s.stato==='duemani'&&duemani||s.stato==='salta'&&salta)&&corpo||s.stato==='marca'&&giraAncora&&s.peso>0?1:verso(s.anuoto,0,dt/DUEMANI_VIDEO.esce);
-  const nuota=Math.max(1-ease((T.oriz||0)/assetto(s.stato)),ease(s.anuoto)),peso=ease(s.peso)*nuota,pesoGambe=ease(s.gambe)*nuota,pesoAnche=ease(s.anche)*nuota;
+  // v2.72: chi marca il centroboa resta disteso anche mentre nuota: quando smette, quella posa se ne va un po' alla volta. Prima spariva in un fotogramma e la testa scendeva di 10-20 cm
+  s.eraCentro=marca?.centro?1:verso(s.eraCentro||0,0,dt/PRESSA_VIDEO.sfuma);
+  const nuota=Math.max(1-ease((T.oriz||0)/assetto(s.stato)),ease(s.anuoto),s.stato==='marca'?ease(s.eraCentro):0);
+  const peso=ease(s.peso)*nuota,pesoGambe=ease(s.gambe)*nuota,pesoAnche=ease(s.anche)*nuota;
   // v2.36: chi si alza dal nuoto per prendere la palla muove le braccia da subito, insieme al corpo che si raddrizza. Prima aspettavano che fosse quasi dritto e
   // poi la mano saliva dall'acqua alla palla in tre o quattro fotogrammi (20-25 m/s)
   s.alzata=verso(s.alzata??assetto(s.stato),s.stato==='prende'||s.stato==='alta'?1:assetto(s.stato),dt/V.entra);
@@ -642,6 +646,8 @@ export function applicaPallaVideo(R,p,T,J,dt,{tiene=false,avanza=0,pompa=1,prote
   O.puntaD?.quaternion.slerp(C.riposo.puntaD,pesoGambe);O.puntaS?.quaternion.slerp(C.riposo.puntaS,pesoGambe);
   R.g.updateWorldMatrix(true,true);
   gambeSotto(R,true);      // v2.14: ginocchia e piedi sotto i limiti del tiro mentre lavorano solo le gambe
+  // v2.72: chi è disteso di lato con le anche a pelo d'acqua e il braccio tutto alto poteva arrivare con un piede a 6 cm: si ferma ai 12 del video
+  if(mov==='marca'&&s.disteso>0)for(const l of ['D','S'])tieniSotto(O['gamba'+l],O['piede'+l],PRESSA_VIDEO.piede+(1-pesoGambe*ease(s.disteso))*.3,0);
   if(pesoAlza)applicaAlza(R,C,L,pesoAlza,campiona);else ricordaAlza(L);
   // chi marca: le mani arrivano sul busto dell'avversario, nel punto più vicino a dove le porta il video
   const lascia=mov==='salta'?1-ease(s.mix):1;      // v2.44: chi salta stacca le mani dall'avversario mentre raccoglie le gambe

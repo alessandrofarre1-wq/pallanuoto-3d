@@ -289,9 +289,10 @@ export const GIRO_VISTA=Object.freeze({ molla:26, esatto:0.3, ampio:1.3, vicino:
 // finiva per fare un giro intero su se stesso, passando di spalle al suo uomo. Il disegno di chi difende sceglie da che parte girare: da fermo vicino al suo uomo non gli dà mai le
 // spalle (passa sempre dal suo lato), e se ha appena fatto mezzo giro da una parte torna indietro da dov'è venuto. Il fronte del gioco resta quello.
 // spalle: di quanto può essere girato rispetto al suo uomo (rad), vicino: entro quanti metri, nuota: assetto oltre cui sta nuotando e guarda dove va; memoria: per quanti secondi conta
-// il giro già fatto: fra le due parti vince quella con cui alla fine si è girato di meno; minimo: sotto questo angolo segue il gioco; cambia: vantaggio della parte già scelta (rad);
-// svelto, disteso, risposta: velocità del giro, come nel gioco (fisica.js).
-export const GIRO_MARCA=Object.freeze({ spalle:1.83, vicino:2.2, nuota:0.5, memoria:2.2, minimo:0.3, cambia:0.35, svelto:7.5, disteso:4.4, risposta:9 });
+// il giro già fatto: fra le due parti vince quella con cui alla fine si è girato di meno (v2.72: contando dal punto più lontano di quei secondi); quasi: oltre questo giro in tutto (rad)
+// chi ha il suo uomo passato alle spalle si volta dall'altra parte, invece di girargli attorno quasi per intero; minimo: sotto questo angolo segue il gioco; cambia: vantaggio della parte già scelta (rad);
+// svelto, disteso, risposta: velocità del giro (v2.72: un po' più del gioco, 8,5 e 12 contro 7,5 e 9, così resta meno tempo di spalle).
+export const GIRO_MARCA=Object.freeze({ spalle:1.83, vicino:2.2, nuota:0.5, memoria:1.74, quasi:5.6, minimo:0.3, cambia:0.35, svelto:8.5, disteso:4, risposta:12 });
 const mezzoGiro=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function fronteMarca(p,s,meta,dt,difende){
   const G=GIRO_MARCA, prima=s.h??meta; let h=meta, passo=0, scelto=false;
@@ -302,12 +303,18 @@ function fronteMarca(p,s,meta,dt,difende){
     scelto=Math.abs(passo)>0.03; s.verso=0;
   }else if(difende&&p.fronteVoluto!=null){
     const o=p.mesh.corpo?.pallaVideo?.uomo, voluto=-p.fronteVoluto, corto=mezzoGiro(voluto-prima), lungo=corto-(corto>0?2:-2)*Math.PI;
+    // v2.72: di quanto si sarà girato in tutto con quel giro, contando dal punto più lontano degli ultimi «memoria» secondi. Prima contava solo la somma, che sfumava
+    let min=s.giro, max=s.giro; for(const [,a] of s.scia){ if(a<min) min=a; if(a>max) max=a; }
+    const intero=x=>x>0?s.giro+x-min:max-s.giro-x;
     if(o&&(p.oriz||0)<G.nuota&&Math.hypot(o.x-p.x,o.z-p.z)<G.vicino){      // angoli rispetto al suo uomo, fra -180 e 180: andare dall'uno all'altro passa sempre dal davanti
       // se il gioco lo vuole di spalle lo segue finché può, poi si ferma lì di fianco
       const uomo=Math.atan2(p.z-o.z,o.x-p.x), q=mezzoGiro(prima-uomo), v=mezzoGiro(voluto-uomo), g=mezzoGiro(meta-uomo), fino=Math.abs(v)>G.spalle, segue=fino&&Math.abs(g)<=G.spalle;
-      passo=(!fino?v:segue?g:(q>0?1:-1)*G.spalle)-q; scelto=Math.abs(passo-(segue?mezzoGiro(meta-prima):corto))>1e-6;
+      passo=(!fino?v:segue?g:(q>0?1:-1)*G.spalle)-q;
+      // v2.72: se l'avversario gli è passato dietro, per averlo sempre davanti farebbe un giro quasi intero: si volta dall'altra parte
+      const altro=passo-Math.sign(passo)*2*Math.PI; if(!fino&&intero(passo)>G.quasi&&intero(altro)<intero(passo)) passo=altro;
+      scelto=Math.abs(passo-(segue?mezzoGiro(meta-prima):corto))>1e-6;
     }else{
-      const costo=x=>Math.max(Math.abs(x),Math.abs(s.giro+x))+(x*(s.verso||0)<0?G.cambia:0);
+      const costo=x=>Math.max(Math.abs(x),intero(x))+(x*(s.verso||0)<0?G.cambia:0);
       passo=Math.abs(corto)>G.minimo&&costo(lungo)<costo(corto)?lungo:corto; scelto=passo!==corto;
     }
     s.verso=Math.abs(corto)>G.minimo?Math.sign(passo):0;
@@ -317,15 +324,15 @@ function fronteMarca(p,s,meta,dt,difende){
     const max=(G.svelto-G.disteso*(p.oriz||0)*clamp(Math.hypot(p.vx,p.vz)/1.4,0,1))*dt;
     h=prima+clamp(passo*Math.min(1,dt*G.risposta),-max,max); s.o=mezzoGiro(h-meta); if(!scelto&&Math.abs(s.o)<0.03){ s.o=0; h=meta; }
   }
-  s.giro=(s.giro+mezzoGiro(h-prima))*Math.exp(-dt/G.memoria); s.h=h; return h;
+  s.giro+=mezzoGiro(h-prima); s.h=h; for(const q of s.scia) q[0]-=dt; while(s.scia.length&&s.scia[0][0]<=0) s.scia.shift(); s.scia.push([G.memoria,s.giro]); return h;
 }
 function giroVista(p,meta,dt,nuovo,esatto,difende){
-  const s=p.giroV||(p.giroV={a:meta,v:0,k:1,m:meta,d:0,o:0,giro:0});
-  if(nuovo||!(dt>0)||dt>0.1){ s.a=s.m=s.h=meta; s.v=0; s.d=s.o=s.giro=0; s.k=esatto?1:0; return meta; }
+  const s=p.giroV||(p.giroV={a:meta,v:0,k:1,m:meta,d:0,o:0,giro:0,scia:[]});
+  if(nuovo||!(dt>0)||dt>0.1){ s.a=s.m=s.h=meta; s.v=0; s.d=s.o=0; s.scia.length=0; s.k=esatto?1:0; return meta; }
   const gira=Math.atan2(Math.sin(meta-s.m),Math.cos(meta-s.m))/dt; s.m=meta;                                            // quanto gira il fronte del gioco adesso
   s.k=clamp(s.k+(esatto?dt/Math.max(1,Math.abs(s.k>0?s.largo||0:mezzoGiro(s.a-meta))/GIRO_VISTA.ampio):-dt)/GIRO_VISTA.esatto,0,1);      // v2.58: chi è girato di molto ci mette di più (mezzo giro in 0,3 s era uno strappo)
   // sul fronte esatto la molla resta attaccata al gioco, con la sua velocità (media di pochi fotogrammi): quando lo lascia riparte da lì, senza gradino
-  if(s.k>=1){ s.a=s.h=meta; s.v+=(gira-s.v)*0.35; s.d=s.o=s.giro=0; return meta; }
+  if(s.k>=1){ s.a=s.h=meta; s.v+=(gira-s.v)*0.35; s.d=s.o=0; s.scia.length=0; return meta; }
   const h=fronteMarca(p,s,meta,dt,difende);
   const w=GIRO_VISTA.molla, e0=Math.atan2(Math.sin(s.a-h),Math.cos(s.a-h)), c=s.v+w*e0, x=Math.exp(-w*dt);      // molla smorzata critica, passo esatto
   s.a=h+(e0+c*dt)*x; s.v=(s.v-c*w*dt)*x;

@@ -47,7 +47,8 @@ try{
           // fotogramma in cui è alzato, non mentre sta ancora salendo
           // v2.41: chi difende disteso ha il braccio alto del video (s.alto, dalla parte s.lato); quello del gioco si conta quando sta dritto.
           // v2.42: nell’affondo sulla palla il braccio va alla palla e poi ricade (tests/affondo-v242.mjs): non si conta
-          for(const [z,k,lato] of [['R',2,'bracD'],['L',3,'bracS']]){const mem=alzate.get(p)||alzate.set(p,{}).get(p),era=mem[z],alto=s.disteso>.5?s.disteso===1&&s.affondo<0&&s.alto===1&&s.mani[k-2]===1&&(z==='L'?1:-1)===s.lato:p.J['h'+z][1]-p.J['s'+z][1]>.3&&s.mani[k-2]===0,n=alto?(era&&era.i===i-1?era.n:0)+1:0;mem[z]={i,n};
+          // v2.72: chi marca il centroboa e gli cambia lato lo fa con il braccio giù, come nei video (duello-video-v198): si conta quando è al suo fianco
+          if(!(C.duello?.peso>0&&C.duello.stato!=='fianco'))for(const [z,k,lato] of [['R',2,'bracD'],['L',3,'bracS']]){const mem=alzate.get(p)||alzate.set(p,{}).get(p),era=mem[z],alto=s.disteso>.5?s.disteso===1&&s.affondo<0&&s.alto===1&&s.mani[k-2]===1&&(z==='L'?1:-1)===s.lato:p.J['h'+z][1]-p.J['s'+z][1]>.3&&s.mani[k-2]===0,n=alto?(era&&era.i===i-1?era.n:0)+1:0;mem[z]={i,n};
             if(n>2){alzati++;if(q[k].y>O[lato].getWorldPosition(new V()).y)su++;}}
           if(m&&!salto&&m.num===p.num&&m.marca&&(p.oriz||0)<.1){const w=q.map((x,k)=>x.distanceTo(m.q[k])*60);piedi.push(Math.max(w[0],w[1]));mani.push(Math.max(w[2],w[3]));}
         }

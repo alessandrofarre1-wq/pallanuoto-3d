@@ -2,6 +2,9 @@
 
 - v1.39: la consegna a chi gioca valeva solo in pressing, un compagno alla volta, e nella zona e nella M «conservano le proprie regole». Ale: il compagno «viene a difendere con me sullo stesso uomo e perde il suo». Ora vale con ogni difesa e i cinque uomini rimasti si ridividono in una volta sola (`difesa-intorno.js`). `npm run pressing-giocatore`: nei casi «zona» e «zona M» la consegna ora è attesa; la catena a tre arriva subito al risultato finale, senza il passaggio intermedio.
 - v1.43: di fianco all’avversario la levetta sceglieva la spalla libera, ma il contatto toglieva il 45% della velocità. Ora a chi gioca ne toglie l’8% mentre riprende la posizione (`RECUPERO_LEVETTA.contatto`).
+- v2.46: chi difende ricordava il giro già fatto come somma che sfumava in 2,2 s, e da vicino passava sempre davanti al suo uomo. Ora conta il giro intero degli ultimi 1,74 s, e se l’uomo gli è passato alle spalle si volta dalla parte corta (`GIRO_MARCA`).
+- v2.65: chi smetteva di marcare il centroboa mentre nuotava lasciava la posa disteso in un fotogramma, con la testa che scendeva di 10-20 cm. Ora in 0,3 s (`PRESSA_VIDEO.sfuma`).
+- v1.94: `npm run marca-video` contava il braccio alto anche mentre il marcatore del centroboa gli cambia lato. Lì il braccio sta giù come nei video (lo prova `duello-video`): ora non si conta.
 - v1.42: le riserve disegnate in panchina arrivavano fino a 149.500 triangoli. Ora fino a 148.700, sotto il massimo storico della scena senza pubblico: con due cambi insieme e tutti nell’inquadratura si passavano i 149.400.
 
 ## v2.71 — Il fisico non dipende più soprattutto dal ruolo

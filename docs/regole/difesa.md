@@ -188,7 +188,8 @@ Ale il 28/12: la giravolta per non perdere la marcatura non è efficace né bell
 Dalla v2.58, mentre il corpo passa al fronte esatto perché la palla è lì vicino, `fronteMarca` gira dalla stessa parte da cui `giroVista` chiude lo scarto (prima uno per parte: quasi un giro intero in ¼ di secondo). Chi è voltato oltre `GIRO_VISTA.ampio` (1,3 rad) ci mette più di 0,3 s, in proporzione.
 
 - **Vicino al suo uomo** (2,2 m, non a nuoto): non gli dà mai le spalle, si ferma al massimo di fianco (105 gradi) e per cambiare lato passa davanti a lui.
-- **Altrove**: ricorda per circa 2 secondi quanto si è già girato e fra le due parti prende quella con cui il giro totale è più piccolo. Tre mezzi giri dalla stessa parte non fanno più un giro intero.
+- **Altrove**: ricorda quanto si è già girato e fra le due parti prende quella con cui il giro totale è più piccolo. Tre mezzi giri dalla stessa parte non fanno più un giro intero. Dalla v2.72 conta tutto il giro degli ultimi 1,74 secondi, dal punto più lontano (prima una somma che sfumava, e ne scappavano).
+- **Se il suo uomo gli passa alle spalle** (v2.72): per averlo sempre davanti gli girava attorno quasi per intero. Oltre `GIRO_MARCA.quasi` si volta dalla parte corta.
 - **Quando non vale**: portiere, chi attacca, il marcatore nel duello al centro, chi esce.
 
 Prova `npm run senza-giravolte` (due partite vere: tempo di spalle, giri interi, nessuno scatto).
