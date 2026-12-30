@@ -13,7 +13,7 @@ Alla sirena il tabellone resta a zero mentre finisce la battuta già in onda. An
 
 All’apertura del canale si preparano le incisioni di tiro, gol, parata e fallo, intervallate dai cognomi delle due formazioni. I titolari precedono la panchina. Per un ricevitore identificato la regia può chiamare il cognome, il gesto o lo spazio. Le letture «compagno» richiedono un destinatario anonimo. Nel commentare un tiro e il suo esito, la seconda battuta cerca un particolare ancora da raccontare. Il gol nominativo e la parata nominativa sono singole incisioni associate all’atleta della rosa e all’esito confermato. L’espulsione, il recupero del possesso e il ritorno alla parità numerica sono tre istanti distinti. La sostituzione di chi ha già tre personali esclude l’annuncio del suo rientro.
 
-Il saluto presenta le due squadre. Per un precedente, la prima voce può chiedere un dettaglio e la seconda risponde sullo stesso episodio. Le risposte scritte per un dialogo richiedono la loro domanda. La regia legge al massimo un risultato composto, indicando chi ha vinto e poi il punteggio a partire dalla vincitrice. Se cita la serie dei rigori, usa i gol segnati nella serie. Gli altri referti restano disponibili nella grafica. La stagione si può richiamare una volta quando serve a collocare il fatto. La prova d’ascolto nelle Opzioni usa un estratto della partita registrato nel browser. [Fonti e minutaggi delle nuove letture](../verifiche/v222/fonti-telecronaca.md).
+La prova d’ascolto nelle Opzioni usa un estratto della partita registrato nel browser. [Fonti e minutaggi delle nuove letture](../verifiche/v222/fonti-telecronaca.md).
 
 ## Racconto dell’azione in diretta
 
@@ -33,7 +33,10 @@ In diretta un racconto storico ha spazio dopo una chiamata se la costruzione rim
 
 ## Presentazione della partita
 
-Nel prepartita il benvenuto introduce le due squadre. Le curiosità di squadra riguardano un loro incontro già disputato. Per le prestazioni personali servono il referto della gara, la stessa identità nella rosa e una voce disponibile. Le più recenti gare giocate in Torneo o Carriera hanno la precedenza. Dal primo settembre della Carriera la cronologia sportiva prosegue con i referti del salvataggio. Per i risultati d’archivio contano sia la data della partita sia quella di pubblicazione, se nota. Un precedente ai rigori mantiene distinti i quattro tempi e la serie. La frase sul marcatore può seguire soltanto un referto ascoltato fino alla fine.
+Il primo intervento saluta gli spettatori. Dopo il saluto si segue un solo episodio che riguarda entrambe le squadre. Prima scelta per un duello fra due convocati, poi un’intervista o una cronaca verificabile. L’ingresso della seconda voce fa parte della stessa incisione fal.ai. Le riprese di scena possono cambiare mentre la voce continua.
+Un referto può motivare un dettaglio concreto, ad esempio un tiro respinto e ripreso dallo stesso giocatore. I cartelli possono mostrare gli altri numeri. Se manca un servizio pertinente, la regia può usare un racconto autonomo sull’incontro. Ogni registrazione di un duello indica i due giocatori, le squadre, la data della partita, la data di pubblicazione e gli articoli consultabili dai Crediti.
+
+La data del salvataggio limita gli incontri e gli articoli utilizzabili in Carriera. Un precedente ai rigori mantiene distinti i quattro tempi e la serie.
 
 I cartelli confrontano la classifica o i gol nei precedenti delle due avversarie e rimangono disponibili a voce spenta. I gol individuali nei referti di una stagione valgono solo per il campione indicato. Se mancano dati utilizzabili la regia presenta le formazioni. La presentazione attraversa gli stacchi di camera e il salto esplicito restituisce la voce alla partita.
 

@@ -6,7 +6,11 @@
 - v2.36: la mano vuota aveva un limite di velocità anche a rigore finito. Nel rigore non vale più: teneva il polso aperto.
 - v2.29: chi para leggeva alto o basso dalle spalle mentre il braccio saliva. Ora lo legge prima, dalla palla in acqua: più premuta = alto, più a galla = basso.
 - v0.79: la palla disegnata si univa a quella vera in 0,08 s dopo il rilascio. Ora lungo il volo (`USCITA_PALLA`).
-- Prove aggiornate ai tempi nuovi: `rigore`, `rigore-arcade`, `rigore-gesto`, `rigori-finali`, `tiro-avanti`, `contatto-portiere`. In `rigore-arcade` i tiri centrali sono 40 (prima 16) sempre dallo stesso seme: a due mani circa 95 volte su 100 prima e dopo, con 16 capitava che lo fossero tutti.
+- Prove aggiornate ai tempi nuovi: `rigore`, `rigore-arcade`, `rigore-gesto`, `rigori-finali`, `tiro-avanti`, `contatto-portiere`, `ritocchi`. In `rigore-arcade` i tiri centrali sono 40 (prima 16) sempre dallo stesso seme: a due mani circa 95 volte su 100 prima e dopo, con 16 capitava che lo fossero tutti.
+
+## v2.73 — Il racconto di prepartita in una presa continua
+
+- La v2.69 alternava due registrazioni per ogni domanda e risposta. Nelle presentazioni poteva leggere anche più precedenti e comporre il punteggio da singoli frammenti. Ora i cronisti seguono un solo episodio con un’incisione continua. I numeri degli altri confronti passano nei cartelli e la redazione conserva i precedenti originali.
 
 ## v2.72 — I compagni si dispongono attorno a chi gioca, con ogni difesa
 

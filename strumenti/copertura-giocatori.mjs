@@ -3,7 +3,8 @@ import { createServer } from 'vite';
 import { rapportoProtagonisti } from './protagonisti.mjs';
 import { creaFrasiNomi } from '../src/telecronaca/nomi.js';
 import { selezionaSchede } from '../src/telecronaca/storico.js';
-import { lettureProfili, profiloGiocatore } from '../src/telecronaca/profili-giocatori.js';
+import { creaScalettaPregara } from '../src/telecronaca/pregara.js';
+import { profiloGiocatore } from '../src/telecronaca/profili-giocatori.js';
 
 const leggi = async nome => JSON.parse(await readFile(new URL('../src/telecronaca/dati/'+nome+'.json',import.meta.url)));
 const [nomi, interpretati, schede, registrazioni, pregara] = await Promise.all(
@@ -19,7 +20,7 @@ async function incisioniPresenti(clips) {
 }
 const [nomiUdibili, storieUdibili, prepartita] = await Promise.all([
   incisioniPresenti([...nomi.clips,...interpretati.clips].filter(c => !c.delivery || c.delivery === 'ricezione')),
-  incisioniPresenti(registrazioni.clips), incisioniPresenti(pregara.clips),
+  incisioniPresenti(registrazioni.clips), incisioniPresenti(pregara.clips.filter(c=>c.phase==='servizio')),
 ]);
 const al = new Date().toISOString().slice(0,10);
 const vite = await createServer({logLevel:'error',server:{middlewareMode:true,hmr:false,watch:null}});
@@ -30,22 +31,32 @@ async function preparaRapporto() {
   const elenco = [...squadre,...club];
   const teams = new Map(elenco.map(s => [s.codice,{codice:s.codice,rosa:tutti(s.codice)}]));
   const attive = new Map();
-  const nuove = new Set(schede.schede.filter(s => s.titoliFonti).map(s => s.id));
-  const coppie = new Set(schede.schede.filter(s=>s.squadre.length===2 && s.squadre.every(c=>teams.has(c)))
+  const nuove = new Set([...schede.schede,...prepartita].filter(s => s.titoliFonti).map(s => s.id));
+  function annota(identity,id) {
+    if (!attive.has(identity)) attive.set(identity,new Set());
+    attive.get(identity).add(id);
+  }
+  const coppie = new Set([...schede.schede,...prepartita].filter(s=>s.squadre.length===2 && s.squadre.every(c=>teams.has(c)))
     .map(s => [...s.squadre].sort().join('/')));
   for (const coppia of coppie) {
+    const avversarie = coppia.split('/').map(c=>teams.get(c));
     const {storiche} = selezionaSchede({schedeStoriche:schede,audioStorico:{clips:storieUdibili},
       nazionali:squadre.map(s=>s.codice),club:club.map(s=>s.codice),al,
-      teams:coppia.split('/').map(c=>teams.get(c))});
+      teams:avversarie});
     for (const s of storiche) {
-      if (!s.storia.giocatore || s.storia.squadreIncontro?.slice().sort().join('/') !== coppia) continue;
-      if (!attive.has(s.storia.giocatore)) attive.set(s.storia.giocatore,new Set());
-      attive.get(s.storia.giocatore).add(s.id);
+      if (s.matchEligible && s.storia.giocatore && s.storia.squadreIncontro?.slice().sort().join('/')===coppia)
+        annota(s.storia.giocatore,s.id);
+    }
+    for (const presa of prepartita.filter(c=>[...c.squadre].sort().join('/')===coppia)) {
+      const persone = [...(presa.duello || []).map(p=>p.squadra+':'+p.id),...(presa.giocatore?[presa.giocatore]:[])];
+      if (!persone.length) continue;
+      const piano=creaScalettaPregara({teams:avversarie,al},{clips:[presa],storiche});
+      if (piano.cues.some(c=>c.episodio?.id===presa.id)) for (const identity of persone) annota(identity,presa.id);
     }
   }
   if (process.argv.includes('--protagonisti')) {
     return rapportoProtagonisti({elenco,teams,rosa,archivio:await leggi('precedenti-documentati'),
-      attive,registrazioni:storieUdibili,al,squadra:richiesto});
+      attive,registrazioni:[...storieUdibili,...prepartita],al,squadra:richiesto});
   }
   const chiamate = creaFrasiNomi({teams:[...teams.values()],manifest:{clips:nomiUdibili}});
   const fileNomi = new Map(nomiUdibili.map(c => [c.phraseId || c.id,c]));
@@ -55,31 +66,19 @@ async function preparaRapporto() {
       voci.set(p.subject.id,fileNomi.get(p.clipId));
     }
   }
-  const coppieMultigara = new Set();
   for (const {codice,nome} of elenco) {
     const team = teams.get(codice);
     for (const giocatore of team.rosa.filter(p => !p.senzaNome)) {
       const identity = codice+':'+giocatore.id, profilo = profiloGiocatore({squadra:codice,giocatore,al});
-      for (const g of profilo) {
-        if (teams.has(g.avversaria) && g.contributi.some(c => c.gare >= 2)) {
-          coppieMultigara.add([codice,g.avversaria].sort().join('/'));
-        }
-      }
+      const multigara = profilo.filter(g=>teams.has(g.avversaria)).reduce((n,g)=>n+g.contributi.filter(c=>c.gare>=2).length,0);
       const referti = profilo.flatMap(g=>g.referti);
       righe.push({squadra:codice,nomeSquadra:nome,id:giocatore.id,nome:giocatore.nomeIntero || giocatore.nome,
-        portiere:giocatore.ruolo===0,nomeInciso:voci.has(identity),referti:referti.length,
+        portiere:giocatore.ruolo===0,multigara,nomeInciso:voci.has(identity),referti:referti.length,
         gol:referti.reduce((tot,r)=>tot+(r.gol || 0),0),parate:referti.reduce((tot,r)=>tot+(r.parate || 0),0),
         letture:[...(attive.get(identity) || [])],nuove:[...(attive.get(identity) || [])].filter(id=>nuove.has(id))});
     }
   }
-  const perIdentity = new Map();
-  const prendi = (phase, variant, campi = {}) => prepartita.find(c => c.phase === phase && c.variant === variant
-    && Object.entries(campi).every(([k,v]) => c[k] === v));
-  for (const coppia of coppieMultigara) {
-    const letture = lettureProfili({teams:coppia.split('/').map(c=>teams.get(c)),al,nomi:voci,prendi,giaRaccontati:new Set()});
-    for (const {fatto} of letture) perIdentity.set(fatto.identity,(perIdentity.get(fatto.identity) || 0) + 1);
-  }
-  for (const r of righe) r.multigara = perIdentity.get(r.squadra + ':' + r.id) || 0;
+
 }
 
 let protagonisti;
@@ -97,8 +96,8 @@ if (protagonisti) {
     return [persone(()=>true),persone(r=>r.nomeInciso),persone(r=>r.referti),persone(r=>r.multigara),persone(r=>r.letture.length),persone(r=>r.nuove.length)];
   };
   console.log('# Copertura dei giocatori');
-  console.log('\nNazionali e club delle rose correnti. Il nome inciso è verificato nel repertorio della gara. Un referto contiene almeno una prestazione identificata. La colonna multigara richiede almeno una lettura che la regia può comporre per una coppia di squadre della rosa estesa, con edizione, cognome e somma di gol o parate tutti disponibili in audio. Un racconto personale ha un MP3 integrale, un protagonista convocabile e un incontro identificabile fra le due avversarie. L’ultima colonna conta le persone con almeno un racconto che riporta i titoli delle fonti nei Crediti. Un giocatore può comparire per il club e per la nazionale. Nel totale la stessa identità conta una sola volta.\n');
-  console.log('| Squadra | Giocatori | Nome inciso | Con referto | Con statistica multigara ascoltabile | Con racconto personale | Con racconto e titoli delle fonti |');
+  console.log('\nNazionali e club delle rose correnti. Il nome inciso è verificato nel repertorio della gara. Un referto contiene almeno una prestazione identificata. La colonna multigara conta chi ha gol o parate documentati in almeno due referti della stessa edizione contro la medesima avversaria. Un racconto personale ha un MP3 integrale, un protagonista convocabile e un incontro identificabile fra le due avversarie. L’ultima colonna conta le persone con almeno un racconto che riporta i titoli delle fonti nei Crediti. Un giocatore può comparire per il club e per la nazionale. Nel totale la stessa identità conta una sola volta.\n');
+  console.log('| Squadra | Giocatori | Nome inciso | Con referto | Con statistica multigara documentata | Con racconto personale | Con racconto e titoli delle fonti |');
   console.log('| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
   for (const nome of new Set(selezione.map(r=>r.nomeSquadra))) {
     console.log('| '+[nome,...conta(selezione.filter(r=>r.nomeSquadra===nome))].join(' | ')+' |');
