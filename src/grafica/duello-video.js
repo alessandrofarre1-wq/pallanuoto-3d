@@ -60,7 +60,7 @@ export const DUELLO_VIDEO=Object.freeze({ entra:0.8, esce:0.6, gesto:0.25, lotta
   // svelto: rad/s
   mira:{su:[.5,1.15],steso:.93,lati:[1.6,2.95],alza:.7,omero:.85,polso:.95,largo:.16,testa:.3,svelto:7,entra:.25,dal:{cambio:46,anche:39,salto:47}},
   viso:0.1,                         // m: l'osso della testa (la base del cranio) del marcatore non sta mai più in basso: bocca e mento restano fuori dall'acqua
-  sotto:-0.13 });                  // m: caviglie e ginocchia restano sotto il pelo dell'acqua
+  sotto:-0.13, presto:0.25 });     // m: caviglie e ginocchia restano sotto il pelo dell'acqua; presto: con quanta posa (0-1) il limite vale già per intero
 const {CLIP,campiona,indice,SPECCHIO}=leggiClip(dati), D=DUELLO_VIDEO, G=Math.PI/180;
 const CAMBI={cambio:true,anche:true,salto:true};      // i tre modi di cambiare lato: a nuoto, con le anche e con il salto. Si fanno una volta, dall'inizio alla fine
 // quanta parte del giro attorno alla testa è fatta al fotogramma f del cambio con le anche (0-1) o con il salto (0-1: le gambe vanno di traverso; 1-2: girano al lato nuovo)
@@ -211,7 +211,8 @@ export function applicaDuello(R,p,J,dt,{gesto=false}={}){
   const padre=O.bacino.parent;padre.worldToLocal(a);padre.worldToLocal(prima);O.bacino.position.add(prima.sub(a));R.g.updateWorldMatrix(true,true);
   // v2.65 (Ale, 29/12: «sta sdraiato con la faccia in acqua»): la testa del marcatore non scende mai sotto D.viso, in nessuno dei movimenti; se scende, sale tutto il corpo
   if(def){const manca=D.viso*VIS+Math.min(0,p.spintaCentroVista?.quota||0)*VIS-O.testa.getWorldPosition(b).y;s.su=manca>0?manca:0;if(s.su>0){O.bacino.getWorldPosition(a);a.y+=s.su*peso;O.bacino.position.copy(padre.worldToLocal(a));R.g.updateWorldMatrix(true,true);}}
-  sottoAcqua(O,'D',peso);sottoAcqua(O,'S',peso);
+  // v2.65: il limite vale quasi da subito mentre la posa entra o esce. Con il peso della posa, a metà strada fra il nuoto e il fianco la gamba dietro arrivava a pelo d'acqua
+  const sotto=ease(clamp(s.peso/D.presto,0,1));sottoAcqua(O,'D',sotto);sottoAcqua(O,'S',sotto);
   O.puntaD?.quaternion.slerp(C.riposo.puntaD,peso);O.puntaS?.quaternion.slerp(C.riposo.puntaS,peso);
   R.g.updateWorldMatrix(true,true);
   if(!def)for(const i of [0,1]){      // le mani che restano del gioco tornano dov'erano: la spalla si è mossa con il busto
