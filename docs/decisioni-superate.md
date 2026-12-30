@@ -1,3 +1,9 @@
+## v2.76 — Nel prepartita la tribuna si decide per inquadratura
+
+- Fino alla v2.74 i tifosi del filmato si sceglievano a ogni fotogramma secondo i triangoli liberi in quel momento e secondo la grandezza sullo schermo: bastava che un atleta si avvicinasse e alcuni sparivano. Ale: «i tifosi che in un fotogramma ci sono e poi spariscono». Ora si decide una volta per inquadratura guardando avanti fino allo stacco (`FOLLA_PREGARA`), con un ordine dei posti che non dipende dalla camera. Nei primi piani i tifosi sono 57-70 invece di 61-85, fissi. La partita resta com'era.
+- La parete della vasca arrivava a 0,30 m, nello stesso posto del frontale della cimasa (da 0,23 a 0,33): le due superfici lampeggiavano. Ale: «l'acqua vicino al bordo che sfarfalla». Ora la parete finisce a 0,23 (`CIMA_PARETE`), anche in partita.
+- Nel riscaldamento in acqua le braccia dei figuranti seguivano la posa chiesta fotogramma per fotogramma, con un salto a ogni cambio di gesto. Ora passano dalla molla della partita (`lisciaArti`).
+
 ## v2.74 — Il rigore si sceglie da fermi e il corpo fa quello del video
 
 - v2.29: tenendo TIRO il braccio saliva subito e la mira valeva solo mentre saliva. Ale: «la scelta della direzione, della potenza e del tempismo deve avvenire in asincrono, altrimenti il rischio è che il giocatore rimanga in alto bloccando il tiro». Ora si mira anche prima, tenendo TIRO si resta in acqua e il movimento parte alzando il dito (`RIGORE_ARCADE.salita`). L'anello è stretto a 0,62 s invece di 0,95, il limite è 0,92 s invece di 1,25.

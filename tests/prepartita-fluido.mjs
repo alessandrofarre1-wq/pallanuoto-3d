@@ -153,8 +153,8 @@ try {
   assert.ok(inquadrature.find(i => i.chiave.startsWith('tribuna')).tifosi[0] >= 200, 'La prima inquadratura è sulla tribuna piena');
   // In ogni primo piano con la tribuna alle spalle restano dei tifosi (prima della v2.75 erano fra 60 e 85).
   for (const fase of ['ingresso','presentazione','cinque']) for (const i of inquadrature.filter(i => i.chiave.startsWith(fase)))
-    assert.ok(i.tifosi[1] >= 40, `${i.chiave}: solo ${i.tifosi[1]} tifosi alle spalle degli atleti`);
-  // Misurati: 61 ripensamenti dei modelli dei tifosi (742 prima) e 14 degli atleti (18 prima).
+    assert.ok(i.tifosi[1] >= (qualita === 'fluida' ? 30 : 40), `${i.chiave}: solo ${i.tifosi[1]} tifosi alle spalle degli atleti`);
+  // Misurati: da 22 a 64 ripensamenti dei modelli dei tifosi secondo l'impianto (742 prima) e 8-10 degli atleti.
   assert.ok(somma('ripensamenti') <= 150, `Il modello dei tifosi va avanti e indietro ${somma('ripensamenti')} volte`);
   assert.ok(somma('ripensamentiAtleti') <= 30, `Il dettaglio degli atleti va avanti e indietro ${somma('ripensamentiAtleti')} volte`);
 

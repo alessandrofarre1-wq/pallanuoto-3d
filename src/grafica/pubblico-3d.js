@@ -112,7 +112,7 @@ export function creaPubblico3D(scene,manifest,caricati,squadre=[],maschere=null)
   const originariPartita=postiTridimensionali();
   const preparaPosti=elenco=>elenco.map((p,i)=>{
     const q=new THREE.Quaternion().setFromAxisAngle(UP,p.ry),m=new THREE.Matrix4().compose(new THREE.Vector3(p.x,p.y,p.z),q,UNIT);
-    return {...p,id:i,ordine:((i+1)*.6180339887498949)%1,variante:(i*17+Math.floor(p.fase*37))%12,matrice:m,centro:new THREE.Vector3(p.x,p.y+1.1,p.z),livello:-1};
+    return {...p,id:i,ordine:0,variante:(i*17+Math.floor(p.fase*37))%12,matrice:m,centro:new THREE.Vector3(p.x,p.y+1.1,p.z),livello:-1};
   });
   const postiPartita=preparaPosti(originariPartita);
   let postiOriginari=originariPartita,posti=postiPartita;
@@ -180,22 +180,34 @@ export function creaPubblico3D(scene,manifest,caricati,squadre=[],maschere=null)
   pedane.name='Poggiapiedi 3D';pedane.frustumCulled=false;pedane.count=0;root.add(pedane);
   const frustum=new THREE.Frustum(),pv=new THREE.Matrix4(),inv=new THREE.Matrix4(),v=new THREE.Vector3(),sphere=new THREE.Sphere(new THREE.Vector3(),1.7),box=new THREE.Box3();
   // v2.75: nel prepartita la tribuna si decide una volta per inquadratura (Ale: «i tifosi che in un fotogramma ci
-  // sono e poi spariscono»). Ogni posto ha un numero d'ordine fisso; entra chi sta sotto la soglia, così i vuoti
-  // sono sparsi in modo uniforme e non dipendono da dove guarda la camera in quel fotogramma.
+  // sono e poi spariscono»). Ogni posto ha un numero d'ordine che non dipende dalla camera ed entra chi sta sotto la
+  // soglia dell'inquadratura. Il numero è lo stesso per cinque posti vicini: quando la tribuna non può essere piena
+  // restano gruppetti di tifosi seduti insieme, non persone sparse una per una, e sono gli stessi da un'inquadratura all'altra.
   let piano=null;
   const inUso=p=>!(scene.userData.campoInMare&&p.ry===0)&&!(scene.userData.soloTribunaLunga&&p.ry!==0);
+  function ordineComitiva(p,i){
+    const lungo=p.ry===0?p.x:p.z,fila=Math.round(p.y/.17);
+    const comitiva=Math.floor((lungo+60)/2.6+fila*.37);      // 2,6 m: cinque posti; di fila in fila i gruppi sono sfalsati
+    const u=(comitiva*.6180339887498949+fila*.7548776662466927+(p.ry===0?0:p.ry>0?.33:.67))%1;
+    return u*.999+(i%8)*1e-4;
+  }
+  // campioni: per ogni momento dell'inquadratura la vista della camera e i triangoli che restano alla tribuna.
+  // La soglia è la più alta che in ogni momento lascia in quadro solo i tifosi che ci stanno.
   function pianifica(chiave,campioni,profilo='bilanciata'){
     if(!chiave){piano=null;return 1;}
     cambiaPubblico(true);adattaTribune(scene.userData.disposizioneTribune==='due-lati');
-    const quota=TRIBUNA[profilo].quotaSfondo,usati=posti.filter(inUso);
+    const quota=TRIBUNA[profilo].quotaSfondo,usati=posti.filter(inUso),inVista=[];
+    for(const [i,p] of posti.entries())p.ordine=ordineComitiva(p,i);
     let soglia=1;
     for(const c of campioni){
-      let n=usati.length;
-      if(c.vista){
-        frustum.setFromProjectionMatrix(c.vista);n=0;
-        for(const p of usati){sphere.center.copy(p.centro);if(frustum.intersectsSphere(sphere))n++;}
+      inVista.length=0;
+      if(c.vista)frustum.setFromProjectionMatrix(c.vista);
+      for(const p of usati){
+        if(c.vista){sphere.center.copy(p.centro);if(!frustum.intersectsSphere(sphere))continue;}
+        inVista.push(p.ordine);
       }
-      if(n)soglia=Math.min(soglia,Math.max(0,c.disponibile)*quota/(n*COSTO_MINIMO));
+      const quanti=Math.floor(Math.max(0,c.disponibile)*quota/COSTO_MINIMO);
+      if(quanti<inVista.length)soglia=Math.min(soglia,inVista.sort((a,b)=>a-b)[quanti]);
     }
     piano={chiave,soglia,quota,profilo,campioni,forzati:0};
     return soglia;

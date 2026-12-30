@@ -300,13 +300,17 @@ function pianificaInquadratura(fase,progresso,secondi,chiave,seduti){
   const passi=Math.max(1,Math.ceil(durata*(1-progresso)*FOLLA_PREGARA.alSecondo)),campioni=[];
   cameraProva.aspect=camera.aspect;cameraProva.layers.mask=camera.layers.mask;
   soloAmbiente.clear();soloAmbiente.add(root);
+  // La scena ferma (vasca, tribune, dintorni) costa quasi lo stesso in tutta l'inquadratura: si conta all'inizio, a metà
+  // e alla fine e vale il conto più alto, senza ripassare tutta la scena a ogni campione.
+  let scenaFerma=0;
   for(let j=0;j<=passi;j++){
     const u=progresso+(1-progresso)*.999*j/passi;
     for(const p of persone)posizionaPregara(p,fase,u,secondi+(u-progresso)*durata);
     if(inquadraPregara(cameraProva,fase,u,scene.userData.campoInMare,primo.x,primo.team.dir,scalaStatura(primo.scheda.profilo))!==chiave)break;
     const vista=new THREE.Matrix4().multiplyMatrices(cameraProva.projectionMatrix,cameraProva.matrixWorldInverse);
     frustum.setFromProjectionMatrix(vista);
-    let minimo=stimacostoScena(scene,cameraProva,{escludi:soloAmbiente,altezzaCSS:0}).triangoli,voluto=minimo;
+    if(j===0||j===passi||j===passi>>1)scenaFerma=Math.max(scenaFerma,stimacostoScena(scene,cameraProva,{escludi:soloAmbiente,altezzaCSS:0}).triangoli);
+    let minimo=0,voluto=0;
     for(const p of persone){
       if(!p.visibile||!p.mesh.corpo)continue;
       sfera.center.set(p.x,p.secco?.98:.25,p.z);
@@ -314,8 +318,11 @@ function pianificaInquadratura(fase,progresso,secondi,chiave,seduti){
       const altezza=1.8*cameraProva.projectionMatrix.elements[5]/(2*Math.max(1,sfera.center.distanceTo(cameraProva.position)));
       minimo+=costoFigurante(p,fase,0);voluto+=costoFigurante(p,fase,dettaglioPerAltezza(altezza));
     }
-    const atleti=Math.max(minimo,Math.min(voluto,FOLLA_PREGARA.tettoAtleti));
-    campioni.push({u,vista,atleti,disponibile:BUDGET_PUBBLICO-atleti-(seduti?FOLLA_PREGARA.panchine:0)-FOLLA_PREGARA.margine});
+    campioni.push({u,vista,minimo,voluto});
+  }
+  for(const c of campioni){
+    c.atleti=Math.max(scenaFerma+c.minimo,Math.min(scenaFerma+c.voluto,FOLLA_PREGARA.tettoAtleti));
+    c.disponibile=BUDGET_PUBBLICO-c.atleti-(seduti?FOLLA_PREGARA.panchine:0)-FOLLA_PREGARA.margine;
   }
   // L'ultima inquadratura finisce nella visuale della partita, con tutta la tribuna davanti.
   if(fase==='linea'&&campioni.length)campioni.push({...campioni[campioni.length-1],u:1,vista:null});
