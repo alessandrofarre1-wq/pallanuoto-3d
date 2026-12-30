@@ -1,6 +1,7 @@
-import { defineConfig } from 'vite';
+import { defineConfig, mergeConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 // versione del prototipo: una sola, quella di package.json; si alza a ogni pull request e il gioco la mostra in home e in pausa
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 // v1.00: sempre due cifre dopo il punto, come nei titoli delle pull request: 0.99.0 → 0.99, 1.0.0 → 1.00, 1.1.0 → 1.01 (il numero
@@ -13,8 +14,47 @@ for (const nome of ['apertura-waterpolo7.mp4','apertura-waterpolo7-30.mp4']) {
   improntaFilm.update(readFileSync(new URL(`./public/film/${nome}`, import.meta.url)));
 }
 const edizioneFilm = improntaFilm.digest('hex').slice(0, 16);
+// Il template è inerte: solo il lettore decide quando la rete è libera per la Home.
+function risorseHome() {
+  const principale = fileURLToPath(new URL('./src/main.js', import.meta.url));
+  return {
+    name: 'risorse-home',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { path, bundle }) {
+        if (path !== '/index.html') return html;
+        const main = Object.values(bundle).find(file => file.type === 'chunk' && file.facadeModuleId === principale);
+        if (!main) throw new Error('Modulo di avvio del gioco assente dalla build');
+        const moduli = new Set();
+        const risorse = new Set();
+        function raccogli(chunk) {
+          if (moduli.has(chunk.fileName)) return;
+          moduli.add(chunk.fileName);
+          for (const nome of chunk.imports) {
+            if (bundle[nome]?.type === 'chunk') raccogli(bundle[nome]);
+          }
+          risorse.add(chunk.fileName);
+          for (const css of chunk.viteMetadata.importedCss) risorse.add(css);
+        }
+        raccogli(main);
+        return [{
+          tag: 'template', attrs: { id: 'risorseHome' }, injectTo: 'body',
+          children: [...risorse].map(nome => ({
+            tag: 'link',
+            attrs: {
+              rel: 'prefetch', as: nome.endsWith('.css') ? 'style' : 'script',
+              href: './' + nome, crossorigin: 'anonymous', fetchpriority: 'low',
+            },
+          })),
+        }];
+      },
+    },
+  };
+}
+
 // base relativa: il gioco funziona sia su GitHub Pages (sottocartella) sia aperto da qualunque altro indirizzo
-export default defineConfig({
+const configurazione = defineConfig({
   base: './',
   define: {
     __VERSIONE__: JSON.stringify(etichetta),
@@ -22,3 +62,5 @@ export default defineConfig({
   },
   build: { outDir: 'dist', rollupOptions: { input: { index: 'index.html', tv: 'tv.html' } }, chunkSizeWarningLimit: 6000 },
 });
+
+export default mergeConfig(configurazione, { plugins: [risorseHome()] });
