@@ -99679,30 +99679,30 @@
       "turni": [
         {
           "voce": "Algieba",
-          "testo": "Prima della partita col Savona il capitano del Telimar, Lo Cascio, raccontò su cosa si erano concentrati in allenamento. Il Palermo prendeva troppi gol e aveva lavorato soprattutto in difesa."
+          "testo": "Dopo la vittoria sul Savona, il capitano del Telimar, Francesco Lo Cascio, spiegò come avevano preparato la partita. In settimana avevano insistito sulla difesa perché il Palermo concedeva troppi gol."
         },
         {
           "voce": "Orus",
-          "testo": "Contro i savonesi quel lavoro si vide quando il Telimar rimase in inferiorità. Il Savona ebbe dodici superiorità e ne trasformò soltanto tre."
+          "testo": "Il lavoro si vide soprattutto con un uomo in meno. Su dodici superiorità il Savona riuscì a segnare soltanto tre volte."
         }
       ],
       "phraseId": "pg273_squadre_palermo_lavoro_difesa",
       "event": "pregame",
       "speaker": "play_by_play",
       "voice": "Algieba e Orus",
-      "text": "Prima della partita col Savona il capitano del Telimar, Lo Cascio, raccontò su cosa si erano concentrati in allenamento. Il Palermo prendeva troppi gol e aveva lavorato soprattutto in difesa. Contro i savonesi quel lavoro si vide quando il Telimar rimase in inferiorità. Il Savona ebbe dodici superiorità e ne trasformò soltanto tre.",
-      "url": "./audio/telecronaca/pregara/servizi/pg273_squadre_palermo_lavoro_difesa_f40cb376.mp3",
-      "duration": 19.296,
-      "bytes": 154605,
-      "sha256": "f40cb3768c1f6a76aa18eab6808471e373e974bd208f6272d85ab5db3df402b9",
+      "text": "Dopo la vittoria sul Savona, il capitano del Telimar, Francesco Lo Cascio, spiegò come avevano preparato la partita. In settimana avevano insistito sulla difesa perché il Palermo concedeva troppi gol. Il lavoro si vide soprattutto con un uomo in meno. Su dodici superiorità il Savona riuscì a segnare soltanto tre volte.",
+      "url": "./audio/telecronaca/pregara/servizi/pg273_squadre_palermo_lavoro_difesa_ff6533d7.mp3",
+      "duration": 18.216,
+      "bytes": 145965,
+      "sha256": "ff6533d72c9a8a157671900b793b0372b0160e9da6095a188f1109e2b32dcd08",
       "channels": 1,
       "sampleRate": 24000,
       "codec": "mp3",
       "source": {
         "provider": "fal.ai",
         "model": "google/gemini-3.8-flash-tts",
-        "requestId": "01a2c8d3-8501-7031-831b-fd12a2894f45",
-        "sha256": "1138215a3b4eebf5dba4f46610463299e024edfd7ec1faa85cb191328d0fb822"
+        "requestId": "01a2c8e2-5ac3-7b61-b935-d3203a47d4e8",
+        "sha256": "84f5b25108c81070bd841854d2586ed599278b49755214c0d2fc7e460f46922d"
       }
     },
     {

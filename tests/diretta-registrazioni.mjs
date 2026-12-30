@@ -36,11 +36,15 @@ for (const p of [...contatti, ...ribattute]) {
   assert.doesNotMatch(p.text, /\bbuss(?:a|ano|are)\b/iu, p.id + ' deve descrivere il contatto con la traversa');
 }
 for (const p of inPartita) {
+  if (p.event === 'shot') {
+    assert.doesNotMatch(p.text, /\bscagli\p{L}*/iu, p.id + ' deve chiamare il tiro in italiano parlato');
+  }
   assert.doesNotMatch(p.text, /\b(?:riparte\s+da\s+più\s+indietro|grazie\s+alla\s+rubata)\b/iu, p.id);
 }
-// Tre correzioni di dizione restano legate al fatto che autorizza quella chiamata.
+// Le correzioni di dizione restano legate al fatto che autorizza quella chiamata.
 // Ad esempio, lo scarico è un passaggio all'indietro effettivamente ricevuto.
 for (const [id, tipo, fatto] of [
+  ['vasca222tp_shot_002', 'shot', 'shot.actualRelease'],
   ['vasca222tp_crossbar_003', 'crossbar', 'contact.correctGoalFramePart'],
   ['raccordo218_085', 'pass', 'pass.goesBack'],
   ['fischio-01a2b90a-a495-72b0-a0fb-4b1aec25eeeb', 'steal', 'recovery.stealConfirmed'],

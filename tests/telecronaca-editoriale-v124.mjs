@@ -65,12 +65,17 @@ check('frasi burocratiche e lezioni astratte restano archiviate, senza cancellar
 });
 
 const audioStorico = JSON.parse(await readFile(new URL('../src/telecronaca/dati/audio-v123.json', import.meta.url), 'utf8'));
-check('le vecchie formule sul palo e sul recupero restano mute anche se sono le uniche in cache', () => {
+check('le vecchie formule sul palo, sul tiro e sul recupero restano mute anche se sono le uniche in cache', () => {
   for (const [famiglia, ritirate, attiva] of [
-    ['azione_post_contatto', '02 05 06 07 08 09 10 13 14 16 17 18', '03'],
-    ['contesto_palla_rubata', '01 02 04 05 06 07 08 09 10 11 12 13 14', '03'],
+    ['w7v123_v123_azione_post_contatto_', '02 05 06 07 08 09 10 13 14 16 17 18', '03'],
+    ['w7v123_v123_contesto_palla_rubata_', '01 02 04 05 06 07 08 09 10 11 12 13 14', '03'],
+    ['w7v123_v123_azione_shot_mancino_ravvicinato_', '04', '03'],
+    ['w7v123_v123_azione_shot_destro_lontano_', '02', '01'],
+    ['w7v123_v123_azione_shot_destro_', '12', '01'],
+    ['w7v122_shot_generico_', '06', '05'],
+    ['w7v123_v123_azione_shot_rilascio_', '13 16', '05'],
   ]) {
-    const id = numero => 'w7v123_v123_' + famiglia + '_' + numero;
+    const id = numero => famiglia + numero;
     const ritirateIds = new Set(ritirate.split(' ').map(id));
     const clips = audioStorico.clips.filter(c => ritirateIds.has(c.id));
     assert.equal(clips.length, ritirateIds.size);

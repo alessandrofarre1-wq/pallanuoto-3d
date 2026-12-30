@@ -1,6 +1,6 @@
 ## v2.75 — Le chiamate su passaggio, recupero e tiro
 
-La redazione precedente teneva in rotazione alcune perifrasi sul palo e sul cambio di possesso. Venticinque di quelle letture passano in archivio. Per la diretta e i replay il gioco seleziona le nuove incisioni sul gesto effettivo. Il prepartita di Brescia–Recco racconta il rigore di Ferrero e l’ultimo attacco del Recco.
+La redazione precedente teneva in rotazione alcune perifrasi sul tiro, sul palo e sul cambio di possesso. Trentuno di quelle letture passano in archivio. Per la diretta e i replay il gioco seleziona le nuove incisioni sul gesto effettivo. Il prepartita di Brescia–Recco racconta il rigore di Ferrero e l’ultimo attacco del Recco.
 
 ## v2.74 — Il rigore si sceglie da fermi e il corpo fa quello del video
 
