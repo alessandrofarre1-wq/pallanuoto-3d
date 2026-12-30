@@ -7,6 +7,7 @@
 - «Chi nuota non lotta» (`LOTTA_VIVA.disteso`): per il marcatore in duello la posizione vale anche mentre il centroboa si sposta, e accanto a lui sotto 1,2 m/s.
 - Le due mani del centroboa cercavano il marcatore a turno anche se lui era da un lato (v1.19). Ora la mano lontana resta aperta sull’acqua.
 - `npm run duello-video`: il busto del marcatore può stare fino a 53 gradi dal pelo dell’acqua (prima 37), perché quello vero sta a circa 45. L’altezza della testa era misurata solo nei cambi di lato: la misura per la posizione di base sta in `npm run boa-posizione`.
+- `npm run marca-video`: chi marca il centroboa si conta a parte dagli altri difensori, con il limite di `duello-video` (piedi sotto di almeno 8 cm, non 10), perché ora sta su un fianco con le anche a pelo d’acqua.
 
 ## v2.64 — Il portiere del computer con un avversario addosso non resta più fermo
 

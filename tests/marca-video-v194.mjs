@@ -19,7 +19,7 @@ try{
   const r=await page.evaluate(async()=>{
     const H=window.__pallanuoto,St=await import('/src/stato.js'),G=H.game,B=H.ball,V=H.allPlayers[0].mesh.g.position.constructor;H.renderer.render=()=>{};
     H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
-    const OSSA=['piedeD','piedeS','manoD','manoS','bacino'],{MARCA_VIDEO:M}=await import('/src/grafica/palla-video.js'),visti=new Map(),alzate=new Map(),piedi=[],mani=[],girati=[],distanza=[],quote=[],diLato=[];
+    const OSSA=['piedeD','piedeS','manoD','manoS','bacino'],{MARCA_VIDEO:M}=await import('/src/grafica/palla-video.js'),visti=new Map(),alzate=new Map(),piedi=[],mani=[],girati=[],distanza=[],quote=[],diLato=[],sulCentro=[];
     let ultimo=-9,dritti=0,col=0,alzati=0,su=0,dentro=0,contatti=0,vicini=0,addosso=0,soli=0,aspetta=0,frecciaMin=9,frecciaMax=-9;
     const seg=(a,b,p)=>{const ab=b.clone().sub(a),t=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/ab.lengthSq()));return p.distanceTo(ab.multiplyScalar(t).add(a));};
     // v2.13: 110 s di partita; se i fotogrammi con il braccio alzato a murare non bastano ancora (ne servono più di 300) si continua, al massimo fino a 170 s
@@ -36,7 +36,8 @@ try{
         if(t>24){if(d<1.4){dritti++;if(s.stato==='marca')col++;}else if(d>2.2){soli++;if(s.stato==='aspetta')aspetta++;}}
         if(marca){
           // v2.45: chi si sposta di lato da disteso ha le gambe del secondo video della difesa, quasi in orizzontale: si contano a parte
-          (s.disteso>0&&Math.abs(s.vaLato)>.15?diLato:quote).push(Math.max(q[0].y,q[1].y));distanza.push(d);
+          // v2.65: chi marca il centroboa sta su un fianco con le anche a pelo d'acqua (duello-video.js): si conta a parte, con il limite di duello-video-v198
+          (C.duello?.peso>0?sulCentro:s.disteso>0&&Math.abs(s.vaLato)>.15?diLato:quote).push(Math.max(q[0].y,q[1].y));distanza.push(d);
           // v2.07: l'angolo si misura sul corpo com'è disegnato, che segue il fronte del gioco con il suo ritardo (p.giroV.d, lo stesso conto di versoLocale in pose.js)
           const v=Math.atan2(-(o.x-p.x)*p.fz+(o.z-p.z)*p.fx,(o.x-p.x)*p.fx+(o.z-p.z)*p.fz)+(p.giroV?.d||0);
           if(da>40&&Math.abs(v)<M.gira)girati.push(Math.abs(v-s.psi));
@@ -54,7 +55,7 @@ try{
       }
     }
     const el=(a,p)=>a.length?[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]:NaN;
-    return {dritti,col:col/dritti,soli,aspetta:aspetta/soli,girati:el(girati,.9)*57.3,vicini,addosso:addosso/vicini,dentro:dentro/contatti,alzati,su:su/alzati,alto:el(quote,1),alto99:el(quote,.99),conta:quote.length,diLato:diLato.length,alto_lato:el(diLato,1),alto99_lato:el(diLato,.99),freccia:(frecciaMax-frecciaMin)*100,piedi50:el(piedi,.5),piedi99:el(piedi,.99),mani99:el(mani,.99),mani999:el(mani,.999)};
+    return {dritti,col:col/dritti,soli,aspetta:aspetta/soli,girati:el(girati,.9)*57.3,vicini,addosso:addosso/vicini,dentro:dentro/contatti,alzati,su:su/alzati,alto:el(quote,1),alto99:el(quote,.99),conta:quote.length,diLato:diLato.length,alto_lato:el(diLato,1),alto99_lato:el(diLato,.99),alto_centro:el(sulCentro,1),conta_centro:sulCentro.length,freccia:(frecciaMax-frecciaMin)*100,piedi50:el(piedi,.5),piedi99:el(piedi,.99),mani99:el(mani,.99),mani999:el(mani,.999)};
   });
   console.log('OK '+Object.entries(r).map(([k,v])=>`${k} ${(+v).toFixed(3)}`).join(' · '));
   assert.ok(r.dritti>1500&&r.col>.95,`chi difende dritto vicino a un avversario ha il movimento del video: ${(r.col*100).toFixed(0)}% di ${r.dritti}`);
@@ -66,6 +67,7 @@ try{
   // v2.25: 30 cm in 99 fotogrammi su 100; chi si allontana appoggiandosi sul dorso porta i piedi avanti e per qualche fotogramma arriva a 20 cm
   // v2.58: il più alto di circa 5000 momenti, da -0,15 a -0,10: in otto partite va da -0,30 a -0,147 (la v2.57, su un'altra partita, cadeva qui o sul verso del corpo)
   assert.ok(r.alto99<-.3&&r.alto<-.1,`i piedi restano sott'acqua: ${r.alto99.toFixed(2)} m, al massimo ${r.alto.toFixed(2)}`);
+  assert.ok(r.conta_centro>100&&r.alto_centro<-.08,`chi marca il centroboa tiene i piedi sott'acqua: al massimo ${r.alto_centro.toFixed(2)} m in ${r.conta_centro} momenti`);
   // v2.45: nel video la gamba dalla parte in cui va sta a 14 cm sotto il pelo dell'acqua (letta di fronte)
   assert.ok(r.alto99_lato<-.12&&r.alto_lato<-.08,`di lato i piedi stanno alla quota del video, sempre sotto: ${r.alto99_lato.toFixed(2)} m, al massimo ${r.alto_lato.toFixed(2)}`);
   assert.ok(r.freccia<1,`la freccia del giocatore scelto resta alla stessa altezza sopra la testa: cambia di ${r.freccia.toFixed(1)} cm`);

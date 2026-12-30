@@ -7,4 +7,4 @@ Braccia del marcatore: quella di sotto era piegata dietro la schiena, ora rema d
 Centroboa: il braccio lontano dal marcatore gli passava attraverso il petto e la mano spuntava accanto al collo. Ora resta aperto sull’acqua.
 Numeri (partita di prova, prima → dopo): testa −2 → +12 cm sull’acqua; petto verso il fondo da 0,74 a 0,19 (1 = a pancia sotto); una gamba quasi dritta 59 → 0% dei momenti; braccia oltre quello che può fare una persona 99 → 1%.
 Solo disegno: la partita non cambia. Prova nuova `npm run boa-posizione`.
-Verifiche in locale: 27 prove del disegno e le 42 senza browser tutte a posto, partita identica alla v2.64.
+Verifiche in locale: 27 prove del disegno e le 42 senza browser a posto, partita identica alla v2.64. In `marca-video` chi marca il centroboa ora si conta a parte.
