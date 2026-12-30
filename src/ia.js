@@ -12,7 +12,7 @@ import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
 import { deveArrivare } from './difesa-intorno.js';
 import { bersaglioAiuto, coordinaDifesa, presidiaPortatore, puoRecuperareUomo } from './difesa-coordinata.js';
 import { giroCompiuto, pianoAttacco } from './ritmo-attacco.js';
-import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, GIRO_RICEZIONE, INDIETRO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SCIVOLO_FIANCO, SOTTO_PORTA, STACCO } from './taratura.js';
+import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, GIRO_RICEZIONE, INDIETRO, POSTO_PRESO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SCIVOLO_FIANCO, SOTTO_PORTA, STACCO } from './taratura.js';
 import { aggiornaEntrate, appoggioPerSchema, attesaEntrata, attesaSchema, schemaDovuto, schemaInRotazione, segnaSchema, centroAttacco, destinatarioEntrata, occupanteAttacco, occupaPosti, postoAttacco, postoCentro, preparaEntrata, preparaBloccoAutomatico, preparazioneBlocco, ricezioneAla, targetEntrata, inSchema, posizioneLetta } from './entrate.js';
 import { FINTA_LATO, fintaDi, fintaLatoAttiva, stileFinta } from './finte.js';
 import { fintaHaMotivo } from './finta-motivo.js';
@@ -240,6 +240,7 @@ export function aggiornaSchemi(t){
     for(const p of t.players) p.cut=null;
   }
   aggiornaEntrate(t);
+  if(game.possTeam===t) postoPreso(t);      // v2.77: chi porta palla sul posto di un compagno se lo tiene
   // v1.28: prima lo schema di turno nel giro (uscita del centro, taglio dell'ala; entrate.js schemaInRotazione), poi il blocco preparato
   if(game.possTeam===t&&!scivoloPrecede(t)&&pianoAttacco(t).chiusura>=LETTURA_DIFESA.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))schemaControDifesa(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&schemaInRotazione(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&preparaBloccoAutomatico(t);
   const preparato=preparazioneBlocco(t);
@@ -410,6 +411,44 @@ export function assegnaPostiRipartenza(t,punto=null){
   prova(atl,[]);
   if(best) occupaPosti(t,k.map((i,j)=>[i,best[j]]));
   return !!best;
+}
+// POSTO PRESO (v2.77, POSTO_PRESO in taratura.js; Ale: «se con un giocatore in attacco che comando io va in posizione 1 anche se dovrebbe
+// ricoprire la posizione 2, non ha senso che il giocatore di posizione 1 mi venga addosso. Ma dovrebbe rimanere in posizione 2 e poi se c'è
+// modo ci si scambia dopo oppure per quell'azione l'attacco rimane quello», «vale per tutti gli approcci all'attacco, sia per quando lo
+// comando io, sia quando lo comanda l'AI»). Chi porta palla e si mette sul posto di un compagno, o chi gioca in ripartenza nuota nella sua corsia,
+// se lo prende: il compagno va al posto rimasto libero e i posti restano così. Prima il compagno tornava sul suo posto, cioè addosso a chi
+// aveva la palla, oppure gli girava intorno a 3 m e l'altro posto restava vuoto. Il centroboa resta il centroboa; a schema in corso
+// (entrata, blocco, 2 contro 2) e con un uomo in più o in meno non si tocca niente. Il computer lo fa solo quando si è fermato sul posto
+// dell'altro, e in ripartenza no: la corsia la sceglie già quando recupera la palla, e chi la porta decide dal suo posto se fermarsi.
+export function postoPreso(t){
+  const P=POSTO_PRESO, h=ball.holder, s=t.postoPreso||(t.postoPreso={chi:null,posto:0,da:0,dopo:0});
+  const niente=()=>{ s.chi=null; s.posto=0; };
+  if(game.state!=='play'||!h||h.team!==t||h.isGK||h.excluded||h.uscendo||h.cut||manUp(t)||t.players.some(q=>q.excluded||q.cut)||other(t).players.some(q=>q.excluded)||
+    t.entrataAzione||t.preparaEntrata||t.blocco||t.rotazioneCentro||dueControDue(t)) return niente();
+  const centro=postoCentro(t), i=postoAttacco(h); if(i===centro) return niente();
+  const gx=goalX(t), f=schemaSquadra(t).attacco, c=t.contro, mio=h===ctrl, viaggio=mio&&!!c&&!!c.schema&&!!c.ordinati&&Math.abs(gx-h.x)>P.viaggio;
+  // quanto dista il posto k: di lato dalla sua corsia finché si viaggia, in metri dal punto dello schema ad attacco schierato
+  const quanto=k=>viaggio?Math.abs(h.z*t.dir-corsiaPosto(numeroPosizione(k))):Math.hypot(gx-t.dir*f[k-1][0]-h.x,f[k-1][1]*t.dir-h.z);
+  let j=0, dj=Infinity;
+  for(let k=1;k<=6;k++){ if(k===i||k===centro) continue; const b=occupanteAttacco(t,k); if(!b||b.isGK||b.uscendo) continue; const d=quanto(k); if(d<dj){ dj=d; j=k; } }
+  if(!j||dj>(viaggio?P.corsia:P.raggio)||quanto(i)-dj<P.margine) return niente();
+  if(s.chi!==h||s.posto!==j){ s.chi=h; s.posto=j; s.da=game.time; return; }
+  // chi gioca: subito da fermo, dopo «resta» s se continua a muoversi lì intorno; il computer solo da fermo, dopo «computer» s
+  const fermo=Math.hypot(h.vx||0,h.vz||0)<P.lento, attesa=viaggio?P.attesaCorsia:fermo?(mio?P.attesa:P.computer):mio?P.resta:Infinity;
+  if(game.time<s.dopo||game.time-s.da<attesa) return;
+  const b=occupanteAttacco(t,j); occupaPosti(t,[[j,h],[i,b]]); b.appoggio=null;
+  Object.assign(s,{dopo:game.time+P.pausa,scambi:(s.scambi||0)+1,cede:b,cedeFino:game.time+P.cede}); niente();
+}
+// chi ha appena ceduto il posto non va contro chi ha la palla: se la sua strada gli passa a meno di «largo» m, gli gira intorno dal suo lato
+function giraAlLargo(p,tg){
+  const s=p.team.postoPreso, h=ball.holder, P=POSTO_PRESO;
+  if(!tg||!s||s.cede!==p||game.time>s.cedeFino||!h||h===p||h.team!==p.team) return tg;
+  const dx=tg.x-p.x, dz=tg.z-p.z, l=Math.hypot(dx,dz); if(l<0.6){ s.cede=null; return tg; }
+  const ux=dx/l, uz=dz/l, ax=h.x-p.x, az=h.z-p.z, lungo=ax*ux+az*uz, lato=ax*uz-az*ux;
+  if(lungo<0.4||lungo>l||Math.abs(lato)>=P.largo) return tg;
+  // un metro oltre, così non rallenta proprio di fianco a lui; se gli è proprio davanti passa dalla parte del centro vasca, non del bordo
+  const r=P.largo+0.2, zDi=v=>h.z-v*ux*r+uz, verso=Math.abs(lato)<0.4?(Math.abs(zDi(1))<Math.abs(zDi(-1))?1:-1):lato>=0?-1:1;
+  return {...tg,x:h.x+verso*uz*r+ux,z:clamp(zDi(verso),-HW+0.5,HW-0.5),deciso:true};
 }
 // v0.67 (SCATTI): in ripartenza scatta solo chi può guadagnare un vantaggio: nessun difensore entro SCATTI.spazio metri, oppure
 // non più di SCATTI.ripartenza metri dietro al difensore più vicino (rispetto alla porta avversaria); gli altri nuotano senza scatto
@@ -1289,7 +1328,7 @@ export function aiTarget(p){
   const t=p.team;
   if(ball.state==='flight'&&ball.kind==='pass'&&ball.target===p) return {...(puntoPresaAcqua()||{x:ball.tx,z:ball.tz}),sprint:true};
   const poss = game.possTeam || (ball.lastTeam);
-  if(poss===t) return spaziaAttacco(p,attackTarget(p));
+  if(poss===t) return giraAlLargo(p,spaziaAttacco(p,attackTarget(p)));
   if(poss===other(t)){
     const tg=rientro(p)||markTarget(p),a=uomoDi(p);
     // Un entrante che nuota verso la porta non si segue a mezza velocità

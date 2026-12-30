@@ -143,7 +143,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const nuotoCoerente=!moving||(tfx*dx+tfz*dz)/(fronteRichiesto*mag)>0.5;
   const vuoleNuoto=swimming && !gesto && !riceve && !p.perno&&!giroTarget&&nuotoCoerente&&!giroDopo(p);      // v2.03: presa la palla finisce il giro, poi riparte
   const obliquo=difendeCentro&&!gesto&&!riceve?0.48:0;
-  const assetto=obliquo|| (vuoleNuoto?1:0),deltaAssetto=assetto-(p.oriz||0);
+  // v2.77: colonnello e schizzo si fanno da distesi fino in fondo, braccio che accompagna compreso, anche se si lascia la levetta
+  const tiroDisteso=!!p.act&&(p.act.kind==='colonnello'||p.act.kind==='schizzo');
+  const assetto=obliquo|| (vuoleNuoto||tiroDisteso?1:0),deltaAssetto=assetto-(p.oriz||0);
   p.oriz=clamp((p.oriz||0)+clamp(deltaAssetto,-dt/ALZATA,dt/(ALZATA+0.1)),0,1);
   // da verticale si riparte subito, ma finché il corpo non è disteso non si spinge a piena forza
   if(swimming) base*=(0.62+0.38*p.oriz)*(dorso?DORSO.spinta:fianco?SCIVOLO_FIANCO.spinta:1);

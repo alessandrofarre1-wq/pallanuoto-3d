@@ -1,5 +1,7 @@
-// Tocchi veri su PALOMB./TIRO con levetta touch e RAF/rig: non si mantiene
-// artificialmente in nuotata chi prepara il tiro. Nessun nuovo asset grafico.
+// Tocchi veri su PALOMB./TIRO con levetta touch e RAF/rig. Nessun nuovo asset grafico.
+// v2.77 (Ale: «il colonnello non può essere fatto se il giocatore è in posizione verticale, così come lo schizzo»): chi tocca
+// TIRO con l'occasione resta disteso a nuotare fino al rilascio e fa il gesto da disteso; chi è già in verticale, anche se
+// scivola ancora veloce, non lo fa. Fino alla v2.76 il tocco alzava il corpo e il gesto partiva lo stesso, da dritti.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -22,7 +24,7 @@ try{
         const prima=H.ball.revisioneTiro||0,p=H.ball.holder;ora+=1000/60;window.__raf(ora);
         if(p&&(H.ball.revisioneTiro||0)!==prima&&H.ball.shooter===p&&H.ball.state==='flight'&&window.__speciali)
           window.__speciali.lanci.push({kind:H.ball.kind,gesto:p.act?.kind,lob:!!H.ball.lob,t:H.game.time-window.__speciali.t0,
-            velocita:Math.hypot(H.ball.vx,H.ball.vy,H.ball.vz),potenza:H.ball.shotPower});
+            velocita:Math.hypot(H.ball.vx,H.ball.vy,H.ball.vz),potenza:H.ball.shotPower,oriz:p.oriz||0});
       }}finally{H.renderer.render=disegna;}
     };
     window.__tocchi=[];
@@ -36,7 +38,7 @@ try{
     const [I,C,E,Q,U,T,HUD,R]=await Promise.all(['input','controllo','entrate','schemi','controfuga','tiri','hud','regole'].map(n=>import('/src/'+n+'.js')));
     const H=window.__pallanuoto,G=H.game,B=H.ball;let n=0;
     H.scegliSquadre('ITA','HUN');document.getElementById('goBtn').click();
-    window.__speciali={lanci:[],t0:0,prepara({dir=1,d=4.8,energia=.9,pre=85,fuori=2,eta=2}={}){
+    window.__speciali={lanci:[],t0:0,prepara({dir=1,d=4.8,energia=.9,pre=85,fuori=2,eta=2,oriz=.9}={}){
       I.resetInput();C.resetTap();H.replay.interrompiReplay();
       Object.assign(G,{state:'play',autoplay:false,time:100+ ++n*30,clock:120,shot:28,period:1,
         after:null,fermoFallo:null,penalty:null,rigoriFinali:null,possTeam:H.teams[0],possT:100+n*30-eta,passaggi:0,scattando:false});
@@ -48,7 +50,7 @@ try{
         pressatoUntil:0,stunUntil:G.time+100,tackleCD:99,colpi:[],freeThrow:false,autobattuta:null,
         qte:null,qteDopo:0,fakeCount:0,fintaPronto:0,shootNext:false,voloPronto:false,areaT:0});
       const p=H.teams[0].players[4],gk=H.teams[1].players[0];
-      Object.assign(p,{x:(12.5-d)*dir,z:0,fx:dir,fz:0,vx:dir*1.4,vz:0,oriz:.9,stunUntil:0,stamina:energia});
+      Object.assign(p,{x:(12.5-d)*dir,z:0,fx:dir,fz:0,vx:dir*1.4,vz:0,oriz,stunUntil:0,stamina:energia});
       p.s={...p.s,pre};Object.assign(gk,{x:(12.5-fuori)*dir,z:0});
       delete p.ballW;delete p.ballVistaW;
       R.giveBall(p);G.possT=G.time-eta;H.__setCtrl(p);B.holdTime=.3;
@@ -113,6 +115,12 @@ try{
         const prima=await stato(),r=await tocca('shoot');
         casi.push({width,dir,nome,atteso,prima,...r});
       }
+      // in verticale, ancora in scivolata a 1,4 m/s e con il portiere fra i pali: niente colonnello né schizzo
+      for(const energia of [.9,.45]){
+        await prepara({dir,energia,oriz:0,fuori:.7});
+        const prima=await stato();
+        casi.push({width,dir,nome:'in-verticale',prima,...await tocca('shoot',2)});
+      }
       await prepara({dir,energia:.9});await levetta();await avanza(3);
       casi.push({width,dir,nome:'tenuto',...(await tocca('shoot',48))});
       await prepara({dir,d:6.15});await levetta();
@@ -139,9 +147,15 @@ try{
     const gesto=x.dopo?.lanci[0]?.gesto;
     if(x.nome==='colonnello'||x.nome==='schizzo'){
       assert.equal(x.prima.scelta,x.atteso,'speciale annunciato con portiere fuori '+JSON.stringify(x));
-      assert.ok(x.primaRilascio.oriz<.35&&x.primaRilascio.velocita<.9,'la preparazione ha realmente rallentato/alzato il corpo: nessun pin della nuotata '+JSON.stringify(x));
-      assert.equal(gesto,x.atteso,'il breve tocco conserva il gesto in avanzamento senza perdere la finestra durante la preparazione '+JSON.stringify(x));
+      assert.ok(x.primaRilascio.oriz>=.9&&x.primaRilascio.velocita>1,'durante il tocco si continua a nuotare distesi '+JSON.stringify(x));
+      assert.equal(gesto,x.atteso,'il breve tocco fa il gesto in avanzamento '+JSON.stringify(x));
+      assert.ok(x.dopo.lanci[0].oriz>=.9,'la palla parte con il corpo disteso '+JSON.stringify(x));
+    }else if(x.nome==='in-verticale'){
+      assert.ok(x.prima.oriz<.05&&x.prima.velocita>.9,'la scena è davvero in verticale e in scivolata '+JSON.stringify(x));
+      assert.equal(x.prima.scelta,null,'in verticale il tasto non promette colonnello o schizzo '+JSON.stringify(x));
+      assert.ok(x.dopo.lanci.length===1&&gesto==='polso','in verticale il tocco è il tiro di polso '+JSON.stringify(x));
     }else if(x.nome==='tenuto'){
+      assert.ok(x.primaRilascio.oriz<.05,'tenendo TIRO ci si alza per il tiro di sempre '+JSON.stringify(x));
       assert.ok(x.dopo.lanci.length===1&&!['colonnello','schizzo','lob'].includes(gesto)&&x.dopo.lanci[0].potenza>.7,'TIRO tenuto resta potente con il portiere fuori '+JSON.stringify(x));
     }else if(x.nome.startsWith('palomba-')){
       if(x.nome==='palomba-oltre-confine')assert.ok(x.prima.distanza<6&&x.prima.bottone,'PALOMB. resta visibile attraversando6m');
