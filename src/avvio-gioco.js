@@ -27,12 +27,14 @@ function anticipaRisorse(modello) {
   for (const link of modello?.content.querySelectorAll('link') ?? []) {
     const url = new URL(link.getAttribute('href'),document.baseURI).href;
     if (presenti.has(url)) continue;
-    if (link.relList.supports('prefetch')) document.head.append(link);
-    else {
-      // Anche i browser senza prefetch possono riempire la cache HTTP.
-      // Un'interruzione qui permette al caricamento normale di riprovare.
-      void fetch(url,{priority:'low',credentials:'same-origin'}).then(r => r.ok && r.blob()).catch(() => {});
+    if (!link.relList.supports('prefetch')) {
+      // Questi file sono tutti della stessa origine. Un preload con la stessa
+      // chiave dell'import o del foglio di stile può conservare anche un 503.
+      // Così il browser riusa i byte validi e può ripetere una richiesta fallita.
+      link.rel = 'preload';
+      link.removeAttribute('crossorigin');
     }
+    document.head.append(link);
   }
 }
 
