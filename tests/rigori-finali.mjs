@@ -69,10 +69,10 @@ try{
   assert.ok(avvio.stamina.every(s=>s<.74),'il passaggio ai rigori non ricarica le energie');
   const reale=await page.evaluate(()=>{
     const H=window.__pallanuoto,s=H.game.rigoriFinali,p=H.game.penalty;
-    window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyK'})); window.__step(55);
+    window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyK'})); window.__step(38);
     const carica=H.arcade.stato().potenza,prima=H.ball.holder===p;
-    // v2.29: il movimento ha sempre la stessa durata, quindi la frustata parte a braccio alto e non appena si lascia il tasto
-    window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyK'})); for(let i=0;i<30&&!p.act;i++)window.__step(1);
+    // v2.74: lasciato il tasto comincia il movimento, sempre lungo uguale: la frustata parte a braccio alto
+    window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyK'})); for(let i=0;i<60&&!p.act;i++)window.__step(1);
     const gesto=p.act?.kind;let lanciata=false,frame=0,a80=null;
     // Una respinta può essere ancora valida dopo80frame: conserva palo-gol
     // e deviazioni. Attendi l'esito fisico, al massimo4s dal rilascio, ben
