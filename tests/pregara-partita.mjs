@@ -33,8 +33,7 @@ try {
     };
   });
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:90000});
-  const saltaIntro=page.locator('#aperturaSalta');
-  if(await saltaIntro.isVisible())await saltaIntro.click({force:true});
+  await page.evaluate(()=>document.querySelector('#aperturaFilm[open] #aperturaSalta')?.click());
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{polling:100,timeout:90000});
   const clic = s => page.locator(s).click({force:true});
   async function impostazioni() {
