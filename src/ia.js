@@ -9,6 +9,7 @@ import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro, offertaInFin
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
 import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
+import { deveArrivare } from './difesa-intorno.js';
 import { bersaglioAiuto, coordinaDifesa, presidiaPortatore, puoRecuperareUomo } from './difesa-coordinata.js';
 import { giroCompiuto, pianoAttacco } from './ritmo-attacco.js';
 import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, GIRO_RICEZIONE, INDIETRO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SCIVOLO_FIANCO, SOTTO_PORTA, STACCO } from './taratura.js';
@@ -240,7 +241,8 @@ export function aggiornaSchemi(t){
   }
   aggiornaEntrate(t);
   // v1.28: prima lo schema di turno nel giro (uscita del centro, taglio dell'ala; entrate.js schemaInRotazione), poi il blocco preparato
-  if(game.possTeam===t&&!scivoloPrecede(t)&&pianoAttacco(t).chiusura>=LETTURA_DIFESA.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))schemaControDifesa(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&schemaInRotazione(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&preparaBloccoAutomatico(t);
+  if(game.possTeam===t&&!scivoloPrecede(t)&&pianoAttacco(t).chiusura>=LETTURA_DIFESA.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))schemaControDifesa(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&schemaInRotazione(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&
+    (t.giroSchemi||0)%SCHEMI_PRESSING.blocco===0&&preparaBloccoAutomatico(t);      // v2.72: il blocco porta quattro corpi nello stesso punto, il computer lo fa di rado
   const preparato=preparazioneBlocco(t);
   if(preparato?.pronto&&startCut(preparato.p,true,{bloccante:preparato.m,punto:preparato.punto,copertura:preparato.copertura,chiamata:'P'})){
     t.chiamataAttacco=null;if(!preparato.contata)segnaSchema(t,'P');
@@ -1300,6 +1302,7 @@ export function aiTarget(p){
       tg.deciso=true;tg.nuota=true;
       if((p.x-a.x)*t.dir>DIFESA_COORDINATA.battuto)tg.sprint=true;
     }
+    if(deveArrivare(p,a)){ tg.deciso=true; if(dist(p,a)>2)tg.sprint=true; }      // v2.72: ha appena preso un altro uomo
     return tg;
   }
   // palla contesa (sprint iniziale): solo il più vicino va sulla palla, gli altri risalgono la propria corsia fino alla posizione di ruolo

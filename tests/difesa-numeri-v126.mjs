@@ -89,13 +89,16 @@ for(const dir of [1,-1])for(let i=1;i<=6;i++){
   assert.ok(vicino(dif,h)<2.6,`6v3: portatore lasciato del tutto (palla al posto ${i}, verso ${dir}, ${vicino(dif,h).toFixed(2)} m)`);
 }
 
+// v2.72: il coordinamento usa anche i compagni attorno a chi gioca (difesa-intorno.js): anche qui il modulo vero, con i suoi numeri.
+const intorno=confini=>({INTORNO:taratura.INTORNO,...carica('difesa-intorno',['disponiIntorno'],{...confini,dist:C.dist,N:taratura.INTORNO})});
+
 // Falso centro (punto 06): esce dal centro un non specialista marcato dal difensore forte ed entra il centroboa vero, marcato da uno più
 // debole. Se il forte è ancora vicino a chi entra i due difensori si scambiano gli uomini; se è tardi il forte aiuta sul centro (M)
 // senza cambiare uomo. Su un'uscita del centroboa vero, o tra difensori di pari forza, nessuno scambio.
 function scenaCentro(dir,{forteVicino=true,rovescia=false,difDebole=70,esceLontano=false}={}){
   const sc=scena(dir),{t,o,A,ball,game,confini}=sc,gx=12.5*dir;
   const D=carica('difesa-coordinata',['coordinaDifesa','bersaglioAiuto'],{...C,...confini,clamp:C.clamp,dist:C.dist,
-    C:taratura.DIFESA_COORDINATA,F:taratura.FALSO_CENTRO,R:taratura.RIENTRO_SCAMBI,specialistaBoa:p=>p.i===1});
+    ...intorno(confini),C:taratura.DIFESA_COORDINATA,F:taratura.FALSO_CENTRO,R:taratura.RIENTRO_SCAMBI,specialistaBoa:p=>p.i===1});
   const metti=(p,d,z,vx=0,vz=0)=>Object.assign(p,{x:gx-dir*d,z:z*dir,vx:vx*-dir,vz:vz*dir});
   for(const p of t.players)if(!p.isGK){const f=C.FORM[p.i];metti(p,f[0],f[1]);}
   const [esce,entra]=rovescia?[t.players[1],t.players[6]]:[t.players[6],t.players[1]];
@@ -144,7 +147,7 @@ for(const dir of [1,-1]){
 function scenaBattuto(dir,portatore,contro=false){
   const sc=scena(dir),{t,o,A,ball,confini}=sc,gx=12.5*dir;
   const D=carica('difesa-coordinata',['coordinaDifesa'],{...C,...confini,clamp:C.clamp,dist:C.dist,
-    C:taratura.DIFESA_COORDINATA,F:taratura.FALSO_CENTRO,R:taratura.RIENTRO_SCAMBI,specialistaBoa:p=>p.i===1});
+    ...intorno(confini),C:taratura.DIFESA_COORDINATA,F:taratura.FALSO_CENTRO,R:taratura.RIENTRO_SCAMBI,specialistaBoa:p=>p.i===1});
   const metti=(p,d,z)=>Object.assign(p,{x:gx-dir*d,z:z*dir,vx:0,vz:0});
   for(const p of t.players)if(!p.isGK){const f=C.FORM[p.i];metti(p,f[0],f[1]);}
   for(const d of o.players)A.uomoDi(d);

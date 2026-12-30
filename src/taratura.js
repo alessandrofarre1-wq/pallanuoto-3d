@@ -316,7 +316,8 @@ export const ENTRATA={ azione:0.08, ogni:12, vicino:5, vantaggio:1.0, libero:2.0
 // passaggio che avvia lo schema va anche a un compagno marcato, purché la linea sia sicura (rischio di intercetto sotto «rischio») e il
 // portatore non sia oltre «profondita» m dalla porta; se dopo «attesa» s lo schema con il passaggio non è partito, entra il mezzo del
 // lato debole.
-export const SCHEMI_PRESSING=Object.freeze({ massimo:2, intervallo:7, tempo:9, rischio:0.3, profondita:10, attesa:2.5 });
+// blocco (v2.72, Ale 30/12, «un ammasso di corpi»): il computer prepara il blocco una volta ogni «blocco» giri di schemi; prima quasi a ogni azione.
+export const SCHEMI_PRESSING=Object.freeze({ massimo:2, intervallo:7, tempo:9, rischio:0.3, profondita:10, attesa:2.5, blocco:5 });
 export const ENTRATE_REATTIVE={ pressing:1.55, attacco:8.5, appoggio:6.8, fondo:2.35, palo:1.7,
   diagonale:4.6, corridoio:2.7, alaSale:3.25, stringe:2.05, testa:0.65, manoAbile:84,
   durata:6.4, attesaAppoggio:2.8, centro:4.3, difensoreForte:80, divario:8,
@@ -425,11 +426,22 @@ export const DIFESA_COORDINATA={ zona:8, battuto:.65, vicino:1.2, nuoto:.8, libe
   alaLarga:5.3, pallaLontana:6.5, raggioAiuto:4.5, tieniAiuto:1,
   // Pressing guidato: presa effettiva del portatore (metri, secondi) e distanza
   // massima dal proprio uomo quando si esce per aiutare senza una consegna.
-  presaPortatore:1.55, confermaPresa:.25, recuperaUomo:2,
+  presaPortatore:1.55, recuperaUomo:2,
   // v1.26 (punto 06): chi ha battuto il suo uomo a meno di «sottoPorta» m dalla porta può ricevere l'aiuto anche di chi marca un
   // tiratore oltre «esternoUrgente» m, se non è entro «vicinoPalla» m dalla palla (prima solo oltre 7,5 m: il punto, a 7 m, mai);
   // solo contro l'attacco schierato, non mentre arriva in ripartenza
   sottoPorta:4, esternoUrgente:6.5, vicinoPalla:4 };
+// GIRO LARGO (v2.72, Ale 30/12; giro-largo.js). Misure tattiche del gioco. Chi si muove in uno schema e troverebbe il centroboa e il suo marcatore sulla
+// strada passa ad almeno «largo» m da loro, dalla parte lontana dalla porta: 1,7 perché con lui passa anche chi lo marca, più vicino alla porta. Si
+// gira attorno a tutti e due se stanno a meno di «insieme» m, altrimenti solo al centroboa.
+export const GIRO_LARGO=Object.freeze({ largo:1.7, insieme:1.6 });
+// INTORNO A CHI GIOCA (v2.72, Ale 30/12; difesa-intorno.js). Misure tattiche del gioco. L'uomo è di chi gioca quando gli sta entro «presa» m dalla parte
+// della porta (fino a «davanti» m oltre), da «conferma» s se ha la palla o da «fermo» s se non ce l'ha; oppure quando ci arriva deciso (oltre «deciso» m/s)
+// entro «arrivo» s. Non conta se il suo uomo di prima è entro «lascia» m: li tiene tutti e due. Se il suo uomo è entro «zona» m dalla porta e a più di
+// «perso» m da lui da «via» s, e non ci sta tornando entro «torna» s, lo prende chi è più vicino, se si guadagna davvero («guadagno»). Nella divisione chi è
+// rimasto dietro paga «dietro» m per metro, chi tiene il suo uomo ha un vantaggio («resta») e chi marca il centroboa ci rimane («centro»).
+export const INTORNO=Object.freeze({ presa:1.55, davanti:.35, conferma:.25, fermo:.6, deciso:.9, arrivo:1, lascia:2, zona:8, perso:3.2, via:.7, torna:1.2,
+  dietro:2, resta:1.2, centro:4, guida:.6, guadagno:3, tieni:2.5, arrivato:1.1, nuota:3 });
 // ORDINE E SPAZI (v1.30, Ale 18/12: «non bisogna inseguire la palla ma sapere dove la palla andrà per chiudere gli spazi ... tagliare
 // rispetto alla diagonale immaginaria tra l'attaccante e la porta, altrimenti non ci arrivano più»; «i raddoppi non funzionano bene»;
 // «dobbiamo trovare una soluzione definitiva alle ammucchiate ... nelle partite di pallanuoto c'è ordine»; «i 3 metri vanno bene»).
@@ -725,7 +737,9 @@ export const PASSO_CONTATTO=2.4;
 // Distanze fra i centri dei corpi. La guida della levetta deve usare gli
 // stessi ingombri della fisica quando sceglie la spalla che può superare.
 export const DISTANZA_CORPI={avversari:.80,compagni:.75};
-export const RECUPERO_LEVETTA={vicino:1.55,spazioBracciata:.06};
+// v2.72: «contatto» = velocità che resta a chi gioca mentre ripassa fra il suo uomo e la porta (gli altri 0,55), per «tiene» s dopo il comando; «davanti» m
+// oltre l'uomo e «legge» s avanti nel suo nuoto il punto dove gli chiude la strada; «guida» quanto la levetta viene accompagnata.
+export const RECUPERO_LEVETTA={vicino:1.55,spazioBracciata:.06,contatto:.92,tiene:.12,davvero:.82,davanti:.9,legge:.35,guida:.6};
 
 // LOTTA_FORZA (v1.19, consegna punto 04: «forza, tecnica ed equilibrio nelle fasi del duello»; prima la lotta era solo geometria e
 // un centroboa di Forza 96 vinceva quanto uno di 60). Spinta di ciascuno, 0-1: Forza pesata («forza»), peso del corpo tra 85 e 115 kg

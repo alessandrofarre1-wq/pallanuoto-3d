@@ -114,6 +114,7 @@ jobs:
       - run: npm run difesa-numeri
       - run: npm run difesa-spazi
       - run: npm run pressing-giocatore
+      - run: npm run difesa-chiara
       - run: npm run contatto-portiere
       - run: npm run palombella-portiere
       - run: npm run portiere-palla

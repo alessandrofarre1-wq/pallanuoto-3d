@@ -93,13 +93,17 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Il centroboa che esce è un'esca: finché non arriva non si serve (`uscitaInCorso`). Alla fine ognuno torna al suo posto. Il blocco P
   resta sul quarto tasto, fuori dai tre bottoni: libera un uomo una volta su venti. Dalla v1.87 in **T** i due passano a 3,8 m, uno al centro e uno largo:
   a 2,4 m, con lo scatto più lento, il secondo restava fermo contro il centroboa e il suo marcatore.
+- Giro largo (v2.72, Ale: «nelle entrate gli uomini tra di loro si scontrano e si crea un ammasso di corpi»; `giro-largo.js`, `GIRO_LARGO`,
+  prova `npm run difesa-chiara`): in uno schema chi troverebbe il centroboa e il suo marcatore sulla strada passa ad almeno 1,7 m da loro, dalla
+  parte lontana dalla porta. L’incrocio delle ali (**T**) resta com’era. Provato e scartato: spostare chi non c’entra (più ammassi); in **C** tenere il centroboa in mezzo, che riduceva gli
+  ammassi ma chiudeva il passaggio a chi entra; aprire a 4 m l’ala che sale, che non veniva più servita.
 - Il momento giusto (v1.65, `momentoGiusto` in `chiamate-attacco.js`): bordo oro sul bottone quando la palla è dove lo schema rende (a un
   esterno per U, T, I e G; in mano alla 3 per A e B, alla 2 per C; contro la M per V e W, e T con la palla al centro; contro le zone I, U e G, con la zona 2 e la palla al 2 solo I e T, v1.83) e
   la difesa non l'ha appena visto. Poi anello oro sul compagno liberato e «passa ora» nella scheda dello schema (`liberatoDalloSchema`).
 - La difesa legge gli schemi (v1.65, contro la monotonia; `LETTURA_SCHEMI`, `difesaLegge`): alla partenza può riconoscere lo schema, più
   facilmente se i marcatori hanno una buona Difesa e se lo stesso schema è fra gli ultimi tre visti. Allora dopo 0,5 s i marcatori vanno
   dove il loro uomo riceverà (`posizioneLetta`). Vale per tutte e due le squadre; per il computer che difende conta anche la difficoltà.
-- Computer: contro il pressing il primo schema di ogni possesso segue il giro solito (A, B, C o blocco) → U → T → I → G
+- Computer: contro il pressing il primo schema di ogni possesso segue il giro solito (A, B, C; dalla v2.72 il blocco solo una volta ogni cinque giri) → U → T → I → G
   (`schemaInRotazione`), con la palla a un esterno; se quello di turno non si può fare parte il solito. L'uscita del centro la fa solo con
   il suo centroboa anticipato (marcatore entro 1,8 m dalla parte della palla, `SCHEMI_PARITA.anticipo`).
 - Il taglio che non riesce finisce (v1.65, `scaricoSottoPressione` in `ia.js`): se chi ha la palla è bloccato da 2,8 s e il marcatore ha

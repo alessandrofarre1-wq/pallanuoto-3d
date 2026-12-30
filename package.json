@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.68.0",
+  "version": "2.72.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -269,6 +269,7 @@
     "numeri-gioco": "node tests/numeri-muro-v106.mjs",
     "difesa-numeri": "node tests/difesa-numeri-v126.mjs",
     "difesa-spazi": "node tests/difesa-spazi-v130.mjs",
+    "difesa-chiara": "node tests/difesa-chiara-v272.mjs",
     "pressing-giocatore": "node tests/pressing-giocatore-v139.mjs && node tests/recupero-difensore-v143.mjs",
     "palombella-portiere": "node tests/palombella-portiere-v128.mjs",
     "sotto-porta": "node tests/sotto-porta-v134.mjs",

@@ -109,7 +109,14 @@ for(const dir of [1,-1]){
     if(caso==='incrocio')metti(umano,6.6,3);
     aggiorna(.22);
     assert.equal(dif.defPlay,modo);
-    if(caso!=='presa'){assert.ok(uomoDi(umano)===mio,caso);continue;}
+    // v2.72 (Ale 30/12: il compagno «viene a difendere con me sullo stesso uomo e perde il suo»): la consegna vale anche nella zona e nella M
+    if(!['presa','zona','zona M'].includes(caso)){assert.ok(uomoDi(umano)===mio,caso);continue;}
+    if(caso!=='presa'){
+      assert.ok(S.ctrl===umano&&uomoDi(umano)===h&&uomoDi(compagno)!==h,caso+': il compagno lascia il portatore a chi gioca');
+      assert.deepEqual([umano.x,umano.z,compagno.x,compagno.z],pos,'nessuno è spostato dalla consegna');
+      assert.equal(new Set(dif.players.slice(1).map(uomoDi)).size,6,caso+': un uomo per ciascuno');
+      continue;
+    }
     assert.ok(S.ctrl===umano&&uomoDi(umano)===h&&uomoDi(compagno)===mio,'consegna reciproca con controllo umano');
     assert.deepEqual([umano.x,umano.z,compagno.x,compagno.z],pos,'nessuno è spostato dalla consegna');
     assert.equal(new Set(dif.players.slice(1).map(uomoDi)).size,6);
@@ -124,9 +131,8 @@ for(const dir of [1,-1]){
     const terzoUomo=att.players[5],umano=marca(mio),compagno=marca(h),terzo=marca(terzoUomo);
     metti(h,5.4,2.5);metti(mio,3.3,-2.7);metti(terzoUomo,6,2.8);allinea();riceve(h);
     metti(umano,4.9,2.4);metti(terzo,2.7,-2.4);setCtrl(umano);
+    // v2.72: il giro completo arriva in una volta sola, senza passare dal marcatore lontano
     aggiorna();aggiorna(.26);
-    assert.ok(uomoDi(compagno)===mio&&dist(compagno,mio)>4);
-    aggiorna(.31);
     assert.ok(uomoDi(terzo)===mio&&uomoDi(compagno)===terzoUomo&&uomoDi(umano)===h,'scalata rapida sul ricevitore');
     assert.ok(dist(terzo,mio)<2&&dist(compagno,terzoUomo)<2,'seconda consegna coperta sul campo');
   }

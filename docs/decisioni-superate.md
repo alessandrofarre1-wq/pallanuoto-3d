@@ -1,3 +1,9 @@
+## v2.72 — I compagni si dispongono attorno a chi gioca, con ogni difesa
+
+- v1.39: la consegna a chi gioca valeva solo in pressing, un compagno alla volta, e nella zona e nella M «conservano le proprie regole». Ale: il compagno «viene a difendere con me sullo stesso uomo e perde il suo». Ora vale con ogni difesa e i cinque uomini rimasti si ridividono in una volta sola (`difesa-intorno.js`). `npm run pressing-giocatore`: nei casi «zona» e «zona M» la consegna ora è attesa; la catena a tre arriva subito al risultato finale, senza il passaggio intermedio.
+- v1.43: di fianco all’avversario la levetta sceglieva la spalla libera, ma il contatto toglieva il 45% della velocità. Ora a chi gioca ne toglie l’8% mentre riprende la posizione (`RECUPERO_LEVETTA.contatto`).
+- v0.94 e v1.28: il computer preparava il blocco quasi a ogni azione contro il pressing. Ora una volta ogni cinque giri di schemi (`SCHEMI_PRESSING.blocco`): portava quattro corpi nello stesso punto e liberava un uomo una volta su venti. La chiamata di chi gioca resta.
+
 ## v2.68 — Il club si sceglie fra le offerte
 
 - v1.48: a fine stagione si sceglieva un club qualsiasi dei 14 da un elenco. Ora si resta, si rinnova o si firma con chi ha fatto un’offerta (`offerteMercato`, `firma`).

@@ -45,7 +45,7 @@ function aggressore(t,att,tre,ogx,dir){
   return p?t.emmeSu={p,su:tre,possT:game.possT,da:game.time,fino:game.time+Z.aggredisce.tiene}:null;
 }
 // Metri fra il difensore d e il posto che avrebbe sull'uomo u; chi è rimasto dietro a chi entra paga di più.
-function costoEmme(d,u,h){
+export function costoEmme(d,u,h){
   const t=d.team,ogx=ownGoalX(t),posto=postoEmme(d,u,h);
   if(posto)return dist(d,posto);
   const dx=ogx-u.x,dz=-u.z,l=Math.hypot(dx,dz)||1,m=Math.min(1,l*.5);

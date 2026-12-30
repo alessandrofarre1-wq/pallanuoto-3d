@@ -8,6 +8,7 @@ import { chiEntra, doppio, formaDoppio } from './lettura-difesa.js';
 import { ENTRATA, ENTRATE_REATTIVE as E, ORDINE, LETTURA_SCHEMI as L, SCHEMI_PRESSING as SP, MOVIMENTI_ATTACCO as M, SCHEMI_PARITA as SPa, TAPPE_SCHEMI, pesata } from './taratura.js';
 import { resetEntrantiCambio } from './difesa-cambi.js';
 import { scivoloPrecede } from './scivolo-fianco.js';
+import { giroLargo } from './giro-largo.js';
 
 const disponibile=p=>p&&!p.isGK&&!p.excluded&&!p.uscendo;
 const automatico=t=>!t.human||game.autoplay;
@@ -411,7 +412,8 @@ export function targetEntrata(p){
   if(mossa){
     const q=tappaAttuale(mossa,game.time);
     if(mossa.arrivo!=null&&c?.coordinata&&c.phase===0){c.phase=1;c.t1=game.time;}
-    return {...limiteAreaEntrata(p,q.x,q.z),sprint:q.corre,deciso:q.corre};
+    const g=a.tipo==='T'?q:giroLargo(p,q);      // l'incrocio delle ali passa già davanti al centroboa (v1.87): più largo arriva tardi
+    return {...limiteAreaEntrata(p,g.x,g.z),sprint:q.corre,deciso:q.corre};
   }
   if(c?.coordinata){
     if(game.time-c.t0>E.durata){p.cut=null;return null;}
