@@ -11,7 +11,7 @@
 - **Campionati**: agli otto di Ale mancano l'Ungheria (Ferencváros, primo del suo girone di Champions) e la Romania (Oradea e Steaua, in Champions quest'anno). Negli USA non c'è un campionato come il nostro: università e una [lega di club](https://usawaterpolo.org/news/2026/1/16/mens-senior-national-team-national-league-expanding-in-2026-competition-begins-february-6.aspx) in sei fine settimana.
 
 ## Ordine proposto (da confermare con Ale)
-1. **Convocazioni e infortuni.** Oggi l'atleta gioca sempre da titolare e la nazionale lo chiama sempre. Titolare, riserva o fuori secondo valutazione, voti recenti e condizione; da riserva si gioca da quando si entra. Infortuni rari, con la parte del corpo e le giornate di stop vere; chi è fermo non viene convocato.
+1. **Convocazioni e infortuni** (fatti, [v2.66](../versioni/v266-convocazioni-infortuni.md))**.** Oggi l'atleta gioca sempre da titolare e la nazionale lo chiama sempre. Titolare, riserva o fuori secondo valutazione, voti recenti e condizione; da riserva si gioca da quando si entra. Infortuni rari, con la parte del corpo e le giornate di stop vere; chi è fermo non viene convocato.
 2. **Mercato in A1.** D'estate, a contratto finito, offerte di altre squadre di A1 con il ruolo promesso (titolare o riserva) e gli anni.
 3. **News.** Solo fatti della carriera: risultati, convocazioni, infortuni, mercato. Frasi brevi, nessun nome inventato.
 4. **Campionati.** Prima Ungheria, Serbia, Croazia, Montenegro, Grecia e Spagna, poi Francia, Germania e Romania, per ultimi gli USA. Rose da Wikipedia come per i 28 club di oggi; dove la rosa non è pubblicata il club non entra. Con loro si apre il mercato con l'estero, anche a gennaio.
