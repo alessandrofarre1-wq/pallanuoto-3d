@@ -11,7 +11,7 @@ import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
 import { preparaTatuaggi, atlanteTatuaggi, codiceTatuaggio, tatuaggioGLSL } from './tatuaggi-atleta.js';
-import { formaAtletaGLSL, PROPORZIONI } from './forma-atleta.js';
+import { assottigliaBraccia, assottigliaGambe, formaAtletaGLSL, PROPORZIONI, spalleDelGiocatore } from './forma-atleta.js';
 import { preparaLuceGomito, raccordaShaderGomito } from './gomito-atleta.js';
 import { preparaMani } from './mani.js';
 import { limiteBacinoTiro, preparaTiroRegistrato } from './tiro-plask-vista.js';
@@ -64,6 +64,7 @@ function preparaFumetto(scena){
   }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeVertexNormals();
   if(maglia.geometry.attributes.position.count!==riservaIndici.vertici || maglia.geometry.index.count/3!==riservaIndici.triangoliOriginali) throw new Error('Rigenerare gli indici della riserva per il nuovo modello');
+  assottigliaGambe(assottigliaBraccia(maglia.geometry));
   maglia.geometry.setAttribute('cavitaAtleta',cavitaAtleta(maglia.geometry));
   const geometriaRiserva=maglia.geometry.clone(); geometriaRiserva.setIndex(riservaIndici.indici);
   const indiciBraccia={};
@@ -292,6 +293,7 @@ function applicaAspetto(K,profilo){
   K.u.uFisicoAtleta.value.fromArray(v.fisico); K.u.uTintaSopracciglia.value.fromArray(v.tintaSopracciglia);
   K.u.uSopracciglia.value.fromArray(v.sopracciglia); K.u.uFormaAtleta.value.fromArray(v.forma); K.u.uIride.value.fromArray(v.iride);
   K.u.uTono.value.set(...v.tono); K.u.uCapelli.value.set(...v.capelli); K.u.uBarba.value=v.barba; K.u.uPeluria.value=v.peluria; K.u.uGonfia.value=v.gonfia;
+  spalleDelGiocatore(K,v.forma[3]);
   K.scala=baseF.scala*v.scala; K.radice.scale.setScalar(K.scala);      // più alto o più basso: le spalle restano dove le vuole pose.js
 }
 export function aggiornaNumero(R,num){

@@ -29,6 +29,7 @@ function area(T,bordo,superficie) {
 // riserva seduta. Entrambe devono coincidere in una rotazione con flessione.
 export async function verificaGomiti(T,renderer,corpo) {
   const {raccordaGomito}=await import('/src/grafica/gomito-atleta.js');
+  const {assottigliaBraccia}=await import('/src/grafica/forma-atleta.js');
   const originale=corpo.maglia,rig=originale.skeleton,geo=new T.BufferGeometry();
   const {position,normal,skinIndex,skinWeight}=originale.geometry.attributes;
   for(const [nome,valore] of Object.entries(originale.geometry.attributes))geo.setAttribute(nome,valore);
@@ -62,7 +63,9 @@ export async function verificaGomiti(T,renderer,corpo) {
   // della pelle passava da zero occlusione al 100% a seconda del triangolo.
   const cavita=originale.geometry.attributes.cavitaAtleta;
   for(const punto of [[-.39655,1.36603,-.11521],[-.42960,1.35701,-.01873]]){
-    const centro=new T.Vector3(...punto);
+    // v2.70: le braccia sono più sottili (assottigliaBraccia), quindi i due punti del modello si cercano dove li porta la stessa misura.
+    const spostato=assottigliaBraccia(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(punto,3)));
+    const centro=new T.Vector3().fromBufferAttribute(spostato.getAttribute('position'),0);
     const campioni=bind.flatMap((p,i)=>p.distanceToSquared(centro)<1e-10?[cavita.getX(i)]:[]);
     if(campioni.length<2||Math.max(...campioni)!==Math.min(...campioni))throw Error('Discontinuità di occlusione al gomito HD');
   }

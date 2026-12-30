@@ -174,19 +174,26 @@ try {
       }
       return lati;
     }
-    const telefono=[];
+    // v2.70: con una posizione sola il picco di un'iride di due pixel dipende da dove cadono i pixel (da 33 a 67 con lo stesso volto).
+    // Si spostano i pixel di un quarto alla volta, in sedici posizioni, e conta la media.
+    const telefono=[],POSIZIONI=16;
     for(const pelle of [1,5]){
-      const base=voltoSulTelefono('marroni','nero',pelle);
-      const azzurri=voltoSulTelefono('azzurri','nero',pelle);
-      const verdi=voltoSulTelefono('verdi','nero',pelle);
-      const castano=voltoSulTelefono('marroni','castano',pelle);
-      const biondo=voltoSulTelefono('marroni','biondo',pelle);
-      telefono.push({
-        pelle,
-        marroneAzzurro:contrasto(base,azzurri,true), verdeAzzurro:contrasto(verdi,azzurri,true),
-        neroCastano:contrasto(base,castano,false), castanoBiondo:contrasto(castano,biondo,false)
-      });
+      const somme={};
+      for(let q=0;q<POSIZIONI;q++){
+        camera.setViewOffset(120,84,(q%4)*.375,Math.floor(q/4)*.375,120,84);
+        const base=voltoSulTelefono('marroni','nero',pelle);
+        const azzurri=voltoSulTelefono('azzurri','nero',pelle);
+        const verdi=voltoSulTelefono('verdi','nero',pelle);
+        const castano=voltoSulTelefono('marroni','castano',pelle);
+        const biondo=voltoSulTelefono('marroni','biondo',pelle);
+        for(const [nome,lati] of Object.entries({
+          marroneAzzurro:contrasto(base,azzurri,true), verdeAzzurro:contrasto(verdi,azzurri,true),
+          neroCastano:contrasto(base,castano,false), castanoBiondo:contrasto(castano,biondo,false)
+        })) lati.forEach((l,k)=>{ const t=(somme[nome]??=[{pixel:0,picco:0},{pixel:0,picco:0}])[k]; t.pixel+=l.pixel/POSIZIONI; t.picco+=l.picco/POSIZIONI; });
+      }
+      telefono.push({pelle,...somme});
     }
+    camera.clearViewOffset();
     renderer.setSize(larghezza,altezza);
     const bacino=sullaTesta(0,.92,.07);
     camera.position.copy(bacino).addScaledVector(avanti,4.35);
@@ -238,10 +245,11 @@ try {
   // Ogni lato deve conservare sia superficie leggibile sia differenza di tinta.
   // Una sola pupilla brillante o un cambio di sola luminosità negli occhi fallisce.
   // v2.63: la testa è disegnata più piccola (PROPORZIONI.testa), quindi alla stessa distanza occupa meno pixel in proporzione all'area. La differenza di tinta richiesta non cambia.
+  // v2.70, verde e azzurro: 53,5 sulla media è la stessa quota (86%) del 56 sulla posizione singola, misurate tutte e due con la testa intera (62,2 e 65).
   const areaTesta=PROPORZIONI.testa**2;
   for(const t of misure.telefono){
     for(const [tinte,minPixel,minPicco] of [
-      ['marroneAzzurro',12,75],['verdeAzzurro',11,56],['neroCastano',17,32],['castanoBiondo',22,48]
+      ['marroneAzzurro',12,75],['verdeAzzurro',11,53.5],['neroCastano',17,32],['castanoBiondo',22,48]
     ]) for(const lato of t[tinte]){
       assert.ok(lato.pixel>=minPixel*areaTesta && lato.picco>=minPicco,
         `Il volto sul telefono deve distinguere ${tinte} su entrambi i lati con carnagione ${t.pelle}: ${JSON.stringify(lato)}`);

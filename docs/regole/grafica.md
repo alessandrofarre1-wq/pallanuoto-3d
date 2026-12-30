@@ -5,9 +5,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 
 ## Proporzioni del corpo (v2.63)
 
-Ale, 29/12: «la testa mi sembra troppo grande rispetto al corpo», «le spalle di un giocatore sono più larghe». Le misure stanno in `PROPORZIONI` (`grafica/forma-atleta.js`): testa all’80% del modello (con la calotta il 14% della statura), 3 cm in più per spalla, testa 1 cm più indietro. Si applicano alle ossa una volta sola in `corpo.js`; calotta, numero, viso e replay seguono. Le riserve in panchina, che hanno un modello senza ossa, prendono le stesse misure nel materiale (`divise-panchina.js`).
+Ale, 29/12: «la testa mi sembra troppo grande rispetto al corpo», «le spalle di un giocatore sono più larghe». Le misure stanno in `PROPORZIONI` (`grafica/forma-atleta.js`): testa all’85% del modello dalla v2.70 (con la calotta il 15% della statura; 80% nella v2.63), 3 cm in più per spalla, testa 1 cm più indietro. Si applicano alle ossa una volta sola in `corpo.js`; calotta, numero, viso e replay seguono. Le riserve in panchina, che hanno un modello senza ossa, prendono le stesse misure nel materiale (`divise-panchina.js`).
 La testa sta sopra l’asse delle spalle (Ale: «la testa sia più avanti dell’asse delle spalle … la schiena si chiude e si inarca» era il difetto): nei movimenti del portiere le scapole non si chiudono oltre 18 gradi (`PORTIERE_VIDEO.scapole`, `apriSchiena`).
 Con l’accappatoio le spalle tornano alla larghezza del modello (`spalleSottoVeste`) e la manica si stringe attorno al braccio, perché la stoffa ha già il suo volume. Prova: `npm run proporzioni`.
+
+Braccia (v2.70, `BRACCIO_ATLETA`): la superficie del braccio si stringe attorno al suo asse, una volta sola sulla geometria caricata (`assottigliaBraccia`). A 1,80 m di statura: braccio 36 cm, avambraccio 30, polso 15. Spalla, mano e punti di presa restano fermi. Le riserve in panchina usano lo stesso profilo nel materiale (`spessoreArtiGLSL`). Nell’anteprima della Carriera l’atleta tiene le braccia lungo i fianchi (gesto `anteprima`).
+
+Gambe (v2.71, `GAMBA_ATLETA`, `assottigliaGambe`): stesso metodo. A 1,80 m: polpaccio 39 cm, ginocchio 35, coscia 53. Piede, ginocchio e anca restano fermi; al cavallo la pelle non si sposta di lato.
+
+Fisico di ognuno (v2.71, `FISICO` in `src/aspetto.js`): vita, muscoli e larghezza delle spalle seguono l’indice peso/altezza² del giocatore; il ruolo sposta poco. Senza il peso vale la media vera del ruolo nel database, più uno scarto individuale. La definizione dei muscoli è un tratto a parte, quasi sempre più liscia del modello. Le spalle si allargano o si stringono spostando l’osso (`spalleDelGiocatore`, `SPALLE_ATLETA`); per le riserve lo fa il materiale (`metriSpalleGLSL`). I limiti di forma del busto li controlla `calotta-pregara`.
 
 ## Atleta di Carriera
 

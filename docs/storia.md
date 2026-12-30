@@ -12,6 +12,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 ## Versioni dopo il riordino
 
 - [v2.72 — Difesa schierata più chiara](versioni/v272-difesa-chiara.md).
+- [v2.71 — Ognuno il suo fisico](versioni/v271-fisici.md).
+- [v2.70 — Braccia a misura d’uomo e testa un po’ più grande](versioni/v270-braccia-e-testa.md).
 - [v2.68 — Carriera: valore dei giocatori e mercato in Serie A1](versioni/v268-mercato.md).
 - [v2.66 — Carriera: convocazioni e infortuni](versioni/v266-convocazioni-infortuni.md).
 - [v2.65 — Il marcatore di boa con la testa fuori e le gambe che lavorano](versioni/v265-marcatore-boa.md).

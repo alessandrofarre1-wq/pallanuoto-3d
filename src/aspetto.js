@@ -164,17 +164,21 @@ function sopraccigliaAtleta(id) {
   return [2*r()-1,2*r()-1];
 }
 
-// Il ruolo è quello della scheda, anche se per un'azione il giocatore occupa un altro posto.
-// Peso e altezza informano il volume. Non permettono di dedurre la definizione dei muscoli.
+// Il corpo segue altezza e peso del giocatore (v2.71, dalle foto mandate da Ale: due centroboa della stessa altezza possono essere asciutti o massicci).
+// Il ruolo della scheda sposta poco; conta di più quando il peso non si conosce, e allora vale la media dei pesi veri di quel ruolo nel database, più quanto
+// un giocatore può scostarsene (ignoto).
+// Peso e altezza informano il volume. Non permettono di dedurre la definizione dei muscoli: quella varia da un giocatore all'altro (muscoli: centro e ampiezza),
+// quasi sempre più liscia del modello, che ha gli addominali scolpiti come nessuno nelle foto.
+// media: indice peso/altezza² medio per ruolo (portiere, centroboa, posizioni 1, 5, 2 e 4, difensore centrale; 93 giocatori con il peso vero);
+// pieno: di quanto deve scostarsi l'indice da 26 per arrivare al fisico più asciutto o più massiccio.
+export const FISICO=Object.freeze({ media:Object.freeze([25.3,27.9,25.2,24.9,26.3,24.6,25.3]), pieno:4.5, massaVita:.70, massaVolume:.68, vita:Object.freeze([-.05,.28,-.10,-.10,-.05,-.05,.04]), volume:Object.freeze([-.08,.14,-.04,-.04,.04,.04,.08]), caso:.18, ignoto:.60, muscoli:Object.freeze([-.42,.48]) });
 function fisicoAtleta(id,ruolo,indiceMassa,corporatura) {
-  const r=generatore(`${id}|fisico|v2`);
+  const r=generatore(`${id}|fisico|v2`),F=FISICO;
   const limita=x=>Math.max(-1,Math.min(1,x));
-  const massa=Number.isFinite(indiceMassa)?limita((indiceMassa-26)/4.5):({snello:-.45,robusto:.48}[corporatura]??0);
-  const baseVita=[-.26,.70,-.47,-.47,-.25,-.25,.16][ruolo]??0;
-  const baseVolume=[-.08,.49,-.16,-.16,.06,.06,.24][ruolo]??0;
-  const vita=limita(baseVita+.43*massa+.46*(2*r()-1));
-  const volume=limita(baseVolume+.54*massa+.54*(2*r()-1));
-  return [vita,volume,2*r()-1];
+  const suo=F.ignoto*(r()+r()-1), massa=limita(Number.isFinite(indiceMassa)?(indiceMassa-26)/F.pieno:((F.media[ruolo]??26)-26)/F.pieno+({snello:-.40,robusto:.44}[corporatura]??0)+suo);
+  const vita=limita((F.vita[ruolo]??0)+F.massaVita*massa+F.caso*(2*r()-1));
+  const volume=limita((F.volume[ruolo]??0)+F.massaVolume*massa+F.caso*(2*r()-1));
+  return [vita,volume,limita(F.muscoli[0]+F.muscoli[1]*(2*r()-1))];
 }
 
 // Riflettanza dei peli dell'arcata, sotto la stessa luce della pelle.
@@ -298,8 +302,8 @@ export function valoriDisegno(p) {
   return { tatuaggi:p.tatuaggi??tatuaggiAtleta(p), tatuaggio:p.tatuaggio??'nessuno', posizioneTatuaggio:p.posizioneTatuaggio??'braccio_sinistro',
     ciocche:lunghezzaCiocche(p), peluria, tono: tonoPelleProfilo(p), capelli: CAPELLI[p.hairColor] || CAPELLI.castano, barba: Math.max(0,BARBE.indexOf(p.beardStyle)),
     gonfia: p.gonfiaScelta??(p.bodyBuild==='robusto' ? .003 : 0), scala: scalaStatura(p),
-    forma:[mandibola,zigomi,naso,spalle*(spalle<0 ? .12 : .52)],
-    fisico:[vita*(vita<0 ? .23 : .47),muscoli*(muscoli<0 ? .17 : .43),definizione],
+    forma:[mandibola,zigomi,naso,spalle*(spalle<0 ? .75 : .55)],
+    fisico:[.20+vita*(vita<0 ? .30 : .42),muscoli*(muscoli<0 ? .66 : .62),definizione],
     iride:TINTE_IRIDE[p.eyeColor]??TINTE_IRIDE.marroni, sopracciglia:p.sopracciglia??sopraccigliaAtleta(p.playerId),
     tintaSopracciglia:p.tintaSopracciglia??tintaSopracciglia(p.playerId,p.hairColor) };
 }

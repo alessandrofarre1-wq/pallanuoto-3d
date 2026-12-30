@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
-import { formaAtletaGLSL, PROPORZIONI } from './forma-atleta.js';
+import { formaAtletaGLSL, metriSpalleGLSL, PROPORZIONI, spessoreArtiGLSL } from './forma-atleta.js';
 import { ciocchePanchina, luceCapelli } from './ciocche-atleta.js';
 import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
 
@@ -20,11 +20,12 @@ export const vestibilitaAccappatoio=`
   }`;
 // Le riserve hanno un modello già seduto, senza ossa: testa e spalle prendono qui le stesse misure dei giocatori (PROPORZIONI).
 // Il perno è l'osso della testa a riposo; i pesi seguono quelli del modello: tutta la testa da 1,54 m in su, i lacci sotto il mento per il 40%.
-const proporzioniPanca=`
-  vec3 proporzioniPanca(vec3 p,bool vestito){
+const proporzioniPanca=`${spessoreArtiGLSL}
+  ${metriSpalleGLSL}
+  vec3 proporzioniPanca(vec3 p,bool vestito,float spalle){
     float lato=abs(p.x),testa=max(smoothstep(1.47,1.55,p.y),.4*smoothstep(.02,.05,p.z)*smoothstep(1.39,1.42,p.y))*(1.-smoothstep(.20,.24,lato));
     float braccio=vestito?0.:smoothstep(.14,.28,lato)*smoothstep(1.10,1.18,p.y)*(1.-testa);
-    return testa*((p-vec3(0.,1.521,-.0104))*${(PROPORZIONI.testa-1).toFixed(3)}-vec3(0.,0.,${PROPORZIONI.indietro.toFixed(3)}))+vec3(sign(p.x)*braccio*${PROPORZIONI.spalle.toFixed(3)},0.,0.);
+    return testa*((p-vec3(0.,1.521,-.0104))*${(PROPORZIONI.testa-1).toFixed(3)}-vec3(0.,0.,${PROPORZIONI.indietro.toFixed(3)}))+vec3(sign(p.x)*braccio*metriSpalle(spalle),0.,0.);
   }`;
 let atletaPanchina;
 export function caricaAtletaPanchina() {
@@ -181,12 +182,21 @@ export function creaDivisePanchina(atleta,bandiere) {
         vec3 coscia=scartoCosciaAtleta(vRiposo,fisico,zonaPanca.w<-.5);
         if(zonaPanca.w<-.5)delta+=agioAccappatoio(vRiposo,irideMassa.w)+coscia;
         else{
-          delta+=proporzioniPanca(vRiposo,manicheLunghe);
+          delta+=proporzioniPanca(vRiposo,manicheLunghe,formaPanca.w);
           // Nella posa seduta la superficie anteriore del quadricipite è
           // rivolta in alto. Il suo spessore segue la normale della posa.
           delta.x+=coscia.x;
           float asseZ=-.020+.007*smoothstep(.53,.84,vRiposo.y);
           transformed.yz+=coscia.z*sign(vRiposo.z-asseZ)*objectNormal.yz;
+          // Le braccia posate si stringono lungo la normale di quanto si stringono, attorno all'asse, quelle degli atleti in vasca (v2.70).
+          if(!manicheLunghe && vRiposo.y>1.2 && vRiposo.y<1.55)
+            transformed+=objectNormal*inversesqrt(max(dot(objectNormal,objectNormal),.00001))*(spessoreBraccio(abs(vRiposo.x))-1.)*length(vRiposo.yz-vec2(1.381,-.058));
+          // Lo stesso per le gambe (v2.71), attorno alla retta che unisce anca, ginocchio e caviglia; al cavallo, dove si toccano, restano com'erano.
+          if(vRiposo.y<.86 && abs(vRiposo.x)<.3){
+            vec2 asseGamba=vec2(mix(.150,.098,smoothstep(.30,.80,vRiposo.y)),mix(-.066,-.008,smoothstep(.36,.58,vRiposo.y)));
+            transformed+=objectNormal*inversesqrt(max(dot(objectNormal,objectNormal),.00001))*(spessoreGamba(vRiposo.y)-1.)
+              *length(vec2(abs(vRiposo.x),vRiposo.z)-asseGamba)*smoothstep(.0,.03,abs(vRiposo.x));
+          }
         }
         transformed+=mix(basiBusto[gl_InstanceID]*delta,basiViso[gl_InstanceID]*delta,smoothstep(1.47,1.50,vRiposo.y));
         if(zonaPanca.z>1.5){

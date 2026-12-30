@@ -4,6 +4,17 @@
 - v1.43: di fianco all’avversario la levetta sceglieva la spalla libera, ma il contatto toglieva il 45% della velocità. Ora a chi gioca ne toglie l’8% mentre riprende la posizione (`RECUPERO_LEVETTA.contatto`).
 - v0.94 e v1.28: il computer preparava il blocco quasi a ogni azione contro il pressing. Ora una volta ogni cinque giri di schemi (`SCHEMI_PRESSING.blocco`): portava quattro corpi nello stesso punto e liberava un uomo una volta su venti. La chiamata di chi gioca resta.
 
+## v2.71 — Il fisico non dipende più soprattutto dal ruolo
+
+- Prima ogni centroboa era massiccio e ogni esterno asciutto, con il peso che spostava poco. Ale, con la foto di Kásás: «non è il fisico di un centro boa». Ora comandano altezza e peso (`FISICO` in `src/aspetto.js`); il ruolo sposta poco e serve soprattutto quando il peso non si conosce.
+- v2.63: 3 cm in più per spalla uguali per tutti. Ora sono la misura del giocatore medio; da 1,6 a 3,8 cm secondo la corporatura (`SPALLE_ATLETA`).
+
+## v2.70 — La testa all’80% era troppo piccola
+
+- v2.63: testa all’80% del modello. Ale: «non sembra che abbia le braccia troppo grosse e la testa troppo piccola?». Ora 85% (`PROPORZIONI`) e braccia più sottili (`BRACCIO_ATLETA`).
+- `npm run proporzioni`: la testa con la calotta sta fra il 14 e il 15,6% della statura (prima fra 12,5 e 15).
+- `calotta-pregara` (parte di `npm run pregara`): verde contro azzurro degli occhi, da lontano, almeno 53,5 come media su sedici posizioni dei pixel; prima 56 su una posizione sola, dove lo stesso volto dava da 33 a 67.
+
 ## v2.68 — Il club si sceglie fra le offerte
 
 - v1.48: a fine stagione si sceglieva un club qualsiasi dei 14 da un elenco. Ora si resta, si rinnova o si firma con chi ha fatto un’offerta (`offerteMercato`, `firma`).

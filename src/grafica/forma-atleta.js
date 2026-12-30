@@ -96,8 +96,56 @@ export const formaAtletaGLSL = `
 // della statura, in un uomo vero circa il 13. testa: quanto resta della misura del modello; spalle: metri in più per parte; indietro: metri di cui la testa
 // arretra, così la nuca resta in linea con la schiena. Si cambiano le ossa una volta sola, prima delle copie: calotta, numero e replay
 // seguono da soli; le riserve in panchina, senza ossa, prendono le stesse misure in divise-panchina.js.
-export const PROPORZIONI=Object.freeze({ testa:.8, spalle:.03, indietro:.01 });
+// v2.70 (Ale: «la testa troppo piccola?»): da .80 a .85, il 15% della statura con la calotta.
+export const PROPORZIONI=Object.freeze({ testa:.85, spalle:.03, indietro:.01 });
+// v2.71: i 3 cm sono quelli del giocatore medio; chi è asciutto ne ha meno, chi è massiccio un po' di più (forma: la larghezza delle spalle del profilo, da valoriDisegno).
+export const SPALLE_ATLETA=Object.freeze({ asciutto:.019, massiccio:.014 });
+const metriSpalle=w=>PROPORZIONI.spalle+w*(w<0?SPALLE_ATLETA.asciutto:SPALLE_ATLETA.massiccio);
+export const metriSpalleGLSL=`float metriSpalle(float w){ return ${PROPORZIONI.spalle.toFixed(4)}+w*(w<0.?${SPALLE_ATLETA.asciutto.toFixed(4)}:${SPALLE_ATLETA.massiccio.toFixed(4)}); }`;
+// v2.70 (Ale, sull'anteprima della Carriera: «non sembra che abbia le braccia troppo grosse e la testa troppo piccola?»): nel modello, riportato a 1,80 m,
+// il braccio aveva 43-46 cm di circonferenza e l'avambraccio 39 (in un pallanuotista circa 36 e 30), il polso 13 (circa 17). Qui la superficie si stringe
+// attorno all'asse del braccio, una volta sola sulla geometria caricata; spalla, mano e punti di presa restano fermi.
+// v2.71 (dalle foto di giocatori veri mandate da Ale): la spalla è meno gonfia e scende verso il braccio, e le gambe hanno la stessa cura.
+// profilo braccio: [distanza dal centro del corpo, quanto resta dello spessore, asse y, asse z] nella posa di riposo.
+export const BRACCIO_ATLETA=Object.freeze([[.17,1,1.372,-.059],[.24,.88,1.382,-.061],[.29,.80,1.381,-.061],[.35,.80,1.378,-.057],[.42,.80,1.380,-.060],[.49,.755,1.383,-.062],[.54,.77,1.376,-.064],[.60,.90,1.372,-.063],[.66,1.09,1.380,-.050],[.71,1.14,1.386,-.042],[.75,1,1.392,-.039]]);
+// v2.71: nel modello, a 1,80 m, il polpaccio aveva 48 cm di circonferenza e la coscia 62 (in un pallanuotista circa 38 e 57). Piede, ginocchio e anca restano al loro posto.
+// profilo gamba: [altezza, quanto resta dello spessore, asse x (gamba sinistra; la destra è allo specchio), asse z].
+export const GAMBA_ATLETA=Object.freeze([[.09,1,.152,-.031],[.17,.91,.150,-.062],[.24,.86,.149,-.065],[.30,.82,.144,-.065],[.36,.79,.139,-.069],[.40,.79,.139,-.067],[.45,.86,.134,-.055],[.50,.95,.125,-.028],[.56,.93,.114,-.011],[.63,.91,.108,-.009],[.70,.90,.108,-.012],[.78,.90,.102,.000],[.86,1,.096,-.012]]);
+const daProfilo=(B,x,k)=>{ if(x<=B[0][0]||x>=B.at(-1)[0]) return k===1?1:0; let i=1; while(B[i][0]<x) i++; const a=B[i-1],b=B[i],t=(x-a[0])/(b[0]-a[0]),u=k===1?t*t*(3-2*t):t; return a[k]+(b[k]-a[k])*u; };
+/** Lo stesso profilo per le riserve in panchina, che non hanno ossa: quanto resta dello spessore a quella distanza dal centro. */
+const profiloGLSL=(nome,B)=>`
+  float ${nome}(float x){
+    float f=1.;
+${B.slice(1).map((b,i)=>{ const a=B[i]; return `    f+=${(b[1]-a[1]).toFixed(3)}*smoothstep(${a[0].toFixed(3)},${b[0].toFixed(3)},x);`; }).join('\n')}
+    return f;
+  }`;
+export const spessoreArtiGLSL=profiloGLSL('spessoreBraccio',BRACCIO_ATLETA)+profiloGLSL('spessoreGamba',GAMBA_ATLETA);
+export function assottigliaBraccia(geometria){
+  const P=geometria.getAttribute('position');
+  for(let i=0;i<P.count;i++){
+    const x=Math.abs(P.getX(i)+.0002),y=P.getY(i); if(y<1.2||y>1.55) continue;
+    const f=daProfilo(BRACCIO_ATLETA,x,1); if(f===1) continue;
+    const ay=daProfilo(BRACCIO_ATLETA,x,2),az=daProfilo(BRACCIO_ATLETA,x,3); P.setY(i,ay+f*(y-ay)); P.setZ(i,az+f*(P.getZ(i)-az));
+  }
+  P.needsUpdate=true; return geometria;
+}
+export function assottigliaGambe(geometria){
+  const P=geometria.getAttribute('position');
+  for(let i=0;i<P.count;i++){
+    const y=P.getY(i),x=P.getX(i)+.0002,lato=Math.abs(x),f=daProfilo(GAMBA_ATLETA,y,1); if(f===1||lato>.3) continue;
+    // Al cavallo le due gambe si toccano: lì il punto in mezzo non si sposta di lato, se no la pelle si aprirebbe.
+    const t=Math.min(1,lato/.03),ax=Math.sign(x)*daProfilo(GAMBA_ATLETA,y,2),az=daProfilo(GAMBA_ATLETA,y,3);
+    P.setX(i,P.getX(i)+(f-1)*(x-ax)*(y>.70?t*t*(3-2*t):1)); P.setZ(i,az+f*(P.getZ(i)-az));
+  }
+  P.needsUpdate=true; return geometria;
+}
 // L'accappatoio ha già la sua imbottitura: con la veste addosso le spalle tornano strette, se no sembrano un armadio.
 export function spalleSottoVeste(C,vestito){
-  for(const o of [C.ossa.bracD,C.ossa.bracS]){ if(!o.userData.sottoVeste)continue;o.userData.nuda??=o.position.toArray();o.position.fromArray(vestito?o.userData.sottoVeste:o.userData.nuda); }
+  for(const o of [C.ossa.bracD,C.ossa.bracS]){ const u=o.userData;if(!u.sottoVeste)continue;u.nuda??=o.position.toArray();u.vestito=vestito;o.position.fromArray(vestito?u.sottoVeste:u.nuda); }
+}
+/** La spalla di ognuno alla sua larghezza (v2.71). La misura del modello, uguale per tutti, resta in larga. */
+export function spalleDelGiocatore(C,w){
+  const quota=metriSpalle(w)/PROPORZIONI.spalle;
+  for(const o of [C.ossa.bracD,C.ossa.bracS]){ const u=o.userData;if(!u.sottoVeste)continue;u.larga??=o.position.toArray();
+    u.nuda=u.sottoVeste.map((v,i)=>v+(u.larga[i]-v)*quota);if(!u.vestito)o.position.fromArray(u.nuda); }
 }

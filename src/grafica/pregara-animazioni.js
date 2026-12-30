@@ -70,6 +70,8 @@ function posaSulBordo(p,t){
       // Il braccio opposto al ginocchio sale davanti al petto, l'altro torna al fianco.
       braccio(J,lato,.16-.17*s,-.30-.10*s,.11,[.20,-.26,-.86],[-.38,-.88,.20]);
     }
+    // Anteprima della Carriera (v2.70): braccia lungo i fianchi, gomito appena piegato all'indietro. Con i gomiti in fuori sembravano il doppio.
+    else if(p.gesto==='anteprima')braccio(J,lato,.03,-(L1+L2)*.985,.10,[.1,-.12,-1],[-.9,-.2,.12]);
     else if(saluta&&p.i%3===0&&lato===(p.mano==='S'?-1:1))salutaIlPubblico(J,p,lato);
     else if(saluta&&p.i%3===1&&lato===-1)braccio(J,lato,.16,-.37,-.07,[.12,-.15,-1]);
     else if(saluta&&p.i%3===2&&lato===1)braccio(J,lato,.21,-.37+.20*p.saluto,-.11,[.1,-.28,-1]);

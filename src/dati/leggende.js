@@ -63,10 +63,10 @@ const recco=squadra({
   palmares:'Eurolega maschile 2006–07', nota:'Vince la finale di Milano contro lo Jug Dubrovnik per 9–8. Kásás segna tre reti, Deserti due.'
 },[
   atleta(1,'Stefano','Tempesti',[porta],92,{correzioni:{rif:2,rig:3}}),
-  atleta(2,'Pietro','Figlioli',[quattro,cinque],86,{nazione:'AUS',correzioni:{pot:4}}),
+  atleta(2,'Pietro','Figlioli',[quattro,cinque],86,{nazione:'AUS',altezza:192,peso:97,correzioni:{pot:4}}),
   atleta(3,'Norbert','Madaras',[uno,due],91,{nazione:'HUN',mano:'S'}),
   atleta(4,'Andrea','Mangiante',[centro,quattro],85),
-  atleta(5,'Tamás','Kásás',[quattro,centro,cinque],93,{nazione:'HUN',correzioni:{vis:4,pas:3}}),
+  atleta(5,'Tamás','Kásás',[quattro,centro,cinque],93,{nazione:'HUN',altezza:200,peso:94,correzioni:{vis:4,pas:3}}),
   atleta(6,'Vladimir','Vujasinović',[centro,quattro],92,{nazione:'SRB',idAspetto:'PR07-vladimir-vujasinovic'}),
   atleta(7,'Maurizio','Felugo',[due,centro,quattro],87,{idAspetto:'PS05-maurizio-felugo',correzioni:{pas:6,vis:6}}),
   atleta(8,'Alberto','Angelini',[cinque,quattro],89),
