@@ -103,7 +103,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - La difesa legge gli schemi (v1.65, contro la monotonia; `LETTURA_SCHEMI`, `difesaLegge`): alla partenza può riconoscere lo schema, più
   facilmente se i marcatori hanno una buona Difesa e se lo stesso schema è fra gli ultimi tre visti. Allora dopo 0,5 s i marcatori vanno
   dove il loro uomo riceverà (`posizioneLetta`). Vale per tutte e due le squadre; per il computer che difende conta anche la difficoltà.
-- Computer: contro il pressing il primo schema di ogni possesso segue il giro solito (A, B, C; dalla v2.72 il blocco solo una volta ogni cinque giri) → U → T → I → G
+- Computer: contro il pressing il primo schema di ogni possesso segue il giro solito (A, B, C o blocco) → U → T → I → G
   (`schemaInRotazione`), con la palla a un esterno; se quello di turno non si può fare parte il solito. L'uscita del centro la fa solo con
   il suo centroboa anticipato (marcatore entro 1,8 m dalla parte della palla, `SCHEMI_PARITA.anticipo`).
 - Il taglio che non riesce finisce (v1.65, `scaricoSottoPressione` in `ia.js`): se chi ha la palla è bloccato da 2,8 s e il marcatore ha

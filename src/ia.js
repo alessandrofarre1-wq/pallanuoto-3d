@@ -241,8 +241,7 @@ export function aggiornaSchemi(t){
   }
   aggiornaEntrate(t);
   // v1.28: prima lo schema di turno nel giro (uscita del centro, taglio dell'ala; entrate.js schemaInRotazione), poi il blocco preparato
-  if(game.possTeam===t&&!scivoloPrecede(t)&&pianoAttacco(t).chiusura>=LETTURA_DIFESA.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))schemaControDifesa(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&schemaInRotazione(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&
-    (t.giroSchemi||0)%SCHEMI_PRESSING.blocco===0&&preparaBloccoAutomatico(t);      // v2.72: il blocco porta quattro corpi nello stesso punto, il computer lo fa di rado
+  if(game.possTeam===t&&!scivoloPrecede(t)&&pianoAttacco(t).chiusura>=LETTURA_DIFESA.tempo&&!vantaggioAttacco(t)&&!liberoDavanti(ball.holder,OCCASIONE_PALESE.largo))schemaControDifesa(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&schemaInRotazione(t)||pianoAttacco(t).chiusura>=SCHEMI_PRESSING.tempo&&preparaBloccoAutomatico(t);
   const preparato=preparazioneBlocco(t);
   if(preparato?.pronto&&startCut(preparato.p,true,{bloccante:preparato.m,punto:preparato.punto,copertura:preparato.copertura,chiamata:'P'})){
     t.chiamataAttacco=null;if(!preparato.contata)segnaSchema(t,'P');
