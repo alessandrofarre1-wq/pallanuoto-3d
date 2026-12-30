@@ -30,8 +30,9 @@ const attivo = trova(personale);
 const disponibili = new Map(audioStorico.clips.map(c => [c.phraseId, c]));
 assert.equal(disponibili.size, audioStorico.clips.length);
 assert.equal(disponibili.size, schedeStoriche.schede.length);
+const studio = json('src/telecronaca/dati/audio-pregara.json').clips;
 const domande = new Map();
-for (const clip of json('src/telecronaca/dati/audio-pregara.json').clips) {
+for (const clip of studio) {
   const id = rispostaAllaDomanda(clip);
   if (!id) continue;
   assert.ok(disponibili.has(id), 'La risposta alla domanda deve essere incisa: ' + clip.id);
@@ -74,6 +75,42 @@ const societa = new Map(json('src/dati/club.json').club.map(c => [c.codice,c]));
 const anagrafe = new Map(Object.values(db).flat().map(g => [g.id,g]));
 const redazione = schedeStoriche.schede.filter(s => s.titoliFonti);
 const indiceCrediti = new Set(json('src/dati/crediti-referti.json').archivio.flatMap(g => g.fonti.map(f => f.url)));
+const chiaveIncontro = codici => [...codici].sort().join('|');
+const servizi = studio.filter(c => c.phase === 'servizio');
+const saluti = studio.filter(c => c.phase === 'incontroIntero');
+const copertura = new Set(servizi.map(c => chiaveIncontro(c.squadre)));
+const accoglienza = new Set(saluti.map(c => c.variant));
+const ricevute = new Set();
+for (const c of [...servizi, ...saluti]) {
+  assert.equal(c.source.provider, 'fal.ai', c.id);
+  assert.ok(c.source.requestId && !ricevute.has(c.source.requestId), 'Presa originale per ' + c.id);
+  ricevute.add(c.source.requestId);
+  assert.doesNotMatch(c.text, /https?:|SwimSwam|Waterpolo People|Total Waterpolo|Waterpolo 360|Nuoto\.com|OA Sport/i);
+}
+for (const c of servizi) {
+  assert.equal(new Set(c.squadre).size, 2, c.id);
+  assert.ok(accoglienza.has(chiaveIncontro(c.squadre)), c.id);
+  assert.ok(c.turni.length >= 2 && c.turni.every((t,i) => t.testo.trim() && t.voce === (i % 2 ? 'Orus' : 'Algieba')), c.id);
+  assert.equal(c.text, c.turni.map(t => t.testo).join(' '), c.id);
+  assert.ok(c.fonti.length > 0 && c.fonti.length === c.titoliFonti.length, c.id);
+  for (const url of c.fonti) assert.ok(indiceCrediti.has(url), c.id + ' ' + url);
+  if (c.origine) {
+    const originale = schedeStoriche.schede.find(s => s.id === c.origine);
+    assert.ok(originale && chiaveIncontro(originale.squadre) === chiaveIncontro(c.squadre), c.id);
+    assert.equal(c.data, originale.data, c.id);
+    assert.equal(c.giocatore, originale.giocatore, c.id);
+    assert.ok(c.pubblicato >= (originale.disponibileDal || originale.pubblicato || originale.data), c.id);
+  }
+  if (c.duello) {
+    assert.equal(c.duello.length, 2, c.id);
+    assert.equal(chiaveIncontro(c.duello.map(p => p.squadra)), chiaveIncontro(c.squadre), c.id);
+    assert.ok(c.duello.every(p => p.id && p.nome), c.id);
+  }
+}
+for (const s of schedeStoriche.schede.filter(s => s.squadre.length === 2 && domande.has(s.id))) {
+  assert.ok(copertura.has(chiaveIncontro(s.squadre)), 'Servizio intero per ' + s.squadre.join('–'));
+}
+
 const gareUfficiali = new Map(json('src/telecronaca/dati/precedenti-documentati.json').map(g => [g.id,g]));
 assert.ok(redazione.some(s => s.genere === 'intervista'));
 for (const s of redazione) {

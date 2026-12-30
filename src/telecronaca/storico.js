@@ -55,6 +55,8 @@ export function storieDellaGara({ schedeStoriche, teams, nazionali, club = [], l
       mode: 'guarded', family: 'storia:' + (scheda.episodio || id), semanticGroup: id, editorialValue: 5, editorialTier: 'preferred',
       relevance: squadre.length === 2 ? 3 : giocatore ? 2 : 1,
       matchEligible: !scheda.soloInDialogo, requiredFacts: [FATTO + id], storia: { squadre, squadreIncontro, giocatore: giocatore || null, data, ambito, competizione: scheda.competizione || null,
+        ...(scheda.soloTabellino || scheda.riscontro?.campo || scheda.riscontroTiri
+          || scheda.riscontroIndividuale && scheda.riscontroIndividuale.tipo !== 'rigore' ? {soloTabellino:true} : {}),
         ...(scheda.soloInDialogo ? {soloInDialogo:true} : {}),
         ...(pubblicazione ? { pubblicazione, genere: scheda.genere || 'cronaca' } : {}) },
       ...(giocatore ? { subject: { role: 'protagonista', id: giocatore } } : {}) });
@@ -124,15 +126,29 @@ export function memoriaEpisodi(storage) {
     const salvati = JSON.parse(storage?.getItem(chiaveDialoghi) || '{}');
     dialoghi = new Map(Object.entries(salvati).filter(([,id]) => typeof id === 'string'));
   } catch { /* Il primo dialogo parte dall'apertura editoriale. */ }
+  const chiaveSaluti = 'waterpolo7-telecronaca-ultimo-saluto';
+  let saluti = new Map();
+  try {
+    const letti = JSON.parse(storage?.getItem(chiaveSaluti) || '{}');
+    saluti = new Map(Object.entries(letti).filter(([,id]) => typeof id === 'string'));
+  } catch { /* Il primo saluto presenta le squadre. */ }
   const coppia = codici => [...codici].sort().join('|');
+  function salutoAscoltato(codici,id) {
+    saluti.set(coppia(codici),id);
+    try { storage?.setItem(chiaveSaluti,JSON.stringify(Object.fromEntries(saluti))); } catch { /* Solo in RAM. */ }
+  }
+  function ricordaTurno(codici,id) {
+    dialoghi.set(coppia(codici),id);
+    try { storage?.setItem(chiaveDialoghi,JSON.stringify(Object.fromEntries(dialoghi))); } catch { /* Solo in RAM. */ }
+  }
+  function alternativaAscoltata(codici,precedente,id) {
+    if (dialoghi.get(coppia(codici)) === precedente) ricordaTurno(codici,id);
+  }
   function ascoltata(p, dialogo) {
     if (p?.kind !== EVENTO_STORICO) return;
     if (dialogo === true) {
       const squadre = p.storia.squadreIncontro || p.storia.squadre;
-      if (squadre?.length === 2) {
-        dialoghi.set(coppia(squadre),p.id);
-        try { storage?.setItem(chiaveDialoghi,JSON.stringify(Object.fromEntries(dialoghi))); } catch { /* Solo in RAM. */ }
-      }
+      if (squadre?.length === 2) ricordaTurno(squadre,p.id);
     }
     const indice = recenti.indexOf(p.family);
     if (indice >= 0) recenti.splice(indice, 1);
@@ -140,7 +156,8 @@ export function memoriaEpisodi(storage) {
     if (recenti.length > limite) recenti.shift();
     try { storage?.setItem(chiave, JSON.stringify(recenti)); } catch { /* Conservato in RAM. */ }
   }
-  return { recenti, ascoltata, ultimoDialogo: codici => dialoghi.get(coppia(codici)) };
+  return { recenti, ascoltata, alternativaAscoltata, ultimoDialogo: codici => dialoghi.get(coppia(codici)),
+    salutoAscoltato, ultimoSaluto: codici => saluti.get(coppia(codici)) };
 }
 
 // A parità di voci disponibili, la prima parentesi apre sul confronto diretto.

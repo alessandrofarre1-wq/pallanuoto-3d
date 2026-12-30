@@ -3,7 +3,7 @@ import { creaAttesaPunteggi } from './attesa-punteggi.js';
 // quando la voce viene attivata nelle Opzioni, visibili anche senza parametri URL.
 import { initAudio, getAudioContext, mixerTelecronaca } from '../audio.js';
 import { isUrgentEvent } from './regia.js';
-import { memoriaEpisodi, preferenzaStorica } from './storico.js';
+import { memoriaEpisodi, preferenzaStorica, selezionaSchede } from './storico.js';
 import { creaScalettaPregara, dataArchivioGara } from './pregara.js';
 
 export const FREQUENZE = Object.freeze({
@@ -207,21 +207,13 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         },
       });
       function archivioPregara(dati, intro) {
-        const selected = catalogoPartita({ teams: dati.teams, al: dataArchivioGara(dati),
-          nomi: names.default, nomiInterpretati: nomiInterpretati.default, schedeStoriche: schedeStoriche.default,
+        const selected = selezionaSchede({ teams: dati.teams, al: dataArchivioGara(dati),
+          schedeStoriche: schedeStoriche.default,
           audioStorico: audioStorico.default, nazionali: nazionali.default.squadre.map(s => s.codice),
           club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
-        const byId = new Map(selected.manifest.clips.map(c => [c.id, c]));
-        const nomi = new Map();
-        for (const p of selected.phrases) {
-          if (p.kind === 'player_name' && p.event === 'pass' && (!p.delivery || (p.delivery === 'ricezione' && !nomi.has(p.subject.id)))) {
-            nomi.set(p.subject.id, byId.get(p.clipId));
-          }
-        }
-        const recenti = memoriaStorica.recenti;
-        const storiche = selected.storiche.map(s => ({ ...s, clip: byId.get(s.id) }))
-          .sort((a, b) => recenti.lastIndexOf(a.family) - recenti.lastIndexOf(b.family));
-        return { nomi, storiche, clips: intro.clips.map(c => ({ ...c, audioId: c.id })) };
+        const byId = new Map(selected.clips.map(c => [c.id, c]));
+        const storiche = selected.storiche.map(s => ({ ...s, clip: byId.get(s.id) }));
+        return { storiche, clips: intro.clips.map(c => ({ ...c, audioId: c.id })) };
       }
       runtime = { ...bundle(), adapter, archivioPregara }; poll();
       timer = setInterval(poll, 250);
@@ -252,7 +244,8 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       const archivio = runtime.archivioPregara(sessione.dati, intro.default);
       Object.assign(sessione.piano, creaScalettaPregara(sessione.dati, archivio));
       sessione.voci = mod.creaVociPregara({ piano: sessione.piano, audio: runtime.audio,
-        frequenza: preferences.frequency, clock, onCue: sessione.onCue, onEpisodio: (p,dialogo) => {
+        frequenza: preferences.frequency, clock, onCue: sessione.onCue, onAlternativa:memoriaStorica.alternativaAscoltata,
+        onSaluto:(codici,id) => memoriaStorica.salutoAscoltato(codici,id), onEpisodio: (p,dialogo) => {
           memoriaStorica.ascoltata(p,dialogo);
           introduzione.date.add(p.storia.data);
         } });
@@ -262,7 +255,10 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     chiudiVociPregara();
     introduzione = { generazione: readState()?.generation, date: new Set() };
     memoriaStorica ??= memoriaEpisodi(storage);
-    const progetto = { ...dati, variante: numeroPregara++, ultimoDialogo: memoriaStorica.ultimoDialogo((dati.teams || []).map(t => t.codice || t.short)), episodiRecenti: memoriaStorica.recenti.slice() };
+    const codici = (dati.teams || []).map(t => t.codice || t.short);
+    const progetto = { ...dati, variante: numeroPregara++, ultimoDialogo: memoriaStorica.ultimoDialogo(codici),
+      ultimoSaluto:memoriaStorica.ultimoSaluto(codici),
+      episodiRecenti:memoriaStorica.recenti.slice() };
     if (preferences.enabled) {
       try { storage?.setItem('waterpolo7-pregara-rotazione', String(numeroPregara)); } catch { /* rotazione in memoria */ }
     }

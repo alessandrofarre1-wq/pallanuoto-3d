@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
-import { chromium } from 'playwright';
 import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
 import { creaScalettaPregara } from '../src/telecronaca/pregara.js';
-import { lettureProfili, profiloGiocatore } from '../src/telecronaca/profili-giocatori.js';
+import { profiloGiocatore } from '../src/telecronaca/profili-giocatori.js';
 
 const dati = async nome => JSON.parse(await readFile(new URL('../src/telecronaca/dati/' + nome + '.json', import.meta.url)));
 const [gare, nomi, nomiInterpretati, intro, schedeStoriche, audioStorico] = await Promise.all(
   ['precedenti-documentati', 'nomi-audio-v121', 'nomi-interpretati', 'audio-pregara', 'schede-storiche', 'audio-storico'].map(dati));
 const server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0, watch: null, hmr: false } });
-let browser;
 try {
   const { tutti, rosa, squadra } = await server.ssrLoadModule('/src/dati/rose.js');
   const suffissi = intro.clips.filter(c => c.phase === 'profiloPrecedenti');
@@ -63,24 +61,6 @@ try {
     conStoria.size, 'identità con scheda registrata nell’archivio storico complessivo, incluse rose del passato.');
   assert.ok(conNome.size >= 507 && marcatori.size >= 99 && portieri.size >= 7);
 
-  const coppie = new Set(gare.map(g => [g.casa, g.ospite].sort().join(':')));
-  const prendi = (phase, variant, campi = {}) => intro.clips.find(c => c.phase === phase && c.variant === variant
-    && Object.entries(campi).every(([k, v]) => c[k] === v));
-  for (const [tipo, rosaPer] of [['rosa completa', tutti], ['convocazione automatica', rosa]]) {
-    let fatti = 0;
-    const personeConAudio = new Set();
-    for (const coppia of coppie) {
-      const teams = coppia.split(':').map(codice => ({ codice, rosa: rosaPer(codice) }));
-      for (const lettura of lettureProfili({ teams, al, nomi: voci, prendi, giaRaccontati: new Set() })) {
-        fatti++;
-        const id = lettura.fatto.identity.split(':')[1];
-        assert.ok(conTotale.has(id));
-        personeConAudio.add(id);
-      }
-    }
-    console.log(tipo + ':', fatti, 'statistiche multigara interamente pronunciabili per', personeConAudio.size, 'persone.');
-  }
-
   const guerrato = tutti('BRE').find(p => p.nome === 'Guerrato');
   const cerca = f => profiloGiocatore({ squadra: 'BRE', giocatore: guerrato, avversaria: 'PRO', competizione: 'a1', al, ...f });
   const totali = cerca({}).flatMap(g => g.contributi.filter(c => c.gare >= 2).map(c => [g.stagione, c.gare, c.totale]));
@@ -93,79 +73,21 @@ try {
   assert.deepEqual(cerca({ giocatore: { ...lodi, nomeIntero: 'Giocatore diverso', nomeCompleto: 'Giocatore diverso' }, avversaria: 'DEA' }), []);
 
   const coppia = (a, b) => [a, b].map(codice => ({ codice, name: squadra(codice)?.nome || codice, rosa: rosa(codice) }));
-  const estrai = piano => piano.cues.find(c => c.id === 'profilo-scontri-diretti');
-  const archivio = { clips: intro.clips, nomi: voci };
-  function cercaPiano(codici, competizione, accetta) {
-    const teams = coppia(...codici);
-    for (let variante = 0; variante < 120; variante++) {
-      const match = { teams, al, variante, competizione };
-      const piano = creaScalettaPregara(match, archivio), cue = estrai(piano);
-      if (cue && accetta(cue.fatto)) return { match, piano, cue };
+  // Il cartello prima della gara usa gli stessi aggregati verificati. La
+  // colonna sonora non ricompone una frase con stagione, cognome e cifra.
+  for (const [a,b,tipo] of [['PRO','BRE','a1'],['HUN','ESP','mondiali']]) {
+    const teams = coppia(a,b);
+    const piano = creaScalettaPregara({teams,al,competizione:tipo},intro);
+    const tabella = piano.cartelli.find(c => c.fatto.tipo === 'marcatori')?.fatto;
+    assert.ok(tabella?.diretto && tabella.fonte.length);
+    for (const r of tabella.righe) {
+      const t = teams.find(t => t.codice === r.codice), altro = teams.find(altra => altra !== t);
+      const giocatore = t.rosa.find(g => (g.nomeIntero || g.nome) === r.nome);
+      assert.ok(giocatore);
+      const profili = profiloGiocatore({squadra:t.codice,giocatore,avversaria:altro.codice,competizione:tipo,al});
+      const stagione = profili.find(p => tabella.torneo.endsWith(p.stagione));
+      assert.equal(r.gol,stagione.contributi.find(c => c.campo === 'gol').totale);
     }
-    assert.fail('Lettura non incontrata per ' + codici.join('–'));
+    assert.ok(piano.cues.every(c => c.parti.every(p => !['profiloPrecedenti','punteggio','edizione'].includes(p.phase))));
   }
-  const inAttacco = cercaPiano(['BRE', 'PRO'], 'a1', f => f.identity === 'BRE:' + guerrato.id && f.totale === 6);
-  const inPorta = cercaPiano(['HUN', 'ESP'], 'mondiali', f => f.campo === 'parate' && f.totale === 19);
-  for (const { match, cue } of [inAttacco, inPorta]) {
-    const f = cue.fatto;
-    assert.equal(cue.parti.at(-1).value, f.totale);
-    assert.ok(cue.parti.includes(voci.get(f.identity)), 'Il nome di chi ha giocato passa sul canale della diretta.');
-    assert.ok(f.fonte.every(url => url.startsWith('https://')));
-    assert.equal(estrai(creaScalettaPregara(match, { ...archivio, nomi: new Map() })), undefined);
-    assert.equal(estrai(creaScalettaPregara(match, { ...archivio, clips: intro.clips.filter(c => c.phase !== 'profiloPrecedenti') })), undefined);
-    const righe = f.referti.map(id => garaPerId.get(id)).sort((a, b) => a.data.localeCompare(b.data));
-    const primaDellaSeconda = profiloGiocatore({ squadra: f.squadra, avversaria: f.avversaria,
-      stagione: f.stagione, competizione: f.competizione, giocatore: tutti(f.squadra).find(p => f.identity.endsWith(':' + p.id)),
-      al: righe[1].data });
-    assert.ok(primaDellaSeconda.every(g => g.contributi.every(c => c.gare < 2)), 'Nessun anticipo del referto di oggi.');
-  }
-  const breve = cercaPiano(['BRE', 'DEA'], 'a1', f => f.gare === 2 && f.totale >= 2 && f.totale <= 6);
-  assert.equal(breve.cue.parti.at(-1).variant, 'gol-2-' + breve.cue.fatto.totale);
-
-  await server.listen();
-  browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const page = await browser.newPage(), ricevuti = new Set();
-  page.on('response', r => { if (r.ok()) ricevuti.add(r.url()); });
-  await page.route('**/banco-profili', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Prepartita</title>' }));
-  await page.goto(new URL('/banco-profili', server.resolvedUrls.local[0]).href);
-  const { piano, cue } = inPorta;
-  const esito = await page.evaluate(async ({ piano, id }) => {
-    const [{ creaVociPregara }, { createCommentaryAudio }, { momentoPregara }] = await Promise.all([
-      import('/src/telecronaca/voci-pregara.js'), import('/src/telecronaca/audio.js'), import('/src/pregara-tempi.js')]);
-    const ctx = new AudioContext();
-    await ctx.resume();
-    const analisi = ctx.createAnalyser();
-    analisi.connect(ctx.destination);
-    const campione = new Float32Array(analisi.fftSize), picchi = {}, clipFinite = [], ascoltate = [];
-    let corrente, regia;
-    const audio = createCommentaryAudio({ getContext: () => ctx, getOutput: () => analisi, rotatingCache: true,
-      onDebug(e) {
-        if (regia?.getDebug().attiva !== id) return;
-        if (e.type === 'play-start') { corrente = e.clipId; picchi[corrente] = 0; }
-        if (e.type === 'play-end' && e.reason === 'ended') { clipFinite.push(e.clipId); corrente = null; }
-      } });
-    regia = creaVociPregara({ piano, audio, onCue: c => ascoltate.push(c.id) });
-    try {
-      await audio.prepare();
-      await regia.pronto;
-      const inizio = ctx.currentTime;
-      while (ctx.currentTime - inizio < 62) {
-        regia.aggiorna(momentoPregara(ctx.currentTime - inizio));
-        if (corrente) {
-          analisi.getFloatTimeDomainData(campione);
-          for (const valore of campione) picchi[corrente] = Math.max(picchi[corrente], Math.abs(valore));
-        }
-        if (clipFinite.length && !regia.getDebug().attiva) break;
-        await new Promise(resolve => setTimeout(resolve, 20));
-      }
-      return { ascoltate, clipFinite, picchi };
-    } finally { regia.chiudi(); audio.dispose(); await ctx.close(); }
-  }, { piano, id: cue.id });
-  assert.ok(esito.ascoltate.includes('incontro') && esito.ascoltate.includes(cue.id), JSON.stringify(esito));
-  assert.deepEqual(esito.clipFinite, cue.parti.map(c => c.id));
-  for (const parte of cue.parti) {
-    assert.ok(esito.picchi[parte.id] > .005, parte.text);
-    assert.ok([...ricevuti].some(url => url.endsWith(parte.url.slice(1))), parte.url);
-  }
-  console.log('Nel prepartita:', cue.parti.map(c => c.text).join(' '), '· picchi PCM', esito.picchi);
-} finally { await browser?.close(); await server.close(); }
+} finally { await server.close(); }
