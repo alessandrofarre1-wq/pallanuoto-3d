@@ -138,6 +138,7 @@ jobs:
       - run: npm run posizioni
       - run: npm run fisica-acqua
       - run: npm run convocazioni
+      - run: npm run mercato
       - uses: actions/upload-artifact@v4
         if: always()
         with:

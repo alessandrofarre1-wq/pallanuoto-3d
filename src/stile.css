@@ -1400,9 +1400,20 @@ body:is([data-sfida=rigori],[data-sfida=porta],[data-sfida=finta],[data-sfida=vo
 .carriera-squadre{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:6px;font-size:var(--t-testo);font-weight:700;color:#dbeaf0}.carriera-squadre i{font-style:normal;color:var(--m-tenue)}
 .carriera-squadre .band,.carriera-competizioni .band,.carriera-bacheca .band,.carriera-classifica .band,#carrieraContenuto .calendario-riga .band{display:inline-block;width:20px;height:14px;vertical-align:-2px}
 .carriera-competizioni div,.carriera-bacheca div{grid-template-columns:22px 1fr auto}
-.carriera-mercato{margin-top:12px;grid-template-columns:minmax(150px,240px) minmax(200px,360px);align-items:end}.carriera-mercato .m-cta{grid-column:auto}
 .carriera-bacheca div.argento span:first-child,.carriera-bacheca div.bronzo span:first-child{opacity:.8}
 .carriera-calendario{margin-top:8px}
+/* v2.68: valore e mercato */
+.carriera-ovr b.euro{font-size:var(--t-nome);margin-top:8px;white-space:nowrap}
+.carriera-offerte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+#menu .carriera-offerta{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:left;min-height:var(--a-voce);padding:10px 12px;border:1px solid var(--m-linea);border-radius:8px;background:#0d2430;color:#dcebf1;font-size:var(--t-testo);cursor:pointer}
+.carriera-offerta span:first-child{display:flex;align-items:center;gap:8px;min-width:0}.carriera-offerta b{font-size:var(--t-nome)}.carriera-offerta .band{width:24px;height:16px;flex:none}
+.carriera-offerta em{font-style:normal;font-weight:800;font-size:var(--t-nota);white-space:nowrap}.carriera-offerta em.presenza-titolare{color:var(--h-verde)}.carriera-offerta em.presenza-panchina{color:var(--h-oro)}.carriera-offerta em.presenza-fuori{color:#ff9d9f}
+.carriera-offerta span:nth-of-type(2),.carriera-offerta small{grid-column:1/-1}.carriera-offerta small{font-size:var(--t-nota);color:var(--m-tenue,rgba(244,247,251,.64))}
+#menu .carriera-offerta.on{background:#1b5a60;border-color:var(--m-ciano);color:#fff}
+.carriera-valore div{display:grid;grid-template-columns:90px 1fr 74px;gap:10px;align-items:center;padding:4px 2px;font-size:var(--t-testo)}
+.carriera-valore b{text-align:right;font-variant-numeric:tabular-nums}.carriera-valore i{height:8px;border-radius:4px}
+.carriera-valore .su i{background:linear-gradient(90deg,var(--h-verde) var(--l),rgba(255,255,255,.08) 0)}.carriera-valore .giu i{background:linear-gradient(90deg,var(--h-rosso) var(--l),rgba(255,255,255,.08) 0)}
+.carriera-preziosi div{grid-template-columns:34px 1fr auto}.carriera-preziosi .band{display:inline-block;width:20px;height:14px;vertical-align:-2px}.carriera-preziosi .tu{color:var(--h-oro);font-weight:800}
 /* v2.66: convocazione, posto nella squadra e infortunio */
 #menu .tag-tu.presenza-titolare{color:var(--h-verde);border-color:#3ddc8466}#menu .tag-tu.presenza-panchina{color:var(--h-oro);border-color:#ffc93c66}#menu .tag-tu:is(.presenza-fuori,.presenza-infortunato){color:#ff9d9f;border-color:#ff5b5f66}
 .carriera-fascia{display:flex;gap:12px;margin-top:12px;align-items:stretch;flex-wrap:wrap}
@@ -1420,7 +1431,7 @@ body:is([data-sfida=rigori],[data-sfida=porta],[data-sfida=finta],[data-sfida=vo
 .carriera-sagoma{width:54px;height:94px;flex:none}.carriera-sagoma>*{fill:#5d8496}.carriera-sagoma .dolore{fill:var(--h-rosso);stroke:#fff;stroke-width:1.5}
 .carriera-settimane{display:flex;gap:4px;margin:8px 0 6px}.carriera-settimane i{flex:1 1 0;max-width:34px;height:8px;border-radius:4px;background:rgba(255,255,255,.14)}.carriera-settimane i.fatta{background:var(--h-verde)}
 .carriera-sfida{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-@media (max-width:600px){.carriera-mercato{grid-template-columns:1fr}.carriera-classifica td:nth-child(4),.carriera-classifica th:nth-child(4),.carriera-classifica td:nth-child(5),.carriera-classifica th:nth-child(5){display:none}}
+@media (max-width:600px){.carriera-classifica td:nth-child(4),.carriera-classifica th:nth-child(4),.carriera-classifica td:nth-child(5),.carriera-classifica th:nth-child(5){display:none}}
 
 #storiaLeggenda{width:100%;max-width:640px;margin:6px auto}
 #storiaLeggenda summary{cursor:pointer;font-size:var(--t-testo);font-weight:700}

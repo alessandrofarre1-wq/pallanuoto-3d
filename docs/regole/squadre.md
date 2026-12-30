@@ -68,6 +68,18 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   altrimenti del 3° (`dalTempo`, `entraDallaPanchina` in `panchina.js`); prima non si può mettere in acqua nemmeno dai Cambi. Fuori dal club
   si guadagnano 20 punti esperienza di allenamento; dopo 4 gare fuori di fila una in panchina. Un tasto solo simula fino alla prossima
   gara giocabile (`saltaAlRientro`). Le carriere salvate prima della v2.66 finiscono la stagione almeno in panchina (`garantito`).
+- Valore (v2.68, `valore.js`, `CIFRE_VERE`, `VALORE`): base 49.000 € × e^(0,0995 × (valutazione − 75)), minimi quadrati su undici cifre vere.
+  Moltiplicatori: età (1,65 a 18 anni, 1 a 28, 0,6 a 32, 0,15 a 38; il portiere due anni in più), voti (22% a punto sopra o sotto il 6,5, per
+  intero con una quindicina di gare, fra 0,6 e 1,5), gol o parate rispetto agli attesi del ruolo (±12%), presenze (da −12% a +8%), nazionale (+15%, +5%
+  a medaglia, massimo +35%), titoli (+3% l’uno, massimo +15%), mancino di movimento (+10%), anni di contratto (−30% in scadenza, +20% con quattro),
+  infortuni (−2% a settimana, massimo −20%). A inizio stagione vale metà di quella passata. Per i giocatori veri: valutazione, età se
+  nota, mano e nazionale. Sono stime del gioco: i pesi non hanno una fonte.
+- Mercato (v2.68, `mercato.js`, `MERCATO`): solo d’estate e solo fra i 14 club di A1 (circolare FIN 2026-27, 2.7 e 2.12: chi ha gareggiato non cambia
+  società in stagione, il vincolo dura quanto il contratto). Alla creazione contratto di due anni. Offerte: massimo quattro, da chi lo metterebbe almeno
+  in panchina e, a contratto in corso, può pagarne il valore con un quarto del budget; almeno una da titolare se c’è. Anni: 3 fino a 23, 1 dai 33, se no 2.
+  Stipendio: base del valore × (budget / budget medio)^0,4, +10% da titolare, −10% dalla panchina, al massimo il 12% del budget. Il proprio
+  club rinnova se lo terrebbe in lista. Le offerte dipendono dalla carriera: ricaricare non le cambia. Chi aveva già una carriera è in scadenza
+  alla fine della stagione in corso.
 - Infortuni (v2.66, `infortuni.js`, `INFORTUNI`): 2 ogni 100 gare in cui l’atleta era in lista, l’8% in più per ogni anno oltre i 30. Reale: uno con
   assenza ogni 92 presenze ai Mondiali e alle Olimpiadi 2004-2016, 11 su 100 di tre settimane o più ([studio](https://pubmed.ncbi.nlm.nih.gov/30194222/));
   parti del corpo dalle università USA ([studio](https://pubmed.ncbi.nlm.nih.gov/35898203/)). Le settimane di ogni tipo sono stime. Le settimane
