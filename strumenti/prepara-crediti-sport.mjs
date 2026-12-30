@@ -17,7 +17,7 @@ const mercato = notizieMercato.map(c => {
   return {titolo:giocatore+' · '+squadra,url:url.href};
 });
 const editori = {
-  'www.omegatiming.com':'OMEGA Timing',
+  'www.omegatiming.com':'OMEGA Timing', 'api.worldaquatics.com':'World Aquatics',
   'www.sportresult.com':'SportResult', 'waterpolo.sportresult.com':'SportResult',
   'wp2018bcn.microplustiming.com':'Microplus', 'len.microplustimingservices.com':'Microplus', 'split2022.microplustimingservices.com':'Microplus',
   'olympics.com':'Olympics.com', 'www.worldaquatics.com':'World Aquatics',
@@ -27,7 +27,7 @@ const editori = {
   'www.repubblica.it':'la Repubblica', 'total-waterpolo.com':'Total Waterpolo',
   'www.pianeta-sport.net':'Pianeta Sport', 'www.rarinantes.sv.it':'Rari Nantes Savona',
   'waterpolo360news.com':'Waterpolo 360', 'swimswam.com':'SwimSwam',
-  'www.waterpolopeople.com':'Waterpolo People', 'www.wpdworld.com':'Waterpolo Development World',
+  'www.waterpoloplanet.com':'Water Polo Planet', 'www.waterpolopeople.com':'Waterpolo People', 'www.wpdworld.com':'Waterpolo Development World',
   'www.nuoto.com':'Nuoto.com', 'www.oasport.it':'OA Sport',
   'www.pao1908.com':'Panathinaikos A.O.', 'www.anbrescia.it':'AN Brescia', 'www.romavnpallanuoto.com':'Roma Vis Nova', 'sslazionuoto.it':'S.S. Lazio Nuoto',
   'europeanaquatics.org':'European Aquatics', 'ea.microplustimingservices.com':'Microplus',
@@ -47,16 +47,20 @@ for (const s of storiche) for (const originale of s.fonti) {
   if (url.hostname === 'github.com') continue;
   const editore = editori[url.hostname];
   const parametriGara = ['c','g','t','gr','s1','s2','st','sch','curDayWeb'];
-  if (editore === 'World Aquatics' && url.searchParams.get('disciplines') === 'WP') parametriGara.push('disciplines');
+  if (editore === 'World Aquatics' && url.searchParams.get('disciplines') === 'WP') {
+    parametriGara.push('disciplines');
+    if (/^\/competitions\/\d+\/[^/]+\/results$/.test(url.pathname)) parametriGara.push('event','unit');
+  }
   if (!editore || url.username || url.password || (!copia && url.protocol !== 'https:')
       || [...url.searchParams.keys()].some(k => !parametriGara.includes(k))) throw Error('Fonte sportiva da verificare: ' + url.hostname);
   if (editore === 'Wikipedia') url.hash=''; // Ogni edizione ha una sola pagina per più turni.
   const chiave = url.href;
-  let fonte = articoli.get(chiave);
+  const riferimento = copia ? originale : chiave;
+  let fonte = articoli.get(riferimento);
   if (!fonte) {
     fonte = {editore,url:copia ? originale : chiave,schede:[], percorso:decodeURIComponent(url.pathname), chiave};
-    articoli.set(chiave,fonte);
-  } else if (!copia) fonte.url=chiave;
+    articoli.set(riferimento,fonte);
+  }
   fonte.schede.push(s);
 }
 
@@ -65,9 +69,11 @@ for (const {editore,url,schede,percorso,chiave} of articoli.values()) {
   const s = schede.find(s => s.squadre?.length===2) || schede[0];
   const torn = Object.keys(edizioni).find(k => schede.some(c => (c.id+'_'+c.episodio).includes(k)));
   const coppaClub = ['European Aquatics','Microplus'].includes(editore) && schede.some(c => c.competizione === 'champions');
-  const nazionali = !coppaClub && ['SportResult','Microplus','OMEGA Timing','Olympics.com'].includes(editore);
-  const editoriale = schede.find(c => c.titoliFonti && !c.riscontro && c.fonti.includes(url));
+  const refertoMondiale = editore === 'World Aquatics' && (chiave.includes('/fina/events/') || chiave.includes('/results?'));
+  const nazionali = !coppaClub && (['SportResult','Microplus','OMEGA Timing','Olympics.com'].includes(editore) || refertoMondiale);
   const italiana = editore==='Federazione Italiana Nuoto' && (chiave.includes('/campionato-a1-maschile/') || chiave.includes('#/tabellino/'));
+  const tabellino = nazionali || italiana || coppaClub && (chiave.includes('#/') || /\.pdf(?:$|[?#])/i.test(chiave));
+  const editoriale = !tabellino && schede.find(c => c.titoliFonti && !c.riscontro && c.fonti.includes(url));
   const gruppo = editoriale ? 'Interviste e cronache di gara' : nazionali ? edizioni[torn] || 'Tornei internazionali'
     : coppaClub ? 'Champions League' : italiana ? 'Serie A1' : editore==='Wikipedia' ? 'Pagine delle competizioni e dei club' : 'Cronache e archivi';
   const anno = Number(s.data.slice(0,4)), inizio = anno - (Number(s.data.slice(5,7)) < 8 ? 1 : 0);

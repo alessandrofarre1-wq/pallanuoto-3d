@@ -5,7 +5,8 @@
 // numeri, ruoli e mano veri, statistiche stimate dai tornei. Le otto aggiunte degli Europei 2026 usano il rapporto ufficiale
 // European Aquatics / Microplus; le loro statistiche sono stime per squadra/ruolo, dichiarate in ogni scheda e nei dati fonte.
 // Il generatore qui sotto resta soltanto per le vecchie squadre senza dati: non crea nomi per nuove nazionali.
-import dati from './squadre.json';
+import { squadre } from './schede-squadre.js';
+export { squadra, squadre } from './schede-squadre.js';
 import MANI from './mancini.json';
 import DB from './rose-db.json';
 import CLUB from './club.json';
@@ -182,7 +183,7 @@ export function roseTornei(codice){
 }
 // rose generate per le vecchie squadre senza dati (non crea nomi per nuove nazionali)
 function generata(codice){
-  const sq=dati.squadre.find(x=>x.codice===codice), nomi=NOMI[codice];
+  const sq=squadre.find(x=>x.codice===codice), nomi=NOMI[codice];
   if(!sq||!nomi) throw new Error(`Rosa verificata non disponibile per ${codice}`);
   const r=generatore(codice), base=57+(sq.forza-60)*0.72; // da 57 (forza 60) a 80 (forza 92)
   // ordine dei numeri: 1 portiere, 2 centroboa, 3-4 ali, 5-6 mezzi, 7 punto, 8-12 riserve (un ruolo ciascuna), 13 secondo portiere
@@ -202,8 +203,3 @@ function generata(codice){
   });
   return profiliSquadra(out,codice);
 }
-export const squadre=dati.squadre;
-// scheda della squadra per menu e partita: le nazionali da squadre.json, i club con i colori sociali (costume nel primo colore)
-const schedeClub=new Map([...club,...LEGGENDE].map(c=>[c.codice,{ codice:c.codice, nome:c.nome, forza:c.forza, club:true, citta:c.citta, nazione:c.nazione, piscina:c.piscina,
-  coloriBandiera:c.colori, costume:c.colori[0].toUpperCase()==='#FFFFFF'?c.colori[1]:c.colori[0], competizioni:c.competizioni }]));
-export const squadra=codice=>dati.squadre.find(x=>x.codice===codice)||schedeClub.get(codice);
