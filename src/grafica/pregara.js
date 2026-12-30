@@ -6,7 +6,9 @@ import { G } from '../costanti.js';
 import { quotaBordo, SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
 import { acquaInquadrata, urtoLegno } from '../audio.js';
 import { aggiornaColori, attaccaCorpo } from './corpo.js';
-import { preparaGiuria, preparaTribunaPregara } from './ambiente-animato.js';
+import { impegnoTribunaPregara, pianificaTribunaPregara, preparaGiuria, preparaTribunaPregara } from './ambiente-animato.js';
+import { BUDGET_PUBBLICO } from './pubblico-3d.js';
+import { FASI_PREGARA } from '../pregara-tempi.js';
 import { stimacostoScena } from './limiti-disegno.js';
 import { animateWater, ball3d, camera, contatti, freccia, mirino, passMark, renderer, ring, scene, schiuma, shadow } from './scena.js';
 import { gocceMesh } from './acqua-eventi.js';
@@ -16,12 +18,33 @@ import { ESULTANZA_HD } from './esultanza-vista.js';
 import { animaFigurante } from './pregara-animazioni.js';
 import { dolce, posizionaPregara, preparaFiguranti, preparaScambi } from './pregara-coreografia.js';
 import { DURATA_RISCALDAMENTO, GOL_PREGARA, traiettoriaGolPregara } from './pregara-esercizi.js';
-import { dettaglioInquadratura, preparaAccappatoi, vestiFigurante } from './pregara-accappatoio.js';
+import { costoFigurante, dettaglioInquadratura, preparaAccappatoi, vestiFigurante } from './pregara-accappatoio.js';
 export { preparaAccappatoi };
 import { inquadraPregara } from './pregara-camera.js';
 import { raccordaCameraContesa } from './render.js';
 
 let regia=null;
+// v2.75: i tifosi non compaiono e non spariscono più a metà inquadratura (Ale: «i tifosi che in un fotogramma ci sono
+// e poi spariscono»). Prima la tribuna prendeva a ogni fotogramma i triangoli avanzati dagli atleti; ora a ogni stacco
+// si guarda avanti lungo l'inquadratura e si decide una volta quanti tifosi tenere.
+export const FOLLA_PREGARA=Object.freeze({
+  tettoAtleti:128000,  // con la tribuna in quadro gli atleti arrivano a circa 133.000 (136.000 senza tifosi alle spalle)
+  tenuta:.1,           // un atleta cambia dettaglio solo se la sua grandezza passa la soglia di un decimo
+  panchine:10200,      // le due panchine con le riserve, da lontano
+  margine:5000,        // spruzzi, palloni e ombre, che cambiano da un fotogramma all'altro
+  alSecondo:3,         // quante volte al secondo si guarda avanti
+});
+const cameraProva=new THREE.PerspectiveCamera(),soloAmbiente=new Set();
+const SOGLIE_DETTAGLIO=[.13,.34];
+// «avuto» è il dettaglio che l'atleta aveva un attimo prima nella stessa inquadratura: vicino alla soglia lo tiene.
+function dettaglioPerAltezza(altezza,avuto=-1){
+  let d=0;
+  for(const [l,soglia] of SOGLIE_DETTAGLIO.entries()){
+    if(altezza<=soglia*(avuto<0?1:avuto>l?1-FOLLA_PREGARA.tenuta:1+FOLLA_PREGARA.tenuta))break;
+    d=l+1;
+  }
+  return d;
+}
 // I cloni del modello condividono geometria, atlante e clip con la partita. Il
 // pool è limitato alle due rose e viene staccato dalla scena quando finisce il filmato.
 const rigDisponibili=[];
@@ -269,14 +292,57 @@ function disegnaPalloni(scambi){
     istanza(lotto,partenza.x,Math.max(pelo,partenza.y),partenza.z,1,1,volo*6.4+numero);
   }
 }
+// Dove va la camera fino al prossimo stacco, quanti atleti entrano in quadro e quanto grandi: ne esce il margine
+// che resta alla tribuna in ogni momento dell'inquadratura.
+function pianificaInquadratura(fase,progresso,secondi,chiave,seduti){
+  const {persone,squadre,root}=regia,primo=squadre[0][0];
+  const durata=FASI_PREGARA.find(f=>f.fase===fase).durata;
+  const passi=Math.max(1,Math.ceil(durata*(1-progresso)*FOLLA_PREGARA.alSecondo)),campioni=[];
+  cameraProva.aspect=camera.aspect;cameraProva.layers.mask=camera.layers.mask;
+  soloAmbiente.clear();soloAmbiente.add(root);
+  for(let j=0;j<=passi;j++){
+    const u=progresso+(1-progresso)*.999*j/passi;
+    for(const p of persone)posizionaPregara(p,fase,u,secondi+(u-progresso)*durata);
+    if(inquadraPregara(cameraProva,fase,u,scene.userData.campoInMare,primo.x,primo.team.dir,scalaStatura(primo.scheda.profilo))!==chiave)break;
+    const vista=new THREE.Matrix4().multiplyMatrices(cameraProva.projectionMatrix,cameraProva.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(vista);
+    let minimo=stimacostoScena(scene,cameraProva,{escludi:soloAmbiente,altezzaCSS:0}).triangoli,voluto=minimo;
+    for(const p of persone){
+      if(!p.visibile||!p.mesh.corpo)continue;
+      sfera.center.set(p.x,p.secco?.98:.25,p.z);
+      if(!frustum.intersectsSphere(sfera))continue;
+      const altezza=1.8*cameraProva.projectionMatrix.elements[5]/(2*Math.max(1,sfera.center.distanceTo(cameraProva.position)));
+      minimo+=costoFigurante(p,fase,0);voluto+=costoFigurante(p,fase,dettaglioPerAltezza(altezza));
+    }
+    const atleti=Math.max(minimo,Math.min(voluto,FOLLA_PREGARA.tettoAtleti));
+    campioni.push({u,vista,atleti,disponibile:BUDGET_PUBBLICO-atleti-(seduti?FOLLA_PREGARA.panchine:0)-FOLLA_PREGARA.margine});
+  }
+  // L'ultima inquadratura finisce nella visuale della partita, con tutta la tribuna davanti.
+  if(fase==='linea'&&campioni.length)campioni.push({...campioni[campioni.length-1],u:1,vista:null});
+  return {chiave,campioni,aspetto:camera.aspect,soglia:pianificaTribunaPregara(chiave,campioni)};
+}
+function margineTribuna({campioni},progresso){
+  let i=1;
+  while(i<campioni.length-1&&campioni[i].u<progresso)i++;
+  const a=campioni[i-1],b=campioni[Math.min(i,campioni.length-1)];
+  return a.disponibile+(b.disponibile-a.disponibile)*Math.max(0,Math.min(1,(progresso-a.u)/(b.u-a.u||1)));
+}
 export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   if(!regia)return;
   const cambio=fase!==regia.ultimaFase,{persone,squadre}=regia;
-  for(const p of persone){p.riceve=0;p.direzioneRicezione=0;posizionaPregara(p,fase,progresso,secondi);}
-  const scambi=fase==='acqua'?preparaScambi(squadre,progresso*DURATA_RISCALDAMENTO):[];
+  const adesso=()=>{for(const p of persone){p.riceve=0;p.direzioneRicezione=0;posizionaPregara(p,fase,progresso,secondi);}};
+  adesso();
   for(const m of Object.values(attrezzatura))m.count=0;
   const primo=squadre[0][0];
-  inquadraPregara(camera,fase,progresso,scene.userData.campoInMare,primo.x,primo.team.dir,scalaStatura(primo.scheda.profilo));
+  const seduti=fase==='rientro'||fase==='cerchio'||fase==='linea';
+  if(!regia.panca){regia.panca=scene.getObjectByName('Panchine delle nazionali');nascondi(regia.panca);}
+  if(regia.panca)regia.panca.visible=seduti;
+  const chiave=inquadraPregara(camera,fase,progresso,scene.userData.campoInMare,primo.x,primo.team.dir,scalaStatura(primo.scheda.profilo));
+  if(regia.piano?.chiave!==chiave||regia.piano.aspetto!==camera.aspect){
+    regia.piano=pianificaInquadratura(fase,progresso,secondi,chiave,seduti);
+    adesso();
+  }
+  const scambi=fase==='acqua'?preparaScambi(squadre,progresso*DURATA_RISCALDAMENTO):[];
   if(fase==='linea')raccordaCameraContesa(dolce((progresso-.54)/.43),dt);
   animateWater(regia.acqua+secondi);
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -311,12 +377,12 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
   for(const key of ['aAlfa','aEta','aScia'])attrezzatura.increspature.geometry.attributes[key].needsUpdate=true;
   for(const key of ['aForza','aVel'])attrezzatura.menischi.geometry.attributes[key].needsUpdate=true;
   const h=renderer.domElement.clientHeight||innerHeight;
-  const seduti=fase==='rientro'||fase==='cerchio'||fase==='linea';
-  if(!regia.panca){regia.panca=scene.getObjectByName('Panchine delle nazionali');nascondi(regia.panca);}
-  if(regia.panca)regia.panca.visible=seduti;
   preparaGiuria(camera,h);
   const costo=stimacostoScena(scene,camera,{altezzaCSS:h});
   regia.inQuadro.sort((a,b)=>b.rilievoInQuadro-a.rilievoInQuadro);
+  // I tifosi già in tribuna tengono i loro triangoli: gli atleti salgono di dettaglio con quello che resta.
+  const impegno=impegnoTribunaPregara(camera);
+  const tetto=Math.min(ESULTANZA_HD.limite,BUDGET_PUBBLICO-impegno-(seduti?FOLLA_PREGARA.panchine:0));
   let microfoni=0;
   for(const p of regia.inQuadro){
     const scatta=fase==='acqua'&&p.gesto==='scatto'&&p.postoEsercizio<2;
@@ -325,22 +391,23 @@ export function disegnaScenaPregara({fase,progresso,secondi,dt}){
       if(!cambio&&p.ultimoAscolto===regia.ultimoFrame)ascoltaNuoto(p,secondi);
       p.ultimoAscolto=secondi;microfoni++;
     }
-    const desiderato=p.altezzaInQuadro>.34?2:p.altezzaInQuadro>.13?1:0;
+    const desiderato=dettaglioPerAltezza(p.altezzaInQuadro,p.pianoDettaglio===regia.piano?p.dettaglioAvuto:-1);
+    p.pianoDettaglio=regia.piano;p.dettaglioAvuto=0;
     for(let livello=desiderato;livello>0;livello--){
       // Lo stesso tetto del primo piano del marcatore lascia margine a
       // panchina e pubblico. Il cambio di geometria non aggiunge una draw.
-      const extra=dettaglioInquadratura(p,livello,ESULTANZA_HD.limite-costo.triangoli);
-      if(extra>0){costo.triangoli+=extra;break;}
+      const extra=dettaglioInquadratura(p,livello,tetto-costo.triangoli);
+      if(extra>0){costo.triangoli+=extra;p.dettaglioAvuto=livello;break;}
     }
   }
   regia.ultimoFrame=secondi;
-  preparaTribunaPregara(camera,h,costo,dt,cambio&&(fase==='tribuna'||fase==='presentazione'),seduti);
+  preparaTribunaPregara(camera,h,costo,dt,cambio&&(fase==='tribuna'||fase==='presentazione'),seduti,{impegno,margine:margineTribuna(regia.piano,progresso)});
   renderer.info.reset();renderer.render(scene,camera);regia.ultimaFase=fase;
   return renderer.domElement;
 }
 export function chiudiScenaPregara(){
   if(!regia)return;
-  scene.remove(regia.root);regia.root.clear();
+  scene.remove(regia.root);regia.root.clear();pianificaTribunaPregara(null);
   for(const [oggetto,visibile] of regia.visibili)oggetto.visible=visibile;
   camera.position.copy(regia.pos);camera.quaternion.copy(regia.q);camera.fov=regia.fov;
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);animateWater(regia.acqua);
