@@ -1,6 +1,6 @@
-## v2.66 — Il caricamento della home
+## v2.67 — Il caricamento della home
 
-Nella v2.54 anche il download del codice del menu aspettava la chiusura del film. Ora può cominciare quando il resto del film è già in memoria. [Prova di apertura](versioni/v266-home-durante-il-film.md)
+Nella v2.54 anche il download del codice del menu aspettava la chiusura del film. Ora può cominciare quando il resto del film è già in memoria. [Prova di apertura](versioni/v267-home-durante-il-film.md)
 
 ## v2.65 — Il marcatore di boa stava a pancia sotto con la faccia in acqua
 

@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Nella [v2.66](docs/versioni/v266-home-durante-il-film.md) la home prepara tornei salvati e trofei mentre passa il film. Quando il resto del video è in memoria anticipa anche il download dei comandi, se la connessione lo permette.
+Nella [v2.67](docs/versioni/v267-home-durante-il-film.md) la home prepara tornei salvati e trofei mentre passa il film. Quando il resto del video è in memoria anticipa anche il download dei comandi, se la connessione lo permette.
 
 Nella [v2.65](docs/versioni/v265-marcatore-boa.md) la posizione del marcatore di boa è rifatta da capo (Ale: «sta sdraiato con la faccia in acqua […] con una gamba sempre dritta anche quando si muove»): era letta male dal video fin dalla v1.98. Ora sta su un fianco con il petto verso il campo, testa sempre fuori, le due gambe che si danno il cambio anche quando segue piano il centroboa, il braccio di sotto davanti al petto e quello alto lontano dal viso. Al centroboa il braccio lontano dal marcatore non passa più attraverso il petto. Solo disegno (`DUELLO_VIDEO`, `MARCA_VIDEO.centro`, `LOTTA_VIVA.lontana`, `strumenti/video/rifai-fianco.py`, `npm run boa-posizione`).
 
