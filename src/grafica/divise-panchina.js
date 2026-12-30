@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
-import { formaAtletaGLSL } from './forma-atleta.js';
+import { formaAtletaGLSL, PROPORZIONI } from './forma-atleta.js';
 import { ciocchePanchina, luceCapelli } from './ciocche-atleta.js';
 import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
 
@@ -17,6 +17,14 @@ export const vestibilitaAccappatoio=`
     float torso=smoothstep(.86,1.02,p.y)*(1.-smoothstep(1.36,1.44,p.y))*(1.-smoothstep(.22,.37,abs(p.x)));
     vec2 radiale=vec2(p.x+.004,1.2*(p.z+.013));
     return vec3(radiale.x,0.,radiale.y)*(gonfia*torso/max(length(radiale),.025));
+  }`;
+// Le riserve hanno un modello già seduto, senza ossa: testa e spalle prendono qui le stesse misure dei giocatori (PROPORZIONI).
+// Il perno è l'osso della testa a riposo; i pesi seguono quelli del modello: tutta la testa da 1,54 m in su, i lacci sotto il mento per il 40%.
+const proporzioniPanca=`
+  vec3 proporzioniPanca(vec3 p,bool vestito){
+    float lato=abs(p.x),testa=max(smoothstep(1.47,1.55,p.y),.4*smoothstep(.02,.05,p.z)*smoothstep(1.39,1.42,p.y))*(1.-smoothstep(.20,.24,lato));
+    float braccio=vestito?0.:smoothstep(.14,.28,lato)*smoothstep(1.10,1.18,p.y)*(1.-testa);
+    return testa*((p-vec3(0.,1.521,-.0104))*${(PROPORZIONI.testa-1).toFixed(3)}-vec3(0.,0.,${PROPORZIONI.indietro.toFixed(3)}))+vec3(sign(p.x)*braccio*${PROPORZIONI.spalle.toFixed(3)},0.,0.);
   }`;
 let atletaPanchina;
 export function caricaAtletaPanchina() {
@@ -157,6 +165,7 @@ export function creaDivisePanchina(atleta,bandiere) {
         varying float vTatuaggio; varying vec3 vRiposo, vIride; varying vec4 vTintaDefinizione;
         ${formaAtletaGLSL}
         ${vestibilitaAccappatoio}
+        ${proporzioniPanca}
         varying vec4 vZona, vDisegno, vGiocatore, vTratti;
         varying vec4 vVolto;
         varying float vCavita;`)
@@ -172,6 +181,7 @@ export function creaDivisePanchina(atleta,bandiere) {
         vec3 coscia=scartoCosciaAtleta(vRiposo,fisico,zonaPanca.w<-.5);
         if(zonaPanca.w<-.5)delta+=agioAccappatoio(vRiposo,irideMassa.w)+coscia;
         else{
+          delta+=proporzioniPanca(vRiposo,manicheLunghe);
           // Nella posa seduta la superficie anteriore del quadricipite è
           // rivolta in alto. Il suo spessore segue la normale della posa.
           delta.x+=coscia.x;

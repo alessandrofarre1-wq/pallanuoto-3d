@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { verificaIncarnatoInVasca } from './barba-pelle-webgl.mjs';
+import { PROPORZIONI } from '../src/grafica/forma-atleta.js';
 
 const server=await createServer({logLevel:'error',server:{host:'127.0.0.1',port:0,watch:null,hmr:false}});
 await server.listen();
@@ -236,11 +237,13 @@ try {
   assert.ok(carnagioni.slice(1).every((v,i)=>carnagioni[i]-v>12),'Gli incarnati devono distinguersi sullo zigomo sotto la stessa luce');
   // Ogni lato deve conservare sia superficie leggibile sia differenza di tinta.
   // Una sola pupilla brillante o un cambio di sola luminosità negli occhi fallisce.
+  // v2.63: la testa è disegnata più piccola (PROPORZIONI.testa), quindi alla stessa distanza occupa meno pixel in proporzione all'area. La differenza di tinta richiesta non cambia.
+  const areaTesta=PROPORZIONI.testa**2;
   for(const t of misure.telefono){
     for(const [tinte,minPixel,minPicco] of [
       ['marroneAzzurro',12,75],['verdeAzzurro',11,56],['neroCastano',17,32],['castanoBiondo',22,48]
     ]) for(const lato of t[tinte]){
-      assert.ok(lato.pixel>=minPixel && lato.picco>=minPicco,
+      assert.ok(lato.pixel>=minPixel*areaTesta && lato.picco>=minPicco,
         `Il volto sul telefono deve distinguere ${tinte} su entrambi i lati con carnagione ${t.pelle}: ${JSON.stringify(lato)}`);
     }
   }

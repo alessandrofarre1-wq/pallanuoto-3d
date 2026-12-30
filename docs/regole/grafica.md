@@ -3,6 +3,12 @@
 Testo completo spostato da `CLAUDE.md` nella v1.12, senza cambiamenti (in `CLAUDE.md` resta la sintesi). Quando una
 regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia in `docs/decisioni-superate.md`.
 
+## Proporzioni del corpo (v2.63)
+
+Ale, 29/12: «la testa mi sembra troppo grande rispetto al corpo», «le spalle di un giocatore sono più larghe». Le misure stanno in `PROPORZIONI` (`grafica/forma-atleta.js`): testa all’80% del modello (con la calotta il 14% della statura), 3 cm in più per spalla, testa 1 cm più indietro. Si applicano alle ossa una volta sola in `corpo.js`; calotta, numero, viso e replay seguono. Le riserve in panchina, che hanno un modello senza ossa, prendono le stesse misure nel materiale (`divise-panchina.js`).
+La testa sta sopra l’asse delle spalle (Ale: «la testa sia più avanti dell’asse delle spalle … la schiena si chiude e si inarca» era il difetto): nei movimenti del portiere le scapole non si chiudono oltre 18 gradi (`PORTIERE_VIDEO.scapole`, `apriSchiena`).
+Con l’accappatoio le spalle tornano alla larghezza del modello (`spalleSottoVeste`) e la manica si stringe attorno al braccio, perché la stoffa ha già il suo volume. Prova: `npm run proporzioni`.
+
 ## Atleta di Carriera
 
 L’editor mostra il corpo della partita nella posa di attesa a bordo vasca, con la divisa del club o della nazionale. Il dettaglio del viso e quello del busto hanno inquadrature dedicate. Lo schermo si aggiorna quando cambiano l’atleta, la camera o le dimensioni della finestra.

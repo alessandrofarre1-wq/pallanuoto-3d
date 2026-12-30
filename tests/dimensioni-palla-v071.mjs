@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { P } from '../src/fisica-palla/parametri.js';
 import { VIS } from '../src/scala-grafica.js';
+import { PROPORZIONI } from '../src/grafica/forma-atleta.js';
 import { quotaGalleggiamentoFisica, quotaGalleggiamentoVistaPalla, raggioVistaPalla } from '../src/grafica/dimensioni-palla.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const arg=k=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3);
@@ -84,7 +85,9 @@ try{
    assert.ok(q.raggiVertici.every(r=>Math.abs(r-P.raggioUrti)<1e-5),'tutti i vertici disegnati giacciono sulla sfera regolamentare');
    assert.ok(q.distanzaPalmo!==null,'la sfera ha davanti la superficie reale della mano');
    assert.ok(Math.abs(q.distanzaPalmo-raggioVistaPalla)<.005,'palla appoggiata sul palmo entro5mm, senza il vecchio distacco');
-   assert.ok(q.rapportoPallaTesta>.7&&q.rapportoPallaTesta<1,'pallone coerente con testa cartoon, senza ripristinare la vecchia sfera39cm');
+   // v2.63: i limiti valgono per la testa del modello; quella disegnata è più piccola (PROPORZIONI.testa) e la palla, sempre di 22 cm, ora è larga quanto la testa con la calotta
+   const rapporto=q.rapportoPallaTesta*PROPORZIONI.testa;
+   assert.ok(rapporto>.7&&rapporto<1,'pallone coerente con testa cartoon, senza ripristinare la vecchia sfera39cm');
    assert.equal(VIS,1.1);
    assert.deepEqual(q.campo,[25,20]);assert.equal(q.porte.length,2);
    assert.ok(Math.abs(q.porte[0].x-q.porte[1].x)===25,'linee di porta a25m reali');

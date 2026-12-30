@@ -9,6 +9,8 @@ import dati from './dati/esultanze-v12.js';
 import originali from './dati/esultanze-originali.js';
 import curva from './dati/esultanza-chiama-curva.js';
 import lancioAcqua from './dati/esultanza-lancio-acqua.js';
+import { PROPORZIONI } from './forma-atleta.js';
+import { portaPolso } from './palla-video.js';
 function leggiClip(pacchetto){
   const bytes=Uint8Array.from(atob(pacchetto.packed),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer);
   const valori=new Float32Array(bytes.length/2);
@@ -225,6 +227,18 @@ export function formaDito(s,n,out){
   return out.multiply(qf.setFromAxisAngle(AX,v(k)*RAD));
 }
 
+// v2.63: la testa è più piccola e le spalle più larghe: la mano che ascolta la tribuna restava staccata dalla calotta. Quando è lì vicino il polso si sposta di
+// quanto si è spostato il paraorecchi rispetto alla spalla; la mano tiene la direzione della clip. paraorecchi: dov'è a riposo rispetto all'osso della testa (m)
+const ORECCHIO=Object.freeze({ paraorecchi:Object.freeze([.135,.08]), vicino:.3, lontano:.5 });
+function manoAllOrecchio(C,x,peso){
+  const O=C.ossa,presa=C.prese?.[x],P=ORECCHIO.paraorecchi,verso=x==='D'?-1:1;if(!presa)return;
+  presa.getWorldPosition(b);O.testa.localToWorld(c.set(verso*P[0],P[1],0));
+  const k=peso*ease((ORECCHIO.lontano-b.distanceTo(c))/(ORECCHIO.lontano-ORECCHIO.vicino))*C.scala;if(k<=0)return;
+  c.set(verso*P[0],P[1],0).multiplyScalar(PROPORZIONI.testa-1).applyQuaternion(O.testa.getWorldQuaternion(qa));
+  O['brac'+x].getWorldPosition(a);O['brac'+(x==='D'?'S':'D')].getWorldPosition(b);c.addScaledVector(b.sub(a).normalize(),PROPORZIONI.spalle);
+  const mano=O['mano'+x];mano.getWorldQuaternion(qa);portaPolso(O,x,mano.getWorldPosition(a).addScaledVector(c,k));mondo(mano,qa);
+}
+
 // esulta: { tempo: secondi dal gol se p è il marcatore che esulta, altrimenti null; gol: quanti gol nella partita }.
 // J: le giunture disegnate (Jv), aggiornate dal modello come nel tiro registrato. true se la posa è stata applicata.
 export function applicaEsultanzaRegistrata(R,p,T,J,esulta,dt){
@@ -269,6 +283,7 @@ export function applicaEsultanzaRegistrata(R,p,T,J,esulta,dt){
     const c1=abbassaEstremo(thigh,knee,E.ginocchio),c2=abbassaEstremo(knee,foot,E.piede);
     if(c1||c2){mondo(foot,fq);mondo(toe,tq);}
   }
+  if(clips[s.clip].name==='celebrate_listen_crowd')manoAllOrecchio(C,manoS?'S':'D',peso);
   // indicatori, scie e acqua seguono il modello disegnato
   for(const [key,osso]of Object.entries(visuali)){O[osso].getWorldPosition(a);R.g.worldToLocal(a);J[key][0]=a.x;J[key][1]=a.y;J[key][2]=a.z;}
   C.schiena.at(-1).getWorldPosition(a);R.g.worldToLocal(a);J.chest[0]=a.x;J.chest[1]=a.y;J.chest[2]=a.z;

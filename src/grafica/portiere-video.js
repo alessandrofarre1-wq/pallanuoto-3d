@@ -34,6 +34,7 @@ import { GIUNTURE, misuraAnca } from './giunture.js';
 // bacino, ginocchio, piede: quote massime nel mondo (m); nel video il bacino arriva a 16 cm sotto il pelo dell'acqua.
 export const PORTIERE_VIDEO=Object.freeze({
   attesa:{ corsa:0.35, entra:0.22, esce:0.4, vicino:3.4 },
+  scapole:18,
   scivolata:{ da:0.9, a:0.6, strada:0.45, inizio:[1,6], ancora:[4,9], fine:18, entra:0.12, esce:0.24, ritmo:1.6 },
   // v2.61, dai video del portiere con l'uomo in meno (29/12): quando gliene mancano almeno «strada» metri (da un palo all'altro, dal 4 all'1, dal 2 al 5) gira il busto,
   // lancia il braccio e si distende a pancia sotto con una sforbiciata; quando sta per arrivare («frena» m) raccoglie le ginocchia e torna dritto passando sulle
@@ -241,6 +242,24 @@ function giraVerso(O,ossa,da,versoDove){
 }
 
 function mondo(osso,q){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qe.copy(qp).multiply(q)).normalize();}
+// v2.63 (Ale: «mi sembra che la testa sia più avanti dell'asse delle spalle e quindi la schiena si chiude e si inarca»): nei movimenti presi dai video le
+// clavicole del portiere erano tirate indietro di 43-46 gradi (a riposo 20, i giocatori in acqua 15-23) e le spalle finivano 10 cm dietro il collo. Oltre
+// «scapole» gradi non vanno; braccia e mani tengono la direzione del video perché si orientano dopo.
+const CLAVICOLA=/^clavicle_/;
+function apriSchiena(osso,brac,massimo){
+  d.copy(brac.position).applyQuaternion(osso.quaternion);
+  const oltre=Math.atan2(-d.z,Math.hypot(d.x,d.y))-massimo*Math.PI/180;if(oltre<=0)return;
+  osso.quaternion.premultiply(qd.setFromAxisAngle(SU,-Math.sign(d.x)*oltre));
+}
+// v2.63: il braccio non attraversa il petto più di quanto può fare una persona (guida delle giunture). Con le spalle in avanti al loro posto, sulla palla presa
+// dall'altra parte succedeva per pochi gradi: il braccio intero torna di quei gradi.
+const INCROCIA=GIUNTURE.spalla.incrocia*Math.PI/180;
+function nonIncrocia(brac,avam,lato){
+  brac.getWorldPosition(a);avam.getWorldPosition(b);b.sub(a).normalize();brac.parent.parent.getWorldQuaternion(qd);c.set(-lato,0,0).applyQuaternion(qd);
+  if(b.dot(d.set(0,0,1).applyQuaternion(qd))<=0)return;
+  const oltre=-Math.asin(Math.max(-1,Math.min(1,b.dot(c))))-INCROCIA;if(oltre<=0)return;
+  brac.getWorldQuaternion(qi).premultiply(qd.setFromAxisAngle(b.cross(c).normalize(),oltre));mondo(brac,qi);
+}
 // v2.60: la punta del piede non si tira verso lo stinco più di quanto può fare una persona (guida delle giunture): succedeva quando lo stinco viene abbassato
 // sotto il pelo dell'acqua e il piede resta com'era.
 const PUNTA_SU=(GIUNTURE.caviglia.riposo+GIUNTURE.caviglia.su)*Math.PI/180;
@@ -389,13 +408,14 @@ export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,t
   const [quota,largo,lungo]=componi(s,p,dt,angolo(s.guarda-s.fronte)),torce=s.fronte-vero,fianco=largo*Math.cos(torce)-lungo*Math.sin(torce),avanti=lungo*Math.cos(torce)+largo*Math.sin(torce);
   if(tuffo>0&&p.tentativoPortiere?.attiva){R.g.position.x+=(p.x-R.g.position.x)*tuffo;R.g.position.z+=(p.z-R.g.position.z)*tuffo;R.g.updateWorldMatrix(true,true);}
   R.g.getWorldQuaternion(qg).multiply(qf.setFromAxisAngle(SU,torce));
+  const O=C.ossa;
   for(const n of s.nodi){
     const w=n.gamba?peso:alto;if(w<=0)continue;
     qa.copy(s.uscita[n.index]).multiply(n.riposo).premultiply(qg);
-    n.osso.parent.getWorldQuaternion(qp).invert();qa.premultiply(qp).normalize();n.osso.quaternion.slerp(qa,w);
+    n.osso.parent.getWorldQuaternion(qp).invert();qa.premultiply(qp).normalize();n.osso.quaternion.slerp(qa,w);if(CLAVICOLA.test(n.osso.name))apriSchiena(n.osso,O[n.osso.name.endsWith('_r')?'bracD':'bracS'],V.scapole);
   }
   // spalle: nell'attesa e nella scivolata alla quota del video, nella parata dove le mette il gioco; il bacino sale al massimo come nel video
-  const O=C.ossa,pv=O.bacino.position,vx=(J.sL[0]+J.sR[0])/2,vy=(J.sL[1]+J.sR[1])/2,vz=(J.sL[2]+J.sR[2])/2,k=alto*(1-parata);
+  const pv=O.bacino.position,vx=(J.sL[0]+J.sR[0])/2,vy=(J.sL[1]+J.sR[1])/2,vz=(J.sL[2]+J.sR[2])/2,k=alto*(1-parata);
   pv.set(0,0,0);O.bracD.getWorldPosition(a);O.bracS.getWorldPosition(b);a.add(b).multiplyScalar(.5);C.radice.worldToLocal(a);
   pv.set(-(vz+(fianco-vz)*k)/C.scala-a.x,(vy+(quota-vy)*k)/C.scala-a.y,(vx+(avanti-vx)*k)/C.scala-a.z);
   // la testa resta ferma mentre le gambe pedalano: è il corpo che si muove sotto
@@ -421,7 +441,7 @@ export function applicaPortiereVideo(R,p,T,J,dt,{impegnato=false,braccia=false,t
     const x=lato===1?'D':'S',ferma=lato!==attiva&&(cambia||s.modo==='tuffo'&&s.clip==='bassa'&&!t?.dueMani);let voluto=0;
     if(t){const vicino=ferma?0:bersaglioMano(T,cambia?-lato:lato)*(aperta?1:0);voluto=ferma?0:Math.max(1-alto,vicino,letto&&(lato===attiva||t.dueMani)?q*cerca:0);if(voluto>0)dalCorpo(R,s,s.prese[x].copy(meta),-1);}
     s.mani[x]=Math.max(voluto,s.mani[x]-dt/V.mani);
-    meta.copy(s.prese[x]);davantiAlPetto(meta,lato,V,1-ease(s.centro)*(1-tuffo),s.clip==='palombella'&&lato===attiva?tuffo:0);dalCorpo(R,s,meta,1);allungaBraccio(R,C,s,lato,ease(s.mani[x])*(t?1:peso),lato===attiva&&!t?.dueMani?tuffo:0,lato===attiva);
+    meta.copy(s.prese[x]);davantiAlPetto(meta,lato,V,1-ease(s.centro)*(1-tuffo),s.clip==='palombella'&&lato===attiva?tuffo:0);dalCorpo(R,s,meta,1);allungaBraccio(R,C,s,lato,ease(s.mani[x])*(t?1:peso),lato===attiva&&!t?.dueMani?tuffo:0,lato===attiva);nonIncrocia(O['brac'+x],O['avam'+x],lato);
   }
   s.guida=verso(s.guida,s.modo==='attesa'||(s.modo==='scivolata'?s.clipScivola==='lunga':s.clip!=='tuffo'&&s.clip!=='alta')?1:0,dt/V.raccordo.attesa);
   for(const [coscia,gamba,piede,punta] of [[O.cosciaD,O.gambaD,O.piedeD,O.puntaD],[O.cosciaS,O.gambaS,O.piedeS,O.puntaS]]){

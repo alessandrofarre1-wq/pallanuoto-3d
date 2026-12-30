@@ -796,7 +796,7 @@ const PARATA_RIENTRO=0.45;      // secondi per tornare dalla posa della parata a
 function diSpalle(p){ const x=goalX(p.team)-p.x; return (x*p.fx-p.z*p.fz)/(Math.hypot(x,p.z)||1)<PALLA_VIDEO.spalle; }
 // LA CATENA DEL VIDEO (v1.90, palla-video.js): che cosa sta facendo fra aspettare la palla, prenderla, tenerla e passarla. Restano al gioco:
 // tiri, finte, nuoto, lotta al centro, palla in acqua, tiro al volo, passaggio rovesciato, chi dà le spalle alla porta e chi difende.
-const SOPRA_TESTA=0.38;      // unità del corpo: riferimento della freccia sopra l'osso della testa
+const SOPRA_TESTA=0.33;      // unità del corpo: riferimento della freccia sopra l'osso della testa (v2.63: 5 cm meno, quanti ne ha persi la testa)
 const VICINO_PRESA=0.6;      // m: a questa distanza la palla è presa (fisica.js)
 // v1.99: l'angolo è rispetto al corpo disegnato, che può essere un po' indietro rispetto al fronte del gioco (GIRO_VISTA): chi aspetta la palla la guarda davvero
 // v2.03: e alla figura che fa il giro con la palla (giro-vista.js); lì l'angolo torna fra -π e π
