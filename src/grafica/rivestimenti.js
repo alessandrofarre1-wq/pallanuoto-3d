@@ -52,7 +52,9 @@ function inchiostroPallone() {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 144;
-  const g = c.getContext('2d');
+  // Il timbro serve come dati per la texture. Una superficie leggibile evita
+  // di aspettare la coda della GPU prima di rendere interattivo il menu.
+  const g = c.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#fff';
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';

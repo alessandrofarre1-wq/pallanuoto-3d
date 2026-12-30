@@ -87,7 +87,7 @@
     "impianti-dati": "node tests/impianti-dati.mjs",
     "foro-pavimento": "node tests/foro-pavimento.mjs",
     "impianti": "node tests/segni-bordo.mjs && node tests/impianti.mjs",
-    "pregara": "node tests/precedenti-documentati.mjs && node tests/pregara-scena.mjs && node tests/pregara-ottica.mjs && node tests/calotta-pregara.mjs && node tests/pregara-voci.mjs && node tests/pregara-bordo.mjs && node tests/pregara-partita.mjs && node tests/giuria-bordo.mjs",
+    "pregara": "node tests/precedenti-documentati.mjs && node tests/pregara-scena.mjs && node tests/pregara-ottica.mjs && node tests/calotta-pregara.mjs && node tests/pregara-voci.mjs && node tests/pregara-rotazione-completa.mjs && node tests/pregara-bordo.mjs && node tests/pregara-partita.mjs && node tests/giuria-bordo.mjs && node tests/pregara-dialogo-partita.mjs PRO SAV a1",
     "rigori-finali": "node tests/rigori-finali.mjs",
     "gameplay": "node tests/gameplay-v040.mjs",
     "centroboa": "node tests/centroboa-v041.mjs",

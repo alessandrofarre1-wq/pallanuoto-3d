@@ -13,7 +13,7 @@ Alla sirena il tabellone resta a zero mentre finisce la battuta già in onda. An
 
 All’apertura del canale si preparano le incisioni di tiro, gol, parata e fallo, intervallate dai cognomi delle due formazioni. I titolari precedono la panchina. Per un ricevitore identificato la regia può chiamare il cognome, il gesto o lo spazio. Le letture «compagno» richiedono un destinatario anonimo. Nel commentare un tiro e il suo esito, la seconda battuta cerca un particolare ancora da raccontare. Il gol nominativo e la parata nominativa sono singole incisioni associate all’atleta della rosa e all’esito confermato. L’espulsione, il recupero del possesso e il ritorno alla parità numerica sono tre istanti distinti. La sostituzione di chi ha già tre personali esclude l’annuncio del suo rientro.
 
-La scheda storica del prepartita inizia dalla registrazione del fatto. Nei precedenti del calendario si pronunciano entrambe le squadre e il risultato nello stesso ordine del referto. La prova d’ascolto nelle Opzioni usa un estratto della partita registrato nel browser. [Fonti e minutaggi delle nuove letture](../verifiche/v222/fonti-telecronaca.md).
+Il saluto presenta le due squadre. Per un precedente, la prima voce può chiedere un dettaglio e la seconda risponde sullo stesso episodio. Le risposte scritte per un dialogo richiedono la loro domanda. La regia legge al massimo un risultato composto, indicando chi ha vinto e poi il punteggio a partire dalla vincitrice. Se cita la serie dei rigori, usa i gol segnati nella serie. Gli altri referti restano disponibili nella grafica. La stagione si può richiamare una volta quando serve a collocare il fatto. La prova d’ascolto nelle Opzioni usa un estratto della partita registrato nel browser. [Fonti e minutaggi delle nuove letture](../verifiche/v222/fonti-telecronaca.md).
 
 ## Racconto dell’azione in diretta
 
@@ -198,7 +198,7 @@ L’identità del convocato determina il nome e il fatto di gioco determina la l
 
 ## Apertura della diretta
 
-La prima voce dà il benvenuto. La seconda risponde e la coppia presenta le squadre. Una battuta iniziata attraversa il cambio di camera. Salta e i comandi audio liberano le sorgenti. I riferimenti a calendario, precedenti e giocatori dipendono dalla partita aperta.
+La prima voce dà il benvenuto. La coppia presenta le squadre e sceglie un episodio documentato del loro confronto. La rotazione ricorda l’ultima risposta effettivamente ascoltata per quella coppia e dà spazio a interviste, storie della gara e prestazioni individuali. Un protagonista identificato deve risultare convocato. Le risposte che richiedono la loro domanda sono riservate al dialogo. Una battuta iniziata attraversa il cambio di camera. Salta e i comandi audio liberano le sorgenti. I riferimenti a calendario, precedenti e giocatori dipendono dalla partita aperta.
 
 ## Varietà durante il possesso
 

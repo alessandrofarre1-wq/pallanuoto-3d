@@ -39,10 +39,20 @@ const risultatiRegistrati = new Map(azioniDecisive.phrases.filter(p => p.semanti
   .map(p => [p.id, p.requiredFacts.find(f => f.startsWith('score.afterForScorer.')).slice('score.afterForScorer.'.length)]));
 assert.equal(risultatiRegistrati.size,1210);
 const urlClip = c => new URL(c.url,server.resolvedUrls.local[0]).href;
+const risposteDiStudio = new Set(storico.schedeStoriche.schede.filter(s => s.soloInDialogo).map(s => s.id));
 const packFor = teams => {
   assert.equal(convocatiNomi(teams).length, 28, 'i convocati delle due nazionali comprendono i28 tra acqua e panchina');
   const selected = catalogoPartita({ catalog, manifest, diretta, bordovasca, azioni, bordocampo, raccordi, azioniDecisive, nomi: names, nomiInterpretati, nomiConAzione, vociSquadre, teams, ...storico });
-  const clips = [...new Map(selected.manifest.clips.map(c => [audioKey(c), c])).values()];
+  const catalogoIntero = selected.manifest.clips;
+  const incisioni = new Set(catalogoIntero.map(audioKey));
+  assert.equal(incisioni.size, catalogoIntero.length, 'nessun file duplicato nel catalogo');
+  assert.ok([...selected.phrases,...selected.storiche].every(p => incisioni.has(audioKey(p))),
+    'ogni testo ha una registrazione, comprese le risposte del prepartita');
+  // Il copione indica quali risposte necessitano della domanda. La prova
+  // ricava da quel dato, indipendentemente dal mixer, gli URL da scaricare.
+  const studio = catalogoIntero.filter(c => risposteDiStudio.has(c.id));
+  const clips = catalogoIntero.filter(c => !risposteDiStudio.has(c.id));
+  const storiche = selected.storiche.filter(s => !risposteDiStudio.has(s.id));
   // Anche con una rete lenta i primi download devono coprire lo scatto e
   // gli esiti, i convocati delle due squadre e i diversi racconti sul passaggio.
   const partenza = clips.slice(0, 40);
@@ -54,11 +64,7 @@ const packFor = teams => {
     assert.ok(partenza.some(c => selected.phrases.some(p => p.clipId === c.id && p.subject?.id.startsWith(codice + ':'))), codice);
   }
   assert.ok(partenza.some(c => diretta.clips.some(p => p.id === c.id && p.event === 'pass')));
-  assert.equal(clips.length, selected.manifest.clips.length, 'nessun file duplicato nell’ordine dei download');
-  const incisioni = new Set(clips.map(audioKey));
-  assert.ok([...selected.phrases,...selected.storiche].every(p => incisioni.has(audioKey(p))),
-    'nessun testo privo di registrazione entra nel catalogo attivo');
-  return { ...selected, clips, base:clips.filter(c => !risultatiRegistrati.has(c.id)),
+  return { ...selected, clips, storiche, studio, base:clips.filter(c => !risultatiRegistrati.has(c.id)),
     punteggi:clips.filter(c => risultatiRegistrati.has(c.id)), clubClips: clips.filter(c => c.teamCode), nameClips: clips.filter(c => c.event === 'player_name'),
     nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))].sort() };
 };
@@ -334,6 +340,9 @@ try {
       for (const [a,b] of [[0,0],...snapshot.debug.events.flatMap(e => Array.isArray(e.context?.score) ? [e.context.score] : []),snapshot.score]) {
         previsti.add((a+1)+'-'+b); previsti.add((b+1)+'-'+a);
       }
+      assert.ok(selected.studio.length > 0, 'Italia–Ungheria ha risposte scritte per il dialogo di studio');
+      const scaricati = new Set(audioRequests);
+      assert.ok(selected.studio.every(c => !scaricati.has(urlClip(c))), 'la diretta non scarica le risposte di studio');
       const punteggiRichiesti = audioRequests.filter(url => scoreByURL.has(url));
       assert.ok(punteggiRichiesti.length >= 5 && punteggiRichiesti.every(url => previsti.has(scoreByURL.get(url))),
         'la partita prepara i risultati raggiungibili nelle due direzioni');

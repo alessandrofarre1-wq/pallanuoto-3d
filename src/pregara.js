@@ -21,13 +21,19 @@ export function avviaPregara(dati, alFischio) {
   document.getElementById('pregaraTV').hidden = false;
   document.getElementById('pregaraSalta').focus({ preventScroll: true });
   disegnaCartelloPregara(stato, momentoPregara(0));
-  import('./grafica/pregara.js').then(async scena => {
+  // Si prepara l'apertura audio mentre il modello ad alta risoluzione si veste.
+  const scenaPronta = import('./grafica/pregara.js').then(async scena => {
     await scena.preparaAccappatoi();
+    return scena;
+  });
+  const pianoPronto = Promise.resolve().then(() => {
+    if (corrente === stato) stato.piano = voci?.apriVociPregara(dati) ?? creaScalettaPregara(dati);
+  });
+  Promise.all([scenaPronta,pianoPronto]).then(([scena]) => {
     if (corrente !== stato) return;
     stato.scena = scena;
     scena.apriScenaPregara(dati);
     stato.pronto = true;
-    stato.piano = voci?.apriVociPregara(dati) ?? creaScalettaPregara(dati);
   }).catch(errore => {
     if (corrente !== stato) return;
     console.error('Apertura prepartita', errore);

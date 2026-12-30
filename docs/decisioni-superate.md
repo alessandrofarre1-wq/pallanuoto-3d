@@ -15,10 +15,18 @@
 - `npm run proporzioni`: la testa con la calotta sta fra il 14 e il 15,6% della statura (prima fra 12,5 e 15).
 - `calotta-pregara` (parte di `npm run pregara`): verde contro azzurro degli occhi, da lontano, almeno 53,5 come media su sedici posizioni dei pixel; prima 56 su una posizione sola, dove lo stesso volto dava da 33 a 67.
 
+## v2.69 — I precedenti nel prepartita
+
+Prima, per due risultati del calendario si sentivano fino a quattro letture dei nomi e tornava lo stesso annuncio della stagione. Ora i cronisti presentano le squadre in apertura e possono conversare su un singolo episodio della sfida. Chi ascolta un punteggio sente prima chi ha vinto.
+
 ## v2.68 — Il club si sceglie fra le offerte
 
 - v1.48: a fine stagione si sceglieva un club qualsiasi dei 14 da un elenco. Ora si resta, si rinnova o si firma con chi ha fatto un’offerta (`offerteMercato`, `firma`).
 - [Piano della carriera](proposte/carriera-e-campionati.md): «Valore di mercato e stipendi: nessuna cifra pubblica trovata». Undici cifre trovate il 30/12, in `CIFRE_VERE` di `src/valore.js`.
+
+## v2.67 — Il caricamento della home
+
+Nella v2.54 anche il download del codice del menu aspettava la chiusura del film. Ora può cominciare quando il resto del film è già in memoria. [Prova di apertura](versioni/v267-home-durante-il-film.md)
 
 ## v2.66 — In carriera il posto si conquista
 
