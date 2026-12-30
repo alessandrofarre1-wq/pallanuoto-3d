@@ -198,7 +198,7 @@ L’identità del convocato determina il nome e il fatto di gioco determina la l
 
 ## Apertura della diretta
 
-La prima voce dà il benvenuto. La seconda risponde e la coppia presenta le squadre. Una battuta iniziata attraversa il cambio di camera. Salta e i comandi audio liberano le sorgenti. I riferimenti a calendario, precedenti e giocatori dipendono dalla partita aperta.
+La prima voce dà il benvenuto. La coppia presenta le squadre e sceglie un episodio documentato del loro confronto. La rotazione ricorda l’ultima risposta effettivamente ascoltata per quella coppia e dà spazio a interviste, storie della gara e prestazioni individuali. Un protagonista identificato deve risultare convocato. Le risposte che richiedono la loro domanda sono riservate al dialogo. Una battuta iniziata attraversa il cambio di camera. Salta e i comandi audio liberano le sorgenti. I riferimenti a calendario, precedenti e giocatori dipendono dalla partita aperta.
 
 ## Varietà durante il possesso
 

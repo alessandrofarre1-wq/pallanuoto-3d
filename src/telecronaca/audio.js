@@ -454,7 +454,7 @@ export function createCommentaryAudio({
   }
   // L’introduzione può chiedere alcune registrazioni locali aggiuntive, nella
   // stessa coda di decodifica della diretta e dentro lo stesso limite di 24 MiB.
-  async function preparaClip(clip,{signal,soloLocale=false,decodifica=true}={}){
+  async function preparaClip(clip,{signal,soloLocale=false,decodifica=true,pregara=false}={}){
     if(disposed||signal?.aborted)return false;
     if(!rotatingCache||!clip?.id||!clip?.speaker||!clip?.text||!(clip.duration>0)||!(clip.bytes>0))return false;
     const url=localAsset(clip.url,baseURL),key=keyOf(clip),known=clips.get(key);
@@ -464,8 +464,9 @@ export function createCommentaryAudio({
     const controller=new AbortController(),abort=()=>controller.abort();
     const check=()=>{if(disposed||controller.signal.aborted)throw audioError('prepare-aborted','AbortError');};
     signal?.addEventListener('abort',abort,{once:true});
-    // Il tap ha una scadenza breve; il prefetch del punteggio può attendere anche IndexedDB e la coda delle altre clip.
-    const timer=setTimeout(abort,decodifica?Math.min(timeout,3500):timeout);
+    // Al tap serve una risposta immediata. Le voci preparate per il prepartita
+    // e i punteggi possono attendere IndexedDB e la coda di decodifica.
+    const timer=setTimeout(abort,decodifica&&!pregara?Math.min(timeout,3500):timeout);
     try{
       if(differiti.has(key) && !soloLocale)richiesti.add(key);
       if(!available(key)){
@@ -476,7 +477,7 @@ export function createCommentaryAudio({
         if(!present){
           if(soloLocale)return false;
           counts.downloads++;
-          const response=await fetcher(url.href,{signal:controller.signal,credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'force-cache'});
+          const response=await fetcher(url.href,{signal:controller.signal,credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'force-cache',...(pregara?{priority:'high'}:{})});
           check();
           if(!response?.ok||response.redirected||(response.url&&new URL(response.url,url).origin!==url.origin))return false;
           await encodedInput(clip,check,()=>response.arrayBuffer(),bytes=>writeLocal(key,clip,bytes,check),true);

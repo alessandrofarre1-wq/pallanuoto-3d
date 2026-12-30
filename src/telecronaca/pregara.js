@@ -192,12 +192,16 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     && (!s.storia.pubblicazione || s.storia.pubblicazione <= alArchivio)
     && s.storia.squadre?.length && s.storia.squadre.every(c => codici.includes(c))
     && (!s.storia.giocatore || identita.has(s.storia.giocatore)));
+  const fineNomiGara = 16, staccoDopoNomi = .5;
+  const maxDurataDialogo = DURATA_PREGARA - .6 - fineNomiGara - staccoDopoNomi;
   const domande = new Map();
   for (const c of clip) {
     const risposta = rispostaAllaDomanda(c);
-    if (risposta && c.speaker === 'play_by_play' && audioStorie.get(risposta)?.speaker === 'analyst') domande.set(risposta, c);
+    const replica = audioStorie.get(risposta);
+    if (risposta && c.speaker === 'play_by_play' && replica?.speaker === 'analyst'
+      && durataParti([c,replica]) <= maxDurataDialogo - .12) domande.set(risposta,c);
   }
-  const storie = dossierPregara(schede, { codici, competizione, recenti: dati.episodiRecenti, variante, domande });
+  const storie = dossierPregara(schede, { codici, competizione, recenti: dati.episodiRecenti, variante, domande, ultimoDialogo: dati.ultimoDialogo });
   const fattoStoria = s => indica('archivio', { id: s.id, testo: s.text, fonte: s.fonti, data: s.storia.data,
     squadre: s.storia.squadreIncontro || s.storia.squadre, identity: s.storia.giocatore });
   const episodi = storie.map(s => ({ storia: s, fatto: fattoStoria(s), registrazione: audioStorie.get(s.id) }));
@@ -211,7 +215,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   // La voce della competizione serve soltanto se la modalità la identifica.
   if (competizione && torneoAudio) nomiGara.push(torneoAudio);
   const incontro = indica('incontro', { fonte: 'partita', squadre: codici, testo: codici.map(nome).join(' – ') });
-  registra('incontro', 1, 16, nomiGara, incontro, { apertura: true, priorita: 95 });
+  registra('incontro', 1, fineNomiGara, nomiGara, incontro, { apertura: true, priorita: 95 });
 
   const incrocio = risultati[0] || documentati[0];
   const altri = documentati.filter(r => r !== incrocio);
@@ -278,8 +282,11 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     const da = [5, 15, 25, 37, 47][i];
     const domanda = i === 0 && domande.get(e.storia.id);
     const aperturaEditoriale = i === 0 && (e.storia.storia.genere || domanda);
-    const entro = Math.min(DURATA_PREGARA - .6, da + (aperturaEditoriale ? 31 : i === 0 ? 21 : 24));
-    const dialogo = domanda && durataParti([domanda, e.registrazione]) <= entro - da - .12;
+    const durataDialogo = domanda && durataParti([domanda,e.registrazione]);
+    // Anche con nomi e torneo lunghi rimane un'intera finestra per la risposta.
+    const entro = Math.min(DURATA_PREGARA - .6, Math.max(da + (aperturaEditoriale ? 31 : i === 0 ? 21 : 24),
+      durataDialogo ? fineNomiGara + staccoDopoNomi + durataDialogo + .12 : 0));
+    const dialogo = !!domanda;
     if (!dialogo && e.storia.storia.soloInDialogo) continue;
     registra('storia' + (i + 1), da, entro, dialogo ? [domanda, e.registrazione] : [e.registrazione], e.fatto,
       { episodio: e.storia, priorita: dialogo ? 94 : aperturaEditoriale ? 92 : 81 - i * 2, facoltativo: i === 4 });

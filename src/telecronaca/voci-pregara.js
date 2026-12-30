@@ -10,21 +10,28 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
   let istante = null, attiva = null, chiusa = false, terminata = -Infinity, timer = null;
   let sospesa = false, ultimaCompleta = null;
   function pronta(cue) { return cue.parti.every(p => audio.canPlay(p) === true); }
+  async function preparaClip(clip) {
+    if (chiusa || caricati.has(clip.id)) return;
+    caricati.add(clip.id);
+    try {
+      if (await audio.preparaClip(clip, { signal: chiusura.signal, pregara:true }) === false) daRecuperare.add(clip.id);
+    } catch { daRecuperare.add(clip.id); }
+  }
   async function prepara() {
-    for (const cue of piano.cues.slice().sort((a, b) => a.da - b.da || b.priorita - a.priorita)) {
-      for (const clip of cue.parti) {
-        if (chiusa) return;
-        if (caricati.has(clip.id)) continue;
-        caricati.add(clip.id);
-        try {
-          if (await audio.preparaClip(clip, { signal: chiusura.signal }) === false) daRecuperare.add(clip.id);
-        } catch { daRecuperare.add(clip.id); }
-      }
+    const ordine = piano.cues.slice().sort((a,b) => a.da - b.da || b.priorita - a.priorita);
+    const dialogo = ordine.find(c => rispostaAllaDomanda(c.parti[0]) === c.parti[1]?.id && c.parti.length === 2);
+    // Mentre si preparano saluto e nomi, partono anche i due file del solo
+    // dialogo scelto. Un cognome lento non occupa la finestra dell'intervista.
+    const coppia = Promise.all((dialogo?.parti || []).map(preparaClip));
+    for (const cue of ordine) {
+      if (chiusa) break;
+      for (const clip of cue.parti) await preparaClip(clip);
     }
+    await coppia;
   }
   async function riprovaDownload(clip) {
     recuperoInCorso = true;
-    try { await audio.preparaClip(clip, { signal: chiusura.signal }); }
+    try { await audio.preparaClip(clip, { signal: chiusura.signal, pregara:true }); }
     catch { /* Il prepartita prosegue con le voci disponibili. */ }
     finally { recuperoInCorso = false; }
   }
@@ -41,7 +48,7 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
     const prossima = i + (composta ? 2 : 1);
     if (audio.canPlay(lettura) !== true) { attiva = null; return; }
     audio.play(lettura, {
-      onPart(indice) { if (dialogo && indice === 1 && attiva === cue) onEpisodio?.(cue.episodio); },
+      onPart(indice) { if (dialogo && indice === 1 && attiva === cue) onEpisodio?.(cue.episodio,true); },
       onEnd({ reason }) {
         if (chiusa || attiva !== cue) return;
         if (reason === 'ended' && !sospesa && prossima < cue.parti.length) {

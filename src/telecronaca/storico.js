@@ -118,15 +118,29 @@ export function memoriaEpisodi(storage) {
     const letti = JSON.parse(storage?.getItem(chiave) || '[]');
     if (Array.isArray(letti)) recenti = letti.filter(f => typeof f === 'string' && f.startsWith('storia:')).slice(-limite);
   } catch { /* Memoria del dispositivo facoltativa. */ }
-  function ascoltata(p) {
+  const chiaveDialoghi = 'waterpolo7-telecronaca-ultimo-dialogo';
+  let dialoghi = new Map();
+  try {
+    const salvati = JSON.parse(storage?.getItem(chiaveDialoghi) || '{}');
+    dialoghi = new Map(Object.entries(salvati).filter(([,id]) => typeof id === 'string'));
+  } catch { /* Il primo dialogo parte dall'apertura editoriale. */ }
+  const coppia = codici => [...codici].sort().join('|');
+  function ascoltata(p, dialogo) {
     if (p?.kind !== EVENTO_STORICO) return;
+    if (dialogo === true) {
+      const squadre = p.storia.squadreIncontro || p.storia.squadre;
+      if (squadre?.length === 2) {
+        dialoghi.set(coppia(squadre),p.id);
+        try { storage?.setItem(chiaveDialoghi,JSON.stringify(Object.fromEntries(dialoghi))); } catch { /* Solo in RAM. */ }
+      }
+    }
     const indice = recenti.indexOf(p.family);
     if (indice >= 0) recenti.splice(indice, 1);
     recenti.push(p.family);
     if (recenti.length > limite) recenti.shift();
     try { storage?.setItem(chiave, JSON.stringify(recenti)); } catch { /* Conservato in RAM. */ }
   }
-  return { recenti, ascoltata };
+  return { recenti, ascoltata, ultimoDialogo: codici => dialoghi.get(coppia(codici)) };
 }
 
 // A parità di voci disponibili, la prima parentesi apre sul confronto diretto.

@@ -137,8 +137,12 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
           club: club.default.club.map(s => s.codice), leggende: LEGGENDE });
         const prestazioni = creaPrestazioni(selected.manifest.clips, selected.phrases);
         const punteggi = creaAttesaPunteggi(selected.manifest, selected.phrases);
+        // Le repliche di studio si scaricano insieme alla domanda scelta per
+        // questa presentazione. Il riscaldamento della diretta non le richiede.
+        const soloInStudio = new Set(selected.storiche.filter(s => !s.matchEligible).map(s => s.id));
+        const manifestDiretta = {...selected.manifest, clips:selected.manifest.clips.filter(c => !soloInStudio.has(c.id))};
         const audio = createCommentaryAudio({ differitiPerPunteggio:punteggi.ids, ...mixerTelecronaca,
-          manifest: selected.manifest, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
+          manifest: manifestDiretta, volume: preferences.volume, rotatingCache: true, prepareTimeoutMs: 45000, onDebug: entry => { if (entry.type === 'play-error') report(entry.reason); } });
         const storieInDiretta = selected.storiche.filter(s => s.matchEligible);
         const engine = createCommentaryEngine({ phrases: [...applicaCurazione(selected.phrases), ...storieInDiretta], clock, output: audio, onWake: requestPump,
         // Il callback del gioco cattura i fatti e può fermare una voce urgente;
@@ -248,8 +252,8 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
       const archivio = runtime.archivioPregara(sessione.dati, intro.default);
       Object.assign(sessione.piano, creaScalettaPregara(sessione.dati, archivio));
       sessione.voci = mod.creaVociPregara({ piano: sessione.piano, audio: runtime.audio,
-        frequenza: preferences.frequency, clock, onCue: sessione.onCue, onEpisodio: p => {
-          memoriaStorica.ascoltata(p);
+        frequenza: preferences.frequency, clock, onCue: sessione.onCue, onEpisodio: (p,dialogo) => {
+          memoriaStorica.ascoltata(p,dialogo);
           introduzione.date.add(p.storia.data);
         } });
     }).catch(report).finally(() => { sessione.caricamento = false; });
@@ -258,7 +262,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     chiudiVociPregara();
     introduzione = { generazione: readState()?.generation, date: new Set() };
     memoriaStorica ??= memoriaEpisodi(storage);
-    const progetto = { ...dati, variante: numeroPregara++, episodiRecenti: memoriaStorica.recenti.slice() };
+    const progetto = { ...dati, variante: numeroPregara++, ultimoDialogo: memoriaStorica.ultimoDialogo((dati.teams || []).map(t => t.codice || t.short)), episodiRecenti: memoriaStorica.recenti.slice() };
     if (preferences.enabled) {
       try { storage?.setItem('waterpolo7-pregara-rotazione', String(numeroPregara)); } catch { /* rotazione in memoria */ }
     }

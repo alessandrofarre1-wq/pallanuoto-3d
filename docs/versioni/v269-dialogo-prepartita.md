@@ -1,7 +1,8 @@
-# v2.69 — Il dialogo sul precedente della partita
+# v2.69 — Le voci dei giocatori e dei precedenti fra avversarie
 
-Nel prepartita bastano il saluto e un episodio che valga la pena di raccontare. La prima voce introduce il fatto e la seconda ne spiega il punto decisivo.
-Arrivano 16 racconti e 20 nuove battute per introdurli o per recuperare interviste già in archivio. I 65 raccordi servono a leggere stagioni ed esiti. Tutti i 101 MP3 sono stati incisi con fal.ai.
-Per provarlo, aprire Pro Recco–Savona in Serie A1. Nel derby di novembre Cannella fece quattro gol, ma attribuì la vittoria alla difesa. Nei Crediti si trova la cronaca di Waterpolo Development World.
-La nuova prova avvia la partita dal menu e controlla nel mixer entrambe le voci e il passaggio dalla domanda alla risposta.
+Nel prepartita il primo cronista introduce un fatto e il secondo lo racconta. Le battute attingono a interviste, duelli individuali e referti degli incontri fra le due squadre in acqua.
+Le 4.581 registrazioni fal.ai comprendono 2.208 racconti nuovi, 2.308 aperture e 65 raccordi. Coprono 297 coppie di squadre e danno a 315 giocatori il primo racconto individuale. Le fonti sono nei Crediti.
+In diretta un precedente individuale può entrare quando il pallone è al giocatore interessato e l’azione lascia il tempo di raccontarlo.
+Prova Pro Recco–Savona per il racconto di Cannella sul derby. Gli [estratti dal mixer](../verifiche/v269/README.md) comprendono tre dialoghi di prepartita e la tripletta di Burić ricordata durante Pro Recco–Telimar.
+Verificati tutti i 4.581 MP3 nella build e tutti i 2.308 nuovi dialoghi nella rotazione delle partite.
 Da unire dopo le PR #247, #248 e #249, nell’ordine.
