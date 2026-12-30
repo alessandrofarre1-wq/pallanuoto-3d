@@ -43,7 +43,7 @@ import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { MANO_SOPRA, VARIANTI_FINTA, gambeRanaVista, varianteFinta } from './finta-varianti-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
 import { angoloRovesciato, bracciaSulDorso, giroRovesciato, pesoSulDorso, posaScarto, sollevaRovesciato, ROVESCIATO_VISTA } from './gesti-acqua-vista.js';
-import { accompagnaPresaRigore, posaRigore } from './rigore-vista.js';
+import { ACQUA_RIGORE, gestoRigore, posaRigore } from './rigore-vista.js';
 import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, GIRATA_VISTA, palmoDaGomito, posaSchiena, quotaGirata } from './schiena-vista.js';
 import { chiudiSpintaCentro, lottaViva } from './lotta-vista.js';
@@ -1048,10 +1048,8 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     T['n'+suff]=mix3(T['n'+suff],n,k); T['polso'+suff]=T['polso'+suff]*(1-k)+polso*k;
   };
   const attoRigore=a?.caricaRigore!=null?a:null;
-  if ((game.penalty===p&&hold)||attoRigore) {
-    const tenuto=game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0);
-    posaRigore(V,T,tenuto,attoRigore,braccio,L1,L2,game.arcade?.s===p?game.arcade.vista:null);
-    return V;
+  if ((game.penalty===p&&hold)||attoRigore||p.rigoreV) {
+    return posaRigore(V,T);
   }
   // v1.60: chi abbocca a una finta scatta su con le braccia alte (stessi punti di creaAttesaPortiere) e torna subito basso.
   if(p.isGK&&!hold){ const k=bracciaAbboccate(p,game.time);
@@ -1645,8 +1643,10 @@ export function updateRig(p,dt,t){
     const cinque=p.cinqueCambio, tuffo=Number.isFinite(p.tuffoCambio);
     if(tuffo)posaTuffoCambio(p.tuffoCambio,Jv,T);
     muoviCorpo(R,Jv,T,dt,dtG);
-    if(T.gestoRigore)accompagnaPresaRigore(R,p,T,dtG);
-    else p.polsoFrustaRigore=null;
+    // v2.74: il rigore dai due video di Ale, fino a quando il corpo ricade in acqua; la spinta delle gambe e la palla raccolta alzano l'acqua
+    if(!p.isGK&&gestoRigore(R,p,T,dt)){ const s=p.rigoreV;
+      for(let i=s.acque||0;i<ACQUA_RIGORE.length&&s.t>ACQUA_RIGORE[i][0];s.acque=++i){ const [,tipo,avanti,forza]=ACQUA_RIGORE[i], b=avanti==null&&p.ballVistaW;
+        evento(tipo,b?b[0]:p.x+p.fx*avanti,0,b?b[2]:p.z+p.fz*avanti,forza,tipo==='costume'?-p.fx:0,tipo==='costume'?-p.fz:0,false); } }
     if(tuffo)altezzaTuffoCambio(p.tuffoCambio,R);
     if(cinque){
       const peso=pesoCinque(cinque.u);
@@ -1668,14 +1668,14 @@ export function updateRig(p,dt,t){
     // para o esulta; gambe esatte quando sono per intero quelle di un movimento copiato dai video. Vale anche a gioco fermo: al fischio niente scatto
     { const esatto=!!cinque||tuffo||!!reazioneEsultanza(p), C=R.corpo, video=p.isGK?C.portiereVideo?.peso>=1:C.pallaVideo?.pesoGambe>=ARTI_LISCI.video&&!(T.gambeFinta?.peso>0.001);      // v2.14: la gambata a rana della finta con l'addome resta con la molla, come quando sotto le gambe erano ferme
       if(!p.isGK)lisciaArti(R,'braccia',!esatto&&!atto&&!p.charging&&!p.pesca&&!(T.pescaPalla>0)&&!T.gestoRigore&&!T.preparaAlVolo&&ball.holder!==p&&!(ball.state==='flight'&&ball.target===p),dt,t,nuovaVista);
-      lisciaArti(R,'gambe',!esatto&&!video,dt,t,nuovaVista);
+      lisciaArti(R,'gambe',!esatto&&!video&&!p.rigoreV,dt,t,nuovaVista);
       if(!p.isGK)gambeSotto(R); }      // v2.14: ginocchia e piedi sott'acqua anche mentre la molla insegue il tiro che parte dalla tenuta di TIRO
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt);
     // 2 = mano e palla devono arrivare insieme al fotogramma (il portiere si tuffa o sale, il braccio carico sta per lasciare la palla); 1 = un altro gesto
     // (anche il braccio che si alza a murare e il marcatore che cambia lato, a contatto con l'altro)
     const modoGK=p.isGK&&R.corpo.portiereVideo?.modo, sD=R.corpo.duello, alzato=T.guardia?.peso>0||!p.isGK&&(Jv.hR[1]-Jv.sR[1]>.25||Jv.hL[1]-Jv.sL[1]>.25), cambiaLato=sD?.peso>0&&(sD.stato==='anche'||sD.stato==='cambio'||sD.stato==='salto');
-    const gesto=modoGK==='tuffo'||modoGK==='alta'||atto&&atto.kind!=='pass'&&atto.t>atto.wind*CORPO_LISCIO.carico?2:atto||p.charging||alzato||cambiaLato||T.gestoRigore||p.pesca||T.pescaPalla>0||modoGK==='scivolata'||ball.state==='flight'&&(p.isGK||ball.target===p)?1:0;
-    lisciaCorpo(R,dt,t,{gesto,vuota:ball.holder!==p&&!(atto&&!atto.done)&&!p.isGK&&!(ball.state==='flight'&&ball.target===p),daCapo:nuovaVista});if(p.isGK)polsiPortiere(R.corpo); } }      // v2.36: l'ultimissimo passo, nessun pezzo del corpo cambia velocità di colpo (corpo-liscio.js)
+    const gesto=modoGK==='tuffo'||modoGK==='alta'||atto&&atto.kind!=='pass'&&atto.t>atto.wind*CORPO_LISCIO.carico||p.rigoreV?.partito?2:atto||p.charging||alzato||cambiaLato||T.gestoRigore||p.pesca||T.pescaPalla>0||modoGK==='scivolata'||ball.state==='flight'&&(p.isGK||ball.target===p)?1:0;
+    lisciaCorpo(R,dt,t,{gesto,vuota:ball.holder!==p&&!p.rigoreV&&!(atto&&!atto.done)&&!p.isGK&&!(ball.state==='flight'&&ball.target===p),daCapo:nuovaVista});if(p.isGK)polsiPortiere(R.corpo); } }      // v2.36: l'ultimissimo passo, nessun pezzo del corpo cambia velocità di colpo (corpo-liscio.js)
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
     setSeg(R.bar,J.sL,J.sR); R.shR.position.set(J.sR[0],J.sR[1],J.sR[2]); R.shL.position.set(J.sL[0],J.sL[1],J.sL[2]);
@@ -1748,7 +1748,6 @@ export function updateRig(p,dt,t){
   p.davantiVista=T.ballHand?(T.ballDavanti||0)*(1-(T.pallaAlzata||0)):0;
   if(p.davantiVista>0){ const b=p.ballVistaW, [c,sn]=fronteVista(p), dx=b?b[0]-p.x:0, dz=b?b[2]-p.z:0;
     p.pallaDavantiLocale=b?[(dx*c-dz*sn)/VIS,b[1]/VIS,(dx*sn+dz*c)/VIS]:[Jv.head[0]+0.30,0.05,Jv.head[2]]; }
-  if(T.rigoreAcqua){ p.davantiVista=1; p.pallaDavantiLocale=T.rigoreAcqua; }      // v0.84: il rigore parte dalla palla in acqua (pesca)
   // contatto con l'acqua (scena.js), dove il corpo disegnato attraversa la superficie: attorno alle spalle da fermi, attorno a
   // testa e spalle in nuotata (il resto del corpo è sotto). Più forte quanto più ci si muove: da fermi, con la sola bicicletta,
   // resta un bordo leggero; cresce quando ci si alza (tiro, parata, lotta) e con la velocità; onda davanti a chi nuota veloce.

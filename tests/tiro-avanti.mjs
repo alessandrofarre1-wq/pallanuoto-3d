@@ -4,6 +4,8 @@
 // TIRO, tiro al volo e rigore (anche tirato da chi aveva già tirato in azione), destri e mancini verso entrambe le porte:
 //  - spalle e anche non girano oltre il fronte verso il lato del braccio libero (misura nel mondo, rispetto al fronte al rilascio);
 //  - la mano che tira non attraversa il corpo verso l'altra spalla.
+// Il rigore (v2.74, richiesta di Ale: «fa ruotare il busto e le spalle chiudendo il movimento di tiro») ha i suoi limiti, `RIGORE`: le spalle chiudono fino a
+// portare davanti quella del braccio che tira, come nel suo video, e non oltre. Tutti gli altri tiri restano in avanti.
 // Nel tiro al volo ricevuto da un passaggio la mano arretra dietro la linea delle spalle e torna in avanti senza fermarsi.
 // Prima della v1.49: torsione con spalle chiuse fino a 52° e mano 39 cm oltre il bacino; a fine rigore busto girato fino a 126°;
 // tiro al volo con la mano al massimo 22 cm dietro le spalle, ferma per 4 fotogrammi.
@@ -18,7 +20,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const arg=k=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3);
 const prima=arg('prima');
 const sost=prima?['src/grafica/tiro-plask-vista.js','src/grafica/pose.js'].map(f=>[path.join(root,f),execFileSync('git',['show',prima+':'+f],{cwd:root,encoding:'utf8'})]):[];
-const SOGLIE={ spalle:6, anche:6, mano:-0.05, voloDietro:-0.35, voloFermo:2 };
+const SOGLIE={ spalle:6, anche:6, mano:-0.05, voloDietro:-0.35, voloFermo:2 }, RIGORE={ spalle:[55,85], anche:52, mano:-0.3 };
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
   plugins:sost.length?[{name:'prima',enforce:'pre',load:id=>sost.find(([f])=>f===id)?.[1]??null}]:[]});
 await server.listen();
@@ -100,6 +102,10 @@ if(!prima){
   for(const c of r.casi){
     const nome=`${c.nome} verso ${c.dir} mano ${c.mano}`;
     assert.ok(c.ok&&c.rilasciato,'il tiro parte: '+nome);
+    if(c.nome.startsWith('rigore')){
+      assert.ok(c.spalle>=RIGORE.spalle[0]&&c.spalle<=RIGORE.spalle[1]&&c.anche<=RIGORE.anche&&c.mano>=RIGORE.mano,`nel rigore le spalle chiudono come nel video e non si avvitano: ${nome} ${JSON.stringify(c)}`);
+      continue;
+    }
     assert.ok(c.spalle<=SOGLIE.spalle,`spalle chiuse di ${c.spalle.toFixed(1)}° dopo il rilascio: ${nome}`);
     assert.ok(c.anche<=SOGLIE.anche,`anche chiuse di ${c.anche.toFixed(1)}° dopo il rilascio: ${nome}`);
     assert.ok(c.mano>=SOGLIE.mano,`la mano attraversa il corpo di ${(-c.mano*100).toFixed(0)} cm: ${nome}`);
@@ -111,5 +117,5 @@ if(!prima){
     assert.ok(v.fermo<=SOGLIE.voloFermo,`nel tiro al volo la mano resta ferma ${v.fermo} fotogrammi al culmine: ${nome}`);
     assert.ok(v.alRilascio>0,`al rilascio la mano è davanti alle spalle: ${nome} ${v.alRilascio.toFixed(2)}`);
   }
-  console.log(`PASS tiro in avanti: ${r.casi.length} tiri con spalle e anche entro ${SOGLIE.spalle}° dal fronte e mano dal suo lato; 4 tiri al volo a fionda`);
+  console.log(`PASS tiro in avanti: ${r.casi.filter(c=>!c.nome.startsWith('rigore')).length} tiri con spalle e anche entro ${SOGLIE.spalle}° dal fronte e mano dal suo lato; 4 rigori chiusi con le spalle come nel video; 4 tiri al volo a fionda`);
 }

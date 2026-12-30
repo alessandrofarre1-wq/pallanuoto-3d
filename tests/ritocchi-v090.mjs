@@ -71,8 +71,9 @@ prova(schiera.difVicini === 2 && schiera.attVicini <= 2 && schiera.attVicini >= 
 prova(schiera.distanza >= 3 - 1e-6, `chi sta vicino è sulla linea dei 6 metri ad almeno 3 m dal tiratore (${schiera.distanza.toFixed(2)} m)`);
 prova(schiera.aMetaCampo && schiera.altri === 7, `gli altri ${schiera.altri} giocatori di movimento sono a metà campo (${schiera.aMetaCampo})`);
 
-// Rigore v1.43: il palmo parte sopra il pallone in acqua. La spalla del
-// tiratore arretra quando la palla sale dietro la testa, su entrambi i lati.
+// Rigore: il palmo sta sopra il pallone in acqua (v1.43). Dalla v2.74 si
+// aspetta di lato, con la spalla libera verso la porta (prima di fronte): la
+// spalla che tira resta indietro anche con la palla dietro la testa.
 for (const mano of ['D', 'S']) {
   const posa = await pg.evaluate(mano => {
     const H = window.__pallanuoto, t = H.teams[0];
@@ -93,19 +94,19 @@ for (const mano of ['D', 'S']) {
     const sopra = corpo.prese[mano].getWorldPosition(punto).y - acqua;
     let carica = -Infinity;
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK' }));
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < 110; i++) {
+      // v2.74: tenendo il tasto si sceglie; il corpo sale quando lo si lascia
+      if (i === 41) window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' }));
       window.__salta(1);
       const b = p.ballVistaW, testa = corpo.ossa.testa.getWorldPosition(punto);
       if (H.ball.holder === p && b && b[1] > testa.y + .10 && (testa.x - b[0]) * t.dir > .10)
         carica = Math.max(carica, arretramento());
     }
-    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyK' }));
-    window.__salta(1);
     return { nome: p.name, attesa, sopra, acqua, carica };
   }, mano);
   const cm = n => Number.isFinite(n) ? (100 * n).toFixed(1) + ' cm' : 'assente';
-  prova(Math.abs(posa.attesa) < .08 && posa.acqua < .3 && posa.sopra > .025,
-    `rigore ${posa.nome} (${mano}), attesa: spalle quasi frontali (scarto ${cm(posa.attesa)}), mano ${cm(posa.sopra)} sopra la palla a quota ${cm(posa.acqua)}`);
+  prova(posa.attesa > .35 && posa.acqua < .3 && posa.sopra > .025,
+    `rigore ${posa.nome} (${mano}), attesa: di lato, spalla che tira indietro di ${cm(posa.attesa)}, mano ${cm(posa.sopra)} sopra la palla a quota ${cm(posa.acqua)}`);
   prova(posa.carica > .08,
     `rigore ${posa.nome} (${mano}), palla alta dietro la testa: la spalla del tiratore arretra di ${cm(posa.carica)}`);
 }

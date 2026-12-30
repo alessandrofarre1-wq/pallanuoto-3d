@@ -289,7 +289,7 @@ function tempoDelGesto(s,p){
   const v0=Math.min(s.v0,3*(B-A)/D),v1=Math.min(((B-A)/D+(C-B)/.36)/2,3*Math.min((B-A)/D,(C-B)/.36));
   return tt<=D?hermite(A,B,tt/D,D,v0,v1):hermite(B,C,(tt-D)/.36,.36,v1,0);
 }
-function mondo(osso,q){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qe.copy(qp).multiply(q)).normalize();}
+export function mondo(osso,q){osso.parent.getWorldQuaternion(qp).invert();osso.quaternion.copy(qe.copy(qp).multiply(q)).normalize();}
 // direzione della linea delle spalle disegnate rispetto al fronte del giocatore (sistema del gruppo R.g, che gira solo attorno alla verticale)
 function lineaSpalle(R,C){C.ossa.bracD.getWorldPosition(a);C.ossa.bracS.getWorldPosition(b);R.g.worldToLocal(a);R.g.worldToLocal(b);return Math.atan2(a.z-b.z,a.x-b.x);}
 // Il tiratore scarica la torsione della carica fino a trovarsi di fronte alla
@@ -432,11 +432,12 @@ function curvaStacco(P,L,tang,iStacco,l,out){
   return out;
 }
 // LA SPALLA NON GIRA SU SE STESSA OLTRE `limite` (giunture.js). Se serve, il gomito `G` ruota attorno alla linea spalla-mano (`asse`; la mano resta dov'è)
-// finché rientra. Dove la guida non misura (gomito quasi disteso, braccio molto alto) la correzione sfuma.
+// finché rientra. Dove la guida non misura (gomito quasi disteso, braccio molto alto) la correzione sfuma. `indietro`: il braccio carico dietro passa da
+// -170 a 170 gradi senza essersi mosso, e deve rientrare sempre dalla stessa parte, anche con il braccio poco sopra il limite.
 const ggX=new THREE.Vector3(),arrV=v=>[v.x,v.y,v.z];
-function gomitoGuida(qPetto,latoG,S0,H0,asse,G,limite,da=30,rampa=15){
-  const S3=arrV(S0),H3=arrV(H0),prova=f=>{ggX.copy(G).sub(S0).applyAxisAngle(asse,f).add(S0);return misuraBraccio(qPetto,latoG,S3,arrV(ggX),H3);};
-  const M=prova(0),vale=clamp((M.gomito-da)/rampa)*clamp((GIUNTURE.spalla.finoA+5-M.alto)/10);
+export function gomitoGuida(qPetto,latoG,S0,H0,asse,G,limite,da=30,rampa=15,indietro=false){
+  const S3=arrV(S0),H3=arrV(H0),prova=f=>{ggX.copy(G).sub(S0).applyAxisAngle(asse,f).add(S0);const m=misuraBraccio(qPetto,latoG,S3,arrV(ggX),H3);if(indietro&&m.gira>120)m.gira-=360;return m;};
+  const M=prova(0),vale=clamp((M.gomito-da)/rampa)*clamp((GIUNTURE.spalla.finoA+(indietro?13:5)-M.alto)/10);
   if(!(vale>0&&Math.abs(M.gira)>limite))return;
   const verso=Math.abs(prova(.12).gira)<Math.abs(prova(-.12).gira)?1:-1;
   let f0=0,e0=Math.abs(M.gira)-limite,f1=verso*.12,e1=Math.abs(prova(f1).gira)-limite;
