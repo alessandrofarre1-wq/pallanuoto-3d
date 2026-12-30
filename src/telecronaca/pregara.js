@@ -1,6 +1,6 @@
 import { FASI_PREGARA, DURATA_PREGARA, momentoPregara } from '../pregara-tempi.js';
 import { dossierPregara } from './dossier-pregara.js';
-import { pausaFraIncisioni } from './regia.js';
+import { pausaFraIncisioni, rispostaAllaDomanda } from './regia.js';
 import { identitaDaReferto, precedentiDocumentati, prestazioniDocumentate } from './precedenti-documentati.js';
 import { lettureProfili } from './profili-giocatori.js';
 import { marcatoriPregara } from './dati/marcatori-pregara.js';
@@ -23,7 +23,7 @@ const fontiWeb = a => Array.isArray(a) && a.length > 0 && a.every(s => typeof s 
 const giocatori = t => Array.isArray(t?.rosa) ? t.rosa.filter(p => p?.id && p.nome && !p.senzaNome) : [];
 
 export function pausaPartiPregara(prima, dopo) {
-  if (prima.phase === 'punteggio' && dopo.phase === 'punteggio') return pausaFraIncisioni(prima, dopo) / 1000;
+  if (rispostaAllaDomanda(prima) || prima.phase === 'punteggio' && dopo.phase === 'punteggio') return pausaFraIncisioni(prima, dopo) / 1000;
   return prima.speaker === dopo.speaker ? .14 : .25;
 }
 
@@ -192,7 +192,12 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     && (!s.storia.pubblicazione || s.storia.pubblicazione <= alArchivio)
     && s.storia.squadre?.length && s.storia.squadre.every(c => codici.includes(c))
     && (!s.storia.giocatore || identita.has(s.storia.giocatore)));
-  const storie = dossierPregara(schede, { codici, competizione, recenti: dati.episodiRecenti, variante });
+  const domande = new Map();
+  for (const c of clip) {
+    const risposta = rispostaAllaDomanda(c);
+    if (risposta && c.speaker === 'play_by_play' && audioStorie.get(risposta)?.speaker === 'analyst') domande.set(risposta, c);
+  }
+  const storie = dossierPregara(schede, { codici, competizione, recenti: dati.episodiRecenti, variante, domande });
   const fattoStoria = s => indica('archivio', { id: s.id, testo: s.text, fonte: s.fonti, data: s.storia.data,
     squadre: s.storia.squadreIncontro || s.storia.squadre, identity: s.storia.giocatore });
   const episodi = storie.map(s => ({ storia: s, fatto: fattoStoria(s), registrazione: audioStorie.get(s.id) }));
@@ -217,14 +222,10 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     // Solo il calendario giocato permette di dire «l'ultima volta». Per un
     // archivio parziale si indica il confronto documentato e la sua stagione.
     const recente = id === 'incrocio' && !diArchivio;
-    const fase = recente ? (r.rigori ? 'incrocioRigori' : 'incrocio') : (r.rigori ? 'serie' : 'altraGara');
-    const lettura = prendi('referto',fase);
     const stagione = r.stagione && (diArchivio || r.quando == null) && (prendi('edizione',r.competizione+'-'+r.stagione)
-      || prendi('stagione', r.stagione.replace(/[–—]/g, '-')));
-    const valori = r.rigori ? [r.rigoriCasa,r.rigoriOspite] : [r.golCasa,r.golOspite];
-    const cifre = valori.map((value,i) => prendi('punteggio',i?'secondo':'primo',{value}));
+      || prendi('stagioneBreve',r.stagione.replace(/[–—]/g,'-')));
     let racconto;
-    if (diArchivio && variante % 2 === 0) {
+    if (diArchivio) {
       const presa = prendi('cronacaPrecedente',r.id), inciso = presa?.referto;
       const coincide = inciso && ['data','casa','ospite','golCasa','golOspite','rigoriCasa','rigoriOspite']
         .every(k => (inciso[k] ?? null) === (r[k] ?? null));
@@ -234,7 +235,17 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
         return tabella?.some(m => m.squadra === p.squadra && identitaDaReferto(atleta,m) && m[p.campo] === p.numero);
       })) racconto = presa;
     }
-    const parti = racconto ? [racconto] : [nomeAudio(r.casa),nomeAudio(r.ospite),...(stagione?[stagione]:[]),lettura,...cifre];
+    const valori = r.rigori ? [r.rigoriCasa, r.rigoriOspite] : [r.golCasa, r.golOspite];
+    const [casa, ospite] = valori;
+    const ordine = casa >= ospite ? valori : [ospite, casa];
+    const esito = casa === ospite ? prendi('esitoPrecedente', 'pari') :
+      prendi('esitoPrecedente', 'vince', {teamCode: casa > ospite ? r.casa : r.ospite});
+    // «In quel confronto» non può rimandare alla risposta su una gara diversa.
+    // Se abbiamo già un dialogo, qui serve un'edizione precisa o la presa intera.
+    if (!racconto && !stagione && (apreConDialogo || diArchivio && registrazioni.length)) return;
+    const quando = stagione || prendi('esitoPrecedente', recente ? 'ultimo' : 'archivio');
+    const parti = racconto ? [racconto] : [quando, ...(r.rigori ? [prendi('esitoPrecedente','rigori')] : []), esito,
+      ...ordine.map((value,i) => prendi('punteggio',i ? 'secondo' : 'primo',{value}))];
     registra(id,da,entro,parti,r,{priorita:recente ? 93 : id === 'incrocio' ? 90 : 79});
     // Il nome e la coda si sentono solo dopo che è andato in voce il relativo
     // referto. Identità e squadra impediscono di attribuire gol a un omonimo.
@@ -258,26 +269,47 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
   }
   // Se lo studio apre con un episodio della stessa gara, il cartello può dare
   // il risultato mentre la voce spiega la scelta o il gesto che l’ha decisa.
-  const apertura = episodi.find(e => e.registrazione)?.storia;
-  const coperta = r => r && Array.isArray(r.fonte) && apertura?.storia.genere && r.data === apertura.storia.data;
-  if (incrocio && !coperta(incrocio)) aggiungiRisultato(incrocio,'incrocio',6,29);
-  if (risultato && !coperta(risultato)) aggiungiRisultato(risultato,'risultato',30,DURATA_PREGARA-1);
-  // Se il punteggio di quella gara è già in scaletta evitiamo un secondo
-  // racconto del medesimo referto durante la stessa presentazione.
-  const gareRaccontate = new Set(cues.filter(c => c.fatto?.tipo === 'risultato' && c.fatto.data).map(c => c.fatto.data));
-  const registrazioni = episodi.filter(e => e.registrazione && (e.fatto.identity || !gareRaccontate.has(e.fatto.data)));
-  for (const [i, e] of registrazioni.slice(0, 5).entries()) {
+  const registrazioni = episodi.filter(e => e.registrazione);
+  const apreConDialogo = domande.has(registrazioni[0]?.storia.id);
+  const dateInVoce = new Set(registrazioni.map(e => e.fatto.data));
+  const daLeggere = [incrocio, risultato].find(r => r && !(Array.isArray(r.fonte) && dateInVoce.has(r.data)));
+  if (daLeggere) aggiungiRisultato(daLeggere, daLeggere === incrocio ? 'incrocio' : 'risultato', 6, 39);
+  for (const [i, e] of registrazioni.entries()) {
     const da = [5, 15, 25, 37, 47][i];
-    const aperturaEditoriale = i === 0 && e.storia.storia.genere;
+    const domanda = i === 0 && domande.get(e.storia.id);
+    const aperturaEditoriale = i === 0 && (e.storia.storia.genere || domanda);
     const entro = Math.min(DURATA_PREGARA - .6, da + (aperturaEditoriale ? 31 : i === 0 ? 21 : 24));
-    registra('storia' + (i + 1), da, entro, [e.registrazione], e.fatto,
-      { episodio: e.storia, priorita: aperturaEditoriale ? 92 : 81 - i * 2, facoltativo: i === 4 });
+    const dialogo = domanda && durataParti([domanda, e.registrazione]) <= entro - da - .12;
+    if (!dialogo && e.storia.storia.soloInDialogo) continue;
+    registra('storia' + (i + 1), da, entro, dialogo ? [domanda, e.registrazione] : [e.registrazione], e.fatto,
+      { episodio: e.storia, priorita: dialogo ? 94 : aperturaEditoriale ? 92 : 81 - i * 2, facoltativo: i === 4 });
   }
   if (archivio.nomi?.size && clip.some(c => c.phase === 'profiloPrecedenti')) {
     const giaRaccontati = new Set(cues.map(c => c.fatto?.identity).filter(Boolean));
-    const proposta = varianteDi(lettureProfili({ teams, competizione, al: alArchivio, nomi: archivio.nomi, prendi, giaRaccontati }));
-    if (proposta) registra('profilo-scontri-diretti', 18, DURATA_PREGARA - .6, proposta.parti,
-      indica('profiloScontriDiretti', proposta.fatto), { priorita: 69 });
+    const profili = lettureProfili({ teams, competizione, al: alArchivio, nomi: archivio.nomi, prendi, giaRaccontati });
+    const referto = cues.find(c => c.fatto === daLeggere);
+    // Una stessa edizione basta nominarla una volta. Prima si cerca tra i
+    // profili di altre stagioni; se servono entrambi i fatti, il risultato
+    // resta nel cartello e il totale del giocatore conserva l'anno in voce.
+    const altraLettura = profili.filter(p => !referto || !p.parti.includes(referto.parti[0]));
+    const proposta = varianteDi(altraLettura.length ? altraLettura : profili);
+    if (proposta) {
+      registra('profilo-scontri-diretti', 18, DURATA_PREGARA - .6, proposta.parti,
+        indica('profiloScontriDiretti', proposta.fatto), { priorita: 69 });
+      if (referto && !altraLettura.length && cues.some(c => c.id === 'profilo-scontri-diretti')) {
+        if (registrazioni.length) {
+          for (let i = cues.length - 1; i >= 0; i--) {
+            if (cues[i] === referto || cues[i].dopo === referto.id) cues.splice(i,1);
+          }
+        } else {
+          const richiamo = prendi('esitoPrecedente', 'archivio');
+          if (richiamo) {
+            referto.parti = [richiamo, ...referto.parti.slice(1)];
+            referto.durata = durataParti(referto.parti);
+          }
+        }
+      }
+    }
   }
   if (classifica) {
     const [a, b] = classifica.righe, scarto = Math.abs(a.punti - b.punti);

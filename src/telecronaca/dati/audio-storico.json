@@ -55511,6 +55511,342 @@
         "requestId": "01a2c0eb-f043-7d10-85e7-ad047dd76034",
         "sha256": "a47dc5ec1b7f6e0f4409c76bdbccefa49a22dc160ef6cf7c24329424cae93665"
       }
+    },
+    {
+      "id": "ed_v267_alessandropoli_rigori",
+      "phraseId": "ed_v267_alessandropoli_rigori",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Ad Alessandropoli Fekete aveva sul braccio il pareggio e sbagliò. Dall’altra parte Di Somma segnò dai cinque metri e riportò il Settebello a più due.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_alessandropoli_rigori_45aca1b6.mp3",
+      "duration": 8.28,
+      "bytes": 66476,
+      "sha256": "45aca1b66b61d560a23d1c9304070cc7e62fb75ae3757cfd54a037aecc5c3f9f",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c61c-9431-7471-9502-f36bc071d15f",
+        "sha256": "561edb1aa8b8a938096fe1c8d8ee8d7834afc4dcd5471ab3b65ca495cca09745"
+      }
+    },
+    {
+      "id": "ed_v267_sydney_tzortzatos",
+      "phraseId": "ed_v267_sydney_tzortzatos",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "In superiorità gli azzurri trovarono ancora Tzortzatos. Fece ventitré parate quel pomeriggio. Con l’ultima difese il dieci a nove che mandò la Grecia in finale.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_sydney_tzortzatos_141e8e9b.mp3",
+      "duration": 8.304,
+      "bytes": 66668,
+      "sha256": "141e8e9bad473eabe8cfa4621ea6cbc4e030231886b4b1449a9ef4917b2a64ab",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c61c-9429-7e70-b2c7-f21b59b7bb55",
+        "sha256": "44b3d69103d6bf4f1f55a7e2fde8bcc8914d7a9ef7069a6f81f8cc60722475c8"
+      }
+    },
+    {
+      "id": "ed_v267_doha_vernoux",
+      "phraseId": "ed_v267_doha_vernoux",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Tre secondi. Vernoux firmò l’undici a dieci dopo che la Francia era andata al cambio di campo sotto sette a tre. Fu la sua prima semifinale mondiale.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_doha_vernoux_3cbf2b5d.mp3",
+      "duration": 8.112,
+      "bytes": 65132,
+      "sha256": "3cbf2b5ddee82c60578eba295b6d56a3a3c887262e6758758948f9de23ea50de",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c61c-946b-7251-85ab-7b127e80502e",
+        "sha256": "ddd66744ea87634307b7e51d2b1cd73b87ef39c3e24e2c4bda13f31050dd6b68"
+      }
+    },
+    {
+      "id": "ed_v267_sydney_gyapjas",
+      "phraseId": "ed_v267_sydney_gyapjas",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Nel finale di Sydney, Gyapjás fermò prima Constantin-Bicari. L’Australia si guadagnò un’altra superiorità a nove secondi dalla fine: tirò Negus, e lui parò anche quella.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_sydney_gyapjas_3a1d8884.mp3",
+      "duration": 9.768,
+      "bytes": 78380,
+      "sha256": "3a1d888413aa2130fc59e10e79a6ab395afc9472f19140205124d888ef3d35b6",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c61c-9474-76f0-9961-1046d11c34ac",
+        "sha256": "85cd3198ead29cd86e5b8692840be616da72565793ca842e7e69adc1f7c95171"
+      }
+    },
+    {
+      "id": "ed_v267_cagliari_marelja",
+      "phraseId": "ed_v267_cagliari_marelja",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Sei gol subiti nel primo quarto: Marelja spiegò che per la Croazia erano troppi. Nel secondo tempo i suoi tennero l’Ungheria a zero e passarono dal cinque a sei all’otto a sei.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_cagliari_marelja_2b12c0c0.mp3",
+      "duration": 10.512,
+      "bytes": 84332,
+      "sha256": "2b12c0c0f65e7719cf3523ca98b94e96d84569c23aea68b55b1a7bcd34e82017",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c61c-9536-7b02-9aa7-887e1976d594",
+        "sha256": "036c99738516750baa1a03b7f288db53aea2001736d3b238eaa5a3e6277cd5aa"
+      }
+    },
+    {
+      "id": "ed_v267_savona_settantotto",
+      "phraseId": "ed_v267_savona_settantotto",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Dal dieci pari, Brescia segnò tre volte in settantotto secondi. Alla fine di quel vantaggio le rimase un solo gol: quindici a quattordici.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_savona_settantotto_606867c3.mp3",
+      "duration": 7.608,
+      "bytes": 61100,
+      "sha256": "606867c33b2b4aef4ab2e64f5058b8650e97f0a7c856bf34c2e3da8e5f752d3b",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c61c-955b-7bd2-b8af-887d34206417",
+        "sha256": "a63b78ad9847b1b83df07a884740982a945fa1d0bb723f2b896682ecd51de61f"
+      }
+    },
+    {
+      "id": "ed_v267_recco_cannella",
+      "phraseId": "ed_v267_recco_cannella",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Per Cannella il merito era della difesa. Spiegò che il Recco aveva concesso al Savona pochissimi gol su azione.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_recco_cannella_f11e7fac.mp3",
+      "duration": 7.128,
+      "bytes": 57260,
+      "sha256": "f11e7fac0eb5f3b254b1b0516abd44b6dd1446422e0b95436821662bcffed45c",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c61c-9583-7a11-bbbf-3295771f3160",
+        "sha256": "24455f6c428ec5119a95e011e39e745c753934a715773546685a6921da31edd0"
+      }
+    },
+    {
+      "id": "ed_v267_brescia_renzuto",
+      "phraseId": "ed_v267_brescia_renzuto",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Con un gol di Renzuto Iodice. A cinquantuno secondi dalla sirena sfruttò l’uomo in più e segnò il tredici a dodici.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_brescia_renzuto_54cd2032.mp3",
+      "duration": 6.768,
+      "bytes": 54380,
+      "sha256": "54cd2032bb087fc76fc8be78ae615e28a724aa14d22c579efe908f28762c96b9",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c61c-9594-7171-91d9-bbfb799fe8e4",
+        "sha256": "af138d0b8c04e8defe9f792a042ef65e388844964be966355e101ba8808c42f0"
+      }
+    },
+    {
+      "id": "ed_v267_belgrado_rasovic",
+      "phraseId": "ed_v267_belgrado_rasovic",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Strahinja segnò il pareggio dopo un angolo. Sul dodici a undici c’è invece la firma di Viktor: sfruttò l’ultima superiorità quando mancava una manciata di secondi.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_belgrado_rasovic_c8899ec4.mp3",
+      "duration": 9.576,
+      "bytes": 76844,
+      "sha256": "c8899ec4ad98541dc4e31417ed1bef7aa4af44d84535cb0e9183ea91178892c8",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c624-69f4-7123-9bf6-9313d436c69e",
+        "sha256": "89a997a7d3eb8ebcfb3f039167a369bf0e504259bfbc913fd93b7ebde0baa0f3"
+      }
+    },
+    {
+      "id": "ed_v267_singapore_dodd",
+      "phraseId": "ed_v267_singapore_dodd",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Sì, per Ryder Dodd era già il terzo con la nazionale maggiore. Gli americani vinsero sedici a sette e il premio di miglior giocatore della partita andò proprio a lui.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_singapore_dodd_1ad73640.mp3",
+      "duration": 8.16,
+      "bytes": 65516,
+      "sha256": "1ad736401e2a4d4fb5b6cbf787e9f7ac0c5e56993ad0a71a90353de03ddea094",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c624-69f5-7c62-9992-5e8b02c92edf",
+        "sha256": "42cf6b36f8d885e4c746b4fb3b26404f5ac1d9db3ec1c6d3a2750678e8e27121"
+      }
+    },
+    {
+      "id": "ed_v267_oradea_pechino",
+      "phraseId": "ed_v267_oradea_pechino",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Perché quel nove a otto contro i rumeni, in casa loro, valeva il viaggio a Pechino. L’ultima volta del Canada maschile ai Giochi era stata a Los Angeles, nel millenovecentottantaquattro.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_oradea_pechino_f6a71983.mp3",
+      "duration": 9.552,
+      "bytes": 76652,
+      "sha256": "f6a7198310a3331f38a27ccddc4216a9ef0b42a3c263ee1701b0e3d46e22521c",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c624-69f5-7d12-9c02-2bf9238084bf",
+        "sha256": "9f7acb40c1adf55739e2da708db31273213f19b2a893ce5b97620a15ff1d47d5"
+      }
+    },
+    {
+      "id": "ed_v267_bologna_sette",
+      "phraseId": "ed_v267_bologna_sette",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Sette secondi. Palermo rientrò con sette uomini di movimento, ma il gol non arrivò. Decise il rigore che Erdélyi aveva trasformato a cinquantuno secondi dalla fine.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_bologna_sette_e9653218.mp3",
+      "duration": 8.832,
+      "bytes": 70892,
+      "sha256": "e96532185c66eddc12b9768b954a7f1db2b455e6d3ec57df9e969e11fa0b5ef3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c624-69f5-7c62-9992-5e7e91e0c4ab",
+        "sha256": "c669dbd6827d027280e2add41d6f67c0886cf2c84bd202d0430261244ca17e21"
+      }
+    },
+    {
+      "id": "ed_v267_roma_fernandes",
+      "phraseId": "ed_v267_roma_fernandes",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Il portiere, João Pedro Fernandes. Sul nove a dodici fece due parate, una su una controfuga laziale. Subito dopo Sordini riportò Trieste avanti di quattro.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_roma_fernandes_5aac93a8.mp3",
+      "duration": 10.848,
+      "bytes": 87020,
+      "sha256": "5aac93a8eff577d0a3f3e12bf88a888d89c6fb88f50ed05376ed179f89280c0b",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c624-6ae3-7981-8f60-59bac387b5e2",
+        "sha256": "4638d8e5aee76042481495622e28a453adf5b37651df7e54d36e5f28997f9eea"
+      }
+    },
+    {
+      "id": "ed_v267_fukuoka_vlachos",
+      "phraseId": "ed_v267_fukuoka_vlachos",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Avrebbe aspettato un secondo in più. Il tecnico greco si prese la responsabilità di quella chiamata: pensava che la sua squadra avesse ancora un’occasione per vincere prima dei rigori.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_fukuoka_vlachos_86ac0404.mp3",
+      "duration": 10.656,
+      "bytes": 85484,
+      "sha256": "86ac04046fcf467a80dabea337fa7c4d26c42ee4955e0dd79de754ee436be80a",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c624-6aee-7862-ba19-85b7899b49f5",
+        "sha256": "d6dda7253f68a266060918dabc8262c3b0ff67763062d46c145f15ad9ca1cc7e"
+      }
+    },
+    {
+      "id": "ed_v267_genova_coppa",
+      "phraseId": "ed_v267_genova_coppa",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Sei a due al cambio di campo. Eppure Brescia rimontò fino al tredici pari. Servì un gol di Iocchi Gratta proprio nel finale per alzare la coppa.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_genova_coppa_346adad8.mp3",
+      "duration": 8.4,
+      "bytes": 67436,
+      "sha256": "346adad8aa80c5c17f825874f61387c1ef25fb33fa487b84a5e7b0171533d083",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c624-6b0a-7b61-b40b-40fb17f8f775",
+        "sha256": "c399e2b988ea480f24c58a4f4b45fc5d2bb582c4789e8e7842bb74d54c2a1a07"
+      }
+    },
+    {
+      "id": "ed_v267_savona_del_lungo",
+      "phraseId": "ed_v267_savona_del_lungo",
+      "event": "historical_note",
+      "speaker": "analyst",
+      "voice": "Orus",
+      "text": "Lì trovò Del Lungo. Il portiere del Recco gli parò il rigore e gli negò l’ottavo gol proprio nella serata in cui sembrava impossibile fermarlo.",
+      "url": "./audio/telecronaca/storico/redazione/ed_v267_savona_del_lungo_ff02fcad.mp3",
+      "duration": 9.552,
+      "bytes": 76652,
+      "sha256": "ff02fcad825c1b21abacca6b5165b6229386a54e4bf9469be608e0fe78d031f7",
+      "channels": 1,
+      "sampleRate": 24000,
+      "codec": "mp3",
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2c624-6b2c-74e1-b851-f4a3b6323e9d",
+        "sha256": "15ffed4bb179c0731af4a86857e8065044ff9d2fde9c88f7cd77b7b5daa49e50"
+      }
     }
   ]
 }

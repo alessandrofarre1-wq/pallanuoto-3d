@@ -1,3 +1,4 @@
+import { rispostaAllaDomanda } from './regia.js';
 import { pausaPartiPregara } from './pregara.js';
 
 // I file della scaletta passano dal medesimo canale e dal medesimo cache della
@@ -34,10 +35,13 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
     // due numeri anche durante il breve intervallo della congiunzione «a».
     const punteggio = audio.supportsCompositions && prima.phase === 'punteggio'
       && dopo?.phase === 'punteggio' && prima.speaker === dopo.speaker;
-    const lettura = punteggio ? { ...prima, parts: [prima, dopo] } : prima;
-    const prossima = i + (punteggio ? 2 : 1);
+    const dialogo = audio.supportsCompositions && dopo && rispostaAllaDomanda(prima) === dopo.id;
+    const composta = punteggio || dialogo;
+    const lettura = composta ? { ...prima, parts: [prima, dopo] } : prima;
+    const prossima = i + (composta ? 2 : 1);
     if (audio.canPlay(lettura) !== true) { attiva = null; return; }
     audio.play(lettura, {
+      onPart(indice) { if (dialogo && indice === 1 && attiva === cue) onEpisodio?.(cue.episodio); },
       onEnd({ reason }) {
         if (chiusa || attiva !== cue) return;
         if (reason === 'ended' && !sospesa && prossima < cue.parti.length) {
@@ -61,7 +65,14 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
     const { secondi } = istante;
     // Le voci seguono il tempo della partita. Lo stacco di camera può cadere
     // dentro una battuta o fra le due voci dello stesso scambio.
-    const rimaste = piano.cues.filter(c => !usati.has(c.id) && (!c.dopo || c.dopo === ultimaCompleta)
+    // Un racconto autonomo può andare in onda quando la domanda è in ritardo.
+    // Una risposta scritta per quella precisa domanda richiede entrambe le voci.
+    const rimaste = piano.cues.map(c => {
+      if (c.episodio?.storia.soloInDialogo || !rispostaAllaDomanda(c.parti[0]) || usati.has(c.id)) return c;
+      const [domanda, risposta] = c.parti;
+      return audio.canPlay(risposta) === true && (audio.canPlay(domanda) !== true || c.entro - secondi < c.durata + .1)
+        ? {...c, parti:[risposta], durata:risposta.duration} : c;
+    }).filter(c => !usati.has(c.id) && (!c.dopo || c.dopo === ultimaCompleta)
       && c.entro - secondi >= c.durata + .1);
     const candidate = rimaste.filter(c => c.da <= secondi);
 
@@ -90,7 +101,9 @@ export function creaVociPregara({ piano, audio, onCue, onEpisodio, frequenza, cl
     if (attiva) { attiva = null; audio.stop('pregara-pausa'); }
   }
   function chiudi() { if (!chiusa) { chiusa = true; chiusura.abort(); pausa(); } }
-  const inFrequenza = piano.cues.filter(c => (!c.facoltativo || frequenza !== 'discreta') && (!c.soloVivace || frequenza === 'vivace'));
+  const inFrequenza = piano.cues.filter(c => (!c.episodio?.storia.soloInDialogo
+    || audio.supportsCompositions && c.parti.length === 2 && rispostaAllaDomanda(c.parti[0]) === c.episodio.id && c.parti[1].id === c.episodio.id)
+    && (!c.facoltativo || frequenza !== 'discreta') && (!c.soloVivace || frequenza === 'vivace'));
   // A parità di precedenza serviamo prima la battuta che scade per prima.
   // Il precedente, il risultato e la classifica hanno finestre distinte.
   piano = { ...piano, cues: inFrequenza.slice().sort((a, b) => b.priorita - a.priorita || a.entro - b.entro) };

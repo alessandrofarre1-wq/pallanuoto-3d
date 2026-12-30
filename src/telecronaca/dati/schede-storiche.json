@@ -27229,6 +27229,372 @@
         "numero": 9,
         "tiriInPorta": 18
       }
+    },
+    {
+      "id": "ed_v267_alessandropoli_rigori",
+      "ambito": "nazionale",
+      "squadre": [
+        "ITA",
+        "HUN"
+      ],
+      "data": "2026-04-12",
+      "pubblicato": "2026-04-12",
+      "competizione": "worldcup",
+      "episodio": "alessandropoli_rigori",
+      "genere": "cronaca",
+      "fonti": [
+        "https://www.oasport.it/2026/04/pallanuoto-litalia-piega-lungheria-e-chiude-al-secondo-posto-le-qualificazioni-della-world-cup/"
+      ],
+      "titoliFonti": [
+        "L’Italia piega l’Ungheria e chiude al secondo posto le qualificazioni della World Cup"
+      ],
+      "testo": "Ad Alessandropoli Fekete aveva sul braccio il pareggio e sbagliò. Dall’altra parte Di Somma segnò dai cinque metri e riportò il Settebello a più due.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_sydney_tzortzatos",
+      "ambito": "nazionale",
+      "squadre": [
+        "GRE",
+        "ITA"
+      ],
+      "data": "2026-07-25",
+      "pubblicato": "2026-07-25",
+      "competizione": "worldcup",
+      "episodio": "sydney_tzortzatos",
+      "genere": "cronaca",
+      "fonti": [
+        "https://waterpolo360news.com/hungary-edge-australia-as-greece-hold-off-italy-to-set-up-world-cup-final/"
+      ],
+      "titoliFonti": [
+        "Hungary edge Australia as Greece hold off Italy to set up World Cup final"
+      ],
+      "testo": "In superiorità gli azzurri trovarono ancora Tzortzatos. Fece ventitré parate quel pomeriggio. Con l’ultima difese il dieci a nove che mandò la Grecia in finale.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_doha_vernoux",
+      "ambito": "nazionale",
+      "squadre": [
+        "FRA",
+        "HUN"
+      ],
+      "data": "2024-02-13",
+      "pubblicato": "2024-02-13",
+      "competizione": "mondiali",
+      "episodio": "mondiali-2024-02-13-HUN-FRA",
+      "genere": "cronaca",
+      "fonti": [
+        "https://total-waterpolo.com/france-dethrones-hungary-and-makes-history-joining-spain-italy-and-croatia-in-semis/"
+      ],
+      "titoliFonti": [
+        "France dethrones Hungary and makes history, joining Spain, Italy and Croatia in semis!"
+      ],
+      "testo": "Tre secondi. Vernoux firmò l’undici a dieci dopo che la Francia era andata al cambio di campo sotto sette a tre. Fu la sua prima semifinale mondiale.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_sydney_gyapjas",
+      "ambito": "nazionale",
+      "squadre": [
+        "HUN",
+        "AUS"
+      ],
+      "data": "2026-07-25",
+      "pubblicato": "2026-07-25",
+      "competizione": "worldcup",
+      "episodio": "sydney_gyapjas",
+      "genere": "cronaca",
+      "fonti": [
+        "https://waterpolo360news.com/hungary-edge-australia-as-greece-hold-off-italy-to-set-up-world-cup-final/"
+      ],
+      "titoliFonti": [
+        "Hungary edge Australia as Greece hold off Italy to set up World Cup final"
+      ],
+      "testo": "Nel finale di Sydney, Gyapjás fermò prima Constantin-Bicari. L’Australia si guadagnò un’altra superiorità a nove secondi dalla fine: tirò Negus, e lui parò anche quella.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_cagliari_marelja",
+      "ambito": "nazionale",
+      "squadre": [
+        "CRO",
+        "HUN"
+      ],
+      "data": "2026-12-29",
+      "pubblicato": "2026-12-29",
+      "competizione": "sardinia_cup",
+      "episodio": "cagliari_marelja",
+      "genere": "intervista",
+      "fonti": [
+        "https://total-waterpolo.com/croatia-edge-hungary-1412-italy-beat-georgia-to-set-sardinia-cup-decider/"
+      ],
+      "titoliFonti": [
+        "Croatia edge Hungary 14:12, Italy beat Georgia to set Sardinia Cup decider"
+      ],
+      "testo": "Sei gol subiti nel primo quarto: Marelja spiegò che per la Croazia erano troppi. Nel secondo tempo i suoi tennero l’Ungheria a zero e passarono dal cinque a sei all’otto a sei.",
+      "intervista": {
+        "persona": "Jure Marelja",
+        "ruolo": "tecnico alla guida della Croazia in quella gara",
+        "data": "2026-12-29",
+        "forma": "parafrasi"
+      },
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_savona_settantotto",
+      "ambito": "club",
+      "squadre": [
+        "SAV",
+        "BRE"
+      ],
+      "data": "2025-11-02",
+      "pubblicato": "2025-11-03",
+      "competizione": "a1",
+      "episodio": "fin-56217",
+      "genere": "cronaca",
+      "fonti": [
+        "https://waterpolo360news.com/brescia-edge-savona-in-thriller-cassia-shines-as-pro-recco-cruise-in-sicily/",
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56217-6:banco-bpm-r-n-savona-an-brescia-team.html"
+      ],
+      "titoliFonti": [
+        "Brescia edge Savona in thriller, Cassia shines as Pro Recco cruise in Sicily",
+        "Referto ufficiale FIN · 02.11.2025"
+      ],
+      "testo": "Dal dieci pari, Brescia segnò tre volte in settantotto secondi. Alla fine di quel vantaggio le rimase un solo gol: quindici a quattordici.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_recco_cannella",
+      "ambito": "club",
+      "squadre": [
+        "PRO",
+        "SAV"
+      ],
+      "data": "2026-11-28",
+      "pubblicato": "2026-11-28",
+      "competizione": "a1",
+      "episodio": "fin-65720",
+      "genere": "intervista",
+      "fonti": [
+        "https://www.wpdworld.com/risultati-commenti/a1-m-pro-recco-savona-16-8/",
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65720-10:pro-recco-waterpolo-r-n-savona.html"
+      ],
+      "titoliFonti": [
+        "A1 M – Pro Recco-Savona 16-8",
+        "Referto ufficiale FIN · 28.11.2026"
+      ],
+      "testo": "Per Cannella il merito era della difesa. Spiegò che il Recco aveva concesso al Savona pochissimi gol su azione.",
+      "intervista": {
+        "persona": "Giacomo Cannella",
+        "ruolo": "giocatore della Pro Recco",
+        "data": "2026-11-28",
+        "forma": "parafrasi"
+      },
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_brescia_renzuto",
+      "ambito": "club",
+      "squadre": [
+        "BRE",
+        "PRO"
+      ],
+      "data": "2022-05-25",
+      "pubblicato": "2022-05-25",
+      "competizione": "a1",
+      "episodio": "brescia_renzuto",
+      "genere": "cronaca",
+      "fonti": [
+        "https://total-waterpolo.com/brescia-edges-out-pro-recco-with-last-gasp-goal-and-stays-in-final/"
+      ],
+      "titoliFonti": [
+        "Brescia edges out Pro Recco with last-gasp goal and stays in final"
+      ],
+      "testo": "Con un gol di Renzuto Iodice. A cinquantuno secondi dalla sirena sfruttò l’uomo in più e segnò il tredici a dodici.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_belgrado_rasovic",
+      "ambito": "nazionale",
+      "squadre": [
+        "SRB",
+        "ESP"
+      ],
+      "data": "2026-01-12",
+      "pubblicato": "2026-01-12",
+      "competizione": "europei",
+      "episodio": "europei-2026-01-12-ESP-SRB",
+      "genere": "cronaca",
+      "fonti": [
+        "https://europeanaquatics.org/belgrade-2026-serbia-edge-epic-battle-with-spain-while-hungary-sink-montenegro-on-action-packed-day-three/"
+      ],
+      "titoliFonti": [
+        "Belgrade 2026: Serbia edge epic battle with Spain, while Hungary sink Montenegro on action-packed day three"
+      ],
+      "testo": "Strahinja segnò il pareggio dopo un angolo. Sul dodici a undici c’è invece la firma di Viktor: sfruttò l’ultima superiorità quando mancava una manciata di secondi.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_singapore_dodd",
+      "ambito": "nazionale",
+      "squadre": [
+        "USA",
+        "BRA"
+      ],
+      "data": "2025-07-14",
+      "pubblicato": "2025-07-14",
+      "competizione": "mondiali",
+      "episodio": "mondiali-2025-07-14-USA-BRA",
+      "genere": "cronaca",
+      "fonti": [
+        "https://swimswam.com/2025-worlds-water-polo-day-4-italy-stuns-olympic-champion-serbian-team-in-penalty-shootouts/"
+      ],
+      "titoliFonti": [
+        "2025 Worlds Water Polo Day 4: Italy Stuns Olympic Champion Serbian Team in Penalty Shootouts"
+      ],
+      "testo": "Sì, per Ryder Dodd era già il terzo con la nazionale maggiore. Gli americani vinsero sedici a sette e il premio di miglior giocatore della partita andò proprio a lui.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_oradea_pechino",
+      "ambito": "nazionale",
+      "squadre": [
+        "CAN",
+        "ROU"
+      ],
+      "data": "2008-03-07",
+      "pubblicato": "2017-02-13",
+      "competizione": "qualificazioni_olimpiche",
+      "episodio": "oradea_pechino",
+      "genere": "cronaca",
+      "fonti": [
+        "https://www.waterpoloplanet.com/interview-with-dragan-jovanovic-we-need-north-american-water-polo-professional-league/",
+        "https://en.wikipedia.org/wiki/Water_polo_at_the_2008_Summer_Olympics_%E2%80%93_Men%27s_qualification"
+      ],
+      "titoliFonti": [
+        "Interview with Dragan Jovanovic: We Need North American Water Polo Professional League",
+        "Oradea 2008, quarti di finale del torneo di qualificazione"
+      ],
+      "testo": "Perché quel nove a otto contro i rumeni, in casa loro, valeva il viaggio a Pechino. L’ultima volta del Canada maschile ai Giochi era stata a Los Angeles, nel millenovecentottantaquattro.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_bologna_sette",
+      "ambito": "club",
+      "squadre": [
+        "DEA",
+        "TEL"
+      ],
+      "data": "2026-10-10",
+      "pubblicato": "2026-10-10",
+      "competizione": "a1",
+      "episodio": "fin-65659",
+      "genere": "cronaca",
+      "fonti": [
+        "https://www.waterpolopeople.com/news/a1-maschile/de-akkertelimar-1413/",
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65659-2:de-akker-bologna-telimar.html"
+      ],
+      "titoliFonti": [
+        "De Akker–Telimar 14-13",
+        "Referto ufficiale FIN · 10.10.2026"
+      ],
+      "testo": "Sette secondi. Palermo rientrò con sette uomini di movimento, ma il gol non arrivò. Decise il rigore che Erdélyi aveva trasformato a cinquantuno secondi dalla fine.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_roma_fernandes",
+      "ambito": "club",
+      "squadre": [
+        "LAZ",
+        "TRI"
+      ],
+      "data": "2026-10-10",
+      "pubblicato": "2026-10-10",
+      "competizione": "a1",
+      "episodio": "fin-65660",
+      "genere": "cronaca",
+      "fonti": [
+        "https://www.waterpolopeople.com/news/a1-maschile/lazio-nuotopallanuoto-trieste-1621/",
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65660-2:s-s-lazio-nuoto-pallanuoto-trieste.html"
+      ],
+      "titoliFonti": [
+        "Lazio Nuoto–Pallanuoto Trieste 16-21",
+        "Referto ufficiale FIN · 10.10.2026"
+      ],
+      "testo": "Il portiere, João Pedro Fernandes. Sul nove a dodici fece due parate, una su una controfuga laziale. Subito dopo Sordini riportò Trieste avanti di quattro.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_fukuoka_vlachos",
+      "ambito": "nazionale",
+      "squadre": [
+        "GRE",
+        "HUN"
+      ],
+      "data": "2023-07-29",
+      "pubblicato": "2023-07-29",
+      "competizione": "mondiali",
+      "episodio": "fukuoka_vlachos",
+      "genere": "intervista",
+      "fonti": [
+        "https://www.worldaquatics.com/news/3609578/hungary-overcomes-greece-in-sudden-death-shootout"
+      ],
+      "titoliFonti": [
+        "Hungary overcomes Greece in sudden-death shootout"
+      ],
+      "testo": "Avrebbe aspettato un secondo in più. Il tecnico greco si prese la responsabilità di quella chiamata: pensava che la sua squadra avesse ancora un’occasione per vincere prima dei rigori.",
+      "intervista": {
+        "persona": "Theodoros Vlachos",
+        "ruolo": "commissario tecnico della Grecia",
+        "data": "2023-07-29",
+        "forma": "parafrasi"
+      },
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_genova_coppa",
+      "ambito": "club",
+      "squadre": [
+        "PRO",
+        "BRE"
+      ],
+      "data": "2026-12-22",
+      "pubblicato": "2026-12-22",
+      "competizione": "coppa_italia",
+      "episodio": "genova_coppa",
+      "genere": "cronaca",
+      "fonti": [
+        "https://www.federnuoto.it/home/pallanuoto/news-pallanuoto/43725-coppa-italia-unipol-pro-recco-an-brescia-e-finale-terzo-posto.html"
+      ],
+      "titoliFonti": [
+        "Coppa Italia Unipol. Venti volte Pro Recco! Brescia ko. Posillipo terza"
+      ],
+      "testo": "Sei a due al cambio di campo. Eppure Brescia rimontò fino al tredici pari. Servì un gol di Iocchi Gratta proprio nel finale per alzare la coppa.",
+      "soloInDialogo": true
+    },
+    {
+      "id": "ed_v267_savona_del_lungo",
+      "ambito": "club",
+      "squadre": [
+        "SAV",
+        "PRO"
+      ],
+      "data": "2026-04-18",
+      "pubblicato": "2026-04-18",
+      "competizione": "a1",
+      "episodio": "fin-56329",
+      "genere": "cronaca",
+      "fonti": [
+        "https://www.wpdworld.com/risultati-commenti/a1-m-banco-bpm-savona-pro-recco-16-19/",
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/regular-season-pn-m-2025-2026.html#/tabellino/56329-22:banco-bpm-r-n-savona-pro-recco-waterpolo.html"
+      ],
+      "titoliFonti": [
+        "A1 M – Banco BPM Savona–Pro Recco 16-19",
+        "Referto ufficiale FIN · 18.04.2026"
+      ],
+      "testo": "Lì trovò Del Lungo. Il portiere del Recco gli parò il rigore e gli negò l’ottavo gol proprio nella serata in cui sembrava impossibile fermarlo.",
+      "soloInDialogo": true
     }
   ]
 }

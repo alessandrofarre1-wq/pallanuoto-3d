@@ -27,7 +27,7 @@ const editori = {
   'www.repubblica.it':'la Repubblica', 'total-waterpolo.com':'Total Waterpolo',
   'www.pianeta-sport.net':'Pianeta Sport', 'www.rarinantes.sv.it':'Rari Nantes Savona',
   'waterpolo360news.com':'Waterpolo 360', 'swimswam.com':'SwimSwam',
-  'www.waterpolopeople.com':'Waterpolo People', 'www.wpdworld.com':'Waterpolo Development World',
+  'www.waterpoloplanet.com':'Water Polo Planet', 'www.waterpolopeople.com':'Waterpolo People', 'www.wpdworld.com':'Waterpolo Development World',
   'www.nuoto.com':'Nuoto.com', 'www.oasport.it':'OA Sport',
   'www.pao1908.com':'Panathinaikos A.O.', 'www.anbrescia.it':'AN Brescia', 'www.romavnpallanuoto.com':'Roma Vis Nova', 'sslazionuoto.it':'S.S. Lazio Nuoto',
   'europeanaquatics.org':'European Aquatics', 'ea.microplustimingservices.com':'Microplus',

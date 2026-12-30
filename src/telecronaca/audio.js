@@ -1,7 +1,7 @@
 // Audio della telecronaca: soltanto frasi intere già prodotte e asset locali.
 // La factory non apre contesti, non scarica file e non installa listener o timer.
 import { PRECEDENZA, fineRegistrazione } from './chiusura.js';
-import { pausaFraIncisioni } from './regia.js';
+import { pausaFraIncisioni, rispostaAllaDomanda } from './regia.js';
 import { createCommentaryAudioStore, MAX_PERSISTENT_AUDIO_BYTES } from './audio-store.js';
 const MAX_DECODED_BYTES=24*1024*1024;
 const MAX_ENCODED_BYTES=12*1024*1024;
@@ -303,7 +303,16 @@ export function createCommentaryAudio({
   }
   function canPlay(utterance){
     if(!utterance?.parts) return canPlayOne(utterance);
-    if(utterance.parts.length!==2||utterance.parts.some(part=>part.speaker!==utterance.speaker))return 'invalid-composition';
+    if(utterance.parts.length!==2)return 'invalid-composition';
+    const [prima,dopo]=utterance.parts;
+    // La domanda ha una sola risposta ammessa. Entrambe devono essere pronte:
+    // active.keys ne protegge i buffer finché ha finito anche la seconda voce.
+    if(rispostaAllaDomanda(prima) && rispostaAllaDomanda(prima)===dopo.id && dopo.event==='historical_note'
+        && prima.speaker==='play_by_play' && dopo.speaker==='analyst'){
+      const risposta=canPlayOne(dopo);
+      return risposta===true ? canPlayOne(prima) : risposta;
+    }
+    if(utterance.parts.some(part=>part.speaker!==utterance.speaker))return 'invalid-composition';
     const tail=canPlayOne(utterance.parts[1]);
     return tail===true||tail==='clip-not-ready'?canPlayOne(utterance.parts[0]):tail;
   }

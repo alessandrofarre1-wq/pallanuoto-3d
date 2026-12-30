@@ -1,3 +1,7 @@
+## v2.69 — I precedenti nel prepartita
+
+Prima, per due risultati del calendario si sentivano fino a quattro letture dei nomi e tornava lo stesso annuncio della stagione. Ora i cronisti presentano le squadre in apertura e possono conversare su un singolo episodio della sfida. Chi ascolta un punteggio sente prima chi ha vinto.
+
 ## v2.65 — Il marcatore di boa stava a pancia sotto con la faccia in acqua
 
 - La clip `fianco` della v1.98 era letta male: visto di fronte, un arto che sembrava corto era stato preso per un arto puntato verso la camera. Il petto guardava il fondo e le cosce andavano di lato. Ora gli arti sono letti come si vedono nel video.

@@ -54,7 +54,8 @@ export function storieDellaGara({ schedeStoriche, teams, nazionali, club = [], l
     storiche.push({ id, text: testo, speaker: 'analyst', event: EVENTO_STORICO, kind: EVENTO_STORICO, fonti,
       mode: 'guarded', family: 'storia:' + (scheda.episodio || id), semanticGroup: id, editorialValue: 5, editorialTier: 'preferred',
       relevance: squadre.length === 2 ? 3 : giocatore ? 2 : 1,
-      matchEligible: true, requiredFacts: [FATTO + id], storia: { squadre, squadreIncontro, giocatore: giocatore || null, data, ambito, competizione: scheda.competizione || null,
+      matchEligible: !scheda.soloInDialogo, requiredFacts: [FATTO + id], storia: { squadre, squadreIncontro, giocatore: giocatore || null, data, ambito, competizione: scheda.competizione || null,
+        ...(scheda.soloInDialogo ? {soloInDialogo:true} : {}),
         ...(pubblicazione ? { pubblicazione, genere: scheda.genere || 'cronaca' } : {}) },
       ...(giocatore ? { subject: { role: 'protagonista', id: giocatore } } : {}) });
   }
@@ -79,7 +80,7 @@ export function selezionaSchede(dati) {
 
 function pertinente(p, contesto) {
   const scheda = p.storia, teams = contesto?.teams;
-  if (!scheda || teams?.length !== 2 || !squadrePresenti(scheda, teams.map(codice))) return false;
+  if (!scheda || scheda.soloInDialogo || teams?.length !== 2 || !squadrePresenti(scheda, teams.map(codice))) return false;
   const coppia = scheda.squadreIncontro || scheda.squadre;
   if (coppia.length === 2 && !teams.every(t => coppia.includes(codice(t)))) return false;
   if (!scheda.giocatore) return coppia.length === 2;
