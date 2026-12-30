@@ -1,3 +1,9 @@
+## v2.61 — Da un palo all’altro il portiere ripeteva la scivolata corta
+
+- Dalla v1.85 uno spostamento lungo era la stessa scivolata con una seconda spinta (`ancora`). Ora da 0,95 m in su è lo scivolamento lungo dei video; la seconda spinta resta per quelli più corti.
+- I dati del 24/12 non sono più quelli di allora byte per byte: in `scivolata`, `tuffo` e `alta` sono corrette le mani, che girando il palmo superavano la guida delle giunture. Bracci, busto e gambe invariati.
+- `npm run portiere-video` confronta la scivolata con il movimento che si vede (`s.clipScivola`) e conosce la clip nuova. Limiti invariati.
+
 ## v2.60 — Parata a due mani, tiro basso e palombella avevano il movimento di un’altra parata
 
 - Con due mani si vedeva la parata alta a una mano, con l’altro braccio allo specchio (v1.88). Ora è il movimento del video a due mani.

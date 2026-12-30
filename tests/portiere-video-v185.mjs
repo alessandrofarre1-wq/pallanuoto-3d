@@ -12,7 +12,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),gradi
 // --- Dati: ossa, quaternioni e giro dell'attesa che si chiude
 const crudi=Buffer.from(dati.packed,'base64'),Q=new Int16Array(crudi.buffer,crudi.byteOffset,crudi.length/2),n=dati.ossa.length;
 const fra=(a,b)=>{let d=0;for(let i=0;i<4;i++)d+=Q[a+i]*Q[b+i];return gradi(2*Math.acos(Math.min(1,Math.abs(d)/32767**2)));};
-assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['attesa','scivolata','tuffo','alta','due','bassa','palombella']);
+assert.equal(n,20);assert.deepEqual(dati.clips.map(c=>c.nome),['attesa','scivolata','tuffo','alta','due','bassa','palombella','lunga']);
 assert.equal(Q.length,dati.clips.reduce((s,c)=>s+c.frames,0)*n*4);
 for(let i=0;i<Q.length;i+=4)assert.ok(Math.abs(Math.hypot(Q[i],Q[i+1],Q[i+2],Q[i+3])/32767-1)<.001,'rotazione valida');
 for(const c of dati.clips){assert.equal(c.orma.length,c.frames*6);assert.equal(dati.ossa[0],'pelvis');}
@@ -73,7 +73,7 @@ try{
           t.invert();
           for(const [x,l] of [['D',1],['S',-1]]){w.copy(pos(O['mano'+x])).sub(pos(O.bracD).add(pos(O.bracS)).multiplyScalar(.5)).applyQuaternion(t);if(w.z*l<.12)esito.schiena=Math.min(esito.schiena,w.x);}}
         // identità con il video quando nessun raccordo è in corso
-        if(s.raccordo===0&&s.modo!=='attesa'){const salto=s.modo!=='scivolata',quale=salto?s.clip:s.modo,spec=(!salto?s.versoScivola:['tuffo','bassa'].includes(quale)?s.versoTuffo:-s.versoTuffo)>0,giro=salto?0:s.giroScivola,su=new q().setFromAxisAngle(new V(0,1,0),giro);
+        if(s.raccordo===0&&s.modo!=='attesa'){const salto=s.modo!=='scivolata',quale=salto?s.clip:s.modo==='scivolata'?s.clipScivola:s.modo,spec=(!salto?s.versoScivola:['tuffo','bassa'].includes(quale)?s.versoTuffo:-s.versoTuffo)>0,giro=salto?0:s.giroScivola,su=new q().setFromAxisAngle(new V(0,1,0),giro);
           for(const [nome,lista] of [['gambe',gambe],['busto',busto]])for(const o of lista){const f0=salto?nome==='gambe'||o==='pelvis'?s.faseGambe:s.faseTuffo:s.faseScivola,vero=leggi(quale,f0,D.ossa.indexOf(o),spec).premultiply(su);let mio=ruota(o);
             mio=mio.premultiply(new q().setFromAxisAngle(new V(0,1,0),mioFronte(G)-(salto?s.fronteTuffo:s.fronte)));esito.posa[nome].push(mio.angleTo(vero)*180/Math.PI);}}
         const ora={};for(const o of ['piedeD','piedeS','gambaD','gambaS','testa','bacino','manoD','manoS'])ora[o]=G.worldToLocal(pos(O[o]));

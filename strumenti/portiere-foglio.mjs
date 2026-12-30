@@ -1,4 +1,4 @@
-// Portiere visto da davanti e sott'acqua, senza la superficie (v1.85): un foglio per caso (scivola, alto, basso, centro, sopra, due, palombella) ai fotogrammi chiesti.
+// Portiere visto da davanti e sott'acqua, senza la superficie (v1.85): un foglio per caso (scivola, alto, basso, centro, sopra, due, palombella, pali: da un palo all'altro) ai fotogrammi chiesti.
 // Uso: [FILM=1] node strumenti/portiere-foglio.mjs <cartella> [scivola,alto,basso,centro] [porta] [fotogrammi] [gradi]; con FILM=1 salva ogni fotogramma.
 // Si disegnano solo i fotogrammi fotografati: il foglio esce in una decina di secondi
 import { chromium } from 'playwright'; import { createServer } from 'vite'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -15,10 +15,11 @@ for(const caso of casi){
     H.replay.interrompiReplay(); g.penalty=null;g.after=null;g.state='play';H.fight.active=false;A.contro=D.contro=null;g.possTeam=A;g.possT=g.time;
     for(const p of H.allPlayers)Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,stunUntil:0,excluded:false,vx:0,vz:0,oriz:0});
     const c=A.players[4],e=A.players[5]; const via=()=>{let i=0;for(const p of H.allPlayers)if(p!==c&&p!==k&&p!==e){p.x=-d*(4+(i%6)*1.4);p.z=i<6?-8.6:8.6;p.vx=p.vz=0;p.act=null;i++;}};
-    k.x=gx-d*.7;k.z=0; Object.assign(c,{x:gx-d*5.2,z:caso==='scivola'?-5.4:0,fx:d,fz:0}); Object.assign(e,{x:gx-d*5.2,z:5.4,fx:d,fz:0}); R.giveBall(c); const out=[],mis=[];
-    const n=caso==="scivola"?200:176, quando=SCATTI?SCATTI.split(',').map(Number):caso==='scivola'?[60,66,72,78,84,90,96,104,112,120,130,140]:caso==='palombella'?[74,84,94,104,110,116,120,124,128,134,142,152]:[70,78,84,88,92,96,99,102,106,112,120,130];
+    k.x=gx-d*.7;k.z=0; Object.assign(c,{x:gx-d*5.2,z:caso==='scivola'?-5.4:caso==='pali'?-2.3*LATO:0,fx:d,fz:0}); Object.assign(e,{x:gx-d*5.2,z:5.4,fx:d,fz:0}); R.giveBall(c); const out=[],mis=[];
+    const n=caso==="scivola"||caso==="pali"?200:176, quando=SCATTI?SCATTI.split(',').map(Number):caso==='scivola'?[60,66,72,78,84,90,96,104,112,120,130,140]:caso==='pali'?[60,66,72,78,84,90,96,102,108,114,120,126,132,140,148,158]:caso==='palombella'?[74,84,94,104,110,116,120,124,128,134,142,152]:[70,78,84,88,92,96,99,102,106,112,120,130];
     for(let f=0;f<=n;f++){ via(); g.shot=25; if(g.state!=='play'&&f<90)g.state='play'; c.vx=c.vz=0; e.vx=e.vz=0; c.decideT=e.decideT=9;
       if(caso==='scivola'){ if(f===60)R.giveBall(e); Object.assign(c,{x:gx-d*5.2,z:-5.4});Object.assign(e,{x:gx-d*5.2,z:5.4}); }
+      else if(caso==='pali'){ const X=gx-d*2.1; if(f===60)R.giveBall(e); if(f<60)Object.assign(k,{x:gx-d*.4,z:-1.2*LATO,vx:0,vz:0}); Object.assign(c,{x:X,z:-2.3*LATO});Object.assign(e,{x:X,z:2.3*LATO});B.holdTime=.05;c.act=e.act=null; }
       else if(caso==='palombella'){      // un pallonetto vero del gioco da 8,5 m, con il portiere sul suo palo
         const z=-2.5*LATO; if(f<=72)Object.assign(k,{x:gx-d,z:z/8.5,vx:0,vz:0}); Object.assign(c,{x:gx-d*8.12,z}); if(f===72){c.act=null;window.__T.doShoot(c,.55,true,null);} }
       else { if((caso==='basso'||caso==='due')&&f<=72)Object.assign(k,{x:gx-d*.8,z:0,vx:0,vz:0}); Object.assign(c,{x:gx-d*5.2,z:0}); if(f===72){ const T=window.__T; T.launch(c,gx,caso==='sopra'||caso==='due'?.82:caso==='alto'?.72:caso==='centro'?.55:.2,caso==='centro'||caso==='sopra'||caso==='due'?.1*LATO:1.2*LATO,caso==='basso'?.36:caso==='due'?.43:.50,'shot',0); Object.assign(B,{distTiro:5.2,tipoTiro:'perimetro',crossZ:1.2,shotPower:.73,angoloTiro:1,marcato:0,gkZ0:k.z,gkVz0:0,gkFuoriPosto:0,sorpresa:0,lob:false}); } }
@@ -26,7 +27,7 @@ for(const caso of casi){
       window.__caso=f>=72&&!k.tentativoPortiere?.bersaglio?.02:null;
       window.__passo(); H.replay.interrompiReplay();
       const ossa=k.mesh.corpo.ossa,v=C.position.clone(),pt=n=>{ossa[n]?.getWorldPosition(v);return [v.x,v.y,v.z].map(x=>+x.toFixed(2));};
-      if(window.__alto===undefined)window.__alto=0; if(f>=54)mis.push({f,modo:k.mesh.corpo.portiereVideo?.modo+':'+k.mesh.corpo.portiereVideo?.clip,fase:+(k.mesh.corpo.portiereVideo?.faseTuffo||0).toFixed(1),mano:k.mesh.corpo.portiereVideo?.versoTuffo,gesto:k.tentativoPortiere?.gesto,b:pt('bacino'),c:pt('collo'),pS:pt('piedeS'),pD:pt('piedeD'),stato:B.state,z:+k.z.toFixed(3),x:+k.x.toFixed(2),y:+(k.mesh.g.position.y).toFixed(2)});
+      if(window.__alto===undefined)window.__alto=0; if(f>=54)mis.push({f,modo:k.mesh.corpo.portiereVideo?.modo+':'+k.mesh.corpo.portiereVideo?.clip,fase:+((caso==='pali'||caso==='scivola'?k.mesh.corpo.portiereVideo?.faseScivola:k.mesh.corpo.portiereVideo?.faseTuffo)||0).toFixed(1),mano:k.mesh.corpo.portiereVideo?.versoTuffo,gesto:k.tentativoPortiere?.gesto,b:pt('bacino'),c:pt('collo'),pS:pt('piedeS'),pD:pt('piedeD'),stato:B.state,z:+k.z.toFixed(3),x:+k.x.toFixed(2),y:+(k.mesh.g.position.y).toFixed(2)});
       if(quando.includes(f)){ for(const p of H.allPlayers){if(p.mesh.spr)p.mesh.spr.visible=false;} const nasc=[S.acqua,S.ring,S.freccia,S.mirino,S.passMark,S.shadow]; const mesh=nasc.map(o=>o?.visible!==undefined?o:o?.mesh).filter(Boolean),vi=mesh.map(o=>o.visible);mesh.forEach(o=>o.visible=false); for(const p of H.allPlayers)if(p!==k){p.__v=p.mesh.g.visible;p.mesh.g.visible=false;}
         C.position.set(gx-d*6,.05,0);C.fov=+(window.__fov||30);C.updateProjectionMatrix();C.lookAt(gx,.05,0);C.updateMatrixWorld(true); window.__vero(S.scene,C); out.push({f,img:H.renderer.domElement.toDataURL('image/jpeg',.85),stato:`${B.state} z ${k.z.toFixed(2)}`,ossa:Object.keys(ossa)}); mesh.forEach((o,i)=>o.visible=vi[i]); for(const p of H.allPlayers)if(p!==k)p.mesh.g.visible=p.__v; } }
     return {out,mis}; },{caso,SCATTI,LATO:+(process.env.LATO||1)});
