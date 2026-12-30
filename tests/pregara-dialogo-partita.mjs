@@ -48,12 +48,19 @@ try {
     assert.ok(salvataggio,'Serve la coppia richiesta nel calendario della carriera');
     await page.addInitScript(c=>localStorage.setItem('pallanuoto-carriera',JSON.stringify(c)),salvataggio);
   }
+  if (process.env.PREGARA_RIVINCITA_DOPO) {
+    const precedente=servizi.find(c=>c.id===process.env.PREGARA_RIVINCITA_DOPO);
+    assert.ok(precedente,'Il servizio precedente deve appartenere a questa coppia');
+    await page.addInitScript(({coppia,id})=>{
+      localStorage.setItem('waterpolo7-telecronaca-ultimo-dialogo',JSON.stringify({[coppia]:id}));
+    },{coppia:[casa,ospite].sort().join('|'),id:precedente.id});
+  }
   await page.addInitScript(() => {
     localStorage.setItem('waterpolo7-telecronaca-v1',JSON.stringify({enabled:true,volume:.85,frequency:'normale'}));
     localStorage.setItem('waterpolo7-avviso-installazione','chiuso');
   });
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:120000});
-  if(await page.locator('#aperturaSalta').isVisible()) await page.locator('#aperturaSalta').click();
+  await page.evaluate(()=>document.querySelector('#aperturaFilm[open] #aperturaSalta')?.click());
   await page.waitForFunction(()=>window.__pallanuoto?.renderer,null,{polling:100,timeout:120000});
   // Il rendering software non influisce sull'orologio o sulla selezione delle voci.
   await page.evaluate(()=>{const h=window.__pallanuoto;h.senzaCorpi=true;h.senzaDisegno=true;h.renderer.render=()=>{};});

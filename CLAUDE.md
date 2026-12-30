@@ -5,6 +5,8 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.75](docs/versioni/v275-voce-in-vasca.md) la telecronaca chiama direttamente il gesto e racconta gli episodi partendo dai protagonisti. I nuovi MP3 sostituiscono anche quelli conservati nella cache del telefono.
+
 Nella [v2.74](docs/versioni/v274-rigore-video.md) il rigore è quello dei due video di Ale: di lato, braccio disteso in acqua con la mano sopra la palla, su fino al costume, spalle e polso che chiudono il tiro, corpo in avanti; mancini allo specchio (`grafica/rigore-vista.js`, tempi e pose dallo stacco). Si sceglie da fermi in acqua e il movimento parte alzando il dito, sempre 0,82 s, così nessuno resta fermo in alto. In tutti i tiri e passaggi la palla disegnata esce dalla mano in linea retta, senza lo «scalino» (`grafica/uscita-palla.js`, `USCITA_PALLA`, `npm run rigore-video`).
 
 Nella [v2.73](docs/versioni/v273-duelli-prepartita.md) la regia del prepartita segue una sola storia fra le due avversarie. I duelli richiedono entrambi i protagonisti in rosa e una fonte già pubblicata alla data di gara. Algieba e Orus registrano l’intero scambio nella stessa presa. Le fonti si consultano nei Crediti.
