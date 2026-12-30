@@ -17,7 +17,7 @@ export const ALZA_VIDEO=Object.freeze({ ritmo:1.5, ritmoGiro:2.2, entra:0.34, es
 export const PARTE_VIDEO=Object.freeze({ ritmo:1.4, entra:0.3, esce:0.3, fine:0.14, segue:0.12, torce:1.3, bacino:0.65, gira:0.03, via:0.18, parte:4, dritto:0.2, da:0.1, prosegue:0.12, spinta:9 });
 const MOVIMENTI={alza:ALZA_VIDEO,parte:PARTE_VIDEO};
 const TRONCO={pelvis:0,spine_01:.33,spine_02:.66,spine_03:1};      // quanto ogni osso segue il giro del petto deciso dal gioco
-const SOTTO=[['bacino',-.17],['gambaD',-.24],['gambaS',-.24],['piedeD',-.22],['piedeS',-.22]];      // m dal pelo dell'acqua
+const SOTTO=[['bacino',-.17],['gambaD',-.24],['gambaS',-.24],['piedeD',-.24],['piedeS',-.24]];      // m dal pelo dell'acqua (v2.72: i piedi due centimetri più giù, perché il corpo che si muove un po' in ritardo li riportava su)
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},verso=(v,meta,passo)=>v+Math.max(-passo,Math.min(passo,meta-v));
 const qa=new THREE.Quaternion(),qp=new THREE.Quaternion(),qt=new THREE.Quaternion(),qi=new THREE.Quaternion(),qg=new THREE.Quaternion(),qd=new THREE.Quaternion(),braccia=[new THREE.Quaternion(),new THREE.Quaternion()],FERMO=new THREE.Quaternion(),SU=new THREE.Vector3(0,1,0);
 const a=new THREE.Vector3(),b=new THREE.Vector3(),prima=new THREE.Vector3();

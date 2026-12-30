@@ -9,6 +9,7 @@ import { anticipoTarget, boaFrontePorta, centroTarget, leggiCentro, offertaInFin
 import { numeroPosizione, schemaSquadra, viciniPerimetro } from './schemi.js';
 import { riparaAccoppiamenti, situazioneNumerica } from './situazione-numerica.js';
 import { coperturaCambio, sostitutoLontano } from './difesa-cambi.js';
+import { deveArrivare } from './difesa-intorno.js';
 import { bersaglioAiuto, coordinaDifesa, presidiaPortatore, puoRecuperareUomo } from './difesa-coordinata.js';
 import { giroCompiuto, pianoAttacco } from './ritmo-attacco.js';
 import { ALZA_TIRA, CARICHE, FINALE, FINTA_CARICA, FINTA_SCARICO, GIRO_RICEZIONE, INDIETRO, RESPINTA, RITMO_ATTACCO as RA, SBLOCCO, SCIVOLO_FIANCO, SOTTO_PORTA, STACCO } from './taratura.js';
@@ -1300,6 +1301,7 @@ export function aiTarget(p){
       tg.deciso=true;tg.nuota=true;
       if((p.x-a.x)*t.dir>DIFESA_COORDINATA.battuto)tg.sprint=true;
     }
+    if(deveArrivare(p,a)){ tg.deciso=true; if(dist(p,a)>2)tg.sprint=true; }      // v2.72: ha appena preso un altro uomo
     return tg;
   }
   // palla contesa (sprint iniziale): solo il più vicino va sulla palla, gli altri risalgono la propria corsia fino alla posizione di ruolo

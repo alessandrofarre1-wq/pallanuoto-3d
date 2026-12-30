@@ -129,7 +129,8 @@ export function creaPanchine(scene, atleta, atlante, semiVascaZ) {
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     // Le riserve usano una parte del margine; il pubblico calcola il proprio LOD
     // sul totale aggiornato. In un campo lontano i volti non occupano abbastanza pixel.
-    const margine=Math.max(0,149500-base.triangoli), massimeChiamate=98-base.chiamate-13;
+    // v2.72: tutto insieme, senza pubblico, resta sotto il massimo storico di 148.734 triangoli (costumi-v044).
+    const margine=Math.max(0,148700-base.triangoli), massimeChiamate=98-base.chiamate-13;
     for(const t of squadre) {
       leggi(t,comparse);
       if(!t.rosa||!t.profiloCostume)continue;

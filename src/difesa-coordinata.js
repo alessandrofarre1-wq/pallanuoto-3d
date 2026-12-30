@@ -2,12 +2,13 @@
 import { clamp, dist } from './costanti.js';
 import { ball, ctrl, game, other, ownGoalX } from './stato.js';
 import { specialistaBoa } from './entrate.js';
-import { DIFESA_COORDINATA as C, FALSO_CENTRO as F, RIENTRO_SCAMBI as R, ZONA_EMME } from './taratura.js';
+import { DIFESA_COORDINATA as C, FALSO_CENTRO as F, INTORNO, RIENTRO_SCAMBI as R, ZONA_EMME } from './taratura.js';
+import { disponiIntorno } from './difesa-intorno.js';
 import { scaricaEmme } from './zona-emme.js';
 import { tornaAZona } from './zona-mista.js';
 
 export function presidiaPortatore(t,h){
-  return h&&h===ball.holder&&h.team!==t&&!h.isGK&&!h.freeThrow&&t.human&&t.defPlay===2&&ctrl?.team===t&&
+  return h&&h===ball.holder&&h.team!==t&&!h.isGK&&!h.freeThrow&&t.human&&ctrl?.team===t&&
     !ctrl.isGK&&!ctrl.excluded&&!ctrl.uscendo&&game.time>=(ctrl.stunUntil||0)&&!(ctrl.rientro?.fino>game.time)&&
     (ctrl.x-h.x)*t.dir<=C.davanti&&dist(ctrl,h)<=C.presaPortatore;
 }
@@ -56,23 +57,21 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     if(trans)t.scambiRientro=(t.scambiRientro||0)+1;
     t.aiutoStato=t.adattamentoEntrata=null;consegnato=true;
   };
-  // Se il giocatore ha preso di propria iniziativa il portatore, il vecchio
-  // marcatore rileva il suo uomo. Un incrocio fugace non basta. Nessun movimento
-  // viene imposto al controllato; i due riferimenti restano distinti dopo il passaggio.
+  // v2.72: chi gioca ha preso un uomo di propria iniziativa, o si è allontanato dal suo: i compagni si dividono gli altri (difesa-intorno.js), con
+  // qualunque difesa. Un incrocio fugace non basta. Nessun movimento viene imposto a chi gioca.
   const pressingGuidato=t.human&&t.defPlay===2&&ctrl?.team===t;
-  const mio=pressingGuidato?uomoDi(ctrl):null;
-  if(pressingGuidato&&!raddoppio&&presidiaPortatore(t,palla)&&mio!==palla&&disponibile(mio)&&dist(ctrl,mio)>C.recuperaUomo){
-    if(s.presa?.ctrl!==ctrl||s.presa.palla!==palla||s.presa.mio!==mio)s.presa={ctrl,palla,mio,da:game.time};
-    else if(game.time-s.presa.da>=C.confermaPresa){
-      const compagno=t.players.find(d=>automatico(d)&&uomoDi(d)===palla);
-      if(compagno&&!cambio(compagno)){
-        consegna(compagno,ctrl,palla,mio);s.presa=null;
-        // Il recupero richiede nuoto. Se il nuovo uomo è già sfuggito, lascia
-        // subito disponibile una seconda consegna a chi gli è realmente vicino.
-        if(dist(compagno,mio)>C.copre||prof(compagno)>prof(mio)+C.copreDietro)s.tenute.delete(compagno);
-      }
+  const nuove=raddoppio?null:disponiIntorno(t,s,{uomoDi,centro,palla,trans,automatico,cambio,prof,peso});
+  if(nuove){
+    const lontani=new Set();
+    for(const [d,u] of nuove){
+      t.accoppiamenti.uomini[d.i]=u;d.lagX=u.x;d.lagZ=u.z;d.scambiatoFino=game.time+R.tieni;
+      // Il recupero richiede nuoto. Se il nuovo uomo è già sfuggito resta possibile una seconda consegna a chi gli è realmente vicino.
+      if(dist(d,u)>C.copre||prof(d)>prof(u)+C.copreDietro)lontani.add(d);else s.tenute.set(d,game.time+R.tieni);
+      d.nuovoUomo={u,fino:game.time+INTORNO.nuota};
     }
-  }else s.presa=null;
+    for(const d of lontani)s.tenute.delete(d);
+    t.scambi=(t.scambi||0)+1;t.intorno=(t.intorno||0)+1;t.aiutoStato=t.adattamentoEntrata=null;consegnato=true;
+  }
   if(game.time>=s.dopo){
     s.dopo=game.time+R.ogni;
     const fc=trans||raddoppio||consegnato?null:falsoCentro(t,att,uomoDi,automatico,s.tenute);
@@ -120,7 +119,7 @@ export function coordinaDifesa(t,{uomoDi,centro,palla,trans,rallenta,leggiCentro
     const d=t.players.find(p=>disponibile(p)&&uomoDi(p)===centro);
     if(leggiCentro(centro,d,palla).ricevibile)q=centro;
   }
-  if(!q||!palla||palla.isGK||pressingGuidato&&q===palla&&presidiaPortatore(t,palla)){t.aiutoStato=t.adattamentoEntrata=null;return;}
+  if(!q||!palla||palla.isGK||q===palla&&presidiaPortatore(t,palla)){t.aiutoStato=t.adattamentoEntrata=null;return;}
   const tipo=urgente?(prof(q)<3.8?'raddoppio':'M'):tardi?'M':'linea';
   const punto=pressingGuidato?bersaglioAiuto(t,{q,tipo},palla):null;
   const sicuro=b=>{

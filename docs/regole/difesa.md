@@ -114,7 +114,19 @@ I tre tocchi ravvicinati devono riferirsi al medesimo duello. Si ricomincia a co
 Se un solo difensore deve contenere due attaccanti su corsie distinte, resta sull'interno. Quando il secondo rientrante copre davvero un avversario, il primo può chiudere sull'altro. Vale anche sulle diagonali lunghe: se un compagno è già dalla parte della porta e vicino al portatore, il difensore vicino al ricevitore ne protegge la corsia. La scelta rispetta la posizione fisica e il giocatore comandato.
 
 
+## I compagni attorno a chi gioca (v2.72)
+
+Ale 30/12: «io comando un giocatore in difesa che attacca l’uomo con la palla e il difensore comandato dall’AI viene a difendere con me sullo stesso uomo e perde il suo» (`difesa-intorno.js`, `INTORNO` in `taratura.js`, prova `npm run difesa-chiara`, misura `strumenti/sonda-difesa-giocatore.mjs`). Vale con pressing, zone e M.
+
+- **Quando un uomo è di chi gioca**: ha la palla, o la sta ricevendo, e chi gioca è dalla parte della porta entro 1,55 m, oppure ci arriva deciso entro 1 s; conferma dopo 0,25 s. Un altro uomo, dopo 0,6 s. Conta la strada verso la porta, così vale anche per chi attacca dal lato.
+- **Gli altri cinque** si dividono i cinque uomini rimasti in una volta sola, anche a catena: la somma delle strade più corta, con un vantaggio per chi resta sul suo e una penalità per chi lascia il centroboa. Il nuovo uomo si raggiunge a nuoto, senza scivolare piano.
+- **Se chi gioca si allontana** oltre 3,2 m dal suo uomo pericoloso per 0,7 s, i compagni si ridistribuiscono solo se conviene davvero.
+- **Nella M** chi esce sul 3 con la palla fa l’aggressore e il compagno davanti al centroboa resta lì. Raddoppio chiesto, tiro libero e incrocio breve non cambiano le consegne.
+- **Ripassare davanti** (`recupero-difensore.js`, `RECUPERO_LEVETTA`): di fianco o dietro a un avversario vicino, con la levetta verso la propria porta, il contatto toglie l’8% della velocità invece del 45, finché chi gioca non è davvero fra l’uomo e la porta. Appena la spalla è libera la levetta porta sul punto davanti a lui, mai a più di 60° da dove si spinge.
+
 ## Pressing della squadra guidata nella v1.39
+
+(Le consegne di questa sezione sono sostituite dalla v2.72, qui sopra; restano le regole degli aiuti.)
 
 Quando il difensore comandato resta sul portatore avversario per almeno 0,25 s, entro 1,55 m e dal lato della porta (tolleranza longitudinale 0,35 m), può far propria la marcatura. Se il suo precedente uomo è ormai oltre 2 m, il vecchio marcatore del portatore nuota a coprirlo. Se è ancora lontano, un altro compagno meglio piazzato può rilevarlo alla lettura successiva, purché il primo possa coprire il nuovo uomo. Un incrocio breve, un tiro libero e un raddoppio comandato preservano le consegne. In rientro, il controllato già sul portatore può anche rallentarlo, liberando un compagno per l’altra corsia.
 
@@ -176,7 +188,8 @@ Ale il 28/12: la giravolta per non perdere la marcatura non è efficace né bell
 Dalla v2.58, mentre il corpo passa al fronte esatto perché la palla è lì vicino, `fronteMarca` gira dalla stessa parte da cui `giroVista` chiude lo scarto (prima uno per parte: quasi un giro intero in ¼ di secondo). Chi è voltato oltre `GIRO_VISTA.ampio` (1,3 rad) ci mette più di 0,3 s, in proporzione.
 
 - **Vicino al suo uomo** (2,2 m, non a nuoto): non gli dà mai le spalle, si ferma al massimo di fianco (105 gradi) e per cambiare lato passa davanti a lui.
-- **Altrove**: ricorda per circa 2 secondi quanto si è già girato e fra le due parti prende quella con cui il giro totale è più piccolo. Tre mezzi giri dalla stessa parte non fanno più un giro intero.
+- **Altrove**: ricorda quanto si è già girato e fra le due parti prende quella con cui il giro totale è più piccolo. Tre mezzi giri dalla stessa parte non fanno più un giro intero. Dalla v2.72 conta tutto il giro degli ultimi 1,74 secondi, dal punto più lontano (prima una somma che sfumava, e ne scappavano).
+- **Se il suo uomo gli passa alle spalle** (v2.72): per averlo sempre davanti gli girava attorno quasi per intero. Oltre `GIRO_MARCA.quasi` si volta dalla parte corta.
 - **Quando non vale**: portiere, chi attacca, il marcatore nel duello al centro, chi esce.
 
 Prova `npm run senza-giravolte` (due partite vere: tempo di spalle, giri interi, nessuno scatto).

@@ -27,7 +27,7 @@ import { aggiornaGiro, giroDopo, giroInVolo } from './giro-ricezione.js';
 import { fronteScivolo, passoScivolo, scivoloDietro } from './scivola-indietro.js';
 import { fronteSulDorso, frontePassaggio, passoScarto, scartoInCorso, suDorso } from './gesti-acqua.js';
 import { fronteFianco, scivoloDi, suFianco } from './scivolo-fianco.js';
-import { AGGIRA, DUE_MANI, ACQUA, GIRO_RICEZIONE, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SCIVOLO_FIANCO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
+import { AGGIRA, DUE_MANI, ACQUA, GIRO_RICEZIONE, USCITA_COMANDO, UOMO_MOVIMENTO, CON_PALLA, DISTANZA_CORPI, RECUPERO_LEVETTA, DOPO_TIRO, DORSO, FIANCO, MEZZA_ROTAZIONE, ROVESCIATO, GIRO_TIRO, INTERCETTO, LOTTA_FORZA, PASSO_CONTATTO, PARATA_PORTIERE, PARATA_SUP, POSIZIONE_BOA, PRESA, RIGORE_ARCADE as RA, PALLA_APPENA_PRESA, SCATTO, SCIVOLO_FIANCO, SPRINT_CONSUMO, STANCO, pesata } from './taratura.js';      // numeri del bilanciamento
 export { CON_PALLA, GIRO_TIRO, INTERCETTO, PARATA_SUP, PRESA, SPRINT_CONSUMO, STANCO };
 // v0.81: il centroboa che tiene la palla vicino alla porta con il marcatore dietro o al fianco resta di spalle alla porta
 function centroDiSpalle(p){
@@ -154,7 +154,7 @@ export function movePlayer(p,dx,dz,sprint,dt){
   if(stordito)base*=0.15;
   p.contactT=(p.contactT||0)-dt;
   const giraBoa=p.giraBoa>game.time&&p!==ctrl;       // v1.73: in pressing il marcatore scivola intorno alla boa (centroboa.js)
-  if(p.contactT>0&&!dorso&&!fianco) base*=giraBoa?POSIZIONE_BOA.giro.contatto:0.55;      // corpo a corpo: si fatica ad avanzare
+  if(p.contactT>0&&!dorso&&!fianco) base*=giraBoa?POSIZIONE_BOA.giro.contatto:p===ctrl&&p.riprende>game.time?RECUPERO_LEVETTA.contatto:0.55;      // corpo a corpo: si fatica ad avanzare
   if(giroTarget) base=Math.max(base,1.65*(0.7+0.3*p.stamina)); // scivolamento esplosivo alla velocità normale, senza sprint
   if(lunging) base*=1.35;
   if(p.slancio) base*=UOMO_MOVIMENTO.slancio;
