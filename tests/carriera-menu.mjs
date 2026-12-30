@@ -167,16 +167,21 @@ try{
   assert.ok(salti>=1,'ai Mondiali non è convocato: un tasto porta avanti');
   assert.match(await contenuto(),/Mondiali\s*Non convocato/);assert.match(await contenuto(),/· non convocato/);
   assert.equal(await page.locator('#carrieraMercato').count(),1,'stagione finita: si sceglie il club');
+  // v2.68: si resta (contratto fino al 2028) oppure si accetta un'offerta, con posto, anni, stipendio e quanto paga il club nuovo
+  assert.match(await page.locator('[data-offerta="BRE"]').textContent(),/Contratto fino al 2028/);assert.match(await page.locator('#carrieraStagione').textContent(),/Resta · AN Brescia/);
+  const nuovo=await page.locator('[data-offerta]:not([data-offerta="BRE"])').first().getAttribute('data-offerta'), nomeNuovo=await page.locator(`[data-offerta="${nuovo}"] b`).textContent();
+  assert.match(await page.locator(`[data-offerta="${nuovo}"]`).textContent(),/(Titolare|In panchina)[\s\S]*2 anni · [\d.]+ € l’anno[\s\S]*Paga [\d.]+ € per averti/);
   assert.match(await contenuto(),/STAGIONE 2026-27 CONCLUSA/);
-  await page.selectOption('#carrieraClub','SAV');
+  await page.locator(`[data-offerta="${nuovo}"]`).click();assert.ok((await page.locator('#carrieraStagione').textContent()).includes(`Firma · ${nomeNuovo}`));
   await scatta('mercato');
   await page.locator('#carrieraStagione').click();
   testo=await contenuto();
-  assert.match(testo,/STAGIONE 2027-28 · 28 ANNI/);assert.match(await page.locator('.carriera-squadre').textContent(),/Savona/);
+  assert.match(testo,/STAGIONE 2027-28 · 28 ANNI/);assert.ok((await page.locator('.carriera-squadre').textContent()).includes(nomeNuovo));
+  assert.match(await page.locator('#carrieraContratto').textContent(),/Contratto fino al 2029 · [\d.]+ € l’anno/);assert.equal(await page.locator('#carrieraPreziosi div').count(),6,'i cinque più preziosi e lui');
   assert.match(testo,/Europei/,'2027-28: gli Europei di gennaio');assert.match(testo,/Olimpiadi/,'e le Olimpiadi d’estate');
   assert.match(testo,/Stagioni passate/);
   const seconda=await salvata();
-  assert.equal(seconda.club,'SAV');assert.equal(seconda.storico.length,1);assert.equal(seconda.storico[0].club,'BRE');
+  assert.equal(seconda.club,nuovo);assert.equal(seconda.trasferimenti.length,1);assert.ok(seconda.trasferimenti[0].cartellino>0);assert.equal(seconda.storico.length,1);assert.equal(seconda.storico[0].club,'BRE');
   // la partita singola dopo la carriera torna con i giocatori veri (liste e formazioni di prima)
   await page.locator('#vCarriera [data-home]').click();
   await page.locator('#vHome [data-va="squadre"]').click();

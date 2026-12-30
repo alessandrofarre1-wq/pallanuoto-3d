@@ -1,3 +1,8 @@
+## v2.68 — Il club si sceglie fra le offerte
+
+- v1.48: a fine stagione si sceglieva un club qualsiasi dei 14 da un elenco. Ora si resta, si rinnova o si firma con chi ha fatto un’offerta (`offerteMercato`, `firma`).
+- [Piano della carriera](proposte/carriera-e-campionati.md): «Valore di mercato e stipendi: nessuna cifra pubblica trovata». Undici cifre trovate il 30/12, in `CIFRE_VERE` di `src/valore.js`.
+
 ## v2.66 — In carriera il posto si conquista
 
 - v1.44 e v1.48: «in ogni gara l’atleta è titolare nel posto del suo ruolo». Ora può essere titolare, in panchina, non convocato o infortunato (`statoGara` in `carriera.js`).
