@@ -1,3 +1,11 @@
+## v2.60 — Parata a due mani, tiro basso e palombella avevano il movimento di un’altra parata
+
+- Con due mani si vedeva la parata alta a una mano, con l’altro braccio allo specchio (v1.88). Ora è il movimento del video a due mani.
+- Il tiro basso usava il tuffo dei tiri alti con il braccio abbassato. Ora ha il suo. Sotto o sopra si decide dall’altezza a cui la palla gli passa di fianco, non da dove il portiere la legge.
+- Sulla palombella di lato andava la mano dalla parte della palla; ora quella opposta, come nel video, che passa sopra la testa. La regola «nessun braccio attraversa il petto» (24/12) resta per tutto quello che è sotto la testa.
+- «La testa è dritta»: resta la regola. Dopo la palombella il portiere ricade sul fianco con il petto a 80 gradi e il collo non può piegarsi tanto: oltre 46 gradi la testa segue il petto.
+- `npm run portiere-video`: il tiro «alto» parte a 12 m/s e non a 10, perché quello lento il gioco lo legge come palombella e ora ha il suo movimento; il portiere lo legge sempre bene. È uscito così il polso a 45 gradi, corretto. Limiti invariati.
+
 ## v2.59 — Il braccio sbagliato, la palla davanti al viso, il passaggio che scattava
 
 - Con CONTRASTA si allungava il braccio già alzato, quello che mura il tiro, anche con la palla dall’altra parte. Ora decide la palla. Il braccio del muro (v0.30, v0.56) resta quello di prima quando non si tocca CONTRASTA.

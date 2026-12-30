@@ -377,6 +377,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   braccio giù sull’acqua; con due mani (`s.due`) busto dritto e ogni braccio con il movimento del suo lato. La mano va sulla palla come nelle altre parate. Una palla già passata
   sopra la testa non fa partire né salita né tuffo. Finita la parata giunture e assetto tornano a quelli del gioco in 0,45 s (`PARATA_RIENTRO`) e, se riparte a nuoto verso la palla
   dietro di lui, il corpo si gira piano (`s.volge`). Limiti della prova: spalle meno di 28 gradi, testa e piedi meno di 32 cm in un fotogramma.
+  Tre parate dai video del 29/12 (v2.60, prova `npm run parate-video`). `s.modo` resta quello di prima (tuffo o alta), `s.clip` dice quale movimento si disegna:
+  - `due`: parata a due mani davanti a lui. Le mani escono insieme davanti al viso e si aprono ai lati della testa, busto dritto, gambe larghe. Con due mani di lato resta il tuffo.
+  - `bassa`: tuffo su una palla che gli passa a meno di 0,42 m (`sotto`; conta l’altezza a cui gli passa di fianco, non dove la legge). Corpo poco fuori, avambraccio a pelo d’acqua perché la palla
+    non scivoli sotto il braccio; l’altra mano resta giù a spingere e non insegue la palla parata.
+  - `palombella`: solo se il gioco la legge come palombella, il portiere si è spostato di almeno 0,3 m, gliene restano meno di 0,75 e la palla arriva sopra 0,72 m (`lato`, `quota`): più in basso il braccio opposto
+    gli passerebbe davanti alla faccia. La mano è quella dalla parte da cui viene e passa sopra la testa. Se è davanti a lui: due mani o parata alta.
+  Il corpo va sempre verso la palla (Ale, 29/12: «Questa posizione non mi torna», il primo tentativo pendeva dall’altra parte): spalle dalla parte della palla rispetto al bacino. La testa resta dritta finché il collo ci
+  arriva (`testa.collo`, 46 gradi), poi segue il petto: serve solo quando ricade sul fianco dopo la palombella. Anca, caviglia e polso si fermano ai limiti della guida delle giunture, anche in attesa (`anca`, `caviglia`, `polsiPortiere`; scivolata, tuffo e parata alta tengono le anche lette nel video): il
+  polso si corregge dopo `corpo-liscio.js`, che sui tiri forti lasciava indietro la mano.
 - Portiere v1.60 «felino» (Ale: «lui sì che può essere scattoso, quasi come un gatto»; `PORTIERE_FELINO`, `portiere-movimento.js`):
   - Posto: 0,40 m dalla linea con la palla sulla fascia, fino a 1,15 m con la palla al centro, 0,8 m al massimo con un uomo in meno
     (prima sempre 0,7). Vicino alla porta si sposta di gambe, in verticale e rivolto alla palla: parte forte, frena, non nuota mai.
