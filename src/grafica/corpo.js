@@ -11,7 +11,7 @@ import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
 import { preparaTatuaggi, atlanteTatuaggi, codiceTatuaggio, tatuaggioGLSL } from './tatuaggi-atleta.js';
-import { formaAtletaGLSL, PROPORZIONI } from './forma-atleta.js';
+import { assottigliaBraccia, formaAtletaGLSL, PROPORZIONI } from './forma-atleta.js';
 import { preparaLuceGomito, raccordaShaderGomito } from './gomito-atleta.js';
 import { preparaMani } from './mani.js';
 import { limiteBacinoTiro, preparaTiroRegistrato } from './tiro-plask-vista.js';
@@ -64,6 +64,7 @@ function preparaFumetto(scena){
   }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); g.computeVertexNormals();
   if(maglia.geometry.attributes.position.count!==riservaIndici.vertici || maglia.geometry.index.count/3!==riservaIndici.triangoliOriginali) throw new Error('Rigenerare gli indici della riserva per il nuovo modello');
+  assottigliaBraccia(maglia.geometry);
   maglia.geometry.setAttribute('cavitaAtleta',cavitaAtleta(maglia.geometry));
   const geometriaRiserva=maglia.geometry.clone(); geometriaRiserva.setIndex(riservaIndici.indici);
   const indiciBraccia={};

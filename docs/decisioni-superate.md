@@ -1,3 +1,9 @@
+## v2.70 — La testa all’80% era troppo piccola
+
+- v2.63: testa all’80% del modello. Ale: «non sembra che abbia le braccia troppo grosse e la testa troppo piccola?». Ora 85% (`PROPORZIONI`) e braccia più sottili (`BRACCIO_ATLETA`).
+- `npm run proporzioni`: la testa con la calotta sta fra il 14 e il 15,6% della statura (prima fra 12,5 e 15).
+- `calotta-pregara` (parte di `npm run pregara`): verde contro azzurro degli occhi, da lontano, almeno 53,5 come media su sedici posizioni dei pixel; prima 56 su una posizione sola, dove lo stesso volto dava da 33 a 67.
+
 ## v2.68 — Il club si sceglie fra le offerte
 
 - v1.48: a fine stagione si sceglieva un club qualsiasi dei 14 da un elenco. Ora si resta, si rinnova o si firma con chi ha fatto un’offerta (`offerteMercato`, `firma`).

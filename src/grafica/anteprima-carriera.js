@@ -101,7 +101,7 @@ export function montaAnteprimaCarriera(contenitore, scheda, squadra) {
     const vestizione = {codice:profilo.codice,profiloCostume:profilo,costume:profilo.base,calottina:{cal:0xf4f4f4,testo:'#111'}};
     aggiornaColori(rig,coloriCorpoSquadra(vestizione,scheda.ruolo===0),scheda.num,scheda.profilo);
     if (rig.corpo.scala !== ultimaScala || scheda.mano !== ultimaMano) {
-      const atleta={mesh:rig,team:{idx:0},scheda,i:0,x:0,z:0,fx:0,fz:1,secco:true,tuffo:null,gesto:'attesa',mano:scheda.mano,quota:pavimento,saluto:0};
+      const atleta={mesh:rig,team:{idx:0},scheda,i:0,x:0,z:0,fx:0,fz:1,secco:true,tuffo:null,gesto:'anteprima',mano:scheda.mano,quota:pavimento,saluto:0};
       for(let i=0;i<8;i++) animaFigurante(atleta,2,1/60);
       ultimaScala=rig.corpo.scala;
       ultimaMano=scheda.mano;

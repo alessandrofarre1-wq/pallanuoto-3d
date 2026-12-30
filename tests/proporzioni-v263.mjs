@@ -22,6 +22,11 @@ try{
     const C0=H.allPlayers[1].mesh.corpo,geo=C0.geometriaCompleta,P=geo.getAttribute('position'),I=geo.getAttribute('skinIndex'),P1=geo.getAttribute('skinWeight'),ossa=C0.maglia.skeleton.bones,it=ossa.indexOf(C0.ossa.testa);
     let su=-9,giu=9,cima=-9,piedi=9;for(let i=0;i<P.count;i++){const y=P.getY(i);cima=Math.max(cima,y);piedi=Math.min(piedi,y);let w=0;for(let k=0;k<4;k++)if(I.getComponent(i,k)===it)w+=P1.getComponent(i,k);if(w>.95){su=Math.max(su,y);giu=Math.min(giu,y);}}
     const scala=C0.ossa.testa.scale.x,testa=(su-giu)*scala,statura=cima-piedi-(su-giu)*(1-scala);
+    // v2.70: circonferenze del braccio nella posa di riposo, riportate a un uomo di 1,80 m: contorno esterno del taglio a quella distanza dal centro del corpo
+    const T3=geo.index.array,giro=x0=>{ const pt=[];for(let i=0;i<T3.length;i+=3){const v=[0,1,2].map(k=>[P.getX(T3[i+k]),P.getY(T3[i+k]),P.getZ(T3[i+k])]);if(v.every(q=>q[1]<1.1))continue;for(let k=0;k<3;k++){const a=v[k],b=v[(k+1)%3];if((a[0]-x0)*(b[0]-x0)<0){const t=(x0-a[0])/(b[0]-a[0]);pt.push([a[1]+t*(b[1]-a[1]),a[2]+t*(b[2]-a[2])]);}}}
+      pt.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),mezzo=L=>{const h=[];for(const p of L){while(h.length>1&&cr(h.at(-2),h.at(-1),p)<=0)h.pop();h.push(p);}h.pop();return h;};
+      const h=[...mezzo(pt),...mezzo([...pt].reverse())];return h.reduce((s,p,i)=>s+Math.hypot(p[0]-h[(i+1)%h.length][0],p[1]-h[(i+1)%h.length][1]),0)*180/(cima-piedi);};
+    const braccia=[1,-1].map(l=>({braccio:giro(l*.34),avambraccio:giro(l*.49),polso:giro(l*.71)}));
     for(let f=0;f<60*60;f++){
       window.__passo();H.replay.interrompiReplay?.();if(f%12||f<120)continue;
       for(const p of H.allPlayers){
@@ -33,12 +38,15 @@ try{
     }
     const C=H.allPlayers[1].mesh.corpo,largo=()=>{C.radice.updateWorldMatrix(true,true);return W(C.ossa.bracD).distanceTo(W(C.ossa.bracS))/C.radice.getWorldScale(new V()).x;};
     const nude=largo();spalleSottoVeste(C,true);const vestite=largo();spalleSottoVeste(C,false);const tornate=largo();
-    return {testa,statura,quota:testa/statura,nude,vestite,tornate,gruppi:Object.fromEntries(Object.entries(G).map(([k,[a,b]])=>[k,{n:a.length,orecchio:med(a),alto:med(a,.9),spalle:med(b)}]))};
+    return {braccia,testa,statura,quota:testa/statura,nude,vestite,tornate,gruppi:Object.fromEntries(Object.entries(G).map(([k,[a,b]])=>[k,{n:a.length,orecchio:med(a),alto:med(a,.9),spalle:med(b)}]))};
   });
   console.log(JSON.stringify(r,(k,v)=>typeof v==='number'?+v.toFixed(3):v));
   if(!process.env.MISURA){
     assert.deepEqual(errori,[]);
-    assert.ok(r.quota>.125&&r.quota<.15,`la testa con la calotta è il ${(r.quota*100).toFixed(1)}% della statura (un uomo vero circa il 13, prima 17)`);
+    for(const b of r.braccia){      // un pallanuotista vero: braccio circa 36 cm, avambraccio 30, polso 17; prima della v2.70 45, 39 e 14
+      assert.ok(b.braccio>33&&b.braccio<38,`braccio ${b.braccio.toFixed(1)} cm`);assert.ok(b.avambraccio>27&&b.avambraccio<31.5,`avambraccio ${b.avambraccio.toFixed(1)} cm`);assert.ok(b.polso>14&&b.polso<18,`polso ${b.polso.toFixed(1)} cm`);
+    }
+    assert.ok(r.quota>.14&&r.quota<.156,`la testa con la calotta è il ${(r.quota*100).toFixed(1)}% della statura (un uomo vero circa il 13, prima 17)`);
     for(const [k,g] of Object.entries(r.gruppi)){
       assert.ok(g.n>60,`${k}: visto ${g.n} volte`);
       assert.ok(g.orecchio<.04,`${k}: di solito l'orecchio è ${(g.orecchio*100).toFixed(1)} cm davanti all'asse delle spalle`);
