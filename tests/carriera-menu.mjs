@@ -132,6 +132,12 @@ try{
   await page.locator('#rigioca').click();
   assert.equal(await page.locator('#menu').getAttribute('data-vista'),'carriera');
   assert.match(await contenuto(),/SERIE A1 · GIORNATA 2 DI 26/);
+  // v2.79: le notizie arrivano con la gara e sono in chiaro: dove comincia l'atleta, il primo gol, il voto alto
+  const notizie=await page.locator('#carrieraNotizie > .calendario-riga.nuova').allTextContents();
+  assert.equal(await page.locator('#carrieraNotizie h3').textContent(),'Notizie');
+  assert.equal(notizie.length,3);assert.equal(await page.locator('#carrieraNotizie > .calendario-riga').count(),3);
+  for(const fatto of ['In panchina','Primo gol in carriera','voto 8']) assert.ok(notizie.some(n=>n.startsWith('Serie A1 · giornata 1')&&n.endsWith(fatto)),`${fatto}: ${notizie.join(' | ')}`);
+  assert.equal(await page.locator('#carrieraNotizie details').count(),0,'tre in vista: niente elenco da aprire');
   // L'editor dopo la riapertura opera sulla stessa carriera, senza ricreare gare o azzerare il voto.
   await page.reload();
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,attendi);
@@ -167,6 +173,12 @@ try{
   assert.ok(salti>=1,'ai Mondiali non è convocato: un tasto porta avanti');
   assert.match(await contenuto(),/Mondiali\s*Non convocato/);assert.match(await contenuto(),/· non convocato/);
   assert.equal(await page.locator('#carrieraMercato').count(),1,'stagione finita: si sceglie il club');
+  // v2.79: a stagione finita le notizie dicono chi ha vinto; in vista le ultime, le altre nell'elenco che si apre
+  const inVista=await page.locator('#carrieraNotizie > .calendario-riga').count(), tutte=Number((await page.locator('#carrieraNotizie summary span').textContent()));
+  assert.ok(inVista>=3&&inVista<=6&&tutte>inVista&&tutte<=120,`notizie in vista ${inVista}, in tutto ${tutte}`);
+  assert.equal(await page.locator('#carrieraNotizie details .calendario-riga').count(),tutte);
+  assert.match(await page.locator('#carrieraNotizie details').textContent(),/Serie A1.{0,40}Scudetto/s);assert.match(await page.locator('#carrieraNotizie details').textContent(),/Mondiali\s*Italia\s*Non convocato/);
+  assert.ok(await page.locator('#carrieraNotizie summary').evaluate(e=>e.getBoundingClientRect().height>=44),'l’elenco si apre con un tasto da 44');
   // v2.68: si resta (contratto fino al 2028) oppure si accetta un'offerta, con posto, anni, stipendio e quanto paga il club nuovo
   assert.match(await page.locator('[data-offerta="BRE"]').textContent(),/Contratto fino al 2028/);assert.match(await page.locator('#carrieraStagione').textContent(),/Resta · AN Brescia/);
   const nuovo=await page.locator('[data-offerta]:not([data-offerta="BRE"])').first().getAttribute('data-offerta'), nomeNuovo=await page.locator(`[data-offerta="${nuovo}"] b`).textContent();
@@ -180,6 +192,9 @@ try{
   assert.match(await page.locator('#carrieraContratto').textContent(),/Contratto fino al 2029 · [\d.]+ € l’anno/);assert.equal(await page.locator('#carrieraPreziosi div').count(),6,'i cinque più preziosi e lui');
   assert.match(testo,/Europei/,'2027-28: gli Europei di gennaio');assert.match(testo,/Olimpiadi/,'e le Olimpiadi d’estate');
   assert.match(testo,/Stagioni passate/);
+  // v2.79: la stagione nuova si apre con la notizia del passaggio e la cifra pagata
+  assert.equal(await page.locator('#carrieraNotizie > .calendario-riga.nuova').count(),1);
+  assert.match(await page.locator('#carrieraNotizie').textContent(),new RegExp(`Mercato\\s*BRE AN Brescia › ${nuovo} ${nomeNuovo}\\s*[\\d.]+ €`));
   const seconda=await salvata();
   assert.equal(seconda.club,nuovo);assert.equal(seconda.trasferimenti.length,1);assert.ok(seconda.trasferimenti[0].cartellino>0);assert.equal(seconda.storico.length,1);assert.equal(seconda.storico[0].club,'BRE');
   // la partita singola dopo la carriera torna con i giocatori veri (liste e formazioni di prima)
