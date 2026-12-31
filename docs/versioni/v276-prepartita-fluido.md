@@ -1,0 +1,11 @@
+# v2.76 — Prepartita: bordo fermo, tifosi che restano, braccia senza scatti
+
+Richiesta di Ale (30/12) sul filmato di prepartita: «l'acqua vicino al bordo che sfarfalla», «i tifosi che in un fotogramma ci sono e poi spariscono» e i movimenti poco fluidi. È il primo di tre passi: qui i difetti; il riscaldamento con esercizi veri e la presentazione più viva sono le prossime PR. La voce dei cronisti non cambia.
+Bordo: la parete della vasca saliva 7 cm dentro il frontale della cimasa, due superfici nello stesso posto che lampeggiavano. Ora finisce dove comincia il frontale. A camera ferma i punti che lampeggiano scendono dallo 0,68% allo 0,13% e dallo 0,31% allo 0,06%. Vale anche in partita.
+Tifosi: prima si sceglieva a ogni fotogramma chi disegnare; ora una volta per inquadratura, guardando avanti fino allo stacco, e restano gli stessi, seduti a gruppetti. Tifosi che compaiono o spariscono in mezzo allo schermo senza uno stacco: da 1.542 a 0 in tutto il filmato, a 30 fotogrammi al secondo.
+Quanti sono: tribuna piena in apertura (456-468); con gli atleti in primo piano 57-70 (prima 61-85, ma cambiavano di continuo); nell’ultima ripresa larga 329 (prima 440). Il dettaglio degli atleti resta quello di prima; il modello di un tifoso va avanti e indietro una sessantina di volte invece di oltre 700.
+Braccia: nel riscaldamento in acqua le braccia passano da una posa all’altra con la stessa molla morbida della partita; passaggio e tiro restano esatti. Salti di una mano in un solo fotogramma: da 75 a 0. Restano 35 movimenti svelti (prima 181): sono la frustata di passaggi e tiri, la stessa della partita.
+Limiti iPhone, in cinque impianti e tre qualità: al massimo 88 oggetti e 149.478 triangoli.
+Prova nuova `npm run prepartita-fluido`: il filmato intero un fotogramma dopo l’altro (tifosi, modelli, mani, limiti, parete), anche con `-- --qualita=… --piscina=…`.
+Verifiche in locale: partita simulata identica a quella della v2.74; passano `pregara`, `prepartita-fluido` in cinque impianti, `folla`, `limiti-disegno`, `ambiente-animato`, `impianti`, `gara-nuova` e il lint. La serie completa gira nella CI.
+Non fatto: al fischio d’inizio la tribuna cambia ancora, perché in partita i tifosi sono al massimo 130; nel tuffo qualche tifoso lontano cambia modello entrando nel quadro; non ho potuto controllare se il filmato rallenta sull’iPhone di Ale.

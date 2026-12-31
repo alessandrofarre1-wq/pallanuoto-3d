@@ -89,10 +89,15 @@ export function preparaGiuria(camera,altezza){aggiornaGiuria?.(camera,altezza);}
 
 // La folla del pregara usa le sue tribune e il budget del dispositivo. Avanza
 // solo le animazioni visive: gli eventi, l'arbitro e il tifo della gara ripartono al via.
-export function preparaTribunaPregara(camera,altezza,costo,dt,applauso=false,inPanchina=false){
+// v2.75: «stabile» porta i triangoli già promessi alla tribuna dell'inquadratura e il margine deciso allo stacco;
+// le riserve in panchina prendono solo quello che resta, così non tolgono tifosi a metà inquadratura.
+export function preparaTribunaPregara(camera,altezza,costo,dt,applauso=false,inPanchina=false,stabile=null){
   if(!folla)return;
   if(applauso)folla.tifo(2,-1,0,3.8);
-  const riserve=inPanchina&&panchine?.prepara(camera,altezza,costo,teams,comparsePerReplay,false,true);
+  const primaDellePanchine=stabile?{chiamate:costo.chiamate,triangoli:costo.triangoli+stabile.impegno}:costo;
+  const riserve=inPanchina&&panchine?.prepara(camera,altezza,primaDellePanchine,teams,comparsePerReplay,false,true);
   const base=riserve?{chiamate:costo.chiamate+riserve.chiamate,triangoli:costo.triangoli+riserve.triangoli}:costo;
-  folla.aggiorna(dt);folla.prepara(camera,altezza,base,qualitaVisiva.livello,true);
+  folla.aggiorna(dt);folla.prepara(camera,altezza,base,qualitaVisiva.livello,true,stabile?stabile.margine:null);
 }
+export function pianificaTribunaPregara(chiave,campioni){return folla?folla.pianifica(chiave,campioni,qualitaVisiva.livello):1;}
+export function impegnoTribunaPregara(camera){return folla?folla.impegno(camera):0;}

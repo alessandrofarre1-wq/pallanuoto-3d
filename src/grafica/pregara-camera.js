@@ -14,8 +14,9 @@ const acqua=[
   [[-12.6,3.25,3.21],[-12.22,3.04,3.42],[-8.55,.47,7.82],[-8.46,.46,7.87],44],
   [[-5.7,2.58,6.08],[-6.34,2.49,5.67],[-9.55,.62,.94],[-9.90,.64,.59],34],
 ];
+// Restituisce il nome dell'inquadratura: cambia a ogni stacco, anche dentro la stessa fase.
 export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,direzioneCasa=1,statura=1){
-  let quadro=posizioni[fase],u=progresso;
+  let quadro=posizioni[fase],u=progresso,stacco=0;
   if(fase==='tuffo'){
     // La lente segue lo stacco da tre quarti. Durante l’ingresso arretra
     // sul piano vasca e tiene i rulli sopra la calotta immersa nel quadro.
@@ -34,13 +35,13 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,di
       [x,1.18,12.40],[x,.06,9.95],43];
   }
   if(fase==='presentazione'){
-    const lato=progresso<.5?1:-1;u=(progresso*2)%1;
+    const lato=progresso<.5?1:-1;u=(progresso*2)%1;stacco=progresso<.5?0:1;
     // Davanti alla prima fila anche nelle vasche con tribuna su entrambi i lati.
     quadro=[[-8.75*lato,2.18,16.82],[-4.62*lato,2.14,16.82],[-7.77*lato,1.52,14.13],[-3.97*lato,1.49,14.13],46];
   }
   if(fase==='cinque'){
     const { tipo, x, z, progresso: locale } = quadroSaluto(progresso);
-    u = locale;
+    u = locale;stacco=tipo;
     if(tipo==='alto'){
       quadro=[[x-1.42,2.31,z+3.03],[x-1.24,2.30,z+2.99],[x-.06,1.67,z],[x+.08,1.73,z],32];
     }else if(tipo==='basso'){
@@ -53,10 +54,11 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,di
   }
   if(fase==='acqua'){
     const taglio=progresso<5/11?0:1,limiti=[0,5/11,1];
-    quadro=acqua[taglio];u=(progresso-limiti[taglio])/(limiti[taglio+1]-limiti[taglio]);
+    stacco=taglio;quadro=acqua[taglio];u=(progresso-limiti[taglio])/(limiti[taglio+1]-limiti[taglio]);
   }
   const sulCerchioAperto=fase==='cerchio'&&progresso<.45;
   if(fase==='cerchio'){
+    stacco=sulCerchioAperto?0:1;
     if(sulCerchioAperto){
       u=progresso/.45;
       quadro=[[-4.2,4.35,6.65],[-4.9,4.07,6.35],[-8.75,.20,0],[-8.80,.34,0],38];
@@ -81,4 +83,5 @@ export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,di
   const focale=fase==='tuffo'||fase==='rientro'?fov-10*k:fov;
   camera.fov=Math.max(focale,2*Math.atan(Math.tan(focale*Math.PI/360)*1.48/camera.aspect)*180/Math.PI);
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+  return fase+':'+stacco;
 }

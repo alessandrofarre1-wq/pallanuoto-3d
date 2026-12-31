@@ -112,7 +112,8 @@ try{
       console.log(`  la catena: chi passa ${k.passa.map(x=>x||'nuota').join(' → ')}, chi riceve ${ordine.map(x=>x||'nuota').join(' → ')}; corpo di chi passa a ${t(k.posa,1)}° dal video in ${k.pieni} fotogrammi, palla a ${t(k.presa*100)} cm dal palmo alla presa, salto ${t(k.salto*100)} cm (${k.quando})`);
       assert.equal(k.passa[0],'passa',o.nome+': chi passa fa il passaggio del video');assert.ok(k.pieni>=15&&k.posa<1,o.nome+': il corpo di chi passa è quello letto nel video');
       if(basso){assert.deepEqual(ordine.filter(x=>x!=='aspetta'),['raccoglie','tiene'],o.nome+': la palla sull’acqua si raccoglie e si alza senza interruzioni');assert.ok(k.presa<.16,o.nome+': la mano è sulla palla quando la prende');}
-      else{assert.deepEqual(ordine,['prende','tiene'],o.nome+': dalla presa al possesso senza interruzioni');assert.ok(k.presa<.16,o.nome+': la mano tocca la palla quando la prende');}
+      // v2.77: chi riceve può essere già fermo al suo posto ad aspettare la palla (prima, in questa scena, nuotava sul posto verso un posto lontano)
+      else{assert.deepEqual(ordine.filter(x=>x!=='aspetta'),['prende','tiene'],o.nome+': dalla presa al possesso senza interruzioni');assert.ok(k.presa<.16,o.nome+': la mano tocca la palla quando la prende');}
       assert.ok(k.salto<.2,o.nome+': mani e piedi di chi riceve senza scatti'); }
   }
 }finally{await browser.close();await server.close();}

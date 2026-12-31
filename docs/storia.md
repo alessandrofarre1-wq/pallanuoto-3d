@@ -12,6 +12,8 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 ## Versioni dopo il riordino
 
 - [v2.78 — L’alza e tira normale è il movimento del rigore](versioni/v278-alza-tira-normale.md).
+- [v2.77 — Colonnello e schizzo solo da distesi, posto preso da chi porta palla](versioni/v277-disteso-e-posto.md).
+- [v2.76 — Prepartita: bordo fermo, tifosi che restano, braccia senza scatti](versioni/v276-prepartita-fluido.md).
 - [v2.75 — Il linguaggio della telecronaca](versioni/v275-voce-in-vasca.md).
 - [v2.74 — Il rigore come nei video e la palla che parte dritta](versioni/v274-rigore-video.md).
 - [v2.73 — I duelli da seguire in prepartita](versioni/v273-duelli-prepartita.md).

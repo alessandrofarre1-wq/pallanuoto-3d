@@ -35,7 +35,8 @@ async function apri(opzioni){
     // Attacco schierato e fermo: l'Italia ha la palla alla sei da 9 s. La scena si rimette in piedi prima di ogni prova.
     window.__scena=({espulso=false,stanco=false}={})=>{
       const G=H.game,[t,o]=H.teams,dir=t.dir;H.replay.interrompiReplay();
-      const posti=[[24.3,0],[9.6,-1.2],[2.2,-5.6],[5.6,-4.2],[7.6,0],[5.6,4.2],[2.2,5.6]];
+      // v2.77: ognuno vicino al suo posto dello schema (prima chi aveva la palla stava sul posto di un compagno: ora se lo prenderebbe e gli schemi offerti cambierebbero)
+      const posti=[[24.3,0],[9.6,-1.2],[2.2,5.6],[2.2,-5.6],[5.6,4.2],[5.6,-4.2],[7.6,0]];
       for(const p of [...t.players,...o.players])Object.assign(p,{excluded:false,act:null,charging:false,chargeT:0,cut:null,vx:0,vz:0,stamina:1,decideT:99,reazioneT:99,tackleCD:99,colpi:[],freeThrow:false,qte:null});
       t.players.forEach((p,i)=>{p.x=(12.5-posti[i][0])*dir;p.z=posti[i][1]*dir;});
       o.players.forEach((p,i)=>{p.x=(12.5-(i?3+i*.4:.7))*dir;p.z=i?(i-3.5)*2.2*dir:0;});
