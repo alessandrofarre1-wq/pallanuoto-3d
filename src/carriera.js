@@ -90,7 +90,7 @@ function apriStagione(c){
   if(imp.europei) comp.europei=creaTorneo('europei',c.nazionale,seme('europei'));
   if(imp.estate) comp[imp.estate]=creaTorneo(imp.estate,c.nazionale,seme(imp.estate),imp.estate==='olimpiadi'?{ ospite:OSPITI_OLIMPIADI[c.anno+1]??null }:{});
   c.competizioni=comp; c.obiettivi=obiettivi(c); c.statoStagione='in_corso'; c.esitoStagione=null;
-  c.chiamate={}; c.infortunio=null; c.infortuni=[]; c.rientroAnticipato=null;
+  c.chiamate={}; c.infortunio=null; c.infortuni=[]; c.rientroAnticipato=null; c.notizieDa=0;
 }
 
 const semeCarriera=seme=>Number.isFinite(seme)?seme>>>0:hash(seme);
@@ -213,7 +213,7 @@ function segnaPresenza(c,m){
 function controllaInfortunio(c,m){
   const inf=infortunioDopoGara(casoDa(`${c.seed}:${c.anno}:${m.tipo}:${m.partita.id}:infortunio`),{ eta:c.atleta.eta, settimana:m.settimana, prima:c.rientroAnticipato });
   c.rientroAnticipato=null; if(!inf) return null;
-  c.infortunio=inf; c.infortuni.push({ nome:inf.nome, settimane:inf.settimane, da:inf.da }); m.partita.infortunio=inf.tipo;
+  c.infortunio=inf; c.infortuni.push({ nome:inf.nome, settimane:inf.settimane, da:inf.da, ...(inf.ricaduta?{ ricaduta:true }:{}) }); m.partita.infortunio=inf.tipo;
   return inf;
 }
 /** Nell'ultima settimana di stop si può rientrare subito, con il rischio di una ricaduta. */
@@ -221,8 +221,9 @@ export function puoRientrare(c,m=prossimaPartita(c)){ return !!(m&&c.infortunio&
 export function rientraSubito(c){ if(!puoRientrare(c)) return false; c.rientroAnticipato=c.infortunio; c.infortunio=null; return true; }
 /** Simula le gare senza l'atleta fino alla prima in cui può giocare (o alla fine della stagione). */
 export function saltaAlRientro(c){
-  let gare=0, ultima=null;
+  let gare=0, ultima=null; const da=prossimaPartita(c)?.settimana;
   while(prossimaPartita(c)&&!inGara(statoGara(c))){ ultima=simulaGara(c); gare++; }
+  if(gare) c.notizieDa=da;      // le notizie di tutte le gare saltate arrivano insieme (v2.79)
   return gare?{ ...ultima, gare }:null;
 }
 // ---------- valore e contratto (v2.68) ----------
@@ -332,7 +333,7 @@ const VOCI=['gol','tiri','falli','parate','subiti','assist','recuperi','muri','c
  *  Restituisce il resoconto: voto, esperienza, statistiche cresciute e, all'ultima gara, l'esito della stagione. */
 export function registraGara(c,{tipo,id},{golCasa,golOspite,rigoriCasa=null,rigoriOspite=null,prestazione}){
   const m=garaDisponibile(c,tipo,id), p=m.partita, t=c.competizioni[tipo], k=m.squadra;
-  segnaPresenza(c,m);
+  c.notizieDa=m.settimana; segnaPresenza(c,m);      // notizieDa: da qui le notizie sono nuove (notizie-carriera.js, v2.79)
   registraPartita(t,id,{ golCasa,golOspite,rigoriCasa,rigoriOspite });
   const inCasa=p.casa===k, nostri=inCasa?golCasa:golOspite, loro=inCasa?golOspite:golCasa;
   const esito=Math.sign(nostri-loro)||Math.sign((inCasa?rigoriCasa-rigoriOspite:rigoriOspite-rigoriCasa)||0);
@@ -348,6 +349,7 @@ export function registraGara(c,{tipo,id},{golCasa,golOspite,rigoriCasa=null,rigo
 /** Simula la prossima gara (l'atleta resta senza voto; se non è convocato dal club si allena); a stagione finita restituisce anche l'esito. */
 export function simulaGara(c){
   const m=prossimaPartita(c); if(!m) return null;
+  c.notizieDa=m.settimana;
   const stato=segnaPresenza(c,m), crescite=[];
   simulaProssima(c.competizioni[m.tipo]); m.partita.voto=null;
   if(stato.presenza==='fuori'&&DEL_CLUB.has(m.tipo)) guadagna(c,CARRIERA.esperienza.allenamento,crescite);
