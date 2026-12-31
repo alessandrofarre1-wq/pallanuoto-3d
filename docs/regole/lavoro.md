@@ -6,13 +6,29 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
 ## Come lavorare
 - **Prima di ogni sviluppo**: Ale lavora anche con Codex. Scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice
   ATTUALE dei file coinvolti; se il codice non corrisponde a questa memoria, dirlo ad Ale. Non rompere il lavoro di Codex.
-- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: dalla v1.00 la v1.01 è `1.1.0`,
-  la v1.10 è `1.10.0`, perché il numero non può cominciare con zero; `package.json` e lock sono l'unica fonte, il gioco la mostra in
-  home e in pausa sempre con due cifre, «v1.01») e ha il titolo «v1.xx: …». Ogni PR (dalla v1.12, per ridurre i consumi):
-  rapporto in `docs/versioni/` di **al massimo 10 righe** (richiesta di Ale, cosa cambia, numeri misurati, verifiche, non fatto),
-  che è anche la descrizione della PR; in cima a «Versioni dopo il riordino» in `docs/storia.md` una sola riga con il link al
-  rapporto; aggiornamento delle regole toccate (sintesi in `CLAUDE.md`, testo completo in `docs/regole/`); ogni decisione cambiata
-  va segnalata nella PR e in `docs/decisioni-superate.md`.
+- **Versioni e PR (dalla v2.84: ogni PR scrive solo file suoi)**. Fino alla v2.83 ogni PR cambiava le stesse righe (versione in
+  `package.json` e nel lock, riga in cima a `docs/storia.md`, paragrafo in cima a `CLAUDE.md`, voce in cima a
+  `docs/decisioni-superate.md`): a ogni unione le altre PR aperte andavano in conflitto e rifacevano un’ora di controlli. Ora:
+  - titolo «v2.NN: …» con il **primo numero libero**: `git fetch origin`, poi `npm run versione` (guarda `main` e i rapporti dei
+    rami non ancora uniti) e l’elenco delle PR aperte;
+  - **un file nuovo** `docs/versioni/vNNN-<tema>.md` di **al massimo 10 righe** (richiesta di Ale, cosa cambia, numeri misurati,
+    verifiche, non fatto), che è anche la descrizione della PR. Il gioco mostra in Informazioni e in pausa il numero del rapporto
+    più alto, sempre con due cifre (v284 → «v2.84»): lo calcola `strumenti/versione.mjs`, usato da `vite.config.js`. La versione
+    di `package.json` resta ferma e vale solo se è più alta (PR aperte con la regola vecchia);
+  - **non si toccano più**: la versione in `package.json` e `package-lock.json` (niente `npm version`), `docs/storia.md`
+    (l’elenco delle versioni dalla v2.84 è la cartella `docs/versioni`, la prima riga di ogni rapporto è il titolo), la cima di
+    `CLAUDE.md` (niente paragrafo «Nella [vX.YY]»; quelli che ci sono si fermano alla v2.83), `docs/decisioni-superate.md`
+    (archivio fino alla v2.83);
+  - regole toccate: sintesi in «Regole in vigore» di `CLAUDE.md` e testo completo in `docs/regole/`; mappa del codice se ci sono
+    file nuovi. Ogni decisione cambiata va segnalata nella PR e in un **file nuovo** `docs/decisioni-superate/vNNN-<tema>.md`
+    (com’era, chi l’ha chiesto, cosa vale ora);
+  - una prova nuova si aggiunge a `package.json` e a `pages.yml` **accanto alle prove dello stesso argomento**, non in fondo
+    all’elenco: in fondo si scontra con le righe aggiunte dalle altre PR;
+  - numero doppio: nella CI il primo job (`node strumenti/versione.mjs --controlla`) ferma la PR se il suo rapporto nuovo ha un
+    numero già presente su `main`; si rinomina il rapporto con il primo numero libero e si cambia il titolo. Due PR unite con lo
+    stesso numero senza che la CI lo veda non rompono niente: il gioco mostra quel numero una volta sola;
+  - le PR aperte prima della v2.84 con la regola vecchia si uniscono come sono. I conflitti veri (due PR sulle stesse righe del
+    gioco) restano e vanno risolti unendo `main` nel ramo.
 - Ogni PR deve avere `main` come base. Se dipende da un’altra PR, indicare nella descrizione il suo numero e l’ordine di integrazione.
 - **Prove (dalla v1.12, per ridurre i consumi)**: in locale solo `npm run lint` e le prove legate ai file modificati (un solo
   `npm run build`, poi ogni prova con `-- --no-build` dove esiste; quali prove guardano un file: i passi in `tests/prove.mjs` e

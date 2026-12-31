@@ -249,18 +249,21 @@ try {
           for(const p of gruppo)posizionaPregara(p,'acqua',t/DURATA_RISCALDAMENTO,19+t);
           return preparaScambi([gruppo],t)[1];
         }
-        const tiratore=inAcqua(7.5).da;
+        // v2.82: dallo stacco sui tiri (5 s) si vedono i due tiri registrati dalla partita; presa del servizio e tiro della
+        // coreografia si misurano nel primo giro di tiri, agli stessi istanti di prima meno un giro (4,60 s).
+        const GIRO=4.60;
+        const tiratore=inAcqua(7.5-GIRO).da;
         tiratore.mesh=rig;tiratore.num=tiratore.scheda.num;tiratore.mano=indice?'S':'D';
         const palmo=rig.corpo.prese[tiratore.mano],prima=v.clone();
         let raccordo=0,frusta=0,preso=false;
         for(let frame=0;frame<=114;frame++){
-          const t=6.25+frame/60,scambio=inAcqua(t);
+          const t=6.25-GIRO+frame/60,scambio=inAcqua(t),giro=t+GIRO;
           animaFigurante(tiratore,19+t,1/60);
           palmo.getWorldPosition(v);
           const d=v.distanceTo(prima);
-          if(t>7.23&&t<7.30)raccordo=Math.max(raccordo,d);
-          if(t>7.77&&t<=7.95)frusta+=d;
-          if(t>7.01&&t<7.12)preso ||= scambio.aChi===tiratore&&scambio.volo===1&&tiratore.tiene;
+          if(giro>7.23&&giro<7.30)raccordo=Math.max(raccordo,d);
+          if(giro>7.77&&giro<=7.95)frusta+=d;
+          if(giro>7.01&&giro<7.12)preso ||= scambio.aChi===tiratore&&scambio.volo===1&&tiratore.tiene;
           prima.copy(v);
         }
         if(!preso||raccordo>.10||frusta<.55||frusta>1.65)throw Error('Presa e rilascio del tiro con '+tiratore.mano+': '+JSON.stringify({preso,raccordo,frusta}));

@@ -9,6 +9,7 @@ import { scalaStatura } from '../aspetto.js';
 import { MANO_FINTA, palmoFinta } from './mano-finta.js';
 import { restoProtezioneVista, tempoFrustaVista } from './gesto-vista.js';
 import { GIUNTURE, giraSchiena, misuraAvambraccio, misuraBraccio } from './giunture.js';
+import { alzaDaCampione } from '../estro.js';
 const bytes=Uint8Array.from(atob(dati.packed),c=>c.charCodeAt(0)),view=new DataView(bytes.buffer);
 const valori=new Float32Array(bytes.length/2);for(let i=0;i<valori.length;i++)valori[i]=view.getInt16(i*2,true)/32767;
 const N=dati.bones.length,STRIDE=N*4,CONTROL=dati.frames*STRIDE;
@@ -564,14 +565,25 @@ export const ALZA_TIRA_VISTA=Object.freeze({
 // alta sopra la testa dalla parte in cui cade il corpo e lascia la palla lì; poi il braccio resta lungo verso la porta e scende sull'acqua
 const ALZA_STACCO=Object.freeze({ gomito:[-0.28,0.58,-0.62], alto:[-0.04,0.86,-0.42], stacco:[0.32,0.88,-0.26], segue:[0.58,0.76,-0.18], punta:[0.80,0.46,-0.10], porta:[0.88,0.10,-0.06],
   poloFrusta:[-0.20,0.90,0.38], poloDopo:[0.15,-0.25,0.95] });
-// è un alza e tira? Si decide alla partenza del gesto e non cambia (come la quota del costume)
+// è un alza e tira? Si decide alla partenza del gesto e non cambia (come la quota del costume). v2.78: questo gesto, quello difficile, è dei campioni
+// con estro (alzaDaCampione); gli altri fanno il movimento del rigore (alzaNormale, rigore-vista.js)
+function stileAlza(p,a){
+  if(a.alzaTira===undefined)a.alzaTira=!!p.freeThrow&&!p.isGK&&a.caricaRigore==null&&(a.kind==='shot'||a.kind==='torsione');
+  if(a.alzaCampione===undefined)a.alzaCampione=a.alzaTira&&alzaDaCampione(p);
+}
 export function eAlzaTira(p,a){
   if(!a)return false;
-  if(a.alzaTira===undefined)a.alzaTira=!!p.freeThrow&&!p.isGK&&a.caricaRigore==null&&(a.kind==='shot'||a.kind==='torsione');
-  return a.alzaTira;
+  stileAlza(p,a); return a.alzaCampione;
 }
 // chi gioca tiene TIRO con il tiro libero fuori dai 6 metri: è già l'alza e tira (controllo.js), prima ancora che parta il gesto
-export const tenutaAlzaTira=(p,T)=>!!p.charging&&!!p.freeThrow&&!p.isGK&&!T?.gestoRigore&&(!p.team||Math.abs(12.5*p.team.dir-p.x)>=ALZA_TIRA_VISTA.fuori);
+const tieneAlza=p=>!!p.charging&&!!p.freeThrow&&!p.isGK&&(!p.team||Math.abs(12.5*p.team.dir-p.x)>=ALZA_TIRA_VISTA.fuori);
+export const tenutaAlzaTira=(p,T)=>!T?.gestoRigore&&tieneAlza(p)&&alzaDaCampione(p);
+// L'alza e tira di tutti gli altri: l'atto in corso, `true` mentre chi gioca tiene TIRO, null se non c'è
+export function alzaNormale(p){
+  const a=p.act;
+  if(a){ if(a.kind!=='shot'&&a.kind!=='torsione')return null; stileAlza(p,a); return a.alzaTira&&!a.alzaCampione?a:null; }
+  return tieneAlza(p)&&!alzaDaCampione(p)?true:null;
+}
 // quanto spazio c'è davanti (0-1): lo misura pose.js alla partenza del gesto (a.alzaAvanti, metri dall'avversario davanti)
 export const spazioAlza=a=>a?.alzaAvanti==null?1:clamp((a.alzaAvanti-ALZA_TIRA_VISTA.vicino[0])/(ALZA_TIRA_VISTA.vicino[1]-ALZA_TIRA_VISTA.vicino[0]));
 const atS=new THREE.Vector3(),atE=new THREE.Vector3(),atH=new THREE.Vector3(),atF=new THREE.Vector3(),atR=new THREE.Vector3(),atV=new THREE.Vector3(),atW=new THREE.Vector3(),atP=new THREE.Vector3(),atN=new THREE.Vector3(),atD=new THREE.Vector3(),atAsse=new THREE.Vector3(),atAvanti=new THREE.Vector3();
