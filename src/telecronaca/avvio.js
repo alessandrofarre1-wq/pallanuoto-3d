@@ -154,6 +154,18 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
         // cognomi davanti all’articolo. Prepariamo il solo contributo pertinente.
         const articoli = new Set(storieInDiretta.filter(s => s.storia.genere).map(s => s.id));
         const editoriali = new Map(selected.manifest.clips.filter(c => articoli.has(c.id)).map(c => [c.id,c]));
+        // Pronte già dal primo possesso anche le chiamate più corte: aspettare il
+        // download del catalogo intero faceva ripetere sempre lo stesso tiro.
+        const fattiDiTiro = new Map(azioniDecisive.phrases.filter(p => p.event === 'shot' && p.speaker === 'play_by_play'
+          && p.requiredFacts.includes('shot.actualRelease')).map(p => [p.id, p.requiredFacts]));
+        const tiriBrevi = manifestDiretta.clips.filter(c => fattiDiTiro.has(c.id) && c.duration <= 1.4)
+          .sort((a,b) => a.duration-b.duration);
+        const tiriDiBase = tiriBrevi.filter(c => fattiDiTiro.get(c.id).length === 2).slice(0,4);
+        const sviluppi = new Map();
+        for (const clip of tiriBrevi) {
+          const fatto = fattiDiTiro.get(clip.id).find(f => f.startsWith('shot.after'));
+          if (fatto && !sviluppi.has(fatto)) sviluppi.set(fatto,clip);
+        }
         const primeStorie = storieInDiretta.filter(s => articoli.has(s.id) && !s.storia.giocatore)
           .sort((a,b) => memoriaStorica.recenti.lastIndexOf(a.family) - memoriaStorica.recenti.lastIndexOf(b.family))
           .slice(0,2).map(s => editoriali.get(s.id));
@@ -166,7 +178,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
           inCaricamento.add(clip.id);
           void audio.preparaClip(clip).finally(() => inCaricamento.delete(clip.id));
         }
-        return { engine, audio, punteggi, prestazioni, primeStorie, proponiStoria: creaProposteStoriche(storieInDiretta, introdotta, preparaStoria), rosterKey: selected.rosterKey, archivioAl: al, matchId: null,
+        return { engine, audio, punteggi, prestazioni, primeVoci: [...tiriDiBase, ...sviluppi.values(), ...primeStorie], proponiStoria: creaProposteStoriche(storieInDiretta, introdotta, preparaStoria), rosterKey: selected.rosterKey, archivioAl: al, matchId: null,
           nameSubjectIds: [...new Set(selected.phrases.filter(p => p.kind === 'player_name').map(p => p.subject.id))] };
       }
       const adapter = createCommentaryAdapter({ onReplaySkipped: () => runtime?.engine.skipReplay(), now: clock, readState: () => snapshotMatch(readState()), subscribeAnnouncements,
@@ -228,7 +240,7 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
   function prepare() {
     if (!runtime || !getAudioContext()) return;
     const audio = runtime.audio;
-    for (const clip of runtime.primeStorie.splice(0)) void audio.preparaClip(clip);
+    for (const clip of runtime.primeVoci.splice(0)) void audio.preparaClip(clip);
     audio.prepare().then(metrics => {
       if (!disposed && preferences.enabled && runtime?.audio === audio) show(metrics.cachedClips
         ? `${metrics.complete === false ? 'Audio parzialmente pronto' : 'Algieba e Orus pronti'}: ${metrics.availableClips ?? metrics.cachedClips} registrazioni.`

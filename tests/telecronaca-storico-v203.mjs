@@ -271,6 +271,30 @@ ora += 80000; assert.equal(ascolta({ ...secondo, playedSeconds: 175 })?.phraseId
 assert.equal(engine.getMemory().stats.analyst, 3);
 engine.dispose();
 
+// In un tempo giocato la seconda voce ha un solo intervallo per un precedente.
+// Se il punteggio è in bilico vicino alla sirena, resta sulla vasca anche se
+// quell’intervallo sarebbe ancora disponibile.
+for (const finaleCombattuto of [false,true]) {
+  const fatto='pass.directReturnToSender';
+  const replica={id:'risposta-ritorno',event:'pass',text:'È tornata a chi ha passato.',speaker:'analyst',
+    requiredFacts:['pass.receptionConfirmed',fatto],editorialKind:'analysis',editorialReason:'replica-breve-sul-possesso'};
+  const prova=createCommentaryEngine({phrases:[...noteProva,replica],clock:()=>ora,output,
+    config:{naturalEditorial:true,historyFrequency:'normale',autoPump:false,minGapMs:0,analystGapMs:0}});
+  const propone=creaProposteStoriche(noteProva),ctx={...quiete,clock:finaleCombattuto?28:140,score:[1,1]};
+  prova.setContext(ctx);
+  prova.push({id:'ricezione-regolare',type:'pass',context:ctx,facts:['pass.receptionConfirmed','pass.sameSequenceIdentity',fatto]});prova.pump();
+  ora+=2000;prova.push(propone(ctx,ora));
+  const prima=prova.pump();
+  assert.equal(prima?.eventType??null,finaleCombattuto?null:EVENTO_STORICO);
+  if(prima)callbacks.onEnd();
+  ora+=80000;
+  const dopo={...ctx,clock:40,playedSeconds:ctx.playedSeconds+90};prova.setContext(dopo);
+  prova.push(propone(dopo,ora));
+  if(!finaleCombattuto)assert.equal(prova.pump(),null,'il tempo aveva già un precedente');
+  else assert.equal(prova.pump()?.eventType,EVENTO_STORICO,'la proposta scartata non consuma il precedente');
+  prova.dispose();
+}
+
 // Catalogo esteso distribuito su paesi, club e stagioni. Nessuna anagrafica si
 // aggancia per nome, num. di calotta o coincidenza di paese fra club e nazionale.
 const schedaCampione = schedeStoriche.schede.find(s => s.id === precedente);

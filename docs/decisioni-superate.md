@@ -14,6 +14,10 @@
 
 - La v2.54 presentava l’azione con una resa fotografica. Ale ha chiesto di avvicinare il film a ciò che si vede nella partita. La v2.81 ricolora i fotogrammi approvati rispettando lo storyboard e la colonna sonora.
 
+## v2.80 — Continuità tra le chiamate dei passaggi
+
+La pausa tra due chiamate di passaggio non considerava se il pubblico avesse già sentito il primo scambio della sequenza. Ora la regia può accorciarla quando il ricevitore appena raccontato dà a sua volta la palla. Nei momenti tranquilli la seconda voce può leggere lo spazio che quel movimento ha aperto.
+
 ## v2.78 — L’alza e tira difficile solo ai campioni
 
 - v2.23 e v2.38: ogni tiro diretto di chi ha il tiro libero era il gesto preso dalle partite vere, con tutto il corpo che cade di lato. Ale (30/12): quel gesto «è particolarmente difficile da effettuare», quello normale è il movimento del rigore. Ora il gesto difficile è dei soli campioni con estro (`alzaDaCampione` in `estro.js`, soglia `ESTRO.girata`, gli stessi dieci della girata); tutti gli altri fanno il movimento del rigore (`alzaNormale`, `ALZA` in `grafica/rigore-vista.js`).

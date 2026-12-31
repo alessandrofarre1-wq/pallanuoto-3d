@@ -50,6 +50,43 @@ await test('ricezione davanti alla porta: frase breve già registrata e preceden
   f.engine.setContext(flight);f.push('s','shot',{context:flight});f.engine.pump();
   assert.equal(f.calls[0].stopped,true);assert.equal(f.calls[1].u.phraseId,'tira');
 });
+for (const [frequenza,attesa] of [['discreta',3500],['normale',2600],['vivace',1900]]) {
+await test(frequenza + ': prima il nome, poi il cambio di lato, poi il tiro senza ripetere il cambio', () => {
+  const fact = 'pass.chainBackThenSwitch', shot = 'shot.afterBackThenSwitch';
+  const nome = { ...phrase('Rossi', 'pass'), kind: 'player_name', subject: {role:'receiver',id:'A:2'} };
+  const lettura = { ...phrase('Inverte il gioco', 'pass'), requiredFacts:['pass.receptionConfirmed',fact] };
+  const tiro = { ...phrase('Tiro dopo il cambio', 'shot'), requiredFacts:[shot] };
+  const f = fixture([nome, lettura, tiro, phrase('Tiro generico','shot')]);
+  f.engine.configure({naturalEndings:true,rotatePassCalls:true,rotateDecisiveCalls:true, passNameShare:.6,
+    passCooldownMs:3900, meaningfulPassCooldownMs:attesa, passFamilyCooldownMs:3000});
+  f.push('p1','pass',{chainId:'pass-1',subjectIds:{receiver:'A:2'},facts:['pass.receptionConfirmed']});
+  f.engine.pump();assert.equal(f.calls[0].u.text,'Rossi');
+  f.setTime(600);f.calls[0].end();
+  const secondo = Math.ceil(attesa*.7)+70; f.setTime(secondo);
+  f.push('scollegato','pass',{chainId:'estraneo',previousPassChainId:'altra-azione',facts:['pass.receptionConfirmed',fact]});
+  f.engine.pump();assert.equal(f.calls.length,1, 'la precedenza è per la stessa costruzione appena sentita');
+  f.push('p2','pass',{chainId:'pass-2',previousPassChainId:'pass-1',facts:['pass.receptionConfirmed',fact]});
+  f.engine.pump();assert.equal(f.calls[1].u.phraseId,lettura.id);
+  f.setTime(secondo+600);f.calls[1].end();f.setTime(secondo+1400);
+  f.push('tiro','shot',{chainId:'tiro',previousPassChainId:'pass-2',facts:[shot]});f.engine.pump();
+  assert.equal(f.calls[2].u.phraseId,'Tiro generico');assert(f.calls.every(c => !c.stopped));
+});
+}
+await test('il terzo uomo lascia la parola al ricevitore successivo e non copre il vero servizio alla boa', () => {
+  const generica = { ...phrase('Terzo uomo','pass'), requiredFacts:['pass.chainThreePlayers'] };
+  const altra = { ...phrase('Con tre uomini','pass'), requiredFacts:['pass.chainThreePlayers'] };
+  const centro = { ...phrase('Dentro dopo il cambio','pass'), requiredFacts:['pass.chainSwitchThenCenter'] };
+  const f = fixture([phrase('Appoggio','pass'),generica,altra,centro]);
+  f.engine.configure({rotatePassCalls:true,topicCooldownMs:8000});
+  f.push('1','pass',{facts:generica.requiredFacts}); f.engine.pump();
+  assert([generica.id,altra.id].includes(f.calls[0].u.phraseId));
+  f.setTime(600);f.calls[0].end();f.setTime(6500);
+  f.push('2','pass',{facts:generica.requiredFacts});f.engine.pump();
+  assert.equal(f.calls[1].u.phraseId,'Appoggio');
+  f.setTime(7100);f.calls[1].end();f.setTime(13000);
+  f.push('3','pass',{facts:['pass.centerReception',...centro.requiredFacts,...generica.requiredFacts]});
+  f.engine.pump();assert.equal(f.calls[2].u.phraseId,centro.id);
+});
 await test('presa centrale prima di fallo, arretramento o passaggio: scade anche a pari possesso', () => {
   const held = { ...base, state:'play', teams:[{idx:0,goalX:12.5}],
     ball:{ state:'held', holder:{ identity:'ITA:6', x:10, z:.2, team:0 } } };

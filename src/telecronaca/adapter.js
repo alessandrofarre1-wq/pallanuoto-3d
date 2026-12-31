@@ -2,6 +2,8 @@ import {inZonaCentrale} from '../attesa-tribuna.js';
 import {situazioneNumerica} from '../situazione-numerica.js';
 import { ascoltaSegnali } from './segnali.js';
 import { frozen, snapshotPlayer } from './contesto.js';
+import { costruzioneDopoScambi, sviluppiDellaRicezione } from './filo-azione.js';
+import { creaLettureDelTempo, leggiRicezione, osservaPartenza } from './letture-tattiche.js';
 import { identitaSquadreEvento } from './squadre-in-diretta.js';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -139,10 +141,12 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
   let lastShot=null,lastPass=null,lastGoal=null,pendingSave=null,runTeam=null,run=0,maxMargins=[0,0];
   let lastReplay=null,ended=false,shotWarningPossession=null;
   let observedPossession=null,confirmedPasses=0,observedPeriod=null;
+  let ultimaPresaMarcata=null;
   let ultimaPresa=null,secondaPalla=null,ultimoPassaggio=null;
   let ultimaSquadraAvanti=null,massimoScartoDalPari=0,superioritaViste=[0,0];
   let observedAnnouncements=new WeakSet(),lastShootoutMiss=null;
   const superioritaAperte=new Map();
+  const lettureTattiche=creaLettureDelTempo();
   const report=(reason,detail={})=>{try{onDebug({reason,...detail});}catch(e){ /* observer isolation */ }};
   const safe=f=>(...args)=>{if(disposed)return;try{return f(...args);}catch(e){report('adapter-error',{message:String(e)});}};
   function read(){
@@ -170,7 +174,10 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       confirmedPasses=0;ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;
       if(observedPossession!=null||observedPeriod!=null&&snapshot.period!==observedPeriod)lastPass=null;
     }
-    if(snapshot.phase!=='live'||snapshot.state!=='play'){ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;}
+    if(snapshot.phase!=='live'||snapshot.state!=='play'||snapshot.ball.freeThrow){
+      ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;
+      if(lastPass?.precedente||lastPass?.partenzaTattica)lastPass=null;
+    }
     if(snapshot.phase==='pause'||snapshot.phase==='replay')lastPass=null;
     if(snapshot.possession!=null)observedPossession=snapshot.possession;
     observedPeriod=snapshot.period;
@@ -187,13 +194,17 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
         else replayChainId=lastGoal.chainId;
       }else if(lastGoal.replayId!=null||snapshot.ball.state==='held'||snapshot.state==='play')lastGoal.closed=true;
     }
+    if(ultimaPresaMarcata && (ultimaPresaMarcata.partita!==snapshot.matchId || ultimaPresaMarcata.periodo!==snapshot.period
+      || snapshot.possession!==ultimaPresaMarcata.squadra || !same(snapshot.score,ultimaPresaMarcata.punteggio)
+      || snapshot.gameTime-ultimaPresaMarcata.tempo>2 || snapshot.gameTime<ultimaPresaMarcata.tempo))ultimaPresaMarcata=null;
+    lettureTattiche.aggiorna(snapshot);
     state=frozen({...snapshot,fullHistory,replayChainId,
       closedReplayChainId:lastGoal?.closed?lastGoal.chainId:null});
     onContext(state);
     return state;
   }
   function emit(type,{actor=null,shooter=null,receiver=null,goalkeeper=null,team=null,
-    facts=[],variables={},alternativeTypes=[],ttl=3500,priority,chainId,replayId,shot=null,highlight,maxDurationMs}={}){
+    facts=[],variables={},alternativeTypes=[],ttl=3500,priority,chainId,previousPassChainId,recentPassChainIds,replayId,shot=null,highlight,maxDurationMs}={}){
     if(!state)return;
     const t=teamOf(state,team),roles={actor:nameOf(actor),shooter:nameOf(shooter),receiver:nameOf(receiver),goalkeeper:nameOf(goalkeeper)};
     const subjectIds={actor:actor?.identity??null,shooter:shooter?.identity??null,
@@ -215,7 +226,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     const event=frozen({id:`${state.matchId}:${++sequence}`,type,time:now(),ttl,priority,
       chainId:chainId||`${state.matchId}:event:${sequence}`,replayId,shot,
       context:state,variables:vars,roles,subjectIds,facts:[...verified],alternativeTypes,
-      ...(highlight?{highlight,maxDurationMs}:{})});
+      ...(previousPassChainId?{previousPassChainId}:{}),...(recentPassChainIds?.length?{recentPassChainIds}:{}),...(highlight?{highlight,maxDurationMs}:{})});
     onEvent(event);
     return event;
   }
@@ -224,6 +235,8 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     pendingSave=null;
     if(!pending||!same(pending.score,state.score))return;
     const penalty=!!pending.shot?.shot.penalty;
+    const presa=!pending.rebound&&pending.goalkeeper.identity&&state.ball.state==='held'
+      &&state.ball.holder?.identity===pending.goalkeeper.identity;
     if(pending.rebound&&pending.shot)secondaPalla={tiro:pending.shot,fatto:'shot.secondChanceAfterSave'};
     emit(penalty?'penalty_saved':'save',{actor:penalty?pending.shot?.shooter:pending.goalkeeper,
       shooter:pending.shot?.shooter,goalkeeper:pending.goalkeeper,
@@ -232,7 +245,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
         ...(pending.shot?.costruzione||[]),...technicalShotFacts(pending.tiro,pending.shot?.shooter),
         'shot.goalkeeperContactConfirmed','contact.playerIsGoalkeeper','shot.finalOutcomeResolved','shot.finalOutcomeNoGoal',
         ...(pending.rebound?['save.actualReboundNotHeld']:[]),
-        ...(!pending.rebound&&pending.goalkeeper.identity&&state.ball.state==='held'&&state.ball.holder?.identity===pending.goalkeeper.identity?['save.heldConfirmed']:[]),
+        ...(presa?['save.heldConfirmed',...lettureTattiche.presa(state,pending.goalkeeper,pending.shot)]:[]),
         ...(penalty?['shot.wasRegulationPenalty']:[])]});
   }
   function matchingShot(team,score=state.score){
@@ -245,11 +258,13 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       &&state.gameTime-lastShot.gameTime<=SHOT_WINDOW&&sameRelease?lastShot:null;
   }
   function shotReleased(payload){
+    ultimaPresaMarcata=null;
     read();
     if(!state)return;
     if(pendingSave)resolveSave();
     const p=payload.shooter,shot=payload.shot;
     const costruzione=zonaAzione(p,state,'shot');
+    let previousPassChainId;
     if(!shot.penalty&&!state.shootout){
       if(payload.alVolo===true)costruzione.push('shot.firstTimeAtRelease');
       // tipoDiTiro fotografa gli effettivi al rilascio, prima degli eventuali rientri.
@@ -260,22 +275,28 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       }
       if(ultimaPresa&&ultimaPresa.identity===p.identity&&state.possession===p.team
           &&state.gameTime>=ultimaPresa.tempo&&state.gameTime-ultimaPresa.tempo<=TIRO_IMMEDIATO){
+        previousPassChainId=ultimoPassaggio?.chainId;
         for(const fatto of ultimaPresa.fatti){
-          if(fatto!=='shot.immediateAfterCenterFeed'||inZonaCentrale(p,teamOf(state,p.team)?.goalX))costruzione.push(fatto);
+          if(fatto==='shot.immediateAfterCenterFeed'&&!inZonaCentrale(p,teamOf(state,p.team)?.goalX))continue;
+          if(fatto==='shot.afterCenterThenOut'&&(!costruzione.includes('shot.outsideSix')||p.x*teamOf(state,p.team)?.goalX<=0))continue;
+          costruzione.push(fatto);
         }
       }
     }
+    if(costruzione.includes('shot.afterCenterThenOut')&&costruzione.includes('shot.outsideSix'))costruzione.push('tactics.finishAfterCenterOut');
+    costruzione.push(...lettureTattiche.tiro(state,p,costruzione));
     ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;lastPass=null;
     lastShot=frozen({...payload,costruzione,chainId:`${state.matchId}:shot:${payload.shot.revision}`,
       matchId:state.matchId,period:state.period,gameTime:state.gameTime,score:state.score});
     const type=shot.variant==='controtempoRitmo'?'shot_timing_disruption':shot.lob?'shot_lob':shot.type==='beduina'?'shot_beduina':'shot';
-    emit(type,{actor:p,shooter:p,team:p.team,chainId:lastShot.chainId,alternativeTypes:type==='shot'?[]:['shot'],ttl:1100,
+    emit(type,{actor:p,shooter:p,team:p.team,previousPassChainId,chainId:lastShot.chainId,alternativeTypes:type==='shot'?[]:['shot'],ttl:1100,
       shot,facts:['shot.actualRelease','shot.shooterSnapshot',...costruzione,...technicalShotFacts(shot,p),...(shot.lob?['lob']:[]),
         ...(shot.type==='beduina'?['beduina',...(shot.actionType==='centroboa'?['shot.gestureIsBeduina']:[])]:[]),
         ...(shot.distance>8?['shot.distanceAtReleaseAboveConfiguredLongRangeThreshold','long_range']:[]),
         ...(Number.isFinite(shot.distance)&&shot.distance<=4?['close_range']:[])]});
   }
   function passReleased(payload){
+    ultimaPresaMarcata=null;
     const partenza=read();
     if(!partenza)return;
     const from=payload.shooter,formazione=teamOf(partenza,from.team);
@@ -285,10 +306,14 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     const dalPortiere=diretta&&from.isGK&&from.x*formazione?.goalX<0;
     const diretto=diretta&&ultimoPassaggio&&ultimoPassaggio.ricevente===from.identity
       &&partenza.gameTime>=ultimoPassaggio.tempo&&partenza.gameTime-ultimoPassaggio.tempo<=2;
-    lastPass=frozen({...payload,dallaBoa,dalPortiere,ritornoA:diretto?ultimoPassaggio.mittente:null});
+    const passaggioInDiretta=diretta&&!partenza.ball.freeThrow&&partenza.possession===from.team;
+    const precedente=passaggioInDiretta&&ultimoPassaggio?.inDiretta
+      &&ultimoPassaggio.ricevente===from.identity?ultimoPassaggio:null;
+    lastPass=frozen({...payload,dallaBoa,dalPortiere,passaggioInDiretta,precedente,partenzaTattica:osservaPartenza(partenza,from),ritornoA:diretto?ultimoPassaggio.mittente:null});
     ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;lastShot=null;
   }
   function ballReceived(payload){
+    ultimaPresaMarcata=null;
     read();
     if(!state)return;
     if(pendingSave)resolveSave();
@@ -340,17 +365,32 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
         }
         if(before<=4.2&&after>=6)facts.push('pass.returnedOutside');
       }
+      let previousPassChainId, recenti=[];
+      const chainId=`${state.matchId}:pass:${lastPass.revision}`;
       if(presaInGioco&&from.identity!==to.identity){
         if(lastPass.dalPortiere&&!to.isGK)facts.push('pass.goalkeeperOutlet');
         if(lastPass.ritornoA===to.identity)facts.push('pass.directReturnToSender');
-        ultimoPassaggio={ricevente:to.identity,mittente:from.identity,tempo:state.gameTime};
-        const fatti=[];
+        const sviluppi=sviluppiDellaRicezione(lastPass.precedente,from,to,goalX,state.gameTime,facts);
+        if(lastPass.precedente && (sviluppi.length || facts.includes('pass.directReturnToSender')))previousPassChainId=lastPass.precedente.chainId;
+        const precedente=lastPass.precedente;
+        if(precedente && precedente.squadra===to.team && precedente.ricevente===from.identity){
+          recenti=[{id:precedente.chainId,tempo:precedente.tempo},...(precedente.recenti||[])]
+            .filter(p=>state.gameTime>=p.tempo&&state.gameTime-p.tempo<=7).slice(0,3);
+        }
+        ultimoPassaggio={chainId,recenti,inDiretta:lastPass.passaggioInDiretta,ricevente:to.identity,mittente:from.identity,squadra:to.team,tempo:state.gameTime,
+          latoPartenza:Math.sign(from.z),xPartenza:from.x,fatti:facts.slice()};
+        facts.push(...sviluppi);
+        facts.push(...leggiRicezione(state,lastPass,to,facts));
+        if(facts.includes('pass.receiverCloselyMarked'))ultimaPresaMarcata={
+          partita:state.matchId,periodo:state.period,punteggio:state.score,squadra:to.team,ricevente:to.identity,tempo:state.gameTime,
+          catene:[chainId,...recenti.map(p=>p.id)]};
+        const fatti=costruzioneDopoScambi(sviluppi);
         if(facts.includes('pass.crossedWidth'))fatti.push('shot.immediateAfterCrossPoolPass');
         if(facts.includes('pass.centerForwardReceived'))fatti.push('shot.immediateAfterCenterFeed');
         if(fatti.length)ultimaPresa={identity:to.identity,tempo:state.gameTime,fatti};
       }
       emit('pass',{actor:lastPass.shooter,receiver:payload.receiver,team:payload.receiver.team,
-        chainId:`${state.matchId}:pass:${lastPass.revision}`,ttl:facts.includes('pass.centerReception')?1200:1600,
+        chainId,previousPassChainId,recentPassChainIds:recenti.map(p=>p.id),ttl:facts.includes('pass.centerReception')?1200:1600,
         facts});
     }
     lastPass=null;
@@ -566,7 +606,10 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
   const native=safe((tipo,piano,n)=>{
     read();
     if(!state||!n)return;
+    const presaMarcata=ultimaPresaMarcata;
+    if(tipo==='cambio' || tipo==='parata' || tipo==='rientro')ultimaPresaMarcata=null;
     if(['fallo','espulsione','ripresa','gol','legno','rigore','timeout','fine','possesso'].includes(tipo)){
+      ultimaPresaMarcata=null;
       ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;lastPass=null;
     }
     const actor=snapshotPlayer(n.p),team=n.squadra?.idx??actor?.team;
@@ -612,7 +655,11 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       const battitore=state.ball.holder;
       const zona=battitore?.team===1-team && battitore.bodyId!=null && battitore.bodyId===n.extra?.battitoreUid && state.ball.freeThrow
         ? zonaAzione(battitore,state,'foul') : [];
-      emit('ordinary_foul',{actor,team,facts:['foul.ordinaryConfirmed',...zona]});
+      const marcato=presaMarcata && state.ball.freeThrow && state.ball.state==='held' && !state.shootout
+        && battitore?.identity===presaMarcata.ricevente && battitore.bodyId!=null && battitore.bodyId===n.extra?.battitoreUid
+        && actor?.team===1-battitore.team
+        && teamOf(state,battitore.team)?.players.some(p=>p.identity===battitore.identity&&!p.excluded);
+      emit('ordinary_foul',{actor,team,recentPassChainIds:marcato?presaMarcata.catene:undefined,facts:['foul.ordinaryConfirmed',...zona,...(marcato?['tactics.foulOnMarkedReceiver']:[])]});
     }else if(tipo==='ripresa'&&n.titolo==='Via!'){
       emit('period_start',{facts:['period.newPeriodStarted','period.actualNumber'],ttl:5000});
     }else if(tipo==='fine'){
