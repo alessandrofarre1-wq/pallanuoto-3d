@@ -158,3 +158,7 @@ Per il lancio liberatorio la mano ruota sotto il pelo, raccoglie davanti al corp
   (`npm run impianti`, job «Grafica»).
 
 In prepartita e in gara i tifosi indossano i colori sportivi della nazionale o i colori sociali del club e delle squadre Leggenda. La maglia da tifoso ha un colore più acceso del completo da gara. Per due blu vicini si separano il tono scuro e quello celeste. Il settore che porta quei colori è lo stesso che reagisce agli eventi della squadra. In una rivincita le maglie seguono le nuove squadre anche a camera ferma.
+
+## Film di apertura
+
+Il film usa le luci e i colori caratteristici della partita. Le revisioni estetiche partono dal master dello storyboard approvato. Le due copie a 720p per desktop e telefono hanno la stessa azione, il titolo e la traccia audio. [Rapporto v2.81](../versioni/v281-film-cartoon.md).
