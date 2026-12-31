@@ -12,6 +12,9 @@ import { orientaManiPortiere } from './portiere-vista.js';
 import { esultaParata } from './esultanza-portiere.js';
 import { aggiornaNumero, muoviCorpo, incontraPalmoCambio } from './corpo.js';
 import { ordinaOssa } from './ossa-vere.js';
+import { manoSullaPalla } from './palla-nel-palmo.js';
+import { giunturePossibili } from './giunture-possibili.js';
+import { maniFuori } from './mani-fuori.js';
 import { setSeg } from './modello.js';
 import { contatto } from './scena.js';
 import { evento } from './acqua-eventi.js';
@@ -39,7 +42,7 @@ import { applicaIndietro } from './indietro-vista.js';
 import { fiancoVista, pesoSulFianco, saleDalFianco } from './scivolo-vista.js';
 import { lisciaArti, ARTI_LISCI } from './arti-lisci.js';
 import { CORPO_LISCIO, lisciaCorpo } from './corpo-liscio.js';
-import { AFFONDO_VIDEO, DUEMANI_VIDEO, LINEA_VIDEO, MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, DISTURBO_VIDEO, RITORNO_VIDEO, SALTA_VIDEO, accompagnaPalla, attornoTesta, applicaPallaVideo, giroProtezione, gambeSotto } from './palla-video.js';
+import { AFFONDO_VIDEO, DUEMANI_VIDEO, LINEA_VIDEO, MARCA_VIDEO, PALLA_VIDEO, RACCOGLIE_VIDEO, DISTURBO_VIDEO, RITORNO_VIDEO, SALTA_VIDEO, accompagnaPalla, aggiornaGiunture, attornoTesta, applicaPallaVideo, giroProtezione, gambeSotto } from './palla-video.js';
 import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { MANO_SOPRA, VARIANTI_FINTA, gambeRanaVista, varianteFinta } from './finta-varianti-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
@@ -1634,6 +1637,7 @@ export function updateRig(p,dt,t){
   { const tg=testaGiroPresa(p); if(tg!==null) T.testaGiro=tg;      // v2.03: nel giro con la palla la testa precede il corpo
     const k=1-Math.exp(-dt*7); p.testaGiro=(p.testaGiro||0)+((T.testaGiro||0)-(p.testaGiro||0))*k; T.testaGiro=p.testaGiro; }
   conservaGestoVista(gestoVista,Jv,T);
+  let ossaDaOrdinare=false;
   if(R.corpo){ aggiornaNumero(R,p.num); if(!(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
     const stile=T.gestoRigore?null:atto?.kind==='fake'?(atto.stileFinta||stileFinta(p.scheda)):p.charging&&!p.act?stileFinta(p.scheda):null;
     if(stile==='polsoTeso'||stile==='polso'){
@@ -1678,13 +1682,17 @@ export function updateRig(p,dt,t){
       // prese per esatte di colpo ripeterebbero quel ritardo in un fotogramma solo
       lisciaArti(R,'gambe',!esatto&&!video&&(!p.rigoreV||!!p.rigoreV.alza&&p.rigoreV.peso<.2&&!(p.rigoreV.uscita>0)),dt,t,nuovaVista);
       if(!p.isGK)gambeSotto(R); }      // v2.14: ginocchia e piedi sott'acqua anche mentre la molla insegue il tiro che parte dalla tenuta di TIRO
-    applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt);
+    const registrata=applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt)?R.corpo.esultanzaRegistrata.peso:0;      // v2.86: quanto il corpo è un'esultanza registrata
     // 2 = mano e palla devono arrivare insieme al fotogramma (il portiere si tuffa o sale, il braccio carico sta per lasciare la palla); 1 = un altro gesto
     // (anche il braccio che si alza a murare e il marcatore che cambia lato, a contatto con l'altro)
     const modoGK=p.isGK&&R.corpo.portiereVideo?.modo, sD=R.corpo.duello, alzato=T.guardia?.peso>0||!p.isGK&&(Jv.hR[1]-Jv.sR[1]>.25||Jv.hL[1]-Jv.sL[1]>.25), cambiaLato=sD?.peso>0&&(sD.stato==='anche'||sD.stato==='cambio'||sD.stato==='salto');
     const gesto=modoGK==='tuffo'||modoGK==='alta'||atto&&atto.kind!=='pass'&&atto.t>atto.wind*CORPO_LISCIO.carico||p.rigoreV?.partito?2:atto||p.charging||alzato||cambiaLato||T.gestoRigore||p.pesca||T.pescaPalla>0||modoGK==='scivolata'||ball.state==='flight'&&(p.isGK||ball.target===p)?1:0;
     lisciaCorpo(R,dt,t,{gesto,vuota:ball.holder!==p&&!p.rigoreV&&!(atto&&!atto.done)&&!p.isGK&&!(ball.state==='flight'&&ball.target===p),daCapo:nuovaVista});if(p.isGK)polsiPortiere(R.corpo);      // v2.36: l'ultimissimo passo, nessun pezzo del corpo cambia velocità di colpo (corpo-liscio.js)
-    ordinaOssa(R,dt,nuovaVista); } }      // v2.85: poi nessun osso di braccia e gambe resta girato su se stesso più di quello di una persona (ossa-vere.js); dopo il passo che liscia, perché è quello che si vede
+    // v2.86: avambraccio e anca girano solo fin dove girano a una persona (giunture-possibili.js) e mano e avambraccio non entrano nel proprio corpo
+    // (mani-fuori.js); prima della palla, che segue il palmo. La mano che tiene la palla non si tocca: ha le sue regole (più sotto, palla-nel-palmo.js);
+    // le esultanze registrate restano come nel filmato (esultanza-mano.mjs)
+    { const conPalla=T.ballHand||ball.holder===p?(T.manoS?'S':'D'):null, girate=giunturePossibili(R,null,conPalla,dt,nuovaVista,1-registrata), uscite=maniFuori(R,null,conPalla,dt,nuovaVista,1-registrata); if(girate||uscite) aggiornaGiunture(R,R.corpo,Jv); }
+    ossaDaOrdinare=true; } }      // v2.85: per ultimo ordinaOssa (più sotto, dopo la palla: v2.86)
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
     setSeg(R.bar,J.sL,J.sR); R.shR.position.set(J.sR[0],J.sR[1],J.sR[2]); R.shL.position.set(J.sL[0],J.sL[1],J.sL[2]);
@@ -1751,6 +1759,10 @@ export function updateRig(p,dt,t){
       for(const [cx,cz,r,alto] of [[q.x,q.z,PALLA_FUORI,b[1]<0.75*scalaAtleta&&b[1]>-0.3*scalaAtleta],[hx,hz,PALLA_FUORI*0.9,Math.abs(b[1]-hy)<0.3*scalaAtleta]]){
         const dx=b[0]-cx, dz=b[2]-cz, d=Math.hypot(dx,dz); if(!alto||d>=r) continue;
         const ux=d>1e-3?dx:p.x-cx, uz=d>1e-3?dz:p.z-cz, ul=Math.hypot(ux,uz)||1; b[0]=cx+ux/ul*r; b[2]=cz+uz/ul*r; } } }
+  // v2.86: la palla tenuta che è in aria sta nel palmo: se il disegno l'ha portata altrove è la mano ad accompagnarla (palla-nel-palmo.js).
+  // v2.85: poi nessun osso di braccia e gambe resta girato su se stesso più di quello di una persona (ossa-vere.js); è l'ultimo passo, perché è quello che si
+  // vede, e non sposta né le giunture né il palmo: la palla calcolata prima resta al suo posto
+  if(ossaDaOrdinare){ manoSullaPalla(R,T,Jv,p,dtG,fronteVista(p),nuovaVista); ordinaOssa(R,dt,nuovaVista); }
   // per la pesca (v0.63): quanto la palla è in acqua davanti alla testa e dove, nel sistema del giocatore. v1.09: dove la palla è
   // davvero disegnata (da mezzo disteso sta tra la mano e il punto davanti alla testa, e in nuotata la mano la spinge): la pesca parte
   // da lì e la mano va a prenderla lì (prima partiva sempre dal punto davanti alla testa e la palla saltava fino a 20 cm)

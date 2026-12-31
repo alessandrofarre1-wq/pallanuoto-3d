@@ -601,6 +601,40 @@ pose, i movimenti dei video, la molla degli arti e le esultanze. Vale per tutti,
   arrivava alla palla a 25 m/s. Una palla al limite fra presa alta e raccolta non fa più smettere e ricominciare il movimento (margine 25 cm).
 - Misura: `npm run sonda-fluido` guarda i punti nella vasca (prima rispetto al giocatore, e uno spostamento di tutta la figura non si vedeva); soglie in `npm run fluido`.
 
+## Corpo possibile: giunture, mani fuori dal corpo, palla nel palmo (v2.86)
+Ale, 31/12: «Prima sistema le ossa e le giunture, in modo che qualsiasi movimento sia eseguito naturalmente. Poi pensiamo alla tecnica»; «Devi sistemare anche questo: le
+giunture oltre il limite e le mani nel corpo»; «la palla che a volte sta sul dorso della mano anziché sotto il palmo». Tre passi alla fine del disegno (`updateRig` in
+`grafica/pose.js`), per tutti i movimenti, in partita e nei replay. Solo disegno: `p.J` e `p.ballW` non cambiano.
+- **Ordine**: corpo liscio (v2.36) → `giunturePossibili` → `maniFuori` → palla disegnata dal palmo → `manoSullaPalla` → `ordinaOssa` (v2.85, sempre l'ultimo).
+- **Giunture** (`grafica/giunture-possibili.js`, `GIUNTURE_POSSIBILI`): la mano gira sull'avambraccio al massimo 90° per parte e lo stinco sull'anca 70° (la guida dice
+  90 e 50). Si gira solo l'osso in fondo (mano, stinco): gomito, ginocchio, polso e caviglia restano dove sono. A gomito o ginocchio quasi distesi il giro non si può
+  leggere e non si corregge.
+- **Mani fuori** (`grafica/mani-fuori.js`, `MANI_FUORI`): il corpo è fatto di pezzi pieni (busto, testa, spalla, omeri, cosce); se avambraccio, polso o dita di un braccio
+  ci entrano di più di 1,2 cm, il polso esce dalla parte più vicina e il gomito lo segue (`portaPolso`), con la mano girata com'era.
+- **Palla nel palmo** (`grafica/palla-nel-palmo.js`, `PALLA_NEL_PALMO`): con la palla tenuta in aria il palmo va sulla palla; se il braccio non ci arriva è la palla che
+  resta nel palmo, ma andando verso il palmo non si avvicina alla faccia più di com'era (`viso`, 36 cm dal centro della testa). Sull'acqua la mano è libera, ma dove la posa la porta a toccare la palla la tocca con il palmo, da sopra o da dietro: mai con il dorso, mai attraverso.
+- **Quello che non si tocca**: la mano che tiene la palla non viene girata né spostata fuori dal corpo (sta come nei video e come l'ha corretta Ale: sotto la palla,
+  dita indietro); la spalla (chi carica il tiro la gira davvero oltre la guida); le esultanze registrate (restano come nel filmato, `tiro-registrato`); la palla mentre un
+  gesto la raccoglie dall'acqua, con due mani, nella chiusura del portiere e nel rigore.
+- **Niente scatti** (regola di Ale): il limite non è uno spigolo: la giuntura comincia a frenare 15° prima (`morbido`) e si avvicina al limite senza fermarsi di colpo.
+  Ogni passo ricorda sull'osso quanto ha corretto (la correzione, non l'angolo: dove il limite non conta torna a zero qualunque cosa faccia la posa), e la correzione ha
+  una velocità sua che parte da ferma, cresce e frena prima di arrivare (`segue`, `versoPiano`): al massimo la mano 720° al secondo e lo stinco 240°, il polso 2 m al
+  secondo fuori dal corpo e 0,9 verso la palla; gratis solo quanto serve per tenere fermo il disegno mentre la posa va oltre il limite. Tra due angoli possibili si
+  passa dal mezzo, mai dall'esatto contrario. Un limite senza memoria, quando la posa passa dall'esatto contrario, girava la mano di mezzo giro in un fotogramma; un
+  limite a spigolo fermava in un fotogramma lo stinco di chi scivola all'indietro; ricordando l'angolo, lo stinco del centroboa seduto restava dall'altra parte per
+  quasi un secondo.
+- **Gambe sott'acqua** (regola di Ale): girando lo stinco il piede fa un arco attorno alla coscia; la correzione dell'anca si ferma dove l'arco porterebbe il piede a
+  meno di 15 cm dal pelo dell'acqua (`pelo`), o più su di dov'è se è già più su (`sottoIlPelo`).
+- **Correzione dichiarata**: ogni limite scrive sull'osso di quanti gradi lo ha girato (`correzione()`); le prove «il corpo è quello del video» tolgono quei gradi dal
+  confronto e vogliono che siano pochi (`palla-video`: meno di 25; `docs/decisioni-superate/v286-corpo-possibile.md`).
+- Numeri (ITA–HUN del computer, 120 s, v2.85 → v2.86): giunture oltre il limite di più di 20°: 6,5% → 2,1% delle pose (avambraccio 5,6 → 0,6; anca 1,3 → 0,4; spalla
+  0,8 → 0,8); braccia dentro il proprio corpo oltre 2 cm: 0,94% → 0,21%; palla in aria fuori dal palmo: 6,0% → 1,9% dei fotogrammi con la palla in mano (dorso 1,2 →
+  0,1); sull'acqua toccata dal dorso o attraversata: 8,5% → 2,9%; salti forti dei gomiti 0,5 → 0,8 per giocatore al minuto (limite di `fluido` 1,5).
+- Resta da fare nel movimento (tecnica): la bracciata con il braccio disteso; il gomito del braccio che passa la palla (avambraccio girato fino a 175°: la mano è
+  giusta, è il gomito a essere dalla parte sbagliata); caviglia (7,9% delle pose oltre la guida, quasi mai gravi) e anca aperta nel duello al centro; il film prepartita.
+- Prova: `npm run corpo-possibile` (60 s con i passi e 40 s senza: giunture, braccia dentro, palla e palmo, scatti, piedi sott'acqua; a passi spenti il difetto deve tornare). Sonde:
+  `npm run sonda-giunture`, `npm run sonda-mani-dentro`, `npm run sonda-palla-mano`.
+
 ## Ossa vere e pelle attaccata (v2.85)
 Ale, 31/12, su tre foto del gioco: «è come se i corpi per te fossero dei palloncini riempiti d'aria che se si arrotolano si restringono… Una spalla invece è attaccata al
 resto del corpo»; «il gomito non si piega in quel modo e non si assottiglia»; «Sembra uno straccio strizzato»; «fallo per tutte le ossa, così evitiamo che tutte le parti del
@@ -618,8 +652,8 @@ corpo si muovano in modo innaturale e che il corpo si deformi»; «La mano entra
   ancora resta a polso e caviglia, com'è nella posa.
 - **Niente ribaltamenti**: solo quando la posa chiede quasi l'esatto contrario (a meno di 30°) l'osso torna verso il mezzo, così non salta da un limite all'altro; e su sé
   stesso non gira più in fretta di mezzo giro in un decimo di secondo (`giri`), quindi un ribaltamento della posa in un fotogramma diventa un movimento.
-- **Quello che questo passo non fa**: non rimette nei limiti le giunture (spalla, anca, polso, caviglia, schiena, collo) e non toglie una mano dal corpo. Sono difetti del
-  movimento che li produce e si correggono lì, uno alla volta e contro i video (`docs/riferimenti/giunture.md`). Una prima stesura lo faceva in un passo unico alla fine:
+- **Quello che questo passo non fa**: non rimette nei limiti le giunture (spalla, anca, polso, caviglia, schiena, collo) e non toglie una mano dal corpo. Dalla v2.86
+  avambraccio, anca e mani dentro il corpo li correggono i tre passi della sezione qui sopra; il resto si corregge nel movimento che lo produce (`docs/riferimenti/giunture.md`). Una prima stesura lo faceva in un passo unico alla fine:
   spostava gomiti, mani e bacino e cambiava anche i movimenti copiati dai video (`docs/decisioni-superate/v285-ossa-vere.md`).
 - Numeri (ITA–HUN del computer, 40 s, prima → dopo): spalla con meno dell'80% della carne attorno all'osso 46% → 0% delle pose, ginocchio 12% → 0,1%, gomito 32% → 9%;
   osso che si ribalta in un fotogramma, per giocatore al minuto: avambraccio 2 → 0, braccio 0,6 → 0, gamba 0,12 → 0; coscia girata fino a 172° → 75°, stinco fino a
