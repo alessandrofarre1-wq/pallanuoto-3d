@@ -38,23 +38,43 @@ function salutaIlPubblico(J,p,lato){
   J['polso'+n]=.07-.08*k;
   J.aperturaSaluto=lato*k;
 }
-// Mobilità delle spalle: il gomito sale in avanti e si apre all'esterno,
-// poi torna al fianco. L'altro braccio riparte mezzo giro più tardi.
-function sciogliSpalla(J,lato,fase){
-  const n=lato>0?'R':'L',s=J['s'+n],apre=.53+.31*Math.cos(fase);
-  const alza=.91+.60*Math.sin(fase),flette=alza+.61+.15*Math.cos(fase);
-  const e=J['e'+n]=[s[0]+L1*Math.sin(alza)*Math.cos(apre),s[1]-L1*Math.cos(alza),
-    s[2]+lato*L1*Math.sin(alza)*Math.sin(apre)];
-  J['h'+n]=[e[0]+L2*Math.sin(flette)*Math.cos(.16),e[1]-L2*Math.cos(flette),
-    e[2]-lato*L2*Math.sin(flette)*Math.sin(.16)];
-  J['pron'+n]=-1.12-.18*Math.sin(fase);
-  J['morbido'+n]=0;
+// v2.83: ESERCIZI VERI A SECCO. Ale: «i movimenti di riscaldamento che non hanno senso». Prima tutti e tre i gesti tenevano
+// le mani davanti al petto e i due della coppia si guardavano: sembrava una chiacchierata. Ora sono i due esercizi che ogni
+// nuotatore fa sul bordo prima di entrare, più il passo sul posto a ginocchia alte che c'era già.
+export const SECCO=Object.freeze({
+  // circonduzioni: giri al secondo (radianti), quanto il braccio che scende sta dietro le spalle (seno dell'angolo a metà discesa:
+  // 25°, la guida ne ammette 40), quanto sta largo accanto alla testa e al fianco, quanto girano le spalle
+  giro:5.1, dietro:.58, largo:.10, apre:.80, spalle:.12,
+  // slanci: radianti al secondo, centro e ampiezza dell'apertura (da 20° oltre il davanti a 22° dietro le spalle), quanto un
+  // braccio passa sopra l'altro quando si incrociano
+  slancio:4.5, centro:.80, ampiezza:1.15, sopra:.17,
+  teso:.985,           // quanto è disteso il braccio (1 = dritto come un bastone)
+});
+// Circonduzione: il braccio teso fa il giro intero. Sale davanti, passa accanto all'orecchio e scende di fianco, un po' dietro
+// le spalle: nessuno riesce a farlo scendere dritto dietro la schiena. fase 0 = braccio lungo il fianco, mezzo giro = in alto.
+function circonduzione(J,lato,fase){
+  const n=lato>0?'R':'L',s=J['s'+n],sen=Math.sin(fase),cos=Math.cos(fase),dietro=((1-sen)/2)**2;
+  const d=[sen*(1-SECCO.dietro*dietro),-cos,SECCO.largo+SECCO.apre*dietro],lungo=(L1+L2)*SECCO.teso/Math.hypot(...d);
+  // il gomito resta appena piegato dalla parte da cui il braccio arriva: il suo cardine gira insieme al braccio, senza scatti
+  [J['e'+n],J['h'+n]]=ik(s,[s[0]+d[0]*lungo,s[1]+d[1]*lungo,s[2]+lato*d[2]*lungo],L1,L2,[-cos,-sen,0]);
+  J['pron'+n]=-1.45;J['morbido'+n]=0;
+}
+// Slancio: le braccia tese all'altezza delle spalle si aprono all'indietro e tornano a incrociarsi davanti al petto, una volta
+// la destra sopra e una volta la sinistra, così non si toccano mai.
+function slancio(J,lato,fase){
+  const n=lato>0?'R':'L',s=J['s'+n],a=SECCO.centro+SECCO.ampiezza*Math.cos(fase);
+  const incrocio=Math.max(0,Math.min(1,(.55-a)/.90)),sopra=lato*Math.sin(fase/2)*SECCO.sopra*incrocio*incrocio*(3-2*incrocio);
+  const d=[Math.cos(a),-.04+sopra,Math.sin(a)],lungo=(L1+L2)*SECCO.teso/Math.hypot(...d);
+  [J['e'+n],J['h'+n]]=ik(s,[s[0]+d[0]*lungo,s[1]+d[1]*lungo,s[2]+lato*d[2]*lungo],L1,L2,[-Math.sin(a),-.3,lato*Math.cos(a)]);
+  J['pron'+n]=-1.45;J['morbido'+n]=0;
 }
 function posaSulBordo(p,t){
   const fase=t*(5.28+.13*((p.i*3+p.team.idx)%5))+p.i*2.39996+p.team.idx*.91;
   const skip=p.gesto==='ginocchia'?1:0;
   const busto=.035*Math.cos(2*fase)*skip;
-  const giro=p.gesto==='torsione'?.56*Math.sin(t*(1.9+.08*(p.i%3))+p.i):0;
+  // chi fa le circonduzioni porta avanti la spalla del braccio che sale; a turno uno gira in avanti e uno all'indietro
+  const cerchio=(p.i%4<2?1:-1)*(t*(SECCO.giro+.22*Math.cos(p.i*1.7))+p.i*2.40);
+  const giro=p.gesto==='circonduzioni'?SECCO.spalle*Math.sin(cerchio):0;
   const saluta=p.gesto==='saluto',respira=saluta?.011*Math.sin(t*2.7+p.i):0;
   const J={hip:[-busto,-.52,.04*Math.sin(fase)*skip],chest:[.025*skip,respira,0],head:[.02,.20,0],oriz:1,angoloTuffo:1e-8,
     testaGiro:saluta?.17*Math.sin(.85*t+p.i*2):-.38*giro};
@@ -65,12 +85,9 @@ function posaSulBordo(p,t){
     J['k'+n]=[J.hip[0]+ginocchio,-.89+skip*.23*solleva,lato*.105];
     J['f'+n]=[J.hip[0]-.09*skip,-1.30+.22*solleva*skip,lato*.12];
     if(skip)J['punta'+n]=.42*solleva;
-    if(p.gesto==='spalle'){
-      sciogliSpalla(J,lato,t*(2.04+.18*Math.cos(p.i))+p.i*2.40+(lato<0?Math.PI:0));
-    }else if(p.gesto==='torsione'){
-      // Mani davanti alle clavicole: seguono lo sterno, mentre i piedi restano appoggiati.
-      braccio(J,lato,.24*Math.cos(giro)-lato*.09*Math.sin(giro),.02,.01-lato*.20*Math.sin(giro),[.25,-.28,-.85],[-.18,-.68,.7]);
-    }else if(skip){
+    if(p.gesto==='circonduzioni')circonduzione(J,lato,cerchio+(lato<0?Math.PI:0));
+    else if(p.gesto==='slanci')slancio(J,lato,t*(SECCO.slancio+.2*Math.sin(p.i*2.1))+p.i*1.9);
+    else if(skip){
       // Il braccio opposto al ginocchio sale davanti al petto, l'altro torna al fianco.
       braccio(J,lato,.16-.17*s,-.30-.10*s,.11,[.20,-.26,-.86],[-.38,-.88,.20]);
     }

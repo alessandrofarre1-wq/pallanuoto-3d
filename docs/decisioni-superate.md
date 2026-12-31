@@ -1,3 +1,7 @@
+## v2.83 — A secco esercizi veri
+
+- Prepartita di Codex: sul bordo i tre gesti erano mobilità delle spalle con il gomito che sale e si apre, torsione con le mani davanti alle clavicole e passo a ginocchia alte, con i giocatori a coppie uno di fronte all’altro a 0,54 m. Ale (30/12): «i movimenti di riscaldamento … non hanno senso». I primi due diventano circonduzioni e slanci a braccia tese; le file stanno a 1,3 m e guardano tutte dalla stessa parte; la camera arretra di mezzo metro. Il passo a ginocchia alte resta com’era.
+
 ## v2.82 — Nel prepartita i tiri sono quelli della partita
 
 - v2.53 (Codex): nella seconda ripresa del riscaldamento in acqua il pallone arrivava dalla sponda al tiratore, che lo prendeva, caricava e segnava all’incrocio dei pali, con la camera vicina a lui. Ale (31/12): «puoi mettere un alza e tiro con gol e poi un passaggio e tiro al volo con parata nell'inquadratura in cui ci sono i giocatori che si allenano al tiro». Dallo stacco (5 s) si vedono le due azioni registrate dalla partita e la camera sta dalla parte del braccio che tira, più indietro. La coreografia di prima vale fino allo stacco e, intera, per le rose con meno di tre tiratori (`GOL_PREGARA` resta).

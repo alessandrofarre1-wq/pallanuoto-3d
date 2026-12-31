@@ -64,6 +64,7 @@ try {
 
   // Il filmato a blocchi di due secondi: il confronto fra un fotogramma e il successivo si fa nella pagina.
   const inquadrature = [], mani = {}, disegnati = [];
+  let secco = null;
   let stato = { fine:false };
   while (!stato.fine) {
     stato = await page.evaluate(([DENTRO]) => {
@@ -73,6 +74,16 @@ try {
         pubblico:scena.getObjectByName('Pubblico 3D — GLB di Ale'), ossa:new Map(), modelli:new Map(), atleti:new Map() });
       const esito = { fine:false, inquadrature:[], mani:[], disegnati:[] };
       const classe = nome => nome.includes('mid') ? 2 : nome.includes('300') ? 1 : 0;
+      // v2.83, riscaldamento a secco: distanze fra le braccia tese (segmenti gomito-mano e spalla-gomito), la testa e i vicini
+      const OSSA_SECCO = ['pelvis','hand_l','hand_r','head','spine_03','upperarm_l','upperarm_r','lowerarm_l','lowerarm_r'];
+      const dove = o => { const e = o.matrixWorld.elements; return [e[12], e[13], e[14]]; };
+      const meno = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], per = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2], fra = (x, a, b) => Math.max(a, Math.min(b, x));
+      const puntoSegmento = (p, a, b) => { const d = meno(b, a), t = fra(per(meno(p, a), d)/per(d, d), 0, 1); return Math.hypot(a[0]+d[0]*t-p[0], a[1]+d[1]*t-p[1], a[2]+d[2]*t-p[2]); };
+      const segmenti = (p1, q1, p2, q2) => { const d1 = meno(q1, p1), d2 = meno(q2, p2), r = meno(p1, p2), a = per(d1, d1), e = per(d2, d2), f = per(d2, r), c = per(d1, r), b = per(d1, d2), den = a*e-b*b;
+        let u = den > 1e-9 ? fra((b*f-c*e)/den, 0, 1) : 0, t = (b*u+f)/e;
+        if (t < 0) { t = 0; u = fra(-c/a, 0, 1); } else if (t > 1) { t = 1; u = fra((b-c)/a, 0, 1); }
+        return Math.hypot(p1[0]+d1[0]*u-p2[0]-d2[0]*t, p1[1]+d1[1]*u-p2[1]-d2[1]*t, p1[2]+d1[2]*u-p2[2]-d2[2]*t); };
+      const secco = (M.secco ??= { vicini:9, braccia:9, testa:9, quadri:0, atleti:0, alta:0 }), sulBordo = [];
       for (let k = 0; k < 60; k++) {
         const disegna = M.n%15 === 7;
         window.avanzaPrepartita(disegna, 1000/30); M.n++;
@@ -120,6 +131,24 @@ try {
           const b = o.pelvis.matrixWorld.elements, riga = [g.name.slice(10), s.secondi, s.fase];
           for (const mano of [o.hand_l, o.hand_r]) { const e = mano.matrixWorld.elements; riga.push(e[12]-b[12], e[13]-b[13], e[14]-b[14]); }
           esito.mani.push(riga);
+          const disegnato = s.fase === 'secco' && o.corpi.find(x => x.visible && x.skeleton);
+          if (disegnato) {
+            g.updateMatrixWorld(true);
+            // le ossa sono quelle dello scheletro del corpo che si vede, non le prime trovate nel gruppo
+            const scheletri = (M.scheletri ??= new Map());
+            let ossa = scheletri.get(disegnato.skeleton);
+            if (!ossa) { ossa = {}; for (const x of disegnato.skeleton.bones) if (OSSA_SECCO.includes(x.name)) ossa[x.name] = x; scheletri.set(disegnato.skeleton, ossa); }
+            if (OSSA_SECCO.every(n => ossa[n])) {
+              const a = {}; for (const n of OSSA_SECCO) a[n] = dove(ossa[n]);
+              a.manoL = a.hand_l; a.manoR = a.hand_r; a.bacino = a.pelvis;
+              a.nome = g.name.slice(10)+' ('+a.pelvis.map(x => x.toFixed(2)).join(', ')+')';
+              a.testa = [a.head[0], a.head[1]+.09, a.head[2]];
+              a.arti = [[a.upperarm_l, a.lowerarm_l], [a.lowerarm_l, a.manoL], [a.upperarm_r, a.lowerarm_r], [a.lowerarm_r, a.manoR]];
+              // lo stesso atleta può avere due corpi (quello da primo piano e quello normale): ne basta uno
+              a.chi = g.name;
+              if (!sulBordo.some(b => b.chi === a.chi)) sulBordo.push(a);
+            }
+          }
           let triangoli = 0; for (const x of o.corpi) if (x.visible && x.geometry.index) triangoli = Math.max(triangoli, x.geometry.index.count/3);
           M.v.set(b[12], b[13]+.4, b[14]).project(camera);
           if (M.v.z < 1 && Math.abs(M.v.x) < 1 && Math.abs(M.v.y) < 1) {
@@ -128,9 +157,25 @@ try {
             else if (!u) M.atleti.set(g, [triangoli, s.secondi, -1]);
           } else M.atleti.delete(g);
         }
+        if (sulBordo.length) {
+          secco.quadri++; secco.atleti = Math.max(secco.atleti, sulBordo.length);
+          for (const a of sulBordo) {
+            for (const [da, al] of a.arti) secco.testa = Math.min(secco.testa, puntoSegmento(a.testa, da, al));
+            secco.braccia = Math.min(secco.braccia, segmenti(...a.arti[1], ...a.arti[3]), segmenti(...a.arti[1], ...a.arti[2]), segmenti(...a.arti[3], ...a.arti[0]));
+            // una mano sopra la testa: chi fa le circonduzioni
+            if (Math.max(a.manoL[1], a.manoR[1]) > a.head[1]+.25) secco.alta++;
+            for (const b of sulBordo) if (b !== a) for (const [da, al] of [a.arti[1], a.arti[3]]) {
+              let d = Math.min(puntoSegmento(b.testa, da, al), segmenti(da, al, b.bacino, b.spine_03));
+              for (const [da2, al2] of b.arti) d = Math.min(d, segmenti(da, al, da2, al2));
+              if (d < secco.vicini) { secco.vicini = d; secco.chi = `${a.nome} e ${b.nome} a ${s.secondi.toFixed(2)} s`; }
+            }
+          }
+        }
       }
+      esito.secco = M.secco;
       return esito;
     }, [DENTRO]);
+    if (stato.secco) secco = stato.secco;
     for (const i of stato.inquadrature) inquadrature.push(i);
     // l'ultima inquadratura del blocco continua nel blocco dopo: i conti stanno nella pagina, qui arriva la copia aggiornata
     if (!stato.inquadrature.length && inquadrature.length) Object.assign(inquadrature.at(-1), await page.evaluate(() => window.__prepartita.conto));
@@ -174,6 +219,14 @@ try {
   assert.ok(passi > 20000, `Mani seguite per ${passi} fotogrammi`);
   assert.deepEqual(salti, [], `${salti.length} salti di una mano in un fotogramma solo`);
 
+  // 4 bis. Riscaldamento a secco (v2.83): esercizi a braccia tese, senza toccare se stessi né i vicini. Misurati sul corpo
+  // disegnato: 65 cm fra le braccia di due vicini, 24 fra le due braccia di chi fa gli slanci, 28 fra un braccio e la testa.
+  assert.ok(secco && secco.quadri >= 120 && secco.atleti >= 8, `Riscaldamento a secco: ${secco?.atleti} atleti seguiti per ${secco?.quadri} fotogrammi`);
+  assert.ok(secco.vicini >= .40, `A secco le braccia di due vicini arrivano a ${(secco.vicini*100).toFixed(0)} cm: ${secco.chi}`);
+  assert.ok(secco.braccia >= .15, `A secco un braccio passa a ${(secco.braccia*100).toFixed(0)} cm dall'altro`);
+  assert.ok(secco.testa >= .20, `A secco un braccio passa a ${(secco.testa*100).toFixed(0)} cm dal centro della testa`);
+  assert.ok(secco.alta >= secco.quadri, `A secco si vedono le circonduzioni: una mano sopra la testa in ${secco.alta} pose su ${secco.quadri} fotogrammi`);
+
   // 5. Limiti dell'iPhone.
   assert.ok(disegnati.length > 100);
   const peggio = campo => disegnati.reduce((a, b) => b[campo] > a[campo] ? b : a);
@@ -184,6 +237,7 @@ try {
     cimaPareteMetri:parete, tifosiCheCambianoInMezzoAlloSchermo:somma('cambi'), tribunaRidottaAMetaInquadratura:somma('forzati'),
     tifosiPerInquadratura:Object.fromEntries(inquadrature.map(i => [i.chiave+'@'+i.da.toFixed(0), i.tifosi.join('-')])),
     cambiDiModelloDeiTifosi:somma('modelli'), ripensamentiDeiTifosi:somma('ripensamenti'), cambiDiDettaglioDegliAtleti:somma('atleti'), ripensamentiDegliAtleti:somma('ripensamentiAtleti'),
+    aSecco:{ atleti:secco.atleti, fotogrammi:secco.quadri, viciniCm:Math.round(secco.vicini*100), bracciaCm:Math.round(secco.braccia*100), testaCm:Math.round(secco.testa*100), maniAlte:secco.alta },
     fotogrammiDelleMani:passi, saltiDelleMani:salti.length, fotogrammiDisegnati:disegnati.length,
     massimoOggetti:peggio('chiamate').chiamate, massimoTriangoli:peggio('triangoli').triangoli }));
 } finally { await browser.close(); await server.httpServer.close(); }
