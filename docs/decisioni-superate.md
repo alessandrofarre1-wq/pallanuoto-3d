@@ -10,6 +10,12 @@
 - `presa-alta` (v1.96, tre partite dalla v2.26): semi 101, 102 e 104 al posto di 21, 8 e 40. Nelle tre partite di prima le prese con mani o piedi oltre 13 m/s erano diventate 6 su 59 (2 su 48 prima della modifica). Su altre sei partite, semi 101-106: 7 su 116 prima, 4 su 112 dopo. In tutto 9 su 164 contro 10 su 171: lo stesso, circa una presa su venti. Il limite della prova (6%) è vicino a quel numero, quindi a ogni rimescolamento delle partite può uscirne; in quattro dei sei casi guardati la mano scatta nel fotogramma della presa mentre il corpo sta già girando per ripartire: succedeva anche prima e resta da correggere.
 - v0.94, `nuoto-coerente`: con la levetta girata all’indietro durante colonnello e schizzo il corpo si rialzava a metà gesto. Ora che il gesto si fa da distesi, la levetta all’indietro frena soltanto finché la palla non è partita.
 
+## v2.76 — Nel prepartita la tribuna si decide per inquadratura
+
+- Fino alla v2.74 i tifosi del filmato si sceglievano a ogni fotogramma secondo i triangoli liberi in quel momento e secondo la grandezza sullo schermo: bastava che un atleta si avvicinasse e alcuni sparivano. Ale: «i tifosi che in un fotogramma ci sono e poi spariscono». Ora si decide una volta per inquadratura guardando avanti fino allo stacco (`FOLLA_PREGARA`), con un ordine dei posti che non dipende dalla camera. Nei primi piani i tifosi sono 57-70 invece di 61-85, fissi. La partita resta com'era.
+- La parete della vasca arrivava a 0,30 m, nello stesso posto del frontale della cimasa (da 0,23 a 0,33): le due superfici lampeggiavano. Ale: «l'acqua vicino al bordo che sfarfalla». Ora la parete finisce a 0,23 (`CIMA_PARETE`), anche in partita.
+- Nel riscaldamento in acqua le braccia dei figuranti seguivano la posa chiesta fotogramma per fotogramma, con un salto a ogni cambio di gesto. Ora passano dalla molla della partita (`lisciaArti`).
+
 ## v2.75 — Le chiamate su passaggio, recupero e tiro
 
 La redazione precedente teneva in rotazione alcune perifrasi sul tiro, sul palo e sul cambio di possesso. Trentuno di quelle letture passano in archivio. Per la diretta e i replay il gioco seleziona le nuove incisioni sul gesto effettivo. Il prepartita di Brescia–Recco racconta il rigore di Ferrero e l’ultimo attacco del Recco.
