@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.75.0",
+  "version": "2.79.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -83,6 +83,7 @@
     "carriera": "node tests/carriera.mjs",
     "convocazioni": "node tests/convocazioni.mjs",
     "mercato": "node tests/mercato.mjs",
+    "notizie": "node tests/notizie-carriera.mjs",
     "carriera-menu": "node tests/carriera-menu.mjs",
     "club-menu": "node tests/club-menu.mjs",
     "impianti-dati": "node tests/impianti-dati.mjs",
