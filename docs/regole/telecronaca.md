@@ -19,6 +19,10 @@ La prova d’ascolto nelle Opzioni usa un estratto della partita registrato nel 
 
 ## Racconto dell’azione in diretta
 
+Due ricezioni successive possono descrivere lo stesso possesso quando chi riceve la prima palla effettua il secondo passaggio. Per accelerare il racconto, la regia controlla anche quale ricezione si è già sentita. Un tiro può completare la sequenza mentre il pallone è ancora dello stesso giocatore. Per chiamare lo scarico della boa deve aver ricevuto la boa in posizione e il tiratore deve trovarsi ancora sul perimetro.
+
+La seconda voce può spiegare lo spazio guadagnato su un cambio di lato o l’uscita dalla pressione. Contano le posizioni alla partenza e alla ricezione. Può riconoscere una seconda presa dalla distanza dello stesso portiere nello stesso tempo, oppure il tiro da fuori già scelto dalla stessa squadra in un’altra superiorità. Una lettura in attesa scade quando il gioco supera l’azione che descrive. Per verificare la resa si registra il mix del browser dal fischio alla sirena con la sonda di regia e l’opzione `--tempo-intero`.
+
 Per una palombella o una beduina si cerca prima una chiamata del gesto. Il nome identifica il tiratore, il ricevitore o il portiere che ha davvero toccato il pallone. Un secondo tiro si lega alla respinta solo finché la stessa squadra raccoglie la palla e conclude nella stessa azione. Sul passaggio alla boa conta il ruolo nella formazione presente in acqua al rilascio. Per annunciare la rimonta servono tutti i gol dal principio della partita e uno svantaggio di almeno due reti dall’ultimo pareggio. Per il sorpasso deve essere cambiata la squadra in vantaggio.
 
 La voce del gol può finire anche se si salta il replay. Il commento sulle immagini si chiude con il replay. Orus può spiegare una parata trattenuta dopo la chiamata del portiere, mentre quel portiere ha ancora il pallone e c’è tempo per ascoltare la lettura. Ogni registrazione aggiunta ha un file locale, i fatti che ne giustificano il testo e l’impronta del file generato.

@@ -210,6 +210,9 @@ export function staleReason(event, current, now, config, { playing = false, anal
       ? release.releaseKey !== latest.releaseKey : release?.revision !== latest?.revision;
     if (current.ball.state !== 'flight' || current.ball.kind !== 'shot' || changed) return 'stale-shot';
   }
+  if (analysis && event.type === 'pass' && event.facts?.some(f => f.startsWith('tactics.'))
+      && (current.phase !== 'live' || current.state !== 'play' || current.ball?.freeThrow
+        || current.ball?.state === 'flight' && current.ball.kind === 'shot')) return 'analysis-window-closed';
   if (analysis && before.phase === 'live' && (event.type === 'save' || event.type === 'pass' && event.facts?.includes('pass.returnedToKeeper'))
       && !keeperAnalysisWindow(event, current)) {
     return 'analysis-window-closed';

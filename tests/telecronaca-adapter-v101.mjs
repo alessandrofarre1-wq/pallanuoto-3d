@@ -404,6 +404,90 @@ function passa(f,da,a,revisione){
   emettiSegnale('pass_released',{shooter:snapshotPlayer(da),revision:revisione});ricevi(f,a,revisione);
   return f.events.at(-1);
 }
+
+// Gli scambi vengono dai segnali del lancio e della presa, con le stesse
+// revisioni usate dalla fisica. Il tiro e il suo esito mantengono lo sviluppo.
+function azioneATre(f, squadra = 0) {
+  const t = f.teams[squadra], verso = squadra === 0 ? 1 : -1;
+  t.dir = verso; f.teams[1 - squadra].dir = -verso;
+  f.game.state = 'play'; f.game.possTeam = t; f.campo.halfLength = 12.5; f.campo.halfWidth = 9;
+  const [portiere, esterno, boa] = t.players;
+  const ala = { ...esterno, uid: 'riserva', scheda: { id: 'laterale' } };
+  t.players.push(ala); f.campo.centroInCampo = team => team.players[2];
+  return { portiere, esterno, boa, ala, verso };
+}
+for (const squadra of [0,1]) {
+  check('sequenza arretrata, cambio lato, boa e scarico su entrambe le porte ' + squadra, f => {
+    const {esterno, boa, ala, verso} = azioneATre(f, squadra);
+    Object.assign(boa, {x: 10 * verso, z: 0}); Object.assign(esterno, {x: 6 * verso, z: -6});
+    Object.assign(ala, {x: 5 * verso, z: 6});
+    const p1 = passa(f, boa, esterno, 11), p2 = passa(f, esterno, ala, 12);
+    assert(!p1.previousPassChainId);
+    assert.equal(p2.previousPassChainId, p1.chainId);
+    for(const fatto of ['pass.chainBackThenSwitch', 'pass.chainThreePlayers']) assert(p2.facts.includes(fatto));
+    const p3 = passa(f, ala, boa, 13);
+    for(const fatto of ['pass.chainSwitchThenCenter','pass.chainWingThenInside']) assert(p3.facts.includes(fatto));
+    const p4 = passa(f, boa, esterno, 14);
+    assert(p4.facts.includes('pass.chainCenterThenOut'));
+    f.game.time += .5; f.shot(esterno);
+    assert(f.events.at(-1).facts.includes('shot.afterCenterThenOut'));
+    assert(f.events.at(-1).facts.includes('shot.afterThreePlayers'));
+    assert(!f.events.at(-1).facts.includes('shot.afterBackThenSwitch'), 'il passaggio arretrato appartiene a un altro scambio');
+  });
+}
+check('rilancio seguito da guadagno di profondità e tiro del vero ricevitore', f => {
+  const {portiere,esterno,ala} = azioneATre(f);
+  portiere.x = -11; esterno.x = -4; ala.x = 2;
+  passa(f, portiere, esterno, 101);
+  assert(passa(f, esterno, ala, 102).facts.includes('pass.chainKeeperThenAdvance'));
+  f.shot(ala); assert(f.events.at(-1).facts.includes('shot.afterKeeperThenAdvance'));
+});
+check('il tiro sulla sponda deve partire ancora dal perimetro', f => {
+  const {esterno,boa,ala} = azioneATre(f);
+  Object.assign(boa, {x: 10, z: 0}); Object.assign(esterno, {x: 5, z: -6}); Object.assign(ala,{x:6.4,z:0});
+  passa(f,esterno,boa,1);const p=passa(f,boa,ala,2);assert(p.facts.includes('pass.chainCenterThenOut'));
+  ala.x=6.9;f.shot(ala);assert.equal(f.events.at(-1).previousPassChainId,p.chainId);
+  assert(!f.events.at(-1).facts.includes('shot.afterCenterThenOut'));
+});
+check('il secondo passaggio avanti da solo non certifica la risalita dal portiere', f => {
+  const {portiere,esterno,ala} = azioneATre(f);
+  portiere.x=-4; esterno.x=-10; ala.x=-6;
+  passa(f,portiere,esterno,1); const p=passa(f,esterno,ala,2);
+  assert(p.facts.includes('pass.gainsDepth'));assert(!p.facts.includes('pass.chainKeeperThenAdvance'));
+  f.shot(ala);assert(!f.events.at(-1).facts.includes('shot.afterKeeperThenAdvance'));
+});
+check('il ritorno al primo lato può essere un uno-due e non coinvolgere un terzo uomo', f => {
+  const {esterno,ala} = azioneATre(f);
+  esterno.z = -5; ala.z = 5; passa(f, esterno, ala, 1);
+  const ritorno = passa(f, ala, esterno, 2);
+  assert(ritorno.facts.includes('pass.chainSwitchThenReturn'));
+  assert(!ritorno.facts.includes('pass.chainThreePlayers'));
+  f.shot(esterno);assert(!f.events.at(-1).facts.includes('shot.afterThreePlayers'));
+});
+check('sul tiro immediato rimane il cambio di lato dopo lo scarico dietro', f => {
+  const {esterno,boa,ala} = azioneATre(f);
+  Object.assign(boa,{x:10,z:0}); Object.assign(esterno,{x:4,z:-5}); Object.assign(ala,{x:5,z:5});
+  passa(f,boa,esterno,21);passa(f,esterno,ala,22);f.shot(ala);
+  assert(f.events.at(-1).facts.includes('shot.afterBackThenSwitch'));
+});
+for (const interruzione of ['fallo','tempo','attesa','presa avversaria','tiro','sostituzione','tiro libero','rilascio fuori gioco','ricezione estranea']) {
+  check('lo scambio non attraversa ' + interruzione, f => {
+    const {portiere,esterno,ala} = azioneATre(f);
+    if(interruzione==='rilascio fuori gioco')f.game.state='stop';
+    passa(f,portiere,esterno,1); f.game.state='play';
+    if(interruzione==='fallo')f.native('fallo','Fallo semplice',esterno);
+    if(interruzione==='tempo')f.game.period++;
+    if(interruzione==='attesa')f.game.time+=6.1;
+    if(interruzione==='presa avversaria'){ricevi(f,f.teams[1].players[1]);ricevi(f,esterno);}
+    if(interruzione==='tiro'){f.shot(esterno);ricevi(f,esterno);}
+    if(interruzione==='sostituzione')esterno.scheda.id='panchina';
+    if(interruzione==='tiro libero'){esterno.freeThrow=true;f.adapter.poll();esterno.freeThrow=false;}
+    if(interruzione==='ricezione estranea')ricevi(f,esterno,999);
+    const p = passa(f,esterno,ala,2);
+    assert(!p.facts.some(fatto => fatto.startsWith('pass.chain')));
+    assert(!p.previousPassChainId);
+  });
+}
 const ritorno='pass.directReturnToSender',rilancio='pass.goalkeeperOutlet';
 check('il portiere apre dalla sua metà e il compagno gli restituisce direttamente la palla',f=>{
   const [gk,a,b]=f.teams[0].players,portiereAvversario=f.teams[1].players[0];
@@ -590,6 +674,121 @@ check('le due azioni conservano una frase registrata con il suo testo e le sue g
   assert.equal(resolvePhrase(rete,{...gol,facts:[]}).ok,false);
 });
 assert.deepEqual([...daRiscontrare].map(frase=>frase.id),[],'ogni incisione deve avere almeno un evento reale compatibile nei casi coperti');
+function formazioniTattiche(f,squadra=0) {
+  f.campo.halfLength=12.5;f.campo.halfWidth=10;f.campo.centroInCampo=t=>t.players[2];
+  for(const [i,t] of f.teams.entries()){
+    t.dir=i?-1:1;
+    while(t.players.length<7){
+      const n=t.players.length;
+      t.players.push({...t.players[1],uid:'corpo'+i+n,scheda:{id:'atleta'+n}});
+    }
+    for (const p of t.players) Object.assign(p,{x:0,z:9});
+  }
+  f.game.state='play';f.game.possTeam=f.teams[squadra];f.adapter.poll();
+  return f.teams[squadra];
+}
+
+for (const squadra of [0,1]) {
+  check('il tecnico legge pressione, lato libero e terzo uomo alla presa · squadra '+squadra,f=>{
+    const t=formazioniTattiche(f,squadra), dif=f.teams[1-squadra], [,a,b,c]=t.players;
+    Object.assign(a,{x:t.dir*4,z:-7});Object.assign(b,{x:t.dir*3,z:7});Object.assign(c,{x:t.dir*5,z:0});
+    Object.assign(dif.players[1],{x:a.x,z:a.z+.5});
+    const prima=passa(f,a,b,1201).facts;
+    assert(prima.includes('tactics.pressureToSpace')&&prima.includes('tactics.switchToSpace'));
+    assert(!prima.includes('tactics.thirdManFree'));
+    const seconda=passa(f,b,c,1202).facts;
+    assert(seconda.includes('tactics.thirdManFree'));
+    assert(!seconda.includes('tactics.pressureToSpace'));
+    const ritorno=passa(f,c,b,1203).facts;
+    assert(!ritorno.includes('tactics.thirdManFree'),'A→B→A non libera un terzo uomo');
+  });
+}
+for(const difetto of ['rose incomplete','difensore ignoto','ricevente marcato','passatore senza pressione',
+    'passatore nella propria metà','ricezione tardiva','possesso avversario','tempo diverso','segnatura']){
+  check('nessuna lettura tattica senza fotografie coerenti · '+difetto,f=>{
+    const att=formazioniTattiche(f), dif=f.teams[1], [,da,a]=att.players;
+    Object.assign(da,{x:4,z:-6});Object.assign(a,{x:5,z:7});Object.assign(dif.players[1],{x:da.x,z:da.z});
+    if(difetto==='rose incomplete')dif.players.pop();
+    if(difetto==='difensore ignoto')dif.players[2].x=NaN;
+    if(difetto==='ricevente marcato')Object.assign(dif.players[2],{x:a.x,z:a.z});
+    if(difetto==='passatore senza pressione')dif.players[1].z=0;
+    if(difetto==='passatore nella propria metà')da.x=-2;
+    emettiSegnale('pass_released',{shooter:snapshotPlayer(da),revision:61});
+    if(difetto==='ricezione tardiva')f.game.time+=3.1;
+    if(difetto==='possesso avversario'){f.game.possTeam=dif;f.adapter.poll();}
+    if(difetto==='tempo diverso')f.game.period++;
+    if(difetto==='segnatura')dif.score++;
+    ricevi(f,a,61);
+    const fatti=f.events.at(-1)?.facts||[];
+    assert.equal(fatti.includes('tactics.pressureToSpace'),false);
+    assert.equal(fatti.includes('tactics.switchToSpace'),difetto==='passatore senza pressione');
+  });
+}
+
+check('due occasioni di sei contro cinque da fuori richiedono parità intermedia, referto e stessa squadra',f=>{
+  const att=formazioniTattiche(f),dif=f.teams[1],[,chi]=att.players;
+  chi.x=3;dif.players[6].excluded=true;
+  const riga={superiorita:1};f.campo.stat={squadre:[riga,{}]};
+  const tiro=(tipo='superiorita',autore=chi)=>{
+    f.game.possTeam=autore.team;f.ball.tipoTiro=tipo;
+    f.shot(autore);return f.events.at(-1).facts.includes('tactics.repeatExtraManOutside');
+  };
+  assert.equal(tiro(),false);assert.equal(tiro(),false);
+  riga.superiorita=2;assert.equal(tiro(),false,'un altro tentativo nel referto non basta');
+  dif.players[6].excluded=false;f.adapter.poll();
+  dif.players[6].excluded=true;riga.superiorita=1;assert.equal(tiro(),false);
+  riga.superiorita=2;
+  for (const esclusa of [att.players[5],dif.players[0]]) {
+    esclusa.excluded=true;assert.equal(tiro(),false);esclusa.excluded=false;
+  }
+  assert.equal(tiro('perimetro'),false);
+  chi.x=10;assert.equal(tiro(),false);chi.x=3;
+  const riserva=dif.players.pop();assert.equal(tiro(),false);dif.players.push(riserva);
+  assert.equal(tiro(),true);
+  att.score++;f.native('gol','Gol',chi);
+  assert(f.events.at(-1).facts.includes('tactics.repeatExtraManOutside'));
+  f.game.period++;assert.equal(tiro(),false,'nessun confronto al nuovo tempo');
+});
+check('il tecnico distingue una nuova presa da fuori da respinta, duplicato, sostituto e cambio tempo',f=>{
+  const t=formazioniTattiche(f), [,chi]=t.players, portiere=f.teams[1].players[0];chi.x=4;
+  const presa=()=>{
+    f.game.possTeam=t;f.shot(chi);Object.assign(f.ball,{state:'held',holder:portiere});
+    f.native('parata','Parata!',portiere,undefined,'presa',{esitoConfermato:true});
+    return f.events.at(-1).facts.includes('tactics.repeatHeldOutside');
+  };
+  assert.equal(presa(),false);
+  f.native('parata','Parata!',portiere,undefined,'presa',{esitoConfermato:true});
+  assert(!f.events.at(-1).facts.includes('tactics.repeatHeldOutside'),'stessa revisione');
+  f.game.possTeam=t;f.shot(chi);Object.assign(f.ball,{state:'held',holder:portiere});
+  f.native('parata','Parata!',portiere,undefined,'respinta',{esitoConfermato:true});
+  assert(!f.events.at(-1).facts.includes('tactics.repeatHeldOutside'));
+  assert.equal(presa(),true);
+  chi.x=10;assert.equal(presa(),false);chi.x=4;
+  portiere.scheda={id:'subentrato'};assert.equal(presa(),false);
+  f.game.period++;assert.equal(presa(),false);
+  f.generation=2;assert.equal(presa(),false);
+});
+check('servizio alla boa, scarico e conclusione immediata restano insieme sul gol',f=>{
+  const t=formazioniTattiche(f), [,da,boa,ala]=t.players;
+  Object.assign(da,{x:4,z:-6});Object.assign(boa,{x:11,z:0});Object.assign(ala,{x:5,z:5});
+  passa(f,da,boa,301);passa(f,boa,ala,302);f.shot(ala);
+  t.score++;f.native('gol','Gol',ala);
+  assert(f.events.at(-1).facts.includes('tactics.finishAfterCenterOut'));
+  passa(f,da,boa,303);passa(f,boa,ala,304);f.shot(ala);
+  const gk=f.teams[1].players[0];Object.assign(f.ball,{state:'held',holder:gk});
+  f.native('parata','Parata!',gk,undefined,'presa',{esitoConfermato:true});
+  assert(f.events.at(-1).facts.includes('tactics.finishAfterCenterOut')&&f.events.at(-1).facts.includes('save.heldConfirmed'));
+  f.game.possTeam=t;passa(f,da,boa,305);passa(f,boa,ala,306);
+  ala.x=8;f.shot(ala);
+  assert(!f.events.at(-1).facts.includes('tactics.finishAfterCenterOut'),'il tiro effettivo è dentro i sei');
+  ala.x=5;
+  for(const pausa of [true,false]){
+    passa(f,da,boa,310);passa(f,boa,ala,311);
+    if(pausa){f.game.time+=3;}else{f.native('fallo','Fallo semplice',ala);}
+    f.shot(ala);assert(!f.events.at(-1).facts.includes('tactics.finishAfterCenterOut'));
+  }
+});
+
 console.log(`PASS tutte le ${incisioni.length} incisioni hanno un evento verificato nell’adapter`);
 const off=ascoltaSegnali(()=>{throw new Error('test');});
 assert.doesNotThrow(()=>emettiSegnale('test',{}));off();assert.equal(haOsservatori(),false);

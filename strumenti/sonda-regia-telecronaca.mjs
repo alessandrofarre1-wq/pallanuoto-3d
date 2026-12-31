@@ -12,6 +12,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const option = (name, fallback) => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const seconds = Number(option('secondi', '120'));
 assert.ok(Number.isFinite(seconds) && seconds >= 15 && seconds <= 180, 'Durata consentita: 15–180 s reali');
+// Con --tempo-intero il limite è la sirena del gioco e la coda della voce.
+const wholePeriod = process.argv.includes('--tempo-intero');
 const label = option('etichetta', 'regia-live');
 const seed = Number(option('seme', '41'));
 const fromCold = process.argv.includes('--archivio-freddo');
@@ -106,7 +108,8 @@ try {
         const start = source.start, stop = source.stop;
         let record;
         source.start = function (...startArgs) {
-          const current = window.__pallanuoto?.telecronaca?.getDebug().engine?.active;
+          const H = window.__pallanuoto;
+          const current = H?.telecronaca?.getDebug().engine?.active;
           const possibili = voci.get(source.buffer);
           if (possibili) {
             const parte = (current?.parts || (current ? [current] : [])).find(p => possibili.some(c => c.text === p.text && c.speaker === p.speaker));
@@ -115,7 +118,7 @@ try {
               return start.apply(this, startArgs);
             }
             const clip = possibili.find(c => c.text === parte.text && c.speaker === parte.speaker);
-            record = { sequence: audioEvents.length, phraseId: parte.phraseId, clipId: clip.id, eventId: current.eventId,
+            record = { sequence: audioEvents.length, clock: H.game.clock, period: H.game.period, score: H.teams.map(t => t.score), phraseId: parte.phraseId, clipId: clip.id, eventId: current.eventId,
               speaker: parte.speaker, text: parte.text, kind: parte.kind ?? null,
               chainId: current.chainId, eventType: current.sourceEvent?.type,
               subjectId: parte.subjectId ?? null, sourceEventTime: current.sourceEvent?.time,
@@ -141,7 +144,8 @@ try {
     if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
     window.__liveCapture = {
       captures, audioEvents, vociSenzaBattuta,
-      start() { for (const c of captures.values()) if (c.recorder.state === 'inactive') { c.started = performance.now(); c.recorder.start(1000); } },
+      audioTime() { return captures.keys().next().value?.currentTime ?? null; },
+      start() { for (const c of captures.values()) if (c.recorder.state === 'inactive') { c.started = performance.now(); c.audioStartedAt = c.ctx.currentTime; c.recorder.start(1000); } },
       async stop() {
         const files = [];
         for (const c of captures.values()) {
@@ -150,7 +154,7 @@ try {
           c.recorder.stop(); await end;
           const blob = new Blob(c.chunks, { type: c.recorder.mimeType });
           const data = await new Promise(resolve => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(blob); });
-          files.push({ startedAt: c.started, endedAt: performance.now(), mimeType: c.recorder.mimeType, bytes: blob.size, data });
+          files.push({ startedAt: c.started, audioStartedAt: c.audioStartedAt, endedAt: performance.now(), mimeType: c.recorder.mimeType, bytes: blob.size, data });
         }
         return files;
       },
@@ -185,7 +189,7 @@ try {
       throw new Error(`Archivio vocale incompleto: ${archivio.availableClips}/${previsti} richiesti per la partita`);
     }
   }
-  const initial = await page.evaluate(({ noDrawing, noGpu }) => {
+  const initial = await page.evaluate(({ noDrawing, noGpu, wholePeriod }) => {
     const H = window.__pallanuoto;
     if (noGpu) H.renderer.render = () => {};
     H.senzaDisegno = noDrawing;
@@ -198,30 +202,56 @@ try {
         const key = JSON.stringify(entry);
         if (!logIds.has(key)) { logIds.add(key); trace.logs.push(entry); }
       }
-      if (d.engine?.context) trace.contexts.push({ observedAt: now, context: d.engine.context });
+      if (d.engine?.context) trace.contexts.push({ observedAt: now, clock: H.game.clock, period: H.game.period, audioTime: window.__liveCapture.audioTime(), context: d.engine.context });
       const key = JSON.stringify([H.game.state, H.game.period, H.teams.map(t => t.score), H.replay.osservaReplay()]);
       if (key !== stateKey) { stateKey = key; trace.stateChanges.push({ observedAt: now, state: H.game.state, period: H.game.period,
         gameTime: H.game.time, score: H.teams.map(t => t.score), replay: H.replay.osservaReplay() }); }
     }
-    H.cronaca.ascoltatori.push((type, title, payload) => trace.native.push({ observedAt: performance.now(), type,
-      title: payload?.titolo ?? title, player: payload?.p?.name ?? null, team: payload?.squadra?.idx ?? null,
-      score: H.teams.map(t => t.score) }));
+    H.cronaca.ascoltatori.push((type, title, payload) => {
+      if (wholePeriod && H.game.period === 1 && type === 'conto') window.__liveCapture.start();
+      trace.native.push({ observedAt: performance.now(), type, clock: H.game.clock, period: H.game.period,
+        audioTime: window.__liveCapture.audioTime(), title: payload?.titolo ?? title,
+        player: payload?.p?.name ?? null, team: payload?.squadra?.idx ?? null, score: H.teams.map(t => t.score) });
+    });
     window.__liveTrace = trace; window.__liveTraceSample = sample; window.__liveTraceTimer = setInterval(sample, 200);
-    window.__liveCapture.start(); window.__liveResetSeed(); document.getElementById('goBtn').click();
+    if (!wholePeriod) window.__liveCapture.start();
+    window.__liveResetSeed(); document.getElementById('goBtn').click();
     sample();
     return { traceStartedAt: trace.startedAt, audio: H.telecronaca.getDebug().audio, bodyCount: H.allPlayers.length,
       drawingDisabled: noDrawing, gpuDisabled: noGpu, replayArchiveForced: H.replay.forzaRegistrazione, bodiesDisabled: H.senzaCorpi };
-  }, { noDrawing: withoutDrawing, noGpu: withoutGpu });
+  }, { noDrawing: withoutDrawing, noGpu: withoutGpu, wholePeriod });
   console.log('Registrazione avviata.');
   const startedWall = Date.now();
-  while (Date.now() - startedWall < seconds * 1000) {
-    await new Promise(resolve => setTimeout(resolve, Math.min(10000, seconds * 1000 - (Date.now() - startedWall))));
-    const progress = await page.evaluate(() => ({ state: window.__pallanuoto.game.state,
-      gameTime: window.__pallanuoto.game.time, period: window.__pallanuoto.game.period,
-      score: window.__pallanuoto.teams.map(t => t.score), voices: window.__liveCapture.audioEvents.length }));
-    console.log(JSON.stringify({ wallSeconds: Math.round((Date.now() - startedWall) / 1000), ...progress }));
+  if (wholePeriod) {
+    // Solo osservazione: la sirena e l'eventuale ultima frase sono quelle del gioco.
+    let nextLog = 0;
+    for (;;) {
+      const progress = await page.evaluate(() => {
+        const H = window.__pallanuoto, live = window.__liveCapture;
+        const horn = window.__liveTrace.native.find(e => e.period === 1 && e.type === 'fine');
+        return { clock: H.game.clock, period: H.game.period, state: H.game.state, score: H.teams.map(t => t.score),
+          voices: live.audioEvents.length, done: !!horn && performance.now() > horn.observedAt + 2200
+            && !H.telecronaca.getDebug().engine?.active
+            && live.audioEvents.every(c => c.endedAt != null) };
+      });
+      if (Date.now() >= nextLog || progress.done) {
+        console.log(JSON.stringify({ wallSeconds: (Date.now() - startedWall) / 1000, ...progress }));
+        nextLog = Date.now() + 20000;
+      }
+      if (progress.done) break;
+      if (Date.now() - startedWall > 20 * 60 * 1000) throw new Error('Sirena o fine della battuta assenti dopo 20 minuti');
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+  } else {
+    while (Date.now() - startedWall < seconds * 1000) {
+      await new Promise(resolve => setTimeout(resolve, Math.min(10000, seconds * 1000 - (Date.now() - startedWall))));
+      const progress = await page.evaluate(() => ({ state: window.__pallanuoto.game.state,
+        gameTime: window.__pallanuoto.game.time, period: window.__pallanuoto.game.period,
+        score: window.__pallanuoto.teams.map(t => t.score), voices: window.__liveCapture.audioEvents.length }));
+      console.log(JSON.stringify({ wallSeconds: Math.round((Date.now() - startedWall) / 1000), ...progress }));
+    }
   }
-  const output = await page.evaluate(async () => {
+  const output = JSON.parse(await page.evaluate(async () => {
     clearInterval(window.__liveTraceTimer); window.__liveTraceSample();
     const H = window.__pallanuoto, endedAt = performance.now();
     const audioFiles = await window.__liveCapture.stop();
@@ -229,8 +259,8 @@ try {
       score: H.teams.map(t => t.score), bodyCount: H.allPlayers.length,
       gpu: { calls: H.renderer.info.render.calls, triangles: H.renderer.info.render.triangles },
       debug: H.telecronaca.getDebug() };
-    return { trace: window.__liveTrace, audioEvents: window.__liveCapture.audioEvents, vociSenzaBattuta: window.__liveCapture.vociSenzaBattuta, audioFiles, endedAt, final };
-  });
+    return JSON.stringify({ trace: window.__liveTrace, audioEvents: window.__liveCapture.audioEvents, vociSenzaBattuta: window.__liveCapture.vociSenzaBattuta, audioFiles, endedAt, final });
+  }));
   const audioFiles = [];
   for (let i = 0; i < output.audioFiles.length; i++) {
     const file = output.audioFiles[i], filePath = save.replace(/\.json$/, `-mix-${i + 1}.webm`);
@@ -248,7 +278,7 @@ try {
       cut: playedSeconds != null && playedSeconds + .08 < duration, stopReason: stopLog?.reason ?? null,
       onsetLatencyMs: Number.isFinite(clip.sourceEventTime) ? clip.startedAt - clip.sourceEventTime : null };
   });
-  const summary = { label, squadre, partenza: fromCold ? 'durante il caricamento' : 'archivio completo', capturedWallSeconds: (output.endedAt - initial.traceStartedAt) / 1000,
+  const summary = { label, squadre, tempoIntero: wholePeriod, partenza: fromCold ? 'durante il caricamento' : 'archivio completo', capturedWallSeconds: (output.endedAt - initial.traceStartedAt) / 1000,
     realTime: true, realAudioContext: true, nativeRafPreserved: true, drawingDisabled: withoutDrawing,
     gpuDisabled: withoutGpu, qualitaGrafica: withoutGpu ? 'fluida' : 'automatica', source: 'existing dist, no build by this probe',
     gameSeconds: output.final.gameTime, score: output.final.score, spoken: clips.length,

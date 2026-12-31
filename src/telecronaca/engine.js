@@ -1,3 +1,4 @@
+import { ritmoDelloScambio } from './filo-azione.js';
 import { EVENTO_PRESTAZIONE } from './prestazioni.js';
 import { aspettiGiaRaccontati } from './dialogo.js';
 import { createMemory } from './memoria.js';
@@ -15,6 +16,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   const catalog = immutableSnapshot(phrases);
   const analisiDopoGol = catalog.filter(p => p.speaker === 'analyst' && isGoalEvent({ type: p.event })
     && p.editorialKind === 'analysis' && p.requiredFacts?.includes('goal.confirmed') && p.requiredFacts.length > 1);
+  const lettureTattiche = catalog.filter(p => p.speaker === 'analyst' && p.editorialKind === 'analysis'
+    && p.requiredFacts?.some(f => f.startsWith('tactics.')));
   const compose = output?.supportsCompositions ? creaCompositore(catalog) : null;
   const haTabellone = catalog.some(p => p.semanticGroup === 'gol:tabellone');
   const byId = new Map(catalog.map(p => [p.id, p]));
@@ -300,7 +303,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // Il limite di famiglia non deve togliere la chiamata a un nuovo gol.
         // I vincoli della singola frase, i fatti e le identità restano intatti.
         const critical = isGoalEvent(event) || ['match_end', 'match_end_draw', 'shootout_win'].includes(event.type);
-        const ritmo = regiaDelMomento(settings, context);      // v1.68: più serrata nel finale punto a punto
+        const ritmoBase = regiaDelMomento(settings, context);
+        const ritmo = event.previousPassChainId && !analysis
+          ? ritmoDelloScambio(event, memory.getHistory().at(-1), ritmoBase) : ritmoBase;
         const selectionSettings = !analysis && critical && settings.protectCriticalEvents
           ? { ...ritmo, familyCooldownMs: 0 } : event.highlight ? { ...settings, familyCooldownMs: 0, nameCooldownMs: 7000 } : ritmo;
         // La chiamata del fatto appartiene sempre ad A. B può solo rispondere
@@ -347,7 +352,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             && (alCentro || sanzioneInAcqua || event.alternativeTypes.concat(event.type).includes('shot'))) {
           const storia = memory.getHistory();
           const ready = pool.filter(phrase => {
-            if (alCentro && !phrase.requiredFacts?.includes('pass.centerReception')) return false;
+            if (alCentro && !phrase.requiredFacts?.some(f => f === 'pass.centerReception' || f === 'pass.chainSwitchThenCenter')) return false;
             // Una coda di 600 ms già decodificata non è un annuncio del tiro.
             // Se è l’unica clip breve, la vera apertura va comunque cercata.
             const resolved = eligiblePhrase(phrase, event, memory, time, selectionSettings, storia);
@@ -381,7 +386,11 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           // Il fischio non interrompe la voce. Finita l’incisione, un respiro
           // breve basta finché la stessa persona deve ancora battere.
           const tiroLibero = settings.naturalEditorial && !analysis && attendeLoStessoTiroLibero(event, context);
-          const cadence = settings.naturalEditorial && !analysis && isUrgentEvent(event)
+          const rispostaTattica = analysis && event.facts.some(f => f.startsWith('tactics.'))
+            && selected.phrase.requiredFacts?.some(f => f.startsWith('tactics.'));
+          const cadence = rispostaTattica && settings.naturalEditorial && ritmo.analystGapMs <= 1500
+            ? { ...ritmo, analystGapMs: Math.min(ritmo.analystGapMs, 480) }
+            : settings.naturalEditorial && !analysis && isUrgentEvent(event)
             ? ritmo : { ...ritmo, urgentGapMs: undefined, minGapMs: tiroLibero ? Math.min(ritmo.minGapMs, 250) : ritmo.minGapMs };
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), cadence, analysis ? 0 : event.priority, lastFinishedAt);
           if (wait) {
@@ -489,10 +498,15 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           const followChance = ratio >= 1 ? 1 : ratio / (1 - ratio);
           const afterGoal = settings.preferReplayAnalysis && isGoalEvent(event);
           const replies = afterGoal ? analisiDopoGol : catalog;
+          // Una lettura concreta che completa la chiamata merita la risposta
+          // finché c'è spazio per B nella frequenza scelta dall'ascoltatore.
+          const rispondi = settings.naturalEditorial && ratio > 0 && stats.analyst < (stats.total + 1) * ratio
+            && event.facts.some(f => f.startsWith('tactics.'))
+            && lettureTattiche.some(p => types.has(p.event) && resolvePhrase(p, event).ok);
           if (!item.analysis && !event.highlight && utterance.speaker === 'play_by_play'
               && replies.some(phrase => phrase.speaker === 'analyst' && types.has(phrase.event)
                 && (!afterGoal || resolvePhrase(phrase, event).ok))
-              && memory.random() < followChance) {
+              && (rispondi || memory.random() < followChance)) {
             const followEvent = event.type === 'pass' || keeperAnalysisWindow(event, context)
               ? immutableSnapshot({ ...event, commentaryAnalysis: true, ttl: 6500, expiresAt: event.time + 6500 }) : event;
             queue.push({ event: followEvent, analysis: true, afterGoal });
@@ -571,7 +585,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     queue = queue.filter(item => item.event.type !== EVENTO_STORICO
       || storiaInRegia(item.event) && passaggioOrdinario(prepared) && finestraStoricaValida(item.event, context));
     if(prepared.type===EVENTO_PRESTAZIONE)queue=queue.filter(item=>item.event.type!==EVENTO_PRESTAZIONE);
-    if (prepared.type === 'pass') queue = queue.filter(item => item.analysis || item.event.type !== 'pass');
+    if (prepared.type === 'pass') queue = queue.filter(item => item.event.type !== 'pass'
+      || item.analysis && !item.event.facts.some(f => f.startsWith('tactics.')));
     if (!isGoalEvent(prepared) && prepared.priority >= 75 && active?.speaker === 'analyst' && prepared.priority > active.priority) {
       yieldVoice('priority-interrupt', precedence(prepared));
     }

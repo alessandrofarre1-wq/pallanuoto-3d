@@ -1,3 +1,5 @@
+import { SVILUPPI_PASSAGGIO, SVILUPPI_TIRO } from './filo-azione.js';
+
 // Classificazione editoriale, non osservazione del gioco: usa solo i metadati
 // della frase. Non legge il testo e non aggiunge fatti alle sue guardie.
 const ALIASES = Object.freeze({
@@ -52,11 +54,12 @@ export function descriveRitornoORilancio(phrase) {
 }
 // Queste letture riguardano eventi ricorrenti. La loro specificità non
 // giustifica quattro identiche enunciazioni mentre altre letture sono inedite.
-const fattiRicorrenti = new Set([...ritorniERilanci, 'pass.gainsDepth', 'pass.goesBack', 'pass.diagonal',
+const fattiRicorrenti = new Set([...ritorniERilanci, ...SVILUPPI_PASSAGGIO, 'pass.gainsDepth', 'pass.goesBack', 'pass.diagonal',
   'pass.receiverDoubleMarked', 'pass.receiverCloselyMarked', 'pass.receiverInSpace', 'pass.shortConfirmed',
   'pass.attackingHalf', 'pass.defensiveHalf', 'pass.attackingExtraMan', 'pass.doubleCenter']);
 export const letturaDiPassaggioRicorrente = p => p.event === 'pass' && p.requiredFacts?.some(f => fattiRicorrenti.has(f));
 const MEANINGFUL_PASS_FACTS = new Set([
+  ...SVILUPPI_PASSAGGIO,
   'pass.centerReception', 'pass.returnedOutside', 'pass.longConfirmed', 'pass.crossedWidth', ...ritorniERilanci,
   'pass.receiverDoubleMarked', 'pass.receiverCloselyMarked', 'pass.receiverInSpace', 'pass.returnedToKeeper',
   'pass.attackingExtraMan', 'pass.shortHanded', 'pass.doubleCenter', 'pass.fiveAgainstFive',
@@ -80,9 +83,10 @@ const gestoDistintivo = new Set(['shot.firstTimeAtRelease', 'shot.gesture.tapin'
 export function prioritaRaccontoTiro(phrase) {
   if (!['shot', 'shot_beduina', 'shot_lob'].includes(phrase.event) || phrase.speaker !== 'play_by_play') return 0;
   const facts = phrase.requiredFacts || [];
+  if (facts.some(f => SVILUPPI_TIRO.includes(f) && f !== 'shot.afterThreePlayers')) return 4;
   if (facts.some(f => sviluppoTiro.has(f))) return 3;
   if (facts.some(f => gestoDistintivo.has(f))) return 2;
-  return facts.includes('shot.attackingNumericalAdvantage') ? 1 : 0;
+  return facts.includes('shot.attackingNumericalAdvantage') || facts.includes('shot.afterThreePlayers') ? 1 : 0;
 }
 
 // Sotto il secondo si sente il gesto anche quando la palla impiega appena
@@ -162,6 +166,14 @@ function technicalTopic(facts, prefix) {
 
 export function topicForPhrase(phrase) {
   if (!phrase || phrase.kind === 'player_name') return null;
+  if (phrase.event === 'pass' && phrase.speaker === 'play_by_play') {
+    const scambio = phrase.requiredFacts?.find(f => SVILUPPI_PASSAGGIO.includes(f));
+    if (scambio) return 'pass:scambio:' + scambio.slice('pass.chain'.length).toLowerCase();
+  }
+  if (phrase.event === 'shot' && phrase.speaker === 'play_by_play') {
+    const scambio = phrase.requiredFacts?.find(f => SVILUPPI_TIRO.includes(f));
+    if (scambio) return 'shot:scambio:' + scambio.slice('shot.after'.length).toLowerCase();
+  }
   const explicit = normalizedGroup(phrase.semanticGroup);
   if (explicit) return explicit;
   const event = phrase.event;
@@ -219,4 +231,22 @@ export function preferFreshTopics(candidates, history, now, config) {
   if (fresh.length) return fresh.map(item => item.candidate);
   const oldest = Math.min(...ranked.map(item => item.last));
   return ranked.filter(item => item.last === oldest).map(item => item.candidate);
+}
+
+// Il generico giro fra tre calottine capita quasi in ogni possesso. Lascia
+// spazio ai cognomi e alle letture della singola ricezione dopo averlo detto.
+export function lettureDiScambio(candidati, storia, ora) {
+  const chiave = c => topicForPhrase(c.phrase);
+  const recenti = new Map();
+  for (const voce of storia) for (const parte of voce.parts || [voce]) {
+    if (parte.topic?.startsWith('pass:scambio:')) recenti.set(parte.topic, parte.time);
+  }
+  const disponibili = candidati.filter(c => {
+    const tema = chiave(c);
+    if (!tema?.startsWith('pass:scambio:')) return false;
+    const attesa = c.phrase.requiredFacts.includes('pass.chainThreePlayers') ? 60000 : 25000;
+    return ora - (recenti.get(tema) ?? -Infinity) >= attesa;
+  });
+  const precise = disponibili.filter(c => !c.phrase.requiredFacts.includes('pass.chainThreePlayers'));
+  return precise.length ? precise : disponibili;
 }

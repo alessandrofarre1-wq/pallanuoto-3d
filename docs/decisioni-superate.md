@@ -1,3 +1,7 @@
+## v2.80 — Continuità tra le chiamate dei passaggi
+
+La pausa tra due chiamate di passaggio non considerava se il pubblico avesse già sentito il primo scambio della sequenza. Ora la regia può accorciarla quando il ricevitore appena raccontato dà a sua volta la palla. Nei momenti tranquilli la seconda voce può leggere lo spazio che quel movimento ha aperto.
+
 ## v2.77 — Colonnello e schizzo solo da distesi, e il posto è di chi ci porta la palla
 
 - v0.94: «l’occasione è fotografata al press … la verticalizzazione durante il tocco non la cancella da sola», e bastava nuotare a più di 0,9 m/s oppure avere il corpo inclinato oltre 0,35. Toccando TIRO il giocatore si alzava e poi faceva colonnello o schizzo da dritto. Ale: «il colonnello non può essere fatto se il giocatore è in posizione verticale (così come lo schizzo)». Ora serve il corpo disteso (`SPECIALI.disteso` 0,7), durante il tocco si continua a nuotare e il gesto si fa da distesi fino in fondo; lo stesso per il computer. `npm run speciali` chiedeva che il tocco avesse alzato il corpo: ora chiede il contrario, e che in verticale non parta.

@@ -2,7 +2,7 @@
 import { usaCompagno } from './nomi.js';
 import { isGoalEvent } from './regia.js';
 import { aggiungeUnAspetto } from './dialogo.js';
-import { descriveRitornoORilancio, isMeaningfulPassPhrase, letturaDiPassaggioRicorrente, preferFreshTopics, prioritaRaccontoEsito, prioritaRaccontoTiro, ritornoORilancioVerificato, topicCooldownFor, topicForPhrase } from './argomenti.js';
+import { descriveRitornoORilancio, isMeaningfulPassPhrase, lettureDiScambio, letturaDiPassaggioRicorrente, preferFreshTopics, prioritaRaccontoEsito, prioritaRaccontoTiro, ritornoORilancioVerificato, topicCooldownFor, topicForPhrase } from './argomenti.js';
 const own = (value, key) => value != null && Object.prototype.hasOwnProperty.call(value, key);
 const placeholder = /\{([^{}]+)\}/g;
 const eventTypes = event => [...new Set([event.type, ...(Array.isArray(event.alternativeTypes) ? event.alternativeTypes.filter(type => typeof type === 'string') : [])])];
@@ -50,6 +50,9 @@ function resolvedValue(event, binding) {
   if (own(event.roles, binding)) return event.roles[binding];
   return event.variables?.[binding];
 }
+
+const letturaTattica = ({ phrase }) => phrase.speaker === 'analyst'
+  && phrase.requiredFacts?.some(f => f.startsWith('tactics.'));
 
 function usableValue(value) {
   return typeof value === 'number' ? Number.isFinite(value) : typeof value === 'string' && value.trim().length > 0 && !/[{}]/.test(value);
@@ -221,6 +224,14 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
       const minimo=Math.min(...pool.map(usi));
       pool=pool.filter(c=>usi(c)===minimo);
     }
+    if (types.includes('shot') && event.previousPassChainId) {
+      const presa = history.findLast(c => c.chainId === event.previousPassChainId && c.speaker === 'play_by_play');
+      if (presa) {
+        const temi = new Set((presa.parts || [presa]).map(p => p.topic));
+        const altre = pool.filter(c => !temi.has(topicForPhrase(c.phrase)?.replace(/^shot:scambio:/, 'pass:scambio:')));
+        if (altre.length) pool = altre;
+      }
+    }
     if (event.chainId != null && (event.type === 'save' || event.facts?.includes('goal.confirmed'))) {
       // «Dalla boa!» seguito da «Dalla boa, ma c’è il portiere!» descrive due
       // volte lo stesso istante. A può spendere la seconda battuta su ciò che
@@ -246,6 +257,18 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
       const soglia = Math.max(2, Math.min(...pool.map(usi)) + 1);
       const varianti = pool.filter(c => !letturaDiPassaggioRicorrente(c.phrase) || usi(c) < soglia);
       if (varianti.length) pool = varianti;
+    }
+    if (config.rotatePassCalls && event.type === 'pass' && pool[0]?.phrase.speaker === 'play_by_play') {
+      const diScambio = c => topicForPhrase(c.phrase)?.startsWith('pass:scambio:');
+      if (pool.some(diScambio)) {
+        const ultima = history.findLast(c => c.eventType === 'pass' && c.speaker === 'play_by_play');
+        const giaSuScambio = ultima && now - ultima.time < 8000
+          && (ultima.parts || [ultima]).some(p => p.topic?.startsWith('pass:scambio:'));
+        const nuove = lettureDiScambio(pool, history, now);
+        const altre = pool.filter(c => !diScambio(c));
+        if (nuove.length && !giaSuScambio) pool = nuove;
+        else if (altre.length) pool = altre;
+      }
     }
     // Una ricezione identificata ha diritto al suo nome anche nell’uno-due
     // e nelle aperture del portiere. Il gesto tecnico conserva il suo turno.
@@ -373,7 +396,8 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
       if (semantic) pool = preferFreshTopics(pool, history, now, config);
     }
     if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialTier(preferTightFinish(pool));
-    const preferredPasses = pool.filter(candidate => isMeaningfulPassPhrase(candidate.phrase));
+    const preferredPasses = pool.filter(candidate => isMeaningfulPassPhrase(candidate.phrase)
+      || candidate.phrase.event === 'pass' && letturaTattica(candidate));
     if (preferredPasses.length) pool = preferredPasses;
     if (pool[0]?.phrase.speaker !== 'analyst') pool = preferEditorialValue(pool);
   }
@@ -384,7 +408,8 @@ export function selectPhrase({ phrases = [], event, memory, now, config = {}, sp
   if (config.naturalEditorial && pool[0]?.phrase.speaker === 'analyst') {
     // B sviluppa un altro fatto della stessa azione prima di ripetere il tema
     // appena annunciato da A, anche se la variante fresca è di riserva.
-    pool = preferEditorialValue(preferEditorialTier(pool));
+    const letture = pool.filter(letturaTattica);
+    pool = preferEditorialValue(preferEditorialTier(letture.length ? letture : pool));
   }
   // Fra temi freschi, il replay privilegia il gesto realmente documentato.
   // Un semplice massimo vantaggio non copre automaticamente l'analisi del tiro.

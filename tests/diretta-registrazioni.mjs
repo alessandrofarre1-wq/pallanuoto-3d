@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { applicaCurazione, metadatiEditoriali } from '../src/telecronaca/editoriale.js';
 import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
+import { SVILUPPI_PASSAGGIO, SVILUPPI_TIRO } from '../src/telecronaca/filo-azione.js';
 import { resolvePhrase } from '../src/telecronaca/selettore.js';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
 import { FAMIGLIE, FREQUENZE, REGIA } from '../src/telecronaca/avvio.js';
@@ -95,6 +96,20 @@ console.log(registrate.length+' incisioni controllate su testo, voce, file local
 // incisioni e le famiglie reali, il timer del manifest e le pause di «Normale».
 const analisi = abilitate.filter(p=>azioniIds.has(p.id) && p.speaker==='analyst');
 const clip = new Map(manifest.clips.map(c=>[c.phraseId,c]));
+// Ogni sviluppo rilevato dal gioco ha almeno una lettura incisa che arriva nel catalogo.
+for (const [event, speaker, fatti] of [
+  ['pass', 'play_by_play', SVILUPPI_PASSAGGIO], ['shot', 'play_by_play', SVILUPPI_TIRO],
+  ['pass', 'analyst', ['tactics.pressureToSpace', 'tactics.switchToSpace', 'tactics.thirdManFree']],
+  ['save', 'analyst', ['tactics.repeatHeldOutside', 'tactics.repeatExtraManOutside', 'tactics.finishAfterCenterOut']],
+  ['goal', 'analyst', ['tactics.repeatExtraManOutside', 'tactics.finishAfterCenterOut']],
+]) {
+  for (const fatto of fatti) {
+    const letture = abilitate.filter(p => p.event === event && p.speaker === speaker && p.requiredFacts.includes(fatto)
+      && clip.has(p.id));
+    assert.ok(letture.length, event + ' senza una registrazione per ' + fatto);
+    if (event === 'shot') assert.ok(letture.some(p => clip.get(p.id).duration <= 1.4), fatto + ' senza chiamata breve');
+  }
+}
 for(const [evento, ...fatti] of [
   ['shot','shot.immediateAfterCenterFeed'], ['shot','shot.immediateAfterCrossPoolPass'],
   ['save','save.heldConfirmed','shot.secondChanceAfterSave'],

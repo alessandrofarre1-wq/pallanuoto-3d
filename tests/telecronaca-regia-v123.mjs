@@ -105,4 +105,32 @@ await test('una chiamata gol urgente non viene scartata dal limite delle analisi
   const context = f.replay(200); f.engine.push(f.event('g', 'goal', { context }));
   assert.equal(f.calls.length, 1); assert.equal(f.calls[0].utterance.phraseId, 'gol');
 });
+for(const seguito of ['spazio','senza lettura','nuovo ricevente','fallo','tiro','periodo','palla avversaria','silenzio tecnico']){
+  await test('risposta tecnica dopo una chiamata realmente udita · '+seguito,()=>{
+    const tattica='tactics.pressureToSpace',presa='pass.receptionConfirmed';
+    const f=fixture([
+      phrase('apertura','pass','play_by_play',{requiredFacts:[presa]}),
+      phrase('lettura','pass','analyst',{family:'tattica',requiredFacts:[presa,tattica],editorialKind:'analysis'}),
+    ],{naturalEditorial:true,analystRatio:seguito==='silenzio tecnico'?0:.3,analystGapMs:1350});
+    const campo={...base,phase:'live',state:'play',quietAnalysisAllowed:true,
+      ball:{state:'held',holder:{identity:'b'}}};
+    f.engine.setContext(campo);
+    f.engine.push(f.event('scambio','pass',{context:campo,subjectIds:{receiver:'b'},
+      facts:seguito==='senza lettura'?[presa]:[presa,tattica]}));
+    assert.deepEqual(f.calls.map(c=>c.utterance.phraseId),['apertura']);
+    f.setTime(300);f.calls[0].end();f.setTime(320);f.engine.pump();
+    assert.equal(f.calls.length,1,'le voci respirano tra una battuta e l’altra');
+    if(seguito==='nuovo ricevente'){
+      const nuovo={...campo,ball:{state:'held',holder:{identity:'c'}}};
+      f.engine.setContext(nuovo);f.engine.push(f.event('successivo','pass',{context:nuovo,chainId:'scambio-due',facts:[presa]}));
+    }else if(seguito==='fallo'){
+      f.engine.setContext({...campo,phase:'pause',state:'stop',ball:{freeThrow:true}});
+    }else if(seguito==='tiro'){
+      f.engine.setContext({...campo,quietAnalysisAllowed:false,ball:{state:'flight',kind:'shot'}});
+    }else if(seguito==='periodo')f.engine.setContext({...campo,period:campo.period+1});
+    else if(seguito==='palla avversaria')f.engine.setContext({...campo,possession:1});
+    f.setTime(1000);f.engine.pump();
+    assert.equal(f.calls.some(c=>c.utterance.phraseId==='lettura'),seguito==='spazio');
+  });
+}
 console.log(`PASS regia v123: ${cases} gruppi; output controllato, non prova di ascolto o partita reale`);
