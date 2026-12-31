@@ -2,12 +2,11 @@ import { defineConfig, mergeConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-// versione del prototipo: una sola, quella di package.json; si alza a ogni pull request e il gioco la mostra in home e in pausa
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-// v1.00: sempre due cifre dopo il punto, come nei titoli delle pull request: 0.99.0 → 0.99, 1.0.0 → 1.00, 1.1.0 → 1.01 (il numero
-// non può cominciare con zero, quindi la v1.01 è 1.1.0). Prima si toglieva solo lo .0 finale: la 1.0.0 sarebbe comparsa come 1.0.
-const [maggiore, minore, correzione] = version.split('.');
-const etichetta = `${maggiore}.${minore.padStart(2, '0')}${correzione && correzione !== '0' ? '.' + correzione : ''}`;
+import { versioneProgetto } from './strumenti/versione.mjs';
+// versione del prototipo: una sola, e il gioco la mostra in Informazioni e in pausa sempre con due cifre dopo il punto. Dalla
+// v2.84 è il numero del rapporto più alto in docs/versioni (v284-….md → 2.84): ogni PR aggiunge il suo file e nessuna tocca più
+// la stessa riga di package.json, che vale solo se è più alta (strumenti/versione.mjs).
+const { etichetta } = versioneProgetto(new URL('./', import.meta.url));
 // Stessa chiave per la cache del film su Pages e per il montaggio visto nella scheda.
 const improntaFilm = createHash('sha256');
 for (const nome of ['apertura-waterpolo7.mp4','apertura-waterpolo7-30.mp4']) {

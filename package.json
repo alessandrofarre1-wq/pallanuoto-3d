@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src tests strumenti",
+    "versione": "node strumenti/versione.mjs",
+    "versione:prova": "node tests/versione.mjs",
     "prove": "node tests/prove.mjs",
     "comandi-interfaccia": "node tests/comandi-interfaccia.mjs",
     "comandi-tablet": "node tests/comandi-tablet.mjs",
