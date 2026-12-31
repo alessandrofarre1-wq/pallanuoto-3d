@@ -53,13 +53,10 @@ cambia lì.
   giuntura fuori, quali e di quanto. Con `--di=<movimento> --foto=<prefisso>` fotografa le pose segnate da tre lati.
 - Un movimento nuovo deve passare la guida nella sua prova (per il salto del marcatore: `npm run duello-video`).
 - La guida dice dove guardare, **l'occhio decide**: una posa segnata si fotografa e si guarda prima di correggerla.
-- Dalla v2.85 l'ultimo passo sul modello (`grafica/ossa-vere.js`) riporta da solo nei limiti spalla, anca, palmo, polso, caviglia, schiena e collo di ogni posa,
-  tenendo mano e piede dove li mette il gesto (`npm run ossa-vere`, `npm run ossa-partita`). Quello che resta fuori è la direzione del braccio e della gamba, cioè il gesto.
+- Dalla v2.85 l'ultimo passo sul modello (`grafica/ossa-vere.js`) non lascia girare su sé stesse le ossa di braccia e gambe più di quanto può una persona, senza
+  spostare nessuna giuntura (`npm run ossa-vere`, `npm run ossa-partita`). Le giunture di questa guida non le rimette nei limiti lui: si correggono nel movimento.
 
 ## Cosa trova oggi nel gioco
-
-Dalla v2.85 (partita di 120 s, 40.700 pose): il 13,0% ha una giuntura oltre il limite e lo 0,5% in modo grave (con le ossa di prima, stessa partita: 20,6% e 6,5%).
-Restano soprattutto il passaggio (7% grave) e il marcatore che passa con le anche (18%). L'elenco qui sotto è quello della v2.18.
 
 Partita di 220 s del computer, 81.000 pose: il 36% ha almeno una giuntura oltre il limite, il 14% in modo grave. È l'elenco da
 cui partire quando si ripassano i movimenti già fatti, uno alla volta:
