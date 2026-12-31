@@ -54,7 +54,8 @@ try{
   page.setDefaultTimeout(180000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{ if(m.type()==='error')errors.push(m.text()); });
   await page.addInitScript(()=>{
     localStorage.setItem('waterpolo7-telecronaca-v1',JSON.stringify({enabled:false,volume:.8,frequency:'normale'}));
-    let seed=23;window.__rndUsati=0;window.__rnd=()=>{window.__rndUsati++;seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
+    // seme 25 dalla v2.77 (prima 23): con il computer che tiene il posto dove si ferma la partita del seme 23 nel primo tempo ha una sola azione da rivedere
+    let seed=25;window.__rndUsati=0;window.__rnd=()=>{window.__rndUsati++;seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
     window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};
     window.__frame=()=>{window.__now+=1000/60;window.__raf(window.__now);};
   });

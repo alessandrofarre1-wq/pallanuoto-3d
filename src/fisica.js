@@ -49,6 +49,10 @@ export function movePlayer(p,dx,dz,sprint,dt){
   // La girata usa lo stesso movimento e gli stessi collisori del nuoto ordinario.
   const giroTarget=passoGirata(p);
   if(giroTarget){ const gx=giroTarget.x-p.x,gz=giroTarget.z-p.z,l=Math.hypot(gx,gz)||1;dx=gx/l;dz=gz/l;sprint=false; }
+  // v2.77: colonnello e schizzo si fanno nuotando distesi. Finché la palla non è partita la levetta all'indietro frena soltanto; dopo, il corpo si
+  // rialza per girarsi e fino a metà alzata frena ancora: da distesi non si va con i piedi avanti (prima il corpo si rialzava a metà gesto)
+  const tiroDisteso=!!p.act&&(p.act.kind==='colonnello'||p.act.kind==='schizzo'), tiroIndietro=tiroDisteso&&dx*p.fx+dz*p.fz<0;
+  if(tiroIndietro&&(!p.act.done||(p.oriz||0)>.5)) dx=dz=0;
   // v1.77 (DOPO_TIRO): chi ha appena tirato finisce il gesto verso la porta, senza girarsi e senza ripartire subito a nuoto
   let dopoTiro=p.dopoTiro;
   if(dopoTiro){ dopoTiro.t+=dt; if(dopoTiro.t>DOPO_TIRO.tiene+DOPO_TIRO.raccordo||Math.abs(game.time-dopoTiro.ora)>2||ball.holder===p||p.act&&p.act!==dopoTiro.atto||p.excluded||p.cinqueCambio) dopoTiro=p.dopoTiro=null; }
@@ -143,9 +147,9 @@ export function movePlayer(p,dx,dz,sprint,dt){
   const nuotoCoerente=!moving||(tfx*dx+tfz*dz)/(fronteRichiesto*mag)>0.5;
   const vuoleNuoto=swimming && !gesto && !riceve && !p.perno&&!giroTarget&&nuotoCoerente&&!giroDopo(p);      // v2.03: presa la palla finisce il giro, poi riparte
   const obliquo=difendeCentro&&!gesto&&!riceve?0.48:0;
-  // v2.77: colonnello e schizzo si fanno da distesi fino in fondo, braccio che accompagna compreso, anche se si lascia la levetta
-  const tiroDisteso=!!p.act&&(p.act.kind==='colonnello'||p.act.kind==='schizzo');
-  const assetto=obliquo|| (vuoleNuoto||tiroDisteso?1:0),deltaAssetto=assetto-(p.oriz||0);
+  // v2.77: colonnello e schizzo si fanno da distesi fino in fondo, braccio che accompagna compreso, anche se si lascia la levetta. Partita la palla,
+  // chi tira la levetta all'indietro si rialza per girarsi
+  const assetto=obliquo|| (vuoleNuoto||tiroDisteso&&!(tiroIndietro&&p.act.done)?1:0),deltaAssetto=assetto-(p.oriz||0);
   p.oriz=clamp((p.oriz||0)+clamp(deltaAssetto,-dt/ALZATA,dt/(ALZATA+0.1)),0,1);
   // da verticale si riparte subito, ma finché il corpo non è disteso non si spinge a piena forza
   if(swimming) base*=(0.62+0.38*p.oriz)*(dorso?DORSO.spinta:fianco?SCIVOLO_FIANCO.spinta:1);

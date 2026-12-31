@@ -418,13 +418,13 @@ export function assegnaPostiRipartenza(t,punto=null){
 // comando io, sia quando lo comanda l'AI»). Chi porta palla e si mette sul posto di un compagno, o chi gioca in ripartenza nuota nella sua corsia,
 // se lo prende: il compagno va al posto rimasto libero e i posti restano così. Prima il compagno tornava sul suo posto, cioè addosso a chi
 // aveva la palla, oppure gli girava intorno a 3 m e l'altro posto restava vuoto. Il centroboa resta il centroboa; a schema in corso
-// (entrata, blocco, 2 contro 2) e con un uomo in più o in meno non si tocca niente. Il computer lo fa solo quando si è fermato sul posto
+// (schema chiamato, entrata, blocco con chi lo copre, 2 contro 2) e con un uomo in più o in meno non si tocca niente. Il computer lo fa solo quando si è fermato sul posto
 // dell'altro, e in ripartenza no: la corsia la sceglie già quando recupera la palla, e chi la porta decide dal suo posto se fermarsi.
 export function postoPreso(t){
   const P=POSTO_PRESO, h=ball.holder, s=t.postoPreso||(t.postoPreso={chi:null,posto:0,da:0,dopo:0});
   const niente=()=>{ s.chi=null; s.posto=0; };
   if(game.state!=='play'||!h||h.team!==t||h.isGK||h.excluded||h.uscendo||h.cut||manUp(t)||t.players.some(q=>q.excluded||q.cut)||other(t).players.some(q=>q.excluded)||
-    t.entrataAzione||t.preparaEntrata||t.blocco||t.rotazioneCentro||dueControDue(t)) return niente();
+    t.entrataAzione||t.preparaEntrata||t.chiamataAttacco||t.copertura||t.blocco||t.rotazioneCentro||dueControDue(t)) return niente();
   const centro=postoCentro(t), i=postoAttacco(h); if(i===centro) return niente();
   const gx=goalX(t), f=schemaSquadra(t).attacco, c=t.contro, mio=h===ctrl, viaggio=mio&&!!c&&!!c.schema&&!!c.ordinati&&Math.abs(gx-h.x)>P.viaggio;
   // quanto dista il posto k: di lato dalla sua corsia finché si viaggia, in metri dal punto dello schema ad attacco schierato
