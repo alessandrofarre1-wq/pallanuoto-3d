@@ -601,6 +601,33 @@ pose, i movimenti dei video, la molla degli arti e le esultanze. Vale per tutti,
   arrivava alla palla a 25 m/s. Una palla al limite fra presa alta e raccolta non fa più smettere e ricominciare il movimento (margine 25 cm).
 - Misura: `npm run sonda-fluido` guarda i punti nella vasca (prima rispetto al giocatore, e uno spostamento di tutta la figura non si vedeva); soglie in `npm run fluido`.
 
+## Ossa vere e pelle attaccata (v2.85)
+Ale, 31/12, su tre foto del gioco: «è come se i corpi per te fossero dei palloncini riempiti d'aria che se si arrotolano si restringono… Una spalla invece è attaccata al
+resto del corpo»; «il gomito non si piega in quel modo e non si assottiglia»; «Sembra uno straccio strizzato»; «fallo per tutte le ossa, così evitiamo che tutte le parti del
+corpo si muovano in modo innaturale e che il corpo si deformi»; «La mano entra dentro la spalla». Due pezzi, tutti e due solo disegno.
+- **Pelle** (`grafica/pelle-atleta.js`, `PELLE`): il giro di un osso su sé stesso non lo prende tutto la pelle nel punto in cui l'osso si attacca (lì si strizzava), ma si
+  distribuisce lungo l'osso: niente all'attaccatura, tutto in fondo. Vale per braccio, avambraccio (che porta anche il giro del polso), coscia e gamba, e per la stoffa
+  dell'accappatoio del prepartita. La scheda grafica e `pellePunto` fanno lo stesso conto.
+- **Ossa** (`grafica/ossa-vere.js`, `OSSA_VERE`, `ordinaOssa`): è l'ultimo passo sul modello, dopo il corpo liscio (v2.36), per tutti, in partita, nei replay e nel
+  prepartita. **Non sposta niente**: spalla, gomito, polso, anca, ginocchio e caviglia restano dove li mette il gesto, e mano, piede, testa e busto restano girati come li
+  mette il gesto. Guarda solo quanto omero, avambraccio, coscia e stinco sono girati su sé stessi.
+- **Una posa che una persona fa esce identica a come entra.** Un osso si tocca solo se è girato più di quanto può una persona, con un margine: omero 115° per parte
+  attorno a dove sta di solito (a braccio aperto 20° in fuori, lungo il fianco 15° in dentro, sopra la testa 85° in fuori), coscia 75°, stinco 55° sul ginocchio,
+  avambraccio da 70° da una parte a 170° dall'altra. Dentro questi limiti stanno tutti i movimenti copiati dai video di Ale, che non cambiano.
+- **Oltre il limite** l'osso sopra (omero, coscia) si ferma lì e quello che avanza passa all'osso sotto (avambraccio, stinco), fino al suo limite; quello che avanza
+  ancora resta a polso e caviglia, com'è nella posa.
+- **Niente ribaltamenti**: solo quando la posa chiede quasi l'esatto contrario (a meno di 30°) l'osso torna verso il mezzo, così non salta da un limite all'altro; e su sé
+  stesso non gira più in fretta di mezzo giro in un decimo di secondo (`giri`), quindi un ribaltamento della posa in un fotogramma diventa un movimento.
+- **Quello che questo passo non fa**: non rimette nei limiti le giunture (spalla, anca, polso, caviglia, schiena, collo) e non toglie una mano dal corpo. Sono difetti del
+  movimento che li produce e si correggono lì, uno alla volta e contro i video (`docs/riferimenti/giunture.md`). Una prima stesura lo faceva in un passo unico alla fine:
+  spostava gomiti, mani e bacino e cambiava anche i movimenti copiati dai video (`docs/decisioni-superate/v285-ossa-vere.md`).
+- Numeri (ITA–HUN del computer, 40 s, prima → dopo): spalla con meno dell'80% della carne attorno all'osso 46% → 0% delle pose, ginocchio 12% → 0,1%, gomito 32% → 9%;
+  osso che si ribalta in un fotogramma, per giocatore al minuto: avambraccio 2 → 0, braccio 0,6 → 0, gamba 0,12 → 0; coscia girata fino a 172° → 75°, stinco fino a
+  180° → 61°; il passo sposta le giunture di 0,00 mm e tocca l'11% delle braccia e lo 0,2% delle gambe.
+- Limite che resta: gomiti e ginocchia molto piegati sono a spigolo, perché il modello lì ha tre anelli di punti; aggiungerne supera i 150.000 triangoli di iPhone.
+- Prove: `npm run ossa-vere` (lo scheletro vero in pose note, senza browser) e `npm run ossa-partita` (40 s di partita: niente si sposta, giri, ribaltamenti, pelle letta
+  dalla scheda grafica). Sonde: `npm run sonda-giunture`, `npm run sonda-pelle`. Una tecnica sbagliata (la bracciata corta) non la corregge questo passo.
+
 ## Il rigore come nei video e la palla che parte dritta (v2.74)
 
 Richiesta di Ale, con due video di rigori: chi tira «dovrebbe stare in diagonale con il braccio disteso in acqua, pronto per raccogliere la sfera. La spalla del braccio che non tira deve essere di fronte alla porta. Quando l'arbitro fischia il giocatore si alza fino al costume caricando di gambe e fa ruotare il busto e le spalle chiudendo il movimento di tiro». Tutto il corpo è ricopiato fotogramma per fotogramma (`grafica/rigore-vista.js`: `CORPO`, `BRACCIO`, `LIBERA`, `POLSO` e gambe, con i tempi in secondi dallo stacco). Solo disegno: il lancio resta quello del gioco.
