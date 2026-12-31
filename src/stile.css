@@ -895,7 +895,7 @@ body.esce-portiere:not(.esce-ora) #qte{background:rgba(8,20,38,.86);color:#fff;b
 .calendario-riga>span{display:flex;flex-direction:column;gap:4px}
 .calendario-riga small{font-size:var(--t-nota);color:var(--m-tenue)}
 .calendario-riga>b{font-size:var(--t-nota);white-space:nowrap;font-variant-numeric:tabular-nums}
-.calendario-riga.tua-partita{border-left:2px solid var(--m-ciano);background:#1b3d49}
+.calendario-riga:is(.tua-partita,.nuova){border-left:2px solid var(--m-ciano);background:#1b3d49}
 .bacheca-trofei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
 .bacheca-trofeo{display:grid;grid-template-columns:90px 1fr;gap:20px;align-items:start;background:linear-gradient(120deg,#3c3727,#142630 55%);border:1px solid #c2a65855;padding:24px 20px;border-radius:5px}
 .bacheca-trofeo.argento{background:linear-gradient(120deg,#384750,#142630 55%);border-color:#bacbd54d}
@@ -1402,6 +1402,7 @@ body:is([data-sfida=rigori],[data-sfida=porta],[data-sfida=finta],[data-sfida=vo
 .carriera-competizioni div,.carriera-bacheca div{grid-template-columns:22px 1fr auto}
 .carriera-bacheca div.argento span:first-child,.carriera-bacheca div.bronzo span:first-child{opacity:.8}
 .carriera-calendario{margin-top:8px}
+.carriera-notizie{margin:14px 0 6px}
 /* v2.68: valore e mercato */
 .carriera-ovr b.euro{font-size:var(--t-nome);margin-top:8px;white-space:nowrap}
 .carriera-offerte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}

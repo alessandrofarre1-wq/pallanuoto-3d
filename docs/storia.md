@@ -12,6 +12,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 ## Versioni dopo il riordino
 
 - [v2.80 — Il racconto di un possesso e la seconda voce in acqua](versioni/v280-sequenze-in-acqua.md).
+- [v2.79 — Carriera: le notizie della stagione](versioni/v279-notizie.md).
 - [v2.77 — Colonnello e schizzo solo da distesi, posto preso da chi porta palla](versioni/v277-disteso-e-posto.md).
 - [v2.76 — Prepartita: bordo fermo, tifosi che restano, braccia senza scatti](versioni/v276-prepartita-fluido.md).
 - [v2.75 — Il linguaggio della telecronaca](versioni/v275-voce-in-vasca.md).
