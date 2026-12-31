@@ -11,8 +11,11 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 ## Versioni dopo il riordino
 
+- [v2.83 — Prepartita: a secco esercizi veri](versioni/v283-prepartita-secco.md).
+- [v2.82 — Prepartita: due tiri veri nel riscaldamento e niente più saltini in acqua](versioni/v282-prepartita-tiri.md).
 - [v2.81 — Lo stesso film di apertura nei colori del gioco](versioni/v281-film-cartoon.md).
 - [v2.79 — Carriera: le notizie della stagione](versioni/v279-notizie.md).
+- [v2.78 — L’alza e tira normale è il movimento del rigore](versioni/v278-alza-tira-normale.md).
 - [v2.77 — Colonnello e schizzo solo da distesi, posto preso da chi porta palla](versioni/v277-disteso-e-posto.md).
 - [v2.76 — Prepartita: bordo fermo, tifosi che restano, braccia senza scatti](versioni/v276-prepartita-fluido.md).
 - [v2.75 — Il linguaggio della telecronaca](versioni/v275-voce-in-vasca.md).

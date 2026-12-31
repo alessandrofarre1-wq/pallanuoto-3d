@@ -6,13 +6,16 @@ import { quadroSaluto } from './pregara-cinque.js';
 const posizioni={
   tribuna:[[8.1,5.9,14.7],[6.9,5.45,14.35],[-2.2,.95,-3.9],[-3.4,.85,-4.3],53],
   ingresso:[[-12.4,2.72,16.75],[-8.3,2.52,16.65],[-8.75,1.35,14.18],[-5.65,1.41,14.20],44],
-  secco:[[1.65,2.56,17.85],[3.53,2.40,17.89],[3.64,1.12,14.48],[4.87,1.10,14.46],47],
+  // v2.83: mezzo metro più indietro e un po' più in alto, perché la seconda fila è più vicina e fa gli esercizi a braccia tese
+  secco:[[1.45,2.85,18.45],[3.33,2.68,18.49],[3.64,1.05,14.75],[4.87,1.03,14.73],47],
   cerchio:[[-5.9,3.8,5.25],[-7.6,3.25,4.7],[-9.6,.19,0],[-9.8,.32,-.15],35],
   linea:[[.55,7.3,13.75],[.40,9.65,15.75],[0,0,.4],[0,-.10,.65],65],
 };
 const acqua=[
   [[-12.6,3.25,3.21],[-12.22,3.04,3.42],[-8.55,.47,7.82],[-8.46,.46,7.87],44],
-  [[-5.7,2.58,6.08],[-6.34,2.49,5.67],[-9.55,.62,.94],[-9.90,.64,.59],34],
+  // v2.82: i due tiri registrati dalla partita. Da dietro chi tira, dalla parte del braccio che tira (i destri), con chi passa,
+  // chi tira al volo, la porta e il portiere tutti nel quadro (prima la camera stava vicino a un solo tiratore, dall'altra parte)
+  [[-2.2,3.3,-7.0],[-2.5,3.25,-6.8],[-8.8,.1,.4],[-8.9,.1,.3],35],
 ];
 // Restituisce il nome dell'inquadratura: cambia a ogni stacco, anche dentro la stessa fase.
 export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,direzioneCasa=1,statura=1){

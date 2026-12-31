@@ -1,6 +1,7 @@
 import { G, GH, GW, HL, HW } from '../costanti.js';
 import { FASI_PREGARA } from '../pregara-tempi.js';
 import { raggioVistaPalla } from './dimensioni-palla.js';
+import { TIRI_PREGARA, durataRipresa, eventiRipresa, figuraRipresa, latoRipresa, ruoliRipresa } from './pregara-tiri.js';
 
 export const DURATA_RISCALDAMENTO = FASI_PREGARA.find(f => f.fase === 'acqua').durata;
 
@@ -57,6 +58,78 @@ export function preparaEsercizi(rosa) {
     });
   }
   rosa.eserciziAcqua = { portiere, passaggi, arco };
+  // v2.80: nella ripresa dei tiri tre dell'arco e il portiere fanno i due tiri registrati dalla partita. Chi passa nella
+  // registrazione è mancino: se nell'arco c'è un mancino passa lui, se no il secondo; gli altri aspettano più indietro.
+  if (arco.length >= 3) {
+    const manoPassa = ruoliRipresa('volo')[0].mano;
+    const passa = arco.find(p => (p.mano === 'S' ? 'S' : 'D') === manoPassa) || arco[1];
+    const altri = arco.filter(p => p !== passa);
+    const [alza, volo, ...attesa] = altri;
+    alza.ruoloTiro = 'alza'; passa.ruoloTiro = 'passa'; volo.ruoloTiro = 'volo'; portiere.ruoloTiro = 'portiere';
+    attesa.forEach((p,i) => { p.ruoloTiro = 'attesa'; p.postoAttesa = i; });
+    rosa.eserciziAcqua.tiri = { alza, passa, volo, portiere };
+  }
+}
+
+// ---------- i due tiri registrati (v2.80, pregara-tiri.js) ----------
+// Tempo della ripresa dell'alza e tira: i primi fotogrammi (l'attesa prima di alzare il pallone) si vedono prima all'indietro e
+// poi in avanti, così dopo lo stacco chi tira aspetta un attimo senza restare fermo.
+const attesaAlza = () => eventiRipresa('alza').comando;
+const tempoAlza = s => Math.abs(s-attesaAlza());
+// Tempo della ripresa del tiro al volo. Prima che cominci, chi passa aspetta con il pallone in mano facendo avanti e indietro
+// l'attesa registrata; il portiere e chi tira restano al primo fotogramma.
+const tempoVolo = s => s-TIRI_PREGARA.volo;
+function attesaPassa(tv) { const a = eventiRipresa('volo').comando*.9; return a*(1-Math.cos(Math.PI*tv/a))/2; }
+const figura = { x:0, z:0, giro:0 }, prima = { x:0, z:0, giro:0 };
+function metti(p, nome, indice, t, verso) {
+  figuraRipresa(nome,indice,t,verso,figura);
+  p.x = figura.x; p.z = figura.z; p.fx = Math.cos(figura.giro); p.fz = -Math.sin(figura.giro);
+}
+// La registrazione è fatta verso una porta: per l'altra tutta la scena gira di mezzo giro attorno al centro vasca.
+const versoTiri = p => -p.team.dir*latoRipresa('alza');
+// Dove sono e che cosa fanno gli atleti dei due tiri al secondo s dallo stacco. Lascia in p.riprese le pose registrate da mettere
+// sopra quella d'attesa (grafica/pregara-animazioni.js) e in p.x, p.z e nel fronte il posto, così anche l'acqua attorno è al suo posto.
+function tiriRegistrati(p, s) {
+  const verso = versoTiri(p), T = TIRI_PREGARA, ruolo = p.ruoloTiro;
+  p.tiene = false; p.riceve = 0; p.act = null;
+  if (ruolo === 'attesa') {
+    const [metri,lato] = T.attesa[p.postoAttesa%T.attesa.length], porta = -p.team.dir;
+    p.x = porta*(HL-metri); p.z = lato; p.fx = porta; p.fz = 0; p.riprese = null;
+    p.x += .048*Math.sin(s*1.1+p.uid); p.z += .052*Math.sin(s*.73+p.i*1.2);
+    return;
+  }
+  const ta = tempoAlza(s), tv = tempoVolo(s), fineAlza = durataRipresa('alza');
+  if (ruolo === 'alza') {
+    // finita la ripresa torna alla posa d'attesa del filmato, nel punto in cui è rimasto
+    metti(p,'alza',0,ta,verso);
+    p.riprese = [{ nome:'alza', indice:0, t:ta, peso:1-dolce((ta-(fineAlza-T.sfuma))/T.sfuma), verso }];
+  } else if (ruolo === 'passa') {
+    // dopo il passaggio la registrazione rallenta e si ferma (nel gioco ripartiva a nuoto e finiva accanto a chi tira)
+    const F = T.passa, t0 = eventiRipresa('volo').passaggio+F.dopo;
+    const t = tv<0 ? attesaPassa(tv) : tv<t0 ? tv : t0+F.frena*(1-Math.exp(-(tv-t0)/F.frena));
+    metti(p,'volo',0,t,verso);
+    p.riprese = [{ nome:'volo', indice:0, t, peso:1-dolce((tv-t0-.1)/F.torna), verso }];
+  } else if (ruolo === 'volo') {
+    // prima che cominci la ripresa aspetta nel punto da cui parte, con la posa d'attesa del filmato
+    metti(p,'volo',1,Math.max(0,tv),verso);
+    p.riprese = [{ nome:'volo', indice:1, t:Math.max(0,tv), peso:dolce((tv+T.sfuma)/T.sfuma), verso }];
+  } else {
+    // il portiere: il primo tiro, poi torna al centro mentre comincia il secondo
+    const cambio = dolce((tv+T.portiere)/T.portiere), t2 = Math.max(0,tv);
+    figuraRipresa('alza',1,ta,verso,prima); figuraRipresa('volo',2,t2,verso,figura);
+    let giro = figura.giro-prima.giro; while (giro > Math.PI) giro -= 2*Math.PI; while (giro < -Math.PI) giro += 2*Math.PI;
+    const g = prima.giro+giro*cambio;
+    p.x = prima.x+(figura.x-prima.x)*cambio; p.z = prima.z+(figura.z-prima.z)*cambio; p.fx = Math.cos(g); p.fz = -Math.sin(g);
+    p.riprese = [{ nome:'alza', indice:1, t:ta, peso:1, verso }, { nome:'volo', indice:2, t:t2, peso:cambio, verso }];
+  }
+}
+// I due palloni della ripresa dei tiri, per pregara.js.
+function palloniRegistrati(tiri, s) {
+  const verso = versoTiri(tiri.portiere), tv = tempoVolo(s);
+  return [
+    { ripresa:{ nome:'alza', t:tempoAlza(s), verso, attori:[tiri.alza,tiri.portiere], numero:0 } },
+    { ripresa:{ nome:'volo', t:tv<0 ? attesaPassa(tv) : tv, verso, attori:[tiri.passa,tiri.volo,tiri.portiere], numero:1 } },
+  ];
 }
 
 // Accelerazione e frenata sono integrate nella distanza: il corpo si distende
@@ -91,6 +164,8 @@ export function stazioneAcqua(p, sec) {
   const lato = -p.team.dir, posto = p.postoEsercizio;
   p.secco = false;
   p.gesto = p.stazioneAcqua;
+  p.riprese = null;
+  if (p.ruoloTiro && sec >= TIRI_PREGARA.taglio) { tiriRegistrati(p,sec-TIRI_PREGARA.taglio); return; }
   if (p.gesto === 'scatto') {
     scatto(p,sec);
     return;
@@ -226,7 +301,9 @@ export function preparaScambi(squadre, secondi) {
     const { portiere, passaggi, arco } = gruppo.eserciziAcqua;
     const sec = secondi+.94*portiere.team.idx;
     if (passaggi.length>=2) scambi.push(palleggio(passaggi,sec+.27));
-    if (arco.length>=2) scambi.push(tiroInPorta(portiere,arco,sec));
+    const tiri = gruppo.eserciziAcqua.tiri;
+    if (tiri && secondi >= TIRI_PREGARA.taglio) scambi.push(...palloniRegistrati(tiri,secondi-TIRI_PREGARA.taglio));
+    else if (arco.length>=2) scambi.push(tiroInPorta(portiere,arco,sec));
   }
   return scambi;
 }

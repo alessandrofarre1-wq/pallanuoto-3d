@@ -15,6 +15,7 @@ const durataCerchio=FASI_PREGARA.find(f=>f.fase==='cerchio').durata;
 const durataLinea=FASI_PREGARA.find(f=>f.fase==='linea').durata;
 export const limita = v => Math.max(0, Math.min(1, v));
 export const dolce = v => { const k = limita(v); return k * k * (3 - 2 * k); };
+const FILE_SECCO = 1.30;     // metri fra le due file del riscaldamento a secco
 const orienta = (p,dx,dz) => { const l=Math.hypot(dx,dz)||1; p.fx=dx/l; p.fz=dz/l; };
 export function preparaFiguranti(t) {
   const titolari=t.players.filter(p=>p.scheda);
@@ -56,6 +57,7 @@ export function posizionaPregara(p,fase,u,t){
   const [xFila,zFila]=postoPresentazione(p);
   p.tiene=false;p.gesto='fermo';p.secco=true;p.registrazione=null;p.rotazioneIncontro=0;p.tuffo=null;p.act=null;p.oriz=0;
   p.faseNuotoCerchio=null;p.attesaTiro=0;p.tuffoSulTiro=0;p.riceve=0;p.direzioneRicezione=0;
+  p.riprese=null;      // i tiri registrati valgono solo nel riscaldamento in acqua (pregara-esercizi.js)
   p.x=xFila;p.z=zFila;p.quota=.31;p.visibile=true;p.vx=p.vz=0;p.fx=0;p.fz=-1;
   if(fase==='tribuna'){p.visibile=false;return;}
   if(fase==='ingresso'){
@@ -65,12 +67,16 @@ export function posizionaPregara(p,fase,u,t){
     const posto=lato*(.88+1.02*p.i);
     camminaSulBordo(p,posto,bordo+1.65+.08*Math.sin(2.4*p.i),verso,(u-1)*5);
   }else if(fase==='secco'){
-    const secondaFila=p.i%2,versoCompagno=secondaFila?verso:-verso;
+    // v2.83: due file sfalsate a 1,3 m, tutti rivolti dalla stessa parte (verso chi guida il riscaldamento, sul bordo), ognuno
+    // con lo spazio per le braccia tese: prima si guardavano a coppie a mezzo metro, con le mani davanti al petto.
+    // Le braccia aperte di due vicini di file diverse non devono trovarsi sulla stessa linea: per questo si guarda quasi
+    // dritto verso il bordo esterno, girati appena verso l'inizio della fila.
+    const secondaFila=p.i%2,volta=.10*Math.sin(p.i*2.3+p.team.idx);
     p.quota=QUOTA_PIANO_VASCA;
     p.x=lato*(1.15+p.i*1.03+.04*Math.sin(p.i*2.7));
-    p.z=bordo+1.65+.54*secondaFila+.07*Math.sin(p.i*1.8);
-    p.gesto=['spalle','ginocchia','torsione'][(p.i+p.team.idx)%3];
-    orienta(p,versoCompagno*(.75+.16*Math.cos(p.i)),secondaFila?-.72:.48);
+    p.z=bordo+1.50+FILE_SECCO*secondaFila+.06*Math.sin(p.i*1.8);
+    p.gesto=['circonduzioni','ginocchia','slanci'][(p.i+p.team.idx)%3];
+    orienta(p,-lato*(.22+volta),1);
   }else if(fase==='tuffo'){
     scenaAlBordo(p,fase,u,lato);
   }else if(fase==='rientro'){

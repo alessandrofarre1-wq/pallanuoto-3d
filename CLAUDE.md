@@ -5,9 +5,15 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
+Nella [v2.83](docs/versioni/v283-prepartita-secco.md) il riscaldamento a secco del prepartita ha esercizi veri (Ale: «i movimenti di riscaldamento … non hanno senso»): circonduzioni delle braccia e slanci, più il passo a ginocchia alte di prima, al posto dei tre gesti con le mani davanti al petto. Due file sfalsate a 1,3 m, tutti rivolti dalla stessa parte, braccia di due vicini mai a meno di 65 cm (lo controlla `prepartita-fluido`); camera mezzo metro più indietro (`SECCO`, `circonduzione`, `slancio` in `pregara-animazioni.js`, `FILE_SECCO` in `pregara-coreografia.js`).
+
+Nella [v2.82](docs/versioni/v282-prepartita-tiri.md) la ripresa dei tiri del prepartita mostra due azioni registrate dalla partita vera, come ha chiesto Ale: l’alza e tira con gol e poi il passaggio con il tiro al volo parato. Il gioco le gioca con i suoi comandi e il filmato ripete ossa e pallone (`strumenti/registra-tiri-prepartita.mjs`, `pregara-tiri.js`, `TIRI_PREGARA`); la camera sta dalla parte del braccio che tira. In acqua il corpo non fa più saltini quando un passaggio comincia o finisce (`quotaLiscia`) e chi parte a nuoto si distende in sei decimi (`DISTENDE`). Il gol all’incrocio della v2.53 resta solo per le rose con meno di tre tiratori. Restano gli esercizi a secco (`npm run prepartita-tiri`).
+
 Nella [v2.81](docs/versioni/v281-film-cartoon.md) l’azione del film di apertura ha lo stile della partita. I due file per telefono e desktop derivano dai fotogrammi del master approvato nella v2.54. Contesa alla boa, rimbalzo, corsa del 7, finte e gol conservano inquadrature e tempi. La palette e il trattamento dei materiali sono in `strumenti/film-intro/`. [Confronto sugli stessi cinque istanti](docs/verifiche/v281/confronto.webp).
 
 Nella [v2.79](docs/versioni/v279-notizie.md) il centro carriera ha le «Notizie» della stagione, sotto la prossima gara: una riga per fatto con squadre, numeri e poche parole, in chiaro quelle arrivate con l’ultima gara. Classifica di A1 (chi va in testa, prima contro seconda, il proprio club che cambia fascia), cammino e vincitrice di ogni competizione, serie del club, posto in squadra, chiamata in nazionale, gare e traguardi dell’atleta, infortuni e rientri, passaggio di club. Solo fatti già nella carriera salvata, mai nomi inventati: niente si salva tranne la settimana da cui sono nuove (`notizie-carriera.js`, `NOTIZIE`, `notizieDa`, `npm run notizie`).
+
+Nella [v2.78](docs/versioni/v278-alza-tira-normale.md) l’alza e tira normale è il movimento del rigore (Ale: «è uguale a quello dell'alza e tira normale (non quello di Mandic che è particolarmente difficile da effettuare)»): corpo dritto che sale fino al costume, palla dietro la testa, spalle che chiudono il tiro; con il difensore vicino ci si allunga meno e la mano si ferma prima di lui. Il gesto difficile, con il corpo che cade di lato, resta ai dieci campioni con estro, gli stessi della girata. Per gli altri la palla vera parte dal punto di ogni tiro (`alzaDaCampione` in `estro.js`, `alzaNormale`, `ALZA` in `grafica/rigore-vista.js`, `act.alzaCampione`, `npm run alza-tira`).
 
 Nella [v2.77](docs/versioni/v277-disteso-e-posto.md) due correzioni chieste da Ale. Colonnello e schizzo si fanno solo da distesi: toccando TIRO in controfuga si continua a nuotare e la palla parte da distesi; chi è già in verticale fa il tiro di polso (prima il tocco alzava il corpo e il gesto partiva lo stesso). Chi porta palla e si mette sul posto di un compagno se lo tiene: il compagno va al posto rimasto libero invece di tornargli addosso, in ripartenza già mentre si nuota nella sua corsia, e i posti restano così per l’azione. Il computer lo fa solo quando resta fermo più di un secondo sul posto dell’altro (con le soglie di chi gioca prendeva meno espulsioni); durante il gesto la levetta all’indietro frena soltanto; il centroboa resta il centroboa, con l’uomo in più non cambia niente (`SPECIALI.disteso`, `postoPreso`, `POSTO_PRESO`, `npm run speciali`, `npm run posto-preso`).
 
@@ -290,11 +296,14 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
 - **Prima di ogni sviluppo**: scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice attuale dei file coinvolti; se
   non corrisponde a questa memoria, dirlo ad Ale. Non rompere il lavoro di Codex.
-- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: v1.13 = `1.13.0`; `package.json`
-  e lock unica fonte, il gioco la mostra con due cifre) e ha il titolo «v1.xx: …». Rapporto in `docs/versioni/` di **al massimo
-  10 righe** (richiesta, cosa cambia, numeri, verifiche, non fatto), usato come descrizione della PR; una riga con il link in cima
-  a «Versioni dopo il riordino» in `docs/storia.md`; regole toccate aggiornate qui (sintesi) e in `docs/regole/` (completo); ogni
-  decisione cambiata nella PR e in `docs/decisioni-superate.md`.
+- **Versioni e PR** (dalla v2.84 ogni PR scrive solo file suoi, così unirne una non mette in conflitto le altre): titolo
+  «v2.NN: …» con il primo numero libero (`git fetch origin`, `npm run versione`, e le PR aperte). La PR aggiunge **un file nuovo**
+  `docs/versioni/vNNN-<tema>.md` di **al massimo 10 righe** (richiesta, cosa cambia, numeri, verifiche, non fatto), usato come
+  descrizione della PR: il gioco mostra il numero del rapporto più alto (`strumenti/versione.mjs`). **Non si toccano più** la
+  versione in `package.json` e nel lock (niente `npm version`), `docs/storia.md` (l’elenco delle versioni è la cartella
+  `docs/versioni`), la cima di questo file (niente paragrafo «Nella [vX.YY]»: quelli sopra si fermano alla v2.83) e
+  `docs/decisioni-superate.md` (archivio). Regole toccate: sintesi in «Regole in vigore» qui sotto e testo completo in
+  `docs/regole/`; ogni decisione cambiata nella PR e in un file nuovo `docs/decisioni-superate/vNNN-<tema>.md`.
 - Ogni PR deve avere `main` come base. Se dipende da un’altra PR, indicare nella descrizione il suo numero e l’ordine di integrazione.
 - **Prove**: in locale solo `npm run lint` e le prove legate ai file modificati (un `npm run build`, poi `-- --no-build`; i passi
   sono in `tests/prove.mjs` e nella CI). La serie completa (`prove`, `verifica` con sei partite e cinque immagini, `aspetto`) gira
@@ -306,7 +315,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   se una modifica li supera, chiedere ad Ale. Gli FPS li misura Ale (`?fps` o Opzioni).
 - **Caso**: nel gioco solo `rnd` (`costanti.js`), nella grafica `rndGrafica`, mai `Math.random`.
 - **Solo disegno**: i ritocchi visivi vanno nello strato visuale (`posturaVista`, `articolaVista`, `p.Jv` in `grafica/pose.js`);
-  le giunture `p.J` decidono `p.ballW` (sola eccezione, voluta da Ale nella v2.23: nell’alza e tira la palla vera parte dalla mano disegnata, `puntoStacco`). Partita identica: `node tests/aspetto.mjs <cartella> --dist=<build di prima>
+  le giunture `p.J` decidono `p.ballW` (sola eccezione, voluta da Ale nella v2.23: nell’alza e tira dei campioni la palla vera parte dalla mano disegnata, `puntoStacco`). Partita identica: `node tests/aspetto.mjs <cartella> --dist=<build di prima>
   --salva=prima.json`, poi `npm run aspetto -- <cartella> --confronta=prima.json`. La regione POSE di `computePose` non si tocca.
 - **Giunture**: ogni movimento nuovo passa la guida (`GIUNTURE` in `grafica/giunture.js`, `docs/riferimenti/giunture.md`) nella sua prova; una posa segnata si
   fotografa e si guarda prima di correggerla (`npm run sonda-giunture -- 220 33 --di=<movimento> --foto=<prefisso>`).
@@ -373,7 +382,8 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   mano sopra la palla in acqua dietro.
 - Tiro fino al costume (v1.79, `TIRO_COSTUME`): da fuori, con spazio e fiato, il bacino sale al pelo dell’acqua; ginocchia e piedi sempre sotto.
 - Gesti in acqua (v1.84): dribbling 0,85 s (riesce circa 4 volte su 10, secondo le statistiche; se no palla persa o si resta frenati), sforbiciata mai a meno di 85 cm, passaggio rovesciato solo in controfuga e di rado (v1.89: chi passa si gira e guarda il compagno), stacco sul dorso e mezza rotazione del centroboa.
-- Alza e tira (v2.23, rifatto nella v2.38, `ALZA_TIRA_VISTA`): gesto suo per il tiro diretto di chi ha il tiro libero (computer, TIRO tenuto o toccato): palla bassa dietro la schiena e poi alta sopra la testa sempre in mano, tutto il corpo inclinato dalla parte opposta al braccio che tira, caduta da quella parte con la testa fuori; mancino e destro a specchio; la palla vera parte dalla mano disegnata (`ALZA_TIRA.stacco`, `puntoStacco`).
+- Alza e tira normale (v2.78, `ALZA` in `grafica/rigore-vista.js`): tiro diretto di chi ha il tiro libero (computer, TIRO tenuto o toccato) con il movimento del rigore: corpo dritto fino al costume, palla dietro la testa, spalle che chiudono; meno allungo con il difensore vicino; palla vera dal punto di ogni tiro.
+- Alza e tira dei campioni con estro (v2.23, rifatto nella v2.38, `ALZA_TIRA_VISTA`; dalla v2.78 solo per loro, `alzaDaCampione`): palla bassa dietro la schiena e poi alta sopra la testa sempre in mano, tutto il corpo inclinato dalla parte opposta al braccio che tira, caduta da quella parte con la testa fuori; mancino e destro a specchio; la palla vera parte dalla mano disegnata (`ALZA_TIRA.stacco`, `puntoStacco`).
 - Girata di schiena da fuori (v2.25, `GIRATA_TIRO`): di chi ha estro ≥ 0,70 con l’uomo sulla schiena; il corpo gira solo dalla parte del braccio che tira, palla di lato a braccio teso, petto ancora di fianco alla porta allo stacco; TIRO oro toccato, oppure RB e X. Il computer la fa al massimo una volta per possesso.
 - Carica del tiro (v2.26, `CARICHE`, `CARICA_VISTA`): prima della frusta la palla va sempre dietro la testa con il petto di fianco alla porta, anche nel tocco di TIRO, sotto porta e dopo le finte; circa 0,3 s dal comando allo stacco. Dopo le finte con un uomo davanti (v2.27, `AGGIRA`) il corpo si inclina, il braccio gli passa attorno largo e basso e la palla rimbalza.
 - Stacco della palla (v2.20, `STACCO_TIRO`): nella frusta la mano accelera fino allo stacco, a braccio quasi teso davanti alla testa e sulla linea del tiro, poi va verso la porta e si apre; palmo della registrazione fino allo stacco, spalla mai più girata che nella posa caricata.
@@ -424,7 +434,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   espulsione 18 s, terzo fallo grave fuori; cambi volanti solo in transizione, con la riserva in acqua dietro la linea di porta e il cinque
   fuori dall’acqua fra la linea di porta e la metà vasca secondo l’azione (v1.50); rigore dai 5 m; tiro libero;
   time-out 2 a squadra con palla al portiere a metà campo. Dopo l'espulsione tiro libero anche a chi riceve il passaggio in volo:
-  dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`; dalla v2.23 con il suo gesto e la palla che parte dalla mano disegnata), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; sul fallo in attacco la palla la raccoglie il difensore più vicino e la passa al portiere, mentre tutti vanno già ai posti dell'azione dopo (v2.33); alla laterale chi batte è già sul punto (o il portiere dietro) e la palla arriva dalla panchina (v1.50); interferenza solo se
+  dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`; dalla v2.78 con il movimento del rigore, per i campioni con estro il gesto della v2.23 e la palla che parte dalla mano disegnata), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; sul fallo in attacco la palla la raccoglie il difensore più vicino e la passa al portiere, mentre tutti vanno già ai posti dell'azione dopo (v2.33); alla laterale chi batte è già sul punto (o il portiere dietro) e la palla arriva dalla panchina (v1.50); interferenza solo se
   ostacola; fallo tattico in ripartenza = espulsione anche per chi gioca (v1.74); arbitro in `taratura.js`. Superiorità contata sugli effettivi.
 ### Grafica (`docs/regole/grafica.md`)
 - Proporzioni (v2.63, `PROPORZIONI`): testa all’85% del modello (v2.70), braccia e gambe a misura d’uomo (`BRACCIO_ATLETA`, `GAMBA_ATLETA`), spalle 3 cm più larghe per parte nel giocatore medio, corpo di ognuno secondo altezza e peso (v2.71, `FISICO`), testa sopra l’asse delle spalle.

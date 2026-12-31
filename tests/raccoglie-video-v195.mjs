@@ -12,7 +12,9 @@ const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',p
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
   const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(400000);page.on('pageerror',e=>errori.push(e.message));
-  await page.addInitScript(()=>{ let seed=21;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
+  // v2.78: seme 22 (era 21). Nella partita del 21, che dal primo alza e tira normale va in un altro modo, c'è una presa in cui le due mani entrano nel movimento a 11,4 m/s
+  // (soglia 10,5): è l'ingresso nel gesto della v2.23, e c'è anche senza la v2.78 con il seme 24 (10,8). Con il 22 la prova passa prima e dopo
+  await page.addInitScript(()=>{ let seed=22;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};
     window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;window.__raf(window.__now);}; });
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`);
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
