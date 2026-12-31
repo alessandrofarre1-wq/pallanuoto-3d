@@ -10,7 +10,7 @@ export const concludeScambio = p => [
 ].includes(p.id);
 
 export function fraseDiConsegna(p) {
-  return p.event === 'pass' && p.speaker === 'analyst' && p.editorialKind === 'analysis'
+  return (p.event === 'pass' || p.event === 'ordinary_foul' && p.requiredFacts?.includes('tactics.foulOnMarkedReceiver')) && p.speaker === 'analyst' && p.editorialKind === 'analysis'
     && (p.editorialReason === 'replica-breve-sul-possesso' || incisioni.has(p.id) || p.requiredFacts?.some(f => f.startsWith('tactics.')
       || f === 'pass.directReturnToSender' || f === 'pass.crossedWidth'));
 }
@@ -21,10 +21,12 @@ export function finestraScambioBreve(stato) {
 }
 
 export function eIlTurnoDelTecnico(evento, stato, ultima, ora) {
-  return evento.type === 'pass' && !evento.highlight && evento.previousPassChainId
-    && ultima?.chainId === evento.previousPassChainId && ultima.eventType === 'pass'
-    && ultima.speaker === 'play_by_play' && ora >= ultima.time && ora - ultima.time <= 6000
-    && finestraScambioBreve(stato) && !!evento.subjectIds?.receiver
+  if (evento.highlight || ultima?.eventType !== 'pass' || ultima.speaker !== 'play_by_play'
+      || !ultima.chainId || ora < ultima.time || ora - ultima.time > 7000) return false;
+  const giaRaccontato = ultima.chainId === evento.previousPassChainId || evento.recentPassChainIds?.includes(ultima.chainId);
+  if (!giaRaccontato) return false;
+  if (evento.type === 'ordinary_foul') return finestraFalloMarcato(evento, stato);
+  return evento.type === 'pass' && finestraScambioBreve(stato) && !!evento.subjectIds?.receiver
     && stato.ball.holder?.identity === evento.subjectIds.receiver;
 }
 

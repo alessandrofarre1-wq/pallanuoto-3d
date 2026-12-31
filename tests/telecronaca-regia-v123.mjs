@@ -151,6 +151,39 @@ for(const esito of ['turno diretto','nessun legame','azione pericolosa','altra i
   });
 }
 
+for(const esito of ['ritorno','altro possesso','altro passaggio','in ritardo']){
+  await test('il cronista ha saltato una ricezione intermedia · '+esito,()=>{
+    const preso='pass.receptionConfirmed',ritorno='pass.directReturnToSender';
+    const f=fixture([phrase('apertura','pass'),phrase('tecnica','pass','analyst',{
+      requiredFacts:[preso,ritorno],family:'tecnica',editorialKind:'analysis',editorialReason:'replica-breve-sul-possesso',
+    })],{naturalEditorial:true,analystRatio:.3,analystGapMs:1350});
+    const campo=id=>({...base,phase:'live',state:'play',quietAnalysisAllowed:false,shortPassAnalysisAllowed:true,
+      ball:{state:'held',holder:{identity:id}}});
+    const ricezione=(id,da,dest,precedenti,facts)=>{
+      const context=campo(dest);f.engine.setContext(context);
+      f.engine.push(f.event(id,'pass',{chainId:id,context,previousPassChainId:da,
+        recentPassChainIds:precedenti,subjectIds:{receiver:dest},facts}));
+    };
+    ricezione('p1',null,'b',[],[preso]);f.setTime(300);
+    ricezione('p2','p1','c',['p1'],[preso]);f.setTime(1100);f.calls[0].end();
+    f.setTime(esito==='in ritardo'?8100:1500);
+    ricezione('p3','p2','b',esito==='altro possesso'?[]:['p2','p1'],esito==='altro passaggio'?[preso]:[preso,ritorno]);
+    assert.deepEqual(f.calls.filter(c=>c.utterance.phraseId==='tecnica').map(c=>c.utterance.eventId),esito==='ritorno'?['p3']:[]);
+  });
+}
+await test('Orus spiega la marcatura sul fischio dopo la ricezione già narrata',()=>{
+  const f=fixture([phrase('ricezione','pass'),phrase('fischio','ordinary_foul'),phrase('marcatura','ordinary_foul','analyst',{
+    requiredFacts:['foul.ordinaryConfirmed','tactics.foulOnMarkedReceiver'],editorialKind:'analysis',family:'tattica',
+    editorialReason:'replica-breve-sul-possesso'})],{naturalEditorial:true,analystRatio:.3,analystGapMs:1350});
+  const vittima={team:0,identity:'b'};
+  const pre={...base,state:'play',phase:'live',gameTime:5,ball:{state:'held',holder:vittima},teams:[{idx:0,players:[vittima]}]};
+  f.engine.setContext(pre);f.engine.push(f.event('p1','pass',{context:pre,chainId:'scambio',facts:['pass.receptionConfirmed']}));
+  f.setTime(500);f.calls[0].end();
+  const dopo={...pre,phase:'pause',state:'stop',gameTime:5.7,ball:{state:'held',holder:vittima,freeThrow:true}};
+  f.setTime(1000);f.engine.setContext(dopo);f.engine.push(f.event('f1','ordinary_foul',{context:dopo,
+    facts:['foul.ordinaryConfirmed','tactics.foulOnMarkedReceiver'],recentPassChainIds:['scambio']}));
+  assert.deepEqual(f.calls.map(c=>c.utterance.phraseId),['ricezione','marcatura']);
+});
 for(const esito of ['al passato','al presente','terzo passaggio','altro possesso']){
   await test('la lettura retrospettiva riguarda solo l’azione appena narrata · '+esito,()=>{
     const presa='pass.receptionConfirmed',libero='tactics.pressureToSpace';

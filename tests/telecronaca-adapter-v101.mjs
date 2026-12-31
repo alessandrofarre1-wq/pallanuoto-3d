@@ -426,6 +426,7 @@ for (const squadra of [0,1]) {
     assert.equal(p2.previousPassChainId, p1.chainId);
     for(const fatto of ['pass.chainBackThenSwitch', 'pass.chainThreePlayers']) assert(p2.facts.includes(fatto));
     const p3 = passa(f, ala, boa, 13);
+    assert.deepEqual(p3.recentPassChainIds,[p2.chainId,p1.chainId]);
     for(const fatto of ['pass.chainSwitchThenCenter','pass.chainWingThenInside']) assert(p3.facts.includes(fatto));
     const p4 = passa(f, boa, esterno, 14);
     assert(p4.facts.includes('pass.chainCenterThenOut'));
@@ -486,6 +487,7 @@ for (const interruzione of ['fallo','tempo','attesa','presa avversaria','tiro','
     const p = passa(f,esterno,ala,2);
     assert(!p.facts.some(fatto => fatto.startsWith('pass.chain')));
     assert(!p.previousPassChainId);
+    if(interruzione!=='attesa')assert(!p.recentPassChainIds?.length);
   });
 }
 const ritorno='pass.directReturnToSender',rilancio='pass.goalkeeperOutlet';
@@ -795,7 +797,7 @@ for(const variante of ['confermato','altro battitore','senza identità arbitrale
     Object.assign(da,{x:3,z:-5});Object.assign(a,{x:6,z:0});
     const marcatore=dif.players[1];Object.assign(marcatore,{x:a.x+.6,z:a.z});
     if(variante==='raddoppio lontano')marcatore.z=8;
-    passa(f,da,a,701);f.game.time+=variante==='fuori tempo'?2.2:.85;
+    const ricezione=passa(f,da,a,701);f.game.time+=variante==='fuori tempo'?2.2:.85;
     if(variante==='altra ricezione')ricevi(f,altro);
     if(variante==='interruzione')f.native('timeout','Timeout',marcatore);
     if(variante==='periodo')f.game.period++;
@@ -803,6 +805,7 @@ for(const variante of ['confermato','altro battitore','senza identità arbitrale
     Object.assign(battitore,{freeThrow:true});Object.assign(f.ball,{state:'held',holder:battitore});
     f.game.state='stop';f.native('fallo','Fallo',marcatore,dif,'',variante==='senza identità arbitrale'?{}:{battitoreUid:battitore.uid});
     assert.equal(f.events.at(-1).facts.includes('tactics.foulOnMarkedReceiver'),variante==='confermato');
+    assert.equal(f.events.at(-1).recentPassChainIds?.includes(ricezione.chainId)??false,variante==='confermato');
   });
 }
 console.log(`PASS tutte le ${incisioni.length} incisioni hanno un evento verificato nell’adapter`);

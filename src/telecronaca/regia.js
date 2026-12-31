@@ -233,7 +233,8 @@ export function staleReason(event, current, now, config, { playing = false, anal
 export function analystAllowed(event, context, history) {
   if (context.phase === 'live') {
     const tranquillo = event.type === 'pass' && (context.quietAnalysisAllowed === true
-      || event.facts?.some(f=>f.startsWith('tactics.')) && finestraScambioBreve(context))
+      || (event.facts?.some(f=>f.startsWith('tactics.')) || event.facts?.includes('pass.directReturnToSender')
+         || event.facts?.includes('pass.crossedWidth')) && finestraScambioBreve(context))
       || keeperAnalysisWindow(event, context) || finestraFalloMarcato(event,context);
     if (!tranquillo) return false;
     const ultimaA = history.findLast(item => item.speaker === 'play_by_play');

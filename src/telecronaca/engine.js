@@ -37,6 +37,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   let sequence = 0, utteranceSequence = 0, lastNow = 0, lastFinishedAt = null, pumping = false, seen = new Map();
   let contextObservedAt = 0, lastReceptionId = null;
   const heardHistoryNotes = [];
+  const periodiConLetture = new Set();
   const limit = (value, maximum) => Math.max(1, Math.min(maximum, Math.floor(Number(value) || maximum)));
   const wake = () => { if (!disposed && enabled && !paused) { try { onWake?.(); } catch { /* Il gioco continua. */ } } };
   function now() {
@@ -96,6 +97,22 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   const replayFocus = event => settings.naturalEditorial && context.phase === 'replay' && replayRoutine.has(event.type);
   const storiaInRegia = event => settings.naturalEditorial && event.type === EVENTO_STORICO;
   const passaggioOrdinario = event => event.type === 'pass' && !event.highlight && event.priority <= 10;
+  function storiaGiaCoperta() {
+    if (!settings.naturalEditorial || settings.historyFrequency !== 'normale' || !periodiConLetture.has(context.period)) return false;
+    const margine = context.score?.length === 2 ? Math.abs(context.score[0] - context.score[1]) : Infinity;
+    return heardHistoryNotes.some(nota => nota.period === context.period)
+      || Number.isFinite(context.clock) && context.clock <= 30 && margine <= 1;
+  }
+  function puoRispondereInDiretta(event, time) {
+    if (!settings.naturalEditorial || !['pass','ordinary_foul'].includes(event.type)) return false;
+    const stats = memory.getStats(), ratio = Number(settings.analystRatio) || 0;
+    return ratio > 0 && stats.analyst < stats.total * ratio
+      && eIlTurnoDelTecnico(event, context, memory.getHistory().at(-1), time);
+  }
+  function occasioneTecnica(item, time) {
+    return (item.analysis || puoRispondereInDiretta(item.event, time))
+      && frasiDiConsegna.some(p => p.event === item.event.type && resolvePhrase(p, item.event).ok);
+  }
   const editorialPriority = item => item.afterGoal ? 66 : settings.naturalEditorial && item.event.type === 'replay' ? 65
     : item.retrospettiva ? 13 : storiaInRegia(item.event) ? 11 : item.analysis ? Math.min(item.event.priority, 50) : item.event.priority;
   function sortQueue() { queue.sort((a, b) => editorialPriority(b) - editorialPriority(a) || a.event.sequence - b.event.sequence); }
@@ -292,8 +309,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         if (item.afterGoal && !(context.phase === 'pause' && context.replay?.phase === 'diretta'
             || context.phase === 'replay' && context.replayChainId === event.chainId)) continue;
         const historical = event.type === EVENTO_STORICO;
-        if (historical && (!finestraStoricaValida(event, context)
-            || queue.some(other => other !== item && !(storiaInRegia(event) && passaggioOrdinario(other.event))))) {
+        if (historical && (storiaGiaCoperta() || !finestraStoricaValida(event, context)
+            || queue.some(other => other !== item && !(storiaInRegia(event) && passaggioOrdinario(other.event) && !occasioneTecnica(other,time))))) {
           queue.splice(index--, 1); report({ reason: 'history-window-closed', eventId: event.id }); continue;
         }
         const analysisLimit = Number.isFinite(settings.maxAnalysesPerChain) ? Math.max(0, settings.maxAnalysesPerChain) : Infinity;
@@ -314,9 +331,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             ? memory.random() < settings.replayAnalystChance : stats.analyst < stats.total * ratio;
         }
         const linkedReplay = event.type === 'replay' && allowAnalyst && ratio > 0 && item.replayAnalysisDecision;
-        const consegna = !item.analysis && settings.naturalEditorial && ratio > 0 && stats.analyst < stats.total * ratio
-          && eIlTurnoDelTecnico(event, context, memory.getHistory().at(-1), time)
+        const consegna = !item.analysis && puoRispondereInDiretta(event, time)
           ? frasiDiConsegna.filter(p => {
+            if (p.event !== event.type) return false;
             const lettura = eligiblePhrase(p,event,memory,time,settings,memory.getHistory());
             if (!lettura.ok) return false;
             const parte = recordedPart(p,lettura.text), durata = durationMs(parte);
@@ -414,8 +431,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           const tiroLibero = settings.naturalEditorial && !analysis && attendeLoStessoTiroLibero(event, context);
           const rispostaTattica = analysis && (selected.phrase.editorialReason === 'replica-breve-sul-possesso'
             || selected.phrase.requiredFacts?.some(f => f.startsWith('tactics.')));
-          const cadence = (consegnaInDiretta || rispostaTattica) && settings.naturalEditorial && ritmo.analystGapMs <= 1500
-            ? { ...ritmo, analystGapMs: Math.min(ritmo.analystGapMs, 480) }
+          const esitoConfermato = analysis && (item.afterGoal || keeperAnalysisWindow(event,context) || finestraFalloMarcato(event,context));
+          const cadence = (consegnaInDiretta || rispostaTattica || esitoConfermato) && settings.naturalEditorial && ritmo.analystGapMs <= 1500
+            ? { ...ritmo, analystGapMs: Math.min(ritmo.analystGapMs, 320) }
             : settings.naturalEditorial && !analysis && isUrgentEvent(event)
             ? ritmo : { ...ritmo, urgentGapMs: undefined, minGapMs: tiroLibero ? Math.min(ritmo.minGapMs, 250) : ritmo.minGapMs };
           const wait = speechDelay(selected.phrase.speaker, time, memory.getHistory(), cadence, analysis ? 0 : event.priority, lastFinishedAt);
@@ -528,7 +546,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           // finché c'è spazio per B nella frequenza scelta dall'ascoltatore.
           const rispondi = settings.naturalEditorial && ratio > 0 && stats.analyst < (stats.total + 1) * ratio
             && (lettureTattiche.some(p => types.has(p.event) && resolvePhrase(p, event).ok)
-              || event.type === 'pass' && frasiDiConsegna.some(p => resolvePhrase(p,event).ok));
+              || afterGoal && analisiDopoGol.some(p => types.has(p.event) && resolvePhrase(p,event).ok)
+              || keeperAnalysisWindow(event,context)
+              || frasiDiConsegna.some(p => p.event === event.type && resolvePhrase(p,event).ok));
           if (!item.analysis && !event.highlight && utterance.speaker === 'play_by_play'
               && replies.some(phrase => phrase.speaker === 'analyst' && types.has(phrase.event)
                 && (!afterGoal || resolvePhrase(phrase, event).ok))
@@ -563,6 +583,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     if (reason) { report({ reason, eventId: prepared.id }); return false; }
     if (!prepared.highlight && prepared.type === 'pass' && prepared.facts.includes('pass.receptionConfirmed')) {
       lastReceptionId = prepared.id;
+      if (settings.naturalEditorial && prepared.facts.includes('pass.sameSequenceIdentity')
+          && frasiDiConsegna.some(p => p.event === 'pass' && resolvePhrase(p,prepared).ok)) periodiConLetture.add(prepared.context.period);
     }
     seen.set(prepared.id, true);
     if (seen.size > 256) seen.delete(seen.keys().next().value);
@@ -614,7 +636,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     if (prepared.type === 'pass') queue = queue.filter(item => {
       if (item.event.type !== 'pass') return true;
       if (!item.analysis || item.retrospettiva) return false;
-      if (!item.event.facts.some(f => f.startsWith('tactics.'))) return true;
+      if (!item.event.facts.some(f => f.startsWith('tactics.')))
+        return !item.event.facts.some(f => f === 'pass.directReturnToSender' || f === 'pass.crossedWidth');
       if (prepared.previousPassChainId !== item.event.chainId || time - item.event.time > 3400
           || !frasiDiConsegna.some(p=>concludeScambio(p) && resolvePhrase(p,item.event).ok)) return false;
       item.retrospettiva = true;
@@ -649,7 +672,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   }
   function reset(matchId) {
     if (disposed) return;
-    clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0; lastReceptionId = null; heardHistoryNotes.length = 0;
+    clear('reset'); seen = new Map(); sequence = 0; utteranceSequence = 0; lastReceptionId = null; heardHistoryNotes.length = 0; periodiConLetture.clear();
     memory.reset(settings.seedPerMatch ? `${settings.seed}:${matchId}` : settings.seed); lastFinishedAt = null;
     context = immutableSnapshot({ matchId });
     contextObservedAt = now();
