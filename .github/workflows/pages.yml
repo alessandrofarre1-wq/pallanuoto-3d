@@ -419,6 +419,7 @@ jobs:
       - run: npm run boa-posizione
       - run: npm run fluido
       - run: npm run ossa-partita
+      - run: npm run corpo-possibile
       - run: npm run parte-video
       - run: npm run marca-video
       - run: npm run difesa-distesa

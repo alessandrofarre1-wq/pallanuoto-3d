@@ -36,7 +36,7 @@ try{
   const [con,senza]=await Promise.all([gara(true),gara(false)]);assert.ok(con.posa>150,'nella gara la posa del video si vede: '+con.posa);assert.equal(senza.posa,0);
   assert.equal(con.W.findIndex((x,i)=>x!==senza.W[i]),-1,'la partita è identica con e senza la posa del video');console.log(`gara identica in ${con.W.length} fotogrammi, posa del video in ${con.posa}`);
 
-  const page=await apri(),r=await page.evaluate(async()=>{ const H=window.__pallanuoto,St=await import('/src/stato.js'),Tiri=await import('/src/tiri.js'),{default:D}=await import('/src/grafica/dati/palla-video.js');
+  const page=await apri(),r=await page.evaluate(async()=>{ const H=window.__pallanuoto,St=await import('/src/stato.js'),Tiri=await import('/src/tiri.js'),{default:D}=await import('/src/grafica/dati/palla-video.js'),{correzione}=await import('/src/grafica/giunture-possibili.js');
     H.renderer.render=()=>{};H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();H.game.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;for(let i=0;i<240;i++)window.__passo();
     H.game.autoplay=false;const A=H.teams[0],N=H.teams[1],B=H.ball,g=H.game,d=A.dir,gx=12.5*d,c=A.players[4],e=A.players[5],m=N.players[5],G=c.mesh.g,C=c.mesh.corpo,s=C.pallaVideo,O=C.ossa,V=G.position.constructor,q=G.quaternion.constructor;
     const I=new Int16Array(Uint8Array.from(atob(D.packed),x=>x.charCodeAt(0)).buffer),n=D.ossa.length,altro=D.ossa.map(x=>D.ossa.indexOf(x.replace(/_l$|_r$/,y=>y==='_l'?'_r':'_l')));
@@ -52,7 +52,7 @@ try{
       for(const [k,x] of [['passa',s],['prende',r]]){const v=x.peso>.5?x.stato:null;if(K[k].at(-1)!==v)K[k].push(v);}
       if(s.stato==='passa'&&s.peso===1&&s.gambe===1&&s.mix===1&&!(c.oriz>0)){K.pieni=(K.pieni||0)+1;const giro=new q().setFromAxisAngle(new V(0,1,0),-s.psi),base=G.getWorldQuaternion(new q()).invert();
         for(const nodo of s.nodi){if(/head|neck|clavicle|arm|hand/.test(nodo.nome))continue;const vero=nodo.osso.getWorldQuaternion(new q()).premultiply(base).multiply(nodo.riposo.clone().invert()),x=D.clips.find(k=>k.nome==='passa');
-          K.posa=Math.max(K.posa,grado(vero.angleTo(s.f>=x.frames-1?leggi('passa',x.frames-1,nodo.index,mano==='S',false):leggi('passa',s.f,nodo.index,mano==='S',false).premultiply(giro.clone()))));}}
+          K.posa=Math.max(K.posa,grado(vero.angleTo(s.f>=x.frames-1?leggi('passa',x.frames-1,nodo.index,mano==='S',false):leggi('passa',s.f,nodo.index,mano==='S',false).premultiply(giro.clone())))-correzione(nodo.osso));}}
       const g2=e.mesh.g,o2=e.mesh.corpo.ossa;g2.updateWorldMatrix(true,true);const b=pos(o2.bacino),via=g2.getWorldQuaternion(new q()).invert(),dal={},acqua={};for(const o of ['manoD','manoS','piedeD','piedeS']){acqua[o]=pos(o2[o]).sub(b);dal[o]=acqua[o].clone().applyQuaternion(via);}
       // uno scatto si vede sia rispetto al giocatore sia nell'acqua: se il gioco gira il giocatore e la figura resta ferma verso la palla (v1.95) conta l'acqua
       if(K.ultimo)for(const o in dal){const L=Math.min(dal[o].distanceTo(K.ultimo[o]),acqua[o].distanceTo(K.acqua[o]));if(L>K.salto){K.salto=L;K.quando=`${o} ${f} ${r.stato}`;}}K.ultimo=dal;K.acqua=acqua;
@@ -77,7 +77,7 @@ try{
         E.avanti=Math.max(E.avanti??0,s.avanti);if(f>=125)E.fermo=s.avanti;if(s.peso<1||s.gambe<1||f<60||gesto&&f>=100||dove==='avanza'&&f>=100)continue;E.pieno++;
         const S=mano==='S',giro=new q().setFromAxisAngle(new V(0,1,0),-s.psi),base=G.getWorldQuaternion(new q()).invert(),k=z?1:0,va=dove==='avanza';
         for(const nodo of s.nodi){if(/head|neck/.test(nodo.nome)||dove==='di lato'&&nodo.nome.endsWith(S?'_r':'_l')&&/arm|hand/.test(nodo.nome))continue;/* di lato la mano libera rema */const vero=nodo.osso.getWorldQuaternion(new q()).premultiply(base).multiply(nodo.riposo.clone().invert()),i=nodo.index;
-          const clip=(va?leggi('avanza',(s.fase+.37)*D.clips.find(x=>x.nome==='avanza').frames,i,S):k?leggi('protetta',(s.fase-.35)*D.clips[1].frames,i,S):leggi('fronte',s.fase*D.clips[0].frames,i,S)).premultiply(giro),a=grado(vero.angleTo(clip));if(a>E.posa){E.posa=a;E.osso=nodo.nome;}}
+          const clip=(va?leggi('avanza',(s.fase+.37)*D.clips.find(x=>x.nome==='avanza').frames,i,S):k?leggi('protetta',(s.fase-.35)*D.clips[1].frames,i,S):leggi('fronte',s.fase*D.clips[0].frames,i,S)).premultiply(giro),giusta=correzione(nodo.osso),a=grado(vero.angleTo(clip))-giusta;E.corretta=Math.max(E.corretta??0,giusta);if(a>E.posa){E.posa=a;E.osso=nodo.nome;}}
         // polso della mano che tiene la palla: quanto si piega di lato e quanto all'indietro
         const M=S?'S':'D',av=pos(O['mano'+M]).sub(pos(O['avam'+M])).normalize(),dito=pos(C.radice.getObjectByName((S?'left':'right')+'HandMiddle1')).sub(pos(O['mano'+M])).normalize(),pal=C.normaliPrese[M].clone().applyQuaternion(C.prese[M].getWorldQuaternion(new q())).normalize();
         pal.addScaledVector(dito,-pal.dot(dito)).normalize();const fianco=new V().crossVectors(pal,dito);E.polsoLato=Math.max(E.polsoLato,Math.abs(grado(Math.asin(av.dot(fianco)))));const ind=grado(Math.atan2(av.dot(pal),av.dot(dito)));E.polso=[Math.min(E.polso[0],ind),Math.max(E.polso[1],ind)];
@@ -97,7 +97,11 @@ try{
   const t=(x,k=0)=>(+x).toFixed(k);
   for(const o of r){ console.log(`${o.nome}: posa ${t(o.posa,1)}° (${o.osso}), polso di lato ${t(o.polsoLato)}° indietro ${o.polso.map(x=>t(x)).join('-')}°, ginocchio ${o.ginocchio.map(x=>t(x)).join('-')}°, gambe ${t(o.sotto*100)} cm, testa ${t(o.testa,1)}°, palla ${t(o.palla*100)} cm oltre la testa, ${t(o.sopra*100)} cm sopra il palmo, salto ${t(o.salto*100)} cm (${o.quando}), fotogrammi ${o.pieno}`);
     assert.ok(o.pieno>=30,o.nome+': la posa del video si vede');
+    // v2.86: dove il video porta una giuntura oltre il limite di una persona (la mano che non ha la palla girata oltre l'avambraccio, lo stinco oltre l'anca;
+    // un braccio dentro il corpo) il disegno si ferma al limite: l'osso può scostarsi dal video dei gradi che il passo dichiara di averlo girato
+    // (giunture-possibili.js, `correzione`), e mai di tanto: sono ritocchi, non un'altra posa
     assert.ok(o.posa<1,o.nome+': il corpo è quello letto nel video');
+    assert.ok((o.corretta??0)<25,o.nome+`: i limiti delle giunture ritoccano il video di poco (${t(o.corretta??0,1)}°)`);
     assert.ok(o.polsoLato<12&&o.polso[0]>35&&o.polso[1]<80,o.nome+': il polso si piega solo all’indietro');
     assert.ok(o.sopra>.05&&o.mano<.16,o.nome+': la mano sta sotto la palla');
     assert.ok(o.ginocchio[0]>80,o.nome+': il ginocchio dalla parte della palla resta piegato');
