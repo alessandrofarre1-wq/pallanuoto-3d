@@ -12,3 +12,7 @@ Sono stati letti i 15 file di sottotitoli condivisi da Ale. Questi passaggi hann
 | Ortigia–Pro Recco, Coppa Italia | 1:07:07–1:07:34 | La prima voce arriva fino al gol di Younger. L’osservazione sul secondo palo trova spazio dopo il gol. |
 
 Nel gioco, per esempio, Orus può parlare di un uomo libero solo se alla ricezione ha spazio rispetto ai difensori in acqua. Tra le nuove battute ci sono anche 16 chiamate di tiro brevi per lasciare subito posto all’esito.
+
+## Confronto con la versione precedente
+
+Nel primo tempo della v2.77 il portiere e i giocatori di movimento arrivano per nome. La frase «Riceve sull’arco» si sente quattro volte, «Palla di ritorno» due. Su quattro interventi della seconda voce, tre riguardano vecchi risultati. [Ascolta il tempo sulla v2.77 (3:24)](pro-recco-brescia-prima.mp3).
