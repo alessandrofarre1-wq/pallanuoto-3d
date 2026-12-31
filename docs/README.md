@@ -55,8 +55,9 @@ Versione precedente **v0.94**: [attacco, passaggi e finali](versioni/v094-attacc
 | `../CLAUDE.md` | Memoria del progetto, sotto i 15 KB: regole **in vigore** in sintesi, mappa del codice, prossimi passi (`../AGENTS.md` rimanda lì per Codex). |
 | `regole/` | Testo completo delle regole in vigore, un file per area (dalla v1.12): `lavoro`, `interfaccia`, `app`, `comandi`, `corpo-gesti`, `attacco`, `difesa`, `regolamento`, `portiere-parita`, `grafica`, `telecronaca`, `squadre`. |
 | `stati-memoria.md` | Le sezioni «Stato» che stavano in `CLAUDE.md` dalla v0.92 alla v1.11, senza cambiamenti. |
-| `storia.md` | Tutta la storia, versione per versione (fino alla v0.61 il testo originale della vecchia memoria). |
-| `decisioni-superate.md` | Le decisioni cambiate nel tempo: com'era e cosa vale ora. |
+| `storia.md` | Tutta la storia, versione per versione (fino alla v0.61 il testo originale della vecchia memoria). Si ferma alla v2.83: dalla v2.84 l'elenco è la cartella `versioni/`. |
+| `decisioni-superate.md` | Le decisioni cambiate nel tempo fino alla v2.83: com'era e cosa vale ora. |
+| `decisioni-superate/` | Dalla v2.84 un file per versione (`vNNN-<tema>.md`), così due PR non scrivono nello stesso punto. |
 | `versioni/` | Rapporto di ogni versione dalla v0.46 (richiesta, cosa cambia, misure, verifiche, non fatto) e alcuni più vecchi. |
 | `verifiche/` | Verifiche dettagliate v0.39-v0.50, i file di misura (`misure-*.json`) e misure/provenienza della v0.68–v0.71 in `v068/`, `v069/`, `v070/`, `v071/`. |
 | `riferimenti/` | Conoscenze che valgono nel tempo: tattica, tecnica, fisica della palla, corpi e acqua, valutazioni dei giocatori, aspetto, uomo in più, priorità dell'interfaccia, arena, analisi di un video, guida delle giunture (quanto si piega un corpo). |

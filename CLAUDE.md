@@ -294,11 +294,14 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 ## Come lavorare (testo completo in `docs/regole/lavoro.md`)
 - **Prima di ogni sviluppo**: scaricare `main` e i rami `codex/*`, leggere le PR aperte e il codice attuale dei file coinvolti; se
   non corrisponde a questa memoria, dirlo ad Ale. Non rompere il lavoro di Codex.
-- **Versioni e PR**: ogni PR alza la versione di 0,01 (`npm version 1.N.0 --no-git-tag-version`: v1.13 = `1.13.0`; `package.json`
-  e lock unica fonte, il gioco la mostra con due cifre) e ha il titolo «v1.xx: …». Rapporto in `docs/versioni/` di **al massimo
-  10 righe** (richiesta, cosa cambia, numeri, verifiche, non fatto), usato come descrizione della PR; una riga con il link in cima
-  a «Versioni dopo il riordino» in `docs/storia.md`; regole toccate aggiornate qui (sintesi) e in `docs/regole/` (completo); ogni
-  decisione cambiata nella PR e in `docs/decisioni-superate.md`.
+- **Versioni e PR** (dalla v2.84 ogni PR scrive solo file suoi, così unirne una non mette in conflitto le altre): titolo
+  «v2.NN: …» con il primo numero libero (`git fetch origin`, `npm run versione`, e le PR aperte). La PR aggiunge **un file nuovo**
+  `docs/versioni/vNNN-<tema>.md` di **al massimo 10 righe** (richiesta, cosa cambia, numeri, verifiche, non fatto), usato come
+  descrizione della PR: il gioco mostra il numero del rapporto più alto (`strumenti/versione.mjs`). **Non si toccano più** la
+  versione in `package.json` e nel lock (niente `npm version`), `docs/storia.md` (l’elenco delle versioni è la cartella
+  `docs/versioni`), la cima di questo file (niente paragrafo «Nella [vX.YY]»: quelli sopra si fermano alla v2.83) e
+  `docs/decisioni-superate.md` (archivio). Regole toccate: sintesi in «Regole in vigore» qui sotto e testo completo in
+  `docs/regole/`; ogni decisione cambiata nella PR e in un file nuovo `docs/decisioni-superate/vNNN-<tema>.md`.
 - Ogni PR deve avere `main` come base. Se dipende da un’altra PR, indicare nella descrizione il suo numero e l’ordine di integrazione.
 - **Prove**: in locale solo `npm run lint` e le prove legate ai file modificati (un `npm run build`, poi `-- --no-build`; i passi
   sono in `tests/prove.mjs` e nella CI). La serie completa (`prove`, `verifica` con sei partite e cinque immagini, `aspetto`) gira
