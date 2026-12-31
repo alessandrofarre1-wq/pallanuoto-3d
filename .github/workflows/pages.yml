@@ -48,6 +48,7 @@ jobs:
       - run: npm run lint
       - run: npm run versione:prova
       - run: npm run giunture
+      - run: npm run ossa-vere
       - run: npm run telecronaca-dati
       - run: npm run telecronaca-core
       - run: npm run telecronaca-audio
@@ -417,6 +418,7 @@ jobs:
       - run: npm run marcatore-boa
       - run: npm run boa-posizione
       - run: npm run fluido
+      - run: npm run ossa-partita
       - run: npm run parte-video
       - run: npm run marca-video
       - run: npm run difesa-distesa

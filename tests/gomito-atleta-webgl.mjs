@@ -28,7 +28,8 @@ function area(T,bordo,superficie) {
 // skin inviata a un texel per vertice. La variante CPU serve a cuocere la
 // riserva seduta. Entrambe devono coincidere in una rotazione con flessione.
 export async function verificaGomiti(T,renderer,corpo) {
-  const {raccordaGomito}=await import('/src/grafica/gomito-atleta.js');
+  // v2.85: la pelle del corpo è pelle-atleta.js (il raccordo del gomito ne è diventato un caso); la scheda grafica deve fare lo stesso conto di pellePunto
+  const {pellePunto}=await import('/src/grafica/pelle-atleta.js');
   const {assottigliaBraccia}=await import('/src/grafica/forma-atleta.js');
   const originale=corpo.maglia,rig=originale.skeleton,geo=new T.BufferGeometry();
   const {position,normal,skinIndex,skinWeight}=originale.geometry.attributes;
@@ -86,15 +87,16 @@ export async function verificaGomiti(T,renderer,corpo) {
       renderer.render(scena,camera);renderer.readRenderTargetPixels(target,0,0,larghezza,altezza,dati);
       const matrici=rig.bones.map((b,k)=>new T.Matrix4().multiplyMatrices(originale.bindMatrixInverse,b.matrixWorld)
         .multiply(rig.boneInverses[k]).multiply(originale.bindMatrix));
-      const lineare=[],gpu=[];
+      const lineare=[],gpu=[],X=matrici.map(m=>m.elements),fuori=[0,0,0];
       for(let i=0;i<bind.length;i++){
         if(dati[4*i+3]!==1)throw Error('Vertice HD non elaborato nel test dei gomiti');
         const base=originale.applyBoneTransform(i,bind[i].clone()),esito=base.clone();
-        raccordaGomito(bind[i],normali[i],matrici,indici,pesi,i,esito,new T.Vector3());
+        pellePunto(corpo.pelle,bind[i].toArray(),bind[i].toArray(),normali[i].toArray(),X,indici,pesi,i,fuori,null);esito.fromArray(fuori);
         const letto=new T.Vector3().fromArray(dati,i*4);
         scartoCpu=Math.max(scartoCpu,letto.distanceTo(esito));
         const correzione=base.distanceTo(letto);
-        if(Math.abs(bind[i].x)>.635||Math.abs(bind[i].x)<.365||nome==='disteso')scartoProtezione=Math.max(scartoProtezione,correzione);
+        // v2.85: restano com'erano le mani (oltre il polso) e tutto il corpo a braccio disteso; polso e spalla ora girano con l'osso come il gomito
+        if(Math.abs(bind[i].x)>.72||nome==='disteso')scartoProtezione=Math.max(scartoProtezione,correzione);
         maxCorrezione=Math.max(maxCorrezione,correzione);lineare.push(base);gpu.push(letto);
       }
       const aree=sezioni.map((s,k)=>[area(T,s,lineare)/areeRiposo[k],area(T,s,gpu)/areeRiposo[k]]);
@@ -105,7 +107,7 @@ export async function verificaGomiti(T,renderer,corpo) {
       }
     }
     if(!(scartoCpu<.000015&&scartoProtezione<.000015&&maxCorrezione>.008))
-      throw Error('Raccordo HD diverso dal bake o modifica di mani/polsi: '+JSON.stringify({scartoCpu,scartoProtezione,maxCorrezione}));
+      throw Error('Pelle HD diversa dal conto in JS o modifica delle mani: '+JSON.stringify({scartoCpu,scartoProtezione,maxCorrezione}));
     return {areePercentuali:misure,erroreBakeMm:scartoCpu*1000,erroreZoneProtetteMm:scartoProtezione*1000};
   }finally{
     rig.bones.forEach((b,k)=>b.quaternion.copy(ossa[k]));corpo.radice.updateWorldMatrix(true,true);rig.update();

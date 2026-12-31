@@ -34,6 +34,16 @@ export function raccordaGomito(posizioneBind,normaleBind,trasformazioni,giunti,p
   normalePosata.add(v.copy(normaleBind).applyMatrix3(correzione));
 }
 
+// Il centro del gomito serve anche alla luce della piega, che dalla v2.85 vive
+// senza il raccordo di questo file (la pelle è in pelle-atleta.js).
+const centroGomitoGLSL=`
+  #ifndef CENTRO_GOMITO_ATLETA
+  #define CENTRO_GOMITO_ATLETA
+  vec3 centroGomitoAtleta(float x) {
+    return x>0. ? vec3(${centri[1].toArray().join(',')}) : vec3(${centri[0].toArray().join(',')});
+  }
+  #endif
+`;
 const raccordoGomitoGLSL=`
   mat3 scartoRotazioneGomito(vec3 p, mat3 a) {
     float x=abs(p.x);
@@ -45,10 +55,7 @@ const raccordoGomitoGLSL=`
     float zona=smoothstep(${fascia[0]},${fascia[1]},x)*(1.-smoothstep(${fascia[2]},${fascia[3]},x));
     return (a*(mat3(1.)-gram))*(zona/(k*(1.+k)));
   }
-  vec3 centroGomitoAtleta(float x) {
-    return x>0. ? vec3(${centri[1].toArray().join(',')}) : vec3(${centri[0].toArray().join(',')});
-  }
-`;
+`+centroGomitoGLSL;
 
 // Da applicare una volta al materiale del corpo o della veste prima della
 // compilazione. In replay riutilizza le matrici salvate del relativo istante.
@@ -72,7 +79,7 @@ export function raccordaShaderGomito(shader) {
 // raccordiamo le normali delle due capsule lungo gli assi reali delle ossa.
 // Si campionano le due ossa solo sui vertici vicini al gomito.
 export function preparaLuceGomito(shader,ossi) {
-  return shader.replace('#include <common>','#include <common>\nvarying vec4 vLuceGomito;')
+  return shader.replace('#include <common>','#include <common>\nvarying vec4 vLuceGomito;'+centroGomitoGLSL)
     .replace('#include <project_vertex>', `vLuceGomito=vec4(0.);
       #ifdef USE_SKINNING
         float ascissaGomito=abs(position.x);
