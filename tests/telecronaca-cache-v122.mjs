@@ -37,7 +37,7 @@ function fixture(options={}){
     },
   };
   const audio=createCommentaryAudio({manifest:{format:{channels:1},clips},getContext:()=>context,
-    rotatingCache:true,maxDecodedBytes:options.budget??10000,maxEncodedBytes:options.encodedBudget??65536,
+    rotatingCache:true,encodedStore:options.encodedStore,maxDecodedBytes:options.budget??10000,maxEncodedBytes:options.encodedBudget??65536,
     prepareTimeoutMs:options.timeout??10000,baseURL:'https://waterpolo.test/game/',
     onDebug:item=>log.debug.push(item),
     fetcher:async(url,settings)=>{
@@ -66,6 +66,26 @@ await check('archivio oltre il PCM disponibile: tutti i compressi restano offlin
     assert.ok(m.peakReservedDecodedBytes<=10000);assert.ok(m.peakEncodedBytes<=m.maxEncodedBytes);
     assert.equal(await f.audio.warm(f.clips[0]),true,'riuso dei compressi dopo eviction e detachment');
   }finally{f.audio.dispose();}
+});
+
+await check('le prime incisioni suonano al tap e passano su disco appena apre IndexedDB',async()=>{
+  const apertura=gate(),salvate=new Map();
+  const archivio={
+    async open(){await apertura.promise;return {clips:0,bytes:0};},
+    async get(k){return salvate.get(k)?.slice(0)??null;},
+    async put(k,dati){salvate.set(k,dati.slice(0));return true;},
+  };
+  const f=fixture({number:12,encodedBudget:512,budget:10000,encodedStore:archivio});
+  try{
+    const iniziali=f.clips.slice(-2);
+    assert.deepEqual(await Promise.all(iniziali.map(c=>f.audio.preparaClip(c))),[true,true]);
+    assert(iniziali.every(c=>f.audio.canPlay(c)===true),'le prime voci non aspettano il disco');
+    assert.equal(salvate.size,0);
+    apertura.resolve();await f.audio.prepare();f.setOffline();
+    assert.equal(salvate.size,f.clips.length,'anche gli MP3 incisi già in RAM devono entrare nell’archivio');
+    assert.equal(f.audio.getMetrics().complete,true);assert.equal(f.log.fetches,f.clips.length);
+    for(const c of f.clips)assert(await f.audio.warm(c),c.id);
+  }finally{apertura.resolve();f.audio.dispose();}
 });
 
 await check('warm deduplicato e priorità al gol prima di lavori in coda',async()=>{
