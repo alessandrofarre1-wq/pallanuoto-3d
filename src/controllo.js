@@ -95,21 +95,29 @@ function aggiornaTiroTenuto(p,dt,passa,lob,dopoGiro=false){
     // v2.25 GIRATA DI SCHIENA (girata-tiro.js): con il controller RB tenuto e X, subito; con il dito e la tastiera un tocco di TIRO quando è oro
     const girata=girataPossibile(p), pad=comandoInUso()==='pad';
     if(girata&&pad&&inp.precisione){ annullaTiroTenuto(); tapT=game.time; tiraGirata(p,Math.abs(inp.z)>.3?inp.z:null); return true; }
-    tiroTenuto={p,possT:game.possT,epoch:inputEpoch,numero:p.num,scheda:p.scheda,avvio:occasioneControfuga(p),
-      prossimaFinta:game.time+TIRO_COMANDO.primaFinta/GESTO,act:null,
+    // v2.77: con l'occasione di colonnello o schizzo il tocco non alza il corpo. Finché dura il tocco (TIRO_POLSO) si continua a
+    // nuotare distesi e la carica si conta a parte (`disteso`, `carica`); tenendo oltre comincia il tiro di sempre, finte comprese.
+    const avvio=occasioneControfuga(p);
+    tiroTenuto={p,possT:game.possT,epoch:inputEpoch,numero:p.num,scheda:p.scheda,avvio,disteso:!!avvio,carica:0,
+      prossimaFinta:game.time+(avvio?TIRO_POLSO:TIRO_COMANDO.primaFinta)/GESTO,act:null,
       // v1.13 ALZA E TIRA (ALZA_TIRA): con il tiro libero da fuori i 6 m il tiro diretto è un solo movimento (niente finte)
       alzaTira:!!p.freeThrow&&!tiroLiberoVietato(p),t0:game.time,girata:girata&&!pad};
-    p.girataPronta=girata&&!pad;p.act=null;p.fintaPronto=0;p.charging=true;p.chargeT=0;p.mira0=0;
+    p.girataPronta=girata&&!pad;p.act=null;p.fintaPronto=0;p.charging=!avvio;p.chargeT=0;p.mira0=0;
   }
   if(!tiroTenuto)return false;
   if(tiroTenuto.p!==p)return false;
   if(!tenutaValida(tiroTenuto)||passa||lob||pressed('cmd')||(!inp.shoot&&!released('shoot'))){ annullaTiroTenuto();return false; }
   const c=tiroTenuto,aimZ=Math.abs(inp.z)>.3?inp.z:null;
   if(p.chargeT>=TIRO_POLSO)p.girataPronta=false;      // tenuto: è il tiro di sempre
-  p.charging=true;p.chargeT=Math.min(TIRO_COMANDO.carica,p.chargeT+(inp.shoot?Math.max(0,dt)*GESTO:0));      // v1.57: la carica corre con i gesti
+  const passoCarica=inp.shoot?Math.max(0,dt)*GESTO:0;      // v1.57: la carica corre con i gesti
+  if(c.disteso){
+    c.carica+=passoCarica;
+    if(c.carica>=TIRO_POLSO){ c.disteso=false; p.charging=true; p.chargeT=c.carica; }      // tenuto: da qui ci si alza per il tiro di sempre
+  }else{ p.charging=true;p.chargeT=Math.min(TIRO_COMANDO.carica,p.chargeT+passoCarica); }
   if(!p.mira0&&aimZ!==null)p.mira0=Math.sign(aimZ);
   if(released('shoot')){
-    const carica=p.chargeT,kind=shotKind(p),dopoFinta=game.time<(p.fintaFino||0);
+    const carica=c.disteso?c.carica:p.chargeT,kind=shotKind(p),dopoFinta=game.time<(p.fintaFino||0);
+    if(c.disteso){ p.charging=true; p.chargeT=carica; }      // il tocco è finito: se l'occasione non c'è più parte il tiro di polso
     if(p.act===c.act)p.act=null;
     tiroTenuto=null;p.girataPronta=false;p.voloPronto=false;pendingQuick=null;tapT=game.time;
     // v0.94: il tocco conserva schizzo/colonnello dalla controfuga iniziale;
@@ -117,7 +125,7 @@ function aggiornaTiroTenuto(p,dt,passa,lob,dopoGiro=false){
     // TIRO tenuto prepara sempre il tiro normale; PALOMB. è la scelta esplicita.
     if(carica<TIRO_POLSO){
       if(c.girata){ p.charging=false; p.chargeT=0; if(girataPossibile(p)&&tiraGirata(p,aimZ)) return true; p.charging=true; p.chargeT=carica; }
-      const scelta=sceltaTiroArea(p,{avvio:c.avvio});
+      const scelta=sceltaTiroArea(p,{avvio:c.disteso?c.avvio:null});
       if(scelta==='lob'){ palombella(p,aimZ); return true; }
       if(scelta){ tiroSpeciale(p,scelta,aimZ); return true; }
       // v2.38: con il tiro libero da fuori anche il tocco è l'alza e tira intero, più piano: prima il gesto cominciava e a metà diventava un tiro di polso

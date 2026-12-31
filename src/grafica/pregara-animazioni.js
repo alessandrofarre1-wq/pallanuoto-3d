@@ -7,7 +7,10 @@ import { applicaIncontro } from './incontro-registrato.js';
 import { animaBordo } from './pregara-bordo.js';
 import { computePose, ik, L1, L2 } from './pose.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
+import { lisciaArti } from './arti-lisci.js';
 
+// secondi dall'inizio del gesto in cui il braccio raggiunge la posa di carica senza scatti
+const AVVIO_GESTO = .15;
 const v = new Vector3(), q = new Quaternion(), avantiModello = new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI/2);
 function braccio(J,lato,x,y,z,normale=[0,-1,0],hint=[0,-1,.55]){
   const n=lato>0?'R':'L',s=J['s'+n];
@@ -164,6 +167,12 @@ export function animaFigurante(p,t,dt){
     }
     muoviCorpo(R,J,J,dt);
     if(p.gesto==='tiro')applicaTiroRegistrato(R,p,J,J,{hold:p.tiene,gesto:p.act,gameTime:t,protezioneGesto:0},dt);
+    // v2.75: come in partita (v2.00). All'inizio e alla fine di un passaggio o di un tiro il braccio cambiava posa in
+    // un fotogramma solo, fino a mezzo metro: ora ci arriva come una molla. Dopo l'avvio del gesto il braccio è esatto,
+    // così la frustata resta secca. Il pallone è disegnato sulla mano, quindi resta in mano anche mentre la molla lavora.
+    const esatte=(p.act&&p.act.t>=AVVIO_GESTO)||p.attesaTiro>0||p.tuffoSulTiro>0;
+    lisciaArti(R,'braccia',!esatte,dt,t);
+    lisciaArti(R,'gambe',true,dt,t);
   }
   J.manoS=p.mano==='S';J.ballHand=p.tiene;
   const alPubblico=p.gesto==='saluto'?.22*p.saluto:0;

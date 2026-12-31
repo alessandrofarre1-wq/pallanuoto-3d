@@ -152,6 +152,12 @@ export function vestiFigurante(p, fase) {
   atleta.geometry=scegliCorpo(p,0);
 }
 
+// v2.75: triangoli di un figurante a un certo dettaglio, con o senza accappatoio, senza cambiare ciò che è disegnato.
+export function costoFigurante(p, fase, livello) {
+  const vestito=!!modelli && indossaAccappatoio(p,fase), geo=corpoDiScena(p,livello);
+  return ((vestito ? corpoSottoAccappatoio(geo) : geo).index.count+(vestito ? modelli[livello].geometry.index.count : 0))/3;
+}
+
 export function dettaglioInquadratura(p, livello, margine) {
   const rig=p.mesh, atleta=rig.corpo.maglia, abito=rig.veste?.mesh;
   const corpo=scegliCorpo(p,livello);

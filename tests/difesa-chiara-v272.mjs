@@ -40,7 +40,9 @@ const verso=(p,x,z,arrivo=.35)=>{const dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz),k=l
 const esiti=[];
 for(const lato of [1,-1])for(const difesa of [1,2,3])for(const [chi,mioPosto] of [[4,2],[4,6],[5,3],[5,6],[6,4],[6,5],[2,4],[3,5]]){
   const {dif,att,metti}=scena(difesa,lato);
-  att.players.slice(1).forEach(a=>metti(a,...FORM[a.i]));
+  // v2.77: ognuno sul suo posto (lo schema conta i lati dalla parte di chi attacca: -z). Prima erano allo specchio, 2 al posto di 3 e 4 al posto di 5:
+  // ora chi ha la palla sul posto di un compagno se lo prende (`postoPreso`) e i posti cambierebbero
+  att.players.slice(1).forEach(a=>metti(a,FORM[a.i][0],-FORM[a.i][1]));
   const h=att.players[chi],mio=att.players[mioPosto];if(dist(h,mio)>6.6)continue;
   for(const d of dif.players.slice(1)){
     const a=I.uomoDi(d),gx=ownGoalX(dif)-a.x,gz=-a.z,l=Math.hypot(gx,gz);

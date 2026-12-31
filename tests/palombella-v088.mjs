@@ -40,7 +40,8 @@ const scena = o => pg.evaluate(o => {
   if (o.usc) gk.s = { ...gk.s, usc: o.usc };
   const tieni = () => {
     p.x = gx - it.dir * o.d; p.z = o.z ?? 0; p.fx = it.dir; p.fz = 0; p.stunUntil = 0; p.decideT = 99; p.stamina = o.energia ?? 1; p.pressatoUntil = 0;
-    if (o.controfuga) { p.vx = it.dir * 1.3; p.vz = 0; p.oriz = 0.6; } else { p.vx = p.vz = 0; p.oriz = 0; }
+    // v2.77: colonnello e schizzo solo da distesi (SPECIALI.disteso 0,7): chi è in controfuga qui nuota disteso (prima 0,6)
+    if (o.controfuga) { p.vx = it.dir * 1.3; p.vz = 0; p.oriz = 1; } else { p.vx = p.vz = 0; p.oriz = 0; }
     if (o.fuori != null) { gk.x = gx - it.dir * o.fuori; gk.z = 0; gk.vx = gk.vz = 0; }
   };
   tieni(); H.regole.giveBall(p); H.__setCtrl(p); g.possTeam = it; g.possT = o.controfuga ? g.time : g.time - 20;
@@ -99,7 +100,7 @@ const uscita = (usc, dif) => pg.evaluate(async ({ usc, dif }) => {
   const H = window.__pallanuoto, g = H.game, it = H.teams[0], hu = H.teams[1], gx = 12.5 * it.dir, gk = hu.players.find(q => q.isGK), p = it.players[4];
   const q = hu.players.find(x => !x.isGK && x.i === 3);
   window.__tieni = null; gk.s = { ...gk.s, usc }; gk.x = gx - it.dir * 0.7; gk.z = 0; gk.vx = gk.vz = 0; gk.stunUntil = 0;
-  const tieni = () => { p.x = gx - it.dir * 7; p.z = 0; p.vx = it.dir * 1.3; p.oriz = 0.6; p.decideT = 99; p.act = null;
+  const tieni = () => { p.x = gx - it.dir * 7; p.z = 0; p.vx = it.dir * 1.3; p.oriz = 1; p.decideT = 99; p.act = null;
     q.x = dif ? p.x + it.dir * (dif === 'davanti' ? 1.5 : -1) : -gx * 0.6; q.z = dif === 'dietro' ? 0.3 : 0; q.vx = q.vz = 0; q.stunUntil = g.time + 9; };
   tieni(); H.regole.giveBall(p); g.possTeam = it; g.possT = g.time; window.__tieni = tieni; window.__salta(90);
   return +Math.abs(gk.x - gx).toFixed(2);

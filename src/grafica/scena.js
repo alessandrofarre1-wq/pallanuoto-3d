@@ -1,4 +1,4 @@
-import { SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
+import { CIMA_PARETE, SEMILARGHEZZA_VASCA } from './profilo-bordo.js';
 // Scena 3D: piscina, acqua, schiuma, corde, porte, palla, telecamera
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -61,8 +61,8 @@ export const wallMat=sottAcqua(new THREE.MeshLambertMaterial({map:canvasTex(256,
   // La stessa densità di piastrelle sui lati da 25 e 30 m e in verticale.
   const pareti=[];
   for(const s of [-1,1]){
-    pareti.push(new THREE.BoxGeometry(PX*2,DEPTH+0.3,0.3).translate(0,-DEPTH/2+0.15,s*(PZ+0.15)));
-    pareti.push(new THREE.BoxGeometry(0.3,DEPTH+0.3,PZ*2).translate(s*(PX+0.15),-DEPTH/2+0.15,0));
+    pareti.push(new THREE.BoxGeometry(PX*2,DEPTH+CIMA_PARETE,0.3).translate(0,(CIMA_PARETE-DEPTH)/2,s*(PZ+0.15)));
+    pareti.push(new THREE.BoxGeometry(0.3,DEPTH+CIMA_PARETE,PZ*2).translate(s*(PX+0.15),(CIMA_PARETE-DEPTH)/2,0));
   }
   for(const g of pareti){
     const uv=g.attributes.uv, pos=g.attributes.position, norm=g.attributes.normal;
