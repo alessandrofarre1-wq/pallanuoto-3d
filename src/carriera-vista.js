@@ -11,6 +11,7 @@ import { prestazioneDi } from './pagelle.js';
 import { teams } from './stato.js';
 import { montaEditorAtleta } from './carriera-editor.js';
 import { COMPETIZIONI, nomeFase } from './tornei.js';
+import { notizieCarriera, notizieInVista } from './notizie-carriera.js';
 import { CARRIERA, CLUB_CARRIERA, aggiornaAtleta, anniContratto, bozzaAtleta, classificaA1, completaCarriera, convertiCarriera, creaCarriera, esitiCompetizioni, firma, gareStagione, inGara, listaPreziosi, offerteMercato, progressoObiettivo, prossimaPartita, puoRientrare,
   registraGara, rientraSubito, saltaAlRientro, schedaAtleta, simulaGara, stagioneTesto, statoGara, totaliStagione, valoreAtleta, valutazione, vociAtleta, votiRecenti } from './carriera.js';
 
@@ -175,6 +176,19 @@ function sezioneProssima(c,m){
     <div class="carriera-fascia">${sezioneInfortunio(c,stato)}${sezionePosto(c,m,stato)}</div>`;
 }
 
+// v2.79: le notizie della stagione, una riga per fatto (squadre, numeri e poche parole); in chiaro quelle arrivate con l'ultima gara
+function rigaNotizia(n){
+  const riga=x=>`<span class="carriera-sfida">${x}</span>`;
+  const corpo=n.partita?sfida(n.partita):n.da?riga(`${bandiera(n.da)} ${nome(n.da)} › ${bandiera(n.a)} ${nome(n.a)}`):n.squadra?riga(`${bandiera(n.squadra)} ${nome(n.squadra)}`):riga(n.testo);
+  const destra=n.destra??(n.partita?risultato(n.partita):n.cartellino?euro(n.cartellino):'a fine contratto');
+  return `<div class="calendario-riga${n.nuova?' nuova':''}"><span><small>${n.sopra}</small>${corpo}</span><b>${destra}</b></div>`;
+}
+function sezioneNotizie(c){
+  const L=notizieCarriera(c), vista=notizieInVista(L); if(!L.length) return '';
+  return `<section class="carriera-notizie" id="carrieraNotizie"><h3 class="etichetta-sezione">Notizie</h3>${vista.map(rigaNotizia).join('')}
+    ${L.length>vista.length?`<details class="calendario-fase carriera-calendario"><summary>Tutte <span>${L.length}</span></summary>${L.map(rigaNotizia).join('')}</details>`:''}</section>`;
+}
+
 export function disegnaCarriera(){
   if(!$('carrieraContenuto')) return;
   chiudiEditorCarriera();
@@ -194,6 +208,7 @@ export function disegnaCarriera(){
     <div class="carriera-livello"><span>Livello ${a.livello}</span><div class="carriera-barra"><i style="width:${Math.round(100*a.xp/CARRIERA.livello)}%"></i></div><small>${a.xp}/${CARRIERA.livello} esperienza</small></div>
     <div class="carriera-stat">${elenco.map(k=>`<span class="${chiave.includes(k)?'chiave':''}"><small>${STAT_NOMI[k]||k}</small><b>${a.s[k]}</b></span>`).join('')}</div>
     ${finita?sezioneFine(c):m?sezioneProssima(c,m):''}
+    ${sezioneNotizie(c)}
     <div class="torneo-colonne">
       <section><h3 class="etichetta-sezione">La stagione</h3><div class="carriera-obiettivi carriera-competizioni">${esitiCompetizioni(c).map(e=>`<div class="${e.titolo?'fatto':''}"><span>${bandiera(e.squadra)}</span><span>${e.nome}</span><b>${esitoTesto(e,c)}</b></div>`).join('')}</div>
         <h3 class="etichetta-sezione">Obiettivi</h3><div class="carriera-obiettivi">${c.obiettivi.map(o=>{ const g=progressoObiettivo(c,o);

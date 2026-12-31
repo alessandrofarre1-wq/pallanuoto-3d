@@ -13,7 +13,7 @@
 ## Ordine proposto (da confermare con Ale)
 1. **Convocazioni e infortuni** (fatti, [v2.66](../versioni/v266-convocazioni-infortuni.md))**.** Oggi l'atleta gioca sempre da titolare e la nazionale lo chiama sempre. Titolare, riserva o fuori secondo valutazione, voti recenti e condizione; da riserva si gioca da quando si entra. Infortuni rari, con la parte del corpo e le giornate di stop vere; chi è fermo non viene convocato.
 2. **Mercato in A1** (fatto, [v2.68](../versioni/v268-mercato.md))**.** D'estate, a contratto finito, offerte di altre squadre di A1 con il ruolo promesso (titolare o riserva) e gli anni.
-3. **News.** Solo fatti della carriera: risultati, convocazioni, infortuni, mercato. Frasi brevi, nessun nome inventato.
+3. **News** (fatte, [v2.79](../versioni/v279-notizie.md))**.** Solo fatti della carriera: risultati, convocazioni, infortuni, mercato. Frasi brevi, nessun nome inventato.
 4. **Campionati.** Prima Ungheria, Serbia, Croazia, Montenegro, Grecia e Spagna, poi Francia, Germania e Romania, per ultimi gli USA. Rose da Wikipedia come per i 28 club di oggi; dove la rosa non è pubblicata il club non entra. Con loro si apre il mercato con l'estero, anche a gennaio.
 
 Deciso da Ale (30/12): il valore in euro c’è, calcolato con un algoritmo dalle cifre vere.
