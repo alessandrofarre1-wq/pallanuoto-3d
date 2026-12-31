@@ -8,9 +8,10 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { game } from '../stato.js';
 import { SPEED } from '../costanti.js';
-import { RIGORE_ARCADE as RA } from '../taratura.js';
+import { RITMO_GESTI } from '../ritmo.js';
+import { ALZA_TIRA, RIGORE_ARCADE as RA } from '../taratura.js';
 import { quotaGalleggiamentoVistaPalla, raggioVistaPalla } from './dimensioni-palla.js';
-import { gomitoGuida, mondo } from './tiro-plask-vista.js';
+import { alzaNormale, gomitoGuida, mondo } from './tiro-plask-vista.js';
 import { GIUNTURE, giraSchiena, misuraAvambraccio } from './giunture.js';
 
 const limita=x=>Math.max(0,Math.min(1,x)), morbida=x=>{ x=limita(x); return x*x*(3-2*x); };
@@ -154,9 +155,33 @@ function valori(C,t,carica){
 
 // A che punto è il gesto. t: secondi veri dallo stacco (−SALITA = ancora fermo in acqua); carica: quanto si è raccolto mentre tiene TIRO.
 const PREMUTA=.07, SALITA=RA.salita/SPEED, RACCOGLIE=.40, ENTRA=.35, ESCE={ da:.42, calma:.45, fretta:.2 }, COLLO=70;
-function fase(p,dt){
+// ALZA E TIRA (v2.78, Ale: il movimento del rigore «è uguale a quello dell'alza e tira normale»): lo stesso gesto da quando la mano raccoglie la palla.
+// `da` = secondi veri prima dello stacco da cui comincia (nel rigore lì la mano è ancora sull'acqua e il corpo sta salendo); `entra` = secondi veri in
+// cui il corpo passa dalla posa che aveva al gesto; `frusta` = secondi di gesto fra braccio carico e stacco, mentre chi gioca tiene TIRO (tiri.js)
+// Con un avversario davanti non gli si finisce addosso (regola di Ale: i corpi non si compenetrano): a meno di `vicino[1]` metri ci si porta meno avanti,
+// fino a `poco` a `vicino[0]`; la mano che ha tirato si ferma a `mano` metri da lui (mai a meno di `manoMin` da sé), arrivandoci piano (`morbido`); se lui
+// intanto si avvicina lo si segue, al più a `stringe` metri al secondo perché niente cambi di colpo; il braccio libero invece di allungarsi
+// verso di lui si appoggia sull'acqua di fianco (APPOGGIO, come le righe di LIBERA) fino a `appoggio` secondi dallo stacco, quando spinge in giù.
+// Stanchi si sale meno (`su`, con il fiato di ALZA_TIRA.stacco.fiato). `cala`: chi gioca e resta a braccio carico non sta fermo lassù, cala piano
+// (m al secondo, fino a m).
+const ALZA={ da:.45, entra:.3, frusta:.18, vicino:[1,1.8], poco:.2, mano:.15, manoMin:.35, stringe:1.5, morbido:.12, appoggio:[-.17,-.10], su:[.78,1], cala:[.14,.10] }, APPOGGIO=[.15,-.85,.5,.6,-.3,.75];
+function fase(p,dt,davanti){
   const A=game.arcade?.s===p?game.arcade:null, a=p.act?.caricaRigore!=null?p.act:null, tira=game.penalty===p;
+  const z=!a&&!tira?alzaNormale(p):null, za=z&&z!==true?z:null;
   let s=p.rigoreV;
+  if(s&&!!s.alza!==!!z&&(z||tira||a))s=p.rigoreV=null;      // dall'uno all'altro gesto si ricomincia
+  if(z){
+    if(!s){ const d=davanti?davanti(p):9, [f0,f1]=ALZA_TIRA.stacco.fiato;
+      s=p.rigoreV={ t:-ALZA.da, carica:1, peso:0, partito:true, eta:0, alza:true, davanti:d, stretto:1-limita((d-ALZA.vicino[0])/(ALZA.vicino[1]-ALZA.vicino[0])),
+        su:ALZA.su[0]+(ALZA.su[1]-ALZA.su[0])*morbida(((p.stamina??1)-f0)/(f1-f0)), cala:0 }; }
+    const vero=dt/SPEED; s.eta+=vero;
+    if(!za&&(p.chargeT||0)>=ALZA_TIRA.carica)s.cala=Math.min(ALZA.cala[1],s.cala+ALZA.cala[0]*vero);
+    // l'orologio è quello del gesto del gioco: 0 quando la palla lascia la mano. Chi gioca e tiene TIRO arriva a braccio carico e aspetta lì
+    s.t=Math.max(s.t,za?(za.t-za.wind-za.frusta)/((za.passo||1)*SPEED):-(Math.max(0,ALZA_TIRA.carica-(p.chargeT||0))+ALZA.frusta)/RITMO_GESTI);
+    if(za)s.atto=true;
+    s.peso=Math.min(1,s.peso+vero/ALZA.entra); s.w=morbida(s.peso);
+    return s;
+  }
   if(!s){ if(!tira&&!a)return null; s=p.rigoreV={ t:-SALITA, carica:0, peso:0, partito:false, eta:0 }; }
   // un altro rigore appena dopo il primo ricomincia dall'attesa
   if(tira&&!a&&s.partito&&A?.via==null){ s=p.rigoreV={ t:-SALITA, carica:0, peso:s.w||0, partito:false, eta:0 }; }
@@ -167,6 +192,7 @@ function fase(p,dt){
     s.t=Math.max(s.t,A||s.partito&&!s.simulato?manca:manca<0?manca*SALITA/Math.max(durata,1e-3):manca); s.simulato||=!s.partito; s.partito=true;
   } else if(tira&&A?.via!=null){ s.partito=true; s.t=Math.max(s.t,(A.tenuto-A.via-RA.salita)/SPEED); }
   else if(tira){ if(A?A.inizio:game.penT>.9*SPEED)s.carica=Math.min(1,s.carica+vero/RACCOGLIE); }
+  else if(s.alza&&!s.atto)s.uscita=(s.uscita||0)+vero/ESCE.fretta;      // alza e tira lasciato prima di tirare (controfallo): si torna giù senza finire il gesto
   else if(s.partito)s.t+=vero;
   else { s.peso-=vero/ENTRA; if(!(s.peso>0)){ p.rigoreV=null; return null; } }      // rigore annullato prima di cominciare
   if(tira||a)s.peso=Math.min(1,s.peso+vero/ENTRA);
@@ -204,11 +230,13 @@ const mBase=new Matrix4();
 const eccesso=(L,q)=>{ const m=misuraAvambraccio(L,punto(S0),punto(gomito),punto(H0),[q.x,q.y,q.z,q.w]); return (Math.abs(m.gira)-GIUNTURE.avambraccio.gira)*morbida((m.gomito-14)/14); };
 // Un braccio: `via` = direzione del braccio e poi dell'avambraccio; `polso` = [giro, chiuso] come in POLSO, oppure il palmo guarda verso `verso`. Con `acqua` il polso si alza o si abbassa finché la palla che
 // tiene galleggia; `su` = quanto spostarlo (m). Le lunghezze sono quelle dell'atleta del gioco, le direzioni quelle del video.
-function metti(C,L,via,lato,polso,verso,acqua,su,V,premuta=PREMUTA){
+// fin=[x,z,metri]: la mano non va più avanti di così dal punto (x,z), e ci arriva piano
+function metti(C,L,via,lato,polso,verso,acqua,su,V,premuta=PREMUTA,fin=null){
   const O=C.ossa, brac=O['brac'+L], avam=O['avam'+L], mano=O['mano'+L], P=V[L];
   brac.getWorldPosition(S0); avam.getWorldPosition(E0); mano.getWorldPosition(H0);
   const L1=S0.distanceTo(E0), L2=E0.distanceTo(H0);
   nelMondo(polo,via.slice(0,3),lato).normalize(); nelMondo(meta,via.slice(3,6),lato).normalize().multiplyScalar(L2).addScaledVector(polo,L1).add(S0); meta.y+=su;
+  if(fin){ const f=(meta.x-fin[0])*avanti.x+(meta.z-fin[1])*avanti.z, da=fin[2]-ALZA.morbido; if(f>da)meta.addScaledVector(avanti,da+ALZA.morbido*(1-Math.exp(-(f-da)/ALZA.morbido))-f); }
   if(verso)normale.copy(verso).normalize();
   // due passi: la palla dipende da come è girata la mano, e la mano da dove va l'avambraccio
   for(let giro=0;giro<3;giro++){
@@ -278,14 +306,28 @@ function misure(C){
   return V;
 }
 
+// le ossa che il gesto muove; clavicole e piedi non li muove, ma nell'alza e tira anche loro partono da com'erano
+const ossaGesto=C=>{ const O=C.ossa; return C.rigoreOssa||(C.rigoreOssa=[...new Set([O.bacino,...C.schiena,O.collo,O.testa,O.bracD,O.avamD,O.manoD,O.bracS,O.avamS,O.manoS,O.cosciaD,O.gambaD,O.cosciaS,O.gambaS,
+  O.bracD?.parent,O.bracS?.parent,O.piedeD,O.piedeS].filter(o=>o?.isBone))]); };
+// ALZA E TIRA: prima che il fotogramma rifaccia il corpo si ricorda com'era nell'ultimo. Il gesto parte da lì: la posa di sotto, appena comincia, cambia
+// di colpo (non è più quella di chi tiene la palla) e il corpo farebbe uno scatto. Va chiamata prima di muoviCorpo.
+export function preparaAlza(R,p){
+  const C=R.corpo; if(!C?.schiena?.length||p.rigoreV?.alza||!alzaNormale(p))return;
+  const ossa=ossaGesto(C), D=C.alzaDa||(C.alzaDa={ q:ossa.map(()=>new Quaternion()), p:new Vector3() });
+  ossa.forEach((o,i)=>D.q[i].copy(o.quaternion)); D.p.copy(C.ossa.bacino.position);
+}
 // Il gesto sulle ossa, dopo che muoviCorpo ha messo il corpo com'era. dt: secondi di gioco.
-export function gestoRigore(R,p,T,dt){
-  const C=R.corpo, s=C&&fase(p,dt);
+// davanti(p): metri dall'avversario che sta davanti (pose.js), per l'alza e tira
+export function gestoRigore(R,p,T,dt,davanti){
+  const C=R.corpo, s=C&&fase(p,dt,davanti);
+  if(s?.alza&&davanti){ const d=davanti(p);      // l'avversario che si avvicina durante il gesto: gli si lascia il posto per gradi
+    if(d<s.davanti){ s.davanti=Math.max(d,s.davanti-ALZA.stringe*dt/SPEED); s.stretto=Math.max(s.stretto,1-limita((s.davanti-ALZA.vicino[0])/(ALZA.vicino[1]-ALZA.vicino[0]))); } }
   if(!s||!(s.w>1e-3))return false;
   const V=misure(C); if(!V||!C.schiena?.length)return false;
   const O=C.ossa, manco=p.mano==='S', lato=manco?-1:1, L=manco?'S':'D', M=manco?'D':'S', w=s.w, t=s.t, tiene=!!T.ballHand;
-  const ossa=[O.bacino,...C.schiena,O.collo,O.testa,O.bracD,O.avamD,O.manoD,O.bracS,O.avamS,O.manoS,O.cosciaD,O.gambaD,O.cosciaS,O.gambaS].filter(Boolean), prima=C.rigorePrima||(C.rigorePrima=ossa.map(()=>new Quaternion()));
+  const ossa=ossaGesto(C), prima=C.rigorePrima||(C.rigorePrima=ossa.map(()=>new Quaternion()));
   ossa.forEach((o,i)=>prima[i].copy(o.quaternion)); const pos0=(C.rigorePos||(C.rigorePos=new Vector3())).copy(O.bacino.position);
+  if(s.alza&&C.alzaDa&&!(s.uscita>0)){ ossa.forEach((o,i)=>prima[i].copy(C.alzaDa.q[i])); pos0.copy(C.alzaDa.p); }      // l'alza e tira entra dalla posa che il corpo aveva
   avanti.set(p.fx,0,p.fz); if(!(avanti.lengthSq()>1e-6))avanti.set(1,0,0); avanti.normalize();
   // allo stacco il gioco lo gira di colpo verso il punto scelto: il corpo ci arriva in un paio di decimi
   { const f=s.fronte||(s.fronte=[avanti.x,avanti.z]), q=1-Math.exp(-dt/SPEED/.12); f[0]+=(avanti.x-f[0])*q; f[1]+=(avanti.z-f[1])*q; avanti.set(f[0],0,f[1]).normalize(); }
@@ -296,7 +338,9 @@ export function gestoRigore(R,p,T,dt){
   const I=s.indizio, k=(I?.k||0)*(1-morbida(t/.12)), torce=k*((I?.torsione??.5)-.5)*30*(1-morbida((t+.16)/.16)), alto=k*(I?.alto||0), verso=k*(I?.lato||0);
   O.testa.getWorldQuaternion(qTesta);
   // IL CORPO: il bacino gira tutto (gambe comprese), il busto aggiunge la sua parte
-  const [spalle,avantiSpalle,giroB,giroP,pende,fianco,pendeB]=valori(CORPO,t,s.carica);
+  let [spalle,avantiSpalle,giroB,giroP,pende,fianco,pendeB]=valori(CORPO,t,s.carica);
+  if(s.alza){ spalle=spalle*s.su-s.cala; avantiSpalle*=1-s.stretto*(1-ALZA.poco); }
+  const fin=s.alza&&s.davanti<9?[p.x,p.z,Math.max(ALZA.manoMin,s.davanti-ALZA.mano)]:null;
   // mentre aspetta la bicicletta lo tiene su e lui dondola appena: mai immobile
   const fermo=1-morbida((t+SALITA)/.2), onda=Math.sin(s.eta*6.6)*fermo, onda2=Math.sin(s.eta*3.7+1)*fermo;
   dritto(-lato*(giroB+2.5*onda2)*GRADI,-pendeB*GRADI,0,qBacino); dritto(-lato*(giroP+torce+3*onda2)*GRADI,-(pende+1.5*onda)*GRADI,-lato*(fianco+1.5*onda)*GRADI,qPetto);
@@ -314,8 +358,11 @@ export function gestoRigore(R,p,T,dt){
   // LE BRACCIA
   { const presa=C.prese[L], mano=O['mano'+L], P=V[L]; P.scala=mano.getWorldScale(v1).x; P.staccata=raggioVistaPalla-(C.distanzeSuperficiePrese?.[L]||0)*Math.abs(presa.getWorldScale(v1).x); }
   { const b=valori(BRACCIO,t,s.carica), acqua=b[6]; s.acqua=tiene?acqua:0;
-    metti(C,L,b,1,valori(POLSO,t,s.carica),null,acqua,-.035*(alto+k)*(1-acqua)*(1-morbida((t+.25)/.13)),V,PREMUTA+.04*alto); }      // mano bassa = tiro alto: in acqua la palla è più premuta (più a galla per quello basso), fuori la mano sale meno
-  metti(C,M,valori(LIBERA,t,s.carica),-1,null,palmo.set(0,-1,0).addScaledVector(fuori,.25),0,.018*onda,V);
+    metti(C,L,b,1,valori(POLSO,t,s.carica),null,acqua,-.035*(alto+k)*(1-acqua)*(1-morbida((t+.25)/.13)),V,PREMUTA+.04*alto,fin); }      // mano bassa = tiro alto: in acqua la palla è più premuta (più a galla per quello basso), fuori la mano sale meno
+  { const lib=valori(LIBERA,t,s.carica);
+    // con l'avversario addosso il braccio libero non si allunga verso di lui: si appoggia sull'acqua di fianco finché non spinge in giù
+    if(s.alza&&s.stretto>0){ const k=s.stretto*(1-morbida((t-ALZA.appoggio[0])/(ALZA.appoggio[1]-ALZA.appoggio[0]))); for(let j=0;j<6;j++)lib[j]+=(APPOGGIO[j]-lib[j])*k; }
+    metti(C,M,lib,-1,null,palmo.set(0,-1,0).addScaledVector(fuori,.25),0,.018*onda,V); }
   if(w<1)ossa.forEach((o,i)=>o.quaternion.copy(q0.copy(prima[i]).slerp(o.quaternion,w)));
   if(w<1)O.bacino.position.copy(v1.copy(pos0).lerp(O.bacino.position,w));
   // finché galleggia, la palla non gira con la mano (presa-palla.js)

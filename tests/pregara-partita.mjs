@@ -4,10 +4,8 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { DURATA_PREGARA, FASI_PREGARA } from '../src/pregara.js';
-import { raggioVistaPalla } from '../src/grafica/dimensioni-palla.js';
-import { GW, GH } from '../src/costanti.js';
-
-import { GOL_PREGARA } from '../src/grafica/pregara-esercizi.js';
+import { GW, GH, HL } from '../src/costanti.js';
+import { TIRI_PREGARA, eventiRipresa } from '../src/grafica/pregara-tiri.js';
 
 
 const foto = process.argv.find(a => a.startsWith('--foto='))?.slice(7);
@@ -204,33 +202,41 @@ try {
       writeFileSync(join(foto,String(indice+1).padStart(2,'0')+'-'+fase.fase+'.jpg'),Buffer.from(scatto.data,'base64'));
     }
     if(fase.fase==='acqua'){
-      const volo=await page.evaluate(({inizio,gol,raggio,GW,GH})=>{
+      // v2.82: nel secondo piano i due tiri registrati dalla partita. L'alza e tira entra nella porta vera e il pallone resta in
+      // rete fino alla chiusura del piano; il tiro al volo è parato e non entra mai (prima: il gol all'incrocio dei pali).
+      const alza=eventiRipresa('alza'), stacco=TIRI_PREGARA.taglio, quandoGol=stacco+alza.comando+alza.gol;
+      const tiri=await page.evaluate(({inizio,fine,HL,GW,GH})=>{
         const H=window.__pallanuoto;
         let root=H.ball3d;while(root.parent)root=root.parent;
         const palloni=root.getObjectByName('Palloni delle stazioni di riscaldamento');
-        const matrice=palloni.matrix.clone(),p=H.camera.position.clone(),risultato={urto:null,prima:null,dopo:null,ricaduta:null,fermo:null,tiroVisibile:true};
-        const momenti={prima:gol.contatto-.05,urto:gol.contatto,dopo:gol.contatto+.05,ricaduta:gol.acqua+.04,fermo:2.6};
-        while(H.pregara.stato().secondi<inizio+gol.rilascio+2.7){
-          const eta=H.pregara.stato().secondi-inizio-gol.rilascio;
-          window.avanzaImmaginiPregara(1,false,eta>-.11&&eta<gol.rete+.08?5:50);
-          if(eta>=0&&eta<gol.acqua&&!document.getElementById('pregaraGrafica').hidden)risultato.tiroVisibile=false;
+        const matrice=palloni.matrix.clone(),p=H.camera.position.clone();
+        const r={cartelloNascosto:true,inReteDa:null,uscito:false,voloInPorta:false,quadri:0,palloni:0,passoInRete:0,ultimo:null};
+        const dentro=()=>Math.abs(p.x)>HL&&Math.abs(p.x)<HL+1.2&&Math.abs(p.z)<GW&&p.y<GH;
+        let prima=null;
+        while(H.pregara.stato().secondi<inizio+fine){
+          window.avanzaImmaginiPregara(1,false,1000/60);
+          const s=H.pregara.stato().secondi-inizio;
+          if(!document.getElementById('pregaraGrafica').hidden)r.cartelloNascosto=false;
+          r.palloni=Math.max(r.palloni,palloni.count);
           palloni.getMatrixAt(1,matrice);p.setFromMatrixPosition(matrice);
-          for(const [fase,t] of Object.entries(momenti)){
-            const scarto=Math.abs(eta-t);
-            if(!risultato[fase]||scarto<risultato[fase].scarto){
-              const davanti=Math.max(0,Math.abs(Math.abs(p.x)-gol.lineaPorta)-.04);
-              risultato[fase]={x:Math.abs(p.x),y:p.y,z:p.z,scarto,
-                dalPalo:Math.hypot(davanti,GW+p.z)-raggio,dallaTraversa:Math.hypot(davanti,GH-p.y)-raggio};
-            }
-          }
+          if(dentro()){
+            if(r.inReteDa===null)r.inReteDa=s;
+            else if(prima)r.passoInRete=Math.max(r.passoInRete,Math.hypot(p.x-prima[0],p.y-prima[1],p.z-prima[2]));
+            prima=[p.x,p.y,p.z];
+          }else if(r.inReteDa!==null)r.uscito=true;
+          r.ultimo=[p.x,p.y,p.z];
+          palloni.getMatrixAt(2,matrice);p.setFromMatrixPosition(matrice);
+          if(dentro())r.voloInPorta=true;
+          r.quadri++;
         }
-        return risultato;
-      },{inizio,gol:GOL_PREGARA,raggio:raggioVistaPalla,GW,GH});
-      assert.ok(Math.max(Math.abs(volo.urto.dalPalo), Math.abs(volo.urto.dallaTraversa))<.035,'Il pallone disegnato tocca l’incrocio');
-      assert.ok(volo.prima.z>volo.urto.z&&volo.dopo.z>volo.urto.z&&volo.dopo.y<volo.urto.y,'Deviazione del pallone verso la rete');
-      assert.ok(volo.dopo.x>GOL_PREGARA.lineaPorta&&volo.ricaduta.x>volo.dopo.x,'Ingresso del pallone nella porta reale');
-      assert.ok(volo.ricaduta.y<.15&&volo.fermo.y<.15&&Math.abs(volo.ricaduta.x-volo.fermo.x)<.015&&Math.abs(volo.ricaduta.z-volo.fermo.z)<.015,'Palla ferma in rete fino alla chiusura del piano');
-      assert.ok(volo.tiroVisibile,'Il cartello lascia vedere tiro e gol');
+        return r;
+      },{inizio,fine:fase.durata-.1,HL,GW,GH});
+      assert.ok(tiri.quadri>250&&tiri.palloni>=6,'Sei palloni: il palleggio e i due tiri di ogni squadra');
+      assert.ok(tiri.inReteDa!==null&&Math.abs(tiri.inReteDa-quandoGol)<.25,`L'alza e tira entra nella porta vera a ${tiri.inReteDa?.toFixed(2)} s (atteso ${quandoGol.toFixed(2)})`);
+      assert.ok(!tiri.uscito,'Il pallone resta in rete fino alla chiusura del piano');
+      assert.ok(tiri.passoInRete<.30,'In rete il pallone non cambia posizione di colpo');
+      assert.ok(!tiri.voloInPorta,'Il tiro al volo è parato: non entra in porta');
+      assert.ok(tiri.cartelloNascosto,'Il cartello lascia vedere i due tiri');
     }
     inizio+=fase.durata;
   }
@@ -259,7 +265,10 @@ try {
     for(const g of visibili){
       const presente=H.allPlayers.some(p=>p.mesh.g.visible && g.numero===p.num &&
         g.nome==='Pregara · '+(p.scheda.nome||p.num) && Math.hypot(g.x-p.mesh.g.position.x,g.z-p.mesh.g.position.z)<.025);
-      if(!presente)throw Error('La calotta cambia posizione al conto alla rovescia: '+g.nome);
+      if(!presente){
+        const p=H.allPlayers.find(p=>g.nome==='Pregara · '+(p.scheda.nome||p.num));
+        throw Error('La calotta cambia posizione al conto alla rovescia: '+g.nome+(p?' ('+(100*Math.hypot(g.x-p.mesh.g.position.x,g.z-p.mesh.g.position.z)).toFixed(1)+' cm, visibile '+p.mesh.g.visible+', numero '+g.numero+'/'+p.num+')':' (non è in acqua)'));
+      }
     }
     return {pos:cam.position.toArray(),rot:cam.quaternion.toArray(),fov:cam.fov};
   },ultimaCamera.atleti);

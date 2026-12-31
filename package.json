@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.79.0",
+  "version": "2.83.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -184,6 +184,7 @@
     "arena-materiali": "node tests/arena-materiali-v096.mjs",
     "folla": "node tests/pubblico-3d-v097.mjs",
     "prepartita-fluido": "node tests/prepartita-fluido.mjs",
+    "prepartita-tiri": "node tests/prepartita-tiri.mjs",
     "arbitro-eventi": "node tests/arbitro-eventi-v096.mjs",
     "ambiente-animato": "node tests/pugno-panchina.mjs && node tests/visi-panchina.mjs && node tests/ambiente-animato-v096.mjs",
     "limiti-disegno": "node tests/limiti-disegno-v097.mjs",

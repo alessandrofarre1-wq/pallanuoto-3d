@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { LEGGENDE } from '../src/dati/leggende.js';
 import { postiSuDueTribune, postiTridimensionali } from '../src/grafica/posti-pubblico.js';
 
 globalThis.window ??= {};
 const { formazioneScatto }=await import('../src/scatto-inizio.js');
-const { HL,KICK_Z }=await import('../src/costanti.js');
+const { HL,KICK_Z,GW,GH }=await import('../src/costanti.js');
 const { posizionaPregara, preparaFiguranti, preparaScambi } = await import('../src/grafica/pregara-coreografia.js');
 const { FASI_PREGARA, momentoPregara } = await import('../src/pregara.js');
 const { campionaCammino, INCONTRI_REGISTRATI } = await import('../src/grafica/incontro-registrato.js');
 const { inquadraPregara }=await import('../src/grafica/pregara-camera.js');
+const { TIRI_PREGARA, pallaRipresa }=await import('../src/grafica/pregara-tiri.js');
 const { quadroSaluto, DURATA_SALUTI } = await import('../src/grafica/pregara-cinque.js');
 const cagliari=LEGGENDE.find(s=>s.codice==='RN09');
 const squadre=Array.from({length:2},(_,idx)=>{
@@ -53,13 +54,14 @@ const cast=squadre.map(preparaFiguranti),tutti=cast.flat();
 const capitani=cast.map(gruppo=>gruppo.find(p=>p.capitano));
 assert.deepEqual(capitani.map(p=>[p.scheda.nomeIntero,p.scheda.num]),[['Luca Terrosu',3],['Luca Terrosu',3]]);
 assert.equal(tutti.length,26);
-let tempo=0,palloni=0,aBraccia=0,inRete=0;
-const ultimoScambio=[];
+let tempo=0,palloni=0,aBraccia=0,inRete=0,quadriRegistrati=0;
+const ultimoScambio=[],pallaRegistrata={posto:new Vector3(),giro:new Quaternion()};
 
 for(const {fase,durata} of FASI_PREGARA){
   for(let f=0;f<=120;f++){
     const u=f/120,t=tempo+u*durata;
     for(const p of tutti){posizionaPregara(p,fase,u,t);assert.ok([p.x,p.z,p.fx,p.fz].every(Number.isFinite));}
+    if(fase!=='acqua')assert.ok(tutti.every(p=>p.riprese===null),'I tiri registrati non restano addosso agli atleti dopo il riscaldamento');
     if(['ingresso','secco','presentazione'].includes(fase)){
       for(const squadra of cast)for(const [i,p] of squadra.entries()){
         assert.ok(p.z>13.85,'Piedi nel corridoio libero oltre le tavolette');
@@ -76,7 +78,13 @@ for(const {fase,durata} of FASI_PREGARA){
     if(fase==='acqua'){
       const sec=u*durata;
       const scambi=preparaScambi(cast,sec);
+      // v2.82: dallo stacco della camera sui tiri (TIRI_PREGARA.taglio) l'arco dei tiratori lascia il posto ai due tiri registrati
+      // dalla partita: alza e tira con gol, poi passaggio e tiro al volo parato. Fino allo stacco vale la coreografia di prima.
+      const registrati=sec>=TIRI_PREGARA.taglio;
+      if(registrati&&!quadriRegistrati)ultimoScambio.length=0;
+      if(registrati)quadriRegistrati++;
       for(const [i,lancio] of scambi.entries()){
+        if(lancio.ripresa)continue;
         const prima=ultimoScambio[i];
         if(prima&&prima.numero!==lancio.numero){
           assert.equal(lancio.da,prima.aChi,'Chi ha ricevuto è davvero il prossimo a far partire il pallone');
@@ -84,13 +92,15 @@ for(const {fase,durata} of FASI_PREGARA){
         }
         ultimoScambio[i]=lancio;
       }
-      assert.equal(scambi.length,4,'Ogni metà ospita il pallone del palleggio e il pallone dei tiri');
+      assert.equal(scambi.length,registrati?6:4,'Ogni metà ospita il pallone del palleggio e il pallone dei tiri (due per i tiri registrati)');
+      assert.equal(scambi.filter(r=>r.ripresa).length,registrati?4:0);
       for(const squadra of cast){
         const {arco,passaggi,portiere}=squadra.eserciziAcqua;
         assert.ok(arco.length>=3&&passaggi.length>=2);
         assert.ok(passaggi.every(p=>!p.isGK&&p.gesto==='passaggio'));
         assert.ok(arco.every(p=>!p.isGK&&p.gesto==='tiro'));
-        assert.ok(portiere.isGK&&Math.abs(portiere.z)<1.50);
+        // sul tiro al volo parato il portiere registrato segue la respinta fuori dallo specchio
+        assert.ok(portiere.isGK&&Math.abs(portiere.z)<(registrati?2.6:1.50));
         const scattisti=squadra.filter(p=>p.gesto==='scatto');
         assert.ok(scattisti.length>=2);
         for(const p of scattisti){
@@ -103,8 +113,19 @@ for(const {fase,durata} of FASI_PREGARA){
         // Un arco di raggio costante, dalle due ali ai giocatori centrali avanzati.
         const porta=-HL*squadra[0].team.dir;
         const raggi=arco.map(p=>Math.hypot(p.x-porta,p.z));
-        assert.ok(Math.max(...raggi)-Math.min(...raggi)<.33);
-        assert.ok(arco[0].z<-3.9&&arco.at(-1).z>3.9);
+        if(!registrati){
+          assert.ok(Math.max(...raggi)-Math.min(...raggi)<.33);
+          assert.ok(arco[0].z<-3.9&&arco.at(-1).z>3.9);
+        }else{
+          // chi tira, chi passa, chi tira al volo e il portiere seguono la registrazione, nella metà della propria porta
+          const {tiri}=squadra.eserciziAcqua;
+          for(const p of [tiri.alza,tiri.passa,tiri.volo,tiri.portiere]){
+            assert.ok(p.riprese?.length>=1&&p.riprese.every(r=>['alza','volo'].includes(r.nome)&&r.peso>=0&&r.peso<=1));
+            assert.ok(Math.sign(p.x)===Math.sign(porta)&&Math.abs(p.z)<6);
+          }
+          assert.ok(arco.includes(tiri.alza)&&arco.includes(tiri.passa)&&arco.includes(tiri.volo)&&new Set([tiri.alza,tiri.passa,tiri.volo]).size===3);
+          assert.ok(Math.abs(tiri.portiere.x-porta)<1.6,'Il portiere resta davanti alla sua porta');
+        }
         for(const [i,p] of squadra.entries())for(const vicino of squadra.slice(i+1))
           assert.ok(Math.hypot(p.x-vicino.x,p.z-vicino.z)>1,'Nessuna intersezione fra le tre stazioni');
         assert.ok(scambi.some(r=>passaggi.includes(r.da)&&passaggi.includes(r.aChi)));
@@ -112,6 +133,15 @@ for(const {fase,durata} of FASI_PREGARA){
         if(condotto){assert.ok(arco.includes(condotto.da));assert.equal(condotto.aChi,condotto.gol?null:portiere);}
       }
       for(const r of scambi){
+        if(r.ripresa){
+          const {nome,t,verso,attori}=r.ripresa;
+          pallaRipresa(nome,t,verso,pallaRegistrata);
+          assert.ok(attori.length>=2&&attori.every(p=>p.riprese));
+          const oltre=Math.abs(pallaRegistrata.posto.x)>HL;
+          if(nome==='volo')assert.ok(!(oltre&&Math.abs(pallaRegistrata.posto.z)<1.5&&pallaRegistrata.posto.y<.9),'Il tiro al volo è parato: mai in porta');
+          if(pallaRegistrata.tiene>=0)aBraccia++;else if(oltre&&nome==='alza')inRete++;else palloni++;
+          continue;
+        }
         if(r.gol){
           assert.equal(r.aChi,null);assert.equal(r.da.tiene,r.gol.eta<=0);
           if(r.gol.eta<=0)aBraccia++;else if(r.gol.eta<=.28)palloni++;else inRete++;
@@ -222,30 +252,45 @@ for(const dir of [1,-1]){
     assert.ok(xSulPelo*dir*segno>7,'Ciascuna squadra ha la propria inquadratura del rito');
   }
 }
-// All'inizio del secondo piano la palla passa dalla sponda al tiratore. La regia
-// tiene nel quadro presa, caricamento, traiettoria e portiere anche sul tablet 4:3.
-const istantiTiro=[6.60,7.05,7.62,8.05,8.30];
-for(const formato of [4/3,16/10,19.5/9])for(const dir of [1,-1]){
-  const specchio=preparaFiguranti({...squadre[0],dir});
-  const camera=new PerspectiveCamera(45,formato,.1,100),gruppo=specchio.eserciziAcqua;
-  let tiratore;
-  for(const [i,t] of istantiTiro.entries()){
-    for(const p of specchio)posizionaPregara(p,'acqua',t/11,19+t);
-    const scambio=preparaScambi([specchio],t)[1];
-    if(i===0){tiratore=scambio.aChi;assert.ok(gruppo.arco.includes(tiratore)&&scambio.volo>0&&scambio.volo<1);}
-    if(i===1)assert.ok(tiratore.tiene);
-    if(i===2)assert.ok(tiratore.act?.kind==='shot'&&tiratore.tiene&&!tiratore.act.done);
-    if(i===3)assert.ok(tiratore===scambio.da&&scambio.inPorta&&scambio.volo>0&&scambio.volo<1);
-    if(i===4)assert.ok(scambio.gol&&scambio.volo===1&&!gruppo.portiere.tiene&&gruppo.portiere.tuffoSulTiro>.85);
-    inquadraPregara(camera,'acqua',t/11,false,undefined,dir);
-    for(const p of [tiratore,gruppo.portiere]){
-      const schermo=new Vector3(p.x,.65,p.z).project(camera);
-      assert.ok(Math.abs(schermo.x)<.90&&Math.abs(schermo.y)<.86&&schermo.z<1,'Tiratore e portiere rimangono in quadro');
+// v2.82: il secondo piano mostra i due tiri registrati dalla partita. La regia tiene nel quadro chi tira, chi passa, chi tira
+// al volo e il portiere in ogni momento dei due gesti, anche sul tablet 4:3 (prima: il passaggio dalla sponda e il gol all'incrocio).
+const { eventiRipresa }=await import('../src/grafica/pregara-tiri.js');
+{
+  const alza=eventiRipresa('alza'),volo=eventiRipresa('volo'),T=TIRI_PREGARA;
+  // secondi dallo stacco: la ripresa dell'alza e tira comincia dal comando, vista prima all'indietro e poi in avanti
+  const istanti=[['comando',alza.comando*2],['tiro',alza.comando+alza.tiro+.03],['gol',alza.comando+alza.gol+.05],
+    ['passaggio',T.volo+volo.passaggio+.03],['presa',T.volo+volo.presa+.07],['tiroAlVolo',T.volo+volo.tiro+.03],['parata',T.volo+volo.parata+.1]];
+  assert.ok(istanti.every(([,s],i)=>s>0&&s<11-T.taglio&&(!i||s>istanti[i-1][1])),'I due tiri stanno nel secondo piano, uno dopo l\'altro');
+  for(const formato of [4/3,16/10,19.5/9])for(const dir of [1,-1]){
+    const specchio=preparaFiguranti({...squadre[0],dir});
+    const camera=new PerspectiveCamera(45,formato,.1,100),{tiri}=specchio.eserciziAcqua,porta=-HL*dir;
+    for(const [momento,s] of istanti){
+      const t=T.taglio+s;
+      for(const p of specchio)posizionaPregara(p,'acqua',t/11,19+t);
+      const [pallaAlza,pallaVolo]=preparaScambi([specchio],t).filter(r=>r.ripresa).map(r=>{
+        const palla={posto:new Vector3(),giro:new Quaternion()};pallaRipresa(r.ripresa.nome,r.ripresa.t,r.ripresa.verso,palla);return palla;
+      });
+      const inPorta=p=>Math.abs(p.posto.x)>HL&&Math.sign(p.posto.x)===Math.sign(porta)&&Math.abs(p.posto.z)<GW&&p.posto.y<GH;
+      if(momento==='comando')assert.equal(pallaAlza.tiene,0,'Chi alza e tira ha il pallone');
+      if(momento==='tiro')assert.ok(pallaAlza.tiene<0&&!inPorta(pallaAlza));
+      if(momento==='gol')assert.ok(inPorta(pallaAlza),'L\'alza e tira finisce in porta');
+      if(momento==='passaggio')assert.ok(pallaVolo.tiene<0&&inPorta(pallaAlza),'Il passaggio parte con il primo pallone ancora in rete');
+      if(momento==='presa')assert.equal(pallaVolo.tiene,1,'Il pallone è in mano a chi tira al volo');
+      if(momento==='tiroAlVolo')assert.ok(pallaVolo.tiene<0);
+      if(momento==='parata')assert.ok(!inPorta(pallaVolo)&&Math.hypot(pallaVolo.posto.x-tiri.portiere.x,pallaVolo.posto.z-tiri.portiere.z)<2.2,'Il tiro al volo è del portiere');
+      inquadraPregara(camera,'acqua',t/11,false,undefined,dir);
+      for(const p of [tiri.alza,tiri.passa,tiri.volo,tiri.portiere]){
+        const schermo=new Vector3(p.x,.65,p.z).project(camera);
+        assert.ok(Math.abs(schermo.x)<.90&&Math.abs(schermo.y)<.86&&schermo.z<1,'Chi tira, chi passa e il portiere rimangono in quadro ('+momento+')');
+      }
+      for(const z of [-GW,GW]){
+        const palo=new Vector3(porta,GH,z).project(camera);
+        assert.ok(Math.abs(palo.x)<.95&&Math.abs(palo.y)<.95&&palo.z<1,'La porta è tutta nel quadro');
+      }
     }
   }
 }
 const { GOL_PREGARA:gol, traiettoriaGolPregara }=await import('../src/grafica/pregara-esercizi.js');
-const { GW, GH }=await import('../src/costanti.js');
 const { raggioVistaPalla:raggio }=await import('../src/grafica/dimensioni-palla.js');
 for(const verso of [-1,1]){
   const stacco=new Vector3(verso*(HL-4.5),1.25,2.1),punto=new Vector3();
@@ -274,8 +319,11 @@ for(const verso of [-1,1]){
   }
   assert.ok(Math.abs(punto.y-.074)<1e-8);
 }
-assert.equal(palloni+aBraccia+inRete,4*121);
+// 121 campioni del riscaldamento in acqua: 4 palloni fino allo stacco sui tiri, 6 dopo (v2.82)
+assert.ok(quadriRegistrati>60&&quadriRegistrati<70);
+assert.equal(palloni+aBraccia+inRete,4*(121-quadriRegistrati)+6*quadriRegistrati);
 assert.ok(palloni>100&&aBraccia>240);
+assert.ok(inRete>2*30,'Dopo l\'alza e tira il pallone resta in rete per entrambe le squadre');
 assert.equal(JSON.stringify(squadre),originali,'La coreografia deve lasciare intatti gli oggetti dei convocati');
 // Il totale di apertura stabilisce il luogo. Gli estremi della traversa,
 // l'acqua a metà campo e le sedute opposte restano leggibili anche su tablet.

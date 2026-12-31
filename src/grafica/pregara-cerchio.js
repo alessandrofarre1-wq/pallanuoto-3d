@@ -12,8 +12,12 @@ const ultimo=Math.round((fineRotte-inizioRotte)*frequenza);
 
 // Accelerazione e frenata con mezzo coseno: la distanza è l'integrale della
 // velocità. Fra le due il nuotatore procede al passo della propria bracciata.
+// Ci si distende e ci si rialza in DISTENDE.durata secondi. Si è distesi quando la velocità passa metà di quella di crociera
+// (a .53 della rampa di «avanzamento»): ci si comincia a distendere DISTENDE.anticipo secondi prima, come chi si allunga
+// sull'acqua per la prima bracciata, e ci si rialza da DISTENDE.ritardo secondi prima di rallentare sotto quella velocità.
+const RAMPA=.17, DISTENDE=Object.freeze({ anticipo:.55, durata:.60, ritardo:.05 });
 function avanzamento(t,durata){
-  const u=limita(t/durata),rampa=.17;
+  const u=limita(t/durata),rampa=RAMPA;
   const spinta=v=>(v-rampa/Math.PI*Math.sin(v*Math.PI/rampa))/(2*(1-rampa));
   if(u<rampa)return spinta(u);
   if(u>1-rampa)return 1-spinta(1-u);
@@ -129,7 +133,12 @@ export function raccogliESchiera(p,sec,t){
   p.secco=false;p.spintaCerchio=spinta;p.rispostaCerchio=risposta;
   p.accentoCapitano=dolce((sec-3.10)/.68)*(1-dolce((sec-4.12)/.96))+.85*dolce((sec-5.73)/.42)*(1-dolce((sec-6.34)/.75));
   p.pesoCerchio=1-dolce((uscita+.56)/.74);
-  p.oriz=.24*spinta+.95*dolce(vel/.99);
+  // v2.82: ci si distende e ci si rialza in sei decimi. Prima la posa seguiva la velocità, che sale e scende in due decimi:
+  // il corpo passava da verticale a disteso in un decimo di secondo. Quanto ci si distende dipende ancora dalla velocità
+  // di crociera del tratto (chi si sposta di poco resta quasi dritto).
+  const crociera=r[3*ultimo+2]/(p.tempoNuoto*(1-RAMPA)),soglia=.53*RAMPA*p.tempoNuoto;
+  const disteso=dolce((uscita-soglia+DISTENDE.anticipo)/DISTENDE.durata)*(1-dolce((uscita-p.tempoNuoto+soglia+DISTENDE.ritardo)/DISTENDE.durata));
+  p.oriz=.24*spinta+.95*dolce(crociera/.99)*disteso;
   p.faseNuotoCerchio=seme+sec*3.2+metri*1.9;
   p.quota=Math.sin(t*2.6+p.uid)*.025+.055*risposta;
   p.gesto=p.pesoCerchio>0?(p.guidaInAcqua?'capitano':'cerchio'):'nuoto';
