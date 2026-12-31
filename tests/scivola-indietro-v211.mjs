@@ -35,6 +35,9 @@ async function giro(nascosto){
     function scena(o={}){
       St.setCtrl(null);H.replay.interrompiReplay();Object.assign(G,{penalty:null,after:null,state:'play',possTeam:A,shot:25,clock:200,sfida:null,fermoFallo:null,rimessaLaterale:null});
       G.possT=G.time-20;H.fight.active=false;A.contro=D.contro=null;
+      // v2.77: qui chi ha la palla sta fermo a 7 m al centro, sul posto di un compagno parcheggiato a bordo vasca: i posti restano quelli di partenza
+      // (se no dopo 1,2 s se lo prenderebbe, `postoPreso`, e da lì partirebbe uno schema)
+      A.postoPreso={chi:null,posto:0,da:0,dopo:Infinity};
       for(const p of H.allPlayers){Object.assign(p,{act:null,charging:false,girata:null,scarto:null,cut:null,turnedUntil:0,stunUntil:0,tackleCD:9,colpi:[],excluded:false,uscendo:false,freeThrow:false,
         pressatoUntil:0,oriz:0,vx:0,vz:0,stamina:1,scivoloDietro:null,scivoloV:null});p.J=null;p.giuntiVista=null;}
       c=o.chi==='boa'?centroAttacco(A):o.chi==='portiere'?A.players[0]:A.players[4];q=D.players[5];m=c===A.players[5]?A.players[4]:A.players[5];c.mano=o.mancino?'S':'D';

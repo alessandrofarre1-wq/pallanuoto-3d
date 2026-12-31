@@ -1,7 +1,7 @@
 {
   "name": "pallanuoto-3d",
   "private": true,
-  "version": "2.76.0",
+  "version": "2.77.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -224,6 +224,7 @@
     "tiro-costume": "node tests/tiro-costume-v179.mjs",
     "portiere-percezione": "node tests/portiere-lettura-v106.mjs",
     "attacco-v177": "node tests/attacco-v177.mjs",
+    "posto-preso": "node tests/posto-preso.mjs",
     "attacco-difese": "node tests/attacco-difese-v183.mjs",
     "gesti-acqua": "node tests/gesti-acqua-v184.mjs",
     "passaggi-acqua": "node tests/passaggi-acqua-v182.mjs",

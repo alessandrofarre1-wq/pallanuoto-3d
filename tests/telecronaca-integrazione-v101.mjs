@@ -272,7 +272,9 @@ try {
     // linea di porta; le azioni dopo cambiano.
     // v2.11: 1261 → 1018, scivolamento all'indietro con la palla protetta: chi ha la palla ed è pressato davanti tira a sorte se scivolare
     // (INDIETRO.computer): dalla prima palla tenuta sotto pressing le estrazioni cambiano e le azioni dopo vanno in un altro modo.
-    assert.equal(snapshot.rngCalls, 1018, 'v2.11: numero di estrazioni nelle stesse 1.800 iterazioni');
+    // v2.77: 1018 → 1498, il posto preso: a 13,5 s il 2 che attacca resta fermo più di un secondo con la palla sul posto di un compagno e se lo
+    // tiene, a 15,7 s lo fa il 4; i compagni vanno al posto rimasto libero e le azioni dopo vanno in un altro modo.
+    assert.equal(snapshot.rngCalls, 1498, 'v2.77: numero di estrazioni nelle stesse 1.800 iterazioni');
     const selected = packFor(snapshot.roster);
     assert.ok(snapshot.gpu.calls < 100 && snapshot.gpu.triangles < 150000, 'budget iPhone nella sequenza di gioco');
     if (mode === 'unavailable') {

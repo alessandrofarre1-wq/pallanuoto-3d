@@ -140,7 +140,9 @@ export const QTE={ durata:1.4, pausa:2.5, vicino:5.5, min:2.5, max:8, maxCompute
 // se la Precisione è almeno «qualita»; altrimenti il polso. Tenuto resta il tiro normale (v0.81). Il computer, con la stessa occasione,
 // sceglie lo speciale «computer» volte su uno quando tira (come la v0.81 nel tiro subito dopo la ricezione), altrimenti il tiro classico.
 // Prima: colonnello sotto QTE.vicino m, schizzo sopra, fino a QTE.max m, per tutti.
-export const SPECIALI=Object.freeze({ colonnello:0.6, schizzo:0.35, qualita:70, computer:0.35 });
+// v2.77 «disteso»: quanto il corpo deve essere orizzontale (0 = in verticale, 1 = disteso a nuotare) per colonnello e schizzo.
+// Ale: «il colonnello non può essere fatto se il giocatore è in posizione verticale (così come lo schizzo)». Prima 0,35 oppure 0,9 m/s.
+export const SPECIALI=Object.freeze({ colonnello:0.6, schizzo:0.35, qualita:70, computer:0.35, disteso:0.7 });
 // PALOMBELLA (v0.88, Ale: «puoi anche togliere il tasto della palomba»). Il portiere è «fuori dai pali» oltre «portiereFuori» m dalla
 // sua linea di porta (di norma sta a 0,7 m) o oltre «fuoriLato» m di lato dal centro della porta, oppure se non c'è. Dentro «area» m
 // dalla porta la palombella è un tipo di tiro: TIRO la sceglie da solo quando il portiere è fuori dai pali. Fuori area compare il tasto
@@ -507,6 +509,16 @@ export const RADDOPPIO=Object.freeze({ raggio:6.5, davanti:0.9, lato:1, durata:3
 // ad almeno «portatore» m da chi ha la palla: si sposta il suo punto d'arrivo. Il centroboa tiene il suo posto; vicino al centroboa con
 // la palla o a chi è contrastato si può andare per lo scarico.
 export const SPAZI=Object.freeze({ portatore:3 });
+// POSTO PRESO (v2.77, ia.js `postoPreso`; Ale: «se con un giocatore in attacco che comando io va in posizione 1 anche se dovrebbe ricoprire
+// la posizione 2, non ha senso che il giocatore di posizione 1 mi venga addosso … dovrebbe rimanere in posizione 2 … per quell'azione
+// l'attacco rimane quello»). Chi porta palla prende il posto di un compagno quando è entro «raggio» m da quel posto e almeno «margine» m più
+// vicino a quello che al suo: dopo «attesa» s se si è fermato (sotto «lento» m/s), dopo «resta» s se continua a muoversi lì intorno (chi
+// passa soltanto non prende niente). In ripartenza quando nuota entro «corsia» m dalla corsia di quel posto, oltre «viaggio» m dalla porta,
+// per «attesaCorsia» s. Dopo uno scambio se ne riparla dopo «pausa» s. Chi cede il posto, per «cede» s, passa ad almeno «largo» m da chi
+// ha la palla invece di andargli contro. «computer»: il computer prende il posto solo da fermo, dopo questi secondi che è lì, e mai per
+// corsia. Con le soglie di chi gioca lo faceva decine di volte a partita e le espulsioni scendevano da 8,8 a 6,4 a squadra (8 partite
+// ITA–HUN): chi portava palla in ripartenza cambiava posto e si fermava prima, e i falli in controfuga passavano da 1,0 a 0,3. Così 8,1 e 1,25.
+export const POSTO_PRESO=Object.freeze({ raggio:2, margine:.6, attesa:.3, lento:.7, resta:3, corsia:1.2, viaggio:10, attesaCorsia:.8, pausa:1.5, cede:4, largo:1.8, computer:1.2 });
 // PASSAGGI (v0.79, Ale: «i passaggi possono essere di due modi: o morbido sull'acqua vicino al compagno (di solito quando il ritmo
 // è più rilassato sul perimetro o quando la si passa al centro boa) oppure alto e teso (di solito durante l'uomo in più o quando si
 // palleggia prima della chiusura dell'azione o per cambiare velocemente area del campo)»).

@@ -26,7 +26,9 @@ export function controfugaVera(p,{preparata=false}={}) {
   if (!puoTirare(p) || game.time - (game.possT || 0) > QTE.eta) return false;
   const d = distanzaPorta(p);
   if (d < QTE.min || d > QTE.max) return false;
-  const inNuotata = preparata&&p.charging || (p.oriz || 0) > 0.35 || Math.hypot(p.vx, p.vz) > 0.9;
+  // v2.77 (Ale: «il colonnello non può essere fatto se il giocatore è in posizione verticale, così come lo schizzo»): conta il
+  // corpo disteso (SPECIALI.disteso), non la velocità. Prima bastavano 0,9 m/s o il dito già su TIRO, anche da dritti.
+  const inNuotata = (p.oriz || 0) >= SPECIALI.disteso;
   const velocita = Math.hypot(p.vx, p.vz),avanza=velocita>.05;
   if(!avanza&&!preparata)return false;
   const dx=avanza?p.vx:p.fx||0,dz=avanza?p.vz:p.fz||0;
@@ -51,9 +53,10 @@ export function portiereFuori(t) {
 // vera, poi palombella con portiere fuori e tiratore non di spalle, oppure null.
 export function sceltaTiroArea(p,{avvio=null}={}) {
   if (!puoTirare(p) || distanzaPorta(p) > PALOMBELLA.area) return null;
-  // Un breve tocco comincia in nuotata, ma la preparazione di TIRO fa alzare
-  // il corpo. Conservare quell'occasione non regala il vantaggio: porta,
-  // difensori, energia e verso di avanzamento devono essere ancora validi.
+  // Un breve tocco comincia in nuotata e dalla v2.77 ci resta: chi tocca TIRO
+  // con l'occasione continua a nuotare disteso fino al rilascio (controllo.js).
+  // Porta, difensori, energia, verso di avanzamento e corpo disteso devono
+  // essere ancora validi.
   const speciale=occasioneControfuga(p,{preparata:avvio==='schizzo'||avvio==='colonnello'});
   if(speciale)return speciale;
   if (portiereFuori(p.team) && !diSchiena(shotKind(p))) return 'lob';
