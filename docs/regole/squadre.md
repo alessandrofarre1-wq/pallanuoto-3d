@@ -80,6 +80,15 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   Stipendio: base del valore × (budget / budget medio)^0,4, +10% da titolare, −10% dalla panchina, al massimo il 12% del budget. Il proprio
   club rinnova se lo terrebbe in lista. Le offerte dipendono dalla carriera: ricaricare non le cambia. Chi aveva già una carriera è in scadenza
   alla fine della stagione in corso.
+- Notizie (v2.79, `notizie-carriera.js`, `NOTIZIE`; Ale: «news durante la stagione»): un elenco ricavato ogni volta dalla carriera salvata, mai
+  scritto a parte e mai con nomi o fatti inventati. Una notizia è una riga: sopra dove (competizione, giornata o fase), in mezzo una partita,
+  una squadra, un passaggio di club o un testo già del gioco (infortunio, obiettivo), a destra il fatto. Si vedono quelle fino alla prossima gara
+  dell’atleta; sono «nuove» quelle dalla settimana dell’ultima gara giocata o simulata (`notizieDa`, anche dopo più gare saltate). Serie A1 dalla
+  quarta giornata: chi è prima quando cambia, prima contro seconda, la prima che perde, il club dell’atleta quando cambia fascia (1°, prime 4,
+  prime 8). Ogni competizione: fase raggiunta, posto finale, vincitrice. Club: 3, 5, 8, 10… vittorie o sconfitte di fila. Atleta: posto in
+  squadra quando cambia, chiamata in nazionale, 3 gol o 12 parate, voto da 8, primo gol in carriera, traguardi di stagione, obiettivo
+  raggiunto, rientro dopo le gare saltate. Infortuni e ricadute dalla lista della stagione, passaggio di club dai trasferimenti dell’anno.
+  Nel centro carriera le ultime tre e tutte le nuove fino a sei; le altre in «Tutte». Le righe non hanno frasi: squadre, numeri, ▲ ▼ e ✓.
 - Infortuni (v2.66, `infortuni.js`, `INFORTUNI`): 2 ogni 100 gare in cui l’atleta era in lista, l’8% in più per ogni anno oltre i 30. Reale: uno con
   assenza ogni 92 presenze ai Mondiali e alle Olimpiadi 2004-2016, 11 su 100 di tre settimane o più ([studio](https://pubmed.ncbi.nlm.nih.gov/30194222/));
   parti del corpo dalle università USA ([studio](https://pubmed.ncbi.nlm.nih.gov/35898203/)). Le settimane di ogni tipo sono stime. Le settimane
