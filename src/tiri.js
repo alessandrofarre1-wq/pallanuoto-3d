@@ -36,6 +36,7 @@ import { paloCoperto } from './muro.js';
 import { sceltaInAcqua } from './passaggio-acqua.js';
 import { avviaGiro, giroPossibile } from './giro-ricezione.js';
 import { P } from './fisica-palla/parametri.js';
+import { alzaDaCampione } from './estro.js';
 import { allPlayers, ball, game, goalX, other, setCtrl, teams } from './stato.js';
 const ultimaFinta = new WeakMap();
 export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
@@ -106,9 +107,11 @@ export function startAct(p,kind,wind,fn,aim,miraTiroZ=null){
   const suRigore=kind==='shot'&&game.penalty===p;
   const caricaRigore=suRigore?(game.arcade?.s===p?game.arcade.tenuto:(p.chargeT||0)+(p.fermoRigore||0)):null;
   if(suRigore)wind=Math.max(wind,.56*(1-Math.min(1,caricaRigore/.65)));
+  // v2.23: tiro diretto di chi ha il tiro libero = alza e tira. v2.78: i campioni con estro con il gesto difficile e il suo punto di stacco (puntoStacco),
+  // gli altri con il movimento del rigore e la palla che parte dalla mano come in ogni tiro
+  const alzaTira=!!p.freeThrow&&!p.isGK&&caricaRigore==null&&(kind==='shot'||kind==='torsione');
   p.act={t:0,passo,kind,wind,frusta,caricaRigore,recupero,largo,ferma,piegato,stileFinta:stile,pronto,fn,aim,rovesciato,done:false,arrestoCarica,potenza:p.charging?Math.min(1,p.chargeT/0.9):0,
-    // v2.23: tiro diretto di chi ha il tiro libero = alza e tira, con il suo gesto e il suo punto di stacco (puntoStacco)
-    alzaTira:!!p.freeThrow&&!p.isGK&&caricaRigore==null&&(kind==='shot'||kind==='torsione'),
+    alzaTira,alzaCampione:alzaTira&&alzaDaCampione(p),
     // v2.27: dopo le finte, con un uomo davanti, il braccio gli gira attorno largo e basso (aggira-muro.js)
     aggira:kind==='shot'&&!p.freeThrow&&!p.isGK&&!suRigore&&wind>=CARICHE.tenuta&&aggiraMuro(p)}; p.charging=false; p.chargeT=0;
   if(kind==='fake')ultimaFinta.set(p,p.act);
@@ -176,7 +179,7 @@ export function updateRecuperi(dt){
     if(a.t>a.wind+a.frusta+(a.recupero??0.36)) p.act=null;
   }
 }
-// DA DOVE PARTE LA PALLA. Di norma dalla mano della posa (p.ballW). Nell'alza e tira (v2.23) dal punto in cui la mano disegnata la lascia:
+// DA DOVE PARTE LA PALLA. Di norma dalla mano della posa (p.ballW). Nell'alza e tira dei campioni (v2.23, v2.78) dal punto in cui la mano disegnata la lascia:
 // alto, ma dalla parte opposta al braccio, perché tutto il corpo è inclinato da quella parte (v2.38; ALZA_TIRA.stacco in taratura.js).
 export function puntoStacco(p){
   const W=p.ballW,a=p.act||(rilascio?.p===p?rilascio.a:null);
@@ -185,7 +188,7 @@ export function puntoStacco(p){
     return [p.x+gx*G.avanti+gz*v*G.fuori,G.su,p.z+gz*G.avanti-gx*v*G.fuori];
   }
   if(W&&a?.aggira) return staccoAggira(p);
-  if(!W||!a?.alzaTira||a.kind==='pass')return W||null;
+  if(!W||!a?.alzaCampione||a.kind==='pass')return W||null;
   const S=ALZA_TIRA.stacco,f=clamp(((p.stamina??1)-S.fiato[0])/(S.fiato[1]-S.fiato[0]),0,1);
   const l=Math.hypot(p.fx,p.fz)||1,fx=p.fx/l,fz=p.fz/l,fuori=(p.mano==='S'?-1:1)*S.fuori;
   return [W[0]+fx*S.avanti-fz*fuori,S.su[0]+S.su[1]*f,W[2]+fz*S.avanti+fx*fuori];

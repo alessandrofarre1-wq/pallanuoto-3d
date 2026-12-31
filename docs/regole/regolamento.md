@@ -32,6 +32,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   v2.23: l'alza e tira ha il suo gesto (`docs/regole/corpo-gesti.md`) e, con il sì di Ale, la palla parte dal punto in cui la mano disegnata la lascia. Dalla v2.38 il
   corpo cade dalla parte opposta al braccio che tira: 0,58 m da quella parte e 0,84 sull'acqua (0,74 da stanco; `ALZA_TIRA.stacco`, `puntoStacco` in `tiri.js`). Carica 0,40 s
   (prima 0,25); anche il tocco di TIRO è il gesto intero. Mira, forza e regole sono quelle di prima.
+  v2.78: quel gesto e quel punto di partenza restano ai campioni con estro (`alzaDaCampione`); tutti gli altri fanno il movimento del rigore e la palla parte dalla mano
+  come in ogni tiro. Tempi, mira, forza e controfallo non cambiano.
   I compagni che entrano troppo presto sotto i2m rientrano nuotando (v0.68), senza correzioni istantanee delle coordinate; il controllo di permanenza irregolare vale per tutti.
   Fuori dal fondo: angolo se tocca per ultimo il portiere o se lancia la squadra che difende; tiro murato da un difensore di
   movimento = rimessa del portiere; fuori di lato = tiro libero agli avversari di chi ha toccato per ultimo. Nessun tempo per

@@ -1,3 +1,9 @@
+## v2.78 — L’alza e tira difficile solo ai campioni
+
+- v2.23 e v2.38: ogni tiro diretto di chi ha il tiro libero era il gesto preso dalle partite vere, con tutto il corpo che cade di lato. Ale (30/12): quel gesto «è particolarmente difficile da effettuare», quello normale è il movimento del rigore. Ora il gesto difficile è dei soli campioni con estro (`alzaDaCampione` in `estro.js`, soglia `ESTRO.girata`, gli stessi dieci della girata); tutti gli altri fanno il movimento del rigore (`alzaNormale`, `ALZA` in `grafica/rigore-vista.js`).
+- v2.23: nell’alza e tira la palla vera partiva sempre dal punto in cui la mano disegnata la lascia (`ALZA_TIRA.stacco`, 58 cm di lato). Ora solo per i campioni (`act.alzaCampione`); per gli altri parte dalla mano della posa, come in ogni tiro.
+- `alza-tira-v223`: le scene di sempre girano con un atleta che per la prova ha Precisione, Visione e Velocità da campione, su una copia della scheda (nell’Italia non c’è nessun campione con estro). Nella scena dello specchio anche la mira è allo specchio. Nella scena del tiro normale il difensore sta a 3 m: a un metro, secondo il caso, poteva fare fallo e annullare il tiro.
+
 ## v2.75 — Le chiamate su passaggio, recupero e tiro
 
 La redazione precedente teneva in rotazione alcune perifrasi sul tiro, sul palo e sul cambio di possesso. Trentuno di quelle letture passano in archivio. Per la diretta e i replay il gioco seleziona le nuove incisioni sul gesto effettivo. Il prepartita di Brescia–Recco racconta il rigore di Ferrero e l’ultimo attacco del Recco.

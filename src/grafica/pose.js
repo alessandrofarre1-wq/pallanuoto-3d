@@ -28,7 +28,7 @@ import { attoVista, conservaGestoVista, frustaVista, preparaGestoVista, raccorda
 import { raggioVistaPalla } from './dimensioni-palla.js';
 import { RAPPORTO_SCALA_PRECEDENTE as scalaAtleta } from '../scala-grafica.js';
 import { raccordaCatenaTiroVista } from './tiro-vista.js';
-import { applicaTiroRegistrato, gestoRilancio, COSTUME_VISTA, eAlzaTira, tenutaAlzaTira, spazioAlza, ALZA_TIRA_VISTA } from './tiro-plask-vista.js';
+import { applicaTiroRegistrato, gestoRilancio, COSTUME_VISTA, alzaNormale, eAlzaTira, tenutaAlzaTira, spazioAlza, ALZA_TIRA_VISTA } from './tiro-plask-vista.js';
 import { RILANCIO_PORTIERE, rilancioPortiere, braccioRilancio, liberoRilancio } from './rilancio-portiere.js';
 import { ESULTANZA_REGISTRATA, INDICE_SCHIAFFO, INDICE_LANCIO_ACQUA, INDICE_RICHIAMO_CURVA, applicaEsultanzaRegistrata } from './esultanza-registrata.js';
 import { applicaPortiereVideo, polsiPortiere } from './portiere-video.js';
@@ -43,7 +43,7 @@ import { gestoFintaVista, muroFintaVista } from './finta-vista.js';
 import { MANO_SOPRA, VARIANTI_FINTA, gambeRanaVista, varianteFinta } from './finta-varianti-vista.js';
 import { posaManoFianco } from './palla-a-fianco-vista.js';
 import { angoloRovesciato, bracciaSulDorso, giroRovesciato, pesoSulDorso, posaScarto, sollevaRovesciato, ROVESCIATO_VISTA } from './gesti-acqua-vista.js';
-import { ACQUA_RIGORE, gestoRigore, posaRigore } from './rigore-vista.js';
+import { ACQUA_RIGORE, gestoRigore, posaRigore, preparaAlza } from './rigore-vista.js';
 import { palmoFinta } from './mano-finta.js';
 import { faseSchiena, gestoSchiena, GIRATA_VISTA, palmoDaGomito, posaSchiena, quotaGirata } from './schiena-vista.js';
 import { chiudiSpintaCentro, lottaViva } from './lotta-vista.js';
@@ -643,6 +643,7 @@ export function quotaCostume(p,a){
     a.alzaAvanti=avversarioDavanti(p);
     return a.costume=rampa(p.stamina??1,C.fiato);      // conta solo il fiato: è un gesto solo, anche lasciando TIRO presto
   }
+  if(a.alzaTira) return a.costume=0;      // v2.78: l'alza e tira di tutti gli altri è il gesto del rigore, che sale da solo
   for(const q of allPlayers) if(q.team!==p.team&&!q.excluded&&!q.assente) vicino=Math.min(vicino,Math.hypot(q.x-p.x,q.z-p.z));
   return a.costume=rampa(porta,[C.da,C.da+C.rampa])*rampa(vicino,C.spazio)*rampa(p.stamina??1,C.fiato)*(a.potenza?rampa(a.potenza,C.potenza):1);
 }
@@ -1048,7 +1049,8 @@ function articolaVista(p,J,T,t,gestoVista,dt,a){
     T['n'+suff]=mix3(T['n'+suff],n,k); T['polso'+suff]=T['polso'+suff]*(1-k)+polso*k;
   };
   const attoRigore=a?.caricaRigore!=null?a:null;
-  if ((game.penalty===p&&hold)||attoRigore||p.rigoreV) {
+  // v2.78: anche l'alza e tira di chi non è un campione è il gesto del rigore, dal primo fotogramma
+  if ((game.penalty===p&&hold)||attoRigore||p.rigoreV||alzaNormale(p)) {
     return posaRigore(V,T);
   }
   // v1.60: chi abbocca a una finta scatta su con le braccia alte (stessi punti di creaAttesaPortiere) e torna subito basso.
@@ -1642,9 +1644,10 @@ export function updateRig(p,dt,t){
     }
     const cinque=p.cinqueCambio, tuffo=Number.isFinite(p.tuffoCambio);
     if(tuffo)posaTuffoCambio(p.tuffoCambio,Jv,T);
+    if(!p.isGK)preparaAlza(R,p);
     muoviCorpo(R,Jv,T,dt,dtG);
     // v2.74: il rigore dai due video di Ale, fino a quando il corpo ricade in acqua; la spinta delle gambe e la palla raccolta alzano l'acqua
-    if(!p.isGK&&gestoRigore(R,p,T,dt)){ const s=p.rigoreV;
+    if(!p.isGK&&gestoRigore(R,p,T,dt,avversarioDavanti)){ const s=p.rigoreV;
       for(let i=s.acque||0;i<ACQUA_RIGORE.length&&s.t>ACQUA_RIGORE[i][0];s.acque=++i){ const [,tipo,avanti,forza]=ACQUA_RIGORE[i], b=avanti==null&&p.ballVistaW;
         evento(tipo,b?b[0]:p.x+p.fx*avanti,0,b?b[2]:p.z+p.fz*avanti,forza,tipo==='costume'?-p.fx:0,tipo==='costume'?-p.fz:0,false); } }
     if(tuffo)altezzaTuffoCambio(p.tuffoCambio,R);
@@ -1658,7 +1661,9 @@ export function updateRig(p,dt,t){
     if(p.isGK)applicaPortiereVideo(R,p,T,Jv,dt,{impegnato:ball.holder===p||!!atto||p.charging||!!cinque||tuffo,tiene:ball.holder===p&&!atto&&!p.charging&&!cinque&&!tuffo,
       braccia:bracciaAbboccate(p,game.time)>0||game.time>=p.saltoFinta&&game.time-p.saltoFinta<FINTA_DIETRO.aria,prepara:preparaPortiere(p)});
     if(p.rilancioVista){ const s=p.rilancioVista; gestoRilancio(R,p,T.manoS,RILANCIO_PORTIERE.gesto,braccioRilancio(p,dt),liberoRilancio(p,dt),s.dx,s.dz); }      // v2.17: braccio indietro con la palla, mano libera avanti
-    else { applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); schizzoAffondo(p,R); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
+    // v2.78: l'alza e tira col gesto del rigore parte dall'ultima posa disegnata, che ha già dentro il movimento di chi tiene la palla: quello si spegne subito,
+    // senza la sua uscita per gradi, che tirava il corpo in giù per cinque fotogrammi e poi lo lasciava di colpo
+    else { if(p.rigoreV?.alza){ if(R.corpo.pallaVideo)R.corpo.pallaVideo.chi=null; } else applicaPallaVideo(R,p,T,Jv,dt,azioneVideo(p,T,Jv,atto,!!cinque||tuffo,dt)); schizzoAffondo(p,R); if(T.accompagna>0)accompagnaPalla(R,T,Jv,T.pescaPl,T.accompagna);
       if(T.ballHand&&!p.isGK&&!atto&&!p.charging)attornoTesta(R,T,Jv,(p.guardiaPalla??0)*(1-clamp(Math.max(T.ballDavanti||0,T.pescaPalla||0)*2,0,1))); 
       applicaDuello(R,p,Jv,dt,{gesto:!!atto||!!p.charging||!!cinque||tuffo||p.pesca||T.pescaPalla>0});      // v1.98: il centroboa seduto e il marcatore di fianco
       gambeRanaVista(R,T);      // v2.10: gambata a rana nella finta fatta con l'addome
@@ -1668,7 +1673,9 @@ export function updateRig(p,dt,t){
     // para o esulta; gambe esatte quando sono per intero quelle di un movimento copiato dai video. Vale anche a gioco fermo: al fischio niente scatto
     { const esatto=!!cinque||tuffo||!!reazioneEsultanza(p), C=R.corpo, video=p.isGK?C.portiereVideo?.peso>=1:C.pallaVideo?.pesoGambe>=ARTI_LISCI.video&&!(T.gambeFinta?.peso>0.001);      // v2.14: la gambata a rana della finta con l'addome resta con la molla, come quando sotto le gambe erano ferme
       if(!p.isGK)lisciaArti(R,'braccia',!esatto&&!atto&&!p.charging&&!p.pesca&&!(T.pescaPalla>0)&&!T.gestoRigore&&!T.preparaAlVolo&&ball.holder!==p&&!(ball.state==='flight'&&ball.target===p),dt,t,nuovaVista);
-      lisciaArti(R,'gambe',!esatto&&!video&&!p.rigoreV,dt,t,nuovaVista);
+      // v2.78: mentre l'alza e tira col gesto del rigore entra, le gambe restano con la molla: partono dalla posa disegnata, che la molla teneva in ritardo, e
+      // prese per esatte di colpo ripeterebbero quel ritardo in un fotogramma solo
+      lisciaArti(R,'gambe',!esatto&&!video&&(!p.rigoreV||!!p.rigoreV.alza&&p.rigoreV.peso<.2&&!(p.rigoreV.uscita>0)),dt,t,nuovaVista);
       if(!p.isGK)gambeSotto(R); }      // v2.14: ginocchia e piedi sott'acqua anche mentre la molla insegue il tiro che parte dalla tenuta di TIRO
     applicaEsultanzaRegistrata(R,p,T,Jv,reazioneEsultanza(p),dt);
     // 2 = mano e palla devono arrivare insieme al fotogramma (il portiere si tuffa o sale, il braccio carico sta per lasciare la palla); 1 = un altro gesto
