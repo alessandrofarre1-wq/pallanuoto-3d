@@ -56,6 +56,7 @@ export function posizionaPregara(p,fase,u,t){
   const [xFila,zFila]=postoPresentazione(p);
   p.tiene=false;p.gesto='fermo';p.secco=true;p.registrazione=null;p.rotazioneIncontro=0;p.tuffo=null;p.act=null;p.oriz=0;
   p.faseNuotoCerchio=null;p.attesaTiro=0;p.tuffoSulTiro=0;p.riceve=0;p.direzioneRicezione=0;
+  p.riprese=null;      // i tiri registrati valgono solo nel riscaldamento in acqua (pregara-esercizi.js)
   p.x=xFila;p.z=zFila;p.quota=.31;p.visibile=true;p.vx=p.vz=0;p.fx=0;p.fz=-1;
   if(fase==='tribuna'){p.visibile=false;return;}
   if(fase==='ingresso'){

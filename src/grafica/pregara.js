@@ -21,6 +21,7 @@ import { DURATA_RISCALDAMENTO, GOL_PREGARA, traiettoriaGolPregara } from './preg
 import { costoFigurante, dettaglioInquadratura, preparaAccappatoi, vestiFigurante } from './pregara-accappatoio.js';
 export { preparaAccappatoi };
 import { inquadraPregara } from './pregara-camera.js';
+import { TIRI_PREGARA, manoRipresa, pallaRipresa, ruoliRipresa } from './pregara-tiri.js';
 import { raccordaCameraContesa } from './render.js';
 
 let regia=null;
@@ -263,9 +264,48 @@ function centroMano(p,mano,destinazione){
   punto.copy(C.normaliPrese[mano]).applyQuaternion(qi).multiplyScalar(raggioVistaPalla-(C.distanzeSuperficiePrese[mano]||0));
   return destinazione.add(punto);
 }
+// v2.80: il pallone dei due tiri registrati dalla partita. Il suo percorso è quello registrato; finché è in una mano si aggiunge
+// lo scarto fra la mano dell'atleta del filmato e quella della registrazione (pochi centimetri: i fisici sono diversi), che
+// sfuma nel volo. Dove il pallone cade sull'acqua si allarga un'onda.
+const pallaR={posto:new THREE.Vector3(),giro:new THREE.Quaternion(),tiene:-1,volo:null,quadro:0,fps:30},scarto=new THREE.Vector3(),manoR=new THREE.Vector3(),manoF=new THREE.Vector3();
+function scartoMano(r,chi,peso){
+  if(chi<0||!(peso>0))return false;
+  const p=r.attori[chi],osso=p.mesh.corpo?.prese[ruoliRipresa(r.nome)[chi].mano];if(!osso)return false;
+  osso.getWorldPosition(manoF);manoRipresa(r.nome,chi,r.t,r.verso,manoR);
+  scarto.addScaledVector(manoF.sub(manoR),peso);
+  return true;
+}
+function disegnaPallaRegistrata(lotto,r,i){
+  pallaRipresa(r.nome,r.t,r.verso,pallaR);scarto.set(0,0,0);
+  const stacco=TIRI_PREGARA.stacco*pallaR.fps,v=pallaR.volo;
+  if(pallaR.tiene>=0){
+    // in partita, nel decimo di secondo dopo la presa, il pallone resta fino a 35 cm dalla mano: qui mai più di TIRI_PREGARA.presa
+    if(scartoMano(r,pallaR.tiene,1)){
+      const dx=pallaR.posto.x-manoR.x,dy=pallaR.posto.y-manoR.y,dz=pallaR.posto.z-manoR.z,lungo=Math.hypot(dx,dy,dz);
+      if(lungo>TIRI_PREGARA.presa){const k=TIRI_PREGARA.presa/lungo-1;scarto.x+=dx*k;scarto.y+=dy*k;scarto.z+=dz*k;}
+    }
+  }
+  else if(v){
+    if(v.da<0)scartoMano(r,v.a,1);
+    else{ scartoMano(r,v.da,1-dolce((pallaR.quadro-v.dal)/stacco));scartoMano(r,v.a,1-dolce((v.al-pallaR.quadro)/stacco)); }
+  }
+  const x=pallaR.posto.x+scarto.x,z=pallaR.posto.z+scarto.z,pelo=quotaSuperficie(x,z)+quotaGalleggiamentoVistaPalla,y=Math.max(pelo,pallaR.posto.y+scarto.y);
+  let prima=regia.voli.get(i);
+  if(!prima||prima.numero!==r.nome||r.t<prima.t){prima={numero:r.nome,alto:false,onda:null};regia.voli.set(i,prima);}
+  if(y>pelo+.25)prima.alto=true;
+  else if(prima.alto&&y<pelo+.04&&pallaR.tiene<0){prima.alto=false;prima.onda={x,z,t:r.t};}
+  prima.t=r.t;
+  if(prima.onda){
+    const eta=(r.t-prima.onda.t)/.58;
+    if(eta>=0&&eta<1){const raggio=.10+.55*eta;superficieSmossa(prima.onda.x,prima.onda.z,raggio,raggio*.9,0,.9*(1-eta),eta);}
+  }
+  trasformazione.position.set(x,y,z);trasformazione.quaternion.copy(pallaR.giro);trasformazione.scale.set(1,1,1);trasformazione.updateMatrix();
+  lotto.setMatrixAt(lotto.count++,trasformazione.matrix);
+}
 function disegnaPalloni(scambi){
   const lotto=attrezzatura.palloni;
   for(let i=0;i<scambi.length;i++){
+    if(scambi[i].ripresa){disegnaPallaRegistrata(lotto,scambi[i].ripresa,i);continue;}
     const {da,aChi,numero,volo,gol,eta,durataVolo}=scambi[i],mano=p=>p.mano==='S'?'S':'D';
     centroMano(da,mano(da),partenza);
     let voloPrima=regia.voli.get(i);

@@ -8,6 +8,7 @@ import { animaBordo } from './pregara-bordo.js';
 import { computePose, ik, L1, L2 } from './pose.js';
 import { applicaTiroRegistrato } from './tiro-plask-vista.js';
 import { lisciaArti } from './arti-lisci.js';
+import { applicaRipresa } from './pregara-tiri.js';
 
 // secondi dall'inizio del gesto in cui il braccio raggiunge la posa di carica senza scatti
 const AVVIO_GESTO = .15;
@@ -95,6 +96,20 @@ function appoggiaPiedi(R,J,p){
   const scala=scalaStatura(p.scheda.profilo);
   R.g.position.y+=p.quota+.0455*scala-pianta;R.g.updateWorldMatrix(true,false);
 }
+// v2.82: IL CORPO NON CAMBIA QUOTA IN UN FOTOGRAMMA. Quando un passaggio comincia, arriva o finisce la posa dell'atleta in acqua
+// sale o scende di tre o quattro centimetri tutta insieme, in un fotogramma: si vede come un saltino. In partita le giunture
+// arrivano alla posa nuova in qualche fotogramma; qui lo fa la quota del bacino, che insegue quella della posa (QUOTA_FILM al
+// secondo). Riparte da capo dopo uno stacco: se l'atleta non è stato disegnato per 0,2 s o si è spostato di mezzo metro.
+const QUOTA_FILM=18, bacinoFilm=new Vector3();
+function quotaLiscia(R,p,dt,t){
+  const C=R.corpo,S=C.quotaFilm||(C.quotaFilm={y:0,t:-9,x:0,z:0}),osso=C.ossa.bacino;
+  osso.updateWorldMatrix(true,false);bacinoFilm.setFromMatrixPosition(osso.matrixWorld);
+  const vera=bacinoFilm.y-R.g.position.y;
+  if(t-S.t>.2||t<S.t||Math.hypot(p.x-S.x,p.z-S.z)>.5)S.y=vera;
+  else S.y+=(vera-S.y)*(1-Math.exp(-dt*QUOTA_FILM));
+  S.t=t;S.x=p.x;S.z=p.z;
+  R.g.position.y+=S.y-vera;
+}
 export function animaFigurante(p,t,dt){
   const R=p.mesh;if(!R.corpo)return;
   if(p.registrazione){
@@ -173,6 +188,7 @@ export function animaFigurante(p,t,dt){
     const esatte=(p.act&&p.act.t>=AVVIO_GESTO)||p.attesaTiro>0||p.tuffoSulTiro>0;
     lisciaArti(R,'braccia',!esatte,dt,t);
     lisciaArti(R,'gambe',true,dt,t);
+    quotaLiscia(R,p,dt,t);
   }
   J.manoS=p.mano==='S';J.ballHand=p.tiene;
   const alPubblico=p.gesto==='saluto'?.22*p.saluto:0;
@@ -181,5 +197,8 @@ export function animaFigurante(p,t,dt){
     aggiornaViso(R.corpo.viso,chiama>.05?'effort':'focus',(.22+.39*chiama)*p.pesoCerchio,dt);
   }else aggiornaViso(R.corpo.viso,'celebrate',alPubblico,dt);
   aggiornaMani(R.corpo.mani,p,J,dt);
+  // v2.80: i due tiri del riscaldamento sono pose registrate dalla partita, messe sopra la posa d'attesa
+  if(p.riprese)for(const r of p.riprese)applicaRipresa(R,r.nome,r.indice,r.t,r.peso,r.verso);
+  R.g.userData.tiro=p.riprese?p.ruoloTiro+':'+p.team.idx:null;      // per tests/prepartita-tiri.mjs
   R.g.updateWorldMatrix(true,true);
 }

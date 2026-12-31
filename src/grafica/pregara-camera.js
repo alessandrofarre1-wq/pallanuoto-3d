@@ -12,7 +12,9 @@ const posizioni={
 };
 const acqua=[
   [[-12.6,3.25,3.21],[-12.22,3.04,3.42],[-8.55,.47,7.82],[-8.46,.46,7.87],44],
-  [[-5.7,2.58,6.08],[-6.34,2.49,5.67],[-9.55,.62,.94],[-9.90,.64,.59],34],
+  // v2.82: i due tiri registrati dalla partita. Da dietro chi tira, dalla parte del braccio che tira (i destri), con chi passa,
+  // chi tira al volo, la porta e il portiere tutti nel quadro (prima la camera stava vicino a un solo tiratore, dall'altra parte)
+  [[-2.2,3.3,-7.0],[-2.5,3.25,-6.8],[-8.8,.1,.4],[-8.9,.1,.3],35],
 ];
 // Restituisce il nome dell'inquadratura: cambia a ogni stacco, anche dentro la stessa fase.
 export function inquadraPregara(camera,fase,progresso,inMare=false,xTuffatore,direzioneCasa=1,statura=1){
