@@ -10,6 +10,10 @@
 - `pregara-partita`: al posto del pallone che tocca l’incrocio e resta in rete si controlla che l’alza e tira registrato entri nella porta vera all’istante atteso e resti in rete fino alla chiusura del piano, che il tiro al volo non entri mai e che il cartello resti nascosto per tutti e due i tiri.
 - `pregara-bordo`: presa del servizio e frustata del tiro della coreografia si misurano nel primo giro di tiri, agli stessi istanti meno un giro (4,60 s), perché il secondo giro non si vede più. Soglie uguali.
 
+## v2.80 — Continuità tra le chiamate dei passaggi
+
+La pausa tra due chiamate di passaggio non considerava se il pubblico avesse già sentito il primo scambio della sequenza. Ora la regia può accorciarla quando il ricevitore appena raccontato dà a sua volta la palla. Nei momenti tranquilli la seconda voce può leggere lo spazio che quel movimento ha aperto.
+
 ## v2.78 — L’alza e tira difficile solo ai campioni
 
 - v2.23 e v2.38: ogni tiro diretto di chi ha il tiro libero era il gesto preso dalle partite vere, con tutto il corpo che cade di lato. Ale (30/12): quel gesto «è particolarmente difficile da effettuare», quello normale è il movimento del rigore. Ora il gesto difficile è dei soli campioni con estro (`alzaDaCampione` in `estro.js`, soglia `ESTRO.girata`, gli stessi dieci della girata); tutti gli altri fanno il movimento del rigore (`alzaNormale`, `ALZA` in `grafica/rigore-vista.js`).

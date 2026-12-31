@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { applicaCurazione, metadatiEditoriali } from '../src/telecronaca/editoriale.js';
 import { catalogoPartita } from '../src/telecronaca/catalogo-partita.js';
+import { SVILUPPI_PASSAGGIO, SVILUPPI_TIRO } from '../src/telecronaca/filo-azione.js';
 import { resolvePhrase } from '../src/telecronaca/selettore.js';
 import { createCommentaryEngine } from '../src/telecronaca/engine.js';
 import { FAMIGLIE, FREQUENZE, REGIA } from '../src/telecronaca/avvio.js';
@@ -95,6 +96,20 @@ console.log(registrate.length+' incisioni controllate su testo, voce, file local
 // incisioni e le famiglie reali, il timer del manifest e le pause di «Normale».
 const analisi = abilitate.filter(p=>azioniIds.has(p.id) && p.speaker==='analyst');
 const clip = new Map(manifest.clips.map(c=>[c.phraseId,c]));
+// Ogni sviluppo rilevato dal gioco ha almeno una lettura incisa che arriva nel catalogo.
+for (const [event, speaker, fatti] of [
+  ['pass', 'play_by_play', SVILUPPI_PASSAGGIO], ['shot', 'play_by_play', SVILUPPI_TIRO],
+  ['pass', 'analyst', ['tactics.pressureToSpace', 'tactics.switchToSpace', 'tactics.thirdManFree']],
+  ['save', 'analyst', ['tactics.repeatHeldOutside', 'tactics.repeatExtraManOutside', 'tactics.finishAfterCenterOut']],
+  ['goal', 'analyst', ['tactics.repeatExtraManOutside', 'tactics.finishAfterCenterOut']],
+]) {
+  for (const fatto of fatti) {
+    const letture = abilitate.filter(p => p.event === event && p.speaker === speaker && p.requiredFacts.includes(fatto)
+      && clip.has(p.id));
+    assert.ok(letture.length, event + ' senza una registrazione per ' + fatto);
+    if (event === 'shot') assert.ok(letture.some(p => clip.get(p.id).duration <= 1.4), fatto + ' senza chiamata breve');
+  }
+}
 for(const [evento, ...fatti] of [
   ['shot','shot.immediateAfterCenterFeed'], ['shot','shot.immediateAfterCrossPoolPass'],
   ['save','save.heldConfirmed','shot.secondChanceAfterSave'],
@@ -117,6 +132,7 @@ function punteggioDiProva(tipo, fatti) {
 function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, cambiaPossesso=false, altroPortiere=false}={}) {
   const replay = lettura.event==='replay';
   const portiere = lettura.event==='save';
+  const fallo = lettura.event==='ordinary_foul';
   const passaggio = lettura.event==='pass';
   const ritorno = passaggio && lettura.requiredFacts.includes('pass.returnedToKeeper');
   const type = replay ? 'goal' : lettura.event;
@@ -126,6 +142,9 @@ function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, 
   const initial = {matchId:'prova',phase:fase,state:fase==='live'?'play':'stop',score:punteggioDiProva(type,facts),
     period:finale?4:2,clock:finale?23:80,
     quietAnalysisAllowed:passaggio&&!ritorno,quietKeeperOutlet:portiere||ritorno,ball:{state:'held',holder:{identity:portiere||ritorno?'A:1':'A:3'}}};
+  if(fallo)Object.assign(initial,{gameTime:20,possession:0,
+    teams:[{idx:0,players:[{identity:'A:3',excluded:false}]}],
+    ball:{state:'held',freeThrow:true,holder:{identity:'A:3',team:0}}});
   const chiamate = abilitate.filter(p=>p.speaker==='play_by_play' && p.event===type
     && p.raccordo?.posizione !== 'dettaglio' && p.requiredFacts.every(f=>facts.includes(f)));
   const chiamata = durataNormale ? chiamate.sort((a,b)=>clip.get(a.id).duration-clip.get(b.id).duration)[0] : chiamate[0];
@@ -141,7 +160,8 @@ function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, 
   engine.push(azione);engine.pump();
   assert.equal(heard[0]?.phraseId,chiamata.id);
   time=clip.get(chiamata.id).duration*1000;finish();time+=FREQUENZE.normale.analystGapMs;
-  if (fase==='pause') {
+  if(fallo && cambiaPossesso)engine.setContext({...initial,possession:1,state:'play',phase:'live',ball:{state:'held',holder:{identity:'B:3',team:1}}});
+  else if (fase==='pause' && !fallo) {
     if(replay)time=Math.max(time,TEMPI_REPLAY.diretta*1000);
     const filmato=time>=TEMPI_REPLAY.diretta*1000;
     const context={...initial,phase:filmato?'replay':'pause',replayChainId:filmato?'tiro':null,
@@ -162,11 +182,11 @@ function dialogo(lettura, {remainingMs=10500, durataNormale=false, salta=false, 
 }
 for(const p of analisi) {
   assert.deepEqual(dialogo(p),[p.id],p.id+' deve poter rispondere alla chiamata A');
-  if(['pass','save'].includes(p.event))assert.deepEqual(dialogo(p,{cambiaPossesso:true}),[],p.id+' dopo la perdita della finestra tranquilla');
+  if(['pass','save','ordinary_foul'].includes(p.event))assert.deepEqual(dialogo(p,{cambiaPossesso:true}),[],p.id+' dopo la perdita della finestra tranquilla');
   if(p.event==='save'||p.requiredFacts.includes('pass.returnedToKeeper')) {
     assert.deepEqual(dialogo(p,{altroPortiere:true}),[],p.id+' con un altro portiere in possesso');
   }
-  if(!['save','pass'].includes(p.event)){
+  if(!['save','pass','ordinary_foul'].includes(p.event)){
     assert.deepEqual(dialogo(p,{remainingMs:950}),[],p.id+' fuori finestra');
     assert.deepEqual(dialogo(p,{salta:true}),[],p.id+' dopo Salta');
   }

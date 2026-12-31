@@ -561,6 +561,19 @@ export function createCommentaryAudio({
         const openTimer=setTimeout(expire,timeout);
         try{await openStore(check);}finally{clearTimeout(openTimer);}
         check();
+        // L'audio richiesto al tap può essere già partito mentre IndexedDB apriva.
+        // Conserva quegli MP3 prima dei ricambi della cache e dei download ordinari.
+        if(storeWritable){
+          const trasferimento=encodedIO.then(async()=>{
+            for(const [key,bytes] of encoded){
+              check();
+              if(!storeWritable)break;
+              if(!localKeys.has(key))await writeLocal(key,clips.get(key),bytes,check);
+            }
+          });
+          encodedIO=trasferimento.catch(()=>{});
+          await trasferimento;
+        }
         const entries=[...clips].filter(([key])=>!differiti.has(key));let cursor=0;
         await Promise.all(Array.from({length:Math.min(4,entries.length)},async()=>{
           while(cursor<entries.length){const entry=entries[cursor++];await load(entry);}

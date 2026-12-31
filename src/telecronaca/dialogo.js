@@ -34,6 +34,10 @@ const aspetti = new Map([
   ['score.scoringTeamLeadingAfter', 'vantaggio'], ['score.leadReversed', 'sorpasso'],
   ['score.teamStillTrailingBySmallerMargin', 'distacco'], ['history.currentMarginIsNewMaximumForTeam', 'margine'],
   ['history.consecutiveGoalsSameTeam', 'parziale'], ['score.closeFinalMinute', 'tempo'],
+  ['tactics.pressureToSpace', 'uscita-dalla-marcatura'], ['tactics.switchToSpace', 'spazio-sul-lato-opposto'],
+  ['tactics.thirdManFree', 'spazio-al-terzo-uomo'], ['tactics.finishAfterCenterOut', 'tiro-sullo-scarico'],
+  ['tactics.repeatHeldOutside', 'prese-da-fuori'], ['tactics.repeatExtraManOutside', 'scelte-in-superiorita'],
+  ['tactics.foulOnMarkedReceiver', 'marcatura-prima-del-fischio'],
   ['one_goal_gap', 'punteggio'], ['two_goal_gap', 'punteggio'],
 ]);
 

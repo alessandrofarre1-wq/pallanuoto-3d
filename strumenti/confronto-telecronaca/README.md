@@ -28,4 +28,12 @@ node strumenti/sonda-regia-telecronaca.mjs --archivio-freddo --casa=ITA --ospite
 
 La sonda apre Chromium con un profilo vuoto e la telecronaca attiva su «Il giusto». Al primo gesto avvia il caricamento e subito dopo la partita. Salva il mix registrato dall’uscita WebAudio e associa le clip iniziate alla loro impronta. La cronologia delle partite su browser segue l’orologio e i fotogrammi effettivi. Per confrontare esattamente lo stesso tiro in due versioni si usano le tracce acquisite e il banco descritto sopra.
 
+Per acquisire un primo tempo intero, dalla partenza alla coda della battuta alla sirena, usare:
+
+```sh
+node strumenti/sonda-regia-telecronaca.mjs --tempo-intero --archivio-freddo --senza-gpu --casa=PRO --ospite=BRE --seme=41 --salva=partita.json
+```
+
+La registrazione parte al conto alla rovescia. Nel registro, `trace.native` segna il fischio di apertura e quello di fine tempo anche sull’orologio WebAudio. Per ogni voce `clips` riporta il cronometro di gara, il punteggio e gli estremi effettivi della riproduzione. Con `--senza-gpu` la partita CPU contro CPU può rivedere i gol in moviola.
+
 Per ritrovare una voce nel mix, `python strumenti/confronto-telecronaca/riscontro-mix.py partita.json ID` confronta l’incisione con i campioni registrati all’uscita, che contengono anche pubblico e acqua. Servono NumPy e ffmpeg. L’uscita indica l’istante trovato nel mix, la correlazione normalizzata (1 per la stessa forma d’onda) e il livello stimato della voce. Il file WebM prodotto dalla sonda deve trovarsi accanto al registro, con lo stesso nome seguito da `-mix-1.webm`.
