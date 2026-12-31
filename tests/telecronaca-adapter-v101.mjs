@@ -789,6 +789,22 @@ check('servizio alla boa, scarico e conclusione immediata restano insieme sul go
   }
 });
 
+for(const variante of ['confermato','altro battitore','senza identità arbitrale','fuori tempo','altra ricezione','raddoppio lontano','periodo','interruzione']){
+  check('marcatura del battitore osservata prima del fischio · '+variante,f=>{
+    const t=formazioniTattiche(f), dif=f.teams[1], [,da,a,altro]=t.players;
+    Object.assign(da,{x:3,z:-5});Object.assign(a,{x:6,z:0});
+    const marcatore=dif.players[1];Object.assign(marcatore,{x:a.x+.6,z:a.z});
+    if(variante==='raddoppio lontano')marcatore.z=8;
+    passa(f,da,a,701);f.game.time+=variante==='fuori tempo'?2.2:.85;
+    if(variante==='altra ricezione')ricevi(f,altro);
+    if(variante==='interruzione')f.native('timeout','Timeout',marcatore);
+    if(variante==='periodo')f.game.period++;
+    const battitore=variante==='altro battitore'?altro:a;
+    Object.assign(battitore,{freeThrow:true});Object.assign(f.ball,{state:'held',holder:battitore});
+    f.game.state='stop';f.native('fallo','Fallo',marcatore,dif,'',variante==='senza identità arbitrale'?{}:{battitoreUid:battitore.uid});
+    assert.equal(f.events.at(-1).facts.includes('tactics.foulOnMarkedReceiver'),variante==='confermato');
+  });
+}
 console.log(`PASS tutte le ${incisioni.length} incisioni hanno un evento verificato nell’adapter`);
 const off=ascoltaSegnali(()=>{throw new Error('test');});
 assert.doesNotThrow(()=>emettiSegnale('test',{}));off();assert.equal(haOsservatori(),false);

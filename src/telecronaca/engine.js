@@ -1,5 +1,6 @@
 import { ritmoDelloScambio } from './filo-azione.js';
 import { EVENTO_PRESTAZIONE } from './prestazioni.js';
+import { concludeScambio, fraseDiConsegna, eIlTurnoDelTecnico, finestraScambioBreve, finestraFalloMarcato } from './consegna-scambio.js';
 import { aspettiGiaRaccontati } from './dialogo.js';
 import { createMemory } from './memoria.js';
 import { apertureDiTiroRapide, isMeaningfulPassPhrase, topicForPhrase } from './argomenti.js';
@@ -18,6 +19,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     && p.editorialKind === 'analysis' && p.requiredFacts?.includes('goal.confirmed') && p.requiredFacts.length > 1);
   const lettureTattiche = catalog.filter(p => p.speaker === 'analyst' && p.editorialKind === 'analysis'
     && p.requiredFacts?.some(f => f.startsWith('tactics.')));
+  const frasiDiConsegna = catalog.filter(fraseDiConsegna);
   const compose = output?.supportsCompositions ? creaCompositore(catalog) : null;
   const haTabellone = catalog.some(p => p.semanticGroup === 'gol:tabellone');
   const byId = new Map(catalog.map(p => [p.id, p]));
@@ -95,7 +97,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
   const storiaInRegia = event => settings.naturalEditorial && event.type === EVENTO_STORICO;
   const passaggioOrdinario = event => event.type === 'pass' && !event.highlight && event.priority <= 10;
   const editorialPriority = item => item.afterGoal ? 66 : settings.naturalEditorial && item.event.type === 'replay' ? 65
-    : storiaInRegia(item.event) ? 11 : item.analysis ? Math.min(item.event.priority, 50) : item.event.priority;
+    : item.retrospettiva ? 13 : storiaInRegia(item.event) ? 11 : item.analysis ? Math.min(item.event.priority, 50) : item.event.priority;
   function sortQueue() { queue.sort((a, b) => editorialPriority(b) - editorialPriority(a) || a.event.sequence - b.event.sequence); }
   function shortShotTail(active, time) {
     if (!settings.naturalEditorial || active?.utterance.speaker !== 'play_by_play'
@@ -119,6 +121,8 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
       if (replayFocus(active.utterance.sourceEvent)) { yieldVoice('replay-focus'); return; }
       if (active.utterance.speaker === 'analyst' && active.utterance.eventType !== EVENTO_STORICO && active.utterance.sourceEvent.context.phase === 'live'
           && context.phase === 'live' && context.quietAnalysisAllowed === false
+          && !(active.utterance.eventType === 'pass' && finestraScambioBreve(context))
+          && !finestraFalloMarcato(active.utterance.sourceEvent,context)
           && !keeperAnalysisWindow(active.utterance.sourceEvent, context)) {
         yieldVoice('analysis-window-closed');
         return;
@@ -177,12 +181,23 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     const window = availableWindow(event, time, base.speaker === 'analyst'), duration = durationMs(base);
     if (!(duration > 0) || duration >= window) return base;
     const history = memory.getHistory(), parts = new Map([[phrase, recordedPart(phrase, base.text)]]);
+    // Cambiare cognome non rende nuova la stessa coda («Riceve sull'arco»).
+    // Solo i pezzi effettivamente ascoltati vengono registrati in parts.
+    const codeGiaUdite = new Set();
+    if (settings.naturalEditorial && event.type === 'pass' && base.speaker === 'play_by_play') {
+      for (const voce of history) {
+        if (voce.period === event.context.period && voce.eventType === 'pass'
+            && voce.parts?.[0]?.kind === 'player_name' && voce.parts[1]) codeGiaUdite.add(voce.parts[1].phraseId);
+      }
+    }
     function tonoDisponibile(candidate) {
       const key = `${candidate.event}:${candidate.subject.id}`;
       return letture.get(key)?.some(p => (p.relevance || 0) > (candidate.relevance || 0) && accetta(p));
     }
     function accetta(candidate) {
       if (parts.has(candidate)) return true;
+      if (phrase.kind === 'player_name' && codeGiaUdite.has(candidate.id)
+          || candidate.kind === 'player_name' && codeGiaUdite.has(phrase.id)) return false;
       if (candidate.speaker !== base.speaker || phrase.subject && candidate.subject?.id === phrase.subject.id) return false;
       if (candidate.kind === 'player_name' && candidate.subject && tonoDisponibile(candidate)) return false;
       const eligible = eligiblePhrase(candidate, event, memory, time, selectionSettings, history, true);
@@ -299,7 +314,18 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
             ? memory.random() < settings.replayAnalystChance : stats.analyst < stats.total * ratio;
         }
         const linkedReplay = event.type === 'replay' && allowAnalyst && ratio > 0 && item.replayAnalysisDecision;
-        let analysis = historical || item.analysis || linkedReplay;
+        const consegna = !item.analysis && settings.naturalEditorial && ratio > 0 && stats.analyst < stats.total * ratio
+          && eIlTurnoDelTecnico(event, context, memory.getHistory().at(-1), time)
+          ? frasiDiConsegna.filter(p => {
+            const lettura = eligiblePhrase(p,event,memory,time,settings,memory.getHistory());
+            if (!lettura.ok) return false;
+            const parte = recordedPart(p,lettura.text), durata = durationMs(parte);
+            const motivo = scheduler.availability(parte);
+            return durata > 0 && durata <= (context.quietAnalysisAllowed ? 4000 : 3000)
+              && (!motivo || motivo === 'clip-not-ready' && output?.warm);
+          }) : [];
+        const consegnaInDiretta = consegna.length > 0;
+        let analysis = historical || item.analysis || linkedReplay || consegnaInDiretta;
         // Il limite di famiglia non deve togliere la chiamata a un nuovo gol.
         // I vincoli della singola frase, i fatti e le identità restano intatti.
         const critical = isGoalEvent(event) || ['match_end', 'match_end_draw', 'shootout_win'].includes(event.type);
@@ -311,7 +337,7 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
         // La chiamata del fatto appartiene sempre ad A. B può solo rispondere
         // al medesimo fatto/catena, nella successiva finestra editoriale.
         const types = new Set([event.type, ...event.alternativeTypes]);
-        const source = item.afterGoal ? analisiDopoGol : catalog;
+        const source = item.retrospettiva ? frasiDiConsegna.filter(concludeScambio) : consegnaInDiretta ? consegna : item.afterGoal ? analisiDopoGol : catalog;
         let pool = source.filter(phrase => types.has(phrase.event) && phrase.speaker === (analysis ? 'analyst' : 'play_by_play'));
         if (!analysis && risultatoAppenaDetto(event)) {
           const history = memory.getHistory();
@@ -386,9 +412,9 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           // Il fischio non interrompe la voce. Finita l’incisione, un respiro
           // breve basta finché la stessa persona deve ancora battere.
           const tiroLibero = settings.naturalEditorial && !analysis && attendeLoStessoTiroLibero(event, context);
-          const rispostaTattica = analysis && event.facts.some(f => f.startsWith('tactics.'))
-            && selected.phrase.requiredFacts?.some(f => f.startsWith('tactics.'));
-          const cadence = rispostaTattica && settings.naturalEditorial && ritmo.analystGapMs <= 1500
+          const rispostaTattica = analysis && (selected.phrase.editorialReason === 'replica-breve-sul-possesso'
+            || selected.phrase.requiredFacts?.some(f => f.startsWith('tactics.')));
+          const cadence = (consegnaInDiretta || rispostaTattica) && settings.naturalEditorial && ritmo.analystGapMs <= 1500
             ? { ...ritmo, analystGapMs: Math.min(ritmo.analystGapMs, 480) }
             : settings.naturalEditorial && !analysis && isUrgentEvent(event)
             ? ritmo : { ...ritmo, urgentGapMs: undefined, minGapMs: tiroLibero ? Math.min(ritmo.minGapMs, 250) : ritmo.minGapMs };
@@ -501,13 +527,13 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
           // Una lettura concreta che completa la chiamata merita la risposta
           // finché c'è spazio per B nella frequenza scelta dall'ascoltatore.
           const rispondi = settings.naturalEditorial && ratio > 0 && stats.analyst < (stats.total + 1) * ratio
-            && event.facts.some(f => f.startsWith('tactics.'))
-            && lettureTattiche.some(p => types.has(p.event) && resolvePhrase(p, event).ok);
+            && (lettureTattiche.some(p => types.has(p.event) && resolvePhrase(p, event).ok)
+              || event.type === 'pass' && frasiDiConsegna.some(p => resolvePhrase(p,event).ok));
           if (!item.analysis && !event.highlight && utterance.speaker === 'play_by_play'
               && replies.some(phrase => phrase.speaker === 'analyst' && types.has(phrase.event)
                 && (!afterGoal || resolvePhrase(phrase, event).ok))
               && (rispondi || memory.random() < followChance)) {
-            const followEvent = event.type === 'pass' || keeperAnalysisWindow(event, context)
+            const followEvent = event.type === 'pass' || keeperAnalysisWindow(event, context) || finestraFalloMarcato(event,context)
               ? immutableSnapshot({ ...event, commentaryAnalysis: true, ttl: 6500, expiresAt: event.time + 6500 }) : event;
             queue.push({ event: followEvent, analysis: true, afterGoal });
             sortQueue();
@@ -585,8 +611,16 @@ export function createCommentaryEngine({ phrases = [], clock = () => 0, output, 
     queue = queue.filter(item => item.event.type !== EVENTO_STORICO
       || storiaInRegia(item.event) && passaggioOrdinario(prepared) && finestraStoricaValida(item.event, context));
     if(prepared.type===EVENTO_PRESTAZIONE)queue=queue.filter(item=>item.event.type!==EVENTO_PRESTAZIONE);
-    if (prepared.type === 'pass') queue = queue.filter(item => item.event.type !== 'pass'
-      || item.analysis && !item.event.facts.some(f => f.startsWith('tactics.')));
+    if (prepared.type === 'pass') queue = queue.filter(item => {
+      if (item.event.type !== 'pass') return true;
+      if (!item.analysis || item.retrospettiva) return false;
+      if (!item.event.facts.some(f => f.startsWith('tactics.'))) return true;
+      if (prepared.previousPassChainId !== item.event.chainId || time - item.event.time > 3400
+          || !frasiDiConsegna.some(p=>concludeScambio(p) && resolvePhrase(p,item.event).ok)) return false;
+      item.retrospettiva = true;
+      item.pending = null;
+      return true;
+    });
     if (!isGoalEvent(prepared) && prepared.priority >= 75 && active?.speaker === 'analyst' && prepared.priority > active.priority) {
       yieldVoice('priority-interrupt', precedence(prepared));
     }

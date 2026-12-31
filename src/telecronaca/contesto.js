@@ -81,8 +81,12 @@ export function snapshotMatch({game,ball,teams,stat,azione,periodLength=180,repl
   const attesa = phase === 'pause' && game.state === 'stop' && game.timer >= 0.5
     && (game.cambiLiberi && ball.state === 'dead' || parita && lontano && holder?.freeThrow && ball.state === 'held');
   const historyWindow = garaAperta && costruzione ? 'quiet' : garaAperta && attesa ? 'restart' : null;
+  const shortPassAnalysisAllowed = garaAperta && phase === 'live' && game.state === 'play'
+    && portatoreLibero && !holder.isGK && parita && game.shot >= 10 && Number.isFinite(halfLength)
+    && Math.abs(halfLength * team.dir - bx) > 5.2 && !teams.some(t => t !== team
+      && t.players.some(p => !p.excluded && Math.hypot(p.x-bx,p.z-bz) < 1.35));
   return frozen({matchId:`match:${generation}`,phase,state:game.state,period:game.period,
-    quietAnalysisAllowed:!!quietAnalysisAllowed,quietKeeperOutlet:!!quietKeeperOutlet,historyWindow,
+    quietAnalysisAllowed:!!quietAnalysisAllowed,shortPassAnalysisAllowed:!!shortPassAnalysisAllowed,quietKeeperOutlet:!!quietKeeperOutlet,historyWindow,
     competition:['a1','champions'].includes(game.torneoMatch?.tipo) ? game.torneoMatch.tipo : null,
     tightFinish:finaleTeso(game,teams),      // v1.68: ultimo minuto con il risultato in bilico
     halfWidth:finite(halfWidth,null),clock:finite(game.clock),shotClock:finite(game.shot),gameTime:finite(game.time),periodLength,

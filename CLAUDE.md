@@ -5,7 +5,7 @@ comandi touch (anche tastiera e controller). Proprietario: Ale, ex nuotatore ago
 semplice, senza gergo tecnico; risposte brevi con cosa è cambiato e cosa provare; conferma prima di grossi cambi di
 direzione. Gli screenshot e i video di Ale sono la verità. Sul progetto lavora anche Codex (`AGENTS.md` rimanda qui).
 
-Nella [v2.80](docs/versioni/v280-sequenze-in-acqua.md) la telecronaca segue lo stesso possesso attraverso più ricezioni fino al tiro. La seconda voce spiega chi è riuscito a liberarsi o una scelta già vista in quel tempo. Le due voci hanno 98 nuove registrazioni fal.ai.
+Nella [v2.80](docs/versioni/v280-sequenze-in-acqua.md) la telecronaca segue lo stesso possesso attraverso più ricezioni fino al tiro. La seconda voce spiega chi è riuscito a liberarsi o una scelta già vista in quel tempo. Le due voci hanno 122 nuove registrazioni fal.ai.
 
 Nella [v2.77](docs/versioni/v277-disteso-e-posto.md) due correzioni chieste da Ale. Colonnello e schizzo si fanno solo da distesi: toccando TIRO in controfuga si continua a nuotare e la palla parte da distesi; chi è già in verticale fa il tiro di polso (prima il tocco alzava il corpo e il gesto partiva lo stesso). Chi porta palla e si mette sul posto di un compagno se lo tiene: il compagno va al posto rimasto libero invece di tornargli addosso, in ripartenza già mentre si nuota nella sua corsia, e i posti restano così per l’azione. Il computer lo fa solo quando resta fermo più di un secondo sul posto dell’altro (con le soglie di chi gioca prendeva meno espulsioni); durante il gesto la levetta all’indietro frena soltanto; il centroboa resta il centroboa, con l’uomo in più non cambia niente (`SPECIALI.disteso`, `postoPreso`, `POSTO_PRESO`, `npm run speciali`, `npm run posto-preso`).
 

@@ -133,4 +133,55 @@ for(const seguito of ['spazio','senza lettura','nuovo ricevente','fallo','tiro',
     assert.equal(f.calls.some(c=>c.utterance.phraseId==='lettura'),seguito==='spazio');
   });
 }
+for(const esito of ['turno diretto','nessun legame','azione pericolosa','altra identità','voce tarda','nessuna lettura']){
+  await test('Orus raccoglie la ricezione narrata da A · '+esito,()=>{
+    const ritorno='pass.directReturnToSender', presa='pass.receptionConfirmed';
+    const f=fixture([phrase('prima','pass'),phrase('replica','pass','analyst',{
+      requiredFacts:[presa,ritorno],family:'tecnica',editorialKind:'analysis',editorialReason:'replica-breve-sul-possesso',
+    })],{naturalEditorial:true,analystRatio:.3,analystGapMs:1350});
+    const pre={...base,phase:'live',state:'play',quietAnalysisAllowed:true,ball:{state:'held',holder:{identity:'b'}}};
+    f.engine.setContext(pre);f.engine.push(f.event('primo','pass',{context:pre,chainId:'scambio',facts:[presa]}));
+    f.setTime(300);f.calls[0].end();f.setTime(esito==='voce tarda'?8000:1000);
+    const dopo={...pre,quietAnalysisAllowed:esito!=='azione pericolosa',ball:{state:'held',holder:{identity:'c'}}};
+    f.engine.setContext(dopo);f.engine.push(f.event('secondo','pass',{context:dopo,chainId:'ricezione',
+      previousPassChainId:esito==='nessun legame'?'altro':'scambio',subjectIds:{receiver:esito==='altra identità'?'d':'c'},
+      facts:esito==='nessuna lettura'?[presa]:[presa,ritorno]}));f.engine.pump();
+    assert.equal(f.calls.some(c=>c.utterance.phraseId==='replica'),esito==='turno diretto');
+    assert.equal(f.calls[0].utterance.phraseId,'prima');
+  });
+}
+
+for(const esito of ['al passato','al presente','terzo passaggio','altro possesso']){
+  await test('la lettura retrospettiva riguarda solo l’azione appena narrata · '+esito,()=>{
+    const presa='pass.receptionConfirmed',libero='tactics.pressureToSpace';
+    const id=esito==='al presente'?'acqua280_pass_pressure-to-space_01':'acqua280_pass_pressure-to-space_02';
+    const f=fixture([phrase('prima','pass'),phrase(id,'pass','analyst',{family:'tattica',requiredFacts:[libero,presa],editorialKind:'analysis'})],
+      {naturalEditorial:true,analystRatio:1,analystGapMs:1350});
+    const pre={...base,phase:'live',state:'play',quietAnalysisAllowed:true,ball:{state:'held',holder:{identity:'b'}}};
+    f.engine.setContext(pre);f.engine.push(f.event('p1','pass',{context:pre,chainId:'uno',facts:[presa,libero]}));
+    f.setTime(650);const dopo={...pre,possession:esito==='altro possesso'?1:0,ball:{state:'held',holder:{identity:'c'}}};
+    f.engine.setContext(dopo);f.engine.push(f.event('p2','pass',{context:dopo,chainId:'due',previousPassChainId:'uno',facts:[presa]}));
+    if(esito==='terzo passaggio')f.engine.push(f.event('p3','pass',{context:dopo,chainId:'tre',previousPassChainId:'due',facts:[presa]}));
+    f.setTime(1100);f.calls[0].end();f.setTime(1620);f.engine.pump();
+    assert.equal(f.calls.some(c=>c.utterance.phraseId===id),esito==='al passato');
+  });
+}
+for (const caso of ['rimessa del battitore','altro lanciatore','tiro','tempo passato','uscita del battitore']) {
+  await test('marcatura al fischio: la battuta e il suo primo passaggio · '+caso,()=>{
+    const fatto='tactics.foulOnMarkedReceiver',vittima={identity:'b',team:0,excluded:false};
+    const f=fixture([phrase('fallo','ordinary_foul'),phrase('tecnico','ordinary_foul','analyst',{
+      requiredFacts:[fatto],family:'tattica',editorialKind:'analysis'})],{naturalEditorial:true,analystRatio:1,analystGapMs:1350});
+    const pre={...base,phase:'pause',state:'stop',gameTime:20,teams:[{idx:0,players:[vittima]}],
+      ball:{state:'held',freeThrow:true,holder:vittima}};
+    f.engine.setContext(pre);f.engine.push(f.event('f1','ordinary_foul',{context:pre,facts:[fatto]}));
+    f.setTime(300);f.calls[0].end();
+    const volo={...pre,phase:'live',state:'play',gameTime:20.3,quietAnalysisAllowed:true,
+      ball:{state:'flight',kind:caso==='tiro'?'shot':'pass',shooter:caso==='altro lanciatore'?{identity:'d',team:0}:vittima}};
+    if(caso==='uscita del battitore')volo.teams=[{idx:0,players:[]}];
+    if(caso==='tempo passato')volo.gameTime=22.3;
+    f.engine.setContext(volo);
+    f.setTime(850);f.engine.setContext({...volo,ball:{state:'held',holder:{identity:'c',team:0}}});f.engine.pump();
+    assert.equal(f.calls.some(c=>c.utterance.phraseId==='tecnico'),caso==='rimessa del battitore');
+  });
+}
 console.log(`PASS regia v123: ${cases} gruppi; output controllato, non prova di ascolto o partita reale`);

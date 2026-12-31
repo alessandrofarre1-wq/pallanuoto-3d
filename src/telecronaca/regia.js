@@ -1,3 +1,4 @@
+import { finestraFalloMarcato, finestraScambioBreve } from './consegna-scambio.js';
 import {EVENTO_PRESTAZIONE,prestazioneAttuale} from './prestazioni.js';
 import {inZonaCentrale} from '../attesa-tribuna.js';
 
@@ -172,7 +173,9 @@ export function staleReason(event, current, now, config, { playing = false, anal
   }
   if (before.period != null && current.period != null && before.period !== current.period) return 'stale-period';
   if (current.phase === 'menu') return 'menu';
-  if (!playing && event.type === 'ordinary_foul' && before.ball?.freeThrow && before.ball.holder?.identity != null
+  if (analysis && event.type === 'ordinary_foul' && event.facts?.includes('tactics.foulOnMarkedReceiver')
+      && !finestraFalloMarcato(event,current)) return 'analysis-window-closed';
+  if (!playing && !(analysis && finestraFalloMarcato(event,current)) && event.type === 'ordinary_foul' && before.ball?.freeThrow && before.ball.holder?.identity != null
       && !attendeLoStessoTiroLibero(event, current)) return 'tiro-libero-superato';
   if (event.type === 'replay') {
     const replayId = event.replayId ?? before.replay?.id;
@@ -229,7 +232,9 @@ export function staleReason(event, current, now, config, { playing = false, anal
 
 export function analystAllowed(event, context, history) {
   if (context.phase === 'live') {
-    const tranquillo = event.type === 'pass' && context.quietAnalysisAllowed === true || keeperAnalysisWindow(event, context);
+    const tranquillo = event.type === 'pass' && (context.quietAnalysisAllowed === true
+      || event.facts?.some(f=>f.startsWith('tactics.')) && finestraScambioBreve(context))
+      || keeperAnalysisWindow(event, context) || finestraFalloMarcato(event,context);
     if (!tranquillo) return false;
     const ultimaA = history.findLast(item => item.speaker === 'play_by_play');
     return ultimaA?.eventId === event.id;

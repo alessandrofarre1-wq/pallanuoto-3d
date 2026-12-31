@@ -141,6 +141,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
   let lastShot=null,lastPass=null,lastGoal=null,pendingSave=null,runTeam=null,run=0,maxMargins=[0,0];
   let lastReplay=null,ended=false,shotWarningPossession=null;
   let observedPossession=null,confirmedPasses=0,observedPeriod=null;
+  let ultimaPresaMarcata=null;
   let ultimaPresa=null,secondaPalla=null,ultimoPassaggio=null;
   let ultimaSquadraAvanti=null,massimoScartoDalPari=0,superioritaViste=[0,0];
   let observedAnnouncements=new WeakSet(),lastShootoutMiss=null;
@@ -193,6 +194,9 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
         else replayChainId=lastGoal.chainId;
       }else if(lastGoal.replayId!=null||snapshot.ball.state==='held'||snapshot.state==='play')lastGoal.closed=true;
     }
+    if(ultimaPresaMarcata && (ultimaPresaMarcata.partita!==snapshot.matchId || ultimaPresaMarcata.periodo!==snapshot.period
+      || snapshot.possession!==ultimaPresaMarcata.squadra || !same(snapshot.score,ultimaPresaMarcata.punteggio)
+      || snapshot.gameTime-ultimaPresaMarcata.tempo>2 || snapshot.gameTime<ultimaPresaMarcata.tempo))ultimaPresaMarcata=null;
     lettureTattiche.aggiorna(snapshot);
     state=frozen({...snapshot,fullHistory,replayChainId,
       closedReplayChainId:lastGoal?.closed?lastGoal.chainId:null});
@@ -254,6 +258,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       &&state.gameTime-lastShot.gameTime<=SHOT_WINDOW&&sameRelease?lastShot:null;
   }
   function shotReleased(payload){
+    ultimaPresaMarcata=null;
     read();
     if(!state)return;
     if(pendingSave)resolveSave();
@@ -291,6 +296,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
         ...(Number.isFinite(shot.distance)&&shot.distance<=4?['close_range']:[])]});
   }
   function passReleased(payload){
+    ultimaPresaMarcata=null;
     const partenza=read();
     if(!partenza)return;
     const from=payload.shooter,formazione=teamOf(partenza,from.team);
@@ -307,6 +313,7 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
     ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;lastShot=null;
   }
   function ballReceived(payload){
+    ultimaPresaMarcata=null;
     read();
     if(!state)return;
     if(pendingSave)resolveSave();
@@ -369,6 +376,8 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
           latoPartenza:Math.sign(from.z),xPartenza:from.x,fatti:facts.slice()};
         facts.push(...sviluppi);
         facts.push(...leggiRicezione(state,lastPass,to,facts));
+        if(facts.includes('pass.receiverCloselyMarked'))ultimaPresaMarcata={
+          partita:state.matchId,periodo:state.period,punteggio:state.score,squadra:to.team,ricevente:to.identity,tempo:state.gameTime};
         const fatti=costruzioneDopoScambi(sviluppi);
         if(facts.includes('pass.crossedWidth'))fatti.push('shot.immediateAfterCrossPoolPass');
         if(facts.includes('pass.centerForwardReceived'))fatti.push('shot.immediateAfterCenterFeed');
@@ -591,7 +600,10 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
   const native=safe((tipo,piano,n)=>{
     read();
     if(!state||!n)return;
+    const presaMarcata=ultimaPresaMarcata;
+    if(tipo==='cambio' || tipo==='parata' || tipo==='rientro')ultimaPresaMarcata=null;
     if(['fallo','espulsione','ripresa','gol','legno','rigore','timeout','fine','possesso'].includes(tipo)){
+      ultimaPresaMarcata=null;
       ultimaPresa=null;secondaPalla=null;ultimoPassaggio=null;lastPass=null;
     }
     const actor=snapshotPlayer(n.p),team=n.squadra?.idx??actor?.team;
@@ -637,7 +649,11 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
       const battitore=state.ball.holder;
       const zona=battitore?.team===1-team && battitore.bodyId!=null && battitore.bodyId===n.extra?.battitoreUid && state.ball.freeThrow
         ? zonaAzione(battitore,state,'foul') : [];
-      emit('ordinary_foul',{actor,team,facts:['foul.ordinaryConfirmed',...zona]});
+      const marcato=presaMarcata && state.ball.freeThrow && state.ball.state==='held' && !state.shootout
+        && battitore?.identity===presaMarcata.ricevente && battitore.bodyId!=null && battitore.bodyId===n.extra?.battitoreUid
+        && actor?.team===1-battitore.team
+        && teamOf(state,battitore.team)?.players.some(p=>p.identity===battitore.identity&&!p.excluded);
+      emit('ordinary_foul',{actor,team,facts:['foul.ordinaryConfirmed',...zona,...(marcato?['tactics.foulOnMarkedReceiver']:[])]});
     }else if(tipo==='ripresa'&&n.titolo==='Via!'){
       emit('period_start',{facts:['period.newPeriodStarted','period.actualNumber'],ttl:5000});
     }else if(tipo==='fine'){

@@ -338,6 +338,27 @@ check('dopo due chiamate isolate la diretta collega il nome del ricevitore al ge
     engine.dispose();
   }
 });
+check('cambiare il ricevitore non fa ripetere la stessa coda nel tempo', () => {
+  const frase = { ...curated.find(p => p.id === 'w7v123_v123_azione_pass_ricezione_06'), cooldownMs: 0 };
+  const nomi = [name('uno'), name('due')];
+  let ora = 0, fine;
+  const udite = [];
+  const engine = createCommentaryEngine({ phrases: [frase, ...nomi], clock: () => ora,
+    config: { ...REGIA, seed: 41, autoPump: false, passNameShare: 1, analystRatio: 0 },
+    output: { supportsCompositions: true, canPlay: () => true, durationMs: () => 600,
+      play(u, cb) { udite.push((u.parts || [u]).map(p => p.text)); fine = cb; return {stop() {}}; } } });
+  for (const [i, periodo] of [1, 1, 2].entries()) {
+    ora = i * 130000;
+    engine.setContext({matchId:'prova', phase:'live', state:'play', period:periodo, score:[0,0]});
+    engine.push({type:'pass', id:'p'+i, subjectIds:{receiver:nomi[i % 2].subject.id}, facts:frase.requiredFacts});
+    engine.pump();
+    assert.equal(udite.length, i+1);
+    if (udite[i].length === 2) fine.onPart(1);
+    fine.onEnd({reason:'ended'});
+  }
+  assert.deepEqual(udite, [[nomi[0].text, frase.text], [nomi[1].text], [nomi[0].text, frase.text]]);
+  engine.dispose();
+});
 check('un gesto speciale verificato si sente prima del nome e delle chiamate generiche', () => {
   const beduina = curated.find(p => p.id === 'w7v121_shot_beduina');
   const generica = { ...beduina, id: 'tiro', text: 'Tira!', editorialValue: 20, requiredFacts: ['shot.actualRelease'] };

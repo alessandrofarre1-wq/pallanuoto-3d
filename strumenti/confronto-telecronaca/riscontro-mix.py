@@ -60,10 +60,16 @@ def main():
         parser.error('La finestra deve essere positiva.')
     dati = json.loads(args.registro.read_text())
     registrazione = args.registro.with_name(args.registro.stem + '-mix-1.webm')
-    master = campioni(registrazione, mix=True)
+    # Nelle catture nuove il clock è quello dei campioni riprodotti. MediaRecorder
+    # può consegnare un pacchetto in ritardo sotto carico: il PCM resta contiguo.
+    origine_audio = dati['audioFiles'][0].get('audioStartedAt')
+    master = campioni(registrazione, mix=origine_audio is None)
     urls = {}
     for path in (RADICE / 'src/telecronaca/dati').glob('*.json'):
-        for clip in json.loads(path.read_text()).get('clips', []):
+        manifesto = json.loads(path.read_text())
+        if not isinstance(manifesto, dict):
+            continue
+        for clip in manifesto.get('clips', []):
             if 'url' in clip:
                 urls[clip['id']] = clip['url']
     selezionate = set(args.id)
@@ -72,7 +78,10 @@ def main():
         if selezionate and identita not in selezionate:
             continue
         file_voce = RADICE / 'public' / urls[identita].lstrip('./')
-        avvio = (clip['startedAt'] - dati['audioFiles'][0]['startedAt']) / 1000
+        if origine_audio is not None:
+            avvio = clip['audioStartedAt'] - origine_audio
+        else:
+            avvio = (clip['startedAt'] - dati['audioFiles'][0]['startedAt']) / 1000
         esito = misura(master, campioni(file_voce), avvio, args.finestra)
         print(json.dumps({'testo': clip['text'], 'file': identita, 's': round(avvio, 3),
                           'completa': clip['completed'], **(esito or {})}, ensure_ascii=False), flush=True)
