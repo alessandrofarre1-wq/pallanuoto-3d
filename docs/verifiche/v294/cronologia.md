@@ -12,7 +12,7 @@
 | 0:29 | Algieba | Leinweber. |
 | 0:33 | Algieba | Fa girare la palla. |
 | 0:36 | Algieba | Fischiato un fallo. |
-| 0:48 | Algieba | Leinweber. |
+| 0:39 | Algieba | Leinweber. |
 | 0:42 | Algieba | Ferrero. |
 | 0:46 | Algieba | Riceve sull'arco. |
 | 0:48 | Algieba | Leinweber. |
@@ -42,7 +42,7 @@
 | 2:15 | Algieba | Gioca il portiere, palla ricevuta. |
 | 2:17 | Algieba | Ferrero. |
 | 2:20 | Algieba | Guerrato. |
-| 2:35 | Algieba | Alesiani. |
+| 2:25 | Algieba | Alesiani. |
 | 2:28 | Algieba | Ferrero. |
 | 2:33 | Algieba | Palla di ritorno. |
 | 2:35 | Algieba | Alesiani. |
@@ -58,7 +58,7 @@
 | 3:18 | Algieba | Del Basso. |
 | 3:20 | Algieba | Gli arriva da pochi metri. |
 | 3:23 | Algieba | Chi ha passato la riprende. |
-| 3:34 | Algieba | Guerrato. |
+| 3:26 | Algieba | Guerrato. |
 | 3:28 | Algieba | Giri. |
 | 3:30 | Algieba | Palla di ritorno. |
 | 3:34 | Algieba | Guerrato. |
