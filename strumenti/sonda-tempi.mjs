@@ -3,11 +3,11 @@
 // millesimi di secondo costa un'immagine su questo computer, divisi come nel contatore del gioco: partita, pose dei corpi, preparazione del disegno.
 // Qui non c'è la scheda grafica: il disegno vero e gli fps li misura Ale sul telefono; questi numeri dicono solo se il lavoro del processore sale o scende.
 // Uso: npm run tempi -- [--secondi=60] [--senza=mani,palmo] [--salva=prima.json] [--confronta=prima.json]
-//      [--dist=<gioco costruito>] (invece dei sorgenti: per misurare una versione di prima) [--pagina=misura-v284.html] [--disegna] (con il disegno, lento)
+//      [--dist=<gioco costruito>] (invece dei sorgenti: per misurare una versione di prima) [--pagina=misura-v284.html] [--disegna] (con il disegno fatto dal processore, lento: dice il peso relativo, non gli fps)
 // Prima e dopo: `npm run tempi -- --salva=prima.json` sulla versione di partenza, poi `npm run tempi -- --confronta=prima.json` con la modifica.
 import path from 'node:path';import {fileURLToPath} from 'node:url';import {readFileSync,writeFileSync} from 'node:fs';import {chromium} from 'playwright';import {createServer,preview} from 'vite';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),arg=n=>process.argv.find(a=>a.startsWith(`--${n}=`))?.slice(n.length+3);
-const secondi=+(arg('secondi')||60),senza=arg('senza')||'',dist=arg('dist'),pagina=arg('pagina')||'',disegna=process.argv.includes('--disegna'),AVVIO=600;
+const secondi=+(arg('secondi')||60),senza=arg('senza')||'',dist=arg('dist'),pagina=arg('pagina')||'',disegna=process.argv.includes('--disegna'),AVVIO=disegna?120:600;
 const server=dist?await preview({root,logLevel:'warn',build:{outDir:path.resolve(dist)},preview:{host:'127.0.0.1',port:4610}})
   :await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}}).then(async s=>{await s.listen();return s;});
 const base=dist?server.resolvedUrls.local[0]:`http://127.0.0.1:${server.httpServer.address().port}/`;
@@ -20,9 +20,11 @@ try{
   await page.waitForFunction(()=>window.__pallanuoto?.game.autoplay===true&&window.__raf,null,{polling:100,timeout:120000});
   r=await page.evaluate(({n,avvio,disegna})=>{
     const H=window.__pallanuoto,T=H.misura.tempi;if(!disegna)H.renderer.render=()=>{};
-    for(let i=0;i<avvio;i++)window.__passo();
+    // con il disegno si aspetta che la scheda (qui un programma) abbia finito l'immagine: leggere un punto la obbliga a finire
+    const gl=H.renderer.getContext(),punto=new Uint8Array(4),finisci=()=>{if(disegna)gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,punto);};
+    for(let i=0;i<avvio;i++){window.__passo();finisci();}
     const prima={...T},tempi=new Float64Array(n);
-    for(let i=0;i<n;i++){const t=performance.now();window.__passo();tempi[i]=performance.now()-t;}
+    for(let i=0;i<n;i++){const t=performance.now();window.__passo();finisci();tempi[i]=performance.now()-t;}
     const ord=[...tempi].sort((a,b)=>a-b),media=ord.reduce((s,x)=>s+x,0)/n;
     return {versione:document.getElementById('fps').innerText.match(/v(\d+\.\d+)/)?.[1]||'?',senza:Object.keys(H.misura.senza).filter(k=>H.misura.senza[k]).join(','),fotogrammi:n,
       immagine:media,p95:ord[Math.floor(n*.95)],partita:(T.partita-prima.partita)/n,pose:(T.pose-prima.pose)/n,disegno:(T.disegno-prima.disegno)/n,
