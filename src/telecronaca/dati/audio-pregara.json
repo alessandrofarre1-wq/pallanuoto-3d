@@ -101394,6 +101394,29 @@
         "requestId": "01a2d144-292a-7231-9aa3-247de3636e44",
         "sha256": "cd6196f4b1f3779751cefad968499f19166903aa515d521172dc31a817cbe261"
       }
+    },
+    {
+      "id": "pg294_incontro_mar_sav",
+      "variant": "MAR|SAV",
+      "phase": "incontroIntero",
+      "text": "Ben ritrovati a bordo vasca. È il momento di Savona e Marsiglia.",
+      "phraseId": "pg294_incontro_mar_sav",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "url": "./audio/telecronaca/pregara/incontri/pg294_incontro_mar_sav_04f75fb9.mp3",
+      "duration": 3.336,
+      "bytes": 26688,
+      "sha256": "04f75fb9b6ecbd5f534e222e8c5e47ba79b4ebaa0820a093b2deb657333c7ca0",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d14d-da3a-79a2-89a4-f00f8c3b3fa9",
+        "sha256": "cb7541d4d97fdbbb4313e3cece55c38edb048f31cb6eda6321889b91578d0562"
+      }
     }
   ]
 }
