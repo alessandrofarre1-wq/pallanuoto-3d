@@ -251,6 +251,7 @@
     "ossa-partita": "node tests/ossa-partita-v285.mjs",
     "corpo-possibile": "node tests/corpo-possibile-v286.mjs",
     "bracciata": "node tests/bracciata-v287.mjs",
+    "passa-nuoto": "node tests/passa-nuoto-v288.mjs",
     "marcatore-boa": "node tests/marcatore-boa-v206.mjs",
     "boa-posizione": "node tests/boa-posizione-v265.mjs",
     "fluido": "node tests/fluido-v199.mjs",

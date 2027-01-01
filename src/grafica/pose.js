@@ -753,8 +753,32 @@ export const PESCA_PETTO={ corta:0.12, dentro:0.4, fuori:1, alta:0.26, sfuma:0.1
 const pescaAcqua=pe=>clamp((PESCA_PETTO.alta-pe.Pl[1])/PESCA_PETTO.sfuma,0,1);
 // quanto la palla è salita dall'acqua: da «alza» alla fine della pesca
 const pescaSale=u=>ease(clamp((u-PESCA_PETTO.alza)/(1-PESCA_PETTO.alza),0,1));
+// v2.88 IL BRACCIO DI CHI ALZA LA PALLA DAL NUOTO E LA PASSA. Mentre la alzava e la caricava il gomito finiva DIETRO la spalla e sopra la mano, con la mano
+// girata per conto suo (palmo in dentro, dita in avanti): avambraccio girato oltre 110° in 29 passaggi su 30, e la palla fra la mano e la testa (Ale, sui
+// fotogrammi del caricamento: «non credo che sia tanto naturale», «anche questa non ha senso»). Ora per chi passa (nel verso del petto: avanti, su, di fuori):
+// - il gomito sta SOTTO la linea spalla-mano, come Ale l'ha corretto per la palla tenuta in alto: dalla parte alta del recupero (PESCA_PETTO.polo) scende di
+//   lato e sotto («sotto») nella prima parte «entra» della salita della palla, e negli ultimi «lancio» secondi prima del rilascio passa avanti («guida»: il
+//   gomito guida il lancio); vicino: sotto questa distanza (m) del polo dalla linea spalla-polso la parte conta meno; gira, giraPasso: la molla che ce lo
+//   porta (1/s, rad/s), più svelta di quella della pesca;
+// - il polso non va dietro il busto DISEGNATO (polsoDavanti: il piano per la spalla, «dietroMano» m, arrotondato in «morbido» m): la posa lo porta dietro la
+//   testa come da dritti, ma chi si alza dalla nuotata ha il busto ancora inclinato in avanti e il braccio dovrebbe girare in fuori oltre il possibile
+//   (fino a 150° contro i 100 di una persona); così la palla sale accanto alla testa invece che dietro;
+// - la mano la decide il braccio: dita lungo l'avambraccio, palmo dalla parte naturale del gomito (avambraccio non girato), girato di non più di «palmo»
+//   rad verso la palla (in giù finché l'avambraccio è disteso in avanti, verso il compagno quando è dritto in su); polso indietro di «dietro» rad a palla
+//   alta (la mano sotto la palla), che si chiude in avanti («chiude» rad) negli ultimi «scatta» secondi; piano: sotto questa parte dell'avambraccio nel
+//   piano del lancio il palmo resta dalla parte naturale;
+// - segue: finché la palla fa la sua strada (non è ancora nel palmo) la mano si gira (di non più di «segue» rad) per tenerla nel palmo anche quando il
+//   polso, che la segue come una molla, è in ritardo: se no per tre o quattro fotogrammi la palla stava sotto il polso e le dita in aria. Del tutto con
+//   il polso a meno di «seguePiena» m dal centro della palla, per niente oltre «segueDa». Sempre dentro quello che una mano
+//   può fare (manoPossibile: avambraccio girato di non più di «giroMax», polso di lato «lato», in avanti «avanti»; rad);
+// - alzata: la palla di chi passa finisce di salire a questa parte della pesca (1,2; negli altri gesti a 1): deve arrivare fino a una mano tenuta di
+//   lato, più lontano di prima, e in meno tempo frenava di colpo (la prova `naturalezza` misurava 17,9 cm di sbalzo; limite 17);
+// - lascia: secondi per tornare al braccio della posa dopo che la palla è partita (il gomito gira attorno alla linea spalla-polso, il polso non si sposta).
+// Il tempo resta quello di prima; la palla segue il palmo. `npm run passa-nuoto` rimette il difetto con `spento`.
+export const BRACCIO_PASSA={ alzata:1.2, sotto:Object.freeze([0.2,-0.5,1]), entra:0.5, guida:Object.freeze([1,0.2,0.5]), lancio:0.12, vicino:0.08, gira:40, giraPasso:22, dietroMano:-0.04, morbido:0.04,
+  palmo:1.3, piano:0.35, dietro:0.95, segue:1.1, segueDa:0.35, seguePiena:0.2, giroMax:1.45, lato:0.3, avanti:0.5, chiude:-0.2, scatta:0.06, lascia:0.14, spento:false };
 const _spD=new THREE.Vector3(), _spS=new THREE.Vector3(), _ikS=new THREE.Vector3(), _ikH=new THREE.Vector3(), _ikT=new THREE.Vector3(), _ikA=new THREE.Vector3(),
-  _ikB=new THREE.Vector3(), _ikN=new THREE.Vector3(), _ikPunto=new THREE.Vector3(), _ikPosa=new THREE.Vector3(), _ikOra=new THREE.Vector3(), _ikPolso=new THREE.Vector3(), _ikFw=new THREE.Vector3(), _ikFf=new THREE.Vector3(), _ikNn=new THREE.Vector3(), _ikOff=new THREE.Vector3(), _ikQ0=new THREE.Quaternion(), _ikQ1=new THREE.Quaternion(), _ikQT=new THREE.Quaternion(), _ikQB=new THREE.Quaternion();
+  _ikB=new THREE.Vector3(), _ikN=new THREE.Vector3(), _ikPunto=new THREE.Vector3(), _ikPosa=new THREE.Vector3(), _ikOra=new THREE.Vector3(), _ikPolso=new THREE.Vector3(), _ikPolsoP=new THREE.Vector3(), _ikFw=new THREE.Vector3(), _ikFf=new THREE.Vector3(), _ikNn=new THREE.Vector3(), _ikOff=new THREE.Vector3(), _ikLoc=new THREE.Vector3(), _ikQ0=new THREE.Quaternion(), _ikQ1=new THREE.Quaternion(), _ikQT=new THREE.Quaternion(), _ikQB=new THREE.Quaternion();
 // Porta il polso disegnato su un punto della vasca con il gomito dalla parte di «polo»: braccio e avambraccio si orientano come in corpo.js (asse dell'osso
 // e cardine del gomito), così per lo stesso polso il gomito è sempre nello stesso posto. peso: quanto di questo braccio si prende (0 = resta com'era)
 const _bvS=new THREE.Vector3(), _bvE=new THREE.Vector3(), _bvH=new THREE.Vector3(), _bvA=new THREE.Vector3(), _bvP=new THREE.Vector3(), _bvSu=new THREE.Vector3(), _bvGiu=new THREE.Vector3(), _bvC=new THREE.Vector3(), _bvQ=new THREE.Quaternion();
@@ -769,6 +793,129 @@ function braccioConPolo(C,L,punto,polo,peso){
   _bvC.crossVectors(_bvSu,_bvGiu); if(_bvC.lengthSq()>4e-3) _bvC.normalize(); else _bvC.copy(B.cardine);
   _bvQ.copy(brac.quaternion); allinea(brac,B.brac.a,B.brac.r,_bvSu,_bvC); if(peso<1) brac.quaternion.copy(_bvQ.slerp(brac.quaternion,peso)); brac.updateWorldMatrix(false,true);
   _bvQ.copy(avam.quaternion); allinea(avam,B.avam.a,B.avam.r,_bvGiu,_bvP.copy(_bvC).applyAxisAngle(_bvGiu,(B.angolo||0)*0.5)); if(peso<1) avam.quaternion.copy(_bvQ.slerp(avam.quaternion,peso)); avam.updateWorldMatrix(false,true);
+}
+// dove sta il gomito con il polso in «punto» e il gomito dalla parte di «polo» (gli stessi conti di braccioConPolo, senza toccare le ossa)
+function postoGomito(C,L,punto,polo,esce){
+  const O=C.ossa; O['brac'+L].getWorldPosition(_bvS); O['avam'+L].getWorldPosition(_bvE); O['mano'+L].getWorldPosition(_bvH);
+  const l1=_bvS.distanceTo(_bvE), l2=_bvE.distanceTo(_bvH), d=clamp(_bvS.distanceTo(punto),Math.abs(l1-l2)+0.02,l1+l2-0.004);
+  _bvA.subVectors(punto,_bvS).normalize(); _bvP.copy(polo).addScaledVector(_bvA,-polo.dot(_bvA)); if(_bvP.lengthSq()<1e-6) return false; _bvP.normalize();
+  const av=(l1*l1-l2*l2+d*d)/(2*d), al=Math.sqrt(Math.max(0,l1*l1-av*av)); esce.copy(_bvS).addScaledVector(_bvA,av).addScaledVector(_bvP,al); return true;
+}
+// v2.88: da che parte guarda il palmo e dove puntano le dita della mano com'è adesso (nella vasca); false se il modello non ha il posto della presa
+const _vmA=new THREE.Vector3(), _vmF=new THREE.Vector3(), _vmH=new THREE.Vector3(), _vmG=new THREE.Vector3(), _vmD=new THREE.Vector3(), _vmN=new THREE.Vector3(), _vmT=new THREE.Vector3(), _vmL=new THREE.Vector3(),
+  _vmQ=new THREE.Quaternion(), _vmQ1=new THREE.Quaternion(), _vmNo=new THREE.Vector3(), _vmDo=new THREE.Vector3(), _vmS=new THREE.Vector3(), _vmE=new THREE.Vector3(), _vmW=new THREE.Vector3(), _vmTau=new THREE.Vector3();
+function versiMano(C,L,n,d){
+  const mano=C.ossa['mano'+L], presa=C.prese?.[L];
+  if(!presa||!C.normaliPrese?.[L]) return false;
+  presa.getWorldQuaternion(_vmQ1); n.copy(C.normaliPrese[L]).applyQuaternion(_vmQ1).normalize();
+  mano.getWorldPosition(_vmT); presa.getWorldPosition(d).sub(_vmT); d.addScaledVector(n,-d.dot(n));
+  if(d.lengthSq()<1e-6) return false; d.normalize(); return true;
+}
+// v2.88: il verso della mano deciso dal braccio (spalla S, gomito E, polso W, nella vasca). Dita lungo l'avambraccio; il palmo parte dalla parte naturale
+// (lungo il cardine del gomito: è lo zero dell'avambraccio nella guida delle giunture, giunture.js) e gira verso dove deve guardare, di non più di
+// BRACCIO_PASSA.palmo: in giù con l'avambraccio disteso verso «tau», verso «tau» con l'avambraccio in su, in su con l'avambraccio all'indietro (come la
+// mano che esce dall'acqua a fine bracciata). dietro: polso piegato indietro (rad; meno di zero in avanti). q0, nOra, dOra: la mano com'è (versiMano).
+function manoDalBraccio(L,S,E,W,tau,dietro,q0,nOra,dOra,esce){
+  const BP=BRACCIO_PASSA;
+  _vmA.subVectors(E,S).normalize(); _vmF.subVectors(W,E).normalize();
+  _vmH.crossVectors(_vmA,_vmF); if(_vmH.lengthSq()<4e-3) return false;
+  _vmH.normalize(); if(L!=='S') _vmH.negate();
+  // dove deve guardare il palmo: l'avambraccio girato di un quarto attorno all'asse di fianco a «tau»
+  const a=_vmF.dot(tau), b=_vmF.y;
+  _vmG.copy(tau).multiplyScalar(b); _vmG.y=-a; _vmG.addScaledVector(_vmF,-_vmG.dot(_vmF));
+  const chiaro=_vmG.length();
+  _vmN.copy(_vmH);
+  if(chiaro>1e-4){ _vmG.multiplyScalar(1/chiaro);
+    const giro=clamp(Math.atan2(_vmT.crossVectors(_vmH,_vmG).dot(_vmF),_vmH.dot(_vmG)),-BP.palmo,BP.palmo)*Math.min(1,chiaro/BP.piano);
+    _vmN.applyAxisAngle(_vmF,giro); }
+  const c=Math.cos(dietro), sn=Math.sin(dietro);
+  _vmD.copy(_vmF).multiplyScalar(c).addScaledVector(_vmN,-sn); _vmT.copy(_vmN).multiplyScalar(c).addScaledVector(_vmF,sn); _vmN.copy(_vmT);
+  _vmQ.setFromUnitVectors(nOra,_vmN); _vmT.copy(dOra).applyQuaternion(_vmQ);
+  const gira=Math.atan2(_vmL.crossVectors(_vmT,_vmD).dot(_vmN),_vmT.dot(_vmD));
+  esce.setFromAxisAngle(_vmN,gira).multiply(_vmQ).multiply(q0); return true;
+}
+// v2.88: tiene una mano girata a piacere (q, nella vasca) dentro quello che avambraccio e polso possono fare. Va chiamata subito dopo manoDalBraccio, che
+// lascia l'avambraccio (_vmF) e la parte naturale del palmo (_vmH): l'avambraccio gira di non più di BRACCIO_PASSA.giroMax, il polso va di lato di non
+// più di «lato», indietro fino a «dietro» più un decimo e in avanti fino ad «avanti» (rad).
+function manoPossibile(q,q0,nOra,dOra){
+  const BP=BRACCIO_PASSA, versi=()=>{ _vmQ.copy(q0).invert().premultiply(q); _vmN.copy(nOra).applyQuaternion(_vmQ); _vmD.copy(dOra).applyQuaternion(_vmQ); };
+  // il polso avanti e indietro: per primo, perché con le dita girate all'indietro il palmo visto dall'avambraccio sembra dalla parte opposta
+  const piega=()=>{ _vmT.crossVectors(_vmD,_vmN); if(_vmT.lengthSq()<1e-6) return;
+    const ora=Math.atan2(-_vmF.dot(_vmN),_vmF.dot(_vmD)), manca=clamp(ora,-BP.dietro-0.1,BP.avanti)-ora;
+    if(manca){ q.premultiply(_vmQ.setFromAxisAngle(_vmT.normalize(),manca)); versi(); } };
+  versi(); piega();
+  _vmT.copy(_vmN).addScaledVector(_vmF,-_vmN.dot(_vmF));
+  if(_vmT.lengthSq()>1e-4){ const gira=Math.atan2(_vmL.crossVectors(_vmH,_vmT).dot(_vmF),_vmH.dot(_vmT)), troppo=gira-clamp(gira,-BP.giroMax,BP.giroMax);
+    if(troppo){ q.premultiply(_vmQ.setFromAxisAngle(_vmF,-troppo)); versi(); } }
+  _vmT.crossVectors(_vmN,_vmD);
+  { const a=_vmF.dot(_vmT), b=_vmF.dot(_vmD), r=Math.hypot(a,b), lato=Math.asin(clamp(a,-1,1));
+    if(Math.abs(lato)>BP.lato&&b>0&&r>1e-4){ q.premultiply(_vmQ.setFromAxisAngle(_vmN,Math.atan2(a,b)-Math.asin(clamp(Math.sin(BP.lato)*Math.sign(lato)/r,-1,1)))); versi(); } }
+  piega();
+}
+// Il polso di chi passa non va dietro il piano del busto DISEGNATO che passa per la spalla (più di «morbido» m oltre «dietroMano»): la posa lo porta dietro
+// la testa come da dritti, ma il busto di chi si alza dalla nuotata è ancora inclinato in avanti e il braccio dovrebbe girare in fuori oltre il possibile.
+const _pdN=new THREE.Vector3(), _pdA=new THREE.Vector3(), _pdB=new THREE.Vector3();
+function polsoDavanti(O,W,S,peso){
+  const BP=BRACCIO_PASSA; if(!(peso>0)) return;
+  O.bracD.getWorldPosition(_pdA); O.bracS.getWorldPosition(_pdB); _pdN.addVectors(_pdA,_pdB).multiplyScalar(0.5); _pdA.sub(_pdB);      // spalle: da sinistra a destra
+  O.bacino.getWorldPosition(_pdB); _pdN.sub(_pdB);      // dal bacino al mezzo delle spalle
+  _pdN.cross(_pdA); if(_pdN.lengthSq()<1e-8) return; _pdN.normalize();      // il davanti del busto
+  const b=-(W.x-S.x)*_pdN.x-(W.y-S.y)*_pdN.y-(W.z-S.z)*_pdN.z-BP.dietroMano; if(b<=0) return;
+  W.addScaledVector(_pdN,(b-BP.morbido*Math.tanh(b/BP.morbido))*peso);
+}
+// da che parte va il gomito di chi passa (BRACCIO_PASSA.sotto, poi .guida quando manca poco al rilascio), visto dalla linea spalla-polso «asse»; vale meno
+// di uno quando il polo è quasi sulla linea e la parte non è definita
+function poloPassa(esce,asse,cb,sb,s,atto){
+  const BP=BRACCIO_PASSA, qg=atto?ease(clamp(1-(atto.wind+(atto.frusta||0)-atto.t)/BP.lancio,0,1)):1, A=BP.sotto, G=BP.guida;
+  const e0=A[0]+(G[0]-A[0])*qg, e1=A[1]+(G[1]-A[1])*qg, e2=A[2]+(G[2]-A[2])*qg;
+  esce.set(e0*cb+e2*s*sb,e1,-e0*sb+e2*s*cb); esce.addScaledVector(asse,-esce.dot(asse));
+  const l=esce.length(); if(l>1e-5) esce.multiplyScalar(Math.min(1,l/BP.vicino)/l); return esce;
+}
+// il polso di chi passa: indietro quanto la palla è salita, e in avanti negli ultimi istanti prima che parta
+const polsoPassa=(atto,sale)=>{ const BP=BRACCIO_PASSA, manca=atto?clamp((atto.wind+(atto.frusta||0)-atto.t)/BP.scatta,0,1):1; return BP.chiude*(1-manca)+BP.dietro*ease(sale)*manca; };
+// v2.88: finita la pesca il braccio di chi passa resta quello di BRACCIO_PASSA finché la palla non parte (vivo), poi torna a quello della posa in «lascia»
+// secondi. Il polso resta dov'è: girano il gomito (p.braccioPassa.g, portato dalla pesca) e la mano. Va fatto prima di mettere la palla nel palmo.
+function braccioPassa(R,p,atto,dt,vivo){
+  const gp=p.braccioPassa, BP=BRACCIO_PASSA, K=PESCA_PETTO, C=R.corpo, O=C?.ossa;
+  if(!O||BP.spento||!gp.g){ p.braccioPassa=null; return; }
+  if(!vivo) gp.peso-=dt/BP.lascia;
+  if(gp.peso<=0){ p.braccioPassa=null; return; }
+  const lato=gp.lato, s=lato==='S'?-1:1, mano=O['mano'+lato], ora=versoPetto(O);
+  if(ora!==null){ if(gp.petto!==null) gp.A+=mezzoGiro(ora-gp.petto); gp.petto=ora; }
+  const cb=Math.cos(gp.A), sb=Math.sin(gp.A), g=gp.g;
+  R.g.updateWorldMatrix(true,true);
+  O['brac'+lato].getWorldPosition(_vmS); O['avam'+lato].getWorldPosition(_vmE); mano.getWorldPosition(_vmW); mano.getWorldQuaternion(_ikQ0);
+  const conMano=versiMano(C,lato,_vmNo,_vmDo);
+  polsoDavanti(O,_vmW,_vmS,ease(clamp(gp.peso,0,1))*gp.k);
+  _ikA.subVectors(_vmW,_vmS).normalize();
+  _vmG.subVectors(_vmE,_vmS); _vmG.addScaledVector(_ikA,-_vmG.dot(_ikA));      // da che parte sta il gomito della posa
+  _ikB.set(g[0]*cb+g[2]*sb,g[1],-g[0]*sb+g[2]*cb); _ikB.addScaledVector(_ikA,-_ikB.dot(_ikA));
+  poloPassa(_ikN,_ikA,cb,sb,s,vivo?atto:null);
+  const sicuro=Math.min(1,_ikN.lengthSq());
+  if(_ikB.lengthSq()<1e-6){ if(sicuro<=1e-6) return; _ikB.copy(_ikN); }
+  _ikB.normalize();
+  if(dt>0&&sicuro>1e-6){
+    const fi=Math.atan2(_ikT.crossVectors(_ikB,_ikN).dot(_ikA),_ikB.dot(_ikN));
+    gp.fiv=clamp((gp.fiv||0)+clamp(BP.gira*BP.gira*fi*sicuro-2*BP.gira*(gp.fiv||0),-K.giraSpinta,K.giraSpinta)*dt,-BP.giraPasso,BP.giraPasso);
+    _ikB.applyAxisAngle(_ikA,gp.fiv*dt);
+  }
+  gp.g=[_ikB.x*cb-_ikB.z*sb,_ikB.y,_ikB.x*sb+_ikB.z*cb];
+  // tornando alla posa il gomito GIRA attorno alla linea spalla-polso fino alla parte dove lo vuole la posa, con il polso fermo al suo posto (mescolare
+  // le ossa dei due bracci sposterebbe il polso); l'angolo si segue di fotogramma in fotogramma, così vicino al mezzo giro non cambia verso
+  const w=ease(clamp(gp.peso,0,1));
+  _ikN.copy(_ikB);
+  if(w<1&&_vmG.lengthSq()>1e-6){
+    _vmG.normalize(); let fi=Math.atan2(_ikT.crossVectors(_ikB,_vmG).dot(_ikA),_ikB.dot(_vmG));
+    if(gp.torna!==undefined) fi=gp.torna+mezzoGiro(fi-gp.torna);
+    gp.torna=fi; _ikN.applyAxisAngle(_ikA,fi*(1-w));
+  }
+  braccioConPolo(C,lato,_vmW,_ikN,gp.k);
+  if(vivo&&atto?.aim){ const tx=atto.aim[0]-p.x, tz=atto.aim[1]-p.z, tl=Math.hypot(tx,tz); if(tl>1e-3) gp.tau=[tx/tl,tz/tl]; }
+  _vmTau.set(gp.tau[0],0,gp.tau[1]);
+  O['avam'+lato].getWorldPosition(_vmE); mano.getWorldPosition(_vmW);
+  if(vivo) gp.polso=polsoPassa(atto,1);
+  if(conMano&&manoDalBraccio(lato,_vmS,_vmE,_vmW,_vmTau,gp.polso,_ikQ0,_vmNo,_vmDo,_ikQT)) _ikQ0.slerp(_ikQT,w*gp.k);
+  mano.parent.getWorldQuaternion(_ikQ1).invert(); mano.quaternion.copy(_ikQ1.multiply(_ikQ0)).normalize(); mano.updateWorldMatrix(false,true);
 }
 // il verso del petto disegnato attorno alla verticale (rad, come rotation.y), dalla linea delle spalle; null se le spalle sono una sopra l'altra
 function versoPetto(O){
@@ -1780,6 +1927,9 @@ export function updateRig(p,dt,t){
   if(l){ const c=p.fx, sn=-p.fz; p.ballW=[p.x+VIS*(l[0]*c+l[2]*sn), VIS*l[1], p.z+VIS*(-l[0]*sn+l[2]*c)]; } else p.ballW=null;
   // La palla disegnata tocca il palmo reale del modello, non un offset verticale
   // dal polso. La posizione fisica p.ballW usata dal lancio resta identica.
+  // v2.88: il braccio di chi passa dopo la pesca (BRACCIO_PASSA), prima di mettere la palla nel palmo
+  if(nuovaVista) p.braccioPassa=null;
+  if(p.braccioPassa&&!T.pescaPetto) braccioPassa(R,p,atto,dt,ball.holder===p&&!!atto&&atto.kind==='pass'&&!atto.done);
   p.ballVistaW=null; if(!l) p.davantiPalla=p.guardiaPalla=undefined;
   if(!l||!T.sostegnoRigore)p.acquaRigore=null;
   if(l && R.corpo && R.corpo.ossa.manoD && !(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
@@ -1801,7 +1951,8 @@ export function updateRig(p,dt,t){
       // si parte da dov'era la palla nel fotogramma prima (il fronte del gioco ha già fatto il primo scatto) e si conta di quanto gira il petto da allora
       if(pe.fig0===undefined){ const d=p.davantiVerso; pe.fig0=d?d[0]:Math.atan2(sF,cF); pe.pettoPrima=d&&d[1]!==null?d[1]:ora; pe.giro=0; }
       if(ora!==null){ if(pe.pettoPrima!==null) pe.giro+=mezzoGiro(ora-pe.pettoPrima); pe.pettoPrima=ora; }
-      const A=pe.fig0+pe.giro, cb=Math.cos(A), sb=Math.sin(A), P=pe.Pl, acqua=pescaAcqua(pe), sale=pescaSale(u);
+      const A=pe.fig0+pe.giro, cb=Math.cos(A), sb=Math.sin(A), P=pe.Pl, acqua=pescaAcqua(pe), BP=BRACCIO_PASSA, passa=!BP.spento&&atto?.kind==='pass';      // v2.88: chi passa ha il braccio e la mano di BRACCIO_PASSA
+      const sale=passa?ease(clamp((u-PESCA_PETTO.alza)/(BP.alzata-PESCA_PETTO.alza),0,1)):pescaSale(u);
       pettoPesca=[cb,sb];
       const k=clamp(ease(clamp(u/PESCA.arriva,0,1))*T.pescaPeso*acqua,0,1);      // per il verso della mano
       {
@@ -1810,15 +1961,26 @@ export function updateRig(p,dt,t){
         // palla sfiorava il mento). Il verso della mano si decide qui e non si lascia al braccio che gira: se il braccio arriva da lontano (la mano era al
         // fianco, a fine trazione) il palmo finiva una volta in giù e una in su.
         const mano=O['mano'+lato], s=T.manoS?-1:1, d=PESCA_PETTO.dentro, s1=clamp(sale/d,0,1), torna=ease(clamp((sale-d)/(1-d),0,1));
+        let kq=0;
         postoPalmo(_ikPosa); _ikPunto.set(p.x+VIS*(P[0]*cb+P[2]*sb),VIS*P[1],p.z+VIS*(-P[0]*sb+P[2]*cb));
-        if(sale>0){
-          const dx=_ikPosa.x-_ikPunto.x, dz=_ikPosa.z-_ikPunto.z, f=PESCA_PETTO.fuori, av=(dx*cb-dz*sb)*(sale+f*(sale*sale-sale)), fi=(dx*sb+dz*cb)*(sale+f*(sale-sale*sale));
-          _ikPunto.set(_ikPunto.x+av*cb+fi*sb,_ikPunto.y+(_ikPosa.y-_ikPunto.y)*sale,_ikPunto.z-av*sb+fi*cb);
-        }
-        pe.via=[_ikPunto.x,_ikPunto.y,_ikPunto.z];
         mano.getWorldPosition(_ikPolso); mano.getWorldQuaternion(_ikQ0); _ikQB.copy(_ikQ0);
         _ikFw.copy(presa.getWorldPosition(_ikOra)).sub(_ikPolso).addScaledVector(_normalePresa,-_ikOra.dot(_normalePresa)+_ikPolso.dot(_normalePresa));      // le dita: dal polso al palmo, senza la parte lungo la normale
-        if(_ikFw.lengthSq()>1e-6){
+        if(_ikFw.lengthSq()>1e-6&&passa){
+          // v2.88: la mano la decide il braccio del fotogramma prima (il polso portato, pe.x, e il lato del gomito, pe.gomito); a braccio fatto si rifà
+          _vmNo.copy(_normalePresa); _vmDo.copy(_ikFw).normalize();
+          O['brac'+lato].getWorldPosition(_vmS);
+          if(pe.x){ const x=pe.x, cE=Math.cos(x[1]), l0=x[2]*cE*Math.cos(x[0]), l2=x[2]*cE*Math.sin(x[0])*s; _vmW.set(l0*cb+l2*sb,x[2]*Math.sin(x[1]),-l0*sb+l2*cb).add(_vmS); } else _vmW.copy(_ikPolso);
+          let fatto=false;
+          if(pe.gomito){ _ikT.set(pe.gomito[0]*cb+pe.gomito[2]*sb,pe.gomito[1],-pe.gomito[0]*sb+pe.gomito[2]*cb); fatto=postoGomito(C,lato,_vmW,_ikT,_vmE); }
+          if(!fatto) O['avam'+lato].getWorldPosition(_vmE);
+          // verso dove: davanti al petto mentre la prende, verso il compagno quando è alta
+          const q1=ease(sale); let tx=cb, tz=-sb;
+          if(atto.aim){ const ax=atto.aim[0]-p.x, az=atto.aim[1]-p.z, al=Math.hypot(ax,az);
+            if(al>1e-3){ const mx=cb*(1-q1)+ax/al*q1, mz=-sb*(1-q1)+az/al*q1, ml=Math.hypot(mx,mz); if(ml>1e-3){ tx=mx/ml; tz=mz/ml; } } }
+          pe.tau=[tx,tz]; pe.polso=polsoPassa(atto,sale); _vmTau.set(tx,0,tz);
+          kq=clamp(ease(clamp(u/PESCA.arriva,0,1))*acqua,0,1);
+          if(manoDalBraccio(lato,_vmS,_vmE,_vmW,_vmTau,pe.polso,_ikQ0,_vmNo,_vmDo,_ikQT)) _ikQB.slerp(_ikQT,kq); else kq=0;
+        }else if(_ikFw.lengthSq()>1e-6){
           const n0=0.3+(0.1-0.3)*s1, n1=-1+1.05*s1, n2=-s*s1;      // il palmo guarda in giù (un po' avanti) sulla palla in acqua, poi in dentro mentre la alza
           _ikNn.set(n0*cb+n2*sb,n1,-n0*sb+n2*cb).normalize(); _ikFf.set(cb,0,-sb).addScaledVector(_ikNn,-(cb*_ikNn.x-sb*_ikNn.z)).normalize();
           _ikQT.setFromUnitVectors(_normalePresa,_ikNn); _ikFw.normalize().applyQuaternion(_ikQT);
@@ -1826,7 +1988,13 @@ export function updateRig(p,dt,t){
           _ikQT.premultiply(_ikQ1.setFromAxisAngle(_ikNn,giro)).multiply(_ikQ0); _ikQB.slerp(_ikQT,k*(1-torna));
         }
         // il polso va dove, con la mano girata così, il posto della palla nel palmo cade sul punto voluto; poi la mano prende il suo verso
-        _ikOff.subVectors(_ikPosa,_ikPolso).applyQuaternion(_ikQ1.copy(_ikQ0).invert().premultiply(_ikQB));
+        _ikLoc.subVectors(_ikPosa,_ikPolso).applyQuaternion(_ikQ1.copy(_ikQ0).invert()); _ikOff.copy(_ikLoc).applyQuaternion(_ikQB);
+        if(passa){ _ikPolsoP.copy(_ikPolso); polsoDavanti(O,_ikPolsoP,O['brac'+lato].getWorldPosition(_ikS),1); _ikPosa.copy(_ikPolsoP).add(_ikOff); }      // v2.88: a fine salita il polso è quello della posa (tenuto davanti al busto), con la mano girata così
+        if(sale>0){
+          const dx=_ikPosa.x-_ikPunto.x, dz=_ikPosa.z-_ikPunto.z, f=PESCA_PETTO.fuori, av=(dx*cb-dz*sb)*(sale+f*(sale*sale-sale)), fi=(dx*sb+dz*cb)*(sale+f*(sale-sale*sale));
+          _ikPunto.set(_ikPunto.x+av*cb+fi*sb,_ikPunto.y+(_ikPosa.y-_ikPunto.y)*sale,_ikPunto.z-av*sb+fi*cb);
+        }
+        pe.via=[_ikPunto.x,_ikPunto.y,_ikPunto.z];
         // Il polso rispetto alla spalla, nel verso del petto: dov'è (f), dove deve stare (g), dove lo si disegna (pe.x). Si conta come giro attorno alla
         // spalla (0 = avanti, un quarto = di fuori, mezzo = indietro), altezza e distanza: così dal fianco alla palla la mano gira di fuori attorno alla
         // spalla, come nel recupero della bracciata (in linea retta le passava addosso: il braccio si chiudeva del tutto e il gomito girava di colpo). Ci va
@@ -1865,8 +2033,11 @@ export function updateRig(p,dt,t){
           if(pe.preso===undefined&&kp>0.9&&resto<K.presa&&(sale>0||(g[1]-x[1])*rr<K.presaSotto)){ pe.preso=u; pe.tardi=u>K.alza; }
         }
         const q=kp;
-        if(q>0.001){
+        if(q>0.001||passa){
           _ikOra.set(l[0]*cb+l[2]*sb,l[1],-l[0]*sb+l[2]*cb).add(spalla);
+          // v2.88: per chi passa a fine pesca torna alla posa il POLSO, come punto; il gomito resta dalla sua parte finché la palla non parte (braccioPassa).
+          // Mescolando osso per osso due bracci con il gomito da parti diverse il polso faceva un tuffo di 15 cm per un fotogramma.
+          if(passa&&q<1) _ikOra.lerpVectors(_ikPolsoP,_ikOra,q);
           // Il gomito: da che parte sta, attorno alla linea spalla-polso, si ricorda (pe.gomito, nel verso del petto) e si porta di fotogramma in
           // fotogramma con la linea che gira; una molla lo spinge piano dalla parte del polo (in su e un po' di fuori: gomito alto, come nel recupero della
           // bracciata) e, mentre la alza, dalla parte del gomito della posa; meno quando la linea è quasi sul polo e la parte non è più definita. Preso a
@@ -1874,18 +2045,36 @@ export function updateRig(p,dt,t){
           _ikA.subVectors(_ikOra,spalla).normalize();
           if(pe.gomito) _ikB.set(pe.gomito[0]*cb+pe.gomito[2]*sb,pe.gomito[1],-pe.gomito[0]*sb+pe.gomito[2]*cb); else O['avam'+lato].getWorldPosition(_ikB).sub(spalla);
           _ikB.addScaledVector(_ikA,-_ikB.dot(_ikA));
+          const q1=passa?ease(sale):0;
           _ikN.set(K.polo[0]*cb+K.polo[2]*s*sb,K.polo[1],-K.polo[0]*sb+K.polo[2]*s*cb).normalize(); _ikN.addScaledVector(_ikA,-_ikN.dot(_ikA));
-          if(sale>0){ O['avam'+lato].getWorldPosition(_ikT).sub(spalla).normalize(); _ikT.addScaledVector(_ikA,-_ikT.dot(_ikA)); _ikN.multiplyScalar(1-sale).addScaledVector(_ikT,sale); }
+          // v2.88: chi passa porta il gomito di lato e sotto la linea spalla-mano mentre la palla sale, poi avanti a guidare il lancio
+          if(q1>0){ const qs=clamp(q1/BP.entra,0,1); poloPassa(_ikT,_ikA,cb,sb,s,atto); _ikN.multiplyScalar(1-qs).addScaledVector(_ikT,qs); }
+          if(sale>0&&!passa){ O['avam'+lato].getWorldPosition(_ikT).sub(spalla).normalize(); _ikT.addScaledVector(_ikA,-_ikT.dot(_ikA)); _ikN.multiplyScalar(1-sale).addScaledVector(_ikT,sale); }
           const sicuro=Math.min(1,_ikN.lengthSq());
           if(_ikB.lengthSq()<1e-6) _ikB.copy(sicuro>1e-6?_ikN:_ikT.set(0,1,0).addScaledVector(_ikA,-_ikA.y));
           _ikB.normalize();
           if(dt>0&&pe.gomito&&sicuro>1e-6){
             const fi=Math.atan2(_ikT.crossVectors(_ikB,_ikN).dot(_ikA),_ikB.dot(_ikN));
-            pe.fiv=clamp((pe.fiv||0)+clamp(K.gira*K.gira*fi*sicuro-2*K.gira*(pe.fiv||0),-K.giraSpinta,K.giraSpinta)*dt,-K.giraPasso,K.giraPasso);
+            const gr=K.gira+(BP.gira-K.gira)*q1, gpMax=K.giraPasso+(BP.giraPasso-K.giraPasso)*q1;
+            pe.fiv=clamp((pe.fiv||0)+clamp(gr*gr*fi*sicuro-2*gr*(pe.fiv||0),-K.giraSpinta,K.giraSpinta)*dt,-gpMax,gpMax);
             _ikB.applyAxisAngle(_ikA,pe.fiv*dt);
           }
           pe.gomito=[_ikB.x*cb-_ikB.z*sb,_ikB.y,_ikB.x*sb+_ikB.z*cb]; _ikN.copy(_ikB);
-          braccioConPolo(C,lato,_ikOra,_ikN,q);
+          braccioConPolo(C,lato,_ikOra,_ikN,passa?acqua:q);
+          if(passa){
+            const bp=p.braccioPassa||(p.braccioPassa={}); bp.g=pe.gomito; bp.fiv=pe.fiv||0; bp.A=A; bp.petto=pe.pettoPrima; bp.lato=lato; bp.peso=1; bp.torna=undefined; bp.k=kq; bp.tau=pe.tau||[cb,-sb]; bp.polso=pe.polso||0;
+            // la mano dal braccio appena fatto
+            if(kq>0){ O['brac'+lato].getWorldPosition(_vmS); O['avam'+lato].getWorldPosition(_vmE); mano.getWorldPosition(_vmW); _vmTau.set(bp.tau[0],0,bp.tau[1]);
+              const fatta=manoDalBraccio(lato,_vmS,_vmE,_vmW,_vmTau,bp.polso,_ikQ0,_vmNo,_vmDo,_ikQT);
+              if(fatta) _ikQB.copy(_ikQ0).slerp(_ikQT,kq);
+              // la palla sale per la sua strada e il polso la segue in ritardo: la mano si gira per tenerla nel palmo
+              // (dentro quello che avambraccio e polso possono fare)
+              _vmT.copy(_ikLoc).applyQuaternion(_ikQB); _vmL.subVectors(_ikPunto,_vmW);
+              const lontana=_vmL.length();
+              if(fatta&&_vmT.lengthSq()>1e-6&&lontana>1e-3&&lontana<BP.segueDa){ _vmQ.setFromUnitVectors(_vmT.normalize(),_vmL.normalize());
+                const ang=2*Math.acos(clamp(Math.abs(_vmQ.w),0,1)), ks=kq*clamp(T.pescaPalla||0,0,1)*clamp((BP.segueDa-lontana)/(BP.segueDa-BP.seguePiena),0,1)*(ang>BP.segue?BP.segue/ang:1);
+                if(ang>1e-4){ _ikQB.premultiply(_ikQ1.identity().slerp(_vmQ,ks)); _ikQT.copy(_ikQB); manoPossibile(_ikQT,_ikQ0,_vmNo,_vmDo); _ikQB.slerp(_ikQT,kq); } } }
+          }
         }
         mano.parent.getWorldQuaternion(_ikQ1).invert(); mano.quaternion.copy(_ikQ1.multiply(_ikQB)).normalize(); mano.updateWorldMatrix(false,true);
       }
