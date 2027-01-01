@@ -20,7 +20,7 @@ const LIMITI={
   avambraccio:0.9,      // % delle pose: oggi 0,59; con i passi spenti 4,06
   anca:0.8,             // oggi 0,16 (0,40 prima della v2.89: con la coscia al suo posto l'anca si misura e si ferma); spenti 1,18
   gravi:3,              // tutte le giunture insieme: oggi 2,08; spenti 5,62 (resta soprattutto la spalla di chi carica il tiro, che una persona allenata gira davvero così)
-  dentro:0.45,          // oggi 0,18; spenti 1,02
+  dentro:0.45,          // oggi 0,09; spenti 0,41 (fino alla v2.91, con il corpo di chi nuota a 42 gradi: 0,10 e 0,69)
   scattoMano:13.5,      // gradi in un fotogramma oltre la posa: oggi 13,2 (720 gradi al secondo)
   scattoGamba:4.6,      // oggi 4,4 (240 gradi al secondo)
   scattoPolso:3.9,      // cm in un fotogramma: oggi 3,7 (2 metri al secondo)
@@ -36,7 +36,7 @@ const LIMITI={
   scattoCoscia:4.6,     // gradi in un fotogramma oltre la posa: oggi 4,4 (240 gradi al secondo)
   spalla:0.45,          // v2.90, il braccio girato su se stesso oltre il limite della spalla di più di 20 gradi: oggi 0,28 (quasi tutto il braccio che tiene la palla, che non si tocca); spenti 0,69
   scattoSpalla:4.6,     // gradi in un fotogramma oltre quanto la posa gira la spalla: oggi 4,4 (240 gradi al secondo)
-  senza:{avambraccio:2,dentro:0.6,palla:3.5,coscia:0.12,spalla:0.5},      // con i passi spenti: 4,06 · 1,02 · 6,7 · 0,20 · 0,69
+  senza:{avambraccio:2,dentro:0.25,palla:3.5,coscia:0.12,spalla:0.5},     // con i passi spenti: 4,87 · 0,41 · 5,5 · 0,30 · 0,56 (v2.92: chi nuota è più piatto e il braccio gli passa meno nel busto: dentro era 0,69 e il minimo 0,6)
 };
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});

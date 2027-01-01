@@ -51,7 +51,8 @@ try{
   assert.ok(r.mediana<8.5&&r.p90<13.5,`i piedi non scattano più: ${r.mediana.toFixed(1)} di solito, ${r.p90.toFixed(1)} m/s nei casi peggiori`);
   assert.ok(r.raccolte>75,`mentre il busto va giù le ginocchia si raccolgono tutte e due: ${r.raccolte.toFixed(0)} gradi`);
   assert.ok(r.lunghe<20&&r.larghe>.45,`poi la sforbiciata: una gamba lunga (${r.lunghe.toFixed(0)} gradi) e i piedi lontani (${r.larghe.toFixed(2)} m)`);
-  assert.ok(r.alto<-.2,`i piedi restano sott'acqua: ${r.alto.toFixed(2)} m`);
+  // v2.92: chi nuota è più piatto e i piedi battono più vicino al pelo: il più alto a -0,19 m (con il corpo a 42 gradi -0,25, e il limite era -0,2)
+  assert.ok(r.alto<-.12,`i piedi restano sott'acqua: ${r.alto.toFixed(2)} m`);
   // v2.07: chi smette di partire mentre è disteso sul centroboa ha le gambe della posa del duello, con una gamba vicina al pelo dell'acqua: lì vale il limite di duello-video
   assert.ok(r.altoDuello<-.08,`anche con la posa del duello addosso: ${r.altoDuello.toFixed(2)} m`);
   // v2.36: chi parte o si ferma di colpo ci arriva in qualche fotogramma, con la velocità che cambia per gradi (corpo-liscio.js)
