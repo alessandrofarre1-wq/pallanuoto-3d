@@ -19,6 +19,10 @@ Il tempo dal tocco sul menu comprende anche i caricamenti e varia con il disposi
 
 ## Passaggi e cinque alto
 
+![Il passaggio dal caricamento alla presa e l’incontro sul bordo con cinque alto e basso](passaggi-e-cinque.webp)
+
+I sei fotogrammi vengono dalla partita in Chromium. I tre del palleggio mostrano un dettaglio della ripresa.
+
 Nel gruppo che palleggia ci sono sei passaggi nei primi cinque secondi. Fra le stazioni la palla viaggia a circa 12 m/s. La prova separa il tempo per ricevere e caricare dal tempo di volo.
 
 Nel cinque alto il bacino oscillava di 7,16–7,33 cm. Ora l’escursione è di 2,15–2,32 cm. I palmi arrivano a meno di 1,5 cm l’uno dall’altro. Il banco locale sui due modelli, otto serie da 420 pose per versione a 60 Hz, misura 0,312 ms prima e 0,327 ms dopo per elaborare le pose di un fotogramma. Questa misura esclude il disegno su GPU.
