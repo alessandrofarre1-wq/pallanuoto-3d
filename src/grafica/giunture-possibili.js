@@ -3,6 +3,10 @@
 // legge male e il palmo arrivava anche dalla parte opposta a quella possibile):
 // - l'avambraccio: il palmo gira un quarto di giro per parte dal pollice in alto. Oltre, la mano gira su se stessa fino al limite; il polso resta dov'è;
 // - l'anca: a ginocchio piegato lo stinco gira attorno alla coscia fino al limite; il ginocchio resta dov'è, il piede segue lo stinco.
+// v2.89, una terza:
+// - la coscia: quanto può allontanarsi dal «dritta in giù» del bacino dipende da dove va (davanti fino al petto, di lato molto meno, dietro e verso l'altra
+//   gamba poco: la tabella `anca.verso` della guida). Oltre, la coscia torna verso il basso restando nella sua direzione; ginocchio e piede la seguono, e non
+//   salgono per questo verso il pelo dell'acqua. Il centroboa seduto nel duello la apriva di lato fino a 119° (una persona arriva a 65).
 // Le misure sono le stesse della guida (giunture.js: `avambraccio` e `ancaGira`), rifatte qui senza creare oggetti perché si fanno a ogni fotogramma per ogni
 // giocatore. Dove la misura smette di avere senso (gomito o ginocchio quasi distesi) la correzione scende a zero, e una giuntura chiesta proprio dalla parte
 // opposta torna al centro invece di saltare da un limite all'altro; in più l'osso ricorda di quanto è stato corretto, e la correzione cambia senza scatti (`segue`, più sotto).
@@ -11,10 +15,12 @@
 // Ogni osso che il passo gira porta scritto di quanti gradi (`correzione`): le prove dei movimenti copiati dai video chiedono che il corpo sia quello del video
 // tranne, di quei gradi, dove il video porta una giuntura oltre il limite. Solo disegno.
 import * as THREE from 'three';
+import {GIUNTURE} from './giunture.js';
 
 export const GIUNTURE_POSSIBILI=Object.freeze({
   avambraccio:90,                        // gradi per parte dal pollice in alto (guida: 80-90)
   anca:70,                               // gradi per parte: la guida dice 50, e fino a 20 in più non si vede (chi fa la bicicletta ci arriva)
+  coscia:15,                             // gradi oltre il limite della guida (`GIUNTURE.anca.verso`) a cui la coscia si ferma: fino al limite non si tocca niente
   gomito:Object.freeze([25,37,153,165]), // gradi di piega fra cui l'avambraccio si misura: da 25 a 37 la correzione entra, da 153 a 165 esce
   ginocchio:Object.freeze([25,37]),      // lo stesso per l'anca
   largo:Object.freeze([0.35,0.5]),       // con la coscia quasi tutta di lato l'anca non si misura
@@ -24,19 +30,44 @@ export const GIUNTURE_POSSIBILI=Object.freeze({
   uguale:0.05,                           // gradi sotto cui non si tocca niente
   // gradi al secondo: di quanto il limite può girare un osso in più di quanto lo gira già la posa. La mano (mezzo giro in un quarto di secondo) e lo
   // stinco, più piano perché in fondo ha il piede, che per ogni grado fa molta più strada delle dita
-  svelto:Object.freeze({mano:720,stinco:240}),
-  spinta:Object.freeze({mano:10000,stinco:2400}),      // gradi al secondo ogni secondo: a tutta velocità in meno di un decimo di secondo
+  svelto:Object.freeze({mano:720,stinco:240,coscia:240}),
+  spinta:Object.freeze({mano:10000,stinco:2400,coscia:2400}),      // gradi al secondo ogni secondo: a tutta velocità in meno di un decimo di secondo
 });
-export const FERME={ si:false };         // solo per le prove: a «vero» il passo non fa niente
+export const FERME={ si:false, coscia:false };      // solo per le prove: con `si` il passo non fa niente, con `coscia` non ferma la coscia
 
 const G=GIUNTURE_POSSIBILI,GRADI=180/Math.PI;
-const V=()=>new THREE.Vector3(),_S=V(),_E=V(),_H=V(),_a=V(),_f=V(),_c=V(),_p=V(),_t=V(),_x=V(),_sin=V(),_su=V(),_av=V(),_r=V(),_v=V();
+const V=()=>new THREE.Vector3(),_S=V(),_E=V(),_H=V(),_a=V(),_f=V(),_c=V(),_p=V(),_t=V(),_x=V(),_sin=V(),_su=V(),_av=V(),_r=V(),_v=V(),_n=V();
 const _q=new THREE.Quaternion(),_qp=new THREE.Quaternion(),_giro=new THREE.Quaternion();
 const stretto=(x,a,b)=>x<a?a:x>b?b:x;
 const mezzoGiro=g=>g-360*Math.round(g/360);
 // l'angolo che una persona fa al posto di x: uguale fino a `morbido` gradi dal limite, poi si avvicina al limite senza toccarlo (niente spigolo: una posa che
 // supera il limite di corsa non si ferma di colpo); vicino all'esatto contrario torna verso il centro
 const tenda=(x,mezzo)=>{ const a=Math.abs(x),k=G.morbido; return a<=mezzo-k?x:Math.sign(x)*(mezzo-k*Math.exp((mezzo-k-a)/k))*Math.min(1,(180-a)/G.rampa); };
+// come `tenda`, per un angolo che ha un limite solo (la coscia dal «dritta in giù»): uguale fino al limite, poi si avvicina a limite + `oltre` senza toccarlo
+const tendaSu=(x,limite,oltre)=>x<=limite?x:limite+oltre*(1-Math.exp((limite-x)/oltre));
+// il limite della guida per la coscia che va verso `verso` gradi attorno al corpo (0 avanti, 90 in fuori, 180 dietro, -90 verso l'altra gamba)
+function limiteCoscia(verso){
+  const T=GIUNTURE.anca.verso;
+  for(let i=1;i<T.length;i++) if(verso<=T[i][0]){ const a=T[i-1],b=T[i]; return a[1]+(b[1]-a[1])*(verso-a[0])/(b[0]-a[0]); }
+  return T[T.length-1][1];
+}
+// Le gambe non escono dall'acqua. Portando la coscia di `gradi` (negativi: verso il basso del bacino, attorno a `_n`) (dall'anca `_S`) ginocchio (`_E`) e piede (`_H`) fanno un arco: rende i gradi a
+// cui fermarsi perché nessuno dei due salga sopra `pelo`, o più su di dov'è se è già più su
+function cosciaSottoIlPelo(gradi){
+  if(gradi===0) return 0;
+  let fin=gradi;
+  for(const P of [_E,_H]){
+    _v.copy(P).sub(_S);
+    const lungo=_n.y*_n.dot(_v),cs=_v.y-lungo,sn=_n.z*_v.x-_n.x*_v.z,tetto=Math.max(P.y,G.pelo)+1e-4,tutto=-gradi/GRADI;
+    let sotto=P.y;
+    for(let i=1;i<=8;i++){
+      const y=_S.y+lungo+cs*Math.cos(tutto*i/8)+sn*Math.sin(tutto*i/8);
+      if(y>tetto){ const fermo=gradi*(i-1+(tetto-sotto)/(y-sotto))/8; if(Math.abs(fermo)<Math.abs(fin)) fin=fermo; break; }
+      sotto=y;
+    }
+  }
+  return fin;
+}
 const angolo=(asse,da,a)=>Math.atan2(asse.dot(_x.crossVectors(da,a)),da.dot(a))*GRADI;      // gradi da `da` ad `a` girando attorno all'asse
 function gira(osso,asse,gradi){      // gira l'osso (e quello che gli è attaccato) attorno a un asse del mondo che passa per la sua giuntura
   _giro.setFromAxisAngle(asse,gradi/GRADI);osso.getWorldQuaternion(_q).premultiply(_giro);osso.parent.getWorldQuaternion(_qp).invert();
@@ -79,7 +110,7 @@ function sottoIlPelo(gradi,destro){
 }
 // Di quanti gradi i passi che tengono il corpo possibile (questo e mani-fuori.js) hanno girato in questo fotogramma l'osso, o uno di quelli a cui è attaccato
 export function correzione(osso){ let g=0; for(let o=osso;o&&o.isBone;o=o.parent) g+=o.userData.corretto||0; return g; }
-const LIMITATE=['bracD','bracS','avamD','avamS','manoD','manoS','gambaD','gambaS'],CON_MEMORIA=['manoD','manoS','gambaD','gambaS'];
+const LIMITATE=['bracD','bracS','avamD','avamS','manoD','manoS','cosciaD','cosciaS','gambaD','gambaS'],CON_MEMORIA=['manoD','manoS','cosciaD','cosciaS','gambaD','gambaS'];
 // Torna vero se ha toccato qualcosa (chi chiama rilegge le giunture). misura: se c'è, ci scrive i gradi prima della correzione (per le prove).
 // conPalla: 'D' o 'S', la mano che tiene la palla: quella sta sotto la palla come nei video e come l'ha corretta Ale, e non si gira.
 // dt: secondi dal fotogramma prima (senza, o con daCapo, non c'è un prima: l'osso va subito dove chiede il limite)
@@ -106,8 +137,26 @@ export function giunturePossibili(R,misura=null,conPalla=null,dt=0,daCapo=false,
     }
     let d=segue(mano,g,vuole,G.svelto.mano,G.spinta.mano,dt,daCapo);
     if(Math.abs(d)>G.uguale){ gira(mano,_f,destro?-d:d); mano.userData.corretto=Math.abs(d); toccato=true; }
+    // coscia: quanto è lontana dal «dritta in giù» del bacino (0-180) e verso dove va; la correzione la riporta verso il basso, nella stessa direzione
+    const gamba=O['gamba'+l],coscia=O['coscia'+l];
+    _S.setFromMatrixPosition(coscia.matrixWorld);_E.setFromMatrixPosition(gamba.matrixWorld);_H.setFromMatrixPosition(O['piede'+l].matrixWorld);
+    _a.copy(_E).sub(_S).normalize();
+    const teta=Math.acos(stretto(-_a.dot(_su),-1,1))*GRADI,verso=Math.atan2(_a.dot(_sin)*(destro?-1:1),_a.dot(_av))*GRADI;
+    _n.crossVectors(_su,_a);      // girando attorno a questo asse la coscia torna verso il basso del bacino
+    g=teta;vuole=0;
+    if(_n.lengthSq()>1e-6){
+      _n.normalize();
+      vuole=FERME.coscia?0:cosciaSottoIlPelo((tendaSu(teta,limiteCoscia(verso),G.coscia)-teta)*forza);
+      if(misura) misura['anca'+l]=teta;
+    }
+    d=segue(coscia,g,vuole,G.svelto.coscia,G.spinta.coscia,dt,daCapo);
+    coscia.userData.alza=0;
+    if(Math.abs(d)>G.uguale&&_n.lengthSq()>0.5){
+      const giro=-d/GRADI,cs=Math.cos(giro);_v.copy(_H).sub(_S);
+      coscia.userData.alza=_v.y*(cs-1)+(_n.z*_v.x-_n.x*_v.z)*Math.sin(giro)+_n.y*_n.dot(_v)*(1-cs);      // di quanti metri alza il piede
+      gira(coscia,_n,-d); coscia.userData.corretto=Math.abs(d); toccato=true;
+    }
     // anca: 0 con lo stinco dietro alla coscia come chi sta seduto, + piede verso l'altra gamba, - in fuori
-    const gamba=O['gamba'+l];
     _S.setFromMatrixPosition(O['coscia'+l].matrixWorld);_E.setFromMatrixPosition(gamba.matrixWorld);_H.setFromMatrixPosition(O['piede'+l].matrixWorld);
     _a.copy(_E).sub(_S).normalize();_t.copy(_H).sub(_E).normalize();
     const avanti=_a.dot(_av),giu=-_a.dot(_su),largo=Math.hypot(avanti,giu),piega=Math.acos(stretto(_a.dot(_t),-1,1))*GRADI;
