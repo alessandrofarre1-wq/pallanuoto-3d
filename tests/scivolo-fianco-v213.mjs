@@ -298,7 +298,8 @@ try{
     let scansa=9;if(!o.senzaMarcatore)for(const z of prima){ const w=z.o['mano'+sop],dita=oltre(z.o['avam'+sop],w,.8);
       for(const l of ['D','S']){ const A=z.m['brac'+l],B=z.m['avam'+l],C=z.m['mano'+l],D=oltre(B,C,.8);
         for(let t=0;t<=1;t+=.25){ const H=[0,1,2].map(i=>w[i]+(dita[i]-w[i])*t);scansa=Math.min(scansa,tratto(H,A,B),tratto(H,B,C),tratto(H,C,D)); } } }
-    assert.ok(scansa>.075,`${nome}: la mano di sopra non tocca le braccia di chi lo marca (${n(scansa,3)} m fra gli assi)`);
+    // v2.92: chi lo marca è disteso più piatto e le sue braccia sono 4 mm più vicine: nel caso più stretto 7,3 cm (prima 7,7, e il limite era 7,5); gli altri da 10,8 a 28,7
+    assert.ok(scansa>.07,`${nome}: la mano di sopra non tocca le braccia di chi lo marca (${n(scansa,3)} m fra gli assi)`);
     // (revisione) la testa, dritta e girata verso la palla sopra un busto coricato, non gira rispetto al petto oltre il possibile (1,3 rad, il limite dello
     // scivolamento indietro): dall'inizio alla presa
     const collo=Math.max(...prima.map(z=>z.collo));

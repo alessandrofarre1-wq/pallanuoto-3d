@@ -13,6 +13,7 @@ le decisioni cambiate nel tempo sono raccolte anche in `docs/decisioni-superate.
 
 - [v2.83 — Prepartita: a secco esercizi veri](versioni/v283-prepartita-secco.md).
 - [v2.82 — Prepartita: due tiri veri nel riscaldamento e niente più saltini in acqua](versioni/v282-prepartita-tiri.md).
+- [v2.81 — Lo stesso film di apertura nei colori del gioco](versioni/v281-film-cartoon.md).
 - [v2.80 — Il racconto di un possesso e la seconda voce in acqua](versioni/v280-sequenze-in-acqua.md).
 - [v2.79 — Carriera: le notizie della stagione](versioni/v279-notizie.md).
 - [v2.78 — L’alza e tira normale è il movimento del rigore](versioni/v278-alza-tira-normale.md).
