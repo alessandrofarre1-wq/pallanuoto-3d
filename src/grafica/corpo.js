@@ -351,7 +351,7 @@ const _asseLocale=new THREE.Vector3(),_rifLocale=new THREE.Vector3(),_asseMondo=
 const _cg=new THREE.Vector3(), _pn=new THREE.Vector3(), _pt=new THREE.Vector3(), _fd=new THREE.Vector3(), _hw=new THREE.Vector3();
 const POLSO_FLEX=0.22, ROT_MAX=2.1, ROT_VEL=30;      // v0.99: rad/s massimi della rotazione dell'avambraccio disegnato
 // orienta l'osso perché il suo asse (aLoc, nel suo sistema) vada su asseW e il riferimento rLoc vada verso rifW (nel mondo)
-function allinea(osso,aLoc,rLoc,asseW,rifW){
+export function allinea(osso,aLoc,rLoc,asseW,rifW){
   _asseMondo.copy(asseW).normalize();
   _R.copy(rifW).addScaledVector(_asseMondo,-rifW.dot(_asseMondo)); if(_R.lengthSq()<1e-8) return; _R.normalize();
   _X.crossVectors(_asseMondo,_R).normalize(); _mw.makeBasis(_asseMondo,_R,_X);
