@@ -191,7 +191,7 @@ export function tramaPelle(tav){
 }
 const tavoleGLSL=n=>`
   uniform highp sampler2D pelleTavole;
-  // v2.97: 1 = il punto lo portano le ossa da sole (chi è piccolo sullo schermo: dettaglio-giocatori.js); 0 = la pelle attaccata alle ossa
+  // v2.97: 1 = il punto lo portano le ossa da sole (chi è lontano: dettaglio-giocatori.js); 0 = la pelle attaccata alle ossa
   uniform float pelleSemplice;
   // riga 0: dov'è l'osso e quanto conta; 1: profondità e tratto; 2: asse del tratto e suo osso; 3: fianco e osso che lo porta; 4: inizio e lunghezza; 5: dove comincia, dove finisce, tratto sopra
   vec4 pelleVoce(float colonna,int riga){return texelFetch(pelleTavole,ivec2(int(colonna+.5),riga),0);}

@@ -3,7 +3,7 @@
 // - SENZA: ?senza=pelle,ossa,giunture,mani,palmo spegne uno o più passi del disegno dei corpi aggiunti dopo la v2.84 (?senza=tutto: tutti e cinque;
 //   ?senza=corpi: i giocatori non si disegnano; v2.96: ?senza=leggeri tiene sempre il modello completo dei giocatori, ?senza=ombra rimette
 //   l'acqua di prima, con le gambe che si vedono, ?senza=schiuma toglie l'acqua mossa attorno ai giocatori; v2.97: ?senza=larga lascia a chi è
-//   piccolo sullo schermo la pelle attaccata alle ossa e le espressioni del viso, come nella v2.96);
+//   lontano la pelle attaccata alle ossa e le espressioni del viso, come nella v2.96);
 // - MISURA: ?misura fa partire da sola ITA–HUN giocata dal computer, con il caso e il passo delle prove: la stessa partita, immagine per immagine, a ogni
 //   avvio e in ogni versione; il contatore conta il tempo e fissa i numeri a 1, 2 e 5 minuti.
 // Serve solo a misurare: senza queste parole nell'indirizzo il gioco non cambia. Questo file non importa niente: lo leggono anche le prove senza browser.

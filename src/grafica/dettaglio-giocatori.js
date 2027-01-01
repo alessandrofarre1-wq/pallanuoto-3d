@@ -12,16 +12,21 @@
 //
 // v2.97. Ale, 1/1, con le misure sul suo iPhone: senza i giocatori 60 immagini al secondo alla definizione piena, con i giocatori 28-32 alla
 // minima. Il peso è nel conto che la scheda grafica fa per ogni punto del corpo; e la sua ipotesi: «nella vista larga salta le correzioni che
-// non si vedono … Tienile nei replay e nei primi piani». Chi si disegna leggero, oltre ad avere meno triangoli:
-// - è portato dalle ossa da sole, senza la pelle attaccata alle ossa della v2.85 (pelle-atleta.js, pelleSemplice): la correzione vale millimetri;
-// - non calcola le espressioni del viso (corpo.js: la lista leggera non ha le forme del viso).
-// Da vicino, nei replay, negli highlights e nell'esultanza resta tutto. ?senza=larga (misura.js) rimette pelle ed espressioni anche da lontano.
+// non si vedono … Tienile nei replay e nei primi piani». C'è un terzo livello, LONTANO: chi ha la testa più bassa di 15 puntini (nella TV le
+// teste arrivano a 13,7, nell'Arena a 6: tutti), oltre ad avere la lista leggera:
+// - è portato dalle ossa da sole, senza la pelle attaccata alle ossa della v2.85 (pelle-atleta.js, pelleSemplice): lì la correzione vale meno
+//   di un puntino;
+// - non calcola le espressioni del viso (corpo.js, geometriaLontana: gli stessi punti senza le forme del viso).
+// A media distanza (teste fra 17 e 21 puntini: Dietro la porta, Regia dinamica) la differenza sulle spalle si vede, e restano pelle ed
+// espressioni come nella v2.96. Da vicino, nei replay, negli highlights e nell'esultanza resta tutto. ?senza=larga (misura.js) toglie il terzo
+// livello, per misurare.
 import { SENZA } from '../misura.js';
 
 // altezza della testa sullo schermo, in puntini CSS: da «pieno» in su il modello completo, sotto «leggero» quello leggero. Fra i due resta
-// quello di prima, così un giocatore sulla soglia non cambia modello a ogni immagine. testa: altezza della testa con la cuffia, in metri
-export const DETTAGLIO_CAMPO=Object.freeze({ pieno:24, leggero:21, testa:.24 });
-const stato={ leggeri:0, pieni:0 }, vestiti=[];
+// quello di prima, così un giocatore sulla soglia non cambia modello a ogni immagine. Allo stesso modo sotto «lontano» si saltano pelle ed
+// espressioni, che tornano da «vicino» in su. testa: altezza della testa con la cuffia, in metri
+export const DETTAGLIO_CAMPO=Object.freeze({ pieno:24, leggero:21, vicino:17, lontano:15, testa:.24 });
+const stato={ leggeri:0, lontani:0, pieni:0 }, vestiti=[];
 export const statoDettaglio=()=>stato;
 
 function scegli(p,camera,scala){
@@ -32,12 +37,15 @@ function scegli(p,camera,scala){
   const px=z>0?DETTAGLIO_CAMPO.testa*scala/z:Infinity;
   K.campoLeggero=K.campoLeggero?px<DETTAGLIO_CAMPO.pieno:px<DETTAGLIO_CAMPO.leggero;
   if(!K.campoLeggero){ stato.pieni++; return; }
-  maglia.geometry=K.geometriaCampo; if(!SENZA.larga) K.u.pelleSemplice.value=1; vestiti.push(K); stato.leggeri++;
+  K.campoLontano=!SENZA.larga&&(K.campoLontano?px<DETTAGLIO_CAMPO.vicino:px<DETTAGLIO_CAMPO.lontano);
+  if(K.campoLontano){ maglia.geometry=K.geometriaLontana; K.u.pelleSemplice.value=1; stato.lontani++; }
+  else maglia.geometry=K.geometriaCampo;
+  vestiti.push(K); stato.leggeri++;
 }
 
 // Subito prima del disegno. tuttoPieno: replay, highlights ed esultanza, dove la definizione resta alta qualunque sia la distanza
 export function vestiLeggeri(giocatori,comparse,camera,altezza,tuttoPieno){
-  stato.leggeri=stato.pieni=0;
+  stato.leggeri=stato.lontani=stato.pieni=0;
   if(tuttoPieno||SENZA.leggeri) return stato;
   const scala=altezza/(2*Math.tan(camera.fov*Math.PI/360))*(camera.zoom||1);
   for(const p of giocatori) scegli(p,camera,scala);
@@ -46,6 +54,6 @@ export function vestiLeggeri(giocatori,comparse,camera,altezza,tuttoPieno){
 }
 // Subito dopo il disegno: tutti di nuovo con il modello completo
 export function svestiLeggeri(){
-  for(const K of vestiti){ K.u.pelleSemplice.value=0; if(K.maglia.geometry===K.geometriaCampo) K.maglia.geometry=K.geometriaCompleta; }
+  for(const K of vestiti){ K.u.pelleSemplice.value=0; if(K.maglia.geometry===K.geometriaCampo||K.maglia.geometry===K.geometriaLontana) K.maglia.geometry=K.geometriaCompleta; }
   vestiti.length=0;
 }

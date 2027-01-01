@@ -15,9 +15,10 @@
 //    usa il materiale del contatto con pezzi suoi, resta con il contatto di prima.
 //    Che la schiuma non copra la palla né la testa lo misura npm run acqua-effetti (palla visibile almeno al 90%).
 // 7. GLI INTERRUTTORI PER MISURARE: ?senza=leggeri, ?senza=ombra e ?senza=schiuma rimettono il modello completo, l'acqua di prima e il solo contatto.
-// 8. CHI È LEGGERO NON FA I CONTI CHE NON SI VEDONO (v2.97; Ale, 1/1: «nella vista larga salta le correzioni che non si vedono … Tienile nei
-//    replay e nei primi piani»): solo mentre si disegna è portato dalle ossa da sole (pelleSemplice) e senza le forme del viso; nell'esultanza
-//    e nel replay nessuno, mai; ?senza=larga rimette pelle e viso anche da lontano.
+// 8. CHI È LONTANO NON FA I CONTI CHE NON SI VEDONO (v2.97; Ale, 1/1: «nella vista larga salta le correzioni che non si vedono … Tienile nei
+//    replay e nei primi piani»): sotto 15 puntini di testa (tutta la vista TV), solo mentre si disegna, è portato dalle ossa da sole
+//    (pelleSemplice) e senza le forme del viso; a media distanza (da 17 puntini) pelle e viso restano, e sulla soglia non si cambia a ogni
+//    immagine; nell'esultanza e nel replay nessuno, mai; ?senza=larga rimette pelle e viso anche da lontano.
 // Uso: npm run leggeri
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {chromium} from 'playwright';import {createServer} from 'vite';
 import {NodeIO} from '@gltf-transform/core';
@@ -84,10 +85,11 @@ try{
     const r=await page.evaluate(async({QUADRO_FOTO})=>{
       const H=window.__pallanuoto,St=await import('/src/stato.js'),S=await import('/src/grafica/scena.js'),D=await import('/src/grafica/dettaglio-giocatori.js'),A=await import('/src/grafica/sottacqua.js'),G=St.game;
       const vero=H.renderer.render.bind(H.renderer),campo=()=>H.allPlayers.filter(p=>p.mesh?.corpo?.maglia&&!p.mesh.riserva);
-      const leggeriOra=()=>campo().filter(p=>p.mesh.corpo.maglia.geometry===p.mesh.corpo.geometriaCampo).length;
-      // v2.97: chi si disegna leggero è portato dalle ossa da sole (pelleSemplice) e non ha le forme del viso, solo durante il disegno
-      const sempliciOra=()=>campo().filter(p=>p.mesh.corpo.u.pelleSemplice.value===1).length;
-      let nelDisegno=-1,sempliciNelDisegno=-1,disegni=0;const finto=()=>{nelDisegno=leggeriOra();sempliciNelDisegno=sempliciOra();disegni++;};H.renderer.render=finto;
+      const leggero=K=>K.maglia.geometry===K.geometriaCampo||K.maglia.geometry===K.geometriaLontana;
+      const leggeriOra=()=>campo().filter(p=>leggero(p.mesh.corpo)).length;
+      // v2.97: chi è lontano (nella TV tutti) è portato dalle ossa da sole (pelleSemplice) e non ha le forme del viso, solo durante il disegno
+      const sempliciOra=()=>campo().filter(p=>p.mesh.corpo.u.pelleSemplice.value===1).length,lontaniOra=()=>campo().filter(p=>p.mesh.corpo.maglia.geometry===p.mesh.corpo.geometriaLontana).length;
+      let nelDisegno=-1,sempliciNelDisegno=-1,lontaniNelDisegno=-1,disegni=0;const finto=()=>{nelDisegno=leggeriOra();sempliciNelDisegno=sempliciOra();lontaniNelDisegno=lontaniOra();disegni++;};H.renderer.render=finto;
       H.replay.forzaRegistrazione=true;      // le immagini qui non si disegnano davvero: il replay si registra lo stesso
       H.scegliSquadre('ITA','HUN');H.imposta('len','480');H.imposta('visuale','tv');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
       const o={diretta:{quadri:0,tuttiLeggeri:0,sbagliati:0,pelleDiversa:0},esultanza:{quadri:0,leggeri:0,semplici:0},replay:{quadri:0,leggeri:0,semplici:0},rimastiAddosso:0,pelleRimasta:0,foto:null,cambi:0};
@@ -108,7 +110,7 @@ try{
             if((px<D.DETTAGLIO_CAMPO.leggero-.01&&!K.campoLeggero)||(px>=D.DETTAGLIO_CAMPO.pieno+.01&&K.campoLeggero))o.diretta.sbagliati++;
             if(prima.has(p)&&prima.get(p)!==!!K.campoLeggero)o.cambi++;prima.set(p,!!K.campoLeggero);
           }
-          o.diretta.quadri++;if(visti&&leggeri===visti&&nelDisegno===visti)o.diretta.tuttiLeggeri++;if(sempliciNelDisegno!==nelDisegno)o.diretta.pelleDiversa++;
+          o.diretta.quadri++;if(visti&&leggeri===visti&&nelDisegno===visti)o.diretta.tuttiLeggeri++;if(sempliciNelDisegno!==nelDisegno||lontaniNelDisegno!==nelDisegno)o.diretta.pelleDiversa++;
           if(i>=QUADRO_FOTO&&!o.foto){
             // triangoli disegnati davvero: come li vede chi gioca, con tutti i modelli completi, e senza giocatori (pubblico e piscina)
             const conta=f=>{H.renderer.info.reset();f();return {tri:H.renderer.info.render.triangles,chiamate:H.renderer.info.render.calls};};
@@ -168,11 +170,16 @@ try{
       // la soglia, a mano: vicino completo, lontano leggero, in mezzo resta quello di prima
       const p=campo().find(q=>q.mesh.g.visible),K=p.mesh.corpo,C=new H.camera.constructor(32,844/390,.05,200),scala=390/(2*Math.tan(16*Math.PI/180)),testa=new Vec();
       K.ossa.testa.getWorldPosition(testa);
-      const a=px=>{C.position.copy(testa).add(new Vec(0,.3,1).normalize().multiplyScalar(.24*scala/px));C.lookAt(testa);C.updateMatrixWorld();D.vestiLeggeri([p],null,C,390,false);const l=K.maglia.geometry===K.geometriaCampo;D.svestiLeggeri();return l;};
+      const a=px=>{C.position.copy(testa).add(new Vec(0,.3,1).normalize().multiplyScalar(.24*scala/px));C.lookAt(testa);C.updateMatrixWorld();D.vestiLeggeri([p],null,C,390,false);const l=leggero(K);D.svestiLeggeri();return l;};
       o.soglia={lontano:a(12),inMezzoDaLontano:a(22.5),vicino:a(40),inMezzoDaVicino:a(22.5),lontanoDiNuovo:a(12)};
+      // v2.97, il terzo livello: sotto 15 puntini lontano (ossa da sole, niente viso), da 17 in su leggero con pelle e viso, in mezzo resta com'era
+      const livello=px=>{C.position.copy(testa).add(new Vec(0,.3,1).normalize().multiplyScalar(.24*scala/px));C.lookAt(testa);C.updateMatrixWorld();D.vestiLeggeri([p],null,C,390,false);
+        const g=K.maglia.geometry,nome=(g===K.geometriaLontana?'lontano':g===K.geometriaCampo?'leggero':'pieno')+(K.u.pelleSemplice.value?'+ossa':'');D.svestiLeggeri();return nome;};
+      o.livelli=[livello(12),livello(16),livello(19),livello(16),livello(12)];
       D.vestiLeggeri(campo(),null,H.camera,390,true);o.tuttoPieno=leggeriOra();D.svestiLeggeri();o.dopoSvesti=leggeriOra();
       o.limiti=D.DETTAGLIO_CAMPO;o.campo=campo().length;o.stato=G.state;
-      o.forme={completa:K.geometriaCompleta.morphAttributes.position?.length||0,leggera:K.geometriaCampo.morphAttributes.position?.length||0};
+      o.forme={completa:K.geometriaCompleta.morphAttributes.position?.length||0,leggera:K.geometriaCampo.morphAttributes.position?.length||0,lontana:K.geometriaLontana.morphAttributes.position?.length||0,
+        stessiPunti:K.geometriaLontana.attributes.position===K.geometriaCampo.attributes.position&&K.geometriaLontana.index===K.geometriaCampo.index};
       return o;
     },{QUADRO_FOTO});
     await page.close();
@@ -216,13 +223,14 @@ try{
     if(!(r.esultanza.quadri>20&&r.replay.quadri>60))errori.push(`esultanza e replay non visti (${r.esultanza.quadri} e ${r.replay.quadri} immagini): la prova non ha controllato la definizione alta`);
     if(r.esultanza.leggeri||r.replay.leggeri)errori.push(`modello leggero nell'esultanza (${r.esultanza.leggeri}) o nel replay (${r.replay.leggeri}): lì la definizione deve restare alta`);
     if(r.rimastiAddosso)errori.push(`in ${r.rimastiAddosso} immagini il modello leggero è rimasto addosso dopo il disegno: il resto del gioco deve trovare quello completo`);
-    // 8. chi è leggero salta la pelle attaccata alle ossa e le forme del viso, solo nel disegno
-    if(r.diretta.pelleDiversa)errori.push(`in ${r.diretta.pelleDiversa} immagini i giocatori leggeri non sono tutti e soli quelli portati dalle ossa da sole`);
+    // 8. chi è lontano salta la pelle attaccata alle ossa e le forme del viso, solo nel disegno
+    if(r.diretta.pelleDiversa)errori.push(`in ${r.diretta.pelleDiversa} immagini della vista TV i giocatori leggeri non sono tutti lontani, portati dalle ossa da sole e senza le forme del viso`);
     if(r.esultanza.semplici||r.replay.semplici)errori.push(`pelle spenta nell'esultanza (${r.esultanza.semplici}) o nel replay (${r.replay.semplici}): lì le correzioni devono restare`);
     if(r.pelleRimasta)errori.push(`in ${r.pelleRimasta} immagini la pelle è rimasta spenta dopo il disegno`);
-    if(!(r.forme.completa>0&&r.forme.leggera===0))errori.push(`forme del viso: ${r.forme.completa} nel modello completo (devono esserci), ${r.forme.leggera} in quello leggero (non devono esserci)`);
+    if(!(r.forme.completa>0&&r.forme.leggera===r.forme.completa&&r.forme.lontana===0&&r.forme.stessiPunti))errori.push(`forme del viso: ${r.forme.completa} nel modello completo, ${r.forme.leggera} in quello leggero (le stesse), ${r.forme.lontana} in quello lontano (nessuna); stessi punti e stessa lista: ${r.forme.stessiPunti}`);
+    if(r.livelli.join(' ')!=='lontano+ossa lontano+ossa leggero leggero lontano+ossa')errori.push('il terzo livello non tiene (teste di 12, 16, 19, 16, 12 puntini): '+r.livelli.join(' '));
     if(f&&!(f.programmi.senzaForme>=1))errori.push('nel disegno non c’è il programma dei corpi senza le forme del viso e con l’interruttore della pelle');
-    note.push(`chi è leggero: pelle spenta e viso senza forme solo nel disegno (${r.forme.completa} forme nel modello completo, ${r.forme.leggera} in quello leggero)`);
+    note.push(`chi è lontano: pelle spenta e viso senza forme solo nel disegno (${r.forme.completa} forme nel modello completo e in quello leggero, ${r.forme.lontana} in quello lontano); teste di 12, 16, 19, 16, 12 puntini: ${r.livelli.join(', ')}`);
     const s=r.soglia;
     if(!(s.lontano&&s.inMezzoDaLontano&&!s.vicino&&!s.inMezzoDaVicino&&s.lontanoDiNuovo))errori.push('la soglia non tiene: '+JSON.stringify(s));
     if(r.tuttoPieno||r.dopoSvesti)errori.push(`con la definizione alta chiesta ${r.tuttoPieno} giocatori restano leggeri; dopo il disegno ${r.dopoSvesti}`);
@@ -232,7 +240,7 @@ try{
     const q=await p2.evaluate(async({quadro})=>{
       const H=window.__pallanuoto,St=await import('/src/stato.js'),S=await import('/src/grafica/scena.js'),A=await import('/src/grafica/sottacqua.js'),G=St.game;
       const vero=H.renderer.render.bind(H.renderer),campo=()=>H.allPlayers.filter(p=>p.mesh?.corpo?.maglia&&!p.mesh.riserva);
-      let massimo=0;H.renderer.render=()=>{massimo=Math.max(massimo,campo().filter(p=>p.mesh.corpo.maglia.geometry===p.mesh.corpo.geometriaCampo).length);};
+      let massimo=0;H.renderer.render=()=>{massimo=Math.max(massimo,campo().filter(p=>p.mesh.corpo.maglia.geometry!==p.mesh.corpo.geometriaCompleta).length);};
       H.replay.forzaRegistrazione=true;
       H.scegliSquadre('ITA','HUN');H.imposta('len','480');H.imposta('visuale','tv');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
       for(let i=0;i<=quadro;i++)window.__passo();
@@ -256,7 +264,7 @@ try{
     { const {page:p3,guasti:g3}=await pagina('?senza=larga');
       const l=await p3.evaluate(async({quadro})=>{
         const H=window.__pallanuoto,St=await import('/src/stato.js'),G=St.game,campo=()=>H.allPlayers.filter(p=>p.mesh?.corpo?.maglia&&!p.mesh.riserva);
-        let leggeri=0,semplici=0;H.renderer.render=()=>{leggeri=Math.max(leggeri,campo().filter(p=>p.mesh.corpo.maglia.geometry===p.mesh.corpo.geometriaCampo).length);semplici=Math.max(semplici,campo().filter(p=>p.mesh.corpo.u.pelleSemplice.value===1).length);};
+        let leggeri=0,semplici=0;H.renderer.render=()=>{leggeri=Math.max(leggeri,campo().filter(p=>p.mesh.corpo.maglia.geometry===p.mesh.corpo.geometriaCampo).length);semplici=Math.max(semplici,campo().filter(p=>p.mesh.corpo.u.pelleSemplice.value===1||p.mesh.corpo.maglia.geometry===p.mesh.corpo.geometriaLontana).length);};
         H.scegliSquadre('ITA','HUN');H.imposta('len','480');H.imposta('visuale','tv');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
         for(let i=0;i<=quadro;i++)window.__passo();
         return {leggeri,semplici,forme:campo()[0].mesh.corpo.geometriaCampo.morphAttributes.position?.length||0,senza:{...H.misura.senza}};
@@ -264,7 +272,7 @@ try{
       await p3.close();
       if(g3.length)errori.push('errori nella pagina con ?senza=larga: '+g3.slice(0,3).join(' | '));
       if(!l.senza.larga)errori.push('?senza=larga non accende l’interruttore');
-      if(!(l.leggeri>0&&l.semplici===0&&l.forme>0))errori.push(`con ?senza=larga: ${l.leggeri} leggeri nel disegno (devono esserci), ${l.semplici} con la pelle spenta (nessuno), ${l.forme} forme del viso (devono esserci)`);
+      if(!(l.leggeri>0&&l.semplici===0&&l.forme>0))errori.push(`con ?senza=larga: ${l.leggeri} leggeri nel disegno (devono esserci), ${l.semplici} lontani o con la pelle spenta (nessuno), ${l.forme} forme del viso (devono esserci)`);
       else note.push(`con ?senza=larga ${l.leggeri} leggeri nel disegno, tutti con la pelle e le ${l.forme} forme del viso`); }
     if(q.acqua.x||q.acqua.z||q.acqua.w)errori.push('con ?senza=ombra l’acqua non è quella di prima: '+JSON.stringify(q.acqua));
     if(f){
