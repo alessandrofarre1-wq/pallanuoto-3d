@@ -28,7 +28,10 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
     numero già presente su `main`; si rinomina il rapporto con il primo numero libero e si cambia il titolo. Due PR unite con lo
     stesso numero senza che la CI lo veda non rompono niente: il gioco mostra quel numero una volta sola;
   - le PR aperte prima della v2.84 con la regola vecchia si uniscono come sono. I conflitti veri (due PR sulle stesse righe del
-    gioco) restano e vanno risolti unendo `main` nel ramo.
+    gioco) restano e vanno risolti unendo `main` nel ramo;
+  - due PR verdi ognuna per conto suo possono dare un `main` rosso (v2.92 e v2.93, la prova della misura: sito fermo finché non è
+    stata corretta, v2.95). Se `main` è andato avanti nel gioco o nella grafica dopo l'apertura di una PR, prima di dire ad Ale che è
+    pronta si unisce `main` nel ramo e si rifanno in locale le prove dei file toccati; dopo ogni unione si guardano i controlli di `main`.
 - Ogni PR deve avere `main` come base. Se dipende da un’altra PR, indicare nella descrizione il suo numero e l’ordine di integrazione.
 - **Prove (dalla v1.12, per ridurre i consumi)**: in locale solo `npm run lint` e le prove legate ai file modificati (un solo
   `npm run build`, poi ogni prova con `-- --no-build` dove esiste; quali prove guardano un file: i passi in `tests/prove.mjs` e
@@ -99,6 +102,8 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
 - **Partite simulate senza immagine**: `H.senzaCorpi` (niente scheletri) e, dalla v1.15, `H.senzaDisegno` (niente preparazione
   del disegno in `render.js`: dettaglio di palla e arbitro, limiti dei giocatori, pubblico) danno la stessa partita fotogramma per
   fotogramma (impronte di posizioni, palla, camera, `p.ballW` e giunture uguali), circa tre volte più veloce.
+- **Una prova che confronta due avvii** guarda tutta la sequenza, immagine per immagine, mai una sola immagine: un passo del disegno
+  che lavora solo quando serve in quell'immagine può non cambiare niente (v2.95, `tests/misura-v293.mjs`).
 - **Prove nel browser** (Playwright, Chromium senza scheda grafica): il `requestAnimationFrame` è finto, quindi ogni
   `waitForFunction` vuole `{timeout:60000,polling:100}`; con il tempo finto la cattura della pagina può bloccarsi: le foto si
   prendono dalla tela (`__ridisegna()` + `toDataURL`; dalla v2.96 `__ridisegna()` disegna come il gioco, con i giocatori piccoli nel modello
