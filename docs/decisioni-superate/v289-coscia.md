@@ -1,0 +1,5 @@
+# v2.89 — La coscia non si apre oltre il possibile
+
+- **«Il centroboa seduto nel duello è disegnato come lo si legge nei video, a gambe larghe»** (v1.98, `grafica/duello-video.js`). Sott'acqua le gambe si leggono male e la coscia veniva aperta di lato fino a 119° dal «dritta in giù» del bacino, più su dell'anca; una persona arriva a 65° (guida delle giunture, con il ginocchio raccolto come nella gambata a rana). Le gambe restano larghe, ma la coscia si ferma al massimo 15° oltre quel limite. Vale per ogni movimento, non solo per il duello.
+- **«Due giunture hanno il limite di una persona: la mano sull'avambraccio e lo stinco sull'anca»** (v2.86, `grafica/giunture-possibili.js`). Ora sono tre: anche la coscia sul bacino, con il limite secondo la direzione (davanti 125°, di lato 65°, dietro e verso l'altra gamba 30°). La spalla resta fuori (chi carica il tiro la gira davvero più della guida): si correggerà spostando il gomito.
+- Nessuna attesa di prova cambiata: `corpo-possibile` misura in più la coscia oltre il limite (con il passo e senza), il suo scatto a fotogramma e i piedi alzati anche dalla coscia.

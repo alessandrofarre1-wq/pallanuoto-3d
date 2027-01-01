@@ -3,7 +3,7 @@
 // ITA–HUN giocata dal computer: prima con i tre passi nuovi accesi, poi (stessa partita, più avanti) con i tre passi spenti, per vedere che il difetto
 // senza di loro torna e che quindi la prova lo sa vedere. Un fotogramma sì e uno no, per ogni giocatore in acqua:
 // - le giunture con la guida (src/grafica/giunture.js): quante pose hanno l'avambraccio o l'anca girati oltre il limite di una persona di più di 20 gradi
-//   (src/grafica/giunture-possibili.js);
+//   (src/grafica/giunture-possibili.js); dalla v2.89 anche la coscia aperta oltre il limite della sua direzione (il centroboa seduto nel duello);
 // - le braccia dentro il proprio corpo di più di 2 cm (src/grafica/mani-fuori.js);
 // - niente scatti: l'angolo disegnato della mano sull'avambraccio e dello stinco sull'anca da un fotogramma all'altro cambia al massimo di quanto cambia
 //   la posa più un passo piccolo (720 e 240 gradi al secondo); di quanto il polso è spostato per uscire dal corpo o per andare sulla palla cambia al
@@ -17,7 +17,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),opz=(
 // i limiti, con accanto quello che si misura oggi e, dove serve, quello che si misura con i passi spenti (stessa partita, i 40 s dopo)
 const LIMITI={
   avambraccio:0.9,      // % delle pose: oggi 0,59; con i passi spenti 4,06
-  anca:0.8,             // oggi 0,40; spenti 1,18
+  anca:0.8,             // oggi 0,16 (0,40 prima della v2.89: con la coscia al suo posto l'anca si misura e si ferma); spenti 1,18
   gravi:3,              // tutte le giunture insieme: oggi 2,08; spenti 5,62 (resta soprattutto la spalla di chi carica il tiro, che una persona allenata gira davvero così)
   dentro:0.45,          // oggi 0,18; spenti 1,02
   scattoMano:13.5,      // gradi in un fotogramma oltre la posa: oggi 13,2 (720 gradi al secondo)
@@ -31,7 +31,9 @@ const LIMITI={
   pallaFuori:1.5,       // % dei fotogrammi con la palla in mano: oggi 0,1; spenti 5,5
   pallaDorso:0.4,       // oggi 0,0; spenti 1,2
   pallaAcqua:1,         // oggi 0,4; spenti 1,2
-  senza:{avambraccio:2,dentro:0.6,palla:3.5},      // con i passi spenti: 4,06 · 1,02 · 6,7
+  coscia:0.08,          // v2.89, la coscia aperta oltre il limite della sua direzione di più di 20 gradi: oggi 0,02; spenti 0,20
+  scattoCoscia:4.6,     // gradi in un fotogramma oltre la posa: oggi 4,4 (240 gradi al secondo)
+  senza:{avambraccio:2,dentro:0.6,palla:3.5,coscia:0.12},      // con i passi spenti: 4,06 · 1,02 · 6,7 · 0,20
 };
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -46,10 +48,10 @@ try{
     const {misuraGiunture,fuoriGiunture,leggiCorpo}=await import('/src/grafica/giunture.js'),GP=await import('/src/grafica/giunture-possibili.js'),MF=await import('/src/grafica/mani-fuori.js'),PP=await import('/src/grafica/palla-nel-palmo.js');
     const G=H.game;H.renderer.render=()=>{};
     H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
-    const nuovo=()=>({pose:0,gravi:0,avambraccio:0,anca:0,dentro:0,piu:{mano:0,gamba:0,polso:0,palmo:0},girate:0,usciti:0,piediSu:0,piediFuori:0,alza:0,
+    const nuovo=()=>({pose:0,gravi:0,avambraccio:0,anca:0,coscia:0,dentro:0,piu:{mano:0,gamba:0,coscia:0,polso:0,palmo:0},girate:0,usciti:0,piediSu:0,piediFuori:0,alza:0,
       palla:{tenuta:0,palmo:0,arrivo:0,battuta:0,galla:0,acquaDorso:0,dorso:0,lato:0,staccata:0}});
     const fasi=[nuovo(),nuovo()],d=[0,0],m=new THREE.Vector3(),n=new THREE.Vector3(),q=new THREE.Quaternion(),b=new THREE.Vector3(),prima=new Map();
-    const OSSA=['manoD','manoS','gambaD','gambaS'],giro=x=>x-360*Math.round(x/360);
+    const OSSA=['manoD','manoS','gambaD','gambaS','cosciaD','cosciaS'],giro=x=>x-360*Math.round(x/360);
     for(let i=0;i<60*(sec+spenti);i++){
       const fase=i<60*sec?0:1,T=fasi[fase];
       if(i===60*sec){GP.FERME.si=MF.DENTRO.lascia=PP.SPENTA.si=true;prima.clear();}
@@ -60,7 +62,7 @@ try{
       for(const p of H.allPlayers){
         const C=p.mesh.corpo;if(!C||p.excluded||p.fuori||!p.mesh.g.visible){prima.delete(p);continue;}
         const ora={},era=prima.get(p);
-        for(const o of OSSA){const u=C.ossa[o].userData,k=o.startsWith('mano')?'mano':'gamba',e=era?.[o];ora[o]={u:u.gira,g:u.gradi,f:u.fuori?.clone(),h:u.palmo?.clone()};
+        for(const o of OSSA){const u=C.ossa[o].userData,k=o.startsWith('mano')?'mano':o.startsWith('coscia')?'coscia':'gamba',e=era?.[o];ora[o]={u:u.gira,g:u.gradi,f:u.fuori?.clone(),h:u.palmo?.clone()};
           if(u.corretto>0)T.girate++;
           if(e&&e.u!==undefined&&u.gira!==undefined)T.piu[k]=Math.max(T.piu[k],Math.abs(giro(u.gira-e.u))-Math.abs(giro(u.gradi-e.g)));
           if(k==='mano'&&u.fuori){if(u.fuori.lengthSq()>1e-8)T.usciti++;if(e?.f)T.piu.polso=Math.max(T.piu.polso,100*u.fuori.distanceTo(e.f));}
@@ -72,10 +74,10 @@ try{
         const C=p.mesh.corpo;if(!C||p.excluded||p.fuori||!p.mesh.g.visible)continue;
         p.mesh.g.updateWorldMatrix(true,true);T.pose++;
         const F=fuoriGiunture(misuraGiunture(leggiCorpo(C))).filter(f=>f.oltre>20);
-        if(F.length)T.gravi++;if(F.some(f=>/^avambraccio/.test(f.quale)))T.avambraccio++;if(F.some(f=>/^ancaGira/.test(f.quale)))T.anca++;
+        if(F.length)T.gravi++;if(F.some(f=>/^avambraccio/.test(f.quale)))T.avambraccio++;if(F.some(f=>/^ancaGira/.test(f.quale)))T.anca++;if(F.some(f=>/^anca(Apre|Avanti|Indietro|Chiude)/.test(f.quale)))T.coscia++;
         MF.maniDentro(p.mesh,d);if(Math.max(d[0],d[1])>.02)T.dentro++;
-        // un limite non porta un piede fuori dall'acqua: lo stinco girato dal limite che alza il piede (`alza`, metri) fin quasi al pelo dell'acqua
-        for(const l of ['D','S']){const su=C.ossa['gamba'+l].userData.alza||0,y=m.setFromMatrixPosition(C.ossa['piede'+l].matrixWorld).y;T.alza=Math.max(T.alza,su);if(su>.02&&y>-.05)T.piediSu++;if(su>.02&&y>0)T.piediFuori++;}
+        // un limite non porta un piede fuori dall'acqua: lo stinco o la coscia girati dal limite che alzano il piede (`alza`, metri) fin quasi al pelo dell'acqua
+        for(const l of ['D','S']){const su=(C.ossa['gamba'+l].userData.alza||0)+(C.ossa['coscia'+l].userData.alza||0),y=m.setFromMatrixPosition(C.ossa['piede'+l].matrixWorld).y;T.alza=Math.max(T.alza,su);if(su>.02&&y>-.05)T.piediSu++;if(su>.02&&y>0)T.piediFuori++;}
       }
       // la palla in mano: quella davvero disegnata (dopo l'arrivo alla mano e l'autobattuta di render.js) e il palmo della mano più vicina, in raggi di palla
       const BL=St.ball,p=BL.state==='held'?BL.holder:null;if(!p||!p.ballVistaW||!p.mesh?.corpo||!p.mesh.g.visible)continue;
@@ -106,6 +108,8 @@ entro(pc(con.gravi,con.pose),LIMITI.gravi,'pose con una giuntura qualsiasi oltre
 entro(pc(con.dentro,con.pose),LIMITI.dentro,'pose con un braccio dentro il proprio corpo di più di 2 cm, %',2);
 entro(con.piu.mano,LIMITI.scattoMano,'in un fotogramma la mano gira sull’avambraccio più della posa di, gradi');
 entro(con.piu.gamba,LIMITI.scattoGamba,'in un fotogramma lo stinco gira sull’anca più della posa di, gradi');
+entro(pc(con.coscia,con.pose),LIMITI.coscia,'pose con la coscia oltre il limite della sua direzione di più di 20 gradi, %',2);
+entro(con.piu.coscia,LIMITI.scattoCoscia,'in un fotogramma la coscia si sposta più della posa di, gradi');
 entro(con.piu.polso,LIMITI.scattoPolso,'in un fotogramma lo spostamento del polso che esce dal corpo cambia di, cm');
 entro(con.piu.palmo,LIMITI.scattoPalmo,'in un fotogramma lo spostamento del polso che va sulla palla cambia di, cm');
 almeno(con.girate,LIMITI.girate,'volte che un limite ha fermato una mano o uno stinco',0);
@@ -116,9 +120,10 @@ entro(pc(fuori(con.palla),con.palla.tenuta),LIMITI.pallaFuori,'palla tenuta in a
 entro(pc(con.palla.dorso,con.palla.tenuta),LIMITI.pallaDorso,'palla tenuta in aria dalla parte del dorso della mano, %');
 entro(pc(con.palla.acquaDorso,con.palla.tenuta),LIMITI.pallaAcqua,'palla sull’acqua toccata dal dorso della mano o da dentro, %');
 almeno(pc(senza.avambraccio,senza.pose),LIMITI.senza.avambraccio,'senza i passi, pose con l’avambraccio oltre il limite, %',2);
+almeno(pc(senza.coscia,senza.pose),LIMITI.senza.coscia,'senza i passi, pose con la coscia oltre il limite, %',2);
 almeno(pc(senza.dentro,senza.pose),LIMITI.senza.dentro,'senza i passi, pose con un braccio dentro il corpo, %',2);
 almeno(pc(fuori(senza.palla)+senza.palla.acquaDorso,senza.palla.tenuta),LIMITI.senza.palla,'senza i passi, palla fuori dal palmo o toccata dal dorso, %');
-const riga=T=>`giunture oltre il limite di più di 20°: ${dice(pc(T.gravi,T.pose),2)}% delle pose (avambraccio ${dice(pc(T.avambraccio,T.pose),2)}, anca ${dice(pc(T.anca,T.pose),2)}) · braccia dentro il corpo oltre 2 cm ${dice(pc(T.dentro,T.pose),2)}% · palla in aria fuori dal palmo ${dice(pc(fuori(T.palla),T.palla.tenuta))}% (dorso ${dice(pc(T.palla.dorso,T.palla.tenuta))}), sull’acqua toccata male ${dice(pc(T.palla.acquaDorso,T.palla.tenuta))}%, nel palmo ${dice(pc(T.palla.palmo,T.palla.tenuta))}%`;
-const testo=`${con.pose} pose e ${con.palla.tenuta} fotogrammi con la palla in mano in ${sec} s · ${riga(con)} · in un fotogramma, più della posa: mano ${dice(con.piu.mano)}°, stinco ${dice(con.piu.gamba)}°, polso fuori dal corpo ${dice(con.piu.polso)} cm, polso sulla palla ${dice(con.piu.palmo)} cm · limiti intervenuti ${con.girate} volte, polsi portati fuori ${con.usciti} · piedi portati da un limite a meno di 5 cm dal pelo dell’acqua ${con.piediSu}, fuori dall’acqua ${con.piediFuori} (al massimo alzati di ${dice(100*con.alza)} cm)\n   con i passi spenti (${senza.pose} pose, ${senza.palla.tenuta} con la palla, ${spenti} s): ${riga(senza)}`;
+const riga=T=>`giunture oltre il limite di più di 20°: ${dice(pc(T.gravi,T.pose),2)}% delle pose (avambraccio ${dice(pc(T.avambraccio,T.pose),2)}, anca ${dice(pc(T.anca,T.pose),2)}, coscia ${dice(pc(T.coscia,T.pose),2)}) · braccia dentro il corpo oltre 2 cm ${dice(pc(T.dentro,T.pose),2)}% · palla in aria fuori dal palmo ${dice(pc(fuori(T.palla),T.palla.tenuta))}% (dorso ${dice(pc(T.palla.dorso,T.palla.tenuta))}), sull’acqua toccata male ${dice(pc(T.palla.acquaDorso,T.palla.tenuta))}%, nel palmo ${dice(pc(T.palla.palmo,T.palla.tenuta))}%`;
+const testo=`${con.pose} pose e ${con.palla.tenuta} fotogrammi con la palla in mano in ${sec} s · ${riga(con)} · in un fotogramma, più della posa: mano ${dice(con.piu.mano)}°, stinco ${dice(con.piu.gamba)}°, coscia ${dice(con.piu.coscia)}°, polso fuori dal corpo ${dice(con.piu.polso)} cm, polso sulla palla ${dice(con.piu.palmo)} cm · limiti intervenuti ${con.girate} volte, polsi portati fuori ${con.usciti} · piedi portati da un limite a meno di 5 cm dal pelo dell’acqua ${con.piediSu}, fuori dall’acqua ${con.piediFuori} (al massimo alzati di ${dice(100*con.alza)} cm)\n   con i passi spenti (${senza.pose} pose, ${senza.palla.tenuta} con la palla, ${spenti} s): ${riga(senza)}`;
 if(errori.length){console.error(testo+'\nERRORI:\n - '+errori.join('\n - '));process.exit(1);}
 console.log('OK corpo possibile in partita: '+testo);

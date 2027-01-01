@@ -610,6 +610,14 @@ giunture oltre il limite e le mani nel corpo»; «la palla che a volte sta sul d
 - **Giunture** (`grafica/giunture-possibili.js`, `GIUNTURE_POSSIBILI`): la mano gira sull'avambraccio al massimo 90° per parte e lo stinco sull'anca 70° (la guida dice
   90 e 50). Si gira solo l'osso in fondo (mano, stinco): gomito, ginocchio, polso e caviglia restano dove sono. A gomito o ginocchio quasi distesi il giro non si può
   leggere e non si corregge.
+- **Coscia** (v2.89, `GIUNTURE_POSSIBILI.coscia`, stesso file): quanto la coscia può allontanarsi dal «dritta in giù» del bacino dipende da dove va (tabella
+  `GIUNTURE.anca.verso` della guida: davanti 125°, di lato 65°, dietro e verso l'altra gamba 30°, in mezzo la via di mezzo). Fino al limite non si tocca niente; oltre,
+  la coscia torna verso il basso restando nella sua direzione e si avvicina a limite + 15° senza toccarlo (`tendaSu`); ginocchio e piede la seguono. La correzione
+  si ricorda sull'osso come le altre (240° al secondo) e si ferma prima di alzare ginocchio o piede sopra `pelo` (`cosciaSottoIlPelo`). Si fa prima del giro dello
+  stinco, che così si misura sulla coscia già a posto. Il difetto più grosso era il centroboa seduto nel duello (dai video, dove le gambe sott'acqua si leggono
+  male): coscia di lato fino a 119°. Numeri (ITA–HUN del computer, 120 s, 40687 pose, v2.88 → v2.89): pose con una giuntura oltre la guida di più di 20°: 661 →
+  512; coscia di lato: 74 → 5 (fino a 69° → 21° oltre); coscia dietro: 8 → 1; stinco sull'anca: 156 → 60; centroboa seduto 16,0% → 9,8% delle pose; chi marca la
+  palla 3,8% → 1,9%. `FERME.coscia` serve solo alle prove e alle foto.
 - **Mani fuori** (`grafica/mani-fuori.js`, `MANI_FUORI`): il corpo è fatto di pezzi pieni (busto, testa, spalla, omeri, cosce); se avambraccio, polso o dita di un braccio
   ci entrano di più di 1,2 cm, il polso esce dalla parte più vicina e il gomito lo segue (`portaPolso`), con la mano girata com'era.
 - **Palla nel palmo** (`grafica/palla-nel-palmo.js`, `PALLA_NEL_PALMO`): con la palla tenuta in aria il palmo va sulla palla; se il braccio non ci arriva è la palla che
@@ -632,7 +640,7 @@ giunture oltre il limite e le mani nel corpo»; «la palla che a volte sta sul d
   0,8 → 0,8); braccia dentro il proprio corpo oltre 2 cm: 0,94% → 0,21%; palla in aria fuori dal palmo: 6,0% → 1,9% dei fotogrammi con la palla in mano (dorso 1,2 →
   0,1); sull'acqua toccata dal dorso o attraversata: 8,5% → 2,9%; salti forti dei gomiti 0,5 → 0,8 per giocatore al minuto (limite di `fluido` 1,5).
 - Resta da fare nel movimento (tecnica): la bracciata con il braccio disteso (fatta nella v2.87, qui sotto); il gomito del braccio che passa la palla partendo a nuoto (fatto nella v2.88, più sotto; avambraccio girato fino a 175°: la mano è
-  giusta, è il gomito a essere dalla parte sbagliata); caviglia (7,9% delle pose oltre la guida, quasi mai gravi) e anca aperta nel duello al centro; il film prepartita.
+  giusta, è il gomito a essere dalla parte sbagliata); caviglia (7,9% delle pose oltre la guida, quasi mai gravi) e anca aperta nel duello al centro (fatta nella v2.89: la coscia, qui sopra); la spalla girata oltre il limite, da correggere spostando il gomito (224 pose gravi su 512 nella v2.89); il film prepartita.
 - Prova: `npm run corpo-possibile` (60 s con i passi e 40 s senza: giunture, braccia dentro, palla e palmo, scatti, piedi sott'acqua; a passi spenti il difetto deve tornare). Sonde:
   `npm run sonda-giunture`, `npm run sonda-mani-dentro`, `npm run sonda-palla-mano`.
 
