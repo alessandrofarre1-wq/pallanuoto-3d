@@ -12,7 +12,7 @@
 
 ## v2.81 — Resa del film di apertura
 
-- La v2.54 presentava l’azione con una resa fotografica. Ale ha chiesto di avvicinare il film a ciò che si vede nella partita. La v2.81 ricolora i fotogrammi approvati rispettando lo storyboard e la colonna sonora.
+- La v2.54 presentava l’azione con una resa fotografica. Ale ha scelto il secondo stile cartoon e ha approvato lo storyboard, la musica e il titolo. Le scene animate con fal.ai e le riprese cartoon già approvate sono montate sullo stesso tempo.
 
 ## v2.80 — Continuità tra le chiamate dei passaggi
 

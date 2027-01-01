@@ -164,4 +164,4 @@ In prepartita e in gara i tifosi indossano i colori sportivi della nazionale o i
 
 ## Film di apertura
 
-Il film usa le luci e i colori caratteristici della partita. Le revisioni estetiche partono dal master dello storyboard approvato. Le due copie a 720p per desktop e telefono hanno la stessa azione, il titolo e la traccia audio. [Rapporto v2.81](../versioni/v281-film-cartoon.md).
+Il film di apertura usa il secondo stile cartoon scelto da Ale. Le due copie a 720p per desktop e telefono hanno la stessa azione, il titolo e la traccia audio. [Rapporto v2.81](../versioni/v281-film-cartoon.md).
