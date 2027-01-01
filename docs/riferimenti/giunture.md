@@ -53,6 +53,11 @@ cambia lì.
   giuntura fuori, quali e di quanto. Con `--di=<movimento> --foto=<prefisso>` fotografa le pose segnate da tre lati.
 - Un movimento nuovo deve passare la guida nella sua prova (per il salto del marcatore: `npm run duello-video`).
 - La guida dice dove guardare, **l'occhio decide**: una posa segnata si fotografa e si guarda prima di correggerla.
+- Dalla v2.85 l'ultimo passo sul modello (`grafica/ossa-vere.js`) non lascia girare su sé stesse le ossa di braccia e gambe più di quanto può una persona, senza
+  spostare nessuna giuntura (`npm run ossa-vere`, `npm run ossa-partita`). Le giunture di questa guida non le rimette nei limiti lui.
+- Dalla v2.86 tre passi prima di lui fermano avambraccio e anca al limite (`grafica/giunture-possibili.js`), portano mani e avambracci fuori dal proprio corpo
+  (`grafica/mani-fuori.js`) e tengono il palmo sulla palla (`grafica/palla-nel-palmo.js`), senza scatti (`npm run corpo-possibile`). Spalla, caviglia, anca aperta e
+  schiena restano da correggere nel movimento che le produce.
 
 ## Cosa trova oggi nel gioco
 

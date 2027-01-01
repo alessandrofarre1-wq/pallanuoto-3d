@@ -2,7 +2,7 @@ import { BufferGeometry, SkinnedMesh, Vector4 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { caricaAtletaPanchina, vestibilitaAccappatoio } from './divise-panchina.js';
 import { geometriaAltaDefinizione } from './corpo-hd.js';
-import { raccordaShaderGomito } from './gomito-atleta.js';
+import { pelleShader } from './pelle-atleta.js';
 import { formaAtletaGLSL, spalleSottoVeste } from './forma-atleta.js';
 import { atlanteCostumi } from './costumi.js';
 
@@ -67,7 +67,8 @@ function materialeSquadra(p, modello) {
         transformed+=manica*vec3(-.02*sign(position.x),.24*(vec2(1.385,-.056)-position.yz));`)
       .replace('#include <uv_vertex>',
       '#include <uv_vertex>\nvToppa=(uv1-vec2(.105,1.31))/vec2(.105,.068)+.5; vToppaValida=step(1.0,uv1.y);\n float lato=abs(position.x); vGiroManica=smoothstep(.13,.21,lato)*(1.-smoothstep(.42,.52,lato))*smoothstep(1.15,1.32,position.y);');
-    shader.vertexShader = raccordaShaderGomito(shader.vertexShader);
+    // v2.85: la stoffa segue le ossa come la pelle che copre (pelle-atleta.js), altrimenti il braccio uscirebbe dalla manica
+    shader.vertexShader = pelleShader(shader.vertexShader, rig.corpo.pelle);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>',
       '#include <common>\nuniform sampler2D bandieraPregara; uniform vec4 stemmaPregara; varying vec2 vToppa; varying float vToppaValida; varying float vGiroManica;')
       .replace('#include <map_fragment>', `#include <map_fragment>

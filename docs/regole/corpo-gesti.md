@@ -62,7 +62,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   della spalla (solo disegno, dentro i tempi del gesto). v1.09 (`PESCA`, `DAVANTI_VISTA`): la palla lascia l'acqua da quando la mano
   arriva sopra fino alla fine della pesca, la pesca parte da dove la palla è disegnata, il passaggio della palla dalla testa alla
   mano (e ritorno, gesto interrotto) dura 0,15 s e conta solo la pesca disegnata nel fotogramma (quella di un gesto interrotto non
-  tiene la palla nella mano). Prova `npm run naturalezza`.
+  tiene la palla nella mano). Prova `npm run naturalezza`. v2.87: la palla sta davanti al petto disegnato, sale a ora fissa e la mano la raggiunge da sopra senza strappi
+  (`PESCA_PETTO`, sezione «Bracciata a stile libero e palla presa nuotando»).
 - Busto protetto → gesto v1.09 (`residuoProtezioneVista`, `PROTEZIONE_TIRO`, solo disegno): la rotazione della palla protetta
   davvero disegnata si scioglie fino al rilascio (fine della carica più un quarto della frusta; mezzo secondo nella carica di TIRO
   tenuto), per tutto il gesto; nel tiro Plask diretto le spalle vanno dalla posa protetta alla registrata entro il rilascio (intero
@@ -275,7 +276,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
     3,7 cm di media da un fotogramma all’altro (parata alta), ora al massimo 0,5;
   - fra due fotogrammi del video (`campiona` in `grafica/clip-video.js`) la posa segue una curva che passa per gli stessi fotogrammi (Catmull-Rom sui quattro vicini),
     non più una linea retta: ai fotogrammi interi è identica;
-  - gomito in nuotata (`GOMITO_NUOTO` in `grafica/pose.js`): dietro, dove il braccio è piegato, comincia a salire mentre la mano finisce di spingere (prima 20 cm in
+  - gomito in nuotata (`GOMITO_NUOTO` in `grafica/pose.js`; dalla v2.87 dove sta il gomito lo dice la bracciata `CRAWL`, e di `GOMITO_NUOTO` resta `segue`): dietro, dove il braccio è piegato, comincia a salire mentre la mano finisce di spingere (prima 20 cm in
     tre fotogrammi all’uscita dall’acqua); a metà recupero, dove la mano passa a due palmi dalla spalla, gira attorno alla linea spalla-mano con un piccolo ritardo
     (`segue`), senza lo scattino di 5 cm che faceva a ogni bracciata;
   - gomito nei raccordi (`gomitoGraduale`): quando una posa del disegno entra per gradi il gomito gira attorno alla linea spalla-mano quanto la mano si sposta, passando
@@ -600,6 +601,149 @@ pose, i movimenti dei video, la molla degli arti e le esultanze. Vale per tutti,
 - Presa alta (`palla-video.js`): le braccia salgono insieme al corpo invece di aspettare che sia dritto, e il movimento parte dalle braccia che si vedevano; prima la mano
   arrivava alla palla a 25 m/s. Una palla al limite fra presa alta e raccolta non fa più smettere e ricominciare il movimento (margine 25 cm).
 - Misura: `npm run sonda-fluido` guarda i punti nella vasca (prima rispetto al giocatore, e uno spostamento di tutta la figura non si vedeva); soglie in `npm run fluido`.
+
+## Corpo possibile: giunture, mani fuori dal corpo, palla nel palmo (v2.86)
+Ale, 31/12: «Prima sistema le ossa e le giunture, in modo che qualsiasi movimento sia eseguito naturalmente. Poi pensiamo alla tecnica»; «Devi sistemare anche questo: le
+giunture oltre il limite e le mani nel corpo»; «la palla che a volte sta sul dorso della mano anziché sotto il palmo». Tre passi alla fine del disegno (`updateRig` in
+`grafica/pose.js`), per tutti i movimenti, in partita e nei replay. Solo disegno: `p.J` e `p.ballW` non cambiano.
+- **Ordine**: corpo liscio (v2.36) → `giunturePossibili` → `maniFuori` → palla disegnata dal palmo → `manoSullaPalla` → `ordinaOssa` (v2.85, sempre l'ultimo).
+- **Giunture** (`grafica/giunture-possibili.js`, `GIUNTURE_POSSIBILI`): la mano gira sull'avambraccio al massimo 90° per parte e lo stinco sull'anca 70° (la guida dice
+  90 e 50). Si gira solo l'osso in fondo (mano, stinco): gomito, ginocchio, polso e caviglia restano dove sono. A gomito o ginocchio quasi distesi il giro non si può
+  leggere e non si corregge.
+- **Coscia** (v2.89, `GIUNTURE_POSSIBILI.coscia`, stesso file): quanto la coscia può allontanarsi dal «dritta in giù» del bacino dipende da dove va (tabella
+  `GIUNTURE.anca.verso` della guida: davanti 125°, di lato 65°, dietro e verso l'altra gamba 30°, in mezzo la via di mezzo). Fino al limite non si tocca niente; oltre,
+  la coscia torna verso il basso restando nella sua direzione e si avvicina a limite + 15° senza toccarlo (`tendaSu`); ginocchio e piede la seguono. La correzione
+  si ricorda sull'osso come le altre (240° al secondo) e si ferma prima di alzare ginocchio o piede sopra `pelo` (`cosciaSottoIlPelo`). Si fa prima del giro dello
+  stinco, che così si misura sulla coscia già a posto. Il difetto più grosso era il centroboa seduto nel duello (dai video, dove le gambe sott'acqua si leggono
+  male): coscia di lato fino a 119°. Numeri (ITA–HUN del computer, 120 s, 40687 pose, v2.88 → v2.89): pose con una giuntura oltre la guida di più di 20°: 661 →
+  512; coscia di lato: 74 → 5 (fino a 69° → 21° oltre); coscia dietro: 8 → 1; stinco sull'anca: 156 → 60; centroboa seduto 16,0% → 9,8% delle pose; chi marca la
+  palla 3,8% → 1,9%. `FERME.coscia` serve solo alle prove e alle foto.
+- **Spalla** (v2.90, `GIUNTURE_POSSIBILI.spalla`, stesso file): il braccio gira su se stesso fino al limite della guida (`GIUNTURE.spalla.gira`, 100°), misurato come
+  nella guida (gomito piegato fra 30 e 165°, braccio sotto i 110° dal basso; da 110 a 125 la correzione esce). Oltre il limite non si gira la mano: il gomito gira
+  attorno alla linea spalla-polso e il braccio intero lo segue (spalla e polso restano dove sono, gomito, avambraccio e polso non cambiano angolo). Il posto del gomito
+  si cerca a passi di 4° fino a 120 per parte: il primo dove la spalla torna entro limite + 15° (`tendaSu`) senza mandare il braccio più dietro le spalle o più
+  attraverso il petto di com'era. Sceglie la parte più vicina e poi ci resta (`gomitoLato`). Senza scatti: la correzione cambia al massimo di 240° al secondo, più
+  quanto la posa stessa gira la spalla in quel fotogramma (fino a 450° al secondo, `gomitoSegue`: senza tetto i salti forti dei gomiti salivano a 1,6 al minuto).
+  Non per il braccio che tiene la palla (chi carica il tiro gira la spalla più della guida). Numeri (120 s, 40687 pose, v2.89 → v2.90): pose con una giuntura oltre la
+  guida di più di 20°: 512 → 404; spalla 224 → 111 (circa 50 del braccio con la palla); chi nuota 77 → 28, centroboa seduto 28 → 3, marcatore di fianco 25 → 14.
+  `FERME.spalla` serve solo alle prove e alle foto.
+- **Mani fuori** (`grafica/mani-fuori.js`, `MANI_FUORI`): il corpo è fatto di pezzi pieni (busto, testa, spalla, omeri, cosce); se avambraccio, polso o dita di un braccio
+  ci entrano di più di 1,2 cm, il polso esce dalla parte più vicina e il gomito lo segue (`portaPolso`), con la mano girata com'era.
+- **Palla nel palmo** (`grafica/palla-nel-palmo.js`, `PALLA_NEL_PALMO`): con la palla tenuta in aria il palmo va sulla palla; se il braccio non ci arriva è la palla che
+  resta nel palmo, ma andando verso il palmo non si avvicina alla faccia più di com'era (`viso`, 36 cm dal centro della testa). Sull'acqua la mano è libera, ma dove la posa la porta a toccare la palla la tocca con il palmo, da sopra o da dietro: mai con il dorso, mai attraverso.
+- **Quello che non si tocca**: la mano che tiene la palla non viene girata né spostata fuori dal corpo, e il suo gomito non viene spostato (sta come nei video e come l'ha corretta Ale: sotto la palla,
+  dita indietro); la spalla del braccio con la palla (chi carica il tiro la gira davvero oltre la guida; le altre dalla v2.90 sì); le esultanze registrate (restano come nel filmato, `tiro-registrato`); la palla mentre un
+  gesto la raccoglie dall'acqua, con due mani, nella chiusura del portiere e nel rigore.
+- **Niente scatti** (regola di Ale): il limite non è uno spigolo: la giuntura comincia a frenare 15° prima (`morbido`) e si avvicina al limite senza fermarsi di colpo.
+  Ogni passo ricorda sull'osso quanto ha corretto (la correzione, non l'angolo: dove il limite non conta torna a zero qualunque cosa faccia la posa), e la correzione ha
+  una velocità sua che parte da ferma, cresce e frena prima di arrivare (`segue`, `versoPiano`): al massimo la mano 720° al secondo e lo stinco 240°, il polso 2 m al
+  secondo fuori dal corpo e 0,9 verso la palla; gratis solo quanto serve per tenere fermo il disegno mentre la posa va oltre il limite. Tra due angoli possibili si
+  passa dal mezzo, mai dall'esatto contrario. Un limite senza memoria, quando la posa passa dall'esatto contrario, girava la mano di mezzo giro in un fotogramma; un
+  limite a spigolo fermava in un fotogramma lo stinco di chi scivola all'indietro; ricordando l'angolo, lo stinco del centroboa seduto restava dall'altra parte per
+  quasi un secondo.
+- **Gambe sott'acqua** (regola di Ale): girando lo stinco il piede fa un arco attorno alla coscia; la correzione dell'anca si ferma dove l'arco porterebbe il piede a
+  meno di 15 cm dal pelo dell'acqua (`pelo`), o più su di dov'è se è già più su (`sottoIlPelo`).
+- **Correzione dichiarata**: ogni limite scrive sull'osso di quanti gradi lo ha girato (`correzione()`); le prove «il corpo è quello del video» tolgono quei gradi dal
+  confronto e vogliono che siano pochi (`palla-video`: meno di 25; `docs/decisioni-superate/v286-corpo-possibile.md`).
+- Numeri (ITA–HUN del computer, 120 s, v2.85 → v2.86): giunture oltre il limite di più di 20°: 6,5% → 2,1% delle pose (avambraccio 5,6 → 0,6; anca 1,3 → 0,4; spalla
+  0,8 → 0,8); braccia dentro il proprio corpo oltre 2 cm: 0,94% → 0,21%; palla in aria fuori dal palmo: 6,0% → 1,9% dei fotogrammi con la palla in mano (dorso 1,2 →
+  0,1); sull'acqua toccata dal dorso o attraversata: 8,5% → 2,9%; salti forti dei gomiti 0,5 → 0,8 per giocatore al minuto (limite di `fluido` 1,5).
+- Resta da fare nel movimento (tecnica): la bracciata con il braccio disteso (fatta nella v2.87, qui sotto); il gomito del braccio che passa la palla partendo a nuoto (fatto nella v2.88, più sotto; avambraccio girato fino a 175°: la mano è
+  giusta, è il gomito a essere dalla parte sbagliata); caviglia (7,9% delle pose oltre la guida, quasi mai gravi) e anca aperta nel duello al centro (fatta nella v2.89: la coscia, qui sopra); la spalla girata oltre il limite (fatta nella v2.90 per le braccia senza palla; resta il braccio che tiene la palla, 36 pose gravi: è tecnica, da guardare con Ale); il film prepartita.
+- Prova: `npm run corpo-possibile` (60 s con i passi e 40 s senza: giunture, braccia dentro, palla e palmo, scatti, piedi sott'acqua; a passi spenti il difetto deve tornare). Sonde:
+  `npm run sonda-giunture`, `npm run sonda-mani-dentro`, `npm run sonda-palla-mano`.
+
+## Bracciata a stile libero e palla presa nuotando (v2.87)
+Ale, 31/12: «uno che nuota a stile libero la mano la distende. Mica nuota così»; «La mano entra dentro la spalla»; sul passaggio di chi nuota con la palla: «o la prende
+con la sinistra e poi la passa alla destra, oppure ruota il corpo verso la palla»; «La mano va sopra la palla e non sotto». Solo disegno: `p.phase`, `p.J` e `p.ballW` sono del gioco.
+- **Bracciata** (`CRAWL` e `crawl()` in `grafica/bracciata-vista.js`, [riferimento](../riferimenti/bracciata.md)): la strada della mano è scritta punto per punto lungo il
+  giro, dal video di Ale di chi nuota a testa alta. La mano entra davanti alla spalla, il braccio si distende sott'acqua e aspetta; prende l'acqua con il gomito più alto
+  della mano; passa sotto il petto a gomito piegato; spinge fino al fianco ed esce; il gomito sale per primo e la mano torna avanti bassa. Con la palla e dalla parte
+  interna di una curva la bracciata si accorcia attorno a `centro`; quella esterna non si allunga più oltre il braccio.
+- **Molla delle braccia di chi nuota** (`ARTI_LISCI.nuoto` 70 in `grafica/arti-lisci.js`): a ritmo pieno il ritardo della molla da 24 accorciava la bracciata; le altre
+  braccia libere restano a 24. Il gomito segue quello della bracciata (`GOMITO_NUOTO.segue`).
+- **Chi sta per ricevere** (`MANO_ATTORNO`): anche la sua mano gira attorno alla spalla passando di fuori; i tempi restano quelli del volo.
+- **Palla presa nuotando** (`PESCA_PETTO` in `grafica/pose.js`; vale per ogni gesto che parte nuotando con la palla sull'acqua davanti alla testa, non per la palla
+  ricevuta bassa, la girata e la palla già in mano sopra l'acqua): la palla resta davanti al petto disegnato com'era nel fotogramma prima del gesto e gira solo quanto
+  gira il petto (`versoPetto`: la linea delle spalle vista da sopra). La palla fa la sua strada a ora fissa: in acqua fino a `alza` (0,44 della pesca: più tardi
+  dovrebbe salire a più di 20 cm a fotogramma), poi su fino al posto che la posa le dà accanto alla spalla che tira, passando di fuori (prima di lato e poi indietro,
+  così non passa dalla testa). All'ultimo passo, sulle ossa già mosse, il polso della mano che tira insegue il posto della palla con una molla smorzata (`molla`,
+  `spinta`, `passo`), contando la strada come giro attorno alla spalla: dal fianco gira di fuori come nel recupero della bracciata e, finché gira, sta più alto
+  (`arco`), così scende sulla palla da sopra, palmo in giù e dita in avanti. Parte dal braccio disegnato nel fotogramma prima, con la sua velocità. Il lato del gomito
+  si porta da un fotogramma all'altro e tende in su e di fuori (`polo`, `gira`). La palla disegnata passa dalla sua strada al palmo quando la mano l'ha raggiunta
+  (`presa`, `presaSotto`, `passa`); mentre sale il palmo gira in dentro. Solo a fine pesca il braccio torna quello della posa, osso per osso (`braccioConPolo`). Il
+  verso della mano si decide lì e non si lascia al braccio che gira. `PESCA_PETTO.spenta` serve solo alla prova.
+- Numeri (ITA–HUN del computer, 120 s, v2.86 → v2.87). Bracciata: gomito piegato a braccio disteso 42,9° → 20,9°; mano già sott'acqua quando è distesa 51,7% → 98,9%;
+  strada della mano da davanti al fianco 0,80 → 0,88 m; a metà trazione 0,29 → 0,42 m sotto la spalla; pose di chi riceve con il polso a meno di 20 cm dalla propria
+  spalla 5 → 0 su 2030. Palla presa nuotando (27 volte): dalla parte opposta al braccio che la prende fino a 70° → 22° dal davanti del petto; gli scivola davanti fino a
+  0,15 → 0,02 m a fotogramma; fra testa e palla almeno 0,04 → 0,20 m; fra polso e altra spalla almeno 0,08 → 0,30 m; con la mano sulla palla in acqua il polso sta
+  almeno 0,09 m sopra il suo centro (prima le passava sotto); la mano è sulla palla prima che salga 14 volte su 27, nelle altre la raggiunge mentre sale (fuori
+  dall'acqua il polso non è mai a più di 0,26 m dal centro della palla; in mano 0,14). Salti forti al minuto per giocatore (`strumenti/sonda-fluido.mjs`): gomiti
+  1,2 → 1,1, mani 0,2 → 0,3. Palla disegnata (`npm run naturalezza`): al massimo 18,0 → 17,4 cm a fotogramma nel tiro e 25,6 → 19,8 nel passaggio.
+- Resta da fare: la mano sulla palla prima che salga anche nei gesti di due decimi con la mano al fianco (serve il gesto ridisegnato con il suo tempo vero); il caricamento del passaggio di chi si sta ancora alzando dalla nuotata (fatto nella v2.88, qui sotto; il corpo è ancora inclinato e il braccio è disegnato come da dritti: la palla
+  finisce sopra la schiena; Ale: «Non credo che sia tanto naturale questo movimento»); la palla già in mano sopra l'acqua quando parte il gesto; il busto di chi nuota,
+  più inclinato del vero.
+- Prova: `npm run bracciata` (120 s: bracciata, chi riceve, palla presa nuotando; poi la stessa partita con la regola spenta, e il difetto deve tornare).
+
+## Chi si alza dalla nuotata e passa (v2.88)
+Ale, 31/12, sui fotogrammi del caricamento del passaggio di chi nuotava con la palla: «Non credo che sia tanto naturale questo movimento»; «Anche questa non ha senso».
+Misurato sulla v2.87: mentre alzava la palla e la caricava il gomito finiva dietro la spalla e sopra la mano, la mano era girata per conto suo (palmo in dentro, dita
+in avanti) e la palla passava fra mano e testa, sopra la schiena: avambraccio girato oltre 110° in 29 passaggi su 30. Solo disegno (`BRACCIO_PASSA` in
+`grafica/pose.js`): `p.phase`, `p.J`, `p.ballW` e i tempi del passaggio sono del gioco. Vale per chi passa partendo a nuoto con la palla in acqua (`PESCA_PETTO`),
+dall'allungo fino a poco dopo il rilascio; non per il tiro e non per chi ha la palla già in mano sopra l'acqua.
+- **Gomito sotto la linea spalla-mano**, come Ale l'ha corretto per la palla tenuta in alto: dal lato alto del recupero scende di lato e sotto (`sotto`) nella prima
+  parte della salita della palla (`entra`) e passa avanti a guidare il lancio solo negli ultimi `lancio` secondi (`guida`). Il lato del gomito si porta da un
+  fotogramma all'altro con una molla (`gira`, `giraPasso`): un lato fisso girava di colpo quando il braccio gli era in linea.
+- **Polso davanti al busto disegnato** (`polsoDavanti`, `dietroMano`, `morbido`): la posa porta la mano dietro la testa come da dritti, ma chi si alza dalla nuotata
+  ha il busto ancora inclinato in avanti e la spalla dovrebbe girare in fuori fino a 150° (una persona arriva a 100): la palla sale accanto alla testa.
+- **La mano la decide il braccio** (`manoDalBraccio`): dita lungo l'avambraccio, palmo dal lato naturale del gomito girato al massimo di `palmo` verso la palla (in
+  giù finché l'avambraccio è disteso in avanti, verso il compagno quando è dritto in su); polso indietro fino a `dietro` (54°) a palla alta, cioè la mano sotto la
+  palla, e chiuso in avanti (`chiude`) negli ultimi `scatta` secondi.
+- **La mano tiene la palla mentre sale** (`segue`, `segueDa`, `seguePiena`): la palla sale per la sua strada a ora fissa e il polso la segue come una molla, quindi
+  in ritardo; finché la palla non è passata al palmo la mano si gira per tenerla nel palmo, ma solo dentro quello che una mano può fare (`manoPossibile`: prima il
+  polso avanti e indietro, poi l'avambraccio entro `giroMax`, poi il polso di lato entro `lato`; in quest'ordine, perché con le dita girate all'indietro il palmo
+  visto dall'avambraccio sembra dalla parte opposta e la mano si ribaltava per un fotogramma). La palla di chi passa finisce di salire a `alzata` (1,2 della pesca
+  invece di 1): deve arrivare a una mano tenuta più di lato e in meno tempo frenava di colpo.
+- **Dopo il rilascio** (`braccioPassa`, `lascia`): il braccio torna a quello della posa girando il gomito attorno alla linea spalla-polso, con il polso fermo; mai
+  mescolando osso per osso due braccia piegate in modo diverso (`braccioConPolo` a peso pieno).
+- Numeri (ITA–HUN del computer, 120 s, 30 passaggi dal nuoto, 1096 pose del braccio della palla; v2.87 → v2.88): avambraccio girato oltre 110° nel 17,1% → 1,2%
+  delle pose, in 29 → 1 passaggi; una giuntura di quel braccio oltre il limite di più di 20° nel 19,4% → 1,4%; spalla girata in fuori oltre 105° in 58 → 8 pose;
+  polso verso il dorso oltre 75° in 22 → 0 pose. Tutte le pose del passaggio di chi si alza dalla nuotata (`sonda-giunture`, 591): una giuntura oltre la guida nell'82,1% → 71,2%, di più di 20° nel 21,8% → 5,4%. Fuori dall'acqua il polso è al massimo a 0,26 → 0,16 m dal centro della palla; fra testa e palla almeno 0,20 → 0,28 m. Salti
+  forti al minuto per giocatore: gomiti 1,1 → 0,8, mani 0,3 → 0,1. Palla disegnata nel passaggio (`npm run naturalezza`): al massimo 19,8 → 20,1 cm a
+  fotogramma, cambio brusco di velocità 10,3 → 12,2 cm (limiti 27 e 17).
+- Scartati, e perché: il gomito fermo alto davanti alla spalla come perno (il braccio restava sopra la linea spalla-mano, contro la correzione di Ale); legare il
+  polso all'indietro all'altezza dell'avambraccio (45° in un fotogramma); la mano che segue la palla solo piegando il polso (non basta) o senza limiti (avambraccio
+  girato oltre il possibile nel 5% delle pose); fare salire la palla più tardi (non cambia niente: la alza il polso della posa).
+- Resta da fare: chi al via del gesto ha la palla già in mano sopra l'acqua (3 passaggi su 30: uno è quello rimasto con l'avambraccio girato); la mano sulla palla
+  prima che salga (14 volte su 27: serve il tempo vero del gesto, che è del gioco); lo stesso per il tiro partendo a nuoto; il braccio di chi tiene la palla da fermo.
+- Prova: `npm run passa-nuoto` (120 s; poi la stessa partita con `BRACCIO_PASSA.spento`, e il difetto deve tornare).
+
+## Ossa vere e pelle attaccata (v2.85)
+Ale, 31/12, su tre foto del gioco: «è come se i corpi per te fossero dei palloncini riempiti d'aria che se si arrotolano si restringono… Una spalla invece è attaccata al
+resto del corpo»; «il gomito non si piega in quel modo e non si assottiglia»; «Sembra uno straccio strizzato»; «fallo per tutte le ossa, così evitiamo che tutte le parti del
+corpo si muovano in modo innaturale e che il corpo si deformi»; «La mano entra dentro la spalla». Due pezzi, tutti e due solo disegno.
+- **Pelle** (`grafica/pelle-atleta.js`, `PELLE`): il giro di un osso su sé stesso non lo prende tutto la pelle nel punto in cui l'osso si attacca (lì si strizzava), ma si
+  distribuisce lungo l'osso: niente all'attaccatura, tutto in fondo. Vale per braccio, avambraccio (che porta anche il giro del polso), coscia e gamba, e per la stoffa
+  dell'accappatoio del prepartita. La scheda grafica e `pellePunto` fanno lo stesso conto.
+- **Ossa** (`grafica/ossa-vere.js`, `OSSA_VERE`, `ordinaOssa`): è l'ultimo passo sul modello, dopo il corpo liscio (v2.36), per tutti, in partita, nei replay e nel
+  prepartita. **Non sposta niente**: spalla, gomito, polso, anca, ginocchio e caviglia restano dove li mette il gesto, e mano, piede, testa e busto restano girati come li
+  mette il gesto. Guarda solo quanto omero, avambraccio, coscia e stinco sono girati su sé stessi.
+- **Una posa che una persona fa esce identica a come entra.** Un osso si tocca solo se è girato più di quanto può una persona, con un margine: omero 115° per parte
+  attorno a dove sta di solito (a braccio aperto 20° in fuori, lungo il fianco 15° in dentro, sopra la testa 85° in fuori), coscia 75°, stinco 55° sul ginocchio,
+  avambraccio da 70° da una parte a 170° dall'altra. Dentro questi limiti stanno tutti i movimenti copiati dai video di Ale, che non cambiano.
+- **Oltre il limite** l'osso sopra (omero, coscia) si ferma lì e quello che avanza passa all'osso sotto (avambraccio, stinco), fino al suo limite; quello che avanza
+  ancora resta a polso e caviglia, com'è nella posa.
+- **Niente ribaltamenti**: solo quando la posa chiede quasi l'esatto contrario (a meno di 30°) l'osso torna verso il mezzo, così non salta da un limite all'altro; e su sé
+  stesso non gira più in fretta di mezzo giro in un decimo di secondo (`giri`), quindi un ribaltamento della posa in un fotogramma diventa un movimento.
+- **Quello che questo passo non fa**: non rimette nei limiti le giunture (spalla, anca, polso, caviglia, schiena, collo) e non toglie una mano dal corpo. Dalla v2.86
+  avambraccio, anca e mani dentro il corpo li correggono i tre passi della sezione qui sopra; il resto si corregge nel movimento che lo produce (`docs/riferimenti/giunture.md`). Una prima stesura lo faceva in un passo unico alla fine:
+  spostava gomiti, mani e bacino e cambiava anche i movimenti copiati dai video (`docs/decisioni-superate/v285-ossa-vere.md`).
+- Numeri (ITA–HUN del computer, 40 s, prima → dopo): spalla con meno dell'80% della carne attorno all'osso 46% → 0% delle pose, ginocchio 12% → 0,1%, gomito 32% → 9%;
+  osso che si ribalta in un fotogramma, per giocatore al minuto: avambraccio 2 → 0, braccio 0,6 → 0, gamba 0,12 → 0; coscia girata fino a 172° → 75°, stinco fino a
+  180° → 61°; il passo sposta le giunture di 0,00 mm e tocca l'11% delle braccia e lo 0,2% delle gambe.
+- Limite che resta: gomiti e ginocchia molto piegati sono a spigolo, perché il modello lì ha tre anelli di punti; aggiungerne supera i 150.000 triangoli di iPhone.
+- Prove: `npm run ossa-vere` (lo scheletro vero in pose note, senza browser) e `npm run ossa-partita` (40 s di partita: niente si sposta, giri, ribaltamenti, pelle letta
+  dalla scheda grafica). Sonde: `npm run sonda-giunture`, `npm run sonda-pelle`. Una tecnica sbagliata (la bracciata corta) non la corregge questo passo.
 
 ## Il rigore come nei video e la palla che parte dritta (v2.74)
 
