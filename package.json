@@ -249,6 +249,7 @@
     "giunture": "node tests/giunture-v218.mjs",
     "ossa-vere": "node tests/ossa-vere-v285.mjs",
     "ossa-partita": "node tests/ossa-partita-v285.mjs",
+    "pelle-sicura": "node tests/pelle-sicura-v291.mjs",
     "corpo-possibile": "node tests/corpo-possibile-v286.mjs",
     "bracciata": "node tests/bracciata-v287.mjs",
     "passa-nuoto": "node tests/passa-nuoto-v288.mjs",

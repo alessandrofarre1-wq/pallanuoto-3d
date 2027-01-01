@@ -13,7 +13,7 @@ import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-v
 import { preparaTatuaggi, atlanteTatuaggi, codiceTatuaggio, tatuaggioGLSL } from './tatuaggi-atleta.js';
 import { assottigliaBraccia, assottigliaGambe, formaAtletaGLSL, PROPORZIONI, spalleDelGiocatore } from './forma-atleta.js';
 import { preparaLuceGomito } from './gomito-atleta.js';
-import { pelleShader, tavoleDaScheletro } from './pelle-atleta.js';
+import { PELLE_SCHEDA, pelleShader, tavoleDaScheletro } from './pelle-atleta.js';
 import { ordinaOssa, preparaOssa } from './ossa-vere.js';
 import { preparaMani } from './mani.js';
 import { limiteBacinoTiro, preparaTiroRegistrato } from './tiro-plask-vista.js';
@@ -33,6 +33,10 @@ export let modelloPronto=false;
 // Il corpo di tutti i giocatori è il pallanuotista del concept (modelli/pallanuotista.glb): un solo modello, ricolorato per
 // squadra, numero e tono della pelle. Se non si carica restano i manichini semplici di modello.js.
 let baseF=null;
+// v2.91: chi ha il renderer (main.js) dice come provare la pelle sulla scheda grafica vera (pelle-prova.js). Succede una volta sola, con il primo corpo
+// creato e prima che sia disegnato: se la scheda sbaglia il conto, tutti i corpi nascono già con il disegno semplice
+let provaScheda=null;
+export function provaPrimaDiDisegnare(f){ provaScheda=f; }
 export const caricamentoCorpo=new GLTFLoader().loadAsync(FUMETTO.url).then(async g=>{
   await caricaTrameVolto();
   preparaFumetto(g.scene);
@@ -111,7 +115,7 @@ function attaccaFumetto(R,colori,num,seme){
   const u={ uTatuaggio:{value:0}, uAtlanteTatuaggi:atlanteTatuaggi, uCal:{value:new THREE.Color()}, uCos:{value:new THREE.Color()}, uCostumi:{value:atlanteCostumi}, uBandiera:{value:new THREE.Vector4()}, uSlip:{value:new THREE.Vector4()}, uPannelloCalotta:{value:new THREE.Vector2(-1,-1)}, uTono:{value:TONI[seme%TONI.length].clone()}, uLuce:{value:FUMETTO.luceBlu},
     uCapelli:{value:new THREE.Vector3(0.15,0.095,0.06)}, uBarba:{value:0}, uPeluria:{value:0}, uGonfia:{value:0}, uFisicoAtleta:{value:new THREE.Vector3()}, uTintaSopracciglia:{value:new THREE.Vector3(.15,.095,.06)}, uFormaAtleta:{value:new THREE.Vector4(0,0,0,0)}, uIride:{value:new THREE.Vector3(.114,.050,.022)}, uSopracciglia:{value:new THREE.Vector2()}, uAtlanteBarba, uAtlanteSopracciglia };      // aspetto del giocatore (src/aspetto.js)
   mat.onBeforeCompile=sh=>{ preparaTatuaggi(); Object.assign(sh.uniforms,u);
-    sh.vertexShader=preparaLuceGomito(pelleShader(sh.vertexShader,baseF.pelle),baseF.indiciBraccia).replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float cavitaAtleta; uniform vec4 uFormaAtleta; uniform vec3 uFisicoAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+formaAtletaGLSL)
+    sh.vertexShader=preparaLuceGomito(pelleShader(sh,baseF.pelle),baseF.indiciBraccia).replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float cavitaAtleta; uniform vec4 uFormaAtleta; uniform vec3 uFisicoAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+formaAtletaGLSL)
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvZona=_zona; vNum=_numero; vQuota=position.y; vBocca=_bocca; vCavita=cavitaAtleta; vRiposo=position;')
       // Prima la posa del volto (sorriso, urlo, occhiolino), poi i tratti
       // individuali sulla superficie già espressiva e infine lo scheletro.
@@ -266,6 +270,7 @@ function attaccaFumetto(R,colori,num,seme){
   K.portiereVideo=preparaPortiereVideo(R,K);                  // v1.85: portiere copiato dai video
   K.pallaVideo=preparaPallaVideo(R,K);                        // v1.90: palla in mano e protetta copiate dal video
   K.duello=preparaDuello(R,K);                                // v1.98: centroboa e marcatore copiati dai video
+  if(provaScheda&&!PELLE_SCHEDA.provata) provaScheda(K);
   return K;
 }
 // R = "manichino" del giocatore creato in modello.js; colori = { costume, calottina, paraorecchie, testo }

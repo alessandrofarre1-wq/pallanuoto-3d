@@ -103,12 +103,12 @@ function forma(T,A,sup){
 
 // lettore: i punti della pelle dopo le ossa, presi dalla scheda grafica con il materiale vero. leggi(corpo) → vettori nello spazio del modello
 // disegna: il vero renderer.render, per chi nel frattempo l'ha spento per fare prima
-export function lettorePelle(T,renderer,corpo,disegna=renderer.render.bind(renderer)){
+export function lettorePelle(T,renderer,corpo,disegna=renderer.render.bind(renderer),chiave='sonda-pelle-dopo-le-ossa'){
   const base=corpo.maglia,geoV=corpo.geometriaCompleta||base.geometry,geo=new T.BufferGeometry();
   for(const [nome,valore] of Object.entries(geoV.attributes))geo.setAttribute(nome,valore);
   const n=geoV.attributes.position.count,larghezza=256,altezza=Math.ceil(n/larghezza);
   const mat=base.material.clone();
-  mat.customProgramCacheKey=()=>'sonda-pelle-dopo-le-ossa';
+  mat.customProgramCacheKey=()=>chiave;
   mat.onBeforeCompile=sh=>{
     base.material.onBeforeCompile(sh);
     // senza le corporature: si confronta con il corpo a riposo di tutti

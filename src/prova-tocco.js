@@ -2,6 +2,7 @@
 // tasto». In Chromium il tocco cade dove si disegna, quindi qui si misura SUL TELEFONO: linee ogni 50 px con la quota, una croce gialla
 // dove il gioco riceve il dito e le misure dello schermo (pagina, schermo, dvh/lvh/svh, margini sicuri, scorrimento). Se la croce non
 // compare sotto il dito, la foto dice di quanto e in che verso. Solo lettura: non cambia nulla del gioco né dei salvataggi.
+import { rigaPelle } from './grafica/pelle-prova.js';
 let el=null;
 const DIDASCALIA='Tocca una linea: la croce gialla deve comparire sotto il dito.';
 
@@ -25,7 +26,8 @@ export function misureSchermo(){
     `schermo ${screen.width} × ${screen.height} · pagina ${innerWidth} × ${innerHeight}`,
     `dvh ${misura('dvh')} · lvh ${misura('lvh')} · svh ${misura('svh')}`,
     `margini su ${su} · giù ${giu}`,
-    `scorrimento ${Math.round(scrollY)} · vista ${vv?`${Math.round(vv.offsetTop)}/${Math.round(vv.height)}`:'—'}`
+    `scorrimento ${Math.round(scrollY)} · vista ${vv?`${Math.round(vv.offsetTop)}/${Math.round(vv.height)}`:'—'}`,
+    rigaPelle()      // v2.91: come questa scheda grafica disegna i corpi (pelle-prova.js)
   ];
 }
 function aggiorna(tocco){
