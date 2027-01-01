@@ -26,6 +26,7 @@ import { aggiornaStileCiocche, geometrieNumeroECiocche, numeroECiocche } from '.
 import { atlanteCostumi, profiloCostume } from './costumi.js';
 import { applicaDivisa, tessutoCalottaSquadra } from './stampe-divise.js';
 import { bordoCalotta, cavitaAtleta, orloCostume, superficiePelle } from './rilievo-atleta.js';
+import { SENZA } from '../misura.js';
 
 const SPALLE=0.40;                       // distanza tra le spalle nel sistema di pose.js: da qui si ricava la scala del modello
 const inAttesa=[];
@@ -655,5 +656,5 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt,dopo=false){      // dtBraccia:
   // la porta mentre si protegge la palla (Ale: «l'attaccante non può guardare il difensore in faccia con il braccio teso indietro»)
   _qr.copy(_qg); if(T.angoloTuffo)_qr.multiply(_qd.setFromAxisAngle(LATO_TUFFO,-T.angoloTuffo*.82)); if(T.testaGiro) _qr.multiply(_qy.setFromAxisAngle(SU,T.testaGiro)); _qr.multiply(ROT_MODELLO);
   orienta(O.collo,_qr,0.5); orienta(O.testa,_qr,0.9);
-  if(!dopo) ordinaOssa(R,dt);      // v2.85: chi aggiunge altri passi (pose.js) la chiama alla fine
+  if(!dopo&&!SENZA.ossa) ordinaOssa(R,dt);      // v2.85: chi aggiunge altri passi (pose.js) la chiama alla fine
 }

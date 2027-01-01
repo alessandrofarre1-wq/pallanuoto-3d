@@ -1,3 +1,4 @@
+import './misura-seme.js';
 import { haSalvataggiHome } from './chiavi-tornei.js';
 
 // La Home è già impaginata nell'HTML. Il suo motore 3D serve dopo il film.

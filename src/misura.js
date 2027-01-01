@@ -1,0 +1,19 @@
+// MISURA DEGLI FPS (v2.93). Ale, 1/1: «Il gioco su iPhone va a 19-24 fps … Priorità assoluta». Tre cose, tutte spente se l'indirizzo non le chiede:
+// - TEMPI: i millesimi di secondo che costa un'immagine, divisi fra partita (il gioco), pose (i corpi dei giocatori) e disegno; li mostra il contatore;
+// - SENZA: ?senza=pelle,ossa,giunture,mani,palmo spegne uno o più passi del disegno dei corpi aggiunti dopo la v2.84 (?senza=tutto: tutti e cinque;
+//   ?senza=corpi: i giocatori non si disegnano);
+// - MISURA: ?misura fa partire da sola ITA–HUN giocata dal computer, con il caso e il passo delle prove: la stessa partita, immagine per immagine, a ogni
+//   avvio e in ogni versione; il contatore conta il tempo e fissa i numeri a 1, 2 e 5 minuti.
+// Serve solo a misurare: senza queste parole nell'indirizzo il gioco non cambia. Questo file non importa niente: lo leggono anche le prove senza browser.
+const cerca=new URLSearchParams(globalThis.location?.search||'');
+const spenti=new Set((cerca.get('senza')||'').split(',').map(s=>s.trim()).filter(Boolean)), tutto=spenti.has('tutto');
+export const PASSI_MISURA=Object.freeze(['pelle','ossa','giunture','mani','palmo']);
+// in più ?senza=corpi non disegna i giocatori (le pose si calcolano lo stesso): dice quanto del tempo della scheda grafica va ai corpi e quanto al resto
+export const SENZA=Object.freeze({...Object.fromEntries(PASSI_MISURA.map(k=>[k,tutto||spenti.has(k)])),corpi:spenti.has('corpi')});
+export const MISURA=cerca.has('misura');
+// somme dall'avvio, in millesimi di secondo; chi le mostra fa la differenza fra due letture
+export const TEMPI={ partita:0, pose:0, disegno:0 };
+// l'orologio vero: le prove che fermano performance.now lasciano quello vero in window.__vero
+export const adesso=()=>globalThis.window?.__vero?.()??performance.now();
+// secondi veri a cui il contatore fissa una riga, e secondi prima su cui fa la media
+export const SEGNI_MISURA=Object.freeze([60,120,300]), FINESTRA_MISURA=20;

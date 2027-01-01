@@ -29,6 +29,7 @@ import { creaRegiaPartita, inquadraPartita, preferenzeCamera } from './visuali-p
 import { liberaFasciaTouch, misuraComandiDiretta } from './fascia-touch.js';
 import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
 import { statoArcade } from '../rigore-arcade.js';
+import { SENZA, TEMPI, adesso } from '../misura.js';
 import { collegaVistaRigore } from '../gesto-rigore.js';
 
 collegaVistaRigore(camera,renderer.domElement);
@@ -57,7 +58,8 @@ const fasciaTouch=TOUCH?misuraComandiDiretta():null;
 const spazioTouch={arretra:0,abbassa:0};
 // Il replay applica camera e pose prima di invocare questa callback, anche
 // nel primo fotogramma. Il budget va calcolato sulla scena che verrà disegnata.
-function disegnaScena(){
+function disegnaScena(){ const t0=adesso(); try{ disegnaDavvero(); } finally{ TEMPI.disegno+=adesso()-t0; } }      // v2.93: il tempo del disegno, per il contatore
+function disegnaDavvero(){
   // v1.15: nelle partite simulate senza immagine (window.__pallanuoto.senzaDisegno, come senzaCorpi) si salta la preparazione che
   // serve solo al disegno: dettaglio di palla e arbitro, limiti dei giocatori e budget del pubblico (stimacostoScena), il 60% del
   // tempo di una partita simulata. Il gioco non la legge: stessi risultati, fotogramma per fotogramma.
@@ -85,12 +87,15 @@ export function render(dt,now){
   const t=now*0.001;
   aggiornaAmbienteAnimato(dt);
   animateWater(t);
+  const tPose=adesso();
   for(const p of allPlayers){
     // v1.76: nelle sfide chi non serve non è in acqua (sfide.js). Un ultimo passaggio spegne anche il bordo d'acqua attorno al corpo.
     const primaCera=p.mesh.g.visible; p.mesh.g.visible=!p.assente;
     if(!p.assente||primaCera) updateRig(p,dt,t);
   }
   for(const c of comparseVisibili()) updateRig(c,dt,t);      // chi entra o esce con un cambio
+  TEMPI.pose+=adesso()-tPose;      // v2.93: il tempo delle pose, per il contatore
+  if(SENZA.corpi) for(const p of allPlayers) p.mesh.g.visible=false;      // v2.93, ?senza=corpi: solo per misurare quanto pesano i corpi sulla scheda grafica
   // palla
   const h=ball.holder; let by;
   if(ball.state==='held'&&h&&h.ballW){ const w=h.ballVistaW||h.ballW; by=h.rigoreV?w[1]:Math.max(quotaGalleggiamentoVistaPalla,w[1]); ball3d.position.set(w[0],by,w[2]);      // nel rigore la mano sta sopra la palla e la preme un po' sott'acqua

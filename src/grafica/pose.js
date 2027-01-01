@@ -15,6 +15,7 @@ import { ordinaOssa } from './ossa-vere.js';
 import { manoSullaPalla } from './palla-nel-palmo.js';
 import { giunturePossibili } from './giunture-possibili.js';
 import { maniFuori } from './mani-fuori.js';
+import { SENZA } from '../misura.js';
 import { setSeg } from './modello.js';
 import { contatto } from './scena.js';
 import { evento } from './acqua-eventi.js';
@@ -1907,7 +1908,7 @@ export function updateRig(p,dt,t){
     // v2.86: avambraccio e anca girano solo fin dove girano a una persona (giunture-possibili.js) e mano e avambraccio non entrano nel proprio corpo
     // (mani-fuori.js); prima della palla, che segue il palmo. La mano che tiene la palla non si tocca: ha le sue regole (più sotto, palla-nel-palmo.js);
     // le esultanze registrate restano come nel filmato (esultanza-mano.mjs)
-    { const conPalla=T.ballHand||ball.holder===p?(T.manoS?'S':'D'):null, girate=giunturePossibili(R,null,conPalla,dt,nuovaVista,1-registrata), uscite=maniFuori(R,null,conPalla,dt,nuovaVista,1-registrata); if(girate||uscite) aggiornaGiunture(R,R.corpo,Jv); }
+    { const conPalla=T.ballHand||ball.holder===p?(T.manoS?'S':'D'):null, girate=SENZA.giunture?0:giunturePossibili(R,null,conPalla,dt,nuovaVista,1-registrata), uscite=SENZA.mani?0:maniFuori(R,null,conPalla,dt,nuovaVista,1-registrata); if(girate||uscite) aggiornaGiunture(R,R.corpo,Jv); }
     ossaDaOrdinare=true; } }      // v2.85: per ultimo ordinaOssa (più sotto, dopo la palla: v2.86)
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);
@@ -2122,7 +2123,7 @@ export function updateRig(p,dt,t){
   // v2.86: la palla tenuta che è in aria sta nel palmo: se il disegno l'ha portata altrove è la mano ad accompagnarla (palla-nel-palmo.js).
   // v2.85: poi nessun osso di braccia e gambe resta girato su se stesso più di quello di una persona (ossa-vere.js); è l'ultimo passo, perché è quello che si
   // vede, e non sposta né le giunture né il palmo: la palla calcolata prima resta al suo posto
-  if(ossaDaOrdinare){ manoSullaPalla(R,T,Jv,p,dtG,fronteVista(p),nuovaVista); ordinaOssa(R,dt,nuovaVista); }
+  if(ossaDaOrdinare){ if(!SENZA.palmo) manoSullaPalla(R,T,Jv,p,dtG,fronteVista(p),nuovaVista); if(!SENZA.ossa) ordinaOssa(R,dt,nuovaVista); }      // v2.93: ?senza=palmo,ossa (misura.js)
   // per la pesca (v0.63): quanto la palla è in acqua davanti alla testa e dove, nel sistema del giocatore. v1.09: dove la palla è
   // davvero disegnata (da mezzo disteso sta tra la mano e il punto davanti alla testa, e in nuotata la mano la spinge): la pesca parte
   // da lì e la mano va a prenderla lì (prima partiva sempre dal punto davanti alla testa e la palla saltava fino a 20 cm)

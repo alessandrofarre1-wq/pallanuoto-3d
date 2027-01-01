@@ -166,6 +166,17 @@ jobs:
           path: dist
           retention-days: 1
           if-no-files-found: error
+      # v2.93, misura degli fps: la v2.84 con lo stesso contatore e la stessa partita fissa, da confrontare sul telefono (misura-v284.html accanto al
+      # gioco). Viene dopo l'artefatto delle prove, che così vedono il gioco com'è. Si toglie, con strumenti/misura-v284.mjs, quando gli fps sono a posto.
+      - uses: actions/checkout@v4
+        with:
+          ref: c606bed528f860eefdcee75cb2d692bf9a74881c
+          path: misura-v284-src
+          sparse-checkout: |
+            /*
+            !/public/audio/
+          sparse-checkout-cone-mode: false
+      - run: node strumenti/misura-v284.mjs misura-v284-src
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -366,6 +377,7 @@ jobs:
       - run: npm run club-menu -- --no-build
       - run: npm run record
       - run: npm run senza-tasti
+      - run: npm run misura
       - run: npm run allenamento
       - run: npm run sfide
       - run: npm run gara-nuova
