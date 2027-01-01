@@ -2,7 +2,7 @@
 import { CHIAVE, STAT_NOMI } from './dati/rose.js';
 import { coloriStamina, fasciaStamina } from './colori-stamina.js';
 import { camera, dpr, renderer } from './grafica/scena.js';
-import { FINESTRA_MISURA, MISURA, SEGNI_MISURA, SENZA, TEMPI } from './misura.js';
+import { CON, FINESTRA_MISURA, MISURA, SEGNI_MISURA, SENZA, TEMPI } from './misura.js';
 import { ATK, DEFN } from './costanti.js';
 import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
 import { uscitaGiusta, uscitaOfferta } from './uscita-portiere.js';
@@ -279,7 +279,8 @@ let fpsOn=false, fpsN=0, fpsT0=0, fpsMin=1e9, fpsPrev=0;
 const tempiVisti={partita:0,pose:0,disegno:0}, misura={t0:0,segno:0,n:0,ms:0,partita:0,pose:0,disegno:0,righe:[]};
 const virgola=(v,c=1)=>v.toFixed(c).replace('.',','), minuti=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function righeMisura(now,n,durata,parti){
-  const spenti=Object.keys(SENZA).filter(k=>SENZA[k]); let testo=spenti.length?`<br>senza ${spenti.join(', ')}`:'';
+  const spenti=Object.keys(SENZA).filter(k=>SENZA[k]), accesi=Object.keys(CON).filter(k=>CON[k]);
+  let testo=(spenti.length?`<br>senza ${spenti.join(', ')}`:'')+(accesi.length?`<br>con ${accesi.join(', ')}`:'');
   if(!MISURA) return testo;
   if(!misura.t0){ if(game.state!=='play') return testo+`<br>misura v${__VERSIONE__}: attendo la partita`; misura.t0=now; }
   const passati=(now-misura.t0)/1000, segno=SEGNI_MISURA[misura.segno];

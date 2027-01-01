@@ -13,7 +13,7 @@ import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-v
 import { preparaTatuaggi, atlanteTatuaggi, codiceTatuaggio, tatuaggioGLSL } from './tatuaggi-atleta.js';
 import { assottigliaBraccia, assottigliaGambe, formaAtletaGLSL, PROPORZIONI, spalleDelGiocatore } from './forma-atleta.js';
 import { preparaLuceGomito } from './gomito-atleta.js';
-import { PELLE_SCHEDA, pelleShader, tavoleDaScheletro } from './pelle-atleta.js';
+import { PELLE_SCHEDA, pelleShader, tavoleDaScheletro, vestiScheletro } from './pelle-atleta.js';
 import { ordinaOssa, preparaOssa } from './ossa-vere.js';
 import { preparaMani } from './mani.js';
 import { limiteBacinoTiro, preparaTiroRegistrato } from './tiro-plask-vista.js';
@@ -237,6 +237,7 @@ function attaccaFumetto(R,colori,num,seme){
     if(/^spine_0[123]$/.test(o.name)) K.schiena.push(o);
     if(o.isSkinnedMesh){
       K.maglia=o;
+      vestiScheletro(baseF.pelle,o.skeleton);      // v2.93, solo con ?con=torsione: la torsione dei tratti una volta per osso, nella trama delle ossa
       K.geometriaCompleta=o.geometry;
       K.geometriaLeggera=baseF.geometriaRiserva;
       if(R.riserva) o.geometry=K.geometriaLeggera;

@@ -4,6 +4,7 @@
 // 2. ?misura FA PARTIRE DA SOLA LA STESSA PARTITA: ITA–HUN giocata dal computer, con il caso fisso e un passo fisso per immagine; due avvii danno la stessa
 //    partita, giocatore per giocatore.
 // 3. IL CONTATORE È DIVISO: partita, pose, disegno e resto, in millesimi di secondo; con ?misura conta il tempo e, con ?senza=, dice che cosa è spento.
+// 5. LA CORREZIONE CANDIDATA (?con=torsione) si accende solo a richiesta e non tocca né la partita né le pose.
 // 4. GLI INTERRUTTORI (?senza=pelle,ossa,giunture,mani,palmo oppure tutto) SPENGONO DAVVERO IL DISEGNO E SOLO QUELLO: con tutto spento le ossa disegnate
 //    sono altre, la pelle è quella semplice, e la partita è la stessa identica. ?senza=corpi toglie i giocatori dal disegno, con le stesse pose.
 // Uso: npm run misura
@@ -31,7 +32,7 @@ async function avvio(cerca,fotogrammi){
     const giro=n=>Math.round(n*1e4)/1e4,ossa=[];
     for(const p of H.allPlayers){const O=p.mesh?.corpo?.ossa;if(!O)continue;for(const k of ['manoD','manoS','avamD','avamS','piedeD','piedeS'])ossa.push(...O[k].quaternion.toArray().map(giro));}
     return {prima,stato:G.state,autoplay:!!G.autoplay,umani:H.teams.filter(t=>t.human).length,squadre:H.teams.map(t=>t.codice).join('-'),senza:{...M.SENZA},misura:M.MISURA,
-      tempi:{...M.TEMPI},corpiVisti:H.allPlayers.filter(p=>p.mesh.g.visible).length,pelle:{semplice:H.pelle.semplice,motivo:H.pelle.motivo},testo:document.getElementById('fps').innerText,vede:getComputedStyle(document.getElementById('fps')).display,
+      tempi:{...M.TEMPI},torsioni:(sk=>[1,2,3,4,5,6,7,8].map(t=>sk.boneMatrices[4*(4*sk.bones.length+t)]||0))(H.allPlayers[0].mesh.corpo.maglia.skeleton),corpiVisti:H.allPlayers.filter(p=>p.mesh.g.visible).length,pelle:{semplice:H.pelle.semplice,motivo:H.pelle.motivo},testo:document.getElementById('fps').innerText,vede:getComputedStyle(document.getElementById('fps')).display,
       partita:[G.time,G.clock,H.teams[0].score,H.teams[1].score,H.ball.x,H.ball.z,...H.allPlayers.flatMap(p=>[p.x,p.z])].map(giro).join(),ossa:ossa.join()};
   },{fotogrammi,misura});
   await page.close();return {...r,guasti};
@@ -41,7 +42,7 @@ try{
   if(normale.guasti.length)errori.push('avvio normale: '+normale.guasti[0]);
   if(normale.misura||normale.autoplay||normale.prima.rnd!=='undefined'||Object.values(normale.senza).some(Boolean)||normale.stato!=='menu')errori.push('senza parole nell\'indirizzo il gioco non è quello di sempre: '+JSON.stringify({stato:normale.stato,autoplay:normale.autoplay,rnd:normale.prima.rnd,senza:normale.senza}));
   if(normale.vede!=='none')errori.push('il contatore si vede anche senza chiederlo');
-  const a=await avvio('?misura',FOTOGRAMMI),b=await avvio('?misura',FOTOGRAMMI),c=await avvio('?misura&senza=tutto',FOTOGRAMMI),d=await avvio('?misura&senza=mani,palmo',120),e=await avvio('?misura&senza=corpi',FOTOGRAMMI);
+  const a=await avvio('?misura',FOTOGRAMMI),b=await avvio('?misura',FOTOGRAMMI),c=await avvio('?misura&senza=tutto',FOTOGRAMMI),d=await avvio('?misura&senza=mani,palmo',120),e=await avvio('?misura&senza=corpi',FOTOGRAMMI),t=await avvio('?misura&con=torsione',FOTOGRAMMI);
   for(const [nome,r] of [['?misura',a],['?misura bis',b],['?misura&senza=tutto',c],['?misura&senza=mani,palmo',d]])if(r.guasti.length)errori.push(`${nome}: ${r.guasti[0]}`);
   if(a.squadre!=='ITA-HUN'||a.umani||!a.autoplay||!['play','stop','countdown','goal'].includes(a.stato))errori.push('con ?misura non parte ITA–HUN giocata dal computer: '+JSON.stringify({squadre:a.squadre,umani:a.umani,stato:a.stato}));
   if(a.prima.rnd!=='function')errori.push('con ?misura il caso non è quello fisso');
@@ -60,6 +61,12 @@ try{
   if(!e.senza.corpi||e.corpiVisti||!e.testo.includes('senza corpi'))errori.push('?senza=corpi non toglie i giocatori dal disegno: '+JSON.stringify({senza:e.senza,visti:e.corpiVisti}));
   if(e.partita!==a.partita||e.ossa!==a.ossa)errori.push('senza i corpi nel disegno la partita o le pose non sono più le stesse');
   if(!a.corpiVisti)errori.push('con ?misura i giocatori non si disegnano');
+  // la correzione candidata: si accende solo a richiesta, la pelle resta quella completa (la misura d'avvio la trova giusta) e la partita non cambia
+  if(t.guasti.length)errori.push('?misura&con=torsione: '+t.guasti[0]);
+  if(a.torsioni.some(Boolean)||/\ncon /.test(a.testo))errori.push('la torsione per osso è accesa anche senza chiederla');
+  if(!t.torsioni.some(Boolean)||!t.testo.includes('con torsione'))errori.push('?con=torsione non accende la torsione per osso: '+JSON.stringify({torsioni:t.torsioni,testo:t.testo}));
+  if(t.pelle.semplice)errori.push('con la torsione per osso la misura d\'avvio non trova più giusta la pelle: '+JSON.stringify(t.pelle));
+  if(t.partita!==a.partita||t.ossa!==a.ossa)errori.push('con la torsione per osso la partita o le pose non sono più le stesse');
   if(!d.testo.includes('senza mani, palmo'))errori.push('il contatore non dice «senza mani, palmo»: '+JSON.stringify(d.testo));
   console.log(`avvio normale: stato ${normale.stato}, niente misura · ?misura: ${a.squadre} del computer, ${FOTOGRAMMI} immagini, stessa partita in due avvii · contatore: ${JSON.stringify(a.testo.split('\n').slice(3))}`);
   console.log(`?senza=tutto: pelle ${c.pelle.semplice?'semplice':'completa'}, ossa disegnate diverse, partita identica · tempi in ${FOTOGRAMMI} immagini (ms): partita ${a.tempi.partita.toFixed(0)}, pose ${a.tempi.pose.toFixed(0)} (con tutto spento ${c.tempi.pose.toFixed(0)})`);

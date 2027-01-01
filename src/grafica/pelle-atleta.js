@@ -25,6 +25,8 @@
 // - all'avvio il gioco misura sulla scheda vera (pelle-prova.js): se non fa lo stesso conto di pellePunto, PELLE_SCHEDA.semplice accende il disegno di three.
 import * as THREE from 'three';
 
+import { CON } from '../misura.js';
+
 export const PELLE=Object.freeze({
   // i tratti lungo cui si distribuisce la rotazione: [osso, osso dopo, dove comincia, dove finisce] in frazioni della lunghezza dell'osso
   tratti:Object.freeze([['upperarm','lowerarm',0,.9],['lowerarm','hand',0,.92],['thigh','calf',.05,.9],['calf','foot',0,.92]]),
@@ -85,6 +87,43 @@ export function torsionePelle(tav,t,X){
   // la rotazione più corta che riporta l'osso nella direzione di riposo: quello che resta è la rotazione su se stesso
   const k=cross(a1,a),kw=cross(k,w),q=dot(k,w)/(1+c),wu=[c*w[0]+kw[0]+k[0]*q,c*w[1]+kw[1]+k[1]*q,c*w[2]+kw[2]+k[2]*q];
   return Math.atan2(dot(wu,cross(a,T.b)),dot(wu,T.b));
+}
+// LA TORSIONE UNA VOLTA PER OSSO (v2.93, candidata: si accende con ?con=torsione, misura.js, finché Ale non l'ha misurata sul telefono). Di quanto è
+// girato su se stesso un tratto non dipende dal punto della pelle, ma la scheda grafica rifà il conto per ogni punto (fino a otto volte per punto, con
+// otto letture delle ossa ogni volta). Qui lo fa il gioco, una volta per tratto a ogni aggiornamento dello scheletro, e lo scrive nelle caselle libere
+// in fondo alla trama delle ossa (quella che three manda già alla scheda): la scheda legge un numero. Stesso conto, stesso risultato.
+// m: le matrici dello scheletro (16 numeri per osso), seguite dalle caselle libere
+export function torsioniScheletro(tav,m){
+  const base=4*(4*tav.n),T=tav.tratti;
+  if(m.length<base+4*T.length)return false;
+  for(let t=1;t<T.length;t++){
+    const a=T[t].a,b=T[t].b,B=16*T[t].osso,P=16*T[t].porta;
+    // come torsionePelle, senza creare elenchi: Pᵀ(B·a) e Pᵀ(B·b)
+    const ax=m[B]*a[0]+m[B+4]*a[1]+m[B+8]*a[2],ay=m[B+1]*a[0]+m[B+5]*a[1]+m[B+9]*a[2],az=m[B+2]*a[0]+m[B+6]*a[1]+m[B+10]*a[2];
+    const bx=m[B]*b[0]+m[B+4]*b[1]+m[B+8]*b[2],by=m[B+1]*b[0]+m[B+5]*b[1]+m[B+9]*b[2],bz=m[B+2]*b[0]+m[B+6]*b[1]+m[B+10]*b[2];
+    let x=m[P]*ax+m[P+1]*ay+m[P+2]*az,y=m[P+4]*ax+m[P+5]*ay+m[P+6]*az,z=m[P+8]*ax+m[P+9]*ay+m[P+10]*az;
+    const wx=m[P]*bx+m[P+1]*by+m[P+2]*bz,wy=m[P+4]*bx+m[P+5]*by+m[P+6]*bz,wz=m[P+8]*bx+m[P+9]*by+m[P+10]*bz;
+    const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;
+    const c=x*a[0]+y*a[1]+z*a[2];let th=0;
+    if(c>=PELLE.opposto){
+      const kx=y*a[2]-z*a[1],ky=z*a[0]-x*a[2],kz=x*a[1]-y*a[0],q=(kx*wx+ky*wy+kz*wz)/(1+c);
+      const ux=c*wx+(ky*wz-kz*wy)+kx*q,uy=c*wy+(kz*wx-kx*wz)+ky*q,uz=c*wz+(kx*wy-ky*wx)+kz*q;
+      th=Math.atan2(ux*(a[1]*b[2]-a[2]*b[1])+uy*(a[2]*b[0]-a[0]*b[2])+uz*(a[0]*b[1]-a[1]*b[0]),ux*b[0]+uy*b[1]+uz*b[2]);
+    }
+    m[base+4*t]=th;
+  }
+  return true;
+}
+// Lo scheletro di un corpo vestito con la pelle: da qui in poi ogni suo aggiornamento scrive anche le torsioni. Una volta sola per scheletro
+const VESTITI=new WeakSet();
+export function vestiScheletro(tav,scheletro){
+  if(!CON.torsione||!scheletro||VESTITI.has(scheletro))return;
+  VESTITI.add(scheletro);
+  if(scheletro.boneTexture===null)scheletro.computeBoneTexture();      // la trama con le caselle libere: three la creerebbe al primo disegno
+  if(scheletro.boneMatrices.length<4*(4*tav.n+tav.tratti.length))throw new Error('Nella trama delle ossa non c\'è posto per le torsioni della pelle');
+  const aggiorna=scheletro.update;
+  scheletro.update=function(){ aggiorna.call(this); torsioniScheletro(tav,this.boneMatrices); };
+  torsioniScheletro(tav,scheletro.boneMatrices);
 }
 // per un punto a riposo: di quanto va girato attorno al tratto t prima delle ossa, e quanto cambia quell'angolo per metro lungo l'osso
 function trattoPunto(tav,t,p,X,memo){
@@ -150,26 +189,32 @@ export function tramaPelle(tav){
   t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.flipY=false;t.needsUpdate=true;
   TRAME.set(tav,t);return t;
 }
-const tavoleGLSL=()=>`
+const tavoleGLSL=n=>`
   uniform highp sampler2D pelleTavole;
   // riga 0: dov'è l'osso e quanto conta; 1: profondità e tratto; 2: asse del tratto e suo osso; 3: fianco e osso che lo porta; 4: inizio e lunghezza; 5: dove comincia, dove finisce, tratto sopra
   vec4 pelleVoce(float colonna,int riga){return texelFetch(pelleTavole,ivec2(int(colonna+.5),riga),0);}
   vec3 pelleGira(vec3 v,vec3 a,float t){float c=cos(t),s=sin(t);return v*c+cross(a,v)*s+a*(dot(a,v)*(1.-c));}
-  // di quanto è girato su se stesso un tratto rispetto all'osso che lo porta. ta: asse e osso; tb: fianco e osso che lo porta
-  float pelleTorsione(vec4 ta,vec4 tb){
+  ${CON.torsione?`// di quanto è girato su se stesso il tratto t rispetto all'osso che lo porta: lo calcola il gioco una volta per tratto (torsioniScheletro) e lo scrive
+  // nelle caselle libere della trama delle ossa, dopo le ${n} ossa
+  float pelleTorsione(float t,vec4 ta){
+    int lato=textureSize(boneTexture,0).x,j=${4*n}+int(t+.5);
+    return texelFetch(boneTexture,ivec2(j%lato,j/lato),0).x${PELLE_SCHEDA.guasta?'*3.+1.':''};
+  }`:`// di quanto è girato su se stesso un tratto rispetto all'osso che lo porta, rifatto per ogni punto. ta: asse e osso; riga 3: fianco e osso che lo porta
+  float pelleTorsione(float t,vec4 ta){
+    vec4 tb=pelleVoce(t,3);
     mat3 B=mat3(getBoneMatrix(ta.w+.5)),P=mat3(getBoneMatrix(tb.w+.5));
     vec3 a=ta.xyz,b=tb.xyz,a1=normalize((B*a)*P),w=(B*b)*P;
     float c=dot(a1,a);if(c<${f(PELLE.opposto)})return 0.;
     vec3 k=cross(a1,a),wu=c*w+cross(k,w)+k*(dot(k,w)/(1.+c));
     return atan(dot(wu,cross(a,b)),dot(wu,b))${PELLE_SCHEDA.guasta?'*3.+1.':''};
-  }
+  }`}
   // per un punto a riposo: angolo attorno al tratto t prima delle ossa, e quanto cambia per metro lungo l'osso; in uscita asse, inizio e tratto sopra
   vec2 pelleTratto(float t,vec3 p,out vec3 asse,out vec3 inizio,out float sopra){
     vec4 ta=pelleVoce(t,2),to=pelleVoce(t,4),ts=pelleVoce(t,5);
     asse=ta.xyz;inizio=to.xyz;sopra=ts.z;
     float L=to.w,s0=ts.x,s1=ts.y,s=dot(p-inizio,asse)/L,q=clamp((s-s0)/(s1-s0),0.,1.);
     if(q>=1.)return vec2(0.);
-    float th=pelleTorsione(ta,pelleVoce(t,3));
+    float th=pelleTorsione(t,ta);
     return vec2(-th*(1.-q),s>s0&&s<s1?th/((s1-s0)*L):0.);
   }
   // punto (dove=1) o direzione (dove=0) girati attorno al tratto dell'osso (a) e poi a quello che lo porta (b)
@@ -195,7 +240,7 @@ export function pelleShader(sh,tav){
   if(PELLE_SCHEDA.semplice)return vertexShader;
   sh.uniforms.pelleTavole={value:tramaPelle(tav)};
   // le tavole dopo la lettura delle matrici delle ossa, che usano
-  return vertexShader.replace('#include <skinning_pars_vertex>','#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\n'+tavoleGLSL()+'\n#endif')
+  return vertexShader.replace('#include <skinning_pars_vertex>','#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\n'+tavoleGLSL(tav.n)+'\n#endif')
     // il passo di three resta al suo posto: la sua normale è quella a cui si torna se il conto della pelle non è un numero
     .replace('#include <skinnormal_vertex>',`
       #ifdef USE_SKINNING

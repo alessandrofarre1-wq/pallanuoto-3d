@@ -46,18 +46,18 @@ index b306efd1..d94c3c13 100644
    const h=ball.holder; let by;
    if(ball.state==='held'&&h&&h.ballW){ const w=h.ballVistaW||h.ballW; by=h.rigoreV?w[1]:Math.max(quotaGalleggiamentoVistaPalla,w[1]); ball3d.position.set(w[0],by,w[2]);      // nel rigore la mano sta sopra la palla e la preme un po' sott'acqua
 diff --git a/src/hud.js b/src/hud.js
-index fc3aae76..99722244 100644
+index fc3aae76..f43ecaca 100644
 --- a/src/hud.js
 +++ b/src/hud.js
 @@ -2,6 +2,7 @@
  import { CHIAVE, STAT_NOMI } from './dati/rose.js';
  import { coloriStamina, fasciaStamina } from './colori-stamina.js';
  import { camera, dpr, renderer } from './grafica/scena.js';
-+import { FINESTRA_MISURA, MISURA, SEGNI_MISURA, SENZA, TEMPI } from './misura.js';
++import { CON, FINESTRA_MISURA, MISURA, SEGNI_MISURA, SENZA, TEMPI } from './misura.js';
  import { ATK, DEFN } from './costanti.js';
  import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
  import { uscitaGiusta, uscitaOfferta } from './uscita-portiere.js';
-@@ -272,7 +273,22 @@ function aggiornaChiamate(){
+@@ -272,7 +273,23 @@ function aggiornaChiamate(){
  // ================= CONTATORE DI FOTOGRAMMI =================
  // Mostra quanti fotogrammi al secondo fa davvero il dispositivo, più i numeri che pesano sulla fluidità:
  // qualità di disegno (risoluzione), oggetti disegnati e triangoli per fotogramma.
@@ -67,7 +67,8 @@ index fc3aae76..99722244 100644
 +const tempiVisti={partita:0,pose:0,disegno:0}, misura={t0:0,segno:0,n:0,ms:0,partita:0,pose:0,disegno:0,righe:[]};
 +const virgola=(v,c=1)=>v.toFixed(c).replace('.',','), minuti=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 +function righeMisura(now,n,durata,parti){
-+  const spenti=Object.keys(SENZA).filter(k=>SENZA[k]); let testo=spenti.length?`<br>senza ${spenti.join(', ')}`:'';
++  const spenti=Object.keys(SENZA).filter(k=>SENZA[k]), accesi=Object.keys(CON).filter(k=>CON[k]);
++  let testo=(spenti.length?`<br>senza ${spenti.join(', ')}`:'')+(accesi.length?`<br>con ${accesi.join(', ')}`:'');
 +  if(!MISURA) return testo;
 +  if(!misura.t0){ if(game.state!=='play') return testo+`<br>misura v${__VERSIONE__}: attendo la partita`; misura.t0=now; }
 +  const passati=(now-misura.t0)/1000, segno=SEGNI_MISURA[misura.segno];
@@ -80,7 +81,7 @@ index fc3aae76..99722244 100644
  export function setFps(on){
    fpsOn=!!on; $('fps').style.display=fpsOn?'block':'none'; fpsN=0; fpsT0=0;
    try{ localStorage.setItem('pallanuoto-fps',fpsOn?'1':'0'); }catch(e){}
-@@ -280,14 +296,17 @@ export function setFps(on){
+@@ -280,14 +297,17 @@ export function setFps(on){
  export function fpsIniziale(){
    let v=false;
    try{ v=localStorage.getItem('pallanuoto-fps')==='1'; }catch(e){}
@@ -169,10 +170,10 @@ index 00000000..19ea5514
 +}
 diff --git a/src/misura.js b/src/misura.js
 new file mode 100644
-index 00000000..27877f4c
+index 00000000..a5470ab1
 --- /dev/null
 +++ b/src/misura.js
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,20 @@
 +// MISURA DEGLI FPS (v2.93). Ale, 1/1: «Il gioco su iPhone va a 19-24 fps … Priorità assoluta». Tre cose, tutte spente se l'indirizzo non le chiede:
 +// - TEMPI: i millesimi di secondo che costa un'immagine, divisi fra partita (il gioco), pose (i corpi dei giocatori) e disegno; li mostra il contatore;
 +// - SENZA: ?senza=pelle,ossa,giunture,mani,palmo spegne uno o più passi del disegno dei corpi aggiunti dopo la v2.84 (?senza=tutto: tutti e cinque;
@@ -185,6 +186,7 @@ index 00000000..27877f4c
 +export const PASSI_MISURA=Object.freeze([]);      // nella v2.84 i cinque passi non esistono ancora: qui non c'è niente da spegnere
 +// in più ?senza=corpi non disegna i giocatori (le pose si calcolano lo stesso): dice quanto del tempo della scheda grafica va ai corpi e quanto al resto
 +export const SENZA=Object.freeze({...Object.fromEntries(PASSI_MISURA.map(k=>[k,tutto||spenti.has(k)])),corpi:spenti.has('corpi')});
++export const CON=Object.freeze({});      // nella v2.84 non c'è niente da accendere
 +export const MISURA=cerca.has('misura');
 +// somme dall'avvio, in millesimi di secondo; chi le mostra fa la differenza fra due letture
 +export const TEMPI={ partita:0, pose:0, disegno:0 };

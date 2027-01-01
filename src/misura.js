@@ -10,6 +10,10 @@ const spenti=new Set((cerca.get('senza')||'').split(',').map(s=>s.trim()).filter
 export const PASSI_MISURA=Object.freeze(['pelle','ossa','giunture','mani','palmo']);
 // in più ?senza=corpi non disegna i giocatori (le pose si calcolano lo stesso): dice quanto del tempo della scheda grafica va ai corpi e quanto al resto
 export const SENZA=Object.freeze({...Object.fromEntries(PASSI_MISURA.map(k=>[k,tutto||spenti.has(k)])),corpi:spenti.has('corpi')});
+// - CON: ?con=torsione accende una correzione candidata, da misurare sul telefono prima di farla diventare il modo normale: la torsione dei tratti
+//   della pelle calcolata una volta per osso invece che per ogni punto (grafica/pelle-atleta.js). Stesso disegno, meno lavoro per la scheda grafica.
+const accesi=new Set((cerca.get('con')||'').split(',').map(s=>s.trim()).filter(Boolean));
+export const CON=Object.freeze({torsione:accesi.has('torsione')});
 export const MISURA=cerca.has('misura');
 // somme dall'avvio, in millesimi di secondo; chi le mostra fa la differenza fra due letture
 export const TEMPI={ partita:0, pose:0, disegno:0 };

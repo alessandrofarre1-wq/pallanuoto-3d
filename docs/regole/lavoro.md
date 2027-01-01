@@ -64,7 +64,8 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   sale o scende. Sul telefono misura Ale: `?misura` fa partire da sola ITA–HUN del computer (caso e passo delle prove, la stessa
   immagine per immagine a ogni avvio), il contatore mostra «partita · pose · disegno · resto» e fissa una riga a 1, 2 e 5 minuti;
   `?senza=pelle,ossa,giunture,mani,palmo` (o `tutto`) spegne i passi del disegno dei corpi aggiunti dopo la v2.84, `?senza=corpi` non
-  disegna i giocatori. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
+  disegna i giocatori; `?con=torsione` accende una correzione candidata (la torsione della pelle una volta per osso) da misurare
+  prima di farla diventare il modo normale. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
   (`src/misura.js`, `npm run misura`). Finché gli fps non sono a posto accanto al gioco c'è `misura-v284.html`, la v2.84 con lo
   stesso contatore (`strumenti/misura-v284.mjs`, passo nel job `build`).
 - **Caso**: nel gioco solo `rnd` (`costanti.js`); nella grafica `rndGrafica`; mai `Math.random`.

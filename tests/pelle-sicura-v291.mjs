@@ -21,6 +21,8 @@ const LIMITI={
   sbagliaMm:20,             // la scheda che sbaglia senza misura d'avvio: il conto dev'essere davvero un altro (dal conto in JS: oggi 286)
 };
 const errori=[],dice=(x,d=2)=>Number(x).toFixed(d).replace('.',',');
+// --con=torsione: le stesse verifiche sul modo candidato della v2.93 (la torsione una volta per osso)
+const CON=process.argv.find(a=>a.startsWith('--con='))?.slice(6)||'';
 
 // 1. il programma, senza scheda grafica
 {
@@ -47,7 +49,7 @@ const errPagina=[];
 const avvia=async(scelta,quadri=540)=>{
   const page=await browser.newPage({viewport:{width:320,height:180}});page.setDefaultTimeout(600000);page.on('pageerror',e=>errPagina.push(`${scelta||'normale'}: ${e.message}`));
   await page.addInitScript(()=>{let seed=21;window.__rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return(seed+.5)/4294967296;};window.__now=0;performance.now=()=>window.__now;window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;window.__raf(window.__now);};});
-  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/${scelta?'?pelle='+scelta:''}`);await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/?${scelta?'pelle='+scelta:''}${CON?'&con='+CON:''}`);await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto&&window.__raf,null,{polling:100,timeout:60000});
   const r=await page.evaluate(async quadri=>{
     const T=await import('/node_modules/.vite/deps/three.js').catch(()=>import('/node_modules/three/build/three.module.js'));
     const H=window.__pallanuoto,St=await import('/src/stato.js'),{pellePunto,PELLE}=await import('/src/grafica/pelle-atleta.js'),{lettorePelle}=await import('/tests/pelle-sezioni.mjs'),{misureSchermo}=await import('/src/prova-tocco.js'),G=H.game;
