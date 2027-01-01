@@ -15,7 +15,7 @@ const durataCerchio=FASI_PREGARA.find(f=>f.fase==='cerchio').durata;
 const durataLinea=FASI_PREGARA.find(f=>f.fase==='linea').durata;
 export const limita = v => Math.max(0, Math.min(1, v));
 export const dolce = v => { const k = limita(v); return k * k * (3 - 2 * k); };
-const FILE_SECCO = 1.30;     // metri fra le due file del riscaldamento a secco
+const FILE_SECCO = 1.45;     // metri fra le due file del riscaldamento a secco
 const orienta = (p,dx,dz) => { const l=Math.hypot(dx,dz)||1; p.fx=dx/l; p.fz=dz/l; };
 export function preparaFiguranti(t) {
   const titolari=t.players.filter(p=>p.scheda);
@@ -67,7 +67,7 @@ export function posizionaPregara(p,fase,u,t){
     const posto=lato*(.88+1.02*p.i);
     camminaSulBordo(p,posto,bordo+1.65+.08*Math.sin(2.4*p.i),verso,(u-1)*5);
   }else if(fase==='secco'){
-    // v2.83: due file sfalsate a 1,3 m, tutti rivolti dalla stessa parte (verso chi guida il riscaldamento, sul bordo), ognuno
+    // v2.83: due file sfalsate, tutti rivolti dalla stessa parte (verso chi guida il riscaldamento, sul bordo), ognuno
     // con lo spazio per le braccia tese: prima si guardavano a coppie a mezzo metro, con le mani davanti al petto.
     // Le braccia aperte di due vicini di file diverse non devono trovarsi sulla stessa linea: per questo si guarda quasi
     // dritto verso il bordo esterno, girati appena verso l'inizio della fila.
