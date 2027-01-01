@@ -432,6 +432,10 @@ jobs:
       - run: npm run fluido
       - run: npm run ossa-partita
       - run: npm run pelle-sicura
+      # v2.96: giocatori leggeri solo nella vista larga, completi nei replay; sott'acqua le gambe non si vedono più delineate
+      - run: npm run leggeri
+      # v2.96: l'acqua mossa attorno ai giocatori non copre la palla né la testa (palla visibile almeno al 90%, testa all'80%)
+      - run: npm run acqua-effetti -- --no-build
       - run: npm run corpo-possibile
       - run: npm run bracciata
       - run: npm run passa-nuoto

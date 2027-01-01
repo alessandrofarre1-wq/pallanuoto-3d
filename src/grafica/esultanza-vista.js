@@ -38,13 +38,15 @@ function misura(p,m){
   return m;
 }
 
+// v2.96: il corpo suddiviso parte sempre dal modello completo, mai da quello leggero della vista larga (dettaglio-giocatori.js)
+const completa=(p,o)=>o===p.mesh?.corpo?.maglia ? p.mesh.corpo.geometriaCompleta : o.geometry;
 // Al via di una partita: costruisce in anticipo il corpo suddiviso (circa 30-40 ms, una volta per modello), così il primo gol
 // non li paga nello stacco sull'esultanza. Tutti gli atleti condividono la stessa maglia.
 export function preparaAltaDefinizione(){
   for(const p of allPlayers){
     if(p.mesh?.riserva) continue;
     let fatto=false;
-    p.mesh?.g?.traverse(o=>{ if(o.isSkinnedMesh){ geometriaAltaDefinizione(o.geometry); fatto=true; } });
+    p.mesh?.g?.traverse(o=>{ if(o.isSkinnedMesh){ geometriaAltaDefinizione(completa(p,o)); fatto=true; } });
     if(fatto) return;
   }
 }
@@ -75,8 +77,8 @@ export function preparaEsultanza(info){
   const maglie=[];
   if(!p.mesh.riserva) p.mesh.g.traverse(o=>{
     if(!o.isSkinnedMesh) return;
-    const hd=geometriaAltaDefinizione(o.geometry);
-    if(hd) maglie.push({o,base:o.geometry,hd,extra:hd.index.count/3-o.geometry.index.count/3});
+    const base=completa(p,o), hd=geometriaAltaDefinizione(base);
+    if(hd) maglie.push({o,base,hd,extra:hd.index.count/3-base.index.count/3});
   });
   return {p,identita,piano,m,maglie,hd:false,braccia:new Float64Array(MAX_PUNTI*3)};
 }

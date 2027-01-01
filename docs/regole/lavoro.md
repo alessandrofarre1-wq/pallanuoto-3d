@@ -65,7 +65,8 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   immagine per immagine a ogni avvio), il contatore mostra «partita · pose · disegno · resto» e fissa una riga a 1, 2 e 5 minuti;
   `?senza=pelle,ossa,giunture,mani,palmo` (o `tutto`) spegne i passi del disegno dei corpi aggiunti dopo la v2.84, `?senza=corpi` non
   disegna i giocatori; `?con=torsione` accende una correzione candidata (la torsione della pelle una volta per osso) da misurare
-  prima di farla diventare il modo normale. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
+  prima di farla diventare il modo normale; dalla v2.96 `?senza=leggeri` disegna sempre il modello completo dei giocatori, `?senza=ombra`
+  rimette l'acqua di prima sul corpo immerso e `?senza=schiuma` toglie l'acqua mossa attorno ai giocatori. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
   (`src/misura.js`, `npm run misura`). Finché gli fps non sono a posto accanto al gioco c'è `misura-v284.html`, la v2.84 con lo
   stesso contatore (`strumenti/misura-v284.mjs`, passo nel job `build`).
 - **Caso**: nel gioco solo `rnd` (`costanti.js`); nella grafica `rndGrafica`; mai `Math.random`.
@@ -100,7 +101,8 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   fotogramma (impronte di posizioni, palla, camera, `p.ballW` e giunture uguali), circa tre volte più veloce.
 - **Prove nel browser** (Playwright, Chromium senza scheda grafica): il `requestAnimationFrame` è finto, quindi ogni
   `waitForFunction` vuole `{timeout:60000,polling:100}`; con il tempo finto la cattura della pagina può bloccarsi: le foto si
-  prendono dalla tela (`__ridisegna()` + `toDataURL`); un gol in una scena fa partire il replay che congela il gioco
+  prendono dalla tela (`__ridisegna()` + `toDataURL`; dalla v2.96 `__ridisegna()` disegna come il gioco, con i giocatori piccoli nel modello
+  leggero: chi vuole il modello completo disegna con `renderer.render(scene,camera)` o apre la pagina con `?senza=leggeri`); un gol in una scena fa partire il replay che congela il gioco
   (`replay.interrompiReplay()`); per escludere i contrasti del computer azzerare `tackleCD` e `colpi`; se la difesa tocca palla
   l'espulso rientra subito dal pozzetto (9.3c): nelle scene con l'uomo in meno va tenuto fuori a ogni fotogramma; `cp -r dist
   cartella` su una cartella esistente copia dentro; un processo lanciato con `&` dentro un comando viene chiuso a fine comando
