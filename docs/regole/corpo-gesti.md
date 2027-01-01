@@ -6,7 +6,8 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 ## Nuoto e corpo (indicazioni di Ale, ex nuotatore)
 - Tiro standard caricato/torsione v0.74: pose Plask di Ale trasferite sull’intera catena di52ossa, modello/rig/pesi invariati. Tutti gli altri gesti restano procedurali. Stile libero a testa alta, mai rana o stella; chi
   porta palla la spinge davanti alla testa. Da fermi acqua alle spalle, corpo comunque inclinato (bacino e gambe indietro, di più
-  per chi marca; dritto a gioco fermo); in nuotata corpo orizzontale appena sotto la superficie con onda «a serpente».
+  per chi marca; dritto a gioco fermo); in nuotata corpo orizzontale appena sotto la superficie con onda «a serpente» (v2.92: linea bacino-collo a 25° sull'acqua,
+  piedi a 30 cm dal pelo, mai fuori).
 - Alzata in 0,25 s, distensione poco di più, transizioni sempre continue; controllo preciso con una piccola inerzia; il corpo si
   piega nelle curve (testa e spalle guidano, bacino e gambe seguono); bicicletta da fermi; braccia morbide, mai «a cavalletta».
 - Tiro fino al costume (v1.79, `TIRO_COSTUME` in `grafica/pose.js`, foto di Ale del 2013: «il giocatore per tirare sale fino al costume»): dai 4,5 m in su, senza un avversario entro 1 m (tutto da 1,7 m), con fiato oltre il 30-55% e, per chi gioca, carica oltre il 55-85%, il bacino sale al pelo dell’acqua; braccio che tira indietro quasi teso (140°), mano libera avanti sul pelo dell’acqua, schizzo ai fianchi (evento `costume`). La quota si decide alla partenza del gesto e non cambia. Marcati, stanchi, vicini, tiro di polso e rigore restano come prima. Solo disegno: `p.J`, `p.ballW` e lancio identici. Prova: `npm run tiro-costume`.
@@ -682,8 +683,14 @@ con la sinistra e poi la passa alla destra, oppure ruota il corpo verso la palla
   1,2 → 1,1, mani 0,2 → 0,3. Palla disegnata (`npm run naturalezza`): al massimo 18,0 → 17,4 cm a fotogramma nel tiro e 25,6 → 19,8 nel passaggio.
 - Resta da fare: la mano sulla palla prima che salga anche nei gesti di due decimi con la mano al fianco (serve il gesto ridisegnato con il suo tempo vero); il caricamento del passaggio di chi si sta ancora alzando dalla nuotata (fatto nella v2.88, qui sotto; il corpo è ancora inclinato e il braccio è disegnato come da dritti: la palla
   finisce sopra la schiena; Ale: «Non credo che sia tanto naturale questo movimento»); la palla già in mano sopra l'acqua quando parte il gesto; il busto di chi nuota,
-  più inclinato del vero.
+  più inclinato del vero (fatto nella v2.92, qui sotto).
 - Prova: `npm run bracciata` (120 s: bracciata, chi riceve, palla presa nuotando; poi la stessa partita con la regola spenta, e il difetto deve tornare).
+- **Il corpo di chi nuota, più piatto** (v2.92; sì di Ale, 1/1, su una foto prima/dopo). Nel video di Ale di chi nuota a testa alta il busto è a 20-25° sull'acqua
+  e i piedi battono appena sotto il pelo; nel gioco la linea bacino-collo era a 42° con il bacino a 32 cm e i piedi a 65 cm. Ora `INCLINA_NUOTO` vale 0,12 (era
+  0,42, scelta della v0.23): linea bacino-collo a 25°, bacino a 22 cm, piedi a 30 cm. La regola vale in proporzione per ogni corpo disteso (chi marca disteso, gli
+  scivolamenti, il duello), quindi si è misurato ogni movimento: in 120 s (81.402 pose) nessun piede e nessun ginocchio sopra il pelo, nessuno a meno di 5 cm, uno solo
+  a meno di 10 (prima nessuno). La testa scende di 4 cm: la bocca sta a 5 cm dal pelo (prima 9). `npm run bracciata` tiene ferme le tre misure: linea fra 20 e 30°,
+  testa fuori, piedi e ginocchia sotto di almeno 8 cm.
 
 ## Chi si alza dalla nuotata e passa (v2.88)
 Ale, 31/12, sui fotogrammi del caricamento del passaggio di chi nuotava con la palla: «Non credo che sia tanto naturale questo movimento»; «Anche questa non ha senso».

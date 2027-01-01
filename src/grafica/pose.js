@@ -545,7 +545,7 @@ const _normalePresa=new THREE.Vector3(), _scalaPresa=new THREE.Vector3(), _quate
 // Le giunture del corpo disegnato vengono quindi alzate di SU_NUOTO (testa e spalle a pelo d'acqua) e la parte bassa
 // (bacino, ginocchia, piedi) ruota verso il basso di INCLINA_NUOTO attorno alle spalle; tutto in proporzione a quanto il
 // corpo è disteso, quindi da verticale non cambia nulla e il passaggio resta continuo.
-const SU_NUOTO=0.09, INCLINA_NUOTO=0.42, BASSI=['hip','kL','kR','fL','fR'];
+const SU_NUOTO=0.09, INCLINA_NUOTO=0.12, BASSI=['hip','kL','kR','fL','fR'];
 // CORPO INCLINATO ANCHE DA VERTICALI (v0.55, Ale: «chi sta dritto in acqua è un corpo inerme, non riesce a muoversi; sei sempre
 // mezzo inclinato per coprire più spazio con gambe e mani, come un polpo»): bacino e gambe vanno indietro rispetto alle spalle,
 // di più per chi difende sull'uomo; quasi dritti solo per tirare, murare o parare. Smussato nel tempo. Solo disegno.

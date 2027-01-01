@@ -11,6 +11,9 @@
 // sopra la palla e non sotto»). Ogni gesto che parte nuotando con la palla sull'acqua davanti alla testa, finché la mano non l'ha alzata: la palla resta
 // davanti al petto disegnato e non gli scivola di lato, la mano che la prende ci sta sopra, il polso non attraversa il petto fino all'altra spalla, la palla
 // non passa dentro la testa e fuori dall'acqua non sale mai da sola, lontana dalla mano. La stessa partita si rigioca con la regola spenta (PESCA_PETTO.spenta): il difetto deve tornare, se no la prova non lo vede più.
+// IL CORPO DI CHI NUOTA (v2.92; nel video di Ale di chi nuota a testa alta il busto è a 20-25 gradi sull'acqua e i piedi battono appena sotto il pelo; nel gioco
+// era a 42 gradi con i piedi a 65 cm: scelta della v0.23, cambiata con il suo sì). Di chi nuota disteso a ritmo pieno si misura la linea bacino-collo
+// sull'orizzontale, quanto sta alta la testa e il punto più alto di piedi e ginocchia, che non devono mai uscire dall'acqua.
 // Uso: npm run bracciata [-- --secondi=120]
 import path from 'node:path';import {fileURLToPath} from 'node:url';import {chromium} from 'playwright';import {createServer} from 'vite';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),opz=(n,d)=>+(process.argv.find(a=>a.startsWith('--'+n+'='))?.split('=')[1]??d),sec=opz('secondi',120);
@@ -23,6 +26,9 @@ const LIMITI={
   gomitoAlto:93,        // % del recupero con il gomito più alto della mano: oggi 97,5 (prima 97,5: resta com'era)
   manoFuori:93,         // % del recupero con la mano fuori dall'acqua: oggi 99,1 (prima 99,0)
   riceve:0,             // pose di chi sta per ricevere con il polso addosso alla propria spalla: oggi 0 su 2030; prima 5
+  busto:[20,30],        // gradi della linea bacino-collo sull'orizzontale di chi nuota: oggi 25; prima (v2.90) 42; sotto i 20 il viso finisce in acqua (v0.23)
+  testa:0.05,           // m della testa sopra il pelo dell'acqua (l'osso, alla base del cranio): oggi 0,08, con la bocca a 5 cm dal pelo; prima 0,12 e 9 cm
+  piedi:-0.08,          // m del punto più alto di piedi (punta compresa) e ginocchia: oggi -0,17, sempre sott'acqua; prima -0,26
   campioni:150,         // braccia misurate per secondo di gioco: oggi 348; se scende a zero la prova non sta più guardando chi nuota
   // il passaggio di chi nuota con la palla: accanto, oggi e con la regola spenta (com'era fino alla v2.86)
   pescaLato:30,         // gradi fra la palla e il davanti del petto, dalla parte opposta al braccio che la prende, finché è in acqua: oggi 22; spenta 70
@@ -48,7 +54,7 @@ const partita=async spenta=>{
     H.scegliSquadre('ITA','HUN');H.imposta('len','480');document.getElementById('goBtn').click();G.autoplay=true;St.setCtrl(null);for(const t of H.teams)t.human=false;
     const s=new THREE.Vector3(),e=new THREE.Vector3(),m=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),di=new Map();
     const W=o=>new THREE.Vector3().setFromMatrixPosition(o.matrixWorld),inCorso=new Map(),gr=x=>x*180/Math.PI,mezzo=x=>Math.atan2(Math.sin(x),Math.cos(x));
-    const M={pesche:[],campioni:0,davanti:0,piega:0,sotto:0,avanti:0,fianco:0,indietro:0,trazione:0,fonda:0,recupero:0,gomitoAlto:0,manoFuori:0,riceve:0,riceveSpalla:0,riceveChi:[]};
+    const M={pesche:[],corpi:0,busto:0,testa:0,piedi:-9,campioni:0,davanti:0,piega:0,sotto:0,avanti:0,fianco:0,indietro:0,trazione:0,fonda:0,recupero:0,gomitoAlto:0,manoFuori:0,riceve:0,riceveSpalla:0,riceveChi:[]};
     for(let i=0;i<60*sec;i++){
       window.__passo();H.replay.interrompiReplay();if(G.state!=='play'){di.clear();continue;}
       for(const p of H.allPlayers){
@@ -72,6 +78,9 @@ const partita=async spenta=>{
           if(pl.y>.2)q.sola=Math.max(q.sola,(p.mano==='S'?ms:md).distanceTo(pl));
           q.era=rel;q.testa=Math.min(q.testa,te.distanceTo(pl));q.spalla=Math.min(q.spalla,md.distanceTo(ss),ms.distanceTo(sd));
         }
+        // il corpo di chi nuota a ritmo pieno: linea bacino-collo, testa, punto più alto di piedi e ginocchia
+        if(da>=30){ const O=C.ossa,ba=W(O.bacino),co=W(O.collo);M.corpi++;M.busto+=gr(Math.atan2(co.y-ba.y,Math.hypot(co.x-ba.x,co.z-ba.z)));M.testa+=W(O.testa).y;
+          for(const l of ['S','D']){ const ca=W(O['piede'+l]),pu=W(O['punta'+l]);M.piedi=Math.max(M.piedi,ca.y,pu.y+(pu.y-ca.y)*.5,W(O['gamba'+l]).y); } }
         for(const [L,lato] of [['D',1],['S',-1]]){
           s.setFromMatrixPosition(C.ossa['brac'+L].matrixWorld);e.setFromMatrixPosition(C.ossa['avam'+L].matrixWorld);m.setFromMatrixPosition(C.ossa['mano'+L].matrixWorld);
           const d=s.distanceTo(m);
@@ -99,8 +108,9 @@ const pesche=x=>{ const a=x.pesche.filter(q=>q.y0<.15),m=(k,f)=>a.length?f(...a.
 const P=pesche(r),PS=pesche(rSpenta);
 const pc=(a,b)=>100*a/Math.max(1,b),dice=(x,d=1)=>x.toFixed(d).replace('.',',');
 const V={piega:r.piega/Math.max(1,r.davanti),sotto:pc(r.sotto,r.davanti),lunga:r.avanti/Math.max(1,r.davanti)-r.indietro/Math.max(1,r.fianco),fonda:r.fonda/Math.max(1,r.trazione),
-  gomitoAlto:pc(r.gomitoAlto,r.recupero),manoFuori:pc(r.manoFuori,r.recupero)};
+  gomitoAlto:pc(r.gomitoAlto,r.recupero),manoFuori:pc(r.manoFuori,r.recupero),busto:r.busto/Math.max(1,r.corpi),testa:r.testa/Math.max(1,r.corpi),piedi:r.piedi};
 console.log(`chi nuota disteso a ritmo pieno senza palla: ${r.campioni} braccia misurate (${r.davanti} davanti, ${r.trazione} in trazione, ${r.recupero} nel recupero)`);
+console.log(`  il corpo (${r.corpi} pose): linea bacino-collo a ${dice(V.busto)} gradi sull'acqua (fra ${LIMITI.busto[0]} e ${LIMITI.busto[1]}), testa a ${dice(V.testa,2)} m sopra il pelo (almeno ${dice(LIMITI.testa,2)}), punto più alto di piedi e ginocchia ${dice(V.piedi,2)} m (limite ${dice(LIMITI.piedi,2)})`);
 console.log(`  davanti il gomito è piegato di ${dice(V.piega)} gradi (limite ${LIMITI.piega}); mano sott'acqua nel ${dice(V.sotto)}% (almeno ${LIMITI.sotto})`);
 console.log(`  la mano fa ${dice(V.lunga,2)} m da davanti al fianco (almeno ${dice(LIMITI.lunga,2)}) e a metà trazione è ${dice(V.fonda,2)} m sotto la spalla (almeno ${dice(LIMITI.fonda,2)})`);
 console.log(`  nel recupero il gomito è più alto della mano nel ${dice(V.gomitoAlto)}% (almeno ${LIMITI.gomitoAlto}) e la mano è fuori dall'acqua nel ${dice(V.manoFuori)}% (almeno ${LIMITI.manoFuori})`);
@@ -111,7 +121,9 @@ for(const [nome,x] of [['oggi',P],['con la regola spenta',PS]]){
 }
 const errori=[...errPagina.slice(0,3).map(e=>'errore nella pagina: '+e)];
 const entro=(v,l,c,d=1)=>{if(!(v<=l))errori.push(`${c}: ${dice(v,d)} (limite ${dice(l,d)})`);},almeno=(v,l,c,d=1)=>{if(!(v>=l))errori.push(`${c}: ${dice(v,d)} (almeno ${dice(l,d)})`);};
-almeno(r.campioni,LIMITI.campioni*sec,'braccia misurate',0);entro(V.piega,LIMITI.piega,'gomito piegato con la mano davanti');almeno(V.sotto,LIMITI.sotto,'mano sott\'acqua quando il braccio è disteso');
+almeno(r.campioni,LIMITI.campioni*sec,'braccia misurate',0);almeno(r.corpi,LIMITI.campioni*sec/3,'corpi misurati',0);almeno(V.busto,LIMITI.busto[0],'linea bacino-collo di chi nuota (gradi sull\'acqua)');entro(V.busto,LIMITI.busto[1],'linea bacino-collo di chi nuota (gradi sull\'acqua)');
+almeno(V.testa,LIMITI.testa,'testa di chi nuota sopra il pelo dell\'acqua (m)',2);entro(V.piedi,LIMITI.piedi,'punto più alto di piedi e ginocchia di chi nuota (m)',2);
+entro(V.piega,LIMITI.piega,'gomito piegato con la mano davanti');almeno(V.sotto,LIMITI.sotto,'mano sott\'acqua quando il braccio è disteso');
 almeno(V.lunga,LIMITI.lunga,'strada della mano da davanti al fianco',2);almeno(V.fonda,LIMITI.fonda,'mano sotto la spalla a metà trazione',2);
 almeno(V.gomitoAlto,LIMITI.gomitoAlto,'gomito più alto della mano nel recupero');almeno(V.manoFuori,LIMITI.manoFuori,'mano fuori dall\'acqua nel recupero');
 almeno(r.riceve,5*sec,'pose di chi sta per ricevere',0);entro(r.riceveSpalla,LIMITI.riceve,'pose di chi sta per ricevere con il polso addosso alla propria spalla',0);
@@ -121,4 +133,4 @@ almeno(P.spalla,LIMITI.pescaSpalla,'distanza fra il polso e l\'altra spalla (m)'
 // con la regola spenta il difetto deve tornare: se non torna la prova non lo sa più vedere
 if(!(PS.lato>LIMITI.pescaLato&&PS.corre>LIMITI.pescaCorre&&PS.testa<LIMITI.pescaTesta&&PS.spalla<LIMITI.pescaSpalla&&PS.inTempo===0))errori.push(`con la regola spenta il difetto non torna (lato ${dice(PS.lato,0)}, testa ${dice(PS.testa,2)}, spalla ${dice(PS.spalla,2)}): la prova non lo vede più`);
 if(errori.length){console.log('\nFAIL bracciata:');for(const x of errori)console.log('  - '+x);process.exit(1);}
-console.log('\nOK  bracciata a stile libero: braccio disteso davanti, bracciata lunga, gomito alto nel recupero; chi riceve non passa la mano nella spalla; chi nuota con la palla la prende da sopra, davanti al petto');
+console.log('\nOK  bracciata a stile libero: corpo a 20-30 gradi con i piedi sott\'acqua, braccio disteso davanti, bracciata lunga, gomito alto nel recupero; chi riceve non passa la mano nella spalla; chi nuota con la palla la prende da sopra, davanti al petto');
