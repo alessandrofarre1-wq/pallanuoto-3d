@@ -12,7 +12,9 @@ import * as THREE from 'three';
 // ricomincia da capo, senza molla (un giocatore rimesso al suo posto); gomito: la molla non piega il gomito più di così (rad, 0 = braccio teso), a meno che lo
 // chieda la posa: 130°, la piega più stretta che fa portaPolso; apre: rad/s con cui si riapre un gomito più piegato di così, perché non scatti;
 // piede (v2.64): m/s rispetto al bacino oltre cui non va un piede che recupera la distanza dalla posa esatta, a meno che lo chieda la posa
-export const ARTI_LISCI=Object.freeze({ braccia:24, gambe:40, torna:40, video:0.98, fondo:-0.25, salto:0.5, gomito:2.27, apre:6, piede:9 });
+// nuoto (v2.87): prontezza delle braccia di chi nuota a pieno ritmo. Con 24 la bracciata restava indietro di quasi un decimo di secondo e si accorciava: il
+// braccio disteso davanti non si distendeva mai (35° di piega invece di 13). Con 70 il ritardo è meno di due fotogrammi e uno scatto a monte resta attutito
+export const ARTI_LISCI=Object.freeze({ braccia:24, nuoto:70, gambe:40, torna:40, video:0.98, fondo:-0.25, salto:0.5, gomito:2.27, apre:6, piede:9 });
 // la spalla e il ginocchio rispetto all'osso prima; la coscia rispetto alla vasca, così non salta se il bacino cambia inclinazione di colpo e non conta da che
 // parte è girata la figura (i movimenti del video la girano e contro-girano le ossa: il corpo resta dov'è, la figura no)
 const GRUPPI={ braccia:[['bracD',false],['avamD',false],['bracS',false],['avamS',false]], gambe:[['cosciaD',true],['gambaD',false],['cosciaS',true],['gambaS',false]] };
@@ -46,13 +48,14 @@ function frenaPiedi(O,S,ossa,svelto,dt){
   }
 }
 // R: figura del giocatore; quale: 'braccia' o 'gambe'; libero: l'arto può restare un attimo indietro; ora: tempo del disegno; daCapo: la scena è cambiata di
-// colpo (cambio di inquadratura, giocatore spostato): l'arto riparte dalla posa chiesta, come quando manca un fotogramma
-export function lisciaArti(R,quale,libero,dt,ora,daCapo=false){
+// colpo (cambio di inquadratura, giocatore spostato): l'arto riparte dalla posa chiesta, come quando manca un fotogramma; pronte: le braccia libere sono
+// quelle di chi nuota a pieno ritmo e seguono la bracciata più da vicino (prontezza «nuoto»)
+export function lisciaArti(R,quale,libero,dt,ora,daCapo=false,pronte=false){
   const C=R.corpo,O=C.ossa,ossa=GRUPPI[quale],gambe=quale==='gambe',S=(C.artiLisci||(C.artiLisci={}))[quale]||(C.artiLisci[quale]=nuovo(ossa));
   // si ricomincia da capo (senza molla) solo se il corpo è nuovo, se non veniva disegnato da un po' o se è stato spostato di colpo («salto» m in un fotogramma)
   R.g.getWorldPosition(punto);const fermo=S.dove.distanceToSquared(punto)<ARTI_LISCI.salto*ARTI_LISCI.salto;S.dove.copy(punto);
   const continua=!daCapo&&fermo&&dt>0&&ora-S.ora>=0&&ora-S.ora<.2,era=S.libero;S.ora=ora;S.libero=libero&&continua;
-  const w=ARTI_LISCI[S.libero?quale:'torna'],ex=Math.exp(-w*dt);
+  const w=ARTI_LISCI[S.libero?(pronte?'nuoto':quale):'torna'],ex=Math.exp(-w*dt);
   if(gambe)R.g.updateWorldMatrix(true,true);
   else if(!S.gomiti){      // una volta per corpo: il verso del braccio visto dall'osso prima dell'avambraccio e quello dell'avambraccio visto da sé stesso
     R.g.updateWorldMatrix(true,true);S.gomiti={};
