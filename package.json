@@ -252,6 +252,8 @@
     "pelle-sicura": "node tests/pelle-sicura-v291.mjs",
     "misura": "node tests/misura-v293.mjs",
     "tempi": "node strumenti/sonda-tempi.mjs",
+    "leggeri": "node tests/leggeri-v296.mjs",
+    "campo-leggero": "node strumenti/campo-leggero.mjs",
     "corpo-possibile": "node tests/corpo-possibile-v286.mjs",
     "bracciata": "node tests/bracciata-v287.mjs",
     "passa-nuoto": "node tests/passa-nuoto-v288.mjs",

@@ -17,7 +17,7 @@ import { giunturePossibili } from './giunture-possibili.js';
 import { maniFuori } from './mani-fuori.js';
 import { SENZA } from '../misura.js';
 import { setSeg } from './modello.js';
-import { contatto } from './scena.js';
+import { ACQUA_MOSSA, contatto } from './scena.js';
 import { evento } from './acqua-eventi.js';
 import { quotaSuperficie } from './sottacqua.js';
 import { allPlayers, ball, fight, game, goalX, teams } from '../stato.js';
@@ -2137,7 +2137,11 @@ export function updateRig(p,dt,t){
   { const mx=(Jv.sL[0]+Jv.sR[0])/2*(1-e)+(Jv.head[0]+Jv.chest[0])/2*e, mz=(Jv.sL[2]+Jv.sR[2])/2*(1-e)+(Jv.head[2]+Jv.chest[2])/2*e;
     const i=p.iContatto??(p.iContatto=allPlayers.indexOf(p)), sforzo=clamp((J.chest[1]+0.06)/0.26,0,1);
     const forza=(1-e)*(0.22+0.5*sforzo+0.3*vel)+e*(0.3+0.6*vel);
-    contatto(i,p.x+VIS*(mx*c+mz*sn),p.z+VIS*(-mx*sn+mz*c),R.g.rotation.y,(0.5+0.12*e)*scalaAtleta,(0.5-0.08*e)*scalaAtleta,R.g.visible?forza:0,R.g.visible?e*vel:0); }
+    // v2.96: quanto le gambe muovono l'acqua (scena.js, ACQUA_MOSSA): poco da fermi sulle gambe, di più alzandosi e spostandosi; sale svelto e
+    // scende piano, perché la schiuma resta un momento dove si è lavorato
+    const A=ACQUA_MOSSA, voluto=(1-e)*(A.fermo+A.alzata*sforzo+A.spostamento*vel)+e*(A.nuoto[0]+A.nuoto[1]*vel);
+    const lavoro=p.acquaMossa=clamp(p.acquaMossa===undefined?voluto:p.acquaMossa+clamp(voluto-p.acquaMossa,-A.scende*dt,A.sale*dt),0,1);
+    contatto(i,p.x+VIS*(mx*c+mz*sn),p.z+VIS*(-mx*sn+mz*c),R.g.rotation.y,(0.5+0.12*e)*scalaAtleta,(0.5-0.08*e)*scalaAtleta,R.g.visible?forza:0,R.g.visible?e*vel:0,R.g.visible&&!SENZA.schiuma?lavoro:0); }
   // spruzzo quando una mano rientra in acqua (bracciata, appoggio del braccio libero nel tiro): solo disegno, niente caso.
   // v1.04: nell'esultanza registrata una mano che batte forte sull'acqua fa lo schizzo dello schiaffo
   if(R.corpo && R.corpo.ossa.manoD && !(window.__pallanuoto&&window.__pallanuoto.senzaCorpi)){
@@ -2160,6 +2164,11 @@ export function updateRig(p,dt,t){
       evento('scia',p.x-ux*VIS,0,p.z-uz*VIS,clamp(sp/2.6,0,1),ux,uz);
     }
   }else p.sciaD=0;
+  // v2.96: chi si sposta sulle gambe lascia dietro acqua mossa, per distanza percorsa (chi nuota ha già la scia)
+  if(!T.swim && sp>0.25 && R.g.visible && !SENZA.schiuma){
+    p.mossaD=(p.mossaD||0)+sp*dt;
+    if(p.mossaD>=ACQUA_MOSSA.passo){ p.mossaD%=ACQUA_MOSSA.passo; evento('mossa',p.x-p.vx/sp*0.35*VIS,0,p.z-p.vz/sp*0.35*VIS,clamp(0.35+sp/2.2,0,1)); }
+  }else p.mossaD=0;
   // elevazione e ricaduta del busto (tiro, parata, muro): dalla velocità con cui il petto sale o scende
   { const yP=VIS*J.chest[1], vy=p.pettoY===undefined?0:(yP-p.pettoY)/Math.max(dt,1e-3); p.pettoY=yP;
     if(vy>0.9&&!p.salito){ p.salito=true; evento('elevazione',p.x,0,p.z,clamp(vy/2.2,0.2,1)); }
