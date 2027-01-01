@@ -1,0 +1,5 @@
+# v2.90 — La spalla non gira oltre il possibile
+
+- **«La spalla non è fra le giunture limitate»** (v2.86, `grafica/giunture-possibili.js`: «con il braccio caricato per il tiro chi lancia gira la spalla più di quanto dice la guida, e fermarla lì cambiava la presa della palla»). Resta vero per il braccio che tiene la palla, che non si tocca. Per tutte le altre braccia il limite c'è: non si gira la mano, si sposta il gomito attorno alla linea spalla-polso, così la mano (e una palla, se c'è) resta dov'è.
+- **«Le braccia libere sono disegnate com'è la posa o il video, gomito compreso»**. Dove quella posa chiede alla spalla un giro impossibile (avambraccio in su dietro la schiena con il gomito basso, gomito in fuori e in alto nella trazione di chi nuota) il gomito disegnato è un altro: quello che una persona metterebbe per tenere la mano lì.
+- Nessuna attesa di prova cambiata: `corpo-possibile` misura in più la spalla oltre il limite (con il passo e senza) e lo scatto del gomito a fotogramma.
