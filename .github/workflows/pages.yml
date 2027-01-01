@@ -419,6 +419,7 @@ jobs:
       - run: npm run boa-posizione
       - run: npm run fluido
       - run: npm run ossa-partita
+      - run: npm run pelle-sicura
       - run: npm run corpo-possibile
       - run: npm run bracciata
       - run: npm run passa-nuoto

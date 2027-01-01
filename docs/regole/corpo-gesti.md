@@ -725,6 +725,14 @@ corpo si muovano in modo innaturale e che il corpo si deformi»; «La mano entra
 - **Pelle** (`grafica/pelle-atleta.js`, `PELLE`): il giro di un osso su sé stesso non lo prende tutto la pelle nel punto in cui l'osso si attacca (lì si strizzava), ma si
   distribuisce lungo l'osso: niente all'attaccatura, tutto in fondo. Vale per braccio, avambraccio (che porta anche il giro del polso), coscia e gamba, e per la stoffa
   dell'accappatoio del prepartita. La scheda grafica e `pellePunto` fanno lo stesso conto.
+- **Pelle sicura su ogni scheda grafica** (v2.91; Ale, 1/1, dal tablet: i corpi erano triangoli sparsi, sull'iPhone no; `PELLE_SCHEDA`, `grafica/pelle-prova.js`). Tre
+  regole. Il programma della pelle è scritto nel modo più semplice: nessun ciclo e nessun elenco (tavole scritte nel programma, elenchi locali, voci di un vettore prese
+  con un indice variabile), le tavole stanno in una trama letta con `texelFetch` come le matrici delle ossa (`tramaPelle`), i quattro pesi sono scritti uno per uno. I passi
+  di three restano al loro posto: la pelle sostituisce il loro risultato solo se è un numero ed è entro `PELLE.lontano` (0,30; in partita arriva a 0,15) dal punto portato
+  dalle ossa da sole. All'avvio, con il primo corpo e prima di disegnarlo, `provaPelle` mette il corpo in due pose, fa fare il conto alla scheda con il programma vero e
+  lo confronta con `pellePunto`: oltre 2 mm, o se la lettura non riesce, `PELLE_SCHEDA.semplice` e tutti i corpi e gli accappatoi nascono con il passo di three. L'esito
+  è la riga «corpi» in Opzioni → Prova del tocco e `window.__pallanuoto.pelle`. Per le prove: `?pelle=semplice` e `?pelle=guasta` (la scheda sbaglia apposta).
+  Chi cambia il programma della pelle non rimette cicli o elenchi e fa girare `npm run pelle-sicura`.
 - **Ossa** (`grafica/ossa-vere.js`, `OSSA_VERE`, `ordinaOssa`): è l'ultimo passo sul modello, dopo il corpo liscio (v2.36), per tutti, in partita, nei replay e nel
   prepartita. **Non sposta niente**: spalla, gomito, polso, anca, ginocchio e caviglia restano dove li mette il gesto, e mano, piede, testa e busto restano girati come li
   mette il gesto. Guarda solo quanto omero, avambraccio, coscia e stinco sono girati su sé stessi.

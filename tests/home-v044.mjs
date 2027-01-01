@@ -107,7 +107,7 @@ try{
     const tocco=await page.evaluate(()=>{const c=document.querySelector('#provaTocco .pt-croce'),o=c.querySelector('i').getBoundingClientRect(),v=c.querySelector('b').getBoundingClientRect();
       return {oriz:o.top+o.height/2,vert:v.left+v.width/2,testo:document.querySelector('#provaTocco .pt-misure').textContent};});
     assert.ok(Math.abs(tocco.oriz-300)<=1&&Math.abs(tocco.vert-120)<=1,'prova del tocco: croce sotto il dito '+JSON.stringify(tocco));
-    assert.match(tocco.testo,/^v\d+\.\d+ · app (sì|no)\nschermo \d+ × \d+ · pagina 393 × 793\ndvh \d+ · lvh \d+ · svh \d+\nmargini su \d+ · giù \d+\nscorrimento 0 · vista [\d—/]+\nultimo tocco: x 120 · y 300$/,'prova del tocco: misure dello schermo '+tocco.testo);
+    assert.match(tocco.testo,/^v\d+\.\d+ · app (sì|no)\nschermo \d+ × \d+ · pagina 393 × 793\ndvh \d+ · lvh \d+ · svh \d+\nmargini su \d+ · giù \d+\nscorrimento 0 · vista [\d—/]+\ncorpi [^\n]+\nultimo tocco: x 120 · y 300$/,'prova del tocco: misure dello schermo '+tocco.testo);
     if(FOTO) await page.screenshot({path:path.join(fotoDir,'v154-prova-tocco.png')});
     await page.locator('#provaTocco .pt-chiudi').click();
     assert.ok(await page.locator('#provaTocco').isHidden(),'prova del tocco: si chiude');

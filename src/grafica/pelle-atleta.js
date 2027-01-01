@@ -15,6 +15,15 @@
 // Mani e dita restano com'erano (la presa della palla è misurata su quelle), e così la testa, che è rimpicciolita e ha la mimica.
 //
 // Lo stesso conto c'è due volte: in GLSL per la scheda grafica e in JS (pellePunto) per le prove, che controllano che coincidano.
+//
+// SICURA SU OGNI SCHEDA GRAFICA (v2.91; Ale, 1/1, dal tablet: i corpi erano triangoli sparsi). La prima stesura usava tavole scritte nel programma e lette con
+// un indice variabile, cicli e piccoli elenchi locali: è tutto nelle regole del linguaggio, ma non tutte le schede dei telefoni lo eseguono bene. Ora:
+// - le tavole stanno in una trama letta con texelFetch, come le matrici delle ossa che three legge da sempre;
+// - nessun ciclo e nessun elenco: i quattro pesi sono scritti uno per uno;
+// - il punto e la normale non si allontanano mai dal posto in cui li porterebbero le ossa da sole più di PELLE.lontano: un conto sbagliato (o non un numero)
+//   lascia il punto dov'era con il disegno di three, invece di un triangolo sparato via;
+// - all'avvio il gioco misura sulla scheda vera (pelle-prova.js): se non fa lo stesso conto di pellePunto, PELLE_SCHEDA.semplice accende il disegno di three.
+import * as THREE from 'three';
 
 export const PELLE=Object.freeze({
   // i tratti lungo cui si distribuisce la rotazione: [osso, osso dopo, dove comincia, dove finisce] in frazioni della lunghezza dell'osso
@@ -24,7 +33,10 @@ export const PELLE=Object.freeze({
   ferme:/^head$/,           // la testa non si tocca
   minimo:.22,               // vicino al mezzo giro fra due ossa la rotazione di mezzo non è più definita: la correzione sfuma invece di saltare
   opposto:-.98,             // un osso girato all'opposto di com'è a riposo non ha una rotazione su se stesso misurabile
+  lontano:.30,              // unità del modello: quanto al massimo un punto della pelle sta lontano da dove lo porterebbero le ossa da sole (in 240 s di partita arriva a 0,15)
 });
+// Come disegna questa scheda grafica: lo decide pelle-prova.js all'avvio, prima che un corpo sia disegnato. semplice = il disegno di three, senza la pelle
+export const PELLE_SCHEDA={ semplice:false, provata:false, scartoMm:null, letturaMm:null, motivo:'', scheda:'', guasta:false };      // guasta: solo per le prove, la scheda sbaglia apposta
 
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const uni=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
@@ -126,76 +138,96 @@ export function pellePunto(tav,riposo,p,n,X,giunti,pesi,i,outP,outN){
   return outP;
 }
 
-const f=v=>{const s=(+v).toPrecision(9);return /[.e]/.test(s)?s:s+'.';},v3=a=>a.map(f).join(',');
-function tavoleGLSL(tav){
-  const T=tav.tratti,nt=T.length,riga=(tipo,n,voci)=>`${tipo}[${n}](${voci.join(',')})`;
-  return `
-  const vec4 PELLE_OSSO[${tav.n}]=${riga('vec4',tav.n,tav.origine.map((o,i)=>`vec4(${v3(o)},${f(tav.peso[i])})`))};
-  const ivec2 PELLE_RAMO[${tav.n}]=${riga('ivec2',tav.n,tav.fondo.map((d,i)=>`ivec2(${d},${tav.tratto[i]})`))};
-  const vec4 PELLE_TA[${nt}]=${riga('vec4',nt,T.map(t=>t?`vec4(${v3(t.a)},${t.osso}.)`:'vec4(0.)'))};
-  const vec4 PELLE_TB[${nt}]=${riga('vec4',nt,T.map(t=>t?`vec4(${v3(t.b)},${t.porta}.)`:'vec4(0.)'))};
-  const vec4 PELLE_TO[${nt}]=${riga('vec4',nt,T.map(t=>t?`vec4(${v3(t.o)},${f(t.L)})`:'vec4(0.)'))};
-  const vec3 PELLE_TS[${nt}]=${riga('vec3',nt,T.map(t=>t?`vec3(${f(t.s0)},${f(t.s1)},${t.su}.)`:'vec3(0.)'))};
+const f=v=>{const s=(+v).toPrecision(9);return /[.e]/.test(s)?s:s+'.';};
+// Le tavole in una trama: una colonna per osso (o per tratto), sei righe. Si leggono con texelFetch, senza filtri
+const RIGHE=6,TRAME=new WeakMap();
+export function tramaPelle(tav){
+  let t=TRAME.get(tav);if(t)return t;
+  const L=Math.max(tav.n,tav.tratti.length),d=new Float32Array(L*RIGHE*4),metti=(riga,col,v)=>{for(let k=0;k<4;k++)d[4*(riga*L+col)+k]=v[k]||0;};
+  for(let i=0;i<tav.n;i++){metti(0,i,[...tav.origine[i],tav.peso[i]]);metti(1,i,[tav.fondo[i],tav.tratto[i],0,0]);}
+  tav.tratti.forEach((T,k)=>{if(!T)return;metti(2,k,[...T.a,T.osso]);metti(3,k,[...T.b,T.porta]);metti(4,k,[...T.o,T.L]);metti(5,k,[T.s0,T.s1,T.su,0]);});
+  t=new THREE.DataTexture(d,L,RIGHE,THREE.RGBAFormat,THREE.FloatType);
+  t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.flipY=false;t.needsUpdate=true;
+  TRAME.set(tav,t);return t;
+}
+const tavoleGLSL=()=>`
+  uniform highp sampler2D pelleTavole;
+  // riga 0: dov'è l'osso e quanto conta; 1: profondità e tratto; 2: asse del tratto e suo osso; 3: fianco e osso che lo porta; 4: inizio e lunghezza; 5: dove comincia, dove finisce, tratto sopra
+  vec4 pelleVoce(float colonna,int riga){return texelFetch(pelleTavole,ivec2(int(colonna+.5),riga),0);}
   vec3 pelleGira(vec3 v,vec3 a,float t){float c=cos(t),s=sin(t);return v*c+cross(a,v)*s+a*(dot(a,v)*(1.-c));}
-  // di quanto è girato su se stesso il tratto t rispetto all'osso che lo porta
-  float pelleTorsione(int t){
-    mat3 B=mat3(getBoneMatrix(PELLE_TA[t].w)),P=mat3(getBoneMatrix(PELLE_TB[t].w));
-    vec3 a=PELLE_TA[t].xyz,b=PELLE_TB[t].xyz,a1=normalize((B*a)*P),w=(B*b)*P;
+  // di quanto è girato su se stesso un tratto rispetto all'osso che lo porta. ta: asse e osso; tb: fianco e osso che lo porta
+  float pelleTorsione(vec4 ta,vec4 tb){
+    mat3 B=mat3(getBoneMatrix(ta.w+.5)),P=mat3(getBoneMatrix(tb.w+.5));
+    vec3 a=ta.xyz,b=tb.xyz,a1=normalize((B*a)*P),w=(B*b)*P;
     float c=dot(a1,a);if(c<${f(PELLE.opposto)})return 0.;
     vec3 k=cross(a1,a),wu=c*w+cross(k,w)+k*(dot(k,w)/(1.+c));
-    return atan(dot(wu,cross(a,b)),dot(wu,b));
+    return atan(dot(wu,cross(a,b)),dot(wu,b))${PELLE_SCHEDA.guasta?'*3.+1.':''};
   }
-  // per un punto a riposo: angolo attorno al tratto t prima delle ossa, e quanto cambia per metro lungo l'osso
-  vec2 pelleTratto(int t,vec3 p){
-    vec3 a=PELLE_TA[t].xyz;float L=PELLE_TO[t].w,s0=PELLE_TS[t].x,s1=PELLE_TS[t].y,s=dot(p-PELLE_TO[t].xyz,a)/L,q=clamp((s-s0)/(s1-s0),0.,1.);
+  // per un punto a riposo: angolo attorno al tratto t prima delle ossa, e quanto cambia per metro lungo l'osso; in uscita asse, inizio e tratto sopra
+  vec2 pelleTratto(float t,vec3 p,out vec3 asse,out vec3 inizio,out float sopra){
+    vec4 ta=pelleVoce(t,2),to=pelleVoce(t,4),ts=pelleVoce(t,5);
+    asse=ta.xyz;inizio=to.xyz;sopra=ts.z;
+    float L=to.w,s0=ts.x,s1=ts.y,s=dot(p-inizio,asse)/L,q=clamp((s-s0)/(s1-s0),0.,1.);
     if(q>=1.)return vec2(0.);
-    float th=pelleTorsione(t);
+    float th=pelleTorsione(ta,pelleVoce(t,3));
     return vec2(-th*(1.-q),s>s0&&s<s1?th/((s1-s0)*L):0.);
   }
-  // punto (dove=1) o direzione (dove=0) girati attorno al tratto dell'osso e poi a quello che lo porta
-  vec3 pelleRuota(vec3 v,ivec2 t,vec2 ang,float dove){
-    if(t.x>0&&ang.x!=0.){vec3 o=PELLE_TO[t.x].xyz*dove;v=o+pelleGira(v-o,PELLE_TA[t.x].xyz,ang.x);}
-    if(t.y>0&&ang.y!=0.){vec3 o=PELLE_TO[t.y].xyz*dove;v=o+pelleGira(v-o,PELLE_TA[t.y].xyz,ang.y);}
+  // punto (dove=1) o direzione (dove=0) girati attorno al tratto dell'osso (a) e poi a quello che lo porta (b)
+  vec3 pelleRuota(vec3 v,vec2 ang,vec3 asseA,vec3 inizioA,vec3 asseB,vec3 inizioB,float dove){
+    if(ang.x!=0.){vec3 o=inizioA*dove;v=o+pelleGira(v-o,asseA,ang.x);}
+    if(ang.y!=0.){vec3 o=inizioB*dove;v=o+pelleGira(v-o,asseB,ang.y);}
     return v;
   }
-  vec3 pelleNormale(vec3 n,vec3 p,ivec2 t,vec2 ang,vec2 grad){
-    if(t.x>0&&(ang.x!=0.||grad.x!=0.)){vec3 a=PELLE_TA[t.x].xyz,o=PELLE_TO[t.x].xyz,r=p-o;n=pelleGira(n-a*dot(cross(a,r)*grad.x,n),a,ang.x);p=o+pelleGira(r,a,ang.x);}
-    if(t.y>0&&(ang.y!=0.||grad.y!=0.)){vec3 a=PELLE_TA[t.y].xyz,o=PELLE_TO[t.y].xyz,r=p-o;n=pelleGira(n-a*dot(cross(a,r)*grad.y,n),a,ang.y);}
+  vec3 pelleNormale(vec3 n,vec3 p,vec2 ang,vec2 grad,vec3 asseA,vec3 inizioA,vec3 asseB,vec3 inizioB){
+    if(ang.x!=0.||grad.x!=0.){vec3 r=p-inizioA;n=pelleGira(n-asseA*dot(cross(asseA,r)*grad.x,n),asseA,ang.x);p=inizioA+pelleGira(r,asseA,ang.x);}
+    if(ang.y!=0.||grad.y!=0.){vec3 r=p-inizioB;n=pelleGira(n-asseB*dot(cross(asseB,r)*grad.y,n),asseB,ang.y);}
     return n;
   }
 `;
-}
-const OSSA_GLSL=['boneMatX','boneMatY','boneMatZ','boneMatW'];
-const perOsso=corpo=>OSSA_GLSL.map((m,i)=>corpo.replaceAll('$M',m).replaceAll('$i',String(i))).join('\n');
+// i quattro pesi di un punto scritti uno per uno: $M la matrice dell'osso, $c la sua voce in skinIndex e skinWeight, $i il suo numero
+const OSSA_GLSL=[['boneMatX','x'],['boneMatY','y'],['boneMatZ','z'],['boneMatW','w']];
+const perOsso=corpo=>OSSA_GLSL.map(([m,c],i)=>corpo.replaceAll('$M',m).replaceAll('$c',c).replaceAll('$i',String(i))).join('\n');
 
-// Da applicare al programma dei vertici di un materiale che veste lo scheletro (corpo, accappatoio) prima della compilazione
-export function pelleShader(vertexShader,tav){
+// Da applicare al programma di un materiale che veste lo scheletro (corpo, accappatoio) prima della compilazione: sh è quello che three passa a
+// onBeforeCompile (gli si aggiunge la trama delle tavole); torna il programma dei vertici. Se la scheda non sa fare il conto resta il disegno di three
+export function pelleShader(sh,tav){
+  const vertexShader=sh.vertexShader;
+  if(PELLE_SCHEDA.semplice)return vertexShader;
+  sh.uniforms.pelleTavole={value:tramaPelle(tav)};
   // le tavole dopo la lettura delle matrici delle ossa, che usano
-  return vertexShader.replace('#include <skinning_pars_vertex>','#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\n'+tavoleGLSL(tav)+'\n#endif')
+  return vertexShader.replace('#include <skinning_pars_vertex>','#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\n'+tavoleGLSL()+'\n#endif')
+    // il passo di three resta al suo posto: la sua normale è quella a cui si torna se il conto della pelle non è un numero
     .replace('#include <skinnormal_vertex>',`
       #ifdef USE_SKINNING
-        ivec2 pelleT[4];vec2 pelleAng[4];vec2 pelleGrad[4];
-        float pelleFondo=99.,pelleQuanti=0.;bool pelleFerma=false;
-        for(int i=0;i<4;i++){
-          pelleT[i]=ivec2(0);pelleAng[i]=vec2(0.);pelleGrad[i]=vec2(0.);
-          if(skinWeight[i]<=0.)continue;
-          int o=int(skinIndex[i]+.5);float fondo=float(PELLE_RAMO[o].x);
-          if(PELLE_OSSO[o].w<0.)pelleFerma=true;
-          if(fondo<pelleFondo-.5){pelleFondo=fondo;pelleQuanti=1.;}else if(fondo<pelleFondo+.5)pelleQuanti+=1.;
-          int tA=PELLE_RAMO[o].y;if(tA==0)continue;
-          int tB=int(PELLE_TS[tA].z+.5);pelleT[i]=ivec2(tA,tB);
-          vec2 g=pelleTratto(tA,position);pelleAng[i].x=g.x;pelleGrad[i].x=g.y;
-          if(tB>0){g=pelleTratto(tB,position);pelleAng[i].y=g.x;pelleGrad[i].y=g.y;}
-        }
-        mat3 pelleA=mat3(0.);vec3 pelleN=vec3(0.),pelleC=vec3(0.);float pelleG=0.;
-        ${perOsso(`if(skinWeight[$i]>0.){
-          int o=int(skinIndex[$i]+.5);mat3 M=mat3($M);float w=skinWeight[$i];
-          if(pelleAng[$i]==vec2(0.)&&pelleGrad[$i]==vec2(0.)){pelleA+=w*M;pelleN+=w*(M*objectNormal);}
-          else{
-            pelleA+=w*(M*mat3(pelleRuota(vec3(1.,0.,0.),pelleT[$i],pelleAng[$i],0.),pelleRuota(vec3(0.,1.,0.),pelleT[$i],pelleAng[$i],0.),pelleRuota(vec3(0.,0.,1.),pelleT[$i],pelleAng[$i],0.)));
-            pelleN+=w*(M*pelleNormale(objectNormal,position,pelleT[$i],pelleAng[$i],pelleGrad[$i]));
+        vec3 pelleNormalePrima=objectNormal;
+        #ifdef USE_TANGENT
+          vec3 pelleTangentePrima=objectTangent;
+        #endif
+      #endif
+      #include <skinnormal_vertex>
+      #ifdef USE_SKINNING
+        ${perOsso(`float pellePeso$i=0.,pelleFondo$i=99.;vec3 pelleCentro$i=vec3(0.),pelleAsseA$i=vec3(0.),pelleInizioA$i=vec3(0.),pelleAsseB$i=vec3(0.),pelleInizioB$i=vec3(0.);vec2 pelleAng$i=vec2(0.),pelleGrad$i=vec2(0.);
+        if(skinWeight.$c>0.){
+          vec4 osso=pelleVoce(skinIndex.$c,0),ramo=pelleVoce(skinIndex.$c,1);
+          pelleCentro$i=osso.xyz;pellePeso$i=osso.w;pelleFondo$i=ramo.x;
+          if(ramo.y>.5){
+            float sopra=0.,oltre=0.;vec2 g=pelleTratto(ramo.y,position,pelleAsseA$i,pelleInizioA$i,sopra);pelleAng$i.x=g.x;pelleGrad$i.x=g.y;
+            if(sopra>.5){g=pelleTratto(sopra,position,pelleAsseB$i,pelleInizioB$i,oltre);pelleAng$i.y=g.x;pelleGrad$i.y=g.y;}
           }
-          if(!(pelleQuanti<1.5&&float(PELLE_RAMO[o].x)<pelleFondo+.5)){float g=w*max(0.,PELLE_OSSO[o].w);pelleG+=g;pelleC+=g*PELLE_OSSO[o].xyz;}
+        }`)}
+        // l'osso più vicino al bacino fra quelli che tirano il punto, e quanti sono a quella profondità
+        float pelleFondo=min(min(pelleFondo0,pelleFondo1),min(pelleFondo2,pelleFondo3));
+        float pelleQuanti=step(pelleFondo0,pelleFondo+.5)+step(pelleFondo1,pelleFondo+.5)+step(pelleFondo2,pelleFondo+.5)+step(pelleFondo3,pelleFondo+.5);
+        bool pelleFerma=pellePeso0<0.||pellePeso1<0.||pellePeso2<0.||pellePeso3<0.;
+        mat3 pelleA=mat3(0.);vec3 pelleN=vec3(0.),pelleC=vec3(0.);float pelleG=0.;
+        ${perOsso(`if(skinWeight.$c>0.){
+          mat3 M=mat3($M);float w=skinWeight.$c;
+          if(pelleAng$i.x==0.&&pelleAng$i.y==0.&&pelleGrad$i.x==0.&&pelleGrad$i.y==0.){pelleA+=w*M;pelleN+=w*(M*pelleNormalePrima);}
+          else{
+            pelleA+=w*(M*mat3(pelleRuota(vec3(1.,0.,0.),pelleAng$i,pelleAsseA$i,pelleInizioA$i,pelleAsseB$i,pelleInizioB$i,0.),pelleRuota(vec3(0.,1.,0.),pelleAng$i,pelleAsseA$i,pelleInizioA$i,pelleAsseB$i,pelleInizioB$i,0.),pelleRuota(vec3(0.,0.,1.),pelleAng$i,pelleAsseA$i,pelleInizioA$i,pelleAsseB$i,pelleInizioB$i,0.)));
+            pelleN+=w*(M*pelleNormale(pelleNormalePrima,position,pelleAng$i,pelleGrad$i,pelleAsseA$i,pelleInizioA$i,pelleAsseB$i,pelleInizioB$i));
+          }
+          if(!(pelleQuanti<1.5&&pelleFondo$i<pelleFondo+.5)){float g=w*max(0.,pellePeso$i);pelleG+=g;pelleC+=g*pelleCentro$i;}
         }`)}
         mat3 pelleMondo=mat3(bindMatrixInverse);
         pelleA=pelleMondo*pelleA;pelleN=pelleMondo*pelleN;
@@ -204,12 +236,18 @@ export function pelleShader(vertexShader,tav){
           mat3 gram=transpose(pelleA)*pelleA;float scala2=.5*(gram[0][0]+gram[1][1]+gram[2][2]-1.);
           if(scala2<.99999){float k=sqrt(max(${f(PELLE.minimo*PELLE.minimo)},scala2));pelleD=(pelleA*(mat3(1.)-gram))*(1./(k*(1.+k)));pelleC/=pelleG;}
         }
-        #ifdef USE_TANGENT
-          objectTangent=(pelleA+pelleD)*objectTangent;
-        #endif
-        objectNormal=pelleN+pelleD*objectNormal;
+        // una normale che non è un numero, o senza lunghezza, lascia quella di three
+        vec3 pelleNormaleNuova=pelleN+pelleD*pelleNormalePrima;float pelleLunga=dot(pelleNormaleNuova,pelleNormaleNuova);
+        bool pelleBuona=pelleLunga>.0001&&pelleLunga<10000.;
+        if(pelleBuona){
+          objectNormal=pelleNormaleNuova;
+          #ifdef USE_TANGENT
+            objectTangent=(pelleA+pelleD)*pelleTangentePrima;
+          #endif
+        }
       #endif`)
-    // il passo di three resta al suo posto (chi legge il punto prima delle ossa si aggancia lì: tests/forma-atleta-webgl.mjs); il suo risultato si sostituisce
+    // anche qui il passo di three resta al suo posto (chi legge il punto prima delle ossa si aggancia lì: tests/forma-atleta-webgl.mjs): il suo risultato è
+    // il punto portato dalle ossa da sole, e la pelle lo sostituisce solo se gli sta vicino
     .replace('#include <skinning_vertex>',`
       #ifdef USE_SKINNING
         vec3 pellePrima=transformed;
@@ -217,7 +255,8 @@ export function pelleShader(vertexShader,tav){
       #include <skinning_vertex>
       #ifdef USE_SKINNING
         vec4 pelleQ=vec4(0.);
-        ${perOsso(`if(skinWeight[$i]>0.)pelleQ+=skinWeight[$i]*($M*vec4(pelleRuota(pellePrima,pelleT[$i],pelleAng[$i],1.),1.));`)}
-        transformed=(bindMatrixInverse*pelleQ).xyz+pelleD*(pellePrima-pelleC);
+        ${perOsso(`if(skinWeight.$c>0.)pelleQ+=skinWeight.$c*($M*vec4(pelleRuota(pellePrima,pelleAng$i,pelleAsseA$i,pelleInizioA$i,pelleAsseB$i,pelleInizioB$i,1.),1.));`)}
+        vec3 pellePunto=(bindMatrixInverse*pelleQ).xyz+pelleD*(pellePrima-pelleC),pelleScarto=pellePunto-transformed;
+        if(pelleBuona&&dot(pelleScarto,pelleScarto)<${f(PELLE.lontano*PELLE.lontano)})transformed=pellePunto;
       #endif`);
 }
