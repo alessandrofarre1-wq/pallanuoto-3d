@@ -9,6 +9,13 @@
 // c'entra. Il modello leggero si mette solo per il disegno e si toglie subito dopo: il resto del gioco (il conto dei triangoli che decide
 // quanto pubblico disegnare, il primo piano in alta definizione, il film prima della gara) trova sempre il modello completo. Così il pubblico
 // resta quello di prima e i triangoli tolti ai giocatori sono tolti davvero. Riserve e corpi con un altro modello addosso non si toccano.
+//
+// v2.97. Ale, 1/1, con le misure sul suo iPhone: senza i giocatori 60 immagini al secondo alla definizione piena, con i giocatori 28-32 alla
+// minima. Il peso è nel conto che la scheda grafica fa per ogni punto del corpo; e la sua ipotesi: «nella vista larga salta le correzioni che
+// non si vedono … Tienile nei replay e nei primi piani». Chi si disegna leggero, oltre ad avere meno triangoli:
+// - è portato dalle ossa da sole, senza la pelle attaccata alle ossa della v2.85 (pelle-atleta.js, pelleSemplice): la correzione vale millimetri;
+// - non calcola le espressioni del viso (corpo.js: la lista leggera non ha le forme del viso).
+// Da vicino, nei replay, negli highlights e nell'esultanza resta tutto. ?senza=larga (misura.js) rimette pelle ed espressioni anche da lontano.
 import { SENZA } from '../misura.js';
 
 // altezza della testa sullo schermo, in puntini CSS: da «pieno» in su il modello completo, sotto «leggero» quello leggero. Fra i due resta
@@ -25,7 +32,7 @@ function scegli(p,camera,scala){
   const px=z>0?DETTAGLIO_CAMPO.testa*scala/z:Infinity;
   K.campoLeggero=K.campoLeggero?px<DETTAGLIO_CAMPO.pieno:px<DETTAGLIO_CAMPO.leggero;
   if(!K.campoLeggero){ stato.pieni++; return; }
-  maglia.geometry=K.geometriaCampo; vestiti.push(K); stato.leggeri++;
+  maglia.geometry=K.geometriaCampo; if(!SENZA.larga) K.u.pelleSemplice.value=1; vestiti.push(K); stato.leggeri++;
 }
 
 // Subito prima del disegno. tuttoPieno: replay, highlights ed esultanza, dove la definizione resta alta qualunque sia la distanza
@@ -39,6 +46,6 @@ export function vestiLeggeri(giocatori,comparse,camera,altezza,tuttoPieno){
 }
 // Subito dopo il disegno: tutti di nuovo con il modello completo
 export function svestiLeggeri(){
-  for(const K of vestiti) if(K.maglia.geometry===K.geometriaCampo) K.maglia.geometry=K.geometriaCompleta;
+  for(const K of vestiti){ K.u.pelleSemplice.value=0; if(K.maglia.geometry===K.geometriaCampo) K.maglia.geometry=K.geometriaCompleta; }
   vestiti.length=0;
 }

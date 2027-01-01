@@ -191,6 +191,8 @@ export function tramaPelle(tav){
 }
 const tavoleGLSL=n=>`
   uniform highp sampler2D pelleTavole;
+  // v2.97: 1 = il punto lo portano le ossa da sole (chi è piccolo sullo schermo: dettaglio-giocatori.js); 0 = la pelle attaccata alle ossa
+  uniform float pelleSemplice;
   // riga 0: dov'è l'osso e quanto conta; 1: profondità e tratto; 2: asse del tratto e suo osso; 3: fianco e osso che lo porta; 4: inizio e lunghezza; 5: dove comincia, dove finisce, tratto sopra
   vec4 pelleVoce(float colonna,int riga){return texelFetch(pelleTavole,ivec2(int(colonna+.5),riga),0);}
   vec3 pelleGira(vec3 v,vec3 a,float t){float c=cos(t),s=sin(t);return v*c+cross(a,v)*s+a*(dot(a,v)*(1.-c));}
@@ -239,6 +241,7 @@ export function pelleShader(sh,tav){
   const vertexShader=sh.vertexShader;
   if(PELLE_SCHEDA.semplice)return vertexShader;
   sh.uniforms.pelleTavole={value:tramaPelle(tav)};
+  sh.uniforms.pelleSemplice??={value:0};      // v2.97: chi veste lo scheletro senza dire niente (accappatoio) tiene sempre la pelle
   // le tavole dopo la lettura delle matrici delle ossa, che usano
   return vertexShader.replace('#include <skinning_pars_vertex>','#include <skinning_pars_vertex>\n#ifdef USE_SKINNING\n'+tavoleGLSL(tav.n)+'\n#endif')
     // il passo di three resta al suo posto: la sua normale è quella a cui si torna se il conto della pelle non è un numero
@@ -251,8 +254,10 @@ export function pelleShader(sh,tav){
       #endif
       #include <skinnormal_vertex>
       #ifdef USE_SKINNING
+        // v2.97: con pelleSemplice tutto il conto della pelle si salta e restano punto e normale di three
+        bool pelleViva=pelleSemplice<.5;
         ${perOsso(`float pellePeso$i=0.,pelleFondo$i=99.;vec3 pelleCentro$i=vec3(0.),pelleAsseA$i=vec3(0.),pelleInizioA$i=vec3(0.),pelleAsseB$i=vec3(0.),pelleInizioB$i=vec3(0.);vec2 pelleAng$i=vec2(0.),pelleGrad$i=vec2(0.);
-        if(skinWeight.$c>0.){
+        if(pelleViva&&skinWeight.$c>0.){
           vec4 osso=pelleVoce(skinIndex.$c,0),ramo=pelleVoce(skinIndex.$c,1);
           pelleCentro$i=osso.xyz;pellePeso$i=osso.w;pelleFondo$i=ramo.x;
           if(ramo.y>.5){
@@ -265,7 +270,7 @@ export function pelleShader(sh,tav){
         float pelleQuanti=step(pelleFondo0,pelleFondo+.5)+step(pelleFondo1,pelleFondo+.5)+step(pelleFondo2,pelleFondo+.5)+step(pelleFondo3,pelleFondo+.5);
         bool pelleFerma=pellePeso0<0.||pellePeso1<0.||pellePeso2<0.||pellePeso3<0.;
         mat3 pelleA=mat3(0.);vec3 pelleN=vec3(0.),pelleC=vec3(0.);float pelleG=0.;
-        ${perOsso(`if(skinWeight.$c>0.){
+        ${perOsso(`if(pelleViva&&skinWeight.$c>0.){
           mat3 M=mat3($M);float w=skinWeight.$c;
           if(pelleAng$i.x==0.&&pelleAng$i.y==0.&&pelleGrad$i.x==0.&&pelleGrad$i.y==0.){pelleA+=w*M;pelleN+=w*(M*pelleNormalePrima);}
           else{
@@ -277,13 +282,13 @@ export function pelleShader(sh,tav){
         mat3 pelleMondo=mat3(bindMatrixInverse);
         pelleA=pelleMondo*pelleA;pelleN=pelleMondo*pelleN;
         mat3 pelleD=mat3(0.);
-        if(!pelleFerma&&pelleG>.0001){
+        if(pelleViva&&!pelleFerma&&pelleG>.0001){
           mat3 gram=transpose(pelleA)*pelleA;float scala2=.5*(gram[0][0]+gram[1][1]+gram[2][2]-1.);
           if(scala2<.99999){float k=sqrt(max(${f(PELLE.minimo*PELLE.minimo)},scala2));pelleD=(pelleA*(mat3(1.)-gram))*(1./(k*(1.+k)));pelleC/=pelleG;}
         }
         // una normale che non è un numero, o senza lunghezza, lascia quella di three
         vec3 pelleNormaleNuova=pelleN+pelleD*pelleNormalePrima;float pelleLunga=dot(pelleNormaleNuova,pelleNormaleNuova);
-        bool pelleBuona=pelleLunga>.0001&&pelleLunga<10000.;
+        bool pelleBuona=pelleViva&&pelleLunga>.0001&&pelleLunga<10000.;
         if(pelleBuona){
           objectNormal=pelleNormaleNuova;
           #ifdef USE_TANGENT
@@ -300,7 +305,7 @@ export function pelleShader(sh,tav){
       #include <skinning_vertex>
       #ifdef USE_SKINNING
         vec4 pelleQ=vec4(0.);
-        ${perOsso(`if(skinWeight.$c>0.)pelleQ+=skinWeight.$c*($M*vec4(pelleRuota(pellePrima,pelleAng$i,pelleAsseA$i,pelleInizioA$i,pelleAsseB$i,pelleInizioB$i,1.),1.));`)}
+        ${perOsso(`if(pelleViva&&skinWeight.$c>0.)pelleQ+=skinWeight.$c*($M*vec4(pelleRuota(pellePrima,pelleAng$i,pelleAsseA$i,pelleInizioA$i,pelleAsseB$i,pelleInizioB$i,1.),1.));`)}
         vec3 pellePunto=(bindMatrixInverse*pelleQ).xyz+pelleD*(pellePrima-pelleC),pelleScarto=pellePunto-transformed;
         if(pelleBuona&&dot(pelleScarto,pelleScarto)<${f(PELLE.lontano*PELLE.lontano)})transformed=pellePunto;
       #endif`);

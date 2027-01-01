@@ -15,7 +15,10 @@ export const tempoAcqua={ value:0 };
 // si disegna più, sfumando a puntini da «da» volte quella profondità; macchia: forza della macchia morbida che resta al suo posto
 // (illuminazione.js). Le ossa e le pose non c'entrano: le gambe si muovono come prima, cambia solo il disegno. ?senza=ombra (misura.js)
 // rimette l'acqua di prima, per confrontare sul telefono. Il film prima della gara ha la sua acqua (ASSORBIMENTO_RIPRESA) e non cambia.
-export const CORPO_IN_ACQUA=Object.freeze({ assorbe:12, sparisce:.35, da:.45, macchia:.32 });
+// v2.97. Ale, 1/1, vista la v2.96 sul telefono (il corpo spariva a 35 cm): «aver tolto le gambe non è il massimo. Sembrano mezzi busti che
+// nuotano». Le gambe tornano a vedersi, ma come un'ombra: azzurre e più scure dell'acqua, mai del colore della pelle, e si dissolvono solo fra
+// 45 cm e 1,1 m (i piedi di chi sta in verticale). La macchia morbida resta, più leggera, a togliere il contorno.
+export const CORPO_IN_ACQUA=Object.freeze({ assorbe:12, sparisce:1.1, da:.4, macchia:.18 });
 export const ombraCorpi={ value:SENZA.ombra ? {x:0,y:0,z:0,w:0} : {x:CORPO_IN_ACQUA.assorbe,y:CORPO_IN_ACQUA.da,z:CORPO_IN_ACQUA.sparisce,w:CORPO_IN_ACQUA.macchia} };
 
 // Le due onde lunghe descrivono sia il pelo sul modello sia la superficie visibile.
