@@ -2,6 +2,7 @@
 import { CHIAVE, STAT_NOMI } from './dati/rose.js';
 import { coloriStamina, fasciaStamina } from './colori-stamina.js';
 import { camera, dpr, renderer } from './grafica/scena.js';
+import { CON, FINESTRA_MISURA, MISURA, SEGNI_MISURA, SENZA, TEMPI } from './misura.js';
 import { ATK, DEFN } from './costanti.js';
 import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
 import { uscitaGiusta, uscitaOfferta } from './uscita-portiere.js';
@@ -272,7 +273,23 @@ function aggiornaChiamate(){
 // ================= CONTATORE DI FOTOGRAMMI =================
 // Mostra quanti fotogrammi al secondo fa davvero il dispositivo, più i numeri che pesano sulla fluidità:
 // qualità di disegno (risoluzione), oggetti disegnati e triangoli per fotogramma.
+// v2.93 (misura.js): in più i millesimi di secondo di un'immagine divisi fra partita, pose e disegno, e il resto (l'attesa della scheda grafica e del
+// telefono); con ?senza= i passi spenti; con ?misura il tempo passato e una riga fissa a 1, 2 e 5 minuti, con la media dei 20 secondi prima.
 let fpsOn=false, fpsN=0, fpsT0=0, fpsMin=1e9, fpsPrev=0;
+const tempiVisti={partita:0,pose:0,disegno:0}, misura={t0:0,segno:0,n:0,ms:0,partita:0,pose:0,disegno:0,righe:[]};
+const virgola=(v,c=1)=>v.toFixed(c).replace('.',','), minuti=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function righeMisura(now,n,durata,parti){
+  const spenti=Object.keys(SENZA).filter(k=>SENZA[k]), accesi=Object.keys(CON).filter(k=>CON[k]);
+  let testo=(spenti.length?`<br>senza ${spenti.join(', ')}`:'')+(accesi.length?`<br>con ${accesi.join(', ')}`:'');
+  if(!MISURA) return testo;
+  if(!misura.t0){ if(game.state!=='play') return testo+`<br>misura v${__VERSIONE__}: attendo la partita`; misura.t0=now; }
+  const passati=(now-misura.t0)/1000, segno=SEGNI_MISURA[misura.segno];
+  if(segno&&passati>=segno-FINESTRA_MISURA){ misura.n+=n; misura.ms+=durata; for(const k in parti) misura[k]+=parti[k]*n; }
+  if(segno&&passati>=segno&&misura.n){ const m=misura, im=m.ms/m.n, resto=Math.max(0,im-(m.partita+m.pose+m.disegno)/m.n);
+    m.righe.push(`${segno/60} min: ${Math.round(1000/im)} fps · ${virgola(m.partita/m.n)} · ${virgola(m.pose/m.n)} · ${virgola(m.disegno/m.n)} · ${virgola(resto)}`);
+    m.segno++; m.n=m.ms=m.partita=m.pose=m.disegno=0; }
+  return testo+`<br>misura ${minuti(passati)} · v${__VERSIONE__}`+misura.righe.map(r=>'<br>'+r).join('');
+}
 export function setFps(on){
   fpsOn=!!on; $('fps').style.display=fpsOn?'block':'none'; fpsN=0; fpsT0=0;
   try{ localStorage.setItem('pallanuoto-fps',fpsOn?'1':'0'); }catch(e){}
@@ -280,14 +297,17 @@ export function setFps(on){
 export function fpsIniziale(){
   let v=false;
   try{ v=localStorage.getItem('pallanuoto-fps')==='1'; }catch(e){}
-  return v||/[?&]fps\b/.test(location.search);
+  return v||MISURA||/[?&]fps\b/.test(location.search);
 }
 export function tickFps(now){
   if(!fpsOn) return;
-  if(!fpsT0){ fpsT0=now; fpsPrev=now; fpsN=0; fpsMin=1e9; return; }
+  if(!fpsT0){ fpsT0=now; fpsPrev=now; fpsN=0; fpsMin=1e9; for(const k in tempiVisti) tempiVisti[k]=TEMPI[k]; return; }
   fpsN++; const d=now-fpsPrev; fpsPrev=now; if(d>0) fpsMin=Math.min(fpsMin,1000/d);
   if(now-fpsT0<500) return;
-  const fps=fpsN*1000/(now-fpsT0), inf=renderer.info.render;
-  $('fps').innerHTML=`<b>${Math.round(fps)}</b> fps (min ${Math.round(fpsMin)})<br>qualità ${dpr.toFixed(2)}<br>${inf.calls} oggetti · ${Math.round(inf.triangles/1000)}k triangoli`;
+  const fps=fpsN*1000/(now-fpsT0), inf=renderer.info.render, durata=now-fpsT0, parti={};
+  for(const k in tempiVisti){ parti[k]=(TEMPI[k]-tempiVisti[k])/fpsN; tempiVisti[k]=TEMPI[k]; }
+  const resto=Math.max(0,durata/fpsN-parti.partita-parti.pose-parti.disegno);
+  $('fps').innerHTML=`<b>${Math.round(fps)}</b> fps (min ${Math.round(fpsMin)})<br>qualità ${dpr.toFixed(2)}<br>${inf.calls} oggetti · ${Math.round(inf.triangles/1000)}k triangoli`+
+    `<br>partita ${virgola(parti.partita)} · pose ${virgola(parti.pose)} · disegno ${virgola(parti.disegno)} · resto ${virgola(resto)} ms`+righeMisura(now,fpsN,durata,parti);
   fpsT0=now; fpsN=0; fpsMin=1e9;
 }

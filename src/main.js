@@ -46,6 +46,7 @@ import { modelloPronto, provaPrimaDiDisegnare } from './grafica/corpo.js';
 import { PELLE_SCHEDA } from './grafica/pelle-atleta.js';
 import { provaPelle } from './grafica/pelle-prova.js';
 import { tickFps, updateHUD } from './hud.js';
+import { MISURA, SENZA, TEMPI, adesso } from './misura.js';
 import { aggiornaDiagnosi } from './diagnosi.js';
 import * as cronaca from './cronaca.js';
 import { diagnosi, passoPalla, velocitaDiLancio } from './palla.js';
@@ -77,7 +78,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sospendiSce
 window.addEventListener('pagehide',sospendiScenaSonora);
 function loop(now){
   const frameMs=now-last;
-  const raw=Math.min(0.1,frameMs/1000); last=now;
+  const raw=MISURA?1/60:Math.min(0.1,frameMs/1000); last=now;      // v2.93: nella misura ogni immagine è un sessantesimo di secondo di gioco, come nelle prove
   const inPartita=menuEl.style.display==='none'||!!replay.statoReplay()||highlightsAttivi();
   document.body.classList.toggle('gioco',inPartita);
   if(pregaraAttivo()){
@@ -104,11 +105,12 @@ function loop(now){
   const dt=raw*ritmo;
   // un aggiornamento per fotogramma (suddiviso solo se il fotogramma è lungo): movimento continuo, senza scatti. Si conta sul tempo
   // vero: a 60 fotogrammi al secondo resta un solo aggiornamento anche con il ritmo più alto, senza lavoro in più per il telefono
-  const n=Math.max(1,Math.ceil(raw/0.02));
+  const n=Math.max(1,Math.ceil(raw/0.02)), tPartita=adesso();
   try{
     if(replay.trattieniMondoReplay()||trattieniMondoHighlights()) input.pollInput();
     else for(let i=0;i<n;i++) update(dt/n);
   }catch(e){ console.error(e); }
+  TEMPI.partita+=adesso()-tPartita;
   aggiornaPannelloFisica(raw);
   const visibile = !document.hidden;
   const presentazione = game.state !== 'play' && (!!replay.osservaReplay()||highlightsAttivi());
@@ -130,7 +132,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 // v2.91: la pelle dei giocatori si prova sulla scheda grafica di questo dispositivo prima di disegnarli (pelle-prova.js); ?pelle=semplice la spegne
-provaPrimaDiDisegnare(corpo=>provaPelle(renderer,corpo,new URLSearchParams(location.search).get('pelle')||''));
+provaPrimaDiDisegnare(corpo=>provaPelle(renderer,corpo,SENZA.pelle?'semplice':new URLSearchParams(location.search).get('pelle')||''));      // v2.93: ?senza=pelle
 // accesso per le verifiche automatiche (tests/verifica.mjs) e per il debug dalla console
 // "vista" permette alla verifica di mettere la telecamera dove vuole (primi piani): { pos:[x,y,z], look:[x,y,z], fov };
 // "senzaCorpi" ferma l'animazione degli scheletri (serve solo ad accelerare le partite simulate)
@@ -150,5 +152,17 @@ const telecronaca = installaTelecronaca({
 collegaPregara(telecronaca,input.resetInput);
 collegaVoceIntervallo(telecronaca?.catturaVoceInOnda, telecronaca?.voceHighlightInCorso);
 window.__pallanuoto.pregara = { stato: statoPregara, salta: chiudiPregara };
+// v2.93, misura degli fps (?misura, misura.js): ITA–HUN giocata dal computer parte da sola appena il modello è pronto, come nelle prove; le opzioni
+// salvate (durata, difficoltà, piscina, qualità) restano quelle del giocatore. Il contatore lo accende hud.js.
+// I tempi durano 8 minuti come nelle prove (la durata salvata dal giocatore torna subito al suo posto) e lo schermo resta acceso.
+if(MISURA){ const parti=()=>{ if(!(modelloPronto&&ambientePronto)){ setTimeout(parti,200); return; }
+  let durata=null; try{ durata=localStorage.getItem('pallanuoto-durata'); }catch{ /* senza memoria */ }
+  imposta('len','480');
+  try{ if(durata===null) localStorage.removeItem('pallanuoto-durata'); else localStorage.setItem('pallanuoto-durata',durata); }catch{ /* senza memoria */ }
+  scegliSquadre('ITA','HUN'); document.getElementById('goBtn').click(); game.autoplay=true; setCtrl(null); for(const t of teams) t.human=false; };
+  const sveglio=()=>navigator.wakeLock?.request('screen').catch(()=>{});
+  sveglio(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sveglio(); });
+  parti(); }
+window.__pallanuoto.misura = { attiva:MISURA, senza:SENZA, tempi:TEMPI };
 if (telecronaca) window.__pallanuoto.telecronaca = telecronaca;
 requestAnimationFrame(loop);

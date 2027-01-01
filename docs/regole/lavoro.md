@@ -56,6 +56,18 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
 - **Limiti iPhone vincolanti**: meno di 100 oggetti disegnati e meno di 150.000 triangoli per fotogramma, anche durante cambi e
   replay. Se una modifica li supera, chiedere ad Ale prima di tenerla. Da qui non si misurano gli FPS di un iPhone vero: conta il
   contatore di Ale (`?fps` o menu Opzioni).
+- **Tempo per immagine e misura degli fps** (v2.93; Ale, 1/1: «D'ora in poi ogni versione che tocca la grafica riporta il tempo per
+  immagine, prima e dopo»). Ogni versione che tocca la grafica scrive nel rapporto la riga di `npm run tempi`
+  (`strumenti/sonda-tempi.mjs`): `npm run tempi -- --salva=prima.json` sulla versione di partenza (o `--dist=<gioco costruito di
+  prima>`), poi `npm run tempi -- --confronta=prima.json`. Gioca la partita fissa della misura e dà i millesimi di secondo per immagine
+  divisi fra partita, pose e preparazione del disegno; qui non c'è la scheda grafica, quindi dice solo se il lavoro del processore
+  sale o scende. Sul telefono misura Ale: `?misura` fa partire da sola ITA–HUN del computer (caso e passo delle prove, la stessa
+  immagine per immagine a ogni avvio), il contatore mostra «partita · pose · disegno · resto» e fissa una riga a 1, 2 e 5 minuti;
+  `?senza=pelle,ossa,giunture,mani,palmo` (o `tutto`) spegne i passi del disegno dei corpi aggiunti dopo la v2.84, `?senza=corpi` non
+  disegna i giocatori; `?con=torsione` accende una correzione candidata (la torsione della pelle una volta per osso) da misurare
+  prima di farla diventare il modo normale. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
+  (`src/misura.js`, `npm run misura`). Finché gli fps non sono a posto accanto al gioco c'è `misura-v284.html`, la v2.84 con lo
+  stesso contatore (`strumenti/misura-v284.mjs`, passo nel job `build`).
 - **Caso**: nel gioco solo `rnd` (`costanti.js`); nella grafica `rndGrafica`; mai `Math.random`.
 - **Solo disegno**: i ritocchi visivi vanno nello strato visuale (`posturaVista`, `articolaVista`, `p.Jv` in `grafica/pose.js`);
   le giunture del gioco `p.J` decidono `p.ballW`, il punto da cui parte la palla di chi la tiene. Per dimostrare che la partita

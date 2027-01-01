@@ -1,0 +1,196 @@
+diff --git a/src/avvio-gioco.js b/src/avvio-gioco.js
+index 29cd9926..f584e85d 100644
+--- a/src/avvio-gioco.js
++++ b/src/avvio-gioco.js
+@@ -1,3 +1,4 @@
++import './misura-seme.js';
+ import { haSalvataggiHome } from './chiavi-tornei.js';
+ 
+ // La Home è già impaginata nell'HTML. Il suo motore 3D serve dopo il film.
+diff --git a/src/grafica/render.js b/src/grafica/render.js
+index b306efd1..d94c3c13 100644
+--- a/src/grafica/render.js
++++ b/src/grafica/render.js
+@@ -29,6 +29,7 @@ import { creaRegiaPartita, inquadraPartita, preferenzeCamera } from './visuali-p
+ import { liberaFasciaTouch, misuraComandiDiretta } from './fascia-touch.js';
+ import {aggiornaDettaglioPalla} from './dettaglio-palla.js';
+ import { statoArcade } from '../rigore-arcade.js';
++import { SENZA, TEMPI, adesso } from '../misura.js';
+ import { collegaVistaRigore } from '../gesto-rigore.js';
+ 
+ collegaVistaRigore(camera,renderer.domElement);
+@@ -57,7 +58,8 @@ const fasciaTouch=TOUCH?misuraComandiDiretta():null;
+ const spazioTouch={arretra:0,abbassa:0};
+ // Il replay applica camera e pose prima di invocare questa callback, anche
+ // nel primo fotogramma. Il budget va calcolato sulla scena che verrà disegnata.
+-function disegnaScena(){
++function disegnaScena(){ const t0=adesso(); try{ disegnaDavvero(); } finally{ TEMPI.disegno+=adesso()-t0; } }      // v2.93: il tempo del disegno, per il contatore
++function disegnaDavvero(){
+   // v1.15: nelle partite simulate senza immagine (window.__pallanuoto.senzaDisegno, come senzaCorpi) si salta la preparazione che
+   // serve solo al disegno: dettaglio di palla e arbitro, limiti dei giocatori e budget del pubblico (stimacostoScena), il 60% del
+   // tempo di una partita simulata. Il gioco non la legge: stessi risultati, fotogramma per fotogramma.
+@@ -85,12 +87,15 @@ export function render(dt,now){
+   const t=now*0.001;
+   aggiornaAmbienteAnimato(dt);
+   animateWater(t);
++  const tPose=adesso();
+   for(const p of allPlayers){
+     // v1.76: nelle sfide chi non serve non è in acqua (sfide.js). Un ultimo passaggio spegne anche il bordo d'acqua attorno al corpo.
+     const primaCera=p.mesh.g.visible; p.mesh.g.visible=!p.assente;
+     if(!p.assente||primaCera) updateRig(p,dt,t);
+   }
+   for(const c of comparseVisibili()) updateRig(c,dt,t);      // chi entra o esce con un cambio
++  TEMPI.pose+=adesso()-tPose;      // v2.93: il tempo delle pose, per il contatore
++  if(SENZA.corpi) for(const p of allPlayers) p.mesh.g.visible=false;      // v2.93, ?senza=corpi: solo per misurare quanto pesano i corpi sulla scheda grafica
+   // palla
+   const h=ball.holder; let by;
+   if(ball.state==='held'&&h&&h.ballW){ const w=h.ballVistaW||h.ballW; by=h.rigoreV?w[1]:Math.max(quotaGalleggiamentoVistaPalla,w[1]); ball3d.position.set(w[0],by,w[2]);      // nel rigore la mano sta sopra la palla e la preme un po' sott'acqua
+diff --git a/src/hud.js b/src/hud.js
+index fc3aae76..f43ecaca 100644
+--- a/src/hud.js
++++ b/src/hud.js
+@@ -2,6 +2,7 @@
+ import { CHIAVE, STAT_NOMI } from './dati/rose.js';
+ import { coloriStamina, fasciaStamina } from './colori-stamina.js';
+ import { camera, dpr, renderer } from './grafica/scena.js';
++import { CON, FINESTRA_MISURA, MISURA, SEGNI_MISURA, SENZA, TEMPI } from './misura.js';
+ import { ATK, DEFN } from './costanti.js';
+ import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
+ import { uscitaGiusta, uscitaOfferta } from './uscita-portiere.js';
+@@ -272,7 +273,23 @@ function aggiornaChiamate(){
+ // ================= CONTATORE DI FOTOGRAMMI =================
+ // Mostra quanti fotogrammi al secondo fa davvero il dispositivo, più i numeri che pesano sulla fluidità:
+ // qualità di disegno (risoluzione), oggetti disegnati e triangoli per fotogramma.
++// v2.93 (misura.js): in più i millesimi di secondo di un'immagine divisi fra partita, pose e disegno, e il resto (l'attesa della scheda grafica e del
++// telefono); con ?senza= i passi spenti; con ?misura il tempo passato e una riga fissa a 1, 2 e 5 minuti, con la media dei 20 secondi prima.
+ let fpsOn=false, fpsN=0, fpsT0=0, fpsMin=1e9, fpsPrev=0;
++const tempiVisti={partita:0,pose:0,disegno:0}, misura={t0:0,segno:0,n:0,ms:0,partita:0,pose:0,disegno:0,righe:[]};
++const virgola=(v,c=1)=>v.toFixed(c).replace('.',','), minuti=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
++function righeMisura(now,n,durata,parti){
++  const spenti=Object.keys(SENZA).filter(k=>SENZA[k]), accesi=Object.keys(CON).filter(k=>CON[k]);
++  let testo=(spenti.length?`<br>senza ${spenti.join(', ')}`:'')+(accesi.length?`<br>con ${accesi.join(', ')}`:'');
++  if(!MISURA) return testo;
++  if(!misura.t0){ if(game.state!=='play') return testo+`<br>misura v${__VERSIONE__}: attendo la partita`; misura.t0=now; }
++  const passati=(now-misura.t0)/1000, segno=SEGNI_MISURA[misura.segno];
++  if(segno&&passati>=segno-FINESTRA_MISURA){ misura.n+=n; misura.ms+=durata; for(const k in parti) misura[k]+=parti[k]*n; }
++  if(segno&&passati>=segno&&misura.n){ const m=misura, im=m.ms/m.n, resto=Math.max(0,im-(m.partita+m.pose+m.disegno)/m.n);
++    m.righe.push(`${segno/60} min: ${Math.round(1000/im)} fps · ${virgola(m.partita/m.n)} · ${virgola(m.pose/m.n)} · ${virgola(m.disegno/m.n)} · ${virgola(resto)}`);
++    m.segno++; m.n=m.ms=m.partita=m.pose=m.disegno=0; }
++  return testo+`<br>misura ${minuti(passati)} · v${__VERSIONE__}`+misura.righe.map(r=>'<br>'+r).join('');
++}
+ export function setFps(on){
+   fpsOn=!!on; $('fps').style.display=fpsOn?'block':'none'; fpsN=0; fpsT0=0;
+   try{ localStorage.setItem('pallanuoto-fps',fpsOn?'1':'0'); }catch(e){}
+@@ -280,14 +297,17 @@ export function setFps(on){
+ export function fpsIniziale(){
+   let v=false;
+   try{ v=localStorage.getItem('pallanuoto-fps')==='1'; }catch(e){}
+-  return v||/[?&]fps\b/.test(location.search);
++  return v||MISURA||/[?&]fps\b/.test(location.search);
+ }
+ export function tickFps(now){
+   if(!fpsOn) return;
+-  if(!fpsT0){ fpsT0=now; fpsPrev=now; fpsN=0; fpsMin=1e9; return; }
++  if(!fpsT0){ fpsT0=now; fpsPrev=now; fpsN=0; fpsMin=1e9; for(const k in tempiVisti) tempiVisti[k]=TEMPI[k]; return; }
+   fpsN++; const d=now-fpsPrev; fpsPrev=now; if(d>0) fpsMin=Math.min(fpsMin,1000/d);
+   if(now-fpsT0<500) return;
+-  const fps=fpsN*1000/(now-fpsT0), inf=renderer.info.render;
+-  $('fps').innerHTML=`<b>${Math.round(fps)}</b> fps (min ${Math.round(fpsMin)})<br>qualità ${dpr.toFixed(2)}<br>${inf.calls} oggetti · ${Math.round(inf.triangles/1000)}k triangoli`;
++  const fps=fpsN*1000/(now-fpsT0), inf=renderer.info.render, durata=now-fpsT0, parti={};
++  for(const k in tempiVisti){ parti[k]=(TEMPI[k]-tempiVisti[k])/fpsN; tempiVisti[k]=TEMPI[k]; }
++  const resto=Math.max(0,durata/fpsN-parti.partita-parti.pose-parti.disegno);
++  $('fps').innerHTML=`<b>${Math.round(fps)}</b> fps (min ${Math.round(fpsMin)})<br>qualità ${dpr.toFixed(2)}<br>${inf.calls} oggetti · ${Math.round(inf.triangles/1000)}k triangoli`+
++    `<br>partita ${virgola(parti.partita)} · pose ${virgola(parti.pose)} · disegno ${virgola(parti.disegno)} · resto ${virgola(resto)} ms`+righeMisura(now,fpsN,durata,parti);
+   fpsT0=now; fpsN=0; fpsMin=1e9;
+ }
+diff --git a/src/main.js b/src/main.js
+index 404b8d8a..77bd1a36 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -44,6 +44,7 @@ import { LIMITI, gocceAttive, gocceMesh } from './grafica/acqua-eventi.js';
+ import { creaCampagna, continuaTorneo, esportaSalvataggi, imposta, scegliSquadre, togglePause } from './menu.js';
+ import { modelloPronto } from './grafica/corpo.js';
+ import { tickFps, updateHUD } from './hud.js';
++import { MISURA, SENZA, TEMPI, adesso } from './misura.js';
+ import { aggiornaDiagnosi } from './diagnosi.js';
+ import * as cronaca from './cronaca.js';
+ import { diagnosi, passoPalla, velocitaDiLancio } from './palla.js';
+@@ -75,7 +76,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sospendiSce
+ window.addEventListener('pagehide',sospendiScenaSonora);
+ function loop(now){
+   const frameMs=now-last;
+-  const raw=Math.min(0.1,frameMs/1000); last=now;
++  const raw=MISURA?1/60:Math.min(0.1,frameMs/1000); last=now;      // v2.93: nella misura ogni immagine è un sessantesimo di secondo di gioco, come nelle prove
+   const inPartita=menuEl.style.display==='none'||!!replay.statoReplay()||highlightsAttivi();
+   document.body.classList.toggle('gioco',inPartita);
+   if(pregaraAttivo()){
+@@ -102,11 +103,12 @@ function loop(now){
+   const dt=raw*ritmo;
+   // un aggiornamento per fotogramma (suddiviso solo se il fotogramma è lungo): movimento continuo, senza scatti. Si conta sul tempo
+   // vero: a 60 fotogrammi al secondo resta un solo aggiornamento anche con il ritmo più alto, senza lavoro in più per il telefono
+-  const n=Math.max(1,Math.ceil(raw/0.02));
++  const n=Math.max(1,Math.ceil(raw/0.02)), tPartita=adesso();
+   try{
+     if(replay.trattieniMondoReplay()||trattieniMondoHighlights()) input.pollInput();
+     else for(let i=0;i<n;i++) update(dt/n);
+   }catch(e){ console.error(e); }
++  TEMPI.partita+=adesso()-tPartita;
+   aggiornaPannelloFisica(raw);
+   const visibile = !document.hidden;
+   const presentazione = game.state !== 'play' && (!!replay.osservaReplay()||highlightsAttivi());
+@@ -146,5 +148,17 @@ const telecronaca = installaTelecronaca({
+ collegaPregara(telecronaca,input.resetInput);
+ collegaVoceIntervallo(telecronaca?.catturaVoceInOnda, telecronaca?.voceHighlightInCorso);
+ window.__pallanuoto.pregara = { stato: statoPregara, salta: chiudiPregara };
++// v2.93, misura degli fps (?misura, misura.js): ITA–HUN giocata dal computer parte da sola appena il modello è pronto, come nelle prove; le opzioni
++// salvate (durata, difficoltà, piscina, qualità) restano quelle del giocatore. Il contatore lo accende hud.js.
++// I tempi durano 8 minuti come nelle prove (la durata salvata dal giocatore torna subito al suo posto) e lo schermo resta acceso.
++if(MISURA){ const parti=()=>{ if(!(modelloPronto&&ambientePronto)){ setTimeout(parti,200); return; }
++  let durata=null; try{ durata=localStorage.getItem('pallanuoto-durata'); }catch{ /* senza memoria */ }
++  imposta('len','480');
++  try{ if(durata===null) localStorage.removeItem('pallanuoto-durata'); else localStorage.setItem('pallanuoto-durata',durata); }catch{ /* senza memoria */ }
++  scegliSquadre('ITA','HUN'); document.getElementById('goBtn').click(); game.autoplay=true; setCtrl(null); for(const t of teams) t.human=false; };
++  const sveglio=()=>navigator.wakeLock?.request('screen').catch(()=>{});
++  sveglio(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sveglio(); });
++  parti(); }
++window.__pallanuoto.misura = { attiva:MISURA, senza:SENZA, tempi:TEMPI };
+ if (telecronaca) window.__pallanuoto.telecronaca = telecronaca;
+ requestAnimationFrame(loop);
+diff --git a/src/misura-seme.js b/src/misura-seme.js
+new file mode 100644
+index 00000000..19ea5514
+--- /dev/null
++++ b/src/misura-seme.js
+@@ -0,0 +1,6 @@
++// v2.93, misura degli fps: con ?misura il caso della partita è quello delle prove (seme 21), fissato prima che il gioco venga caricato (costanti.js lo legge
++// una volta sola), e il film d'apertura si chiude da solo. Senza ?misura questo file non fa niente.
++if(/[?&]misura\b/.test(globalThis.location?.search||'')&&globalThis.window&&!window.__rnd){
++  let seme=21; window.__rnd=()=>{ seme=(Math.imul(seme,1664525)+1013904223)>>>0; return (seme+.5)/4294967296; };
++  const film=document.getElementById('aperturaFilm'); if(film?.open) film.close();
++}
+diff --git a/src/misura.js b/src/misura.js
+new file mode 100644
+index 00000000..a5470ab1
+--- /dev/null
++++ b/src/misura.js
+@@ -0,0 +1,20 @@
++// MISURA DEGLI FPS (v2.93). Ale, 1/1: «Il gioco su iPhone va a 19-24 fps … Priorità assoluta». Tre cose, tutte spente se l'indirizzo non le chiede:
++// - TEMPI: i millesimi di secondo che costa un'immagine, divisi fra partita (il gioco), pose (i corpi dei giocatori) e disegno; li mostra il contatore;
++// - SENZA: ?senza=pelle,ossa,giunture,mani,palmo spegne uno o più passi del disegno dei corpi aggiunti dopo la v2.84 (?senza=tutto: tutti e cinque;
++//   ?senza=corpi: i giocatori non si disegnano);
++// - MISURA: ?misura fa partire da sola ITA–HUN giocata dal computer, con il caso e il passo delle prove: la stessa partita, immagine per immagine, a ogni
++//   avvio e in ogni versione; il contatore conta il tempo e fissa i numeri a 1, 2 e 5 minuti.
++// Serve solo a misurare: senza queste parole nell'indirizzo il gioco non cambia. Questo file non importa niente: lo leggono anche le prove senza browser.
++const cerca=new URLSearchParams(globalThis.location?.search||'');
++const spenti=new Set((cerca.get('senza')||'').split(',').map(s=>s.trim()).filter(Boolean)), tutto=spenti.has('tutto');
++export const PASSI_MISURA=Object.freeze([]);      // nella v2.84 i cinque passi non esistono ancora: qui non c'è niente da spegnere
++// in più ?senza=corpi non disegna i giocatori (le pose si calcolano lo stesso): dice quanto del tempo della scheda grafica va ai corpi e quanto al resto
++export const SENZA=Object.freeze({...Object.fromEntries(PASSI_MISURA.map(k=>[k,tutto||spenti.has(k)])),corpi:spenti.has('corpi')});
++export const CON=Object.freeze({});      // nella v2.84 non c'è niente da accendere
++export const MISURA=cerca.has('misura');
++// somme dall'avvio, in millesimi di secondo; chi le mostra fa la differenza fra due letture
++export const TEMPI={ partita:0, pose:0, disegno:0 };
++// l'orologio vero: le prove che fermano performance.now lasciano quello vero in window.__vero
++export const adesso=()=>globalThis.window?.__vero?.()??performance.now();
++// secondi veri a cui il contatore fissa una riga, e secondi prima su cui fa la media
++export const SEGNI_MISURA=Object.freeze([60,120,300]), FINESTRA_MISURA=20;
