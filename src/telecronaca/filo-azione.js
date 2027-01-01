@@ -1,9 +1,9 @@
-// Il primo passaggio conserva solo i suoi estremi e i fatti della ricezione.
-// Si confrontano due passaggi adiacenti, mai il totale degli scambi della squadra.
+// Il passaggio precedente conserva i suoi estremi e la ricezione. Per il quarto
+// uomo serve anche il mittente dello scambio che ha aperto la sequenza.
 export const SVILUPPI_PASSAGGIO = Object.freeze([
   'pass.chainBackThenSwitch', 'pass.chainSwitchThenCenter', 'pass.chainCenterThenOut',
   'pass.chainKeeperThenAdvance', 'pass.chainWingThenInside', 'pass.chainSwitchThenReturn',
-  'pass.chainThreePlayers',
+  'pass.chainThreePlayers', 'pass.chainFourPlayers', 'pass.chainAdvancingReturn', 'pass.chainOutOfDouble',
 ]);
 
 const tiriDopoScambio = new Map([
@@ -11,6 +11,7 @@ const tiriDopoScambio = new Map([
   ['pass.chainCenterThenOut', 'shot.afterCenterThenOut'],
   ['pass.chainKeeperThenAdvance', 'shot.afterKeeperThenAdvance'],
   ['pass.chainThreePlayers', 'shot.afterThreePlayers'],
+  ['pass.chainAdvancingReturn', 'shot.afterAdvancingReturn'],
 ]);
 export const SVILUPPI_TIRO = Object.freeze([...tiriDopoScambio.values()]);
 
@@ -22,10 +23,17 @@ export function sviluppiDellaRicezione(primo, da, a, porta, ora, fatti) {
   if (prima.includes('pass.crossedWidth') && fatti.includes('pass.centerForwardReceived')) sviluppi.push('pass.chainSwitchThenCenter');
   if (prima.includes('pass.centerForwardReceived') && fatti.includes('pass.returnedByCenterForward')) sviluppi.push('pass.chainCenterThenOut');
   if (prima.includes('pass.goalkeeperOutlet') && !a.isGK && fatti.includes('pass.gainsDepth')
-      && (a.x - primo.xPartenza) * Math.sign(porta) >= 5) sviluppi.push('pass.chainKeeperThenAdvance');
+      && Number.isFinite(primo.xPartenza) && (a.x - primo.xPartenza) * Math.sign(porta) >= 5) sviluppi.push('pass.chainKeeperThenAdvance');
   if (prima.includes('pass.wideReception') && fatti.includes('pass.fromWing') && fatti.includes('pass.centralLane')) sviluppi.push('pass.chainWingThenInside');
   if (prima.includes('pass.crossedWidth') && fatti.includes('pass.crossedWidth') && Math.sign(a.z) === primo.latoPartenza) sviluppi.push('pass.chainSwitchThenReturn');
   if (primo.mittente !== a.identity) sviluppi.push('pass.chainThreePlayers');
+  if (fatti.includes('pass.directReturnToSender') && !a.isGK && a.positionKnown
+      && Number.isFinite(primo.xPartenza) && (a.x - primo.xPartenza) * Math.sign(porta) >= 2) sviluppi.push('pass.chainAdvancingReturn');
+  const primoDeiTre = primo.recenti?.[0];
+  if (primoDeiTre && ora - primoDeiTre.tempo <= 7 && primoDeiTre.mittente
+      && new Set([primoDeiTre.mittente, primo.mittente, da.identity, a.identity]).size === 4) {
+    sviluppi.push('pass.chainFourPlayers');
+  }
   return sviluppi;
 }
 

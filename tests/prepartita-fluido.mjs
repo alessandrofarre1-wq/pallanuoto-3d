@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { DURATA_PREGARA, MONTAGGIO_SENZA_VOCI } from '../src/pregara-tempi.js';
 import { CIMA_PARETE, CIMASA, QUOTA_PIANO_VASCA } from '../src/grafica/profilo-bordo.js';
 
 const opzione = nome => process.argv.find(a => a.startsWith(`--${nome}=`))?.slice(nome.length+3);
@@ -85,7 +86,7 @@ try {
         return Math.hypot(p1[0]+d1[0]*u-p2[0]-d2[0]*t, p1[1]+d1[1]*u-p2[1]-d2[1]*t, p1[2]+d1[2]*u-p2[2]-d2[2]*t); };
       const secco = (M.secco ??= { vicini:9, braccia:9, testa:9, quadri:0, atleti:0, alta:0 }), sulBordo = [];
       for (let k = 0; k < 60; k++) {
-        const disegna = M.n%15 === 7;
+        const disegna = M.n%8 === 4;
         window.avanzaPrepartita(disegna, 1000/30); M.n++;
         const s = H.pregara.stato(); if (!s) { esito.fine = true; break; }
         if (disegna) esito.disegnati.push({ t:s.secondi, fase:s.fase, chiamate:H.renderer.info.render.calls, triangoli:H.renderer.info.render.triangles });
@@ -216,7 +217,8 @@ try {
       if (v[j] > SALTO && v[j] > ISOLATO*Math.max(...vicini)) salti.push({ nome, mano:m ? 'destra' : 'sinistra', t:+righe[j][0].toFixed(2), fase:righe[j][1], cm:+v[j].toFixed(1) });
     }
   }
-  assert.ok(passi > 20000, `Mani seguite per ${passi} fotogrammi`);
+  const durata = MONTAGGIO_SENZA_VOCI.reduce((somma, p) => somma + p.durata, 0);
+  assert.ok(passi/durata > 20000/DURATA_PREGARA, `Mani seguite per ${passi} fotogrammi in ${durata} s`);
   assert.deepEqual(salti, [], `${salti.length} salti di una mano in un fotogramma solo`);
 
   // 4 bis. Riscaldamento a secco (v2.83): esercizi a braccia tese, senza toccare se stessi né i vicini. Misurati sul corpo

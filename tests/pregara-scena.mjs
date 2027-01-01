@@ -342,15 +342,27 @@ for(const formato of [4/3,19.5/9]){
   }
   for(const dir of [1,-1]){
     const gruppo=preparaFiguranti({...casa,dir});
-    let ultimo,rilasci=0;
+    let ultimo;
+    const rilasci=[];
     for(let i=0;i<5*60;i++){
       const sec=i/60;
       for(const p of gruppo)posizionaPregara(p,'acqua',sec/11,sec+19);
       const passaggio=preparaScambi([gruppo],sec)[0];
-      if(passaggio.volo>0 && ultimo?.volo===0)rilasci++;
+      if(passaggio.volo>0 && ultimo?.volo===0){
+        rilasci.push(sec);
+        const {da,aChi,durataVolo}=passaggio;
+        const velocita=Math.hypot(da.x-aChi.x,da.z-aChi.z)/durataVolo;
+        assert.ok(velocita>10&&velocita<14,'Il servizio al compagno è teso sulla distanza effettiva');
+        assert.equal(da.act?.done,true,'Il pallone lascia la mano alla fine della frustata');
+      }
+      if(passaggio.volo===1&&ultimo?.volo<1){
+        assert.ok(passaggio.aChi.tiene&&passaggio.aChi.riceve>.95,'La mano è offerta al momento della presa');
+      }
       ultimo=passaggio;
     }
-    assert.ok(rilasci>=4,'La prima inquadratura comprende almeno quattro passaggi visibili');
+    assert.ok(rilasci.length>=6,'La prima inquadratura comprende almeno sei passaggi visibili');
+    const intervalli=rilasci.slice(1).map((t,i)=>t-rilasci[i]);
+    assert.ok(Math.max(...intervalli)-Math.min(...intervalli)>.07,'La cadenza segue i tempi di appoggio individuali');
     for(const t of [.2,2.4,4.9]){
       inquadraPregara(camera,'acqua',t/11,false,undefined,dir);
       for(const p of gruppo.eserciziAcqua.passaggi){

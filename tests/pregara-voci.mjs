@@ -38,6 +38,23 @@ for (const frequenza of ['discreta','normale','vivace']) {
 // storie di club vicini né commenti sulla scena per occupare il tempo.
 const vuota = creaScalettaPregara({ teams:[{short:'P1'}, {short:'P2'}] }, manifest);
 assert.deepEqual(vuota.cues.map(c => c.id), ['saluto']);
+// Il passaggio alla partita dipende dal mixer anche quando il buffer reale
+// dura più della stima del catalogo. Con un saluto solo basta il suo ended.
+{
+  let ora = 0, termina;
+  const regia = creaVociPregara({piano:vuota,clock:()=>ora*1000,audio:{
+    canPlay:()=>true, preparaClip:async()=>{}, durationMs:()=>2000,
+    play(_clip,cb){termina=cb.onEnd;}, stop(){}
+  }});
+  assert.equal(regia.aggiorna({secondi:ora}),'in-onda');
+  ora=1.1;
+  assert.equal(regia.aggiorna({secondi:ora}),'raccordo');
+  ora=8;
+  assert.equal(regia.aggiorna({secondi:ora}),'raccordo','La stima scaduta non tronca la voce');
+  termina({reason:'ended'});
+  assert.equal(regia.aggiorna({secondi:ora}),'finita');
+  regia.chiudi();
+}
 const [saluto] = piano.cues;
 assert.equal(saluto.parti.length,1);
 const annuncio = {...saluto.parti[0],phase:'incontroIntero',variant:'HUN|ITA',id:'annuncio-insieme',text:'Italia e Ungheria raggiungono il bordo vasca.'};

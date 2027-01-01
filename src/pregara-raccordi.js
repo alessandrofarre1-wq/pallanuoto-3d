@@ -11,9 +11,8 @@ export function raccordiPregara() {
   const ridotto = window.matchMedia('(prefers-reduced-motion: reduce)');
   let destinazione = null;
   return {
-    aggiorna(istante, durata, prossimo, sorgente) {
-      const { fase, indice, progresso } = istante;
-      const t = progresso*durata;
+    aggiorna(istante, prossimo, sorgente) {
+      const { fase, indice, tempoTaglio:t, durataTaglio:durata } = istante;
       const mix = destinazione === fase ? 1-curva(t/dissolvenze[fase]) : 0;
       fermo.hidden = ridotto.matches || mix <= 0;
       if (!fermo.hidden) fermo.style.opacity = String(mix);
@@ -22,7 +21,7 @@ export function raccordiPregara() {
       const nero = Math.max(entrata, uscita);
       scuro.hidden = ridotto.matches || nero <= 0;
       if (!scuro.hidden) scuro.style.opacity = String(nero);
-      if (prossimo?.indice !== indice+1 || !dissolvenze[prossimo.fase] || ridotto.matches || !sorgente?.width) return;
+      if (!prossimo || prossimo.indice === indice || !dissolvenze[prossimo.fase] || ridotto.matches || !sorgente?.width) return;
       const scala = Math.min(1, 960/sorgente.width);
       fermo.width = Math.max(1, Math.round(sorgente.width*scala));
       fermo.height = Math.max(1, Math.round(sorgente.height*scala));

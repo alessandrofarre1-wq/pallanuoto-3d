@@ -444,6 +444,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   dentro i 6 m niente tiro diretto; fuori alza e tira in un solo movimento (`ALZA_TIRA`; dalla v2.78 con il movimento del rigore, per i campioni con estro il gesto della v2.23 e la palla che parte dalla mano disegnata), se si ferma è controfallo. Al fischio chi fa fallo arretra in dorso; sul fallo in attacco la palla la raccoglie il difensore più vicino e la passa al portiere, mentre tutti vanno già ai posti dell'azione dopo (v2.33); alla laterale chi batte è già sul punto (o il portiere dietro) e la palla arriva dalla panchina (v1.50); interferenza solo se
   ostacola; fallo tattico in ripartenza = espulsione anche per chi gioca (v1.74); arbitro in `taratura.js`. Superiorità contata sugli effettivi.
 ### Grafica (`docs/regole/grafica.md`)
+- Nel prepartita i passaggi partono dal polso e il cinque si fa con le spalle, tenendo i piedi in appoggio. A voce attiva le immagini si chiudono con l’ultima incisione.
 - Proporzioni (v2.63, `PROPORZIONI`): testa all’85% del modello (v2.70), braccia e gambe a misura d’uomo (`BRACCIO_ATLETA`, `GAMBA_ATLETA`), spalle 3 cm più larghe per parte nel giocatore medio, corpo di ognuno secondo altezza e peso (v2.71, `FISICO`), testa sopra l’asse delle spalle.
 - Un solo modello di pallanuotista colorato per squadra (bianca la squadra di Ale, blu scuro il computer, portieri rossi), viso
   con i denti (v1.04), aspetto dal database; acqua unica; arena in una mesh; pubblico 3D (massimo 130) e arbitro dal pacchetto di
@@ -454,6 +455,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   senza nomi di città. Vasca, arena, pubblico e acqua restano; cambiano dintorni (un oggetto, stesso materiale), luci, luce riflessa,
   foschia, cielo nell’acqua, seggiolini e cartelloni. Si monta alla partenza; «Sul mare» è identico a prima. Da fuori le sale si aprono.
 ### Telecronaca (`docs/regole/telecronaca.md`)
+- In diretta l’uno-due in avanzamento, l’uscita dal raddoppio e tre scambi tra quattro uomini richiedono passaggi e ricezioni osservati. Il tecnico spiega lo spazio solo se il compagno ha ricevuto libero.
 - Quando il tiro tocca il lato orizzontale della porta la voce dice «traversa». Può poi aggiungere il nome verificato del tiratore.
 - Algieba/Orus: archivio2.300frasi+477nomi conservato; nessuna nuova produzione v124. Curazione separata per ID: qualità editoriale distinta da numero di registrazioni. Opzioni/flag invariati, nessuna AI in partita.
 - Regia v124: esiti chiari, passaggi/nomi con cadenza comune, nomi globali12s; urgenze fuori dal callback fisico, clip breve pronta per il tiro; analisi utile e nuova nella stessa catena entro il replay. Fatti/ID/RNG privato invariati.

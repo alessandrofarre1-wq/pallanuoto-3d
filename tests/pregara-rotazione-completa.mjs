@@ -83,6 +83,24 @@ function identitaRichieste(s) {
   return [...(s.duello || []).map(p => p.squadra + ':' + p.id),...(s.giocatore ? [s.giocatore] : [])];
 }
 
+// Per i servizi scritti direttamente sugli articoli controlla anche quando
+// devono restare fuori dalla scaletta. Le rose arrivano dal menu convocazioni.
+function verificaLimitiServizio(presa, teams) {
+  const archivio = {clips:[presa]};
+  const udibile = (squadre, data, indice=archivio) =>
+    creaScalettaPregara({teams:squadre, al:data},indice).cues.some(c=>c.episodio?.id===presa.id);
+  assert.ok(udibile([...teams].reverse(),al), 'Anche a campi invertiti: '+presa.id);
+  assert.ok(!udibile(teams,presa.data), 'La gara documentata deve essersi già conclusa: '+presa.id);
+  const domani = new Date(Date.parse(al)+86400000).toISOString().slice(0,10);
+  assert.ok(!udibile(teams,al,{clips:[{...presa,pubblicato:domani}]}), 'Articolo non ancora pubblicato: '+presa.id);
+  assert.ok(!udibile([teams[0],{codice:'altra-avversaria'}],al), 'Squadra avversaria estranea: '+presa.id);
+  for (const protagonista of presa.duello || []) {
+    const parziali = teams.map(t=>t.codice!==protagonista.squadra ? t :
+      {...t, rosa:t.rosa.filter(g=>g.id!==protagonista.id)});
+    assert.ok(!udibile(parziali,al),'Duello senza '+protagonista.nome+': '+presa.id);
+  }
+}
+
 const server=await createServer({logLevel:'error',server:{watch:null,hmr:false}});
 try {
   const {rosa,tutti,liste,listaValida}=await server.ssrLoadModule('/src/dati/rose.js');
@@ -165,6 +183,7 @@ try {
         const durata=q.duration;
         assert.ok(Math.abs(durata-voce.durata)<.001);
         assert.ok(durata+.1<=voce.entro-Math.max(voce.da,piano.cues.find(c=>c.apertura)?.entro || 0),'Finestra audio troppo stretta per '+id);
+        if (!raggiunte.has(id) && !q.origine) verificaLimitiServizio(q,teams);
         udite.add(id); raggiunte.add(id); memoria.ascoltata(voce.episodio,true);
         (giro===0?diBase:conConvocazione).add(id);
       }

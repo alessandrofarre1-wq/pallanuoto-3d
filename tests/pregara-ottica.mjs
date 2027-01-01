@@ -212,6 +212,33 @@ for(const indice of [2,3]){
   }
   assert.ok(sguardoVerificato&&contattoVerificato);
 }
+// Il busto resta stabile nelle due file. Controlliamo sui piedi del modello
+// che lo smorzamento non li trascini, anche quando il peso passa sull'altro.
+const assettoSaluti=[];
+for(const indice of [2,3])for(const [j,atleta] of file.entries()){
+  const minMax=[Infinity,-Infinity],riferimento=[Infinity,-Infinity];
+  let scartoPiedi=0;
+  for(let f=0;f<=DURATA_SALUTI*60;f++){
+    const p={i:indice,team:{idx:j,dir:j?-1:1},quota};
+    passoDelSaluto(p,f/(DURATA_SALUTI*60));
+    const s=p.registrazione;
+    applicaIncontro(atleta.R,p,s);
+    const y=atleta.bind('pelvis').getWorldPosition(vett()).y;
+    minMax[0]=Math.min(y,minMax[0]);minMax[1]=Math.max(y,minMax[1]);
+    const piedi=['foot_r','foot_l','ball_r','ball_l'];
+    const pos=piedi.map(nome=>atleta.bind(nome).getWorldPosition(vett()));
+    applicaIncontro(atleta.R,p,{...s,saluto:false});
+    const yGrezzo=atleta.bind('pelvis').getWorldPosition(vett()).y;
+    riferimento[0]=Math.min(yGrezzo,riferimento[0]);riferimento[1]=Math.max(yGrezzo,riferimento[1]);
+    for(const [k,nome] of piedi.entries()){
+      scartoPiedi=Math.max(scartoPiedi,pos[k].distanceTo(atleta.bind(nome).getWorldPosition(vett())));
+    }
+  }
+  const escursione=minMax[1]-minMax[0],prima=riferimento[1]-riferimento[0];
+  assert.ok(prima>.04&&escursione<prima*.40,'Nel cinque il bacino accompagna il passo con meno della metà dell’escursione grezza');
+  assert.ok(scartoPiedi<.002,'Caviglie e avampiedi devono seguire lo stesso appoggio acquisito');
+  assettoSaluti.push({indice,attore:j,primaCm:prima*100,dopoCm:escursione*100,scartoPiediMm:scartoPiedi*1000});
+}
 // Al passaggio delle file il deltoide viene visto molto da vicino. Una
 // coppia di facce rovesciate una sull'altra produce una fessura scura anche
 // se i vertici della cucitura coincidono. Usiamo la superficie skinnata.
@@ -248,6 +275,6 @@ for(const [j,atleta] of file.entries())for(const i of [1,2,3]){
     assert.ok(contati>12,'Il controllo deve coprire la calotta della manica');
   }
 }
-const report={metodo:'GLB e skin originali, entrambi gli interpreti campionati a 120 Hz, statura 98% e 102,5%. Pianta e polsini misurati sui vertici deformati a ogni campione, compresi entrambi i lati in entrambe le camminate. Nelle cifre dei polsini, un valore negativo indica una distanza prima del polso. Il limite teorico usa i pesi dello skin del polsino in qualsiasi orientamento articolare. Valori destro/sinistro del modello al 98% della statura base.',limiteTeoricoPolsiniCm,incontri,cammini};
+const report={metodo:'GLB e skin originali, entrambi gli interpreti campionati a 120 Hz, statura 98% e 102,5%. Pianta e polsini misurati sui vertici deformati a ogni campione, compresi entrambi i lati in entrambe le camminate. Nelle cifre dei polsini, un valore negativo indica una distanza prima del polso. Il limite teorico usa i pesi dello skin del polsino in qualsiasi orientamento articolare. Valori destro/sinistro del modello al 98% della statura base.',limiteTeoricoPolsiniCm,incontri,cammini,assettoSaluti};
 console.log(JSON.stringify(report,null,2));
 if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify(report,null,2)+'\n');

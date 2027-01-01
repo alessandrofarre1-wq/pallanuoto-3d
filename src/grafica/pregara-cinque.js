@@ -32,6 +32,7 @@ export function camminaSulBordo(p, x, z, direzione, secondi, incontro) {
     : (p.i*.381+p.team.idx*.243) % clip.durata;
   const inizio = campionaCammino(variante, fase);
   const s = campionaCammino(variante, fase+secondi*ritmo);
+  s.saluto=!!incontro;
   p.registrazione = s;
   p.rotazioneIncontro = direzione < 0 ? Math.PI : 0;
   p.x = x + direzione*(s.x-inizio.x);
@@ -59,6 +60,7 @@ export function passoDelSaluto(p, progresso) {
     if(fuori)return;
   }
   const s=campionaIncontro(tipo,attore,t);
+  s.saluto=true;
   if(raccordo>0){
     s.cammino=p.registrazione;s.pesoCammino=raccordo;s.yawCammino=p.rotazioneIncontro;
     s.x+=(p.x-s.x)*raccordo;s.z+=(p.z-zBordo-s.z)*raccordo;

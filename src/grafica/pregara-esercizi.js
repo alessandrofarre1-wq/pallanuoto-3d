@@ -205,8 +205,8 @@ function fronteFra(p, da, verso, peso) {
 // Per ogni pallone c'è sempre un solo percorso: resta sulla mano del ricevente
 // fino al prossimo caricamento. Il volo comincia alla fine della frustata.
 function lancio(da, aChi, numero, t, rilascio, volo, inPorta=false) {
-  const frusta = inPorta ? .17 : .12;
-  const carica = inPorta ? .53 : .31;
+  const frusta = inPorta ? .17 : .10;
+  const carica = inPorta ? .53 : .22;
   const eta = t-rilascio+frusta+carica;
   if (eta>=0 && t<=rilascio+.27) {
     if (da.esecuzione?.numero!==numero || da.esecuzione?.bersaglio!==aChi.uid) {
@@ -221,33 +221,39 @@ function lancio(da, aChi, numero, t, rilascio, volo, inPorta=false) {
   const arrivo = rilascio+volo;
   da.tiene = t<=rilascio;
   aChi.tiene = t>=arrivo;
-  aChi.riceve = dolce((t-rilascio+.10)/Math.min(.38,volo))*(1-dolce((t-arrivo-.12)/.36));
+  aChi.riceve = dolce((t-rilascio+.10)/Math.min(.38,volo))*(1-dolce((t-arrivo-.07)/.23));
   aChi.direzioneRicezione = aChi.isGK ? (aChi.mano==='S'?-1:1) : 0;
   return {da,aChi,numero,volo:limita((t-rilascio)/volo),eta:t-rilascio,durataVolo:volo,inPorta};
 }
 
 function tempoPassaggio(da,aChi){
   const metri=Math.hypot(aChi.x-da.x,aChi.z-da.z);
-  return Math.min(.46,Math.max(.31,metri/8.4));
+  return Math.min(.59,Math.max(.14,metri/12));
 }
 
+// Tempo di appoggio diverso nelle quattro stazioni: si riceve dalla mano
+// del compagno, si porta la spalla sul nuovo bersaglio e si rilancia.
+const iniziPassaggio=[0,.80,1.71,2.50,3.37];
+const rilascioPassaggio=.40;
 function palleggio(passaggi, t) {
-  const passo = 1.10, n = passaggi.length;
-  const numero = Math.floor(t/passo), locale = t-numero*passo;
-  for (let i=0;i<n;i++) {
-    const eta = (t+(n-i)*passo+.34)%(n*passo)-.34;
-    // Alla presa si guarda ancora il mittente. Spalle e viso si girano
-    // verso il compagno seguente durante la preparazione, poi tornano aperti.
-    const guardaUscita = dolce((eta+.25)/.52)*(1-dolce((eta-.60)/.61));
+  const n=passaggi.length, durataGiro=iniziPassaggio[n];
+  const giro=Math.floor(t/durataGiro), nelGiro=t-giro*durataGiro;
+  let posto=0;
+  for(let i=0;i<n;i++){
+    if(nelGiro>=iniziPassaggio[i])posto=i;
+    let eta=nelGiro-iniziPassaggio[i];
+    if(eta>durataGiro-.5)eta-=durataGiro;
+    if(eta<-.5)eta+=durataGiro;
+    const guardaUscita=dolce((eta+.09)/.34)*(1-dolce((eta-.44)/.40));
     fronteFra(passaggi[i],passaggi[(i+n-1)%n],passaggi[(i+1)%n],guardaUscita);
   }
-  const da=passaggi[numero%n], aChi=passaggi[(numero+1)%n];
-  const precedente=passaggi[(numero+n-1)%n];
-  const scambio=lancio(da,aChi,numero,locale,.52,tempoPassaggio(da,aChi));
-  // Il gomito ammortizza l’arrivo anche nei primi fotogrammi del turno successivo.
+  const numero=giro*n+posto,locale=nelGiro-iniziPassaggio[posto];
+  const da=passaggi[posto],aChi=passaggi[(posto+1)%n],stazionePrima=(posto+n-1)%n;
+  const scambio=lancio(da,aChi,numero,locale,rilascioPassaggio,tempoPassaggio(da,aChi));
   if(numero>0){
-    const dallaPresa=locale+passo-.52-tempoPassaggio(precedente,da);
-    da.riceve=1-dolce((dallaPresa-.12)/.36);
+    const passoPrima=iniziPassaggio[stazionePrima+1]-iniziPassaggio[stazionePrima];
+    const dallaPresa=locale+passoPrima-rilascioPassaggio-tempoPassaggio(passaggi[stazionePrima],da);
+    da.riceve=1-dolce((dallaPresa-.07)/.23);
   }
   return scambio;
 }
@@ -270,8 +276,8 @@ function tiroInPorta(portiere, arco, sec) {
   portiere.z += .26*(tiratore.z/4.7)*segueTiro;
   fronteFra(portiere,cornice,sponda,segueServizio);
   if (segueTiro>0) fronteFra(portiere,cornice,tiratore,segueTiro);
-  if (t<1.35) return lancio(portiere,sponda,3*turno,t,.47,.54);
-  if (t<2.64) return lancio(sponda,tiratore,3*turno+1,t,1.86,.54);
+  if (t<1.35) return lancio(portiere,sponda,3*turno,t,.47,tempoPassaggio(portiere,sponda));
+  if (t<2.64) return lancio(sponda,tiratore,3*turno+1,t,1.86,tempoPassaggio(sponda,tiratore));
   const tiro=lancio(tiratore,portiere,3*turno+2,t,3.34,.26,true);
   if(!gol)return tiro;
   const g=GOL_PREGARA,eta=sec-g.rilascio,verso=-tiratore.team.dir;
