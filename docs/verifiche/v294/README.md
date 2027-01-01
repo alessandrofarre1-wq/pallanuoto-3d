@@ -23,6 +23,9 @@ Nel cinque alto il bacino oscillava di 7,16–7,33 cm. Ora l’escursione è di 
 
 ## Nuovi precedenti
 
+[Ascolta il prepartita di USA–Giappone dal gioco](usa-giappone.mp3). Il mixer ha riprodotto per intero i 13,872 s del servizio su Ben Hallock ai due metri. Dal menu al countdown sono trascorsi 37,19 s sul banco software a freddo, compreso il caricamento. La coda dopo la voce è stata di 0,10 s.
+
+
 I 26 servizi riguardano 18 confronti. In 16 di questi il gioco non aveva ancora un servizio registrato a due voci. I cinque duelli richiedono entrambi i protagonisti convocati. Per le cinque interviste i cronisti riportano l’episodio con parole proprie. I 34 collegamenti ad articoli e referti sono nei Crediti. Le incisioni di fal.ai durano complessivamente 7 min 5 s. Nella verifica di rotazione la regia ha scelto tutti i 479 servizi di archivio, compresi i 26 nuovi, tra 315 confronti.
 
 ## Dai filmati di Ale alla diretta
@@ -30,3 +33,12 @@ I 26 servizi riguardano 18 confronti. In 16 di questi il gioco non aveva ancora 
 In Roma Vis Nova–Ortigia (22:21–22:35) la seconda voce spiega chi si è mosso per il raddoppio e quale spazio si è aperto. In Pro Recco–Brescia (7:13–7:32) la prima voce segue il ricevente, il primo difensore e il secondo uomo prima del passaggio seguente. I tempi si riferiscono ai sottotitoli condivisi da Ale.
 
 Il gioco osserva chi passa e chi riceve. Per chiamare il raddoppio conta i due difensori entro 1,2 m al rilascio e lo spazio di almeno 3 m alla ricezione. Per chiamare l’uno-due in avanzamento il primo passatore deve riprendere la palla almeno 2 m più vicino alla porta. Per i tre passaggi di fila occorrono quattro giocatori diversi nello stesso possesso. Sono condizioni verificate contro entrambe le direzioni di attacco in `tests/telecronaca-adapter-v101.mjs`.
+
+
+## Un tempo intero nel browser
+
+[Ascolta Pro Recco–Brescia (4:19)](pro-recco-brescia.mp3) · [Segui le battute con i tempi del mix](cronologia.md).
+
+Il primo tempo CPU contro CPU, da tre minuti di gioco, è terminato 0–0. La sonda ha registrato l’uscita WebAudio di Chromium dal countdown alla coda della sirena, con i rumori della vasca. La telecronaca era su «Il giusto» e l’archivio vocale partiva a freddo. Il banco ha disattivato il disegno per misurare l’audio.
+
+Tutte le 69 incisioni avviate sono arrivate in fondo. Il confronto con gli MP3 ha ritrovato ogni voce nel mix, con una correlazione minima di 0,907. Un secondo controllo ha trascritto l’intera registrazione. A 1:37 Orus spiega la marcatura sul ricevente. A 4:06 si sente la nuova chiamata di Algieba «Dà palla e la ritrova più avanti». La correlazione di questa battuta è 0,974. Nel tratto da 1:02 a 1:23 si sentono ancora più cognomi di fila.

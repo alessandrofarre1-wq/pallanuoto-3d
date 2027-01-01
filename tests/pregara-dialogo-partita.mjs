@@ -59,12 +59,17 @@ try {
   await page.addInitScript(() => {
     localStorage.setItem('waterpolo7-telecronaca-v1',JSON.stringify({enabled:true,volume:.85,frequency:'normale'}));
     localStorage.setItem('waterpolo7-avviso-installazione','chiuso');
+    localStorage.setItem('pallanuoto-qualita','fluida');
+    // La misura ascolta il mixer. Evita che il primo disegno blocchi la GPU
+    // software di Chromium mentre il gioco sta ancora caricando i modelli.
+    Object.defineProperty(window,'__pallanuoto',{configurable:true,set(h) {
+      Object.defineProperty(window,'__pallanuoto',{configurable:true,writable:true,value:h});
+      h.senzaCorpi=true; h.senzaDisegno=true; h.renderer.render=()=>{};
+    }});
   });
-  await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:120000});
+  await page.goto(server.resolvedUrls.local[0]+'?pelle=semplice',{waitUntil:'domcontentloaded',timeout:120000});
   await page.evaluate(()=>document.querySelector('#aperturaFilm[open] #aperturaSalta')?.click());
   await page.waitForFunction(()=>window.__pallanuoto?.renderer,null,{polling:100,timeout:120000});
-  // Il rendering software non influisce sull'orologio o sulla selezione delle voci.
-  await page.evaluate(()=>{const h=window.__pallanuoto;h.senzaCorpi=true;h.senzaDisegno=true;h.renderer.render=()=>{};});
   await page.waitForFunction(()=>window.__pallanuoto.modelloPronto,null,{polling:100,timeout:120000});
   if (salvataggio) {
     await page.locator('#vHome [data-va=carriera]').click();

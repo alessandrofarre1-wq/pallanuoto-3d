@@ -113,16 +113,17 @@ try {
   for (const [indice, taglio] of MONTAGGIO_SENZA_VOCI.entries()) {
     const fase=FASI_PREGARA.find(f=>f.fase===taglio.fase), inizio=taglio.inizio;
     if(indice>0 && fase.fase!=='linea'){
-      const transizione=await page.evaluate(inizio=>{
+      const uscente=MONTAGGIO_SENZA_VOCI[indice-1];
+      const transizione=await page.evaluate(({inizio,finePrecedente})=>{
         const H=window.__pallanuoto;
-        while(H.pregara.stato().secondi<inizio-.14)window.avanzaImmaginiPregara(1);
+        while(H.pregara.stato().secondi<finePrecedente-.14)window.avanzaImmaginiPregara(1);
         // Il fotogramma uscente viene dal vero WebGL come nella partita.
         while(H.pregara.stato().secondi<inizio+.14)window.avanzaImmaginiPregara(1,true);
         const foto=document.getElementById('pregaraRaccordo'), velo=document.getElementById('pregaraVelatura');
         const attivo=foto.hidden?velo:foto;
         const pixel=foto.hidden?null:foto.getContext('2d').getImageData(foto.width>>1,foto.height>>1,1,1).data;
         return {id:attivo.id,visibile:!attivo.hidden,opacita:+attivo.style.opacity,pixel:pixel?Array.from(pixel):null};
-      },inizio);
+      },{inizio,finePrecedente:uscente.inizio+uscente.durata});
       assert.equal(transizione.id,['tuffo','presentazione','cinque','rientro','cerchio'].includes(fase.fase)?'pregaraVelatura':'pregaraRaccordo');
       assert.ok(transizione.visibile && transizione.opacita>0 && transizione.opacita<1);
       if(transizione.pixel)assert.ok(transizione.pixel[3]>0 && transizione.pixel.slice(0,3).some(c=>c>0));
