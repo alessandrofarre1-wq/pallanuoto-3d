@@ -7,7 +7,16 @@
 //  - sui corpi i punti sott'acqua ondeggiano di poco, come visti attraverso l'acqua mossa.
 // Tutto avviene nel disegno di ciascun oggetto: nessun passaggio di disegno in più.
 import { otticaVasca, UV_OTTICA } from './ottica-vasca.js';
+import { SENZA } from '../misura.js';
 export const tempoAcqua={ value:0 };
+// v2.96. Ale, 1/1, con quattro immagini di una partita vera: «l'obiettivo è di diventare più realistici», poi «devi sfumare ancora le gambe
+// facendole diventare un'ombra, non devono essere così delineate». In una ripresa vera sott'acqua non si vede un corpo: una macchia senza
+// contorno. assorbe: quante volte più in fretta il colore del corpo diventa quello dell'acqua; sparisce: profondità (m) a cui il corpo non
+// si disegna più, sfumando a puntini da «da» volte quella profondità; macchia: forza della macchia morbida che resta al suo posto
+// (illuminazione.js). Le ossa e le pose non c'entrano: le gambe si muovono come prima, cambia solo il disegno. ?senza=ombra (misura.js)
+// rimette l'acqua di prima, per confrontare sul telefono. Il film prima della gara ha la sua acqua (ASSORBIMENTO_RIPRESA) e non cambia.
+export const CORPO_IN_ACQUA=Object.freeze({ assorbe:12, sparisce:.35, da:.45, macchia:.32 });
+export const ombraCorpi={ value:SENZA.ombra ? {x:0,y:0,z:0,w:0} : {x:CORPO_IN_ACQUA.assorbe,y:CORPO_IN_ACQUA.da,z:CORPO_IN_ACQUA.sparisce,w:CORPO_IN_ACQUA.macchia} };
 
 // Le due onde lunghe descrivono sia il pelo sul modello sia la superficie visibile.
 export const ONDE_VASCA=`
@@ -35,7 +44,16 @@ const FRAMMENTO=`
 ${ONDE_VASCA}
 ${UV_OTTICA}
 uniform sampler2D uOttica;
-vec3 sottAcqua(vec3 luce, vec3 p, float bagnato, float intensitaCaustiche){
+uniform vec4 uOmbraCorpi;
+// v2.96: il corpo si dissolve scendendo, senza contorno; sotto resta la macchia morbida. Si chiama per primo nel disegno di ogni punto
+// del corpo: quello che non si vede non paga il calcolo della luce. Con la camera sott'acqua il corpo si disegna intero.
+void dissolviCorpo(vec3 p){
+  if(uOmbraCorpi.z<=0.0||cameraPosition.y<0.0||p.y>0.0) return;
+  float y=p.y-quotaVasca(p.xz,uTempoAcqua);
+  float via=smoothstep(uOmbraCorpi.y*uOmbraCorpi.z,uOmbraCorpi.z,-y);
+  if(via>0.0&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))<via) discard;
+}
+vec3 sottAcqua(vec3 luce, vec3 p, float bagnato, float intensitaCaustiche, float corpo){
   // Proiezione nella direzione del sole anche sulle pareti verticali.
   vec2 proiezione=p.xz-p.y*vec2(-0.33,0.47);
   vec2 pixelX=dFdx(proiezione)/periodoOttica, pixelY=dFdy(proiezione)/periodoOttica;
@@ -51,6 +69,8 @@ vec3 sottAcqua(vec3 luce, vec3 p, float bagnato, float intensitaCaustiche){
   float cammino=max(-y,0.0)*inversesqrt(0.44+0.56*vista.y*vista.y);
   #ifdef ASSORBIMENTO_RIPRESA
     cammino*=ASSORBIMENTO_RIPRESA;
+  #else
+    cammino*=1.0+corpo*uOmbraCorpi.x;      // v2.96: il colore del corpo diventa presto quello dell'acqua
   #endif
   vec3 trasmissione=exp(-cammino*vec3(1.12,0.58,0.32));
   vec3 diffusa=vec3(0.009,0.21,0.38);
@@ -72,11 +92,12 @@ vec3 sottAcqua(vec3 luce, vec3 p, float bagnato, float intensitaCaustiche){
 // opz.ondeggia = 1 per i corpi (molti punti), 0 per oggetti semplici; opz.bagnato = 1 dove serve la linea d'acqua sulla pelle;
 // opz.luci = forza dei giochi di luce sul fondo (formula GLSL: di base si spengono scendendo)
 export function sottAcqua(mat,opz={}){
-  const prima=mat.onBeforeCompile, ond=(opz.ondeggia||0).toFixed(2), bag=(opz.bagnato||0).toFixed(2), luci=opz.luci||'0.12*exp(-prof*1.6)';
+  const prima=mat.onBeforeCompile, ond=(opz.ondeggia||0).toFixed(2), bag=(opz.bagnato||0).toFixed(2), corpo=opz.chiave==='corpo'?'1.0':'0.0', luci=opz.luci||'0.12*exp(-prof*1.6)';
   mat.onBeforeCompile=(sh,r)=>{
     if(prima) prima(sh,r);
     sh.uniforms.uTempoAcqua=tempoAcqua;
     sh.uniforms.uOttica=otticaVasca;
+    sh.uniforms.uOmbraCorpi=ombraCorpi;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+COMUNE+VERTICE)
       .replace('#include <project_vertex>',`
         vec4 mvPosition=vec4(transformed,1.0);
@@ -89,7 +110,8 @@ export function sottAcqua(mat,opz={}){
         mvPosition=viewMatrix*pMondo;
         gl_Position=projectionMatrix*mvPosition;`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+COMUNE+FRAMMENTO)
-      .replace('#include <opaque_fragment>',`{ float prof=max(0.0,-vPosAcqua.y); outgoingLight=sottAcqua(outgoingLight,vPosAcqua,${bag},${luci}); }\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>',`{ float prof=max(0.0,-vPosAcqua.y); outgoingLight=sottAcqua(outgoingLight,vPosAcqua,${bag},${luci},${corpo}); }\n#include <opaque_fragment>`);
+    if(opz.chiave==='corpo') sh.fragmentShader=sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n#ifndef ASSORBIMENTO_RIPRESA\n  dissolviCorpo(vPosAcqua);\n#endif');
   };
   mat.customProgramCacheKey=()=>'sottAcqua'+ond+bag+luci+(opz.chiave||'');
   return mat;

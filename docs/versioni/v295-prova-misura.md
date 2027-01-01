@@ -1,0 +1,9 @@
+# v2.95 — La prova della misura non ferma più il sito
+
+Richiesta di Ale (1/1): misurare gli fps sul telefono con la v2.93. Dopo l'unione i controlli di `main` sono rossi e il sito non si aggiorna: i link per misurare non funzionano ancora.
+Causa: un errore nella prova `npm run misura`, non nel gioco. Per verificare che gli interruttori `?senza=` spengono davvero qualcosa confrontava le ossa disegnate solo all'ultima delle 900 immagini. Le correzioni lavorano quando serve (una giuntura oltre il limite, una mano nel corpo): con il corpo di chi nuota più piatto della v2.92, unita insieme, in quell'immagine non cambiano niente. La v2.93 da sola era verde perché il suo ramo non aveva ancora la v2.92.
+Cosa cambia: la prova confronta le ossa a ogni immagine. Con i passi spenti devono cambiare in almeno 50 immagini su 900 (misurato 299); in due avvii uguali, senza i corpi nel disegno e con `?con=torsione` devono essere identiche a ogni immagine (prima solo all'ultima). Gli interruttori accesi si controllano senza dipendere da quelli che si aggiungeranno. Gioco, grafica e misura non cambiano.
+Verifiche in locale: la prova di prima fallisce su `main` con lo stesso messaggio della CI; quella nuova passa su `main` (299 immagini diverse su 900, partita identica); lint.
+Regole aggiunte (`docs/regole/lavoro.md`): una prova che confronta due avvii guarda tutta la sequenza; se `main` è andato avanti dopo l'apertura di una PR, prima di dirla pronta si unisce `main` nel ramo e si rifanno le prove dei file toccati; dopo ogni unione si guardano i controlli di `main`.
+Attesa cambiata: https://github.com/alessandrofarre1-wq/pallanuoto-3d/blob/main/docs/decisioni-superate/v295-prova-misura.md
+Non fatto: niente di nuovo nel gioco. Dopo l'unione, quando i controlli di `main` sono verdi, il sito si aggiorna e i link della misura funzionano.

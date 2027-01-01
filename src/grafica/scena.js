@@ -150,7 +150,7 @@ export function updateFoam(dt){
     _sq.setFromAxisAngle(_sy,scia?Math.atan2(-f.dz,f.dx):0);
     _ms.compose(_sp.set(f.x,0.012,f.z),_sq,_sv.set(s2*lungo,1,s2*largo)); schiuma.setMatrixAt(i,_ms); schiumaAlfa.array[i]=al; schiumaEta.array[i]=k; schiumaScia.array[i]=scia?1+f.turbolenza:0; }
   schiuma.instanceMatrix.needsUpdate=true; schiumaAlfa.needsUpdate=true; schiumaEta.needsUpdate=true; schiumaScia.needsUpdate=true;
-  contatti.instanceMatrix.needsUpdate=true; contattoForza.needsUpdate=true; contattoVel.needsUpdate=true;
+  contatti.instanceMatrix.needsUpdate=true; contattoForza.needsUpdate=true; contattoVel.needsUpdate=true; contattoLavoro.needsUpdate=true;
 }
 // contatto con l'acqua attorno a ogni giocatore: dove il corpo attraversa la superficie l'acqua fa un bordo chiaro e mosso, e
 // da lì partono piccole increspature che si allargano; chi nuota spinge davanti a sé un'onda (più forte se veloce).
@@ -158,19 +158,34 @@ export function updateFoam(dt){
 const N_CONTATTI=16;
 const contattoForza=new THREE.InstancedBufferAttribute(new Float32Array(N_CONTATTI),1);
 const contattoVel=new THREE.InstancedBufferAttribute(new Float32Array(N_CONTATTI),1);
+// v2.96, acqua mossa dalle gambe (Ale, 1/1: «Se togli le gambe devi capire come gestire la schiuma altrimenti sembra tutto piatto»). Nelle partite
+// vere attorno a ogni giocatore l'acqua è bianca e rotta: poca attorno a chi sta fermo sulle gambe, tanta attorno a chi si sposta, si alza o lotta.
+// Sta nello stesso oggetto del contatto (nessuna chiamata di disegno in più). Le chiazze sono ferme nell'acqua, non attaccate al giocatore: chi
+// si sposta le lascia dietro. lavoro = 0 lascia il contatto com'era (il film prima della gara, che usa questo materiale con i suoi pezzi, e ?senza=schiuma).
+// La palla bassa sull'acqua resta libera: entro `palla[0]` metri da lei niente schiuma, piena da `palla[1]` (palla visibile almeno al 90%, npm run acqua-effetti;
+// 30 cm perché la parte immersa della palla si vede attraverso l'acqua che le sta davanti, fino a 17 cm verso la telecamera).
+export const ACQUA_MOSSA=Object.freeze({ ampio:1.9, fermo:.30, alzata:.45, spostamento:.50, nuoto:[.35,.65], sale:3, scende:.6, passo:.24, palla:[.30,.55] });
+const pallaSullAcqua=new THREE.Vector3(0,9,0);
+const contattoLavoro=new THREE.InstancedBufferAttribute(new Float32Array(N_CONTATTI),1);
 export const contatti=(()=>{
-  const g=new THREE.PlaneGeometry(2,2); g.rotateX(-Math.PI/2); g.setAttribute('aForza',contattoForza); g.setAttribute('aVel',contattoVel);
-  const m=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uTempo:tempoAcqua },
-    vertexShader:`attribute float aForza; attribute float aVel; varying float vF; varying float vV; varying float vSeme; varying vec2 vUv;
+  const g=new THREE.PlaneGeometry(2,2); g.rotateX(-Math.PI/2); g.setAttribute('aForza',contattoForza); g.setAttribute('aVel',contattoVel); g.setAttribute('aLavoro',contattoLavoro);
+  const m=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ uTempo:tempoAcqua, uPalla:{ value:pallaSullAcqua } },
+    vertexShader:`attribute float aForza; attribute float aVel; attribute float aLavoro; varying float vF; varying float vV; varying float vL; varying float vSeme; varying vec2 vUv; varying vec2 vMondo;
       uniform float uTempo;
       ${ONDE_VASCA}
-      void main(){ vF=aForza; vV=aVel; vUv=uv; vSeme=fract(float(gl_InstanceID)*0.618034)*6.283;
-        vec4 p=instanceMatrix*vec4(position,1.0); p.y+=quotaVasca(p.xz,uTempo);
+      void main(){ vF=aForza; vV=aVel; vL=aLavoro; vUv=uv; vSeme=fract(float(gl_InstanceID)*0.618034)*6.283;
+        vec4 p=instanceMatrix*vec4(position,1.0); vMondo=p.xz; p.y+=quotaVasca(p.xz,uTempo);
         gl_Position=projectionMatrix*modelViewMatrix*p;
       }`,
-    fragmentShader:`uniform float uTempo; varying float vF; varying float vV; varying float vSeme; varying vec2 vUv;
+    fragmentShader:`uniform float uTempo; uniform vec3 uPalla; varying float vF; varying float vV; varying float vL; varying float vSeme; varying vec2 vUv; varying vec2 vMondo;
+      // chiazze di schiuma, in metri di vasca: due grane irregolari che scorrono piano una sull altra
+      float caso(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      float grana(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        return mix(mix(caso(i),caso(i+vec2(1.0,0.0)),f.x),mix(caso(i+vec2(0.0,1.0)),caso(i+vec2(1.0,1.0)),f.x),f.y); }
+      float chiazze(vec2 q,float t){ return 0.62*grana(q*3.1+vec2(t*0.23,-t*0.17))+0.38*grana(q*8.3+vec2(-t*0.41,t*0.35)); }
       void main(){
-        vec2 d=vUv*2.0-1.0; float r=length(d), ang=atan(d.y,d.x), t=uTempo;
+        // con l acqua mossa il pezzo e largo quasi il doppio: le misure di prima (1 = mezzo lato) restano quelle
+        vec2 d=(vUv*2.0-1.0)*(vL>0.0?${ACQUA_MOSSA.ampio.toFixed(2)}:1.0); float r=length(d), ang=atan(d.y,d.x), t=uTempo;
         // bordo chiaro attorno al corpo, mosso e un po' spezzato
         float mosso=0.6+0.4*sin(ang*5.0+t*3.1+vSeme)*sin(ang*3.0-t*2.3+vSeme*2.0);
         float bordo=(1.0-smoothstep(0.0,0.09,abs(r-0.60-0.025*sin(ang*6.0+t*4.0+vSeme))))*mosso;
@@ -186,18 +201,33 @@ export const contatti=(()=>{
         // le increspature che si allargano ci sono solo quando il corpo si muove o si alza: da fermi resta il bordo (niente rumore)
         float bianco=(bordo*(0.43-0.22*vV)+onde*0.24*smoothstep(0.3,0.75,vF))*vF+prua*0.44;
         float a=bianco+depressione*0.2;
-        gl_FragColor=vec4(mix(vec3(0.02,0.20,0.29),vec3(0.87,0.98,1.0),bianco/max(0.001,a)),min(a,0.6)*(1.0-smoothstep(0.9,1.0,r)));
+        vec3 colore=mix(vec3(0.02,0.20,0.29),vec3(0.87,0.98,1.0),bianco/max(0.001,a));
+        float alfa=min(a,0.6)*(1.0-smoothstep(0.9,1.0,r));
+        // acqua mossa: fitta contro il corpo, a chiazze rade verso fuori; larga e bianca secondo il lavoro delle gambe; chi nuota la lascia dietro
+        float fascia=smoothstep(0.40,0.62,r)*(1.0-smoothstep(0.70+0.25*vL,1.10+0.70*vL,r))*(1.0-0.55*vV*smoothstep(-0.1,0.7,d.x));
+        float soglia=0.62-0.30*vL;
+        float spuma=smoothstep(soglia,soglia+0.20,chiazze(vMondo,t)+0.25*(1.0-smoothstep(0.45,1.0,r)))*fascia;
+        spuma*=(0.62+0.38*grana(vMondo*27.0+vec2(t*0.9,-t*0.7)))*(0.40+0.45*vL)*step(0.001,vL);
+        // attorno alla palla bassa sull acqua niente schiuma: si deve vedere
+        spuma*=1.0-(1.0-smoothstep(${ACQUA_MOSSA.palla[0].toFixed(2)},${ACQUA_MOSSA.palla[1].toFixed(2)},distance(vMondo,uPalla.xz)))*(1.0-smoothstep(0.3,0.7,uPalla.y));
+        alfa=alfa+spuma*(1.0-alfa);
+        gl_FragColor=vec4(mix(colore,vec3(0.90,0.98,1.0),spuma/max(0.001,alfa)),alfa);
         #include <colorspace_fragment>
       }` });
+  m.defaultAttributeValues.aLavoro=[0];      // chi usa questo materiale con pezzi suoi senza il lavoro (il film prima della gara) resta com'era
   const im=new THREE.InstancedMesh(g,m,N_CONTATTI); im.frustumCulled=false;
+  // dov'è la palla nell'immagine che si sta disegnando (anche nei replay, che rimettono la palla al suo posto di allora)
+  im.onBeforeRender=()=>{ const e=ball3d.matrixWorld.elements; pallaSullAcqua.set(e[12],ball3d.visible?e[13]:9,e[14]); };
   const zero=new THREE.Matrix4().makeScale(0,0,0); for(let i=0;i<N_CONTATTI;i++) im.setMatrixAt(i,zero);
   scene.add(im); return im;
 })();
 // i = numero del giocatore (0..15); ang = direzione del corpo; lungo/largo = mezze misure in metri; forza 0..1; vel 0..1 (onda davanti)
-export function contatto(i,x,z,ang,lungo,largo,forza,vel){
+// lavoro 0..1 = quanto le gambe muovono l'acqua (v2.96, ACQUA_MOSSA); 0 = solo il contatto di prima
+export function contatto(i,x,z,ang,lungo,largo,forza,vel,lavoro=0){
   if(i>=N_CONTATTI) return;
-  _sq.setFromAxisAngle(_sy,ang); _ms.compose(_sp.set(x,0.016,z),_sq,_sv.set(lungo,1,largo)); contatti.setMatrixAt(i,_ms);
-  contattoForza.array[i]=forza; contattoVel.array[i]=vel;
+  const ampio=lavoro>0?ACQUA_MOSSA.ampio:1;
+  _sq.setFromAxisAngle(_sy,ang); _ms.compose(_sp.set(x,0.016,z),_sq,_sv.set(lungo*ampio,1,largo*ampio)); contatti.setMatrixAt(i,_ms);
+  contattoForza.array[i]=forza; contattoVel.array[i]=vel; contattoLavoro.array[i]=lavoro;
 }
 // corde di delimitazione con i colori delle zone
 creaCorde(scene,PX,PZ);

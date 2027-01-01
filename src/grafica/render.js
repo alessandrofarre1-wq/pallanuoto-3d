@@ -11,6 +11,7 @@ import { presaDellaPalla } from './presa-palla.js';
 import { pallaBloccataInSerie } from './due-mani-vista.js';
 import { USCITA_PALLA, restaUscita, stradaUscita } from './uscita-palla.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
+import { svestiLeggeri, vestiLeggeri } from './dettaglio-giocatori.js';
 import { animateWater, aggiornaFreccia, aggiornaMirinoRigore, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
@@ -59,6 +60,8 @@ const spazioTouch={arretra:0,abbassa:0};
 // Il replay applica camera e pose prima di invocare questa callback, anche
 // nel primo fotogramma. Il budget va calcolato sulla scena che verrà disegnata.
 function disegnaScena(){ const t0=adesso(); try{ disegnaDavvero(); } finally{ TEMPI.disegno+=adesso()-t0; } }      // v2.93: il tempo del disegno, per il contatore
+// v2.96: nei replay, negli highlights e nell'esultanza i giocatori si disegnano sempre con il modello completo
+let definizioneAlta=false;
 function disegnaDavvero(){
   // v1.15: nelle partite simulate senza immagine (window.__pallanuoto.senzaDisegno, come senzaCorpi) si salta la preparazione che
   // serve solo al disegno: dettaglio di palla e arbitro, limiti dei giocatori e budget del pubblico (stimacostoScena), il 60% del
@@ -71,18 +74,28 @@ function disegnaDavvero(){
   preparaArbitro(camera,altezza);
   preparaGiuria(camera,altezza);
   aggiornaLimitiGiocatori(allPlayers,comparsePerReplay);
-  aggiornaOmbreAcqua(allPlayers,comparsePerReplay);
+  aggiornaOmbreAcqua(allPlayers,comparsePerReplay,camera);
   preparaPubblico(camera,altezza,stimacostoScena(scene,camera,{altezzaCSS:altezza}));
-  renderer.render(scene,camera);
+  ridisegna();
+}
+// v2.96: chi è piccolo sullo schermo si disegna con il modello leggero, messo solo per il disegno e tolto subito dopo (dettaglio-giocatori.js)
+export function ridisegna(){
+  vestiLeggeri(allPlayers,comparsePerReplay,camera,renderer.domElement.clientHeight||innerHeight,definizioneAlta);
+  try{ renderer.render(scene,camera); } finally{ svestiLeggeri(); }
 }
 export function render(dt,now){
+  definizioneAlta=false;
   if(trattieniMondoReplay()){
     renderer.info.reset();
+    definizioneAlta=true;
     if(presentaReplay(disegnaScena,now)) return;
+    definizioneAlta=false;
   }
   if(highlightsAttivi()){
     renderer.info.reset();
+    definizioneAlta=true;
     if(presentaHighlights(disegnaScena)) return;
+    definizioneAlta=false;
   }
   const t=now*0.001;
   aggiornaAmbienteAnimato(dt);
@@ -248,7 +261,9 @@ export function render(dt,now){
   aggiornaMirinoRigore(scegli?AR:null);
   if(freccia.visible) aggiornaFreccia(ctrl.stamina);
   renderer.info.reset();
+  definizioneAlta=true;      // v2.96: il primo piano dell'esultanza si disegna con tutti i modelli completi
   if(!presentaReplay(disegnaScena,now)){
+    definizioneAlta=false;
     const omessoInDiretta=disegnaScena()===false;
     registraDirettaReplay(dt,now,omessoInDiretta||renderer.info.render.calls>0||!!window.__pallanuoto?.replay?.forzaRegistrazione);
   }

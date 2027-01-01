@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonaConScheletro } from 'three/addons/utils/SkeletonUtils.js';
 import FUMETTO from './modelli/pallanuotista.js';
 import riservaIndici from './modelli/riserva-indici.json';
+import campoIndici from './modelli/campo-indici.json';
 import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
@@ -74,6 +75,10 @@ function preparaFumetto(scena){
   assottigliaGambe(assottigliaBraccia(maglia.geometry));
   maglia.geometry.setAttribute('cavitaAtleta',cavitaAtleta(maglia.geometry));
   const geometriaRiserva=maglia.geometry.clone(); geometriaRiserva.setIndex(riservaIndici.indici);
+  // v2.96: chi è in campo, quando è piccolo sullo schermo, si disegna con una lista più corta di triangoli (testa, mani e gambe alleggerite:
+  // strumenti/campo-leggero.mjs). Stessi punti, ossa, trame ed espressioni; la sceglie dettaglio-giocatori.js, mai nei replay e da vicino
+  if(maglia.geometry.attributes.position.count!==campoIndici.vertici || maglia.geometry.index.count/3!==campoIndici.triangoliOriginali) throw new Error('Rigenerare gli indici del corpo leggero di campo per il nuovo modello (npm run campo-leggero)');
+  const geometriaCampo=maglia.geometry.clone(); geometriaCampo.setIndex(campoIndici.indici);
   const indiciBraccia={};
   for(const giunto of ['bracS','avamS','bracD','avamD']){
     const nome=FUMETTO.ossa[giunto],indice=maglia.skeleton.bones.findIndex(osso=>osso.name===nome);
@@ -81,7 +86,7 @@ function preparaFumetto(scena){
     indiciBraccia[giunto]=indice;
   }
   // v2.85: la pelle attaccata alle ossa (pelle-atleta.js); le tavole vengono dallo scheletro a riposo, prima di allargare le spalle
-  baseF={ scena, geometriaRiserva, indiciBraccia, pelle:tavoleDaScheletro(maglia.skeleton,maglia.bindMatrix), scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material,
+  baseF={ scena, geometriaRiserva, geometriaCampo, indiciBraccia, pelle:tavoleDaScheletro(maglia.skeleton,maglia.bindMatrix), scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material,
     numeri:geometrieNumeroECiocche(g,invTesta) };
   proporziona(scena);
 }
@@ -240,6 +245,7 @@ function attaccaFumetto(R,colori,num,seme){
       vestiScheletro(baseF.pelle,o.skeleton);      // v2.93, solo con ?con=torsione: la torsione dei tratti una volta per osso, nella trama delle ossa
       K.geometriaCompleta=o.geometry;
       K.geometriaLeggera=baseF.geometriaRiserva;
+      K.geometriaCampo=baseF.geometriaCampo;
       if(R.riserva) o.geometry=K.geometriaLeggera;
       o.material=mat; o.frustumCulled=false; K.viso=preparaViso(o);
     }      // espressioni, se il modello le ha

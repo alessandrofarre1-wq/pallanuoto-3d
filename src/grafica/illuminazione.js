@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ombraCorpi } from './sottacqua.js';
 // Luce riflessa dalla vasca all'aperto. Questa scatola viene disegnata soltanto
 // durante la precalcolazione: in partita tutti i materiali riusano la stessa mappa.
 // v1.47: ogni impianto ha i suoi toni (grafica/impianti.js); senza toni restano i numeri di sempre, scritti uguali nel programma.
@@ -108,20 +109,21 @@ const giuntiOmbra=[
 
 export function creaOmbreAcqua(scene,quotaFondo){
   const geo=new THREE.PlaneGeometry(2,2); geo.rotateX(-Math.PI/2);
-  const capacita=24;
+  const capacita=48;      // 24 ombre sul fondo + 24 macchie del corpo sott'acqua (v2.96)
   const punti=giuntiOmbra.map(([nome])=>{
     const a=new THREE.InstancedBufferAttribute(new Float32Array(4*capacita),4).setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute(nome,a);return a;
   });
   const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:`attribute vec4 tronco,gomiti,mani,ginocchia,piedi;
-      varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP;
+      varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP; varying float vForza;
       void main(){
+        vForza=instanceMatrix[1][1];
         vCorpo=tronco; vGomiti=gomiti; vMani=mani; vGinocchia=ginocchia; vPiedi=piedi;
         vec4 p=instanceMatrix*vec4(position,1.0); vP=p.xz;
         gl_Position=projectionMatrix*modelViewMatrix*p;
       }`,
-    fragmentShader:`varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP;
+    fragmentShader:`varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP; varying float vForza;
       float segmento(vec2 a,vec2 b,float r){
         vec2 d=b-a; float t=clamp(dot(vP-a,d)/max(dot(d,d),0.00001),0.0,1.0);
         return length(vP-a-d*t)-r;
@@ -132,7 +134,7 @@ export function creaOmbreAcqua(scene,quotaFondo){
         d=min(d,segmento(vCorpo.xy,vGomiti.zw,.085)); d=min(d,segmento(vGomiti.zw,vMani.zw,.065));
         d=min(d,segmento(vCorpo.zw,vGinocchia.xy,.105)); d=min(d,segmento(vGinocchia.xy,vPiedi.xy,.075));
         d=min(d,segmento(vCorpo.zw,vGinocchia.zw,.105)); d=min(d,segmento(vGinocchia.zw,vPiedi.zw,.075));
-        float a=(1.0-smoothstep(-.13,.20,d))*.32;
+        float a=(1.0-smoothstep(-.13,.20,d))*.32*vForza;
         gl_FragColor=vec4(.008,.060,.095,a);
         #include <colorspace_fragment>
       }`,
@@ -165,10 +167,38 @@ export function creaOmbreAcqua(scene,quotaFondo){
     m.makeScale((maxX-minX)/2+.39,1,(maxZ-minZ)/2+.39);
     m.setPosition((minX+maxX)/2,quotaFondo+.006,(minZ+maxZ)/2);ombre.setMatrixAt(indice,m);
   }
-  return (giocatori,comparse)=>{
+  // v2.96: la macchia morbida al posto del corpo sott'acqua (sottacqua.js, CORPO_IN_ACQUA). Ogni giuntura immersa si porta, lungo la linea
+  // che va all'occhio, su un piano appena sotto il pelo: la macchia compare dove si vedrebbe la gamba, ma senza contorno. Sta nello stesso
+  // oggetto delle ombre sul fondo: nessuna chiamata di disegno in più.
+  const QUOTA=-.22, SOTTO=-.10;
+  function macchia(g,occhio){
+    const R=g.mesh,ossa=R?.corpo?.ossa;
+    if(!R?.g.visible||!ossa||ombre.count===capacita)return;
+    const indice=ombre.count++;
+    let minX=Infinity,minZ=Infinity,maxX=-Infinity,maxZ=-Infinity;
+    const porta=(x,y,z,attributo,j)=>{
+      const yy=Math.min(y,SOTTO),t=(QUOTA-occhio.y)/(yy-occhio.y),px=occhio.x+(x-occhio.x)*t,pz=occhio.z+(z-occhio.z)*t;
+      attributo.array[j]=px;attributo.array[j+1]=pz;
+      minX=Math.min(minX,px); maxX=Math.max(maxX,px); minZ=Math.min(minZ,pz); maxZ=Math.max(maxZ,pz);
+    };
+    const c=ossa.collo.matrixWorld.elements,b=ossa.bacino.matrixWorld.elements;
+    // del busto conta solo il tratto immerso: dal bacino fin dove il corpo esce dall'acqua
+    const k=c[13]>SOTTO?Math.max(0,Math.min(1,(SOTTO-b[13])/Math.max(1e-4,c[13]-b[13]))):1;
+    const tx=b[12]+(c[12]-b[12])*k,ty=b[13]+(c[13]-b[13])*k,tz=b[14]+(c[14]-b[14])*k,j=indice*4;
+    porta(tx,ty,tz,punti[0],j); porta(b[12],b[13],b[14],punti[0],j+2);
+    for(const i of [1,2])for(let lato=0;lato<2;lato++)porta(tx,ty,tz,punti[i],j+lato*2);      // le braccia non fanno macchia
+    for(const i of [3,4])for(let lato=0;lato<2;lato++){const e=ossa[giuntiOmbra[i][1+lato]].matrixWorld.elements;porta(e[12],e[13],e[14],punti[i],j+lato*2);}
+    m.makeScale((maxX-minX)/2+.39,ombraCorpi.value.w/.32,(maxZ-minZ)/2+.39);
+    m.setPosition((minX+maxX)/2,QUOTA,(minZ+maxZ)/2);ombre.setMatrixAt(indice,m);
+  }
+  return (giocatori,comparse,camera)=>{
     ombre.count=0;
     for(const g of giocatori)aggiungi(g);
     if(comparse)for(const g of comparse)aggiungi(g);
+    if(camera&&ombraCorpi.value.w>0&&camera.position.y>.3){
+      for(const g of giocatori)macchia(g,camera.position);
+      if(comparse)for(const g of comparse)macchia(g,camera.position);
+    }
     for(const a of punti)a.needsUpdate=true;
     ombre.instanceMatrix.needsUpdate=true;
   };

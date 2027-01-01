@@ -127,6 +127,9 @@ export function evento(tipo, x, y, z, intensita, dx = 0, dz = 0, radente = false
       const turbolenza=k*k;
       spawnFoam(x,z,0.17+0.21*k,0.39+0.36*k,dx,dz,turbolenza);
       break; }
+    case 'mossa':          // v2.96: chi si sposta sulle gambe lascia dietro acqua mossa (una chiazza che si allarga e svanisce); mai sulla palla
+      if (Math.hypot(x - ball.x, z - ball.z) < LIMITI.zonaPalla) break;
+      spawnFoam(x + (rndGrafica() - 0.5) * 0.3, z + (rndGrafica() - 0.5) * 0.3, 0.13 + 0.12 * k, 0.55 + 0.35 * k); break;
     case 'bracciata':      // mano che rientra: poche gocce basse, increspatura piccola
       lancia(2 + 5 * k, x, 0.04, z, 1.0 + 1.4 * k, 0.5, dx * 0.4, dz * 0.4, 0.04 + 0.02 * k);
       spawnFoam(x, z, 0.08 + 0.05 * k, 0.45); break;
