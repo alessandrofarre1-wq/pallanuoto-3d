@@ -42,11 +42,30 @@ export function campionaCammino(variante,tempoS){
   return s;
 }
 const v=()=>new Vector3(),q=()=>new Quaternion();
-const qa=q(),qb=q(),qmano=q(),qp=q(), asse=v(),perp=v(),sp=v(),gom=v(),polso=v(),dest=v(),ap=v(),dv=v(),prima=v(),dopo=v(),su=v().set(0,1,0);
+const qa=q(),qb=q(),qp=q(), asse=v(),perp=v(),gom=v(),polso=v(),dest=v(),ap=v(),dv=v(),prima=v(),dopo=v(),su=v().set(0,1,0);
 function ruotaSegmento(osso,origine,da,a){
   prima.copy(da).sub(origine).normalize();dopo.copy(a).sub(origine).normalize();
   osso.getWorldQuaternion(qa);qb.setFromUnitVectors(prima,dopo).multiply(qa);
   osso.parent.getWorldQuaternion(qp);osso.quaternion.copy(qp.invert().multiply(qb));osso.updateWorldMatrix(false,true);
+}
+// Piega l'arto nel piano della posa registrata per portare il polso o la
+// caviglia a destinazione, conservando l'orientamento della mano o del piede.
+const origineArto=v(),snodoArto=v(),fineArto=v(),orientamentoEstremo=q();
+function portaEstremo(primo,secondo,estremo,bersaglio){
+  primo.getWorldPosition(origineArto);secondo.getWorldPosition(snodoArto);estremo.getWorldPosition(fineArto);
+  estremo.getWorldQuaternion(orientamentoEstremo);
+  const L=origineArto.distanceTo(snodoArto),M=snodoArto.distanceTo(fineArto);
+  asse.copy(bersaglio).sub(origineArto);
+  const r=Math.max(Math.abs(L-M)+.0001,Math.min(L+M-.0001,asse.length()));
+  asse.normalize();perp.copy(snodoArto).sub(origineArto);perp.addScaledVector(asse,-perp.dot(asse));
+  if(perp.lengthSq()<1e-8)return;
+  const lungo=(L*L-M*M+r*r)/(2*r),h=Math.sqrt(Math.max(0,L*L-lungo*lungo));
+  dv.copy(origineArto).addScaledVector(asse,lungo).addScaledVector(perp.normalize(),h);
+  ruotaSegmento(primo,origineArto,snodoArto,dv);
+  secondo.getWorldPosition(snodoArto);estremo.getWorldPosition(fineArto);
+  ruotaSegmento(secondo,snodoArto,fineArto,bersaglio);
+  estremo.parent.getWorldQuaternion(qp);
+  estremo.quaternion.copy(qp.invert().multiply(orientamentoEstremo));
 }
 function conservaContatto(R,p,s,yaw){
   const meta=INCONTRI_REGISTRATI[s.tipo],d=Math.abs(s.tempo-meta.contatto);
@@ -56,23 +75,11 @@ function conservaContatto(R,p,s,yaw){
   // e il piano della piega del gomito restano quelli acquisiti.
   const blend=Math.min(1,(.14-d)/.10),peso=blend*blend*(3-2*blend);
   const C=R.corpo,O=C.ossa;
-  O.bracD.getWorldPosition(sp);O.avamD.getWorldPosition(gom);O.manoD.getWorldPosition(polso);
-  O.manoD.getWorldQuaternion(qmano);C.prese.D.getWorldPosition(ap);
+  O.manoD.getWorldPosition(polso);C.prese.D.getWorldPosition(ap);
   dest.fromArray(s.mano).applyAxisAngle(su,yaw);
   dest.x+=p.x;dest.y+=(p.quota??.31)+s.y+s.a.dy;dest.z+=p.z;
   dest.sub(ap).multiplyScalar(peso).add(polso);
-  const L=sp.distanceTo(gom),M=gom.distanceTo(polso);
-  asse.copy(dest).sub(sp);
-  const r=Math.max(Math.abs(L-M)+.0001,Math.min(L+M-.0001,asse.length()));
-  asse.normalize();perp.copy(gom).sub(sp);perp.addScaledVector(asse,-perp.dot(asse));
-  if(perp.lengthSq()<1e-8)return;
-  const along=(L*L-M*M+r*r)/(2*r),h=Math.sqrt(Math.max(0,L*L-along*along));
-  dv.copy(sp).addScaledVector(asse,along).addScaledVector(perp.normalize(),h);
-  ruotaSegmento(O.bracD,sp,gom,dv);
-  O.avamD.getWorldPosition(gom);O.manoD.getWorldPosition(polso);
-  ruotaSegmento(O.avamD,gom,polso,dest);
-  O.manoD.parent.getWorldQuaternion(qp);
-  O.manoD.quaternion.copy(qp.invert().multiply(qmano));
+  portaEstremo(O.bracD,O.avamD,O.manoD,dest);
 }
 const qPasso=q(), qVerso=q();
 const colloRegistrato=ossa.indexOf('neck_01'), testaRegistrata=ossa.indexOf('head');
@@ -180,12 +187,25 @@ function guardaCompagno(collo,testa,sguardo) {
     osso.updateWorldMatrix(false,false);
   }
 }
+const gambe=['r','l'].map(lato=>['thigh_','calf_','foot_'].map(nome=>ossa.indexOf(nome+lato)));
+function conservaAppoggi(scheletro,abbassamento){
+  for(const [a,b,c] of gambe){
+    const anca=scheletro[a],ginocchio=scheletro[b],caviglia=scheletro[c];
+    caviglia.getWorldPosition(dest);dest.y+=abbassamento;
+    portaEstremo(anca,ginocchio,caviglia,dest);
+  }
+}
 export function applicaIncontro(R,p,s) {
   const C=R.corpo;if(!C)return false;
   let scheletro=preparati.get(C);
   if(!scheletro){scheletro=ossa.map(n=>C.radice.getObjectByName(n));preparati.set(C,scheletro);}
   const yaw=p.rotazioneIncontro||0, rapporto=R.g.scale.x*C.radice.scale.x/dati.scalaGioco;
-  R.g.position.set(p.x,(p.quota??.31)+s.y*rapporto,p.z);R.g.rotation.set(0,yaw,0);
+  // Nelle file il bacino assorbiva ogni correzione verticale dei marker dei
+  // piedi. Lasciane una parte come nel passo normale, il resto lo assorbono
+  // le ginocchia. Posizione e orientamento di ciascun piede restano quelli
+  // acquisiti, anche durante il trasferimento del peso.
+  const abbassamento=s.saluto ? Math.max(0,s.y-.946)*.70*rapporto : 0;
+  R.g.position.set(p.x,(p.quota??.31)+s.y*rapporto-abbassamento,p.z);R.g.rotation.set(0,yaw,0);
   C.ossa.bacino.position.set(0,0,0);
   for(let i=0;i<scheletro.length;i++){
     const posa=scheletro[i].quaternion;
@@ -199,6 +219,7 @@ export function applicaIncontro(R,p,s) {
     }
   }
   R.g.updateWorldMatrix(true,true);
+  if(abbassamento>0)conservaAppoggi(scheletro,abbassamento);
   maniInCammino(C,scheletro,p,s);
   if(s.sguardo)guardaCompagno(scheletro[colloRegistrato],scheletro[testaRegistrata],s.sguardo);
   if(s.mano){conservaContatto(R,p,s,yaw);R.g.updateWorldMatrix(true,true);}

@@ -100052,6 +100052,1371 @@
         "requestId": "01a2c850-22c3-7f32-aeec-df66bc5ca65a",
         "sha256": "240b57683245300c2f3a1537a7ec85ae4290e32ed9932a98e259041557edb6b2"
       }
+    },
+    {
+      "id": "pg_ricerca_vergara_vernoux_distanze",
+      "variant": "ricerca_vergara_vernoux_distanze",
+      "phase": "servizio",
+      "squadre": [
+        "BRA",
+        "FRA"
+      ],
+      "data": "2024-02-05",
+      "pubblicato": "2024-02-05",
+      "competizione": "mondiali",
+      "genere": "duello",
+      "fonti": [
+        "https://total-waterpolo.com/montenegro-beats-usa-in-thriller-to-complete-nice-day-for-europeans-in-doha/",
+        "https://www.worldaquatics.com/competitions/2969/world-aquatics-championships-doha-2024/results?disciplines=WP&event=34b5b78f-a3a8-460d-b237-8e52ef04400c&unit=group-b"
+      ],
+      "titoliFonti": [
+        "Montenegro beats USA in thriller to complete nice day for Europeans in Doha",
+        "Referto ufficiale · BRA – FRA · 2024-02-05"
+      ],
+      "riscontro": "Brasile-Francia 11-16. Il primo gol brasiliano fu di Rafael Real Vergara da otto metri a due secondi dalla sirena del primo quarto. Cinque reti per lui e sei su sei per il centroboa Thomas Vernoux.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Doha il Brasile trovò il primo gol a due secondi dalla sirena del primo tempo. Vergara tirò da otto metri."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Dall’altra parte c’era da tenere Thomas Vernoux ai due metri. Vergara segnò cinque volte, ma il centroboa francese fece sei su sei."
+        }
+      ],
+      "duello": [
+        {
+          "squadra": "BRA",
+          "id": "p_bb35a59a8e8bcb5c",
+          "nome": "Rafael Vergara"
+        },
+        {
+          "squadra": "FRA",
+          "id": "euro2026_FRA_6",
+          "nome": "Thomas Vernoux"
+        }
+      ],
+      "phraseId": "pg_ricerca_vergara_vernoux_distanze",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Doha il Brasile trovò il primo gol a due secondi dalla sirena del primo tempo. Vergara tirò da otto metri. Dall’altra parte c’era da tenere Thomas Vernoux ai due metri. Vergara segnò cinque volte, ma il centroboa francese fece sei su sei.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_vergara_vernoux_distanze_dafc2a4d.mp3",
+      "duration": 14.328,
+      "bytes": 114624,
+      "sha256": "dafc2a4db598bbde7cd02e998084c1de081076f634b46f5263daddf7681f0ea0",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13b-bd4b-7120-8d46-2733b8ea4044",
+        "sha256": "3330be80c8a9ccc64246f0d6570c69c01ff223b760f0cc37c65a73d213cf6bf2"
+      }
+    },
+    {
+      "id": "pg_ricerca_papanastasiou_rientro",
+      "variant": "ricerca_papanastasiou_rientro",
+      "phase": "servizio",
+      "squadre": [
+        "FRA",
+        "GRE"
+      ],
+      "data": "2024-02-09",
+      "pubblicato": "2024-02-09",
+      "competizione": "mondiali",
+      "genere": "duello",
+      "fonti": [
+        "https://total-waterpolo.com/serbia-earns-olympic-berth-greece-edges-out-france/",
+        "https://www.worldaquatics.com/competitions/2969/world-aquatics-championships-doha-2024/results?disciplines=WP&event=34b5b78f-a3a8-460d-b237-8e52ef04400c&unit=group-b"
+      ],
+      "titoliFonti": [
+        "Serbia earns Olympic berth; Greece edges out France",
+        "Referto ufficiale · FRA – GRE · 2024-02-09"
+      ],
+      "riscontro": "Francia-Grecia: Thomas Vernoux due reti di movimento per il 10-10. Sul 12-12 tiro di Bjorch murato, ripartenza di Papanastasiou e fallo da rigore di Bjorch, trasforma Vlachopoulos a 57 secondi dalla fine.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Due gol di Thomas Vernoux riportarono la Francia alla pari con la Grecia, a Doha. Poi, sul dodici pari, i francesi uscirono dal timeout col possesso."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Fu lì che scappò Papanastasiou. Tiro murato, ripartenza greca e fallo da rigore per fermarlo. Vlachopoulos segnò a cinquantasette secondi dalla fine."
+        }
+      ],
+      "duello": [
+        {
+          "squadra": "FRA",
+          "id": "euro2026_FRA_6",
+          "nome": "Thomas Vernoux"
+        },
+        {
+          "squadra": "GRE",
+          "id": "p_5fed519ac41d4101",
+          "nome": "Alexandros Papanastasiou"
+        }
+      ],
+      "phraseId": "pg_ricerca_papanastasiou_rientro",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Due gol di Thomas Vernoux riportarono la Francia alla pari con la Grecia, a Doha. Poi, sul dodici pari, i francesi uscirono dal timeout col possesso. Fu lì che scappò Papanastasiou. Tiro murato, ripartenza greca e fallo da rigore per fermarlo. Vlachopoulos segnò a cinquantasette secondi dalla fine.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_papanastasiou_rientro_11e582f8.mp3",
+      "duration": 16.896,
+      "bytes": 135168,
+      "sha256": "11e582f83853f782607440cc3e8e96199d87ba40a311712147b6966e4e33db8a",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13b-bd5d-7393-a54f-9b3e062f59b5",
+        "sha256": "aa501b8914a22cb7d971ddeaa865dd5d4f23871911c8f7dd7ccfde24c4587877"
+      }
+    },
+    {
+      "id": "pg_ricerca_guimaraes_wu_rimonta",
+      "variant": "ricerca_guimaraes_wu_rimonta",
+      "phase": "servizio",
+      "squadre": [
+        "BRA",
+        "CHN"
+      ],
+      "data": "2024-02-09",
+      "pubblicato": "2024-02-09",
+      "competizione": "mondiali",
+      "genere": "duello",
+      "fonti": [
+        "https://total-waterpolo.com/serbia-earns-olympic-berth-greece-edges-out-france/",
+        "https://www.worldaquatics.com/competitions/2969/world-aquatics-championships-doha-2024/results?disciplines=WP&event=34b5b78f-a3a8-460d-b237-8e52ef04400c&unit=group-b"
+      ],
+      "titoliFonti": [
+        "Serbia earns Olympic berth; Greece edges out France",
+        "Referto ufficiale · BRA – CHN · 2024-02-09"
+      ],
+      "riscontro": "Doha: Guimaraes su rigore per il 6-3, poi oltre dodici minuti fra le sue due reti senza gol del Brasile. Quattordici parate di Honghui Wu. 10-8 alla Cina.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Ricordi il rigore di Guimarães a Doha? Brasile avanti di tre sulla Cina. Per ritrovare un gol i brasiliani dovettero aspettare dodici minuti."
+        },
+        {
+          "voce": "Orus",
+          "testo": "E fu ancora Guimarães a segnare. Intanto, però, la partita l’aveva girata il portiere cinese. Honghui Wu chiuse con quattordici parate."
+        }
+      ],
+      "duello": [
+        {
+          "squadra": "BRA",
+          "id": "p_685ef5b2d80cc43f",
+          "nome": "Gustavo Guimaraes"
+        },
+        {
+          "squadra": "CHN",
+          "id": "p_170e54cba4d310c4",
+          "nome": "Honghui Wu"
+        }
+      ],
+      "phraseId": "pg_ricerca_guimaraes_wu_rimonta",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Ricordi il rigore di Guimarães a Doha? Brasile avanti di tre sulla Cina. Per ritrovare un gol i brasiliani dovettero aspettare dodici minuti. E fu ancora Guimarães a segnare. Intanto, però, la partita l’aveva girata il portiere cinese. Honghui Wu chiuse con quattordici parate.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_guimaraes_wu_rimonta_80968051.mp3",
+      "duration": 16.152,
+      "bytes": 129216,
+      "sha256": "80968051b7960696dd40173313e749c62f34cc72d6dbebb97e28d71a1778a794",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13b-bdd3-7870-9f1c-45f79a0cf8f4",
+        "sha256": "bd7b915f32b68271a5d68d19847df8043e2c48725f9fc0da9686906d8d4df124"
+      }
+    },
+    {
+      "id": "pg_ricerca_hallock_ai_due_metri",
+      "variant": "ricerca_hallock_ai_due_metri",
+      "phase": "servizio",
+      "squadre": [
+        "USA",
+        "JPN"
+      ],
+      "data": "2024-02-07",
+      "pubblicato": "2024-02-07",
+      "competizione": "mondiali",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/hungary-takes-two-points-in-drama-against-italy-big-and-important-wins-for-spain-and-serbia/",
+        "https://www.worldaquatics.com/competitions/2969/world-aquatics-championships-doha-2024/results?disciplines=WP&event=34b5b78f-a3a8-460d-b237-8e52ef04400c&unit=group-c"
+      ],
+      "titoliFonti": [
+        "Hungary takes two points in drama against Italy; big and important wins for Spain and Serbia",
+        "Referto ufficiale · USA – JPN · 2024-02-07"
+      ],
+      "riscontro": "A Doha USA-Giappone 18-5. Un gol nipponico al secondo minuto e il successivo al ventesimo. Palloni sistematicamente ai due metri per Hallock (5); undici parate di Drew Holland.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Doha gli americani cercarono Hallock ai due metri per tutta la partita col Giappone. Cinque gol del centroboa."
+        },
+        {
+          "voce": "Orus",
+          "testo": "E quando i giapponesi riuscivano a costruire un tiro, trovavano Holland. Tra il primo e il secondo gol del Giappone passarono diciotto minuti."
+        }
+      ],
+      "phraseId": "pg_ricerca_hallock_ai_due_metri",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Doha gli americani cercarono Hallock ai due metri per tutta la partita col Giappone. Cinque gol del centroboa. E quando i giapponesi riuscivano a costruire un tiro, trovavano Holland. Tra il primo e il secondo gol del Giappone passarono diciotto minuti.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_hallock_ai_due_metri_764d3c3d.mp3",
+      "duration": 13.872,
+      "bytes": 110976,
+      "sha256": "764d3c3d4c9d0adcf50c82c99b33d36b27e260257a94f458beda5bbf675c324e",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13b-bd44-7682-9b15-6feb1c9474ec",
+        "sha256": "4e3002e7cfa083777606617184fbf43eb4ca0874cde5184a8bfcfcae09995864"
+      }
+    },
+    {
+      "id": "pg_ricerca_anic_porta_segnano_tutti",
+      "variant": "ricerca_anic_porta_segnano_tutti",
+      "phase": "servizio",
+      "squadre": [
+        "CRO",
+        "RSA"
+      ],
+      "data": "2024-02-09",
+      "pubblicato": "2024-02-09",
+      "competizione": "mondiali",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/serbia-earns-olympic-berth-greece-edges-out-france/",
+        "https://www.worldaquatics.com/competitions/2969/world-aquatics-championships-doha-2024/results?disciplines=WP&event=34b5b78f-a3a8-460d-b237-8e52ef04400c&unit=group-a"
+      ],
+      "titoliFonti": [
+        "Serbia earns Olympic berth; Greece edges out France",
+        "Referto ufficiale · CRO – RSA · 2024-02-09"
+      ],
+      "riscontro": "Ai Mondiali di Doha il debuttante Mate Anic giocò in porta tutta la gara contro il Sudafrica. Tutti gli undici di movimento croati a segno; cinque Marinic Kragic. Ultimo quarto 8-0.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Contro il Sudafrica, a Doha, la Croazia affidò la porta al debuttante Mate Anić per tutti e quattro i tempi."
+        },
+        {
+          "voce": "Orus",
+          "testo": "E davanti andarono a segno tutti e undici i giocatori di movimento. Marinić Kragić ne fece cinque. Potevi chiudergli il tiro, ma c’era sempre qualcun altro da seguire."
+        }
+      ],
+      "phraseId": "pg_ricerca_anic_porta_segnano_tutti",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Contro il Sudafrica, a Doha, la Croazia affidò la porta al debuttante Mate Anić per tutti e quattro i tempi. E davanti andarono a segno tutti e undici i giocatori di movimento. Marinić Kragić ne fece cinque. Potevi chiudergli il tiro, ma c’era sempre qualcun altro da seguire.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_anic_porta_segnano_tutti_7ee3b5ba.mp3",
+      "duration": 14.376,
+      "bytes": 115008,
+      "sha256": "7ee3b5bada523f5865d37458c025d6ca3d91c9e09a5a6d3d98ec0587e5295e26",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13b-bda5-72c3-a74a-49bfbe346dcd",
+        "sha256": "b5428fc2d497ab30830bfe98554171414f640f43fe6631ee2ebda8842ce75571"
+      }
+    },
+    {
+      "id": "pg_ricerca_jadran_portiere_in_attacco",
+      "variant": "ricerca_jadran_portiere_in_attacco",
+      "phase": "servizio",
+      "squadre": [
+        "SPL",
+        "JAD"
+      ],
+      "data": "2025-11-19",
+      "pubblicato": "2025-11-20",
+      "competizione": "champions",
+      "genere": "tattica",
+      "fonti": [
+        "https://waterpolo360news.com/pro-recco-become-second-team-to-reach-the-2026-champions-league-quarter-finals/",
+        "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=JSP&s2=JHN&st=2&sch=18112025"
+      ],
+      "titoliFonti": [
+        "Pro Recco Become Second Team to Reach the 2026 Champions League Quarter Finals",
+        "Referto ufficiale · SPL – JAD · 2025-11-19"
+      ],
+      "riscontro": "A Spalato 15-13 sullo Jadran Herceg Novi. Il sedicenne Skejic firmò il 15-12 in sette contro sei. Merkulov da lontano a tre secondi dalla fine (all’andata vittoria montenegrina per tre reti).",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Spalato vinse anche grazie a un sedicenne nel ritorno con lo Jadran Herceg Novi. Sul più due mandò avanti anche il portiere."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Il tiro se lo prese Skejić e segnò. Mancavano tre secondi quando Merkulov rispose da fuori: quel gol lasciò avanti i montenegrini nel conto degli scontri diretti."
+        }
+      ],
+      "phraseId": "pg_ricerca_jadran_portiere_in_attacco",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Spalato vinse anche grazie a un sedicenne nel ritorno con lo Jadran Herceg Novi. Sul più due mandò avanti anche il portiere. Il tiro se lo prese Skejić e segnò. Mancavano tre secondi quando Merkulov rispose da fuori: quel gol lasciò avanti i montenegrini nel conto degli scontri diretti.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_jadran_portiere_in_attacco_9e76c951.mp3",
+      "duration": 15.744,
+      "bytes": 125952,
+      "sha256": "9e76c95198fbdcbddb12c6d03b7dbadcab048c386e21ae2b4794ad9192c000df",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13b-bd77-7c30-be17-f794e9fa5d35",
+        "sha256": "ea93c9d23a22c07ee22f738daf758731c9398fb1f24ac96f5e2ae4a960278b2d"
+      }
+    },
+    {
+      "id": "pg_ricerca_jadran_andric_uomo_in_meno",
+      "variant": "ricerca_jadran_andric_uomo_in_meno",
+      "phase": "servizio",
+      "squadre": [
+        "JAD",
+        "SPL"
+      ],
+      "data": "2025-10-14",
+      "pubblicato": "2025-10-14",
+      "competizione": "champions",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/olympiacos-wins-first-big-derby-radnicki-struggles-to-defeat-vasas/",
+        "https://championsleague.europeanaquatics.org/match-details-2526/?c=ASM&g=1&t=A01&gr=2&s1=JHN&s2=JSP&st=2&sch=14102025"
+      ],
+      "titoliFonti": [
+        "Olympiacos wins first big derby; Radnicki struggles to defeat Vasas",
+        "Referto ufficiale · JAD – SPL · 2025-10-14"
+      ],
+      "riscontro": "Jadran Herceg Novi-Spalato: da 5-5 a 11-6. Andric guida la difesa, Spalato trasforma 7 delle sue venti superiorità.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Trebinje Spalato ebbe venti occasioni con l’uomo in più contro lo Jadran Herceg Novi. Ne sfruttò appena sette."
+        },
+        {
+          "voce": "Orus",
+          "testo": "È il dato che spiega la partita di Andrić e dei suoi difensori. A metà gara erano sul cinque pari. Quando Spalato rialzò la testa, era sotto di cinque."
+        }
+      ],
+      "phraseId": "pg_ricerca_jadran_andric_uomo_in_meno",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Trebinje Spalato ebbe venti occasioni con l’uomo in più contro lo Jadran Herceg Novi. Ne sfruttò appena sette. È il dato che spiega la partita di Andrić e dei suoi difensori. A metà gara erano sul cinque pari. Quando Spalato rialzò la testa, era sotto di cinque.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_jadran_andric_uomo_in_meno_585018cb.mp3",
+      "duration": 14.592,
+      "bytes": 116736,
+      "sha256": "585018cbe9c291c34950fa4284c767aff4fc25df5a24c23eca95a55b4fba6966",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13b-bda3-7ee3-9d8f-b319d58ca7b1",
+        "sha256": "ceebc35949a50245adeab8227ca0749cf72981a2c271d1c26aeb8973d67b3f72"
+      }
+    },
+    {
+      "id": "pg_ricerca_settebello_controfughe_mcknight",
+      "variant": "ricerca_settebello_controfughe_mcknight",
+      "phase": "servizio",
+      "squadre": [
+        "ITA",
+        "CAN"
+      ],
+      "data": "2023-07-19",
+      "pubblicato": "2023-07-19",
+      "competizione": "mondiali",
+      "genere": "tattica",
+      "fonti": [
+        "https://www.wpdworld.com/news/mondiali-torneo-maschile-2a-giornata-canada-settebello-ok2/"
+      ],
+      "titoliFonti": [
+        "Mondiali: al mattino il Settebello splende, Canada travolto"
+      ],
+      "riscontro": "Fukuoka: quattro recuperi italiani nel primo quarto. Oaten schiera il centroboa Constantin-Bicari all’esterno; doppietta di Echenique in transizione.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Fukuoka il Canada spostò Constantin-Bicari lontano dai due metri. Per i difensori italiani cambiò il lavoro: potevano uscire sul portatore senza lasciare il centroboa alle spalle."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Il Settebello recuperò quattro palloni nel primo tempo. Echenique si fece trovare due volte in controfuga, entrambe sul suo sinistro."
+        }
+      ],
+      "phraseId": "pg_ricerca_settebello_controfughe_mcknight",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Fukuoka il Canada spostò Constantin-Bicari lontano dai due metri. Per i difensori italiani cambiò il lavoro: potevano uscire sul portatore senza lasciare il centroboa alle spalle. Il Settebello recuperò quattro palloni nel primo tempo. Echenique si fece trovare due volte in controfuga, entrambe sul suo sinistro.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_settebello_controfughe_mcknight_b9077b32.mp3",
+      "duration": 17.832,
+      "bytes": 142656,
+      "sha256": "b9077b327c74086bee87b37050a11d19366d62ffc19ab70cbd4982c58d761370",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-7eb2-75b3-aedf-3deb0ce047b7",
+        "sha256": "a7a1f903124548fafd398d4b71ce228b861adabfb0feb7d16f4ae177410806d1"
+      }
+    },
+    {
+      "id": "pg_ricerca_settebello_sirena_canada",
+      "variant": "ricerca_settebello_sirena_canada",
+      "phase": "servizio",
+      "squadre": [
+        "ITA",
+        "CAN"
+      ],
+      "data": "2023-07-19",
+      "pubblicato": "2023-07-19",
+      "competizione": "mondiali",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/hungary-wins-points-in-derby-and-secures-quarterfinals-along-with-spain-and-italy/",
+        "https://www.wpdworld.com/news/mondiali-torneo-maschile-2a-giornata-canada-settebello-ok2/"
+      ],
+      "titoliFonti": [
+        "Hungary wins points in derby and secures quarterfinals along with Spain and Italy",
+        "Mondiali: al mattino il Settebello splende, Canada travolto"
+      ],
+      "riscontro": "Primo quarto, rete annullata a Di Fulvio dopo revisione: la sua controfuga finisce a tempo scaduto. Segna il 7-0 nella prima azione del secondo quarto. Successivamente palo di Gardijan su rigore e primo gol canadese, rovesciata di Constantin-Bicari.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "In un Italia-Canada Francesco Di Fulvio segnò il sette a zero due volte. La prima, a fine primo tempo, gli annullarono il gol: la sirena era già suonata."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Così tornò in acqua e segnò subito, stavolta in tempo. La risposta canadese arrivò ai due metri, con una rovesciata di Constantin-Bicari."
+        }
+      ],
+      "phraseId": "pg_ricerca_settebello_sirena_canada",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "In un Italia-Canada Francesco Di Fulvio segnò il sette a zero due volte. La prima, a fine primo tempo, gli annullarono il gol: la sirena era già suonata. Così tornò in acqua e segnò subito, stavolta in tempo. La risposta canadese arrivò ai due metri, con una rovesciata di Constantin-Bicari.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_settebello_sirena_canada_0ed638c7.mp3",
+      "duration": 16.56,
+      "bytes": 132480,
+      "sha256": "0ed638c728f33c3e158cf428f2060173e6191bae2bbc2a52b974d6cef4c36292",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-7eac-7a70-8079-b76124135c43",
+        "sha256": "b7a69cec439c878bcf61f225b7e91f079b12b0e22ec47d09ff92de15b0b31d1e"
+      }
+    },
+    {
+      "id": "pg_ricerca_cannella_universali_sydney",
+      "variant": "ricerca_cannella_universali_sydney",
+      "phase": "servizio",
+      "squadre": [
+        "ITA",
+        "AUS"
+      ],
+      "data": "2026-07-26",
+      "pubblicato": "2026-07-26",
+      "competizione": "worldcup",
+      "genere": "tattica",
+      "fonti": [
+        "https://www.wpdworld.com/news/world-cup-maschile-australia-settebello-finale-bronzo-2026/"
+      ],
+      "titoliFonti": [
+        "Settebello, bronzo di cattiveria: cancellato il sogno dell’Australia"
+      ],
+      "riscontro": "Finale di bronzo a Sydney, Italia senza lo squalificato Del Basso. Gli universali si alternano in entrata, sei recuperi nel primo quarto. Cinque reti e tre assist per Cannella.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Sydney il Settebello si giocò il bronzo contro l’Australia senza Del Basso. Come fai a occupare i due metri quando ti manca il centroboa?"
+        },
+        {
+          "voce": "Orus",
+          "testo": "Ci entri a turno. Gli azzurri costrinsero i difensori a cambiare riferimento in continuazione. Cannella trovò spazio per cinque gol e servì anche tre assist."
+        }
+      ],
+      "phraseId": "pg_ricerca_cannella_universali_sydney",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Sydney il Settebello si giocò il bronzo contro l’Australia senza Del Basso. Come fai a occupare i due metri quando ti manca il centroboa? Ci entri a turno. Gli azzurri costrinsero i difensori a cambiare riferimento in continuazione. Cannella trovò spazio per cinque gol e servì anche tre assist.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_cannella_universali_sydney_685a90f4.mp3",
+      "duration": 16.56,
+      "bytes": 132480,
+      "sha256": "685a90f46b528400fa279188a517e9d4272bb4992a019603112b1c2c910219d7",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-7eab-7050-84c2-cc0b3ebecb66",
+        "sha256": "18a4d00008d5fe8b03dc988770915f8bc2468b8dd45e213e2100bd0517383abc"
+      }
+    },
+    {
+      "id": "pg_ricerca_doppio_centro_australia",
+      "variant": "ricerca_doppio_centro_australia",
+      "phase": "servizio",
+      "squadre": [
+        "AUS",
+        "ITA"
+      ],
+      "data": "2022-06-27",
+      "pubblicato": "2022-06-27",
+      "competizione": "mondiali",
+      "genere": "tattica",
+      "fonti": [
+        "https://www.wpdworld.com/news/mondiali-ottavi-settebello-australia/"
+      ],
+      "titoliFonti": [
+        "Mondiali: il Settebello liquida l’Australia, ora l’Ungheria"
+      ],
+      "riscontro": "Ottavo a Budapest: due centri australiani contro la zona, prime conclusioni fermate da Del Lungo. Di Fulvio apre in transizione. Nel secondo tempo Hamill passa alla difesa a M.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Budapest l’Australia mise due centroboa davanti a Del Lungo per attaccare la zona italiana. I primi due tiri finirono proprio tra le mani del portiere."
+        },
+        {
+          "voce": "Orus",
+          "testo": "E dall’altra parte si correva. Di Fulvio segnò in ripartenza, poi Dolce guadagnò il rigore del raddoppio. Hamill cambiò difesa già nel secondo tempo."
+        }
+      ],
+      "phraseId": "pg_ricerca_doppio_centro_australia",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Budapest l’Australia mise due centroboa davanti a Del Lungo per attaccare la zona italiana. I primi due tiri finirono proprio tra le mani del portiere. E dall’altra parte si correva. Di Fulvio segnò in ripartenza, poi Dolce guadagnò il rigore del raddoppio. Hamill cambiò difesa già nel secondo tempo.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_doppio_centro_australia_26e34e4a.mp3",
+      "duration": 15.552,
+      "bytes": 124416,
+      "sha256": "26e34e4a0313da44c5b0aa602fe1a9e6711a677d70566d57d713ce381f164b17",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-7eaf-7963-89ea-4154aeaa2f47",
+        "sha256": "6026c4ed68fa15679259b52997e78882b29dd3e436b8182ccd675d46a3dab81a"
+      }
+    },
+    {
+      "id": "pg_ricerca_tokyo_inaba_uomo_in_piu",
+      "variant": "ricerca_tokyo_inaba_uomo_in_piu",
+      "phase": "servizio",
+      "squadre": [
+        "ITA",
+        "JPN"
+      ],
+      "data": "2021-07-31",
+      "pubblicato": "2021-07-31",
+      "competizione": "olimpiadi",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/croatia-wins-points-in-water-polo-classic-all-tickets-for-quarterfinals-are-booked/"
+      ],
+      "titoliFonti": [
+        "Croatia wins points in water polo classic, all tickets for quarterfinals are booked"
+      ],
+      "riscontro": "A Tokyo Italia 5-0 nel primo quarto, Inaba primo marcatore nipponico al decimo, tre gol personali. Italia converte sei superiorità su otto.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Ai Giochi di Tokyo Inaba fu il primo giapponese a trovare la porta del Settebello. Era già il secondo tempo. Finì per segnare tre gol."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Ma ogni espulsione costava cara al Giappone. Su otto superiorità gli azzurri ne sfruttarono sei, una anche con Figlioli nel terzo tempo."
+        }
+      ],
+      "phraseId": "pg_ricerca_tokyo_inaba_uomo_in_piu",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Ai Giochi di Tokyo Inaba fu il primo giapponese a trovare la porta del Settebello. Era già il secondo tempo. Finì per segnare tre gol. Ma ogni espulsione costava cara al Giappone. Su otto superiorità gli azzurri ne sfruttarono sei, una anche con Figlioli nel terzo tempo.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_tokyo_inaba_uomo_in_piu_705ee56a.mp3",
+      "duration": 14.928,
+      "bytes": 119424,
+      "sha256": "705ee56a0c58dde596fbc16856026d2468eb5d4b984f3008c93252d07b2876bb",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-7eba-7e82-8f2d-e2d5ae69bf17",
+        "sha256": "bb7b3811c6e7755ab43ea538a90aadd85f985710957908032b3d2a355047db7b"
+      }
+    },
+    {
+      "id": "pg_ricerca_argyropoulos_power_fukuoka",
+      "variant": "ricerca_argyropoulos_power_fukuoka",
+      "phase": "servizio",
+      "squadre": [
+        "GRE",
+        "AUS"
+      ],
+      "data": "2023-07-17",
+      "pubblicato": "2023-07-17",
+      "competizione": "mondiali",
+      "genere": "duello",
+      "fonti": [
+        "https://total-waterpolo.com/spain-secures-win-over-serbia-with-a-stunning-70-series/"
+      ],
+      "titoliFonti": [
+        "Spain secures win over Serbia with a stunning 7:0 series"
+      ],
+      "riscontro": "Fukuoka: Nathan Power quattro gol; Australia a 8-9 nel quarto tempo. Argyropoulos segna da fuori, segue Fountoulis in superiorità, Genidounias su rigore.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Ai Mondiali di Fukuoka Nathan Power segnò quattro volte contro la Grecia. Nell’ultimo tempo l’Australia era ancora a un gol dal pareggio."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Il tiro che aprì il distacco lo prese Argyropoulos da fuori. Poi i greci segnarono con l’uomo in più e su rigore. Tre azioni diverse, una dietro l’altra."
+        }
+      ],
+      "duello": [
+        {
+          "squadra": "GRE",
+          "id": "p_c53c8a0d35291453",
+          "nome": "Stylianos Argyropoulos"
+        },
+        {
+          "squadra": "AUS",
+          "id": "p_1552b172e2208c00",
+          "nome": "Nathan Power"
+        }
+      ],
+      "phraseId": "pg_ricerca_argyropoulos_power_fukuoka",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Ai Mondiali di Fukuoka Nathan Power segnò quattro volte contro la Grecia. Nell’ultimo tempo l’Australia era ancora a un gol dal pareggio. Il tiro che aprì il distacco lo prese Argyropoulos da fuori. Poi i greci segnarono con l’uomo in più e su rigore. Tre azioni diverse, una dietro l’altra.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_argyropoulos_power_fukuoka_4117b33a.mp3",
+      "duration": 15.552,
+      "bytes": 124416,
+      "sha256": "4117b33a6f3898f5e3a148c4416c71dc68d3feff27af545e447047bd21982d46",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-7eab-74f3-b05a-aacaec469eb5",
+        "sha256": "93c916b1e1adf275929cb248a658388cc726f4da85ec7de2f6b3c6a73090aa46"
+      }
+    },
+    {
+      "id": "pg_ricerca_cabanas_fontani_ripartenza",
+      "variant": "ricerca_cabanas_fontani_ripartenza",
+      "phase": "servizio",
+      "squadre": [
+        "ESP",
+        "FRA"
+      ],
+      "data": "2023-07-25",
+      "pubblicato": "2023-07-25",
+      "competizione": "mondiali",
+      "genere": "duello",
+      "fonti": [
+        "https://total-waterpolo.com/day-of-dramas-spain-qualifies-for-semis-after-late-comeback-serbia-stops-italy/",
+        "https://www.wpdworld.com/news/mondiali-torneo-maschile-quarti-di-finale-okok/"
+      ],
+      "titoliFonti": [
+        "Day of dramas: Spain qualifies for semis after late comeback; Serbia stops Italy",
+        "Quarti da urlo a Fukuoka: Grecia, Ungheria e Spagna avanti col brivido"
+      ],
+      "riscontro": "Quarto di finale: unico gol spagnolo in controfuga sul 6-6 con Sergi Cabanas, poi Granados in superiorità per il sorpasso. Quattordici parate di Hugo Fontani.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Fukuoka la Francia tenne la Spagna lontana dalla controfuga per quasi tutto il quarto di finale. Una volta sola Cabanas trovò acqua libera: era il gol del sei pari."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Una beffa per Fontani, che aveva già fermato tiri da tutte le parti. Chiuse con quattordici parate, ma sull’uomo in più successivo Granados trovò il gol del sorpasso."
+        }
+      ],
+      "duello": [
+        {
+          "squadra": "ESP",
+          "id": "p_56318a0bc3b20a7d",
+          "nome": "Sergi Cabanas"
+        },
+        {
+          "squadra": "FRA",
+          "id": "euro2026_FRA_13",
+          "nome": "Hugo Fontani"
+        }
+      ],
+      "phraseId": "pg_ricerca_cabanas_fontani_ripartenza",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Fukuoka la Francia tenne la Spagna lontana dalla controfuga per quasi tutto il quarto di finale. Una volta sola Cabanas trovò acqua libera: era il gol del sei pari. Una beffa per Fontani, che aveva già fermato tiri da tutte le parti. Chiuse con quattordici parate, ma sull’uomo in più successivo Granados trovò il gol del sorpasso.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_cabanas_fontani_ripartenza_b62813ec.mp3",
+      "duration": 20.112,
+      "bytes": 160896,
+      "sha256": "b62813ece0e6c65a5c6f24c1a85e8ea1427e4341da32b77403b50ca06f22c64d",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-7eb4-78c2-b16b-220f79df778a",
+        "sha256": "4c1974157dbea08f41afa8b5c3fe10b24eb5b9f9d0b6f3e645a66833fd73eb96"
+      }
+    },
+    {
+      "id": "pg_ricerca_canada_francia_esclusioni",
+      "variant": "ricerca_canada_francia_esclusioni",
+      "phase": "servizio",
+      "squadre": [
+        "FRA",
+        "CAN"
+      ],
+      "data": "2023-07-21",
+      "pubblicato": "2023-07-21",
+      "competizione": "mondiali",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/two-thrillers-before-knockout-round-greece-and-serbia-winners-of-day/"
+      ],
+      "titoliFonti": [
+        "Two thrillers before knockout round: Greece and Serbia winners of day"
+      ],
+      "riscontro": "Fukuoka: Canada avanti tre volte nel primo periodo, Francia cinque superiorità su cinque nella prima metà. Zivkovic in palombella e Bjorch in superiorità negli ultimi 74 secondi del terzo quarto per il 13-9.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Il Canada passò in vantaggio tre volte nel primo tempo contro la Francia, a Fukuoka. I problemi arrivarono quando i canadesi rimasero con un uomo in meno."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Cinque superiorità francesi prima del cambio di campo, cinque gol. E quando il Canada tornò a meno due, Zivkovic lo sorprese con una palombella."
+        }
+      ],
+      "phraseId": "pg_ricerca_canada_francia_esclusioni",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Il Canada passò in vantaggio tre volte nel primo tempo contro la Francia, a Fukuoka. I problemi arrivarono quando i canadesi rimasero con un uomo in meno. Cinque superiorità francesi prima del cambio di campo, cinque gol. E quando il Canada tornò a meno due, Zivkovic lo sorprese con una palombella.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_canada_francia_esclusioni_c00ce34e.mp3",
+      "duration": 15.408,
+      "bytes": 123264,
+      "sha256": "c00ce34e1d1fbcbea5fd952a1a7aab9059585a27ca0969e52601320cb4ff70f6",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-7ebe-7050-9dd2-e35773c3f101",
+        "sha256": "a4d9a86228921834ebf09f78a7e6296e6aeb750a7bac00fca1d0ecfdb134689b"
+      }
+    },
+    {
+      "id": "pg_ricerca_savona_figlioli_tesanovic",
+      "variant": "ricerca_savona_figlioli_tesanovic",
+      "phase": "servizio",
+      "squadre": [
+        "SAV",
+        "MAR"
+      ],
+      "data": "2026-02-25",
+      "pubblicato": "2026-02-26",
+      "competizione": "eurocup",
+      "genere": "intervista",
+      "fonti": [
+        "https://www.wpdworld.com/news/euro-cup-ottavi-andata-savona-marsiglia/",
+        "https://total-waterpolo.com/radnicki-jadran-split-and-sabadell-get-very-close-to-euro-cup-quarterfinals/"
+      ],
+      "titoliFonti": [
+        "Euro Cup: Savona spreca, Crousillat dà il primo round al Marsiglia",
+        "Radnicki, Jadran Split, and Sabadell get very close to Euro Cup quarterfinals"
+      ],
+      "riscontro": "Andata degli ottavi: Figlioli (sei reti) giudica positiva l’aggressività di Savona e il gioco di squadra nell’intervista dopo la partita. Tesanovic gli para il rigore ma è battuto da fuori per l’11-11. Crousillat segna il definitivo 12-11.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Dopo l’andata con il Marsiglia, Figlioli parlò soprattutto di come il Savona aveva saputo giocare insieme. E dire che lui, quella sera, aveva fatto sei gol."
+        },
+        {
+          "voce": "Orus",
+          "testo": "L’ultimo se lo guadagnò subito dopo un rigore parato da Tešanović. Poco dopo lo batté da fuori per il pareggio. Poi decise Crousillat."
+        }
+      ],
+      "phraseId": "pg_ricerca_savona_figlioli_tesanovic",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Dopo l’andata con il Marsiglia, Figlioli parlò soprattutto di come il Savona aveva saputo giocare insieme. E dire che lui, quella sera, aveva fatto sei gol. L’ultimo se lo guadagnò subito dopo un rigore parato da Tešanović. Poco dopo lo batté da fuori per il pareggio. Poi decise Crousillat.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_savona_figlioli_tesanovic_6e8d07d8.mp3",
+      "duration": 15.72,
+      "bytes": 125760,
+      "sha256": "6e8d07d8bc17a25ddeb6c6144f0eb63ea2533a7a13508c95e6a767a9492ec299",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-80af-7c43-a20a-0392cea85179",
+        "sha256": "74ec49c6965269c6c894ae996225f7bdad0c7a3e1768c3443788fe9b5fd4410a"
+      }
+    },
+    {
+      "id": "pg_ricerca_savona_quattro_risposte",
+      "variant": "ricerca_savona_quattro_risposte",
+      "phase": "servizio",
+      "squadre": [
+        "MAR",
+        "SAV"
+      ],
+      "data": "2026-03-07",
+      "pubblicato": "2026-03-09",
+      "competizione": "eurocup",
+      "genere": "tattica",
+      "fonti": [
+        "https://www.wpdworld.com/news/euro-cup-ottavi-ritorno-marsiglia-savona-eliminato/",
+        "https://total-waterpolo.com/panathinaikos-marseille-and-oradea-survive-dramas-to-reach-euro-cup-top-8/"
+      ],
+      "titoliFonti": [
+        "Euro Cup: non basta l'orgoglio, Savona eliminato dal Marsiglia",
+        "Panathinaikos, Marseille and Oradea survive dramas to reach Euro Cup Top 8"
+      ],
+      "riscontro": "Marsiglia avanti 8-3; Savona quattro gol negli ultimi due minuti del secondo quarto. All’inizio del terzo Leinweber pareggia in superiorità. Nagy riporta avanti i francesi con l’uomo in più. Il 13-13 qualifica il Marsiglia.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Marsiglia il Savona era sotto di cinque e mancavano due minuti al cambio di campo. Rientrò in panchina con un solo gol da recuperare."
+        },
+        {
+          "voce": "Orus",
+          "testo": "I francesi arrivavano tardi a coprire il compagno. Leinweber li riprese in superiorità dopo l’intervallo. Eppure quel pareggio, alla fine, qualificò il Marsiglia."
+        }
+      ],
+      "phraseId": "pg_ricerca_savona_quattro_risposte",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Marsiglia il Savona era sotto di cinque e mancavano due minuti al cambio di campo. Rientrò in panchina con un solo gol da recuperare. I francesi arrivavano tardi a coprire il compagno. Leinweber li riprese in superiorità dopo l’intervallo. Eppure quel pareggio, alla fine, qualificò il Marsiglia.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_savona_quattro_risposte_d264719e.mp3",
+      "duration": 14.688,
+      "bytes": 117504,
+      "sha256": "d264719e7433a56c9f2fa54d3ba172d69c98d492c4cadde4bf58eedc72abdcc5",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d13f-80c1-78f3-a5cb-6def945945eb",
+        "sha256": "027424c4c63b553f181d370c9fc21f3998384773607c8da76c083e62424aa363"
+      }
+    },
+    {
+      "id": "pg_ricerca_due_centri_greci",
+      "variant": "ricerca_due_centri_greci",
+      "phase": "servizio",
+      "squadre": [
+        "GRE",
+        "FRA"
+      ],
+      "data": "2024-02-09",
+      "pubblicato": "2024-02-09",
+      "competizione": "mondiali",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/serbia-earns-olympic-berth-greece-edges-out-france/",
+        "https://www.worldaquatics.com/competitions/2969/world-aquatics-championships-doha-2024/results?disciplines=WP&event=34b5b78f-a3a8-460d-b237-8e52ef04400c&unit=group-b"
+      ],
+      "titoliFonti": [
+        "Serbia earns Olympic berth; Greece edges out France",
+        "Referto ufficiale · GRE – FRA · 2024-02-09"
+      ],
+      "riscontro": "Gara del girone: dal 4-4 al 7-4. Due centri greci a segno in superiorità nel secondo periodo: Kakaris per il 6-4 e Papanikolaou per il 7-4. Crousillat da lontano accorcia sull’8-7 nel terzo.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "C’è un dettaglio di Grecia-Francia a Doha. I greci schierarono due centroboa diversi nel secondo tempo. Prima Kakaris, poi Papanikolaou: andarono a segno tutti e due con l’uomo in più."
+        },
+        {
+          "voce": "Orus",
+          "testo": "I francesi trovarono un’altra strada. Crousillat da fuori li riportò a un solo gol. Anche il tiro dal perimetro serviva per riaprire quella partita."
+        }
+      ],
+      "phraseId": "pg_ricerca_due_centri_greci",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "C’è un dettaglio di Grecia-Francia a Doha. I greci schierarono due centroboa diversi nel secondo tempo. Prima Kakaris, poi Papanikolaou: andarono a segno tutti e due con l’uomo in più. I francesi trovarono un’altra strada. Crousillat da fuori li riportò a un solo gol. Anche il tiro dal perimetro serviva per riaprire quella partita.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_due_centri_greci_fa9ca360.mp3",
+      "duration": 17.448,
+      "bytes": 139584,
+      "sha256": "fa9ca360b52437ac6af5f60936f567a721e3395bfb317dd33d6ab5ddba2e3194",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-26ab-7382-860b-408201d6f357",
+        "sha256": "570e5f493ccba0e69c31f2eafd55281e54108e2565fa0b9181d9f9741b3fd959"
+      }
+    },
+    {
+      "id": "pg_ricerca_cina_chiusura_in_superiorita",
+      "variant": "ricerca_cina_chiusura_in_superiorita",
+      "phase": "servizio",
+      "squadre": [
+        "CHN",
+        "BRA"
+      ],
+      "data": "2024-02-09",
+      "pubblicato": "2024-02-09",
+      "competizione": "mondiali",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/serbia-earns-olympic-berth-greece-edges-out-france/",
+        "https://www.worldaquatics.com/competitions/2969/world-aquatics-championships-doha-2024/results?disciplines=WP&event=34b5b78f-a3a8-460d-b237-8e52ef04400c&unit=group-b"
+      ],
+      "titoliFonti": [
+        "Serbia earns Olympic berth; Greece edges out France",
+        "Referto ufficiale · CHN – BRA · 2024-02-09"
+      ],
+      "riscontro": "Brasile-Cina 8-10. Sull’8-6 Guimaraes segna per il Brasile e Zhang risponde da fuori. Agulha De Freitas segna l’8-9; Zhongxian Chen chiude la gara con l’uomo in più a 43 secondi dalla fine.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Doha il Brasile tornò due volte a un gol dalla Cina nel finale. La prima volta rispose Jinpeng Zhang da lontano. Poi fu De Freitas a riaprire la partita."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Lì si arrivò fino all’ultimo minuto. Con un brasiliano fuori, Zhongxian Chen trovò il tiro del dieci a otto. Restavano quarantatré secondi."
+        }
+      ],
+      "phraseId": "pg_ricerca_cina_chiusura_in_superiorita",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Doha il Brasile tornò due volte a un gol dalla Cina nel finale. La prima volta rispose Jinpeng Zhang da lontano. Poi fu De Freitas a riaprire la partita. Lì si arrivò fino all’ultimo minuto. Con un brasiliano fuori, Zhongxian Chen trovò il tiro del dieci a otto. Restavano quarantatré secondi.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_cina_chiusura_in_superiorita_32631c99.mp3",
+      "duration": 15.192,
+      "bytes": 121536,
+      "sha256": "32631c990af06b9a6d4694f4c77a4388bdb2b22a785fd688bde7f451ca78ea18",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-26c5-7652-8258-6465fea7dd9f",
+        "sha256": "76a8366ef67601dcf3d922ca34ef8e2042d75c6a39d2ba98424aea3240d182bd"
+      }
+    },
+    {
+      "id": "pg_ricerca_derby_vis_nova_scalate",
+      "variant": "ricerca_derby_vis_nova_scalate",
+      "phase": "servizio",
+      "squadre": [
+        "RVN",
+        "LAZ"
+      ],
+      "data": "2014-12-03",
+      "pubblicato": "2014-12-03",
+      "competizione": "a1",
+      "genere": "intervista",
+      "fonti": [
+        "https://www.wpdworld.com/news/roma-vis-nova-pn-s-s-lazio-nuoto-9-11/"
+      ],
+      "titoliFonti": [
+        "7. Roma Vis Nova-Lazio 9-11"
+      ],
+      "riscontro": "Derby 9-11: il tecnico della Vis Nova Ciocchetti imputò la sconfitta agli errori sulle scalate che regalarono quattro palloni a un laziale solo davanti alla porta, oltre a due rigori sbagliati. Vespa para Cuccovillo, Pappacena tira fuori.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "C’è un vecchio derby che Cristiano Ciocchetti spiegò con un numero: per quattro volte la sua Vis Nova lasciò un laziale solo davanti alla porta."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Quando usciva il primo difensore, il compagno tardava a coprirgli le spalle. In una partita persa di due gol pesarono anche i due rigori sbagliati."
+        }
+      ],
+      "phraseId": "pg_ricerca_derby_vis_nova_scalate",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "C’è un vecchio derby che Cristiano Ciocchetti spiegò con un numero: per quattro volte la sua Vis Nova lasciò un laziale solo davanti alla porta. Quando usciva il primo difensore, il compagno tardava a coprirgli le spalle. In una partita persa di due gol pesarono anche i due rigori sbagliati.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_derby_vis_nova_scalate_03272ceb.mp3",
+      "duration": 15.6,
+      "bytes": 124800,
+      "sha256": "03272ceb009f783db662fad67d05f3886ad67d52f82669ca6fd7f59829153bf6",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-26bb-7cc2-a97d-664a9bb601cb",
+        "sha256": "57227d4013beb1866ef6119b214e6966b57d6f87b2cfdb28fb6898c46804ff81"
+      }
+    },
+    {
+      "id": "pg_ricerca_derby_olivi_pressione_esterni",
+      "variant": "ricerca_derby_olivi_pressione_esterni",
+      "phase": "servizio",
+      "squadre": [
+        "LAZ",
+        "RVN"
+      ],
+      "data": "2026-11-28",
+      "pubblicato": "2026-11-28",
+      "competizione": "a1",
+      "genere": "intervista",
+      "fonti": [
+        "https://www.wpdworld.com/risultati-commenti/a1-m-roma-vis-nova-lazio-9-12/",
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2026-2027-pn-m/regular-season-pn-m-2026-2027.html#/tabellino/65719-10:roma-vis-nova-pallanuoto-s-s-lazio-nuoto.html"
+      ],
+      "titoliFonti": [
+        "A1 M, Roma Vis Nova-Lazio 9-12",
+        "Federazione Italiana Nuoto · Referto 2026-11-28"
+      ],
+      "riscontro": "Ruffelli nel dopo gara sottolinea la serenità nel gestire i momenti delicati. Marcatura degli esterni e ripartenze: da 2-0 Vis Nova all’8-3 Lazio. Olivi segna quattro volte nel 12-9.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Nel derby di Monterotondo la Vis Nova partì con due gol. Poi la Lazio chiuse gli esterni e cominciò a ripartire. Olivi finì la serata con quattro reti."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Ruffelli raccontò che la cosa che gli era piaciuta di più era la calma. Anche quando la Vis Nova tornò a meno due, la Lazio seppe gestire il vantaggio."
+        }
+      ],
+      "phraseId": "pg_ricerca_derby_olivi_pressione_esterni",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Nel derby di Monterotondo la Vis Nova partì con due gol. Poi la Lazio chiuse gli esterni e cominciò a ripartire. Olivi finì la serata con quattro reti. Ruffelli raccontò che la cosa che gli era piaciuta di più era la calma. Anche quando la Vis Nova tornò a meno due, la Lazio seppe gestire il vantaggio.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_derby_olivi_pressione_esterni_ba884307.mp3",
+      "duration": 16.68,
+      "bytes": 133440,
+      "sha256": "ba884307809e994e956dd5706c7ef363e06e683ba8d8f6e6d7a07d245316981a",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-26cc-7dc0-8e29-28d1ed6ad692",
+        "sha256": "b27075dfb7a6e176debd8ef3f6b06abdcdd78fc1df240c7e10a040e5c81b16be"
+      }
+    },
+    {
+      "id": "pg_ricerca_tesanovic_prlainovic_secondo_rigore",
+      "variant": "ricerca_tesanovic_prlainovic_secondo_rigore",
+      "phase": "servizio",
+      "squadre": [
+        "BRE",
+        "MAR"
+      ],
+      "data": "2023-02-17",
+      "pubblicato": "2023-02-17",
+      "competizione": "champions",
+      "genere": "tattica",
+      "fonti": [
+        "https://www.wpdworld.com/news/champions-8a-giornata-girone-b-brescia-marsiglia/"
+      ],
+      "titoliFonti": [
+        "Champions: la classe del Brescia domina il caos, Marsiglia ancora k.o."
+      ],
+      "riscontro": "Nella gara di ritorno del girone a Brescia, sul 5-4 per il Marsiglia, Tesanovic para a due mani il rigore di Prlainovic, già battuto dal portiere all’andata sul rigore. Subito dopo nega il gol a Bodegas da un metro.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "C’era un conto aperto fra Prlainović e Tešanović. All’andata il portiere del Brescia gli aveva parato un rigore. A Mompiano il Marsiglia era avanti di un gol e toccò di nuovo a loro due."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Tešanović lo fermò a due mani. E poco dopo arrivò anche sul tiro di Bodegas da un metro. Il Brescia si rimise in partita da lì."
+        }
+      ],
+      "phraseId": "pg_ricerca_tesanovic_prlainovic_secondo_rigore",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "C’era un conto aperto fra Prlainović e Tešanović. All’andata il portiere del Brescia gli aveva parato un rigore. A Mompiano il Marsiglia era avanti di un gol e toccò di nuovo a loro due. Tešanović lo fermò a due mani. E poco dopo arrivò anche sul tiro di Bodegas da un metro. Il Brescia si rimise in partita da lì.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_tesanovic_prlainovic_secondo_rigore_1a28952d.mp3",
+      "duration": 20.016,
+      "bytes": 160128,
+      "sha256": "1a28952d33b5127cb98f60f9e22ee0796ea58627499c8afd714b925afdcf7ff0",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-26bc-7221-94b0-fd9cefd5e9f7",
+        "sha256": "9d804964948628774ba4fffc74e65c1263671b28376842717ec9348748a5d758"
+      }
+    },
+    {
+      "id": "pg_ricerca_sabadell_due_uomini_in_piu",
+      "variant": "ricerca_sabadell_due_uomini_in_piu",
+      "phase": "servizio",
+      "squadre": [
+        "SAB",
+        "PRO"
+      ],
+      "data": "2025-04-03",
+      "pubblicato": "2025-04-04",
+      "competizione": "eurocup",
+      "genere": "tattica",
+      "fonti": [
+        "https://www.wpdworld.com/news/euro-cup-pro-recco-perfetta-schianta-sabadell-prenota-finale/"
+      ],
+      "titoliFonti": [
+        "Euro Cup: Pro Recco perfetta, schianta il Sabadell e prenota la finale"
+      ],
+      "riscontro": "Semifinale d’andata a Genova. Sabadell zero su sette in superiorità nei primi dodici minuti; Averka segna la prima rete al tredicesimo in doppia superiorità. Recco segna con Durik sul palo per il 3-0.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Genova il Sabadell giocò sette volte con un uomo in più nei primi dodici minuti. Il primo gol arrivò soltanto quando di giocatori della Pro Recco ne uscirono due."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Lo segnò Averka. Dall’altra parte i liguri muovevano il pallone da un lato all’altro: sul terzo gol Durik era rimasto libero sul palo."
+        }
+      ],
+      "phraseId": "pg_ricerca_sabadell_due_uomini_in_piu",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Genova il Sabadell giocò sette volte con un uomo in più nei primi dodici minuti. Il primo gol arrivò soltanto quando di giocatori della Pro Recco ne uscirono due. Lo segnò Averka. Dall’altra parte i liguri muovevano il pallone da un lato all’altro: sul terzo gol Durik era rimasto libero sul palo.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_sabadell_due_uomini_in_piu_9616a86a.mp3",
+      "duration": 15.768,
+      "bytes": 126144,
+      "sha256": "9616a86a2dee0b05d6c268cdd346fc301d6a61632ad62a429ec65b134edadf31",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-26cd-7cd1-97d0-8bd6dfb703c0",
+        "sha256": "83ee0ca3712e711c6ef70224af3fd1337c65b9620e5f588f822508850cb74583"
+      }
+    },
+    {
+      "id": "pg_ricerca_echenique_ritorno_sabadell",
+      "variant": "ricerca_echenique_ritorno_sabadell",
+      "phase": "servizio",
+      "squadre": [
+        "PRO",
+        "SAB"
+      ],
+      "data": "2025-04-24",
+      "pubblicato": "2025-04-25",
+      "competizione": "eurocup",
+      "genere": "intervista",
+      "fonti": [
+        "https://www.wpdworld.com/news/euro-cup-pro-recco-semifinale-ritorno-sabadell/"
+      ],
+      "titoliFonti": [
+        "Pro Recco, due gioie a Sabadell: finale di Euro Cup e rientro di Echenique"
+      ],
+      "riscontro": "Nel ritorno della semifinale di Euro Cup finito pari con il gol di Bowen nell’ultimo minuto e mezzo, Echenique gioca per la prima volta nella stagione dopo sei mesi di recupero per un intervento al collo. Ringrazia il fisioterapista Carlo Franchini nelle dichiarazioni post gara.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "Quando la Pro Recco tornò dalla semifinale di Sabadell c’era una buona notizia oltre alla qualificazione. Gonzalo Echenique aveva giocato la sua prima partita della stagione."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Dopo l’operazione al collo era rimasto fuori sei mesi. A fine gara volle ringraziare Carlo Franchini, il fisioterapista che lo aveva accompagnato fino al rientro."
+        }
+      ],
+      "phraseId": "pg_ricerca_echenique_ritorno_sabadell",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "Quando la Pro Recco tornò dalla semifinale di Sabadell c’era una buona notizia oltre alla qualificazione. Gonzalo Echenique aveva giocato la sua prima partita della stagione. Dopo l’operazione al collo era rimasto fuori sei mesi. A fine gara volle ringraziare Carlo Franchini, il fisioterapista che lo aveva accompagnato fino al rientro.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_echenique_ritorno_sabadell_1e6f8cec.mp3",
+      "duration": 18.408,
+      "bytes": 147264,
+      "sha256": "1e6f8cec11ff8cf543d5656a0cb100edbca9c917c48d79d47fc5d4be437f65b0",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-279a-7101-ace5-6a1da3c32eb8",
+        "sha256": "dbff1b11bb054046aae51e06f5c69ba2f861948f88f435a7989676b158c8914e"
+      }
+    },
+    {
+      "id": "pg_ricerca_sanahuja_dalla_panchina",
+      "variant": "ricerca_sanahuja_dalla_panchina",
+      "phase": "servizio",
+      "squadre": [
+        "ESP",
+        "USA"
+      ],
+      "data": "2021-08-04",
+      "pubblicato": "2021-08-04",
+      "competizione": "olimpiadi",
+      "genere": "tattica",
+      "fonti": [
+        "https://total-waterpolo.com/spain-and-greece-return-to-semifinals-after-many-years/",
+        "https://swimswam.com/tokyo-2020-mens-water-polo-quarterfinals-hungary-3-eliminates-croatia-2/"
+      ],
+      "titoliFonti": [
+        "Spain and Greece return to semifinals after many years",
+        "Tokyo 2020 Men's Water Polo Quarterfinals: Hungary (#3) Eliminates Croatia (#2)"
+      ],
+      "riscontro": "Quarto olimpico: sei pari al cambio campo, gol di Sanahuja unico del terzo quarto. SwimSwam documenta 13 minuti giocati entrando dalla panchina, due tiri e due gol. Stati Uniti tornano a un gol nel quarto con Cupido.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Tokyo gli Stati Uniti arrivarono al cambio di campo sul sei pari con la Spagna. Nel terzo tempo segnò soltanto Bernat Sanahuja."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Era entrato dalla panchina. In tredici minuti tirò appena due volte, e segnò tutt’e due. Gli americani tornarono a un gol di distanza solo nell’ultimo tempo, con Cupido in superiorità."
+        }
+      ],
+      "phraseId": "pg_ricerca_sanahuja_dalla_panchina",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Tokyo gli Stati Uniti arrivarono al cambio di campo sul sei pari con la Spagna. Nel terzo tempo segnò soltanto Bernat Sanahuja. Era entrato dalla panchina. In tredici minuti tirò appena due volte, e segnò tutt’e due. Gli americani tornarono a un gol di distanza solo nell’ultimo tempo, con Cupido in superiorità.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_sanahuja_dalla_panchina_2df859ab.mp3",
+      "duration": 17.28,
+      "bytes": 138240,
+      "sha256": "2df859ab5e6c01fb0e7e9f47010ae751efa84a6bb86ee63ca327ac3d824f1f4f",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-279b-77f2-bd49-3181d76e7b93",
+        "sha256": "d9e6fe807efb2580c03e54b7fbef3c62d4aa2eb7ca03136a92bb2d4c45a83536"
+      }
+    },
+    {
+      "id": "pg_ricerca_giliberti_zona_e_chi_cambia",
+      "variant": "ricerca_giliberti_zona_e_chi_cambia",
+      "phase": "servizio",
+      "squadre": [
+        "TEL",
+        "ORT"
+      ],
+      "data": "2026-06-03",
+      "pubblicato": "2026-06-03",
+      "competizione": "a1",
+      "genere": "intervista",
+      "fonti": [
+        "https://www.wpdworld.com/risultati-commenti/a1-m-telimar-ortigia-11-14/",
+        "https://www.waterpolopeople.com/news/a1-maschile/semifinale-playout-gara-2-telimarcircolo-canottieri-ortigia-1114/",
+        "https://www.federnuoto.it/home/pallanuoto/campionato-a1-maschile/2025-2026-pn-m/play-out-pn-m-2025-2026/semifinali-play-out-pn-m-2025-2026.html#/tabellino/64622-2:telimar-c-c-ortigia-1928.html"
+      ],
+      "titoliFonti": [
+        "A1 M, Telimar-Ortigia 11-14",
+        "Semifinale playout, gara 2: Telimar-Circolo Canottieri Ortigia 11-14",
+        "Federazione Italiana Nuoto · Referto 2026-06-03"
+      ],
+      "riscontro": "Gara due della semifinale playout a Terrasini. TeLiMar avanti 10-8 dopo tre tempi. Andrea Giliberti racconta la scelta di cambiare difesa e l’incidenza delle espulsioni. Panchina corta dopo le uscite di Fabiano e Lo Dico. 11-14 finale.",
+      "turni": [
+        {
+          "voce": "Algieba",
+          "testo": "A Terrasini il TeLiMar cominciò l’ultimo quarto avanti di due sull’Ortigia. Andrea Giliberti spiegò che avevano provato ad alzare il pressing rispetto alla partita d’andata."
+        },
+        {
+          "voce": "Orus",
+          "testo": "Il prezzo furono le espulsioni. Persi Fabiano e Lo Dico, ai palermitani restavano pochissimi cambi. L’Ortigia aveva ancora gambe e segnò sei volte nell’ultimo tempo."
+        }
+      ],
+      "phraseId": "pg_ricerca_giliberti_zona_e_chi_cambia",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba e Orus",
+      "text": "A Terrasini il TeLiMar cominciò l’ultimo quarto avanti di due sull’Ortigia. Andrea Giliberti spiegò che avevano provato ad alzare il pressing rispetto alla partita d’andata. Il prezzo furono le espulsioni. Persi Fabiano e Lo Dico, ai palermitani restavano pochissimi cambi. L’Ortigia aveva ancora gambe e segnò sei volte nell’ultimo tempo.",
+      "url": "./audio/telecronaca/pregara/servizi/pg_ricerca_giliberti_zona_e_chi_cambia_f5ad696e.mp3",
+      "duration": 19.344,
+      "bytes": 154752,
+      "sha256": "f5ad696ec081639f84a987b8fe54e22681a10374c96cbcda7f5b5422b383b729",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d144-292a-7231-9aa3-247de3636e44",
+        "sha256": "cd6196f4b1f3779751cefad968499f19166903aa515d521172dc31a817cbe261"
+      }
+    },
+    {
+      "id": "pg294_incontro_mar_sav",
+      "variant": "MAR|SAV",
+      "phase": "incontroIntero",
+      "text": "Ben ritrovati a bordo vasca. È il momento di Savona e Marsiglia.",
+      "phraseId": "pg294_incontro_mar_sav",
+      "event": "pregame",
+      "speaker": "play_by_play",
+      "voice": "Algieba",
+      "url": "./audio/telecronaca/pregara/incontri/pg294_incontro_mar_sav_04f75fb9.mp3",
+      "duration": 3.336,
+      "bytes": 26688,
+      "sha256": "04f75fb9b6ecbd5f534e222e8c5e47ba79b4ebaa0820a093b2deb657333c7ca0",
+      "codec": "mp3",
+      "channels": 1,
+      "sampleRate": 24000,
+      "source": {
+        "provider": "fal.ai",
+        "model": "google/gemini-3.8-flash-tts",
+        "requestId": "01a2d14d-da3a-79a2-89a4-f00f8c3b3fa9",
+        "sha256": "cb7541d4d97fdbbb4313e3cece55c38edb048f31cb6eda6321889b91578d0562"
+      }
     }
   ]
 }

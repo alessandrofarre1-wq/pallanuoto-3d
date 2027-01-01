@@ -3,17 +3,32 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
-import { DURATA_PREGARA, FASI_PREGARA } from '../src/pregara.js';
+import { FASI_PREGARA, MONTAGGIO_SENZA_VOCI, inquadraturaPregara } from '../src/pregara-tempi.js';
 import { GW, GH, HL } from '../src/costanti.js';
 import { TIRI_PREGARA, eventiRipresa } from '../src/grafica/pregara-tiri.js';
 
+
+// Anche se un fotogramma cade esattamente sul taglio, ha una scena valida.
+for (const hz of [24,30,60,120]) {
+  const passo=1/hz, fasi=new Set();
+  let ultimo;
+  for (let n=0; n<hz*40; n++) {
+    const s=inquadraturaPregara(n*passo,false);
+    if (!s) break;
+    fasi.add(s.fase);
+    if (ultimo?.fase===s.fase) assert.ok(Math.abs((s.secondi-ultimo.secondi)-passo)<1e-8);
+    ultimo=s;
+  }
+  assert.deepEqual([...fasi],FASI_PREGARA.map(p=>p.fase));
+  assert.ok(ultimo.progresso>.99);
+}
 
 const foto = process.argv.find(a => a.startsWith('--foto='))?.slice(7);
 if (foto) mkdirSync(foto, { recursive: true });
 const server = await preview({ logLevel:'error', preview:{ host:'127.0.0.1', port:4193 } });
 const browser = await chromium.launch({ args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 try {
-  const page = await browser.newPage({ viewport:{ width:844, height:390 }, isMobile:true, hasTouch:true });
+  const page = await browser.newPage({ viewport:{ width:844, height:390 }, isMobile:true, hasTouch:true, reducedMotion:'reduce' });
   const errors = [], audio = [], cdp = foto && await page.context().newCDPSession(page);
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type()==='error' && /shader|WebGLProgram/i.test(m.text())) errors.push(m.text()); });
@@ -33,6 +48,7 @@ try {
   await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:90000});
   await page.evaluate(()=>document.querySelector('#aperturaFilm[open] #aperturaSalta')?.click());
   await page.waitForFunction(()=>window.__pallanuoto?.modelloPronto,null,{polling:100,timeout:90000});
+  await page.emulateMedia({reducedMotion:'no-preference'});
   const clic = s => page.locator(s).click({force:true});
   async function impostazioni() {
     await clic('#vHome [data-va="squadre"]');
@@ -93,24 +109,26 @@ try {
   },null,{polling:100,timeout:60000});
   assert.deepEqual(await page.evaluate(()=>window.__pallanuoto.ambiente().folla.tifoserie.map(f=>f.codice)),['ITA','HUN']);
   const prima=await partita(), misure=[];
-  let inizio=0;
-  for (const [indice, fase] of FASI_PREGARA.entries()) {
+  let proiettati=0;
+  for (const [indice, taglio] of MONTAGGIO_SENZA_VOCI.entries()) {
+    const fase=FASI_PREGARA.find(f=>f.fase===taglio.fase), inizio=taglio.inizio;
     if(indice>0 && fase.fase!=='linea'){
-      const transizione=await page.evaluate(inizio=>{
+      const uscente=MONTAGGIO_SENZA_VOCI[indice-1];
+      const transizione=await page.evaluate(({inizio,finePrecedente})=>{
         const H=window.__pallanuoto;
-        while(H.pregara.stato().secondi<inizio-.14)window.avanzaImmaginiPregara(1);
+        while(H.pregara.stato().secondi<finePrecedente-.14)window.avanzaImmaginiPregara(1);
         // Il fotogramma uscente viene dal vero WebGL come nella partita.
         while(H.pregara.stato().secondi<inizio+.14)window.avanzaImmaginiPregara(1,true);
         const foto=document.getElementById('pregaraRaccordo'), velo=document.getElementById('pregaraVelatura');
         const attivo=foto.hidden?velo:foto;
         const pixel=foto.hidden?null:foto.getContext('2d').getImageData(foto.width>>1,foto.height>>1,1,1).data;
         return {id:attivo.id,visibile:!attivo.hidden,opacita:+attivo.style.opacity,pixel:pixel?Array.from(pixel):null};
-      },inizio);
+      },{inizio,finePrecedente:uscente.inizio+uscente.durata});
       assert.equal(transizione.id,['tuffo','presentazione','cinque','rientro','cerchio'].includes(fase.fase)?'pregaraVelatura':'pregaraRaccordo');
       assert.ok(transizione.visibile && transizione.opacita>0 && transizione.opacita<1);
       if(transizione.pixel)assert.ok(transizione.pixel[3]>0 && transizione.pixel.slice(0,3).some(c=>c>0));
     }
-    const target=inizio+fase.durata*.5;
+    const target=inizio+taglio.durata*.5;
     const dato=await page.evaluate(target=>{
       const H=window.__pallanuoto;
       for(let i=0;H.pregara.stato()?.secondi<target&&i<640;i++)window.avanzaImmaginiPregara(1);
@@ -238,9 +256,9 @@ try {
       assert.ok(!tiri.voloInPorta,'Il tiro al volo è parato: non entra in porta');
       assert.ok(tiri.cartelloNascosto,'Il cartello lascia vedere i due tiri');
     }
-    inizio+=fase.durata;
+    proiettati+=taglio.durata;
   }
-  assert.equal(inizio,DURATA_PREGARA);
+  assert.ok(proiettati<34,'Il riassunto senza voci dura meno di 34 secondi');
   assert.deepEqual(await partita(),prima,'La preparazione lascia fermi il punteggio, la formazione e il cronometro');
   const ultimaCamera=await page.evaluate(()=>{
     const H=window.__pallanuoto,render=H.renderer.render;

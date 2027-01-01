@@ -705,6 +705,41 @@ for (const squadra of [0,1]) {
     assert(!ritorno.includes('tactics.thirdManFree'),'A→B→A non libera un terzo uomo');
   });
 }
+for (const squadra of [0, 1]) {
+  check('uno-due in avanzamento e tiro del giocatore che ha iniziato lo scambio · ' + squadra, f => {
+    const t = formazioniTattiche(f, squadra), [, a, b] = t.players;
+    Object.assign(a, {x: 2 * t.dir, z: -4});
+    Object.assign(b, {x: 5 * t.dir, z: 3});
+    passa(f, a, b, 1301);
+    a.x += t.dir * 2.5;
+    const presa = passa(f, b, a, 1302);
+    assert(presa.facts.includes('pass.chainAdvancingReturn') && presa.facts.includes('tactics.advancingReturnFree'));
+    f.shot(a);
+    assert(f.events.at(-1).facts.includes('shot.afterAdvancingReturn'));
+    passa(f, a, b, 1303);
+    const fermo = passa(f, b, a, 1304);
+    assert(!fermo.facts.includes('pass.chainAdvancingReturn'), 'la restituzione sul posto è un altro gesto');
+  });
+
+  check('raddoppio alla partenza e tre passaggi a quattro uomini distinti · ' + squadra, f => {
+    const t = formazioniTattiche(f, squadra), [, a, b, c, d] = t.players;
+    [a, b, c, d].forEach((p, i) => Object.assign(p, {x: (2 + i) * t.dir, z: [-8, -3, 2, 6][i]}));
+    const difensori = f.teams[1 - squadra].players;
+    for (const p of difensori.slice(1, 3)) Object.assign(p, {x: a.x, z: a.z + .3});
+    const prima = passa(f, a, b, 1311);
+    assert(prima.facts.includes('pass.chainOutOfDouble') && prima.facts.includes('tactics.doubleToSpace'));
+    const seconda = passa(f, b, c, 1312);
+    assert(!seconda.facts.includes('pass.chainFourPlayers'));
+    const terza = passa(f, c, d, 1313);
+    assert(terza.facts.includes('pass.chainFourPlayers') && terza.facts.includes('tactics.fourthPlayerFree'));
+    assert(!passa(f, d, b, 1314).facts.includes('pass.chainFourPlayers'));
+    f.game.time += 8;
+    assert(!passa(f, b, a, 1315).facts.includes('pass.chainFourPlayers'));
+    difensori[2].excluded = true;
+    const soloUno = passa(f, a, b, 1316);
+    assert(!soloUno.facts.includes('pass.chainOutOfDouble') && !soloUno.facts.includes('tactics.doubleToSpace'));
+  });
+}
 for(const difetto of ['rose incomplete','difensore ignoto','ricevente marcato','passatore senza pressione',
     'passatore nella propria metà','ricezione tardiva','possesso avversario','tempo diverso','segnatura']){
   check('nessuna lettura tattica senza fotografie coerenti · '+difetto,f=>{

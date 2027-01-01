@@ -29,8 +29,9 @@ let browser;
 try {
   await server.listen();
   browser = await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
-  const page = await browser.newPage({viewport:{width:844,height:390}});
+  const page = await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce'});
   page.setDefaultTimeout(45000);
+  page.on('console', m => { if (m.type()==='error') console.error(m.text()); });
   page.on('pageerror', e => console.error('Eccezione della pagina',e.message));
   page.on('response', r => { if (r.status()>=400) console.error('Errore HTTP',r.status(),r.url()); });
   let salvataggio;
@@ -58,12 +59,17 @@ try {
   await page.addInitScript(() => {
     localStorage.setItem('waterpolo7-telecronaca-v1',JSON.stringify({enabled:true,volume:.85,frequency:'normale'}));
     localStorage.setItem('waterpolo7-avviso-installazione','chiuso');
+    localStorage.setItem('pallanuoto-qualita','fluida');
+    // La misura ascolta il mixer. Evita che il primo disegno blocchi la GPU
+    // software di Chromium mentre il gioco sta ancora caricando i modelli.
+    Object.defineProperty(window,'__pallanuoto',{configurable:true,set(h) {
+      Object.defineProperty(window,'__pallanuoto',{configurable:true,writable:true,value:h});
+      h.senzaCorpi=true; h.senzaDisegno=true; h.renderer.render=()=>{};
+    }});
   });
-  await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded',timeout:120000});
+  await page.goto(server.resolvedUrls.local[0]+'?pelle=semplice',{waitUntil:'domcontentloaded',timeout:120000});
   await page.evaluate(()=>document.querySelector('#aperturaFilm[open] #aperturaSalta')?.click());
   await page.waitForFunction(()=>window.__pallanuoto?.renderer,null,{polling:100,timeout:120000});
-  // Il rendering software non influisce sull'orologio o sulla selezione delle voci.
-  await page.evaluate(()=>{const h=window.__pallanuoto;h.senzaCorpi=true;h.senzaDisegno=true;h.renderer.render=()=>{};});
   await page.waitForFunction(()=>window.__pallanuoto.modelloPronto,null,{polling:100,timeout:120000});
   if (salvataggio) {
     await page.locator('#vHome [data-va=carriera]').click();
@@ -86,6 +92,15 @@ try {
     }));
     const condivisa = (a,b) => a.length === b.length && a.every((v,i)=>v===b[i]);
     window.dialoghiUditi = [];
+    const tv = document.getElementById('pregaraTV');
+    const osservatore = new MutationObserver(() => {
+      if (!tv.hidden) window.inizioFilmPregara = ctx.currentTime;
+      else if (window.inizioFilmPregara !== undefined) {
+        window.fineFilmPregara = ctx.currentTime;
+        osservatore.disconnect();
+      }
+    });
+    osservatore.observe(tv,{attributes:true,attributeFilter:['hidden']});
     const uscita = registra ? ctx.createMediaStreamDestination() : null;
     if (uscita) mixer.uscitaAudio().connect(uscita);
     let registratore;
@@ -159,6 +174,11 @@ try {
   assert.deepEqual(partitaVerificata.codici.sort(),[casa,ospite].sort());
   if (salvataggio) assert.equal(partitaVerificata.al,salvataggio.anno+'-09-01');
   const [risposta] = voci;
+  await page.waitForFunction(()=>window.fineFilmPregara!==undefined,null,{polling:50,timeout:6000});
+  const tempi=await page.evaluate(()=>({inizio:window.inizioFilmPregara,fine:window.fineFilmPregara}));
+  const coda = tempi.fine-risposta.fine;
+  assert.ok(coda>=-.04 && coda<1, 'Tra la fine reale del servizio e il countdown: '+coda+' s');
+  console.log('Film dall’apertura al countdown', (tempi.fine-tempi.inizio).toFixed(2), 's, coda dopo la voce', coda.toFixed(2), 's');
   assert.equal(voci.length,1,'Un solo MP3 arriva al mixer per tutta la conversazione');
   assert.ok(risposta.servizio ? servizi.some(c=>c.id===risposta.id) : autonome.has(risposta.id));
   if (process.env.SOLO_SERVIZIO_INTERO) assert.ok(risposta.servizio,'Serve la registrazione continua nella partita vera');

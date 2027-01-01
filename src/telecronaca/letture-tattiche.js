@@ -22,7 +22,7 @@ export function osservaPartenza(stato, da) {
   const difesa = stato.teams.find(t => t.idx === 1 - da.team);
   return {
     tempo: stato.gameTime, punteggio: stato.score,
-    marcato: difesa.players.some(p => !p.excluded && !p.isGK && Math.hypot(p.x - da.x, p.z - da.z) <= 1.2),
+    marcatori: difesa.players.filter(p => !p.excluded && !p.isGK && Math.hypot(p.x - da.x, p.z - da.z) <= 1.2).length,
   };
 }
 
@@ -34,7 +34,10 @@ export function leggiRicezione(stato, passaggio, a, fatti) {
       || !fatti.includes('pass.receiverInSpace') || !difesaVisibile(stato, a.team)
       || !formazioneNota(team) || !team.players.some(p => !p.excluded && p.identity === a.identity)) return [];
   const letture = [];
-  if (partenza.marcato) letture.push('tactics.pressureToSpace');
+  if (partenza.marcatori > 0) letture.push('tactics.pressureToSpace');
+  if (partenza.marcatori === 2) letture.push('pass.chainOutOfDouble', 'tactics.doubleToSpace');
+  if (fatti.includes('pass.chainAdvancingReturn')) letture.push('tactics.advancingReturnFree');
+  if (fatti.includes('pass.chainFourPlayers')) letture.push('tactics.fourthPlayerFree');
   if (da.x * team.goalX > 0 && fatti.includes('pass.attackingHalf') && fatti.includes('pass.crossedWidth')
       && fatti.includes('pass.wideReception')) {
     letture.push('tactics.switchToSpace');

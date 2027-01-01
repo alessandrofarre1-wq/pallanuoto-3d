@@ -99,7 +99,8 @@ const clip = new Map(manifest.clips.map(c=>[c.phraseId,c]));
 // Ogni sviluppo rilevato dal gioco ha almeno una lettura incisa che arriva nel catalogo.
 for (const [event, speaker, fatti] of [
   ['pass', 'play_by_play', SVILUPPI_PASSAGGIO], ['shot', 'play_by_play', SVILUPPI_TIRO],
-  ['pass', 'analyst', ['tactics.pressureToSpace', 'tactics.switchToSpace', 'tactics.thirdManFree']],
+  ['pass', 'analyst', ['tactics.pressureToSpace', 'tactics.switchToSpace', 'tactics.thirdManFree',
+    'tactics.advancingReturnFree', 'tactics.doubleToSpace', 'tactics.fourthPlayerFree']],
   ['save', 'analyst', ['tactics.repeatHeldOutside', 'tactics.repeatExtraManOutside', 'tactics.finishAfterCenterOut']],
   ['goal', 'analyst', ['tactics.repeatExtraManOutside', 'tactics.finishAfterCenterOut']],
 ]) {

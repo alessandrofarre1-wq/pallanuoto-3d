@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { DURATA_PREGARA, MONTAGGIO_SENZA_VOCI } from '../src/pregara-tempi.js';
 import { CIMA_PARETE, CIMASA, QUOTA_PIANO_VASCA } from '../src/grafica/profilo-bordo.js';
 
 const opzione = nome => process.argv.find(a => a.startsWith(`--${nome}=`))?.slice(nome.length+3);
@@ -83,11 +84,14 @@ try {
         let u = den > 1e-9 ? fra((b*f-c*e)/den, 0, 1) : 0, t = (b*u+f)/e;
         if (t < 0) { t = 0; u = fra(-c/a, 0, 1); } else if (t > 1) { t = 1; u = fra((b-c)/a, 0, 1); }
         return Math.hypot(p1[0]+d1[0]*u-p2[0]-d2[0]*t, p1[1]+d1[1]*u-p2[1]-d2[1]*t, p1[2]+d1[2]*u-p2[2]-d2[2]*t); };
-      const secco = (M.secco ??= { vicini:9, braccia:9, testa:9, quadri:0, atleti:0, alta:0 }), sulBordo = [];
+      const secco = (M.secco ??= { vicini:9, braccia:9, testa:9, quadri:0, atleti:0, alta:0 });
       for (let k = 0; k < 60; k++) {
-        const disegna = M.n%15 === 7;
+        // stato() indica il fotogramma che la prossima chiamata disegnerà.
+        const s = H.pregara.stato(), sulBordo = [];
+        if (!s) { esito.fine = true; break; }
+        const disegna = M.n%8 === 4;
         window.avanzaPrepartita(disegna, 1000/30); M.n++;
-        const s = H.pregara.stato(); if (!s) { esito.fine = true; break; }
+        if (!H.pregara.stato()) { esito.fine = true; break; }
         if (disegna) esito.disegnati.push({ t:s.secondi, fase:s.fase, chiamate:H.renderer.info.render.calls, triangoli:H.renderer.info.render.triangles });
         camera.updateMatrixWorld(true);
         const folla = H.ambiente().folla, chiave = folla.inquadratura, ora = new Map();
@@ -216,11 +220,12 @@ try {
       if (v[j] > SALTO && v[j] > ISOLATO*Math.max(...vicini)) salti.push({ nome, mano:m ? 'destra' : 'sinistra', t:+righe[j][0].toFixed(2), fase:righe[j][1], cm:+v[j].toFixed(1) });
     }
   }
-  assert.ok(passi > 20000, `Mani seguite per ${passi} fotogrammi`);
+  const durata = MONTAGGIO_SENZA_VOCI.reduce((somma, p) => somma + p.durata, 0);
+  assert.ok(passi/durata > 20000/DURATA_PREGARA, `Mani seguite per ${passi} fotogrammi in ${durata} s`);
   assert.deepEqual(salti, [], `${salti.length} salti di una mano in un fotogramma solo`);
 
   // 4 bis. Riscaldamento a secco (v2.83): esercizi a braccia tese, senza toccare se stessi né i vicini. Misurati sul corpo
-  // disegnato: 65 cm fra le braccia di due vicini, 24 fra le due braccia di chi fa gli slanci, 28 fra un braccio e la testa.
+  // disegnato: 47 cm fra le braccia di due vicini, 22 fra le due braccia di chi fa gli slanci, 30 fra un braccio e la testa.
   assert.ok(secco && secco.quadri >= 120 && secco.atleti >= 8, `Riscaldamento a secco: ${secco?.atleti} atleti seguiti per ${secco?.quadri} fotogrammi`);
   assert.ok(secco.vicini >= .40, `A secco le braccia di due vicini arrivano a ${(secco.vicini*100).toFixed(0)} cm: ${secco.chi}`);
   assert.ok(secco.braccia >= .15, `A secco un braccio passa a ${(secco.braccia*100).toFixed(0)} cm dall'altro`);

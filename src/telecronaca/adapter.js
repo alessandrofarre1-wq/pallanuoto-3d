@@ -374,11 +374,11 @@ export function createCommentaryAdapter({onEvent=()=>{},onContext=()=>{},onRepla
         if(lastPass.precedente && (sviluppi.length || facts.includes('pass.directReturnToSender')))previousPassChainId=lastPass.precedente.chainId;
         const precedente=lastPass.precedente;
         if(precedente && precedente.squadra===to.team && precedente.ricevente===from.identity){
-          recenti=[{id:precedente.chainId,tempo:precedente.tempo},...(precedente.recenti||[])]
+          recenti=[{id:precedente.chainId,tempo:precedente.tempo,mittente:precedente.mittente},...(precedente.recenti||[])]
             .filter(p=>state.gameTime>=p.tempo&&state.gameTime-p.tempo<=7).slice(0,3);
         }
         ultimoPassaggio={chainId,recenti,inDiretta:lastPass.passaggioInDiretta,ricevente:to.identity,mittente:from.identity,squadra:to.team,tempo:state.gameTime,
-          latoPartenza:Math.sign(from.z),xPartenza:from.x,fatti:facts.slice()};
+          latoPartenza:Math.sign(from.z),xPartenza:from.positionKnown ? from.x : null,fatti:facts.slice()};
         facts.push(...sviluppi);
         facts.push(...leggiRicezione(state,lastPass,to,facts));
         if(facts.includes('pass.receiverCloselyMarked'))ultimaPresaMarcata={

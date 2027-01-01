@@ -288,8 +288,9 @@ export function installaTelecronaca({ readState, subscribeAnnouncements, clock =
     requestPump();
   }
   function aggiornaVociPregara(istante) {
-    if (!pregara || !preferences.enabled || !preferences.volume || document.hidden || innerHeight > innerWidth) return;
-    pregara.voci?.aggiorna(istante);
+    if (!pregara || !preferences.enabled || !preferences.volume) return 'spenta';
+    if (document.hidden || innerHeight > innerWidth) return 'attesa';
+    return pregara.voci?.aggiorna(istante) ?? 'attesa';
   }
   function changeEnabled() {
     preferences.enabled = toggle.checked; scelte.hidden = !toggle.checked; save();

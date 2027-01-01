@@ -264,7 +264,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     const s = episodio, presa = s.clip?.phase === 'servizio' ? s.clip : audioStorie.get(s.id);
     const fatto = indica('archivio', { id:s.id, testo:s.text, fonte:s.fonti, data:s.storia.data,
       squadre:s.storia.squadreIncontro || s.storia.squadre, identity:s.storia.giocatore, duello:s.storia.duello });
-    registra('storia1', 4.5, fineRacconto, presa, fatto,
+    registra('storia1', 0, fineRacconto, presa, fatto,
       { episodio:s, priorita:94 });
   } else {
     // Se manca un servizio pertinente, prima si consulta la situazione del
@@ -272,7 +272,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
     if (classifica) {
       const [a,b] = classifica.righe, scarto = Math.abs(a.punti - b.punti);
       const stato = !scarto ? 'pari' : scarto === 1 ? 'unPunto' : Math.min(a.posizione,b.posizione) === 1 ? 'primato' : null;
-      if (stato) registra('classifica', 5, fineRacconto, prendi('classifica',stato), classifica);
+      if (stato) registra('classifica', 0, fineRacconto, prendi('classifica',stato), classifica);
     }
     if (!servizioAppenaAscoltato && !cues.some(c => !c.apertura) && !risultati.length) {
       for (const r of documentati) {
@@ -284,7 +284,7 @@ export function creaScalettaPregara(dati = {}, archivio = {}) {
           const atleta = giocatori(teams.find(t => codice(t) === p.squadra)).find(g => g.id === p.id);
           return tabella?.some(m => m.squadra === p.squadra && identitaDaReferto(atleta,m) && m[p.campo] === p.numero);
         })) continue;
-        registra('incrocio', 5, fineRacconto, presa, r);
+        registra('incrocio', 0, fineRacconto, presa, r);
         break;
       }
     }
