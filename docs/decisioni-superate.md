@@ -10,6 +10,10 @@
 - `pregara-partita`: al posto del pallone che tocca l’incrocio e resta in rete si controlla che l’alza e tira registrato entri nella porta vera all’istante atteso e resti in rete fino alla chiusura del piano, che il tiro al volo non entri mai e che il cartello resti nascosto per tutti e due i tiri.
 - `pregara-bordo`: presa del servizio e frustata del tiro della coreografia si misurano nel primo giro di tiri, agli stessi istanti meno un giro (4,60 s), perché il secondo giro non si vede più. Soglie uguali.
 
+## v2.81 — Resa del film di apertura
+
+- La v2.54 presentava l’azione con una resa fotografica. Ale ha scelto il secondo stile cartoon e ha approvato lo storyboard, la musica e il titolo. Le scene animate con fal.ai e le riprese cartoon già approvate sono montate sullo stesso tempo.
+
 ## v2.80 — Continuità tra le chiamate dei passaggi
 
 La pausa tra due chiamate di passaggio non considerava se il pubblico avesse già sentito il primo scambio della sequenza. Ora la regia può accorciarla quando il ricevitore appena raccontato dà a sua volta la palla. Nei momenti tranquilli la seconda voce può leggere lo spazio che quel movimento ha aperto.
