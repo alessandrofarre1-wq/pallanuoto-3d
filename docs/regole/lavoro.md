@@ -69,7 +69,9 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   `?senza=pelle,ossa,giunture,mani,palmo` (o `tutto`) spegne i passi del disegno dei corpi aggiunti dopo la v2.84, `?senza=corpi` non
   disegna i giocatori; `?con=torsione` accende una correzione candidata (la torsione della pelle una volta per osso) da misurare
   prima di farla diventare il modo normale; dalla v2.96 `?senza=leggeri` disegna sempre il modello completo dei giocatori, `?senza=ombra`
-  rimette l'acqua di prima sul corpo immerso e `?senza=schiuma` toglie l'acqua mossa attorno ai giocatori. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
+  rimette l'acqua di prima sul corpo immerso e `?senza=schiuma` toglie l'acqua mossa attorno ai giocatori; dalla v2.97 `?senza=larga` lascia a chi
+  è piccolo sullo schermo la pelle attaccata alle ossa e le espressioni del viso. `npm run tempi -- --punti` (v2.97) disegna con il processore su
+  una tela piccolissima: resta il lavoro per ogni punto dei modelli, quello che sul telefono pesava nel disegno dei giocatori. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
   (`src/misura.js`, `npm run misura`). Finché gli fps non sono a posto accanto al gioco c'è `misura-v284.html`, la v2.84 con lo
   stesso contatore (`strumenti/misura-v284.mjs`, passo nel job `build`).
 - **Caso**: nel gioco solo `rnd` (`costanti.js`); nella grafica `rndGrafica`; mai `Math.random`.

@@ -2,7 +2,8 @@
 // - TEMPI: i millesimi di secondo che costa un'immagine, divisi fra partita (il gioco), pose (i corpi dei giocatori) e disegno; li mostra il contatore;
 // - SENZA: ?senza=pelle,ossa,giunture,mani,palmo spegne uno o più passi del disegno dei corpi aggiunti dopo la v2.84 (?senza=tutto: tutti e cinque;
 //   ?senza=corpi: i giocatori non si disegnano; v2.96: ?senza=leggeri tiene sempre il modello completo dei giocatori, ?senza=ombra rimette
-//   l'acqua di prima, con le gambe che si vedono, ?senza=schiuma toglie l'acqua mossa attorno ai giocatori);
+//   l'acqua di prima, con le gambe che si vedono, ?senza=schiuma toglie l'acqua mossa attorno ai giocatori; v2.97: ?senza=larga lascia a chi è
+//   lontano la pelle attaccata alle ossa e le espressioni del viso, come nella v2.96);
 // - MISURA: ?misura fa partire da sola ITA–HUN giocata dal computer, con il caso e il passo delle prove: la stessa partita, immagine per immagine, a ogni
 //   avvio e in ogni versione; il contatore conta il tempo e fissa i numeri a 1, 2 e 5 minuti.
 // Serve solo a misurare: senza queste parole nell'indirizzo il gioco non cambia. Questo file non importa niente: lo leggono anche le prove senza browser.
@@ -10,7 +11,7 @@ const cerca=new URLSearchParams(globalThis.location?.search||'');
 const spenti=new Set((cerca.get('senza')||'').split(',').map(s=>s.trim()).filter(Boolean)), tutto=spenti.has('tutto');
 export const PASSI_MISURA=Object.freeze(['pelle','ossa','giunture','mani','palmo']);
 // in più ?senza=corpi non disegna i giocatori (le pose si calcolano lo stesso): dice quanto del tempo della scheda grafica va ai corpi e quanto al resto
-export const SENZA=Object.freeze({...Object.fromEntries(PASSI_MISURA.map(k=>[k,tutto||spenti.has(k)])),corpi:spenti.has('corpi'),leggeri:spenti.has('leggeri'),ombra:spenti.has('ombra'),schiuma:spenti.has('schiuma')});
+export const SENZA=Object.freeze({...Object.fromEntries(PASSI_MISURA.map(k=>[k,tutto||spenti.has(k)])),corpi:spenti.has('corpi'),leggeri:spenti.has('leggeri'),ombra:spenti.has('ombra'),schiuma:spenti.has('schiuma'),larga:spenti.has('larga')});
 // - CON: ?con=torsione accende una correzione candidata, da misurare sul telefono prima di farla diventare il modo normale: la torsione dei tratti
 //   della pelle calcolata una volta per osso invece che per ogni punto (grafica/pelle-atleta.js). Stesso disegno, meno lavoro per la scheda grafica.
 const accesi=new Set((cerca.get('con')||'').split(',').map(s=>s.trim()).filter(Boolean));

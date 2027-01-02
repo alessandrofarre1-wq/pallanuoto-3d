@@ -76,9 +76,14 @@ function preparaFumetto(scena){
   maglia.geometry.setAttribute('cavitaAtleta',cavitaAtleta(maglia.geometry));
   const geometriaRiserva=maglia.geometry.clone(); geometriaRiserva.setIndex(riservaIndici.indici);
   // v2.96: chi è in campo, quando è piccolo sullo schermo, si disegna con una lista più corta di triangoli (testa, mani e gambe alleggerite:
-  // strumenti/campo-leggero.mjs). Stessi punti, ossa, trame ed espressioni; la sceglie dettaglio-giocatori.js, mai nei replay e da vicino
+  // strumenti/campo-leggero.mjs). Stessi punti, ossa e trame; la sceglie dettaglio-giocatori.js, mai nei replay e da vicino
   if(maglia.geometry.attributes.position.count!==campoIndici.vertici || maglia.geometry.index.count/3!==campoIndici.triangoliOriginali) throw new Error('Rigenerare gli indici del corpo leggero di campo per il nuovo modello (npm run campo-leggero)');
   const geometriaCampo=maglia.geometry.clone(); geometriaCampo.setIndex(campoIndici.indici);
+  // v2.97: chi è lontano (vista TV e Arena: il viso è alto pochi puntini) usa gli stessi punti e la stessa lista, ma senza le forme del viso:
+  // le espressioni non si calcolano (18 forme, fino a 8 accese insieme su ogni punto del corpo). A media distanza restano (geometriaCampo)
+  const geometriaLontana=new THREE.BufferGeometry();
+  for(const [nome,dato] of Object.entries(geometriaCampo.attributes)) geometriaLontana.setAttribute(nome,dato);
+  geometriaLontana.setIndex(geometriaCampo.index);
   const indiciBraccia={};
   for(const giunto of ['bracS','avamS','bracD','avamD']){
     const nome=FUMETTO.ossa[giunto],indice=maglia.skeleton.bones.findIndex(osso=>osso.name===nome);
@@ -86,7 +91,7 @@ function preparaFumetto(scena){
     indiciBraccia[giunto]=indice;
   }
   // v2.85: la pelle attaccata alle ossa (pelle-atleta.js); le tavole vengono dallo scheletro a riposo, prima di allargare le spalle
-  baseF={ scena, geometriaRiserva, geometriaCampo, indiciBraccia, pelle:tavoleDaScheletro(maglia.skeleton,maglia.bindMatrix), scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material,
+  baseF={ scena, geometriaRiserva, geometriaCampo, geometriaLontana, indiciBraccia, pelle:tavoleDaScheletro(maglia.skeleton,maglia.bindMatrix), scala:SPALLE/a.distanceTo(b)*FUMETTO.proporzione, materiale:maglia.material,
     numeri:geometrieNumeroECiocche(g,invTesta) };
   proporziona(scena);
 }
@@ -120,6 +125,7 @@ function attaccaFumetto(R,colori,num,seme){
   if(R.pregara)mat.defines.ASSORBIMENTO_RIPRESA='2.8';
   const u={ uTatuaggio:{value:0}, uAtlanteTatuaggi:atlanteTatuaggi, uCal:{value:new THREE.Color()}, uCos:{value:new THREE.Color()}, uCostumi:{value:atlanteCostumi}, uBandiera:{value:new THREE.Vector4()}, uSlip:{value:new THREE.Vector4()}, uPannelloCalotta:{value:new THREE.Vector2(-1,-1)}, uTono:{value:TONI[seme%TONI.length].clone()}, uLuce:{value:FUMETTO.luceBlu},
     uCapelli:{value:new THREE.Vector3(0.15,0.095,0.06)}, uBarba:{value:0}, uPeluria:{value:0}, uGonfia:{value:0}, uFisicoAtleta:{value:new THREE.Vector3()}, uTintaSopracciglia:{value:new THREE.Vector3(.15,.095,.06)}, uFormaAtleta:{value:new THREE.Vector4(0,0,0,0)}, uIride:{value:new THREE.Vector3(.114,.050,.022)}, uSopracciglia:{value:new THREE.Vector2()}, uAtlanteBarba, uAtlanteSopracciglia };      // aspetto del giocatore (src/aspetto.js)
+  u.pelleSemplice={value:0};      // v2.97: 1 solo mentre si disegna chi è lontano (dettaglio-giocatori.js)
   mat.onBeforeCompile=sh=>{ preparaTatuaggi(); Object.assign(sh.uniforms,u);
     sh.vertexShader=preparaLuceGomito(pelleShader(sh,baseF.pelle),baseF.indiciBraccia).replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float cavitaAtleta; uniform vec4 uFormaAtleta; uniform vec3 uFisicoAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+formaAtletaGLSL)
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvZona=_zona; vNum=_numero; vQuota=position.y; vBocca=_bocca; vCavita=cavitaAtleta; vRiposo=position;')
@@ -246,6 +252,7 @@ function attaccaFumetto(R,colori,num,seme){
       K.geometriaCompleta=o.geometry;
       K.geometriaLeggera=baseF.geometriaRiserva;
       K.geometriaCampo=baseF.geometriaCampo;
+      K.geometriaLontana=baseF.geometriaLontana;
       if(R.riserva) o.geometry=K.geometriaLeggera;
       o.material=mat; o.frustumCulled=false; K.viso=preparaViso(o);
     }      // espressioni, se il modello le ha

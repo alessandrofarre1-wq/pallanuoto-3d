@@ -107,6 +107,10 @@ const giuntiOmbra=[
   ['ginocchia','gambaD','gambaS','thR','thL'], ['piedi','piedeD','piedeS','snR','snL'],
 ];
 
+// v2.97. Ale, 1/1: «ora ci sono troppe ombre. Quelle che compaiono subito sotto il corpo e poi quelle che ci sono nel fondo della piscina […]
+// così essendo uguali non si capisce niente». L'ombra sul fondo resta, ma si distingue: forza = quanto è scura rispetto alla macchia del corpo
+// (era 1), morbida = di quanti metri si allarga il suo bordo (era 0). Attraverso due metri d'acqua mossa un'ombra vera arriva così, larga e chiara.
+const OMBRA_FONDO=Object.freeze({ forza:.4, morbida:.25 });
 export function creaOmbreAcqua(scene,quotaFondo){
   const geo=new THREE.PlaneGeometry(2,2); geo.rotateX(-Math.PI/2);
   const capacita=48;      // 24 ombre sul fondo + 24 macchie del corpo sott'acqua (v2.96)
@@ -116,14 +120,14 @@ export function creaOmbreAcqua(scene,quotaFondo){
   });
   const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:`attribute vec4 tronco,gomiti,mani,ginocchia,piedi;
-      varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP; varying float vForza;
+      varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP; varying float vForza,vMorbida;
       void main(){
-        vForza=instanceMatrix[1][1];
+        vForza=instanceMatrix[1][1]; vMorbida=instanceMatrix[1][0];
         vCorpo=tronco; vGomiti=gomiti; vMani=mani; vGinocchia=ginocchia; vPiedi=piedi;
         vec4 p=instanceMatrix*vec4(position,1.0); vP=p.xz;
         gl_Position=projectionMatrix*modelViewMatrix*p;
       }`,
-    fragmentShader:`varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP; varying float vForza;
+    fragmentShader:`varying vec4 vCorpo,vGomiti,vMani,vGinocchia,vPiedi; varying vec2 vP; varying float vForza,vMorbida;
       float segmento(vec2 a,vec2 b,float r){
         vec2 d=b-a; float t=clamp(dot(vP-a,d)/max(dot(d,d),0.00001),0.0,1.0);
         return length(vP-a-d*t)-r;
@@ -134,7 +138,7 @@ export function creaOmbreAcqua(scene,quotaFondo){
         d=min(d,segmento(vCorpo.xy,vGomiti.zw,.085)); d=min(d,segmento(vGomiti.zw,vMani.zw,.065));
         d=min(d,segmento(vCorpo.zw,vGinocchia.xy,.105)); d=min(d,segmento(vGinocchia.xy,vPiedi.xy,.075));
         d=min(d,segmento(vCorpo.zw,vGinocchia.zw,.105)); d=min(d,segmento(vGinocchia.zw,vPiedi.zw,.075));
-        float a=(1.0-smoothstep(-.13,.20,d))*.32*vForza;
+        float a=(1.0-smoothstep(-.13-vMorbida,.20+2.*vMorbida,d))*.32*vForza;
         gl_FragColor=vec4(.008,.060,.095,a);
         #include <colorspace_fragment>
       }`,
@@ -164,7 +168,8 @@ export function creaOmbreAcqua(scene,quotaFondo){
       }
     }
     // Rettangolo stretto attorno al corpo: lo shader sfuma solo i pixel necessari.
-    m.makeScale((maxX-minX)/2+.39,1,(maxZ-minZ)/2+.39);
+    m.makeScale((maxX-minX)/2+.39+2*OMBRA_FONDO.morbida,OMBRA_FONDO.forza,(maxZ-minZ)/2+.39+2*OMBRA_FONDO.morbida);
+    m.elements[4]=OMBRA_FONDO.morbida;
     m.setPosition((minX+maxX)/2,quotaFondo+.006,(minZ+maxZ)/2);ombre.setMatrixAt(indice,m);
   }
   // v2.96: la macchia morbida al posto del corpo sott'acqua (sottacqua.js, CORPO_IN_ACQUA). Ogni giuntura immersa si porta, lungo la linea
