@@ -434,6 +434,8 @@ jobs:
       - run: npm run pelle-sicura
       # v2.96: giocatori leggeri solo nella vista larga, completi nei replay; sott'acqua le gambe non si vedono più delineate
       - run: npm run leggeri
+      # v2.98: ?prova misura da sola le varianti del disegno dei giocatori e poi rimette tutto com'era; senza ?prova non fa niente
+      - run: npm run prova-tempi
       # v2.96: l'acqua mossa attorno ai giocatori non copre la palla né la testa (palla visibile almeno al 90%, testa all'80%)
       - run: npm run acqua-effetti -- --no-build
       - run: npm run corpo-possibile

@@ -20,6 +20,9 @@
 // A media distanza (teste fra 17 e 21 puntini: Dietro la porta, Regia dinamica) la differenza sulle spalle si vede, e restano pelle ed
 // espressioni come nella v2.96. Da vicino, nei replay, negli highlights e nell'esultanza resta tutto. ?senza=larga (misura.js) toglie il terzo
 // livello, per misurare.
+// v2.98: la prova dei tempi (prova-tempi.js) disegna la stessa immagine in più modi e li misura; qui dice quale, uno alla volta. vicini: chi è
+// lontano tiene pelle ed espressioni (v2.96); completi: tutti con il modello completo; lista: un'altra lista di triangoli per chi è lontano;
+// materiale: un altro materiale per chi è lontano. Fuori dalla prova resta tutto spento e il disegno non cambia.
 import { SENZA } from '../misura.js';
 
 // altezza della testa sullo schermo, in puntini CSS: da «pieno» in su il modello completo, sotto «leggero» quello leggero. Fra i due resta
@@ -27,6 +30,7 @@ import { SENZA } from '../misura.js';
 // espressioni, che tornano da «vicino» in su. testa: altezza della testa con la cuffia, in metri
 export const DETTAGLIO_CAMPO=Object.freeze({ pieno:24, leggero:21, vicino:17, lontano:15, testa:.24 });
 const stato={ leggeri:0, lontani:0, pieni:0 }, vestiti=[];
+export const varianteProva={ vicini:false, completi:false, lista:null, materiale:null };
 export const statoDettaglio=()=>stato;
 
 function scegli(p,camera,scala){
@@ -37,8 +41,9 @@ function scegli(p,camera,scala){
   const px=z>0?DETTAGLIO_CAMPO.testa*scala/z:Infinity;
   K.campoLeggero=K.campoLeggero?px<DETTAGLIO_CAMPO.pieno:px<DETTAGLIO_CAMPO.leggero;
   if(!K.campoLeggero){ stato.pieni++; return; }
-  K.campoLontano=!SENZA.larga&&(K.campoLontano?px<DETTAGLIO_CAMPO.vicino:px<DETTAGLIO_CAMPO.lontano);
-  if(K.campoLontano){ maglia.geometry=K.geometriaLontana; K.u.pelleSemplice.value=1; stato.lontani++; }
+  K.campoLontano=!SENZA.larga&&!varianteProva.vicini&&(K.campoLontano?px<DETTAGLIO_CAMPO.vicino:px<DETTAGLIO_CAMPO.lontano);
+  if(K.campoLontano){ maglia.geometry=varianteProva.lista||K.geometriaLontana; K.u.pelleSemplice.value=1; stato.lontani++;
+    if(varianteProva.materiale){ K.materialeVero=maglia.material; maglia.material=varianteProva.materiale; } }
   else maglia.geometry=K.geometriaCampo;
   vestiti.push(K); stato.leggeri++;
 }
@@ -46,7 +51,7 @@ function scegli(p,camera,scala){
 // Subito prima del disegno. tuttoPieno: replay, highlights ed esultanza, dove la definizione resta alta qualunque sia la distanza
 export function vestiLeggeri(giocatori,comparse,camera,altezza,tuttoPieno){
   stato.leggeri=stato.lontani=stato.pieni=0;
-  if(tuttoPieno||SENZA.leggeri) return stato;
+  if(tuttoPieno||SENZA.leggeri||varianteProva.completi) return stato;
   const scala=altezza/(2*Math.tan(camera.fov*Math.PI/360))*(camera.zoom||1);
   for(const p of giocatori) scegli(p,camera,scala);
   if(comparse) for(const p of comparse) scegli(p,camera,scala);
@@ -54,6 +59,8 @@ export function vestiLeggeri(giocatori,comparse,camera,altezza,tuttoPieno){
 }
 // Subito dopo il disegno: tutti di nuovo con il modello completo
 export function svestiLeggeri(){
-  for(const K of vestiti){ K.u.pelleSemplice.value=0; if(K.maglia.geometry===K.geometriaCampo||K.maglia.geometry===K.geometriaLontana) K.maglia.geometry=K.geometriaCompleta; }
+  for(const K of vestiti){ K.u.pelleSemplice.value=0;
+    if(K.materialeVero){ K.maglia.material=K.materialeVero; K.materialeVero=null; }
+    if(K.maglia.geometry===K.geometriaCampo||K.maglia.geometry===K.geometriaLontana||K.maglia.geometry===varianteProva.lista) K.maglia.geometry=K.geometriaCompleta; }
   vestiti.length=0;
 }
