@@ -14,6 +14,7 @@ tests/screenshot/impianti/
 tests/screenshot/tornei/
 tests/screenshot/fisica-acqua.svg
 tests/screenshot/acqua-effetti/
+tests/screenshot/prova-tempi/
 tests/screenshot/portiere-v071.json
 tests/screenshot/difesa-v093.json
 tests/screenshot/dimensioni-v072.json

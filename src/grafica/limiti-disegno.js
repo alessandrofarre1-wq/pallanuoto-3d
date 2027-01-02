@@ -103,12 +103,15 @@ function datiCorpo(R) {
   return dati;
 }
 
-function aggiornaGiocatore(p) {
+const radiceDi = o => { while (o.parent) o = o.parent; return o; };
+
+function aggiornaGiocatore(p, scena) {
   const R = p?.mesh;
   if (!R?.g) return;
   const dati = datiCorpo(R);
   if (!dati.maglie.length) return;
-  R.g.updateWorldMatrix(true, true);
+  // v3.00: chi sta nella scena è appena stato aggiornato insieme a lei (render.js): rifarlo corpo per corpo dava gli stessi numeri
+  if (!scena || radiceDi(R.g) !== scena) R.g.updateWorldMatrix(true, true);
   for (const voce of dati.maglie) {
     const maglia = voce.oggetto;
     if (voce.limite.geometria !== maglia.geometry || voce.scheletro !== maglia.skeleton || !stessiAttributi(voce.limite.firma, maglia.geometry)) {
@@ -158,9 +161,10 @@ function aggiornaGiocatore(p) {
 }
 
 /** Dopo updateRig; conserva esattamente la visibilità decisa dal gioco. */
-export function aggiornaLimitiGiocatori(giocatori, comparse = []) {
-  for (const p of giocatori) aggiornaGiocatore(p);
-  for (const p of comparse) aggiornaGiocatore(p);
+/** scena: quella appena aggiornata per intero da chi chiama (scene.updateMatrixWorld()); senza, ogni corpo si aggiorna da sé. */
+export function aggiornaLimitiGiocatori(giocatori, comparse = [], scena = null) {
+  for (const p of giocatori) aggiornaGiocatore(p, scena);
+  for (const p of comparse) aggiornaGiocatore(p, scena);
 }
 
 function interseca(o, camera) {
@@ -199,8 +203,9 @@ function numeroIstanze(o, geometria) {
  * Include sfondo, gruppi, drawRange, istanze e doppio passaggio trasparente.
  * Il riflesso dell'acqua non esegue altri render sul profilo iPhone (DPR <= 1.5).
  */
-export function stimacostoScena(scene, camera, { escludi = new Set(), altezzaCSS = globalThis.innerHeight } = {}) {
-  scene.updateMatrixWorld();
+export function stimacostoScena(scene, camera, { escludi = new Set(), altezzaCSS = globalThis.innerHeight, aggiornata = false } = {}) {
+  // v3.00: aggiornata = chi chiama ha già aggiornato la scena in questa immagine e da allora nessun oggetto è stato mosso
+  if (!aggiornata) scene.updateMatrixWorld();
   camera.updateWorldMatrix(true, false);
   proiezione.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   frustum.setFromProjectionMatrix(proiezione, THREE.WebGLCoordinateSystem, camera.reversedDepth);

@@ -58,7 +58,13 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   tutti i job verdi. Una prova nuova va come riga `- run: npm run …` nel job giusto: `npm run prove` le legge tutte da lì.
 - **Limiti iPhone vincolanti**: meno di 100 oggetti disegnati e meno di 150.000 triangoli per fotogramma, anche durante cambi e
   replay. Se una modifica li supera, chiedere ad Ale prima di tenerla. Da qui non si misurano gli FPS di un iPhone vero: conta il
-  contatore di Ale (`?fps` o menu Opzioni).
+  contatore di Ale (`?fps` o menu Opzioni). **Terzo limite** (v3.00; Ale, 2/1: «mi ricordo fossero stati settati dei vincoli … entrambi i
+  vincoli devono essere rispettati»): oggetti e triangoli non vedono il lavoro delle pose, che era cresciuto con pelle, giunture e mani.
+  Si conta quante volte per immagine il gioco fa rifare a three la posizione di un nodo (`updateMatrixWorld`, `updateWorldMatrix`): nella
+  partita fissa, 4.200 immagini con due gol e i replay, devono restare sotto `RICALCOLI_OSSA.tetto` (17.300; misurati 16.804). Il numero è
+  lo stesso su ogni computer. `npm run ossa-ricalcoli` lo controlla e controlla che le scorciatoie diano le stesse matrici, cifra per
+  cifra, in ogni immagine (con e senza `?senza=scorciatoie`). Se un passo nuovo supera il tetto si chiede ad Ale. Per starci sotto non si
+  toglie mai una correzione dei movimenti (giunture, mani fuori dal corpo, palla nel palmo): si tolgono le ripetizioni.
 - **Tempo per immagine e misura degli fps** (v2.93; Ale, 1/1: «D'ora in poi ogni versione che tocca la grafica riporta il tempo per
   immagine, prima e dopo»). Ogni versione che tocca la grafica scrive nel rapporto la riga di `npm run tempi`
   (`strumenti/sonda-tempi.mjs`): `npm run tempi -- --salva=prima.json` sulla versione di partenza (o `--dist=<gioco costruito di
@@ -71,7 +77,7 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   prima di farla diventare il modo normale; dalla v2.96 `?senza=leggeri` disegna sempre il modello completo dei giocatori, `?senza=ombra`
   rimette l'acqua di prima sul corpo immerso e `?senza=schiuma` toglie l'acqua mossa attorno ai giocatori; dalla v2.97 `?senza=larga` lascia a chi
   è piccolo sullo schermo la pelle attaccata alle ossa e le espressioni del viso. `npm run tempi -- --punti` (v2.97) disegna con il processore su
-  una tela piccolissima: resta il lavoro per ogni punto dei modelli, quello che sul telefono pesava nel disegno dei giocatori. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
+  una tela piccolissima: resta il lavoro per ogni punto dei modelli, quello che sul telefono pesava nel disegno dei giocatori. Dalla v3.00 `npm run tempi` dà anche i ricalcoli delle ossa per immagine e `?senza=scorciatoie` rifà tutti i ricalcoli di prima (stesso disegno). Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
   (`src/misura.js`, `npm run misura`). **Prova dei tempi** (v2.98, `src/prova-tempi.js`, `npm run prova-tempi`): `?prova` fa partire la partita
   della misura, all'immagine di gioco 500 la ferma e ridisegna quella scena in otto varianti (dalla v2.99: come adesso, come nella v2.98,
   lista della v2.98, tinta unita, colore semplice, senza giocatori, grafica fluida, grafica alta), a qualità 1 e alla qualità piena dello
@@ -121,7 +127,12 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   (`replay.interrompiReplay()`); per escludere i contrasti del computer azzerare `tackleCD` e `colpi`; se la difesa tocca palla
   l'espulso rientra subito dal pozzetto (9.3c): nelle scene con l'uomo in meno va tenuto fuori a ogni fotogramma; `cp -r dist
   cartella` su una cartella esistente copia dentro; un processo lanciato con `&` dentro un comando viene chiuso a fine comando
-  (usare l'esecuzione in sottofondo dello strumento).
+  (usare l'esecuzione in sottofondo dello strumento). Sul computer dei controlli il disegno lo fa il processore e la stessa scena non dà
+  sempre la stessa immagine fino all'ultimo puntino (v3.00: un puntino su 408.960, diverso di un niente, tre prove fallite su quattro): una
+  prova che vuole «disegna come prima» confronta identico quello che il gioco manda alla scheda grafica (l'impronta di
+  `tests/prova-tempi-v298.mjs`) e lascia all'immagine pochi puntini dichiarati, mai «identica al puntino». La Home compare prima del
+  motore del gioco (`avvio-gioco.js`), che appena pronto salva da solo la coppia di squadre predefinita: una prova che confronta i
+  salvataggi prima e dopo aspetta `window.__pallanuoto` e `#vHome` senza `aria-busy` (v3.00, `tests/installazione-pwa.mjs`).
 - **Video di Ale**: `ffprobe` per durata e risoluzione, `ffmpeg -vf "fps=4,crop=…,scale=…,tile=…"` in una cartella dello
   scratchpad, poi ingrandimenti a 8-15 fotogrammi al secondo dei momenti chiave; le registrazioni a 60 fps permettono di misurare
   tempi e velocità. YouTube da qui non si scarica: chiedere registrazioni dello schermo. WebFetch non raggiunge i siti delle

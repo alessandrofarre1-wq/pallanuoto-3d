@@ -7,6 +7,7 @@
 // azzera i gradi scritti sulle ossa) e prima di mettere la palla nella mano. Solo disegno.
 import * as THREE from 'three';
 import { portaPolso } from './palla-video.js';
+import { quatMondo } from './ossa-mondo.js';
 
 export const MANI_FUORI=Object.freeze({
   // metri del modello. busto: mezza profondità della lastra; spalle, anche: quanto della larghezza di spalle e anche prende; vita: di quanto comincia sopra le
@@ -98,12 +99,14 @@ function piuDentro(O,l,n){
 // conPalla: 'D' o 'S', la mano che tiene la palla: quella ha già le sue regole (la palla non passa davanti al viso né dentro il busto) e non si tocca.
 // dt: secondi dal fotogramma prima (senza, o con daCapo, non c'è un prima: il polso va subito dove serve); forza: da 1 a 0, quanto del passo si fa
 // (0 nelle esultanze registrate, che restano come nel filmato)
-export function maniFuori(R,misura=null,conPalla=null,dt=0,daCapo=false,forza=1){
+// aggiornato (v3.00): chi chiama sa che tutto il corpo è aggiornato (pose.js: giunturePossibili lo lascia così)
+export function maniFuori(R,misura=null,conPalla=null,dt=0,daCapo=false,forza=1,aggiornato=false){
   const C=R.corpo,O=C&&C.ossa; if(!O||!C.schiena) return false;
-  R.g.updateWorldMatrix(true,true); solidi(C); quat(R.g,_qR); _qRi.copy(_qR).invert();
+  if(!aggiornato) R.g.updateWorldMatrix(true,true);
+  solidi(C); quat(R.g,_qR); _qRi.copy(_qR).invert();
   let mosso=false;
   for(let n=0;n<2;n++){ const l=n?'S':'D',mano=O['mano'+l],brac=O['brac'+l],avam=O['avam'+l],m=mano.userData,libera=!DENTRO.lascia&&l!==conPalla;
-    pos(mano,_H0); brac.getWorldQuaternion(_qb); avam.getWorldQuaternion(_qa); mano.getWorldQuaternion(_q); _lb.copy(brac.quaternion); _la.copy(avam.quaternion);
+    pos(mano,_H0); quatMondo(brac,_qb); quatMondo(avam,_qa); quatMondo(mano,_q); _lb.copy(brac.quaternion); _la.copy(avam.quaternion);      // v3.00: tutto il corpo è appena stato aggiornato e l'altro braccio non tocca questo: si legge senza risalire
     const fermaMano=()=>{ mano.parent.getWorldQuaternion(_qp).invert(); mano.quaternion.copy(_qp.multiply(_q2.copy(_q))).normalize(); mano.updateWorldMatrix(false,true); };      // la mano resta girata com'era
     let spostato=false;
     for(let v=0;v<K.volte;v++){

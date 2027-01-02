@@ -26,6 +26,7 @@ import { FIANCO, TRAIETTORIE_TIRO as TIRO } from '../taratura.js';
 import { prontezzaTiro } from '../tiro-comando.js';
 import {aggiornaAmbienteAnimato,arbitroSegnala,preparaPubblico,preparaArbitro,preparaGiuria} from './ambiente-animato.js';
 import {aggiornaLimitiGiocatori,stimacostoScena} from './limiti-disegno.js';
+import { SCORCIATOIE } from './ossa-mondo.js';
 import {inseguiTV} from './inquadratura-arbitro.js';
 import { creaRegiaPartita, inquadraPartita, preferenzeCamera } from './visuali-partita.js';
 import { liberaFasciaTouch, misuraComandiDiretta } from './fascia-touch.js';
@@ -74,9 +75,12 @@ function disegnaDavvero(){
   aggiornaDettaglioPalla(ball3d,camera,altezza);
   preparaArbitro(camera,altezza);
   preparaGiuria(camera,altezza);
-  aggiornaLimitiGiocatori(allPlayers,comparsePerReplay);
+  // v3.00: la scena si aggiorna qui una volta, per i limiti dei giocatori e per il conto del pubblico (prima ogni corpo da sé e poi tutta la
+  // scena, con gli stessi numeri). Fra qui e il conto non si muove nessun oggetto: i limiti scrivono sfere, le ombre le loro copie
+  if(SCORCIATOIE) scene.updateMatrixWorld();
+  aggiornaLimitiGiocatori(allPlayers,comparsePerReplay,SCORCIATOIE?scene:null);
   aggiornaOmbreAcqua(allPlayers,comparsePerReplay,camera);
-  preparaPubblico(camera,altezza,stimacostoScena(scene,camera,{altezzaCSS:altezza}));
+  preparaPubblico(camera,altezza,stimacostoScena(scene,camera,{altezzaCSS:altezza,aggiornata:SCORCIATOIE}));
   ridisegna();
 }
 // v2.99: il conto del pubblico da solo. La prova dei tempi lo rifà quando prova un altro livello di grafica o un'altra inquadratura

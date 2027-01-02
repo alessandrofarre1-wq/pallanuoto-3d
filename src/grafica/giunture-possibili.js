@@ -21,6 +21,7 @@
 // tranne, di quei gradi, dove il video porta una giuntura oltre il limite. Solo disegno.
 import * as THREE from 'three';
 import {GIUNTURE} from './giunture.js';
+import { quatMondo } from './ossa-mondo.js';
 
 export const GIUNTURE_POSSIBILI=Object.freeze({
   avambraccio:90,                        // gradi per parte dal pollice in alto (guida: 80-90)
@@ -106,7 +107,8 @@ function cercaGomito(verso,prima,meta,d0,i0,destro){
 }
 const angolo=(asse,da,a)=>Math.atan2(asse.dot(_x.crossVectors(da,a)),da.dot(a))*GRADI;      // gradi da `da` ad `a` girando attorno all'asse
 function gira(osso,asse,gradi){      // gira l'osso (e quello che gli è attaccato) attorno a un asse del mondo che passa per la sua giuntura
-  _giro.setFromAxisAngle(asse,gradi/GRADI);osso.getWorldQuaternion(_q).premultiply(_giro);osso.parent.getWorldQuaternion(_qp).invert();
+  // v3.00: qui il corpo è sempre aggiornato (all'ingresso, e dopo ogni giro dall'osso girato in giù): si legge senza risalire
+  _giro.setFromAxisAngle(asse,gradi/GRADI);quatMondo(osso,_q).premultiply(_giro);quatMondo(osso.parent,_qp).invert();
   osso.quaternion.copy(_qp.multiply(_q)).normalize();osso.updateWorldMatrix(false,true);
 }
 // Niente scatti. Quello che si ricorda sull'osso è la correzione (`torna`: di quanti gradi è girato rispetto alla posa), non l'angolo: dove il limite non
@@ -151,15 +153,16 @@ const LIMITATE=['bracD','bracS','avamD','avamS','manoD','manoS','cosciaD','cosci
 // Torna vero se ha toccato qualcosa (chi chiama rilegge le giunture). misura: se c'è, ci scrive i gradi prima della correzione (per le prove).
 // conPalla: 'D' o 'S', la mano che tiene la palla: quella sta sotto la palla come nei video e come l'ha corretta Ale, e non si gira.
 // dt: secondi dal fotogramma prima (senza, o con daCapo, non c'è un prima: l'osso va subito dove chiede il limite)
-export function giunturePossibili(R,misura=null,conPalla=null,dt=0,daCapo=false,forza=1){
+// aggiornato (v3.00): chi chiama ha appena aggiornato tutto il corpo e da allora non ha mosso ossa (pose.js, dopo lisciaCorpo)
+export function giunturePossibili(R,misura=null,conPalla=null,dt=0,daCapo=false,forza=1,aggiornato=false){
   const C=R.corpo,O=C&&C.ossa; if(!O) return false;
   for(const k of LIMITATE) O[k].userData.corretto=0;
   if(FERME.si){ for(const k of CON_MEMORIA) O[k].userData.torna=O[k].userData.gira=undefined; return false; }
-  R.g.updateWorldMatrix(true,true);
+  if(!aggiornato) R.g.updateWorldMatrix(true,true);
   let toccato=false;
-  O.bacino.getWorldQuaternion(_q);_sin.set(1,0,0).applyQuaternion(_q);_su.set(0,1,0).applyQuaternion(_q);_av.set(0,0,1).applyQuaternion(_q);
+  quatMondo(O.bacino,_q);_sin.set(1,0,0).applyQuaternion(_q);_su.set(0,1,0).applyQuaternion(_q);_av.set(0,0,1).applyQuaternion(_q);
   const petto=C.schiena&&(C.schiena.find(o=>o.name==='spine_03')||C.schiena[C.schiena.length-1]);
-  if(petto){ petto.getWorldQuaternion(_q);_ps.set(1,0,0).applyQuaternion(_q);_pu.set(0,1,0).applyQuaternion(_q);_pa.set(0,0,1).applyQuaternion(_q); }
+  if(petto){ quatMondo(petto,_q);_ps.set(1,0,0).applyQuaternion(_q);_pu.set(0,1,0).applyQuaternion(_q);_pa.set(0,0,1).applyQuaternion(_q); }
   for(const l of ['D','S']){
     const destro=l==='D';
     const mano=O['mano'+l],brac=O['brac'+l];
@@ -186,7 +189,7 @@ export function giunturePossibili(R,misura=null,conPalla=null,dt=0,daCapo=false,
     // avambraccio: 0 con il pollice dalla parte del braccio, + palmo in giù, - palmo in su
     _S.setFromMatrixPosition(O['brac'+l].matrixWorld);_E.setFromMatrixPosition(O['avam'+l].matrixWorld);_H.setFromMatrixPosition(mano.matrixWorld);
     _a.copy(_E).sub(_S).normalize();_f.copy(_H).sub(_E).normalize();_c.crossVectors(_a,_f);
-    mano.getWorldQuaternion(_q);_p.set(0,0,1).applyQuaternion(_q);_p.addScaledVector(_f,-_p.dot(_f));
+    quatMondo(mano,_q);_p.set(0,0,1).applyQuaternion(_q);_p.addScaledVector(_f,-_p.dot(_f));
     let g=mano.userData.gradi||0,vuole=0;      // dove l'angolo non si misura (braccio teso del tutto) la correzione torna piano a zero
     if(_c.lengthSq()>1e-6&&_p.lengthSq()>1e-4){
       const piega=Math.acos(stretto(_a.dot(_f),-1,1))*GRADI,phi=angolo(_f,_c.normalize(),_p.normalize());

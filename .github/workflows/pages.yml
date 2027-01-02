@@ -378,6 +378,8 @@ jobs:
       - run: npm run record
       - run: npm run senza-tasti
       - run: npm run misura
+      # v3.00, terzo limite: i ricalcoli delle ossa per immagine sotto il tetto, e le scorciatoie che li riducono danno le stesse ossa cifra per cifra
+      - run: npm run ossa-ricalcoli
       - run: npm run allenamento
       - run: npm run sfide
       - run: npm run gara-nuova
