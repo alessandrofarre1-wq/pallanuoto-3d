@@ -131,8 +131,12 @@
   </section>
 
   <section class="vista" id="vCarriera">
-    <header class="m-testa"><button type="button" class="m-icona" data-home aria-label="Home">‹</button><h2>Carriera</h2></header>
+    <header class="m-testa"><button type="button" class="m-icona" data-home aria-label="Home">‹</button><h2>Carriera</h2><button type="button" id="carrieraProfilo" aria-label="Profilo atleta" aria-haspopup="dialog" hidden></button></header>
     <div class="contenuto-torneo" id="carrieraContenuto"></div>
+    <dialog id="carrieraDialogo" aria-labelledby="carDialogoTitolo">
+      <div class="car-dialogo-testa"><h3 id="carDialogoTitolo"></h3><button type="button" id="chiudiCarDialogo" aria-label="Chiudi">×</button></div>
+      <div id="carDialogoCorpo"></div>
+    </dialog>
   </section>
 
   <section class="vista" id="vTorneo">
