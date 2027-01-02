@@ -47,6 +47,7 @@ import { PELLE_SCHEDA } from './grafica/pelle-atleta.js';
 import { provaPelle } from './grafica/pelle-prova.js';
 import { tickFps, updateHUD } from './hud.js';
 import { MISURA, SENZA, TEMPI, adesso } from './misura.js';
+import { passoProva, statoProva } from './prova-tempi.js';
 import { aggiornaDiagnosi } from './diagnosi.js';
 import * as cronaca from './cronaca.js';
 import { diagnosi, passoPalla, velocitaDiLancio } from './palla.js';
@@ -76,6 +77,8 @@ const verticale=()=>innerHeight>innerWidth, menuEl=document.getElementById('menu
 let firmaDietroMenu='';
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sospendiScenaSonora();});
 window.addEventListener('pagehide',sospendiScenaSonora);
+const provaCose={ renderer, ridisegna, giocatori:allPlayers, stato:game, massimo:qualitaVisiva.massimo, qualita:()=>dpr,
+  nota:()=>`visuale ${document.querySelector('[data-visuale].on')?.dataset.visuale||'tv'} · piscina ${impiantoAttuale()} · grafica ${qualitaVisiva.livello}` };
 function loop(now){
   const frameMs=now-last;
   const raw=MISURA?1/60:Math.min(0.1,frameMs/1000); last=now;      // v2.93: nella misura ogni immagine è un sessantesimo di secondo di gioco, come nelle prove
@@ -91,6 +94,8 @@ function loop(now){
     requestAnimationFrame(loop); return;
   }
   if(verticale()&&inPartita){ sospendiScenaSonora(); replay.interrompiReplay(); chiudiHighlights(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
+  // v2.98, ?prova: a un'immagine fissa della partita di misura il gioco si ferma e la prova dei tempi ridisegna quella scena (prova-tempi.js)
+  if(passoProva(frameMs,provaCose)){ requestAnimationFrame(loop); return; }
   // v1.56: la partita corre a SPEED; dal gol alla fine del replay (esultanza, moviola, panchina) il tempo resta quello vero.
   // window.__ritmo serve solo alle prove che contano i fotogrammi a passi di 1/60 di secondo di gioco.
   const faseReplay=replay.osservaReplay()?.fase;
@@ -164,5 +169,6 @@ if(MISURA){ const parti=()=>{ if(!(modelloPronto&&ambientePronto)){ setTimeout(p
   sveglio(); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sveglio(); });
   parti(); }
 window.__pallanuoto.misura = { attiva:MISURA, senza:SENZA, tempi:TEMPI };
+window.__pallanuoto.provaTempi = statoProva;
 if (telecronaca) window.__pallanuoto.telecronaca = telecronaca;
 requestAnimationFrame(loop);

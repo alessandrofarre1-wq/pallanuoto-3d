@@ -80,8 +80,9 @@ function disegnaDavvero(){
 }
 // v2.96: chi è piccolo sullo schermo si disegna con il modello leggero, messo solo per il disegno e tolto subito dopo (dettaglio-giocatori.js)
 export function ridisegna(){
-  vestiLeggeri(allPlayers,comparsePerReplay,camera,renderer.domElement.clientHeight||innerHeight,definizioneAlta);
+  const scelti=vestiLeggeri(allPlayers,comparsePerReplay,camera,renderer.domElement.clientHeight||innerHeight,definizioneAlta);
   try{ renderer.render(scene,camera); } finally{ svestiLeggeri(); }
+  return scelti;      // v2.98: quanti leggeri, lontani e pieni in questa immagine (lo legge la prova dei tempi)
 }
 export function render(dt,now){
   definizioneAlta=false;

@@ -16,7 +16,10 @@ export const SENZA=Object.freeze({...Object.fromEntries(PASSI_MISURA.map(k=>[k,t
 //   della pelle calcolata una volta per osso invece che per ogni punto (grafica/pelle-atleta.js). Stesso disegno, meno lavoro per la scheda grafica.
 const accesi=new Set((cerca.get('con')||'').split(',').map(s=>s.trim()).filter(Boolean));
 export const CON=Object.freeze({torsione:accesi.has('torsione')});
-export const MISURA=cerca.has('misura');
+// - PROVA (v2.98): ?prova fa partire la stessa partita di ?misura e, a un'immagine fissa, ferma il gioco e misura da sola una variante alla volta
+//   del disegno dei giocatori; alla fine mostra una tabella da fotografare (prova-tempi.js). Un solo indirizzo al posto di tanti.
+export const PROVA=cerca.has('prova');
+export const MISURA=cerca.has('misura')||PROVA;
 // somme dall'avvio, in millesimi di secondo; chi le mostra fa la differenza fra due letture
 export const TEMPI={ partita:0, pose:0, disegno:0 };
 // l'orologio vero: le prove che fermano performance.now lasciano quello vero in window.__vero
