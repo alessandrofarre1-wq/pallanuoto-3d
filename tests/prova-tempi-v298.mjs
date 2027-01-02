@@ -33,12 +33,50 @@ const campo=leggi('campo-indici.json'),lontano=leggi('lontano-indici.json');
   if(!(lontano.corpo.errore<=.0081))errori.push(`la lista corta sposta la superficie di ${lontano.corpo.errore} (parti della grandezza del modello): più di un centimetro e mezzo`);
   note.push(`lista corta ${lontano.triangoli} triangoli (leggera ${campo.triangoli}, completa ${campo.triangoliOriginali}), ${lontano.puntiUsati} punti usati (leggera ${campo.puntiUsati})`); }
 
+// Per spiegare un disegno che dopo la tabella non è più quello di prima (punto 5): sul computer dei controlli è capitato una volta (v3.00) senza
+// lasciare traccia. Nella pagina: i puntini letti dalla scheda grafica, il confronto fra due letture e un'impronta di quello che alla scheda
+// grafica viene dato (posti di tutti gli oggetti, copie di pubblico, riserve e ombre, ossa, valori dei materiali, camera, misure della tela)
+const preparaSpiegazione=async()=>{
+  const H=window.__pallanuoto,S=await import('/src/grafica/scena.js'),R=H.renderer,gl=R.getContext(),tela=R.domElement;
+  const b8=new ArrayBuffer(8),f64=new Float64Array(b8),u32=new Uint32Array(b8),mix=(h,x)=>Math.imul(h^x,16777619)>>>0,num=(h,x)=>{f64[0]=x;return mix(mix(h,u32[0]),u32[1]);};
+  const valore=(h,v,giro=0)=>{
+    if(v==null||giro>3)return h; if(typeof v==='number')return num(h,v); if(typeof v==='boolean')return mix(h,v?1:2); if(v.isTexture)return mix(h,v.id);
+    if(ArrayBuffer.isView(v)||Array.isArray(v)){for(let i=0;i<v.length&&i<4096;i++)h=valore(h,v[i],giro+1);return h;}
+    if(typeof v.toArray==='function')return valore(h,v.toArray(),giro+1); return typeof v==='object'&&'value' in v?valore(h,v.value,giro+1):h; };
+  window.__persi=0;tela.addEventListener('webglcontextlost',()=>window.__persi++);
+  window.__puntini=()=>{const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,b=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);return {w,h,b};};
+  window.__impronta=()=>{
+    let posti=2166136261,copie=2166136261,ossa=2166136261,materiali=2166136261,camera=2166136261,nodi=0,inVista=0;const conti=[],visti=new Set();
+    S.scene.traverse(o=>{
+      nodi++;for(const e of o.matrixWorld.elements)posti=num(posti,e);
+      let v=true;for(let q=o;q;q=q.parent)if(!q.visible){v=false;break;}
+      if(!v||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return;
+      inVista++;const g=o.geometry;if(g)copie=num(num(copie,g.drawRange.start),Number.isFinite(g.drawRange.count)?g.drawRange.count:-1);
+      if(o.isInstancedMesh){ if(o.count)conti.push(`${o.name||'senza nome'} ${o.count}`); const a=o.instanceMatrix.array;for(let i=0;i<o.count*16;i++)copie=num(copie,a[i]);
+        for(const at of Object.values(g.attributes))if(at.isInstancedBufferAttribute)for(let i=0,n=Math.min(at.array.length,o.count*at.itemSize);i<n;i++)copie=num(copie,at.array[i]); }
+      if(o.isSkinnedMesh&&o.skeleton?.boneMatrices)for(const x of o.skeleton.boneMatrices)ossa=num(ossa,x);
+      for(const m of [].concat(o.material||[])){ if(visti.has(m))continue; visti.add(m);
+        materiali=valore(mix(materiali,m.id),[m.opacity,m.visible,m.transparent,m.color,m.emissive,m.roughness,m.metalness,m.map,m.envMapIntensity]);
+        if(m.uniforms)for(const k of Object.keys(m.uniforms).sort())materiali=valore(materiali,m.uniforms[k]); } });
+    for(const p of H.allPlayers){const u=p.mesh?.corpo?.u;if(u)for(const k of Object.keys(u).sort())materiali=valore(materiali,u[k]);}
+    for(const e of [...H.camera.matrixWorld.elements,...H.camera.projectionMatrix.elements])camera=num(camera,e);
+    return {'posti degli oggetti':posti,'copie e tratti disegnati':copie,ossa,'valori dei materiali':materiali,camera,nodi,'oggetti in vista':inVista,'copie per oggetto':conti.join(', '),
+      triangoli:R.info.render.triangles,chiamate:R.info.render.calls,tela:`${gl.drawingBufferWidth}×${gl.drawingBufferHeight}`,pagina:`${tela.clientWidth}×${tela.clientHeight} in ${innerWidth}×${innerHeight}`,risoluzione:R.getPixelRatio()};
+  };
+  window.__diversi=(a,v)=>{
+    if(a.w!==v.w||a.h!==v.h)return {misure:`${a.w}×${a.h} e ${v.w}×${v.h}`};
+    let n=0,forti=0,massimo=0,x0=a.w,x1=-1,y0=a.h,y1=-1;
+    for(let k=0;k<a.b.length;k+=4){const d=Math.abs(a.b[k]-v.b[k])+Math.abs(a.b[k+1]-v.b[k+1])+Math.abs(a.b[k+2]-v.b[k+2])+Math.abs(a.b[k+3]-v.b[k+3]);if(!d)continue;
+      n++;if(d>30)forti++;if(d>massimo)massimo=d;const p=k/4,x=p%a.w,y=a.h-1-(p-x)/a.w;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    return {n,forti,massimo,punti:a.w*a.h,riquadro:n?`nel riquadro da ${x0},${y0} a ${x1},${y1} (dall'angolo in alto a sinistra)`:''}; };
+};
+
 const server=await createServer({root,logLevel:'warn',server:{host:'127.0.0.1',port:0,hmr:false,watch:null}});await server.listen();
 const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 async function pagina(cerca){
   // un telefono piccolo in orizzontale, con due qualità da provare (1 e 1,5)
   const page=await (await browser.newContext({viewport:{width:568,height:320},hasTouch:true,isMobile:true,deviceScaleFactor:2})).newPage();page.setDefaultTimeout(600000);
-  const guasti=[];page.on('pageerror',e=>guasti.push(e.message));
+  const guasti=[],voci=[];page.on('pageerror',e=>guasti.push(e.message));page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')voci.push(m.text().slice(0,160));});
   // il tempo del gioco lo fa avanzare la prova, un'immagine alla volta; l'orologio vero resta a disposizione della misura (misura.js, adesso)
   await page.addInitScript(()=>{window.__now=0;window.__vero=performance.now.bind(performance);performance.now=()=>window.__now;
     window.requestAnimationFrame=cb=>{window.__raf=cb;return 1;};window.__passo=()=>{window.__now+=1000/60;const f=window.__raf;window.__raf=null;f&&f(window.__now);};});
@@ -47,7 +85,7 @@ async function pagina(cerca){
   await page.waitForFunction(()=>window.__pallanuoto.game.autoplay===true,null,{polling:100,timeout:60000});
   // fino all'immagine della prova il disegno vero non serve ed è lento
   await page.evaluate(()=>{const H=window.__pallanuoto;window.__disegnoVero=H.renderer.render;H.renderer.render=()=>{};});
-  return {page,guasti};
+  return {page,guasti,voci};
 }
 const stato=page=>page.evaluate(async()=>{
   const H=window.__pallanuoto,D=await import('/src/grafica/dettaglio-giocatori.js');
@@ -66,11 +104,13 @@ try{
     if(guasti.length)errori.push('errori in pagina senza ?prova: '+guasti.slice(0,2).join(' | '));
     await page.context().close(); }
   // 3-7. con ?prova e una partita lunga di dodici secondi (un quinto di minuto, una colonna)
-  { const {page,guasti}=await pagina('?prova=0.2');
+  { const {page,guasti,voci}=await pagina('?prova=0.2');
     await page.waitForFunction(()=>{const H=window.__pallanuoto;for(let i=0;i<20&&H.provaTempi().fase==='attesa';i++)window.__passo();return H.provaTempi().fase!=='attesa';},null,{polling:50,timeout:300000});
     // il gioco è fermo: la scena com'è prima della tabella, fotografata dalla tela
+    await page.evaluate(preparaSpiegazione);
     const prima=await page.evaluate(()=>{const H=window.__pallanuoto;H.renderer.render=window.__disegnoVero;H.renderer.info.reset();H.__ridisegna();
-      return {tela:H.renderer.domElement.toDataURL('image/png'),tempo:H.game.time,rapporto:H.renderer.getPixelRatio(),visibili:H.allPlayers.filter(p=>p.mesh.g.visible).length,livello:H.qualita.livello,preferenza:H.qualita.preferenza};});
+      const tela=H.renderer.domElement.toDataURL('image/png');window.__prima={puntini:window.__puntini(),impronta:window.__impronta()};
+      return {tela,tempo:H.game.time,rapporto:H.renderer.getPixelRatio(),visibili:H.allPlayers.filter(p=>p.mesh.g.visible).length,livello:H.qualita.livello,preferenza:H.qualita.preferenza};});
     // 6. la stessa scena con il programma di chi è lontano e con quello di tutti, e con la lista corta e con quella della v2.98: i programmi
     // in uso e le differenze puntino per puntino
     const confronto=await page.evaluate(async()=>{
@@ -88,7 +128,11 @@ try{
     await page.waitForFunction(()=>{window.__passo();return window.__pallanuoto.provaTempi().fase!=='misura';},null,{polling:50,timeout:580000});
     // la stessa scena ridisegnata dopo la tabella (la tela si legge subito dopo il disegno, prima che il browser la svuoti)
     const dopo=await page.evaluate(()=>{const H=window.__pallanuoto;H.renderer.info.reset();H.__ridisegna();const tela=H.renderer.domElement.toDataURL('image/png');
-      return {tela,fase:H.provaTempi().fase,esito:H.provaTempi().esito,turni:H.provaTempi().turni};});
+      // la spiegazione di un disegno diverso: i puntini e l'impronta di adesso contro quelli di prima, e la stessa scena disegnata un'altra volta
+      const P=window.__prima,puntini=window.__puntini(),impronta=window.__impronta();H.renderer.info.reset();H.__ridisegna();const ancora=window.__puntini();
+      const spiega={diversi:window.__diversi(P.puntini,puntini),ancora:window.__diversi(puntini,ancora),ancoraPrima:window.__diversi(P.puntini,ancora),persi:window.__persi,perso:H.renderer.getContext().isContextLost(),
+        cambia:Object.keys(impronta).filter(k=>impronta[k]!==P.impronta[k]).map(k=>`${k} (${P.impronta[k]} → ${impronta[k]})`)};
+      return {tela,spiega,fase:H.provaTempi().fase,esito:H.provaTempi().esito,turni:H.provaTempi().turni};});
     const s=await stato(page),e=dopo.esito,riga=nome=>e.righe.find(r=>r.nome===nome);
     // 3. tutte le varianti, a tutte le qualità
     if(dopo.fase!=='partita')errori.push(`finita la tabella la partita doveva ripartire: fase «${dopo.fase}»`);
@@ -108,7 +152,13 @@ try{
     if(!(senza.triangoli<=adesso.triangoli-n*lontano.triangoli&&senza.oggetti<=adesso.oggetti-n))errori.push(`senza giocatori: ${senza.triangoli} triangoli e ${senza.oggetti} oggetti (come adesso ${adesso.triangoli} e ${adesso.oggetti})`);
     if(!(alta.triangoli>=lista.triangoli))errori.push(`con la grafica Alta ${alta.triangoli} triangoli: almeno quelli della lista leggera per tutti (${lista.triangoli})`);
     // 5. dopo la tabella tutto com'era, e fin lì il gioco fermo
-    if(dopo.tela!==prima.tela)errori.push('finita la tabella il disegno non è più quello di prima');
+    if(dopo.tela!==prima.tela){
+      const x=dopo.spiega,d=x.diversi,quanti=y=>y.misure?`una tela di ${y.misure}`:`${y.n} puntini`,cartella=path.join(root,'tests/screenshot/prova-tempi');
+      fs.mkdirSync(cartella,{recursive:true});for(const [nome,f] of [['prima',prima],['dopo',dopo]])fs.writeFileSync(path.join(cartella,nome+'.png'),Buffer.from(f.tela.split(',')[1],'base64'));
+      errori.push('finita la tabella il disegno non è più quello di prima: '+(d.misure?`la tela misura ${d.misure}`:`${d.n} puntini diversi su ${d.punti} (${d.forti} con una differenza sopra 30 su 1020, la più grande ${d.massimo})${d.riquadro&&', '+d.riquadro}`)+
+        `; disegnata un'altra volta, ${quanti(x.ancora)} diversi dal disegno di dopo e ${quanti(x.ancoraPrima)} da quello di prima; di quello che va alla scheda grafica cambia: ${x.cambia.join('; ')||'niente'}`+
+        `; contesto grafico perso ${x.persi} volte${x.perso?' e non tornato':''}`+(voci.length?`; la pagina ha scritto: ${voci.slice(-3).join(' | ')}`:'')+'; le due immagini sono in tests/screenshot/prova-tempi');
+    }
     if(s.rapporto!==prima.rapporto)errori.push(`finita la tabella la risoluzione è ${s.rapporto}, prima ${prima.rapporto}`);
     if(s.livello!==prima.livello||s.preferenza!==prima.preferenza)errori.push(`finita la tabella il livello di grafica è ${s.livello} (scelta ${s.preferenza}), prima ${prima.livello} (${prima.preferenza})`);
     if(s.variante.intero||s.variante.lista||s.variante.materiale)errori.push('finita la tabella una variante è rimasta accesa');
