@@ -127,7 +127,10 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   (`replay.interrompiReplay()`); per escludere i contrasti del computer azzerare `tackleCD` e `colpi`; se la difesa tocca palla
   l'espulso rientra subito dal pozzetto (9.3c): nelle scene con l'uomo in meno va tenuto fuori a ogni fotogramma; `cp -r dist
   cartella` su una cartella esistente copia dentro; un processo lanciato con `&` dentro un comando viene chiuso a fine comando
-  (usare l'esecuzione in sottofondo dello strumento).
+  (usare l'esecuzione in sottofondo dello strumento). Sul computer dei controlli il disegno lo fa il processore e la stessa scena non dà
+  sempre la stessa immagine fino all'ultimo puntino (v3.00: un puntino su 408.960, diverso di un niente, tre prove fallite su quattro): una
+  prova che vuole «disegna come prima» confronta identico quello che il gioco manda alla scheda grafica (l'impronta di
+  `tests/prova-tempi-v298.mjs`) e lascia all'immagine pochi puntini dichiarati, mai «identica al puntino».
 - **Video di Ale**: `ffprobe` per durata e risoluzione, `ffmpeg -vf "fps=4,crop=…,scale=…,tile=…"` in una cartella dello
   scratchpad, poi ingrandimenti a 8-15 fotogrammi al secondo dei momenti chiave; le registrazioni a 60 fps permettono di misurare
   tempi e velocità. YouTube da qui non si scarica: chiedere registrazioni dello schermo. WebFetch non raggiunge i siti delle

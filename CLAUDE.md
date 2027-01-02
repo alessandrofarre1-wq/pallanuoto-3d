@@ -331,7 +331,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - **Misurare prima di correggere**: `npm run taratura` (8 partite ITA–HUN, `--salva=`/`--confronta=`; per differenze di pochi punti
   `--partite=16`), `npm run bilancio`, sonde e fogli in `strumenti/` (elenco in `docs/regole/lavoro.md`).
 - **Prove nel browser** (Playwright, Chromium senza GPU): `requestAnimationFrame` finto, ogni `waitForFunction` con
-  `{timeout:60000,polling:100}`, foto dalla tela (`__ridisegna()` + `toDataURL`); altre trappole in `docs/regole/lavoro.md`.
+  `{timeout:60000,polling:100}`, foto dalla tela (`__ridisegna()` + `toDataURL`); due foto della stessa scena: identico quello che va alla scheda grafica, l'immagine a meno di pochi puntini (v3.00); altre trappole in `docs/regole/lavoro.md`.
   Processi lunghi in sottofondo con lo strumento, mai con `&`.
 - **Ambiente**: npm sì, cdnjs no; video di Ale con `ffprobe`/`ffmpeg` nello scratchpad; YouTube non si scarica; `curl` per i siti
   delle regole; Blender come modulo Python (`strumenti/blender/`). Viso: niente prove delle espressioni se Ale non le chiede.
