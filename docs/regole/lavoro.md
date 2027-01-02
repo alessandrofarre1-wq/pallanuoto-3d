@@ -130,7 +130,9 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   (usare l'esecuzione in sottofondo dello strumento). Sul computer dei controlli il disegno lo fa il processore e la stessa scena non dà
   sempre la stessa immagine fino all'ultimo puntino (v3.00: un puntino su 408.960, diverso di un niente, tre prove fallite su quattro): una
   prova che vuole «disegna come prima» confronta identico quello che il gioco manda alla scheda grafica (l'impronta di
-  `tests/prova-tempi-v298.mjs`) e lascia all'immagine pochi puntini dichiarati, mai «identica al puntino».
+  `tests/prova-tempi-v298.mjs`) e lascia all'immagine pochi puntini dichiarati, mai «identica al puntino». La Home compare prima del
+  motore del gioco (`avvio-gioco.js`), che appena pronto salva da solo la coppia di squadre predefinita: una prova che confronta i
+  salvataggi prima e dopo aspetta `window.__pallanuoto` e `#vHome` senza `aria-busy` (v3.00, `tests/installazione-pwa.mjs`).
 - **Video di Ale**: `ffprobe` per durata e risoluzione, `ffmpeg -vf "fps=4,crop=…,scale=…,tile=…"` in una cartella dello
   scratchpad, poi ingrandimenti a 8-15 fotogrammi al secondo dei momenti chiave; le registrazioni a 60 fps permettono di misurare
   tempi e velocità. YouTube da qui non si scarica: chiedere registrazioni dello schermo. WebFetch non raggiunge i siti delle

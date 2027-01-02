@@ -86,6 +86,10 @@ try{
         await pg.setViewportSize({width:390,height:844});
         await pg.screenshot({path:resolve(root,'tests/screenshot/pwa-informazioni-verticale.png'),animations:'disabled'});
       }
+      // Il motore del gioco si carica dopo la Home (avvio-gioco.js) e, appena pronto, salva da solo la coppia di squadre predefinita.
+      // I salvataggi si confrontano a caricamento finito: se quel salvataggio cadeva in mezzo alla prova del tasto, la prova falliva
+      // senza che il tasto avesse toccato niente (v3.00: capitato una volta sui controlli).
+      await pg.waitForFunction(()=>window.__pallanuoto&&!document.getElementById('vHome').hasAttribute('aria-busy'),null,{timeout:120000,polling:100});
       const risultato=await pg.evaluate(async()=>{
         const b=document.getElementById('pwaInstalla'),s=document.getElementById('pwaStato'),guida=document.getElementById('pwaGuida');
         const salvataggi=()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k!=='waterpolo7-avviso-installazione'));
@@ -104,9 +108,9 @@ try{
         proponi();b.click();await attendi();window.dispatchEvent(new Event('appinstalled'));esito({outcome:'accepted'});await attendi();
         pass.push(guida.hidden&&b.hidden&&s.textContent.includes('App installata'));
         pass.push(localStorage.getItem('waterpolo7-avviso-installazione')==='installata');
-        return {pass,calls,salvataggiInvariati:salvataggi()===prima,registrazioni:(await navigator.serviceWorker.getRegistrations()).length,cache:(await caches.keys()).length};
+        return {pass,calls,salvataggiInvariati:salvataggi()===prima,salvataggiPrima:prima,salvataggiDopo:salvataggi(),registrazioni:(await navigator.serviceWorker.getRegistrations()).length,cache:(await caches.keys()).length};
       });
-      assert.ok(risultato.pass.every(Boolean),JSON.stringify(risultato));assert.equal(risultato.salvataggiInvariati,true);
+      assert.ok(risultato.pass.every(Boolean),JSON.stringify(risultato));assert.equal(risultato.salvataggiInvariati,true,`la prova del tasto ha cambiato i salvataggi: prima ${risultato.salvataggiPrima.slice(0,300)}, dopo ${risultato.salvataggiDopo.slice(0,300)}`);
       assert.equal(risultato.registrazioni,0);assert.equal(risultato.cache,0);
       // Zona sicura dell'icona adattiva, non soltanto metadati di dimensione.
       const mask=await pg.evaluate(async src=>{
