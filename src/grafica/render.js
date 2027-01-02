@@ -12,6 +12,7 @@ import { pallaBloccataInSerie } from './due-mani-vista.js';
 import { USCITA_PALLA, restaUscita, stradaUscita } from './uscita-palla.js';
 import { aggiornaGocce, aggiornaVisibilita, evento } from './acqua-eventi.js';
 import { svestiLeggeri, vestiLeggeri } from './dettaglio-giocatori.js';
+import { qualitaVisiva } from './qualita.js';
 import { animateWater, aggiornaFreccia, aggiornaMirinoRigore, aggiornaOmbreAcqua, ball3d, camera, freccia, mirino, passMark, renderer, ring, scene, shadow, updateFoam } from './scena.js';
 import { inp } from '../input.js';
 import { allPlayers, ball, ctrl, game, teams } from '../stato.js';
@@ -78,9 +79,14 @@ function disegnaDavvero(){
   preparaPubblico(camera,altezza,stimacostoScena(scene,camera,{altezzaCSS:altezza}));
   ridisegna();
 }
+// v2.99: il conto del pubblico da solo. La prova dei tempi lo rifà quando prova un altro livello di grafica o un'altra inquadratura
+export function preparaTribune(){
+  const altezza=renderer.domElement.clientHeight||innerHeight;
+  preparaPubblico(camera,altezza,stimacostoScena(scene,camera,{altezzaCSS:altezza}));
+}
 // v2.96: chi è piccolo sullo schermo si disegna con il modello leggero, messo solo per il disegno e tolto subito dopo (dettaglio-giocatori.js)
 export function ridisegna(){
-  const scelti=vestiLeggeri(allPlayers,comparsePerReplay,camera,renderer.domElement.clientHeight||innerHeight,definizioneAlta);
+  const scelti=vestiLeggeri(allPlayers,comparsePerReplay,camera,renderer.domElement.clientHeight||innerHeight,definizioneAlta,qualitaVisiva.livello==='alta');
   try{ renderer.render(scene,camera); } finally{ svestiLeggeri(); }
   return scelti;      // v2.98: quanti leggeri, lontani e pieni in questa immagine (lo legge la prova dei tempi)
 }

@@ -19,6 +19,8 @@ export const CON=Object.freeze({torsione:accesi.has('torsione')});
 // - PROVA (v2.98): ?prova fa partire la stessa partita di ?misura e, a un'immagine fissa, ferma il gioco e misura da sola una variante alla volta
 //   del disegno dei giocatori; alla fine mostra una tabella da fotografare (prova-tempi.js). Un solo indirizzo al posto di tanti.
 export const PROVA=cerca.has('prova');
+// v2.99: dopo la tabella la partita va avanti per questi minuti di gioco, misurata un minuto alla volta (?prova: 5; ?prova=2; ?prova=0: solo la tabella)
+export const PROVA_MINUTI=PROVA?(v=>cerca.get('prova')!==''&&Number.isFinite(v)&&v>=0?Math.min(v,10):5)(+cerca.get('prova')):0;
 export const MISURA=cerca.has('misura')||PROVA;
 // somme dall'avvio, in millesimi di secondo; chi le mostra fa la differenza fra due letture
 export const TEMPI={ partita:0, pose:0, disegno:0 };

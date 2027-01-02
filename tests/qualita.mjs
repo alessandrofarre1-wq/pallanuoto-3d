@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { creaOmbreAcqua } from '../src/grafica/illuminazione.js';
-import { creaQualitaAdattiva } from '../src/grafica/qualita.js';
+import { creaQualitaAdattiva, RIPROVA } from '../src/grafica/qualita.js';
 const q=creaQualitaAdattiva(1.5);
 let dpr=1.5;
 function frame(ms,attiva=true){ dpr=q.aggiorna(ms,attiva,dpr); }
@@ -39,7 +39,10 @@ pausa();
 assert.equal(profili.livello, 'fluida');
 azione(40, 1000/60); pausa();
 assert.equal(scala,1.5);
-assert.equal(profili.livello,'bilanciata', 'recupera un livello per volta, dopo la risoluzione');
+// v2.99: prima, dopo 40 secondi fluidi, il livello lasciato perché lento tornava al primo fischio (e sul telefono di Ale il gioco ricadeva a 30)
+assert.equal(profili.livello,'fluida', 'il livello lasciato perché lento non torna dopo 40 secondi fluidi');
+azione(RIPROVA.prima, 1000/60); pausa();
+assert.equal(profili.livello,'bilanciata', 'recupera un livello per volta, dopo la risoluzione e dopo l\'attesa');
 azione(22, 1000/60);
 assert.equal(profili.richiesto, 'alta');
 azione(3, 33);
@@ -62,6 +65,39 @@ for(let i=0;i<1660;i++) dprRecuperato=ristabilita.aggiorna(1000/60,true,dprRecup
 ristabilita.aggiorna(16,false,dprRecuperato,true);
 assert.equal(dprRecuperato,1.5);
 assert.equal(ristabilita.livello,'bilanciata','un breve rallentamento già risolto non svuota le tribune al fischio');
+// v2.99 (Ale, 2/1: «all'inizio la partita è a 60 fps e poi già dal cambio campo passa a 30 … appena metto in pausa … torna a 60 fps ma dopo
+// poco torna a 30»). Un telefono che tiene 60 immagini al secondo con il livello bilanciato e 30 con quello alto: il tempo di un'immagine
+// dipende dal livello in uso, come sul telefono vero. Prima l'Automatica passava in «alta» a ogni fischio dopo 20 secondi fluidi.
+{ const a=creaQualitaAdattiva(1.5); let d=1.5, inAlta=0, salite=0, t=0, prima=a.livello;
+  const ms=()=>a.livello==='alta'?1000/30:1000/60;
+  const gioca=sec=>{ for(let fatto=0;fatto<sec*1000;){ const m=ms(); d=a.aggiorna(m,true,d); fatto+=m; t+=m; if(a.livello==='alta') inAlta+=m;
+    if(a.livello!==prima){ if(a.livello==='alta') salite++; prima=a.livello; } } };
+  const fischio=()=>{ d=a.aggiorna(16,false,d,true); if(a.livello!==prima){ if(a.livello==='alta') salite++; prima=a.livello; } };
+  // venti minuti di gioco con un fischio ogni 30 secondi
+  for(let i=0;i<40;i++){ gioca(30); fischio(); }
+  assert.ok(salite>=1,'il livello alto si prova almeno una volta');
+  assert.ok(salite<=2,`il livello che si è rivelato pesante non si riprova a ogni fischio: ${salite} salite in venti minuti`);
+  assert.ok(inAlta<=salite*3000,`dopo una salita che rallenta si torna indietro in pochi secondi: ${Math.round(inAlta)} ms a 30 immagini al secondo`);
+  assert.equal(d,1.5,'la salita sbagliata non toglie nitidezza');
+  assert.equal(a.livello,'bilanciata'); assert.deepEqual(a.pesanti,['alta']);
+  // il divieto finisce: dopo RIPROVA.prima secondi si riprova una volta, e quello dopo dura il doppio
+  const primaDi=salite; for(let i=0;i<40;i++){ gioca(30); fischio(); }
+  assert.ok(salite-primaDi<=1,'nei venti minuti dopo al massimo un\'altra prova'); }
+// Lento con il livello di partenza e nessun fischio: dopo RIPROVA.subito secondi lenti di fila si scende lo stesso
+{ const a=creaQualitaAdattiva(1.5); let d=1.5, sec=0;
+  while(a.livello==='bilanciata'&&sec<30){ for(let i=0;i<30;i++) d=a.aggiorna(1000/30,true,d); sec++; }
+  assert.equal(a.livello,'fluida','lento senza fischi: il livello scende da solo');
+  assert.ok(sec<=RIPROVA.subito+1,`scende in ${sec} secondi`);
+  assert.deepEqual(a.pesanti,['bilanciata']);
+  // fluido con il livello basso: il bilanciato non torna al primo fischio
+  for(let i=0;i<60*60;i++) d=a.aggiorna(1000/60,true,d);
+  a.aggiorna(16,false,d,true); assert.equal(a.livello,'fluida','il livello lasciato perché lento non torna dopo un minuto'); }
+// La scelta a mano resta quella, e la prova dei tempi può disegnare con un altro livello senza cambiarla né salvarla
+{ const ricordi=new Map(), m={ getItem:k=>ricordi.get(k), setItem:(k,v)=>ricordi.set(k,v) }, a=creaQualitaAdattiva(1.5,m);
+  a.prova('alta'); assert.equal(a.livello,'alta'); assert.equal(a.preferenza,'auto'); assert.equal(ricordi.size,0,'la prova non salva niente');
+  a.prova(null); assert.equal(a.livello,'bilanciata'); a.prova('inventato'); assert.equal(a.livello,'bilanciata');
+  a.imposta('alta'); let d=1.5; for(let i=0;i<600;i++) d=a.aggiorna(1000/30,true,d);
+  assert.equal(a.livello,'alta','con la scelta a mano il livello non scende da solo'); }
 const guasta = creaQualitaAdattiva(1, {getItem: ()=>'vecchio-profilo'});
 assert.equal(guasta.preferenza, 'auto','valore archiviato da una versione diversa');
 const blocco = () => { throw Error('memoria bloccata'); };

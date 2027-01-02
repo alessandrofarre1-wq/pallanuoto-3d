@@ -8,6 +8,7 @@ import { clone as clonaConScheletro } from 'three/addons/utils/SkeletonUtils.js'
 import FUMETTO from './modelli/pallanuotista.js';
 import riservaIndici from './modelli/riserva-indici.json';
 import campoIndici from './modelli/campo-indici.json';
+import lontanoIndici from './modelli/lontano-indici.json';
 import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
@@ -79,11 +80,15 @@ function preparaFumetto(scena){
   // strumenti/campo-leggero.mjs). Stessi punti, ossa e trame; la sceglie dettaglio-giocatori.js, mai nei replay e da vicino
   if(maglia.geometry.attributes.position.count!==campoIndici.vertici || maglia.geometry.index.count/3!==campoIndici.triangoliOriginali) throw new Error('Rigenerare gli indici del corpo leggero di campo per il nuovo modello (npm run campo-leggero)');
   const geometriaCampo=maglia.geometry.clone(); geometriaCampo.setIndex(campoIndici.indici);
-  // v2.97: chi è lontano (vista TV e Arena: il viso è alto pochi puntini) usa gli stessi punti e la stessa lista, ma senza le forme del viso:
-  // le espressioni non si calcolano (18 forme, fino a 8 accese insieme su ogni punto del corpo). A media distanza restano (geometriaCampo)
+  // v2.97: chi è lontano (vista TV e Arena: il viso è alto pochi puntini) usa gli stessi punti, ma senza le forme del viso: le espressioni
+  // non si calcolano (18 forme, fino a 8 accese insieme su ogni punto del corpo). A media distanza restano (geometriaCampo).
+  // v2.99: e con la lista corta (modelli/lontano-indici.json, strumenti/campo-leggero.mjs): 2.465 triangoli invece di 4.243, tutto il corpo
+  // insieme, con un errore fino a un centimetro e mezzo, meno di un puntino a quella distanza. Sul telefono di Ale (tabella della prova dei
+  // tempi, 2/1) toglie 2,7 millesimi a ogni immagine
+  if(lontanoIndici.vertici!==campoIndici.vertici || lontanoIndici.triangoliOriginali!==campoIndici.triangoliOriginali) throw new Error('Rigenerare la lista corta di chi è lontano per il nuovo modello (npm run campo-leggero)');
   const geometriaLontana=new THREE.BufferGeometry();
   for(const [nome,dato] of Object.entries(geometriaCampo.attributes)) geometriaLontana.setAttribute(nome,dato);
-  geometriaLontana.setIndex(geometriaCampo.index);
+  geometriaLontana.setIndex(lontanoIndici.indici);
   const indiciBraccia={};
   for(const giunto of ['bracS','avamS','bracD','avamD']){
     const nome=FUMETTO.ossa[giunto],indice=maglia.skeleton.bones.findIndex(osso=>osso.name===nome);
@@ -127,7 +132,12 @@ function attaccaFumetto(R,colori,num,seme){
     uCapelli:{value:new THREE.Vector3(0.15,0.095,0.06)}, uBarba:{value:0}, uPeluria:{value:0}, uGonfia:{value:0}, uFisicoAtleta:{value:new THREE.Vector3()}, uTintaSopracciglia:{value:new THREE.Vector3(.15,.095,.06)}, uFormaAtleta:{value:new THREE.Vector4(0,0,0,0)}, uIride:{value:new THREE.Vector3(.114,.050,.022)}, uSopracciglia:{value:new THREE.Vector2()}, uAtlanteBarba, uAtlanteSopracciglia };      // aspetto del giocatore (src/aspetto.js)
   u.pelleSemplice={value:0};      // v2.97: 1 solo mentre si disegna chi è lontano (dettaglio-giocatori.js)
   mat.onBeforeCompile=sh=>{ preparaTatuaggi(); Object.assign(sh.uniforms,u);
-    sh.vertexShader=preparaLuceGomito(pelleShader(sh,baseF.pelle),baseF.indiciBraccia).replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float cavitaAtleta; uniform vec4 uFormaAtleta; uniform vec3 uFisicoAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+formaAtletaGLSL)
+    // v2.99: chi è lontano (materialeLontano, sotto) ha un programma suo, dove il conto della pelle attaccata alle ossa e la luce della piega
+    // del gomito non ci sono proprio: il punto lo portano le ossa da sole, come fa three. Il resto (fisico, colori, acqua) è lo stesso
+    const lontano=!!sh.defines&&'CORPO_LONTANO' in sh.defines;
+    const vertice=lontano ? sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec4 vLuceGomito;').replace('#include <project_vertex>','vLuceGomito=vec4(0.);\n#include <project_vertex>')
+                          : preparaLuceGomito(pelleShader(sh,baseF.pelle),baseF.indiciBraccia);
+    sh.vertexShader=vertice.replace('#include <common>','#include <common>\nattribute vec3 _zona; attribute float _numero; attribute float _bocca; attribute float cavitaAtleta; uniform vec4 uFormaAtleta; uniform vec3 uFisicoAtleta; uniform float uGonfia; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+formaAtletaGLSL)
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvZona=_zona; vNum=_numero; vQuota=position.y; vBocca=_bocca; vCavita=cavitaAtleta; vRiposo=position;')
       // Prima la posa del volto (sorriso, urlo, occhiolino), poi i tratti
       // individuali sulla superficie già espressiva e infine lo scheletro.
@@ -135,6 +145,8 @@ function attaccaFumetto(R,colori,num,seme){
         float massa=(1.-smoothstep(1.36,1.44,position.y))*smoothstep(.08,.22,position.y)*(1.-smoothstep(.55,.70,abs(position.x)));
         transformed+=scartoFormaAtleta(transformed,position,uFormaAtleta)+scartoFisicoAtleta(position,uFisicoAtleta)
                     +scartoCosciaAtleta(position,uFisicoAtleta,false)+normal*uGonfia*massa;`);
+    // solo per la prova dei tempi (prova-tempi.js, «tinta unita»): gli stessi punti, dipinti di un colore solo, per separare il lavoro sui punti da quello sul colore
+    sh.fragmentShader=sh.fragmentShader.replace('#include <clipping_planes_fragment>','#ifdef PROVA_TINTA_UNITA\n  gl_FragColor=vec4(.62,.45,.36,1.); return;\n#endif\n#include <clipping_planes_fragment>');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLuceGomito; uniform float uTatuaggio; uniform vec3 uCal; uniform vec3 uCos; uniform sampler2D uCostumi; uniform vec4 uBandiera, uSlip; uniform vec2 uPannelloCalotta; uniform vec3 uTono; uniform float uLuce; uniform vec3 uFisicoAtleta; uniform vec3 uTintaSopracciglia; uniform vec2 uSopracciglia; uniform vec3 uIride; uniform vec3 uCapelli; uniform float uBarba; uniform float uPeluria; varying vec3 vZona; varying float vNum; varying float vQuota; varying float vBocca; varying float vCavita; varying vec3 vRiposo;\n'+superficiePelle+orloCostume+tessutoCalottaSquadra+bordoCalotta+tatuaggioGLSL)
       .replace('#include <map_fragment>',`#include <map_fragment>
         vec3 finitura=vec3(0.0,1.0,0.0); // scarto di rugosità, intensità del velo d'acqua, scarto di rugosità del velo
@@ -241,6 +253,13 @@ function attaccaFumetto(R,colori,num,seme){
   // sott'acqua il corpo prende il colore dell'acqua secondo la profondità e ondeggia appena; linea bagnata sul pelo dell'acqua
   sottAcqua(mat,{ ondeggia:1, bagnato:1, chiave:'corpo' });
   K.u=u;
+  // v2.99. Ale, 2/1, con la tabella della prova dei tempi sul suo iPhone: con il colore semplice i giocatori lontani costano come non
+  // disegnarli, con questo materiale 5 millesimi a immagine, e l'interruttore della v2.97 (pelleSemplice) ne toglieva meno di uno: la scheda
+  // grafica del telefono il conto della pelle lo fa lo stesso e poi butta il risultato. Chi è lontano (dettaglio-giocatori.js) si disegna con
+  // questa copia: stessi colori e stessi valori (K.u è in comune), ma con CORPO_LONTANO il programma viene compilato senza quel conto
+  K.materialeLontano=mat.clone();
+  K.materialeLontano.defines={...mat.defines,CORPO_LONTANO:''};
+  K.materialeLontano.onBeforeCompile=mat.onBeforeCompile; K.materialeLontano.customProgramCacheKey=mat.customProgramCacheKey;
   const nomi=Object.entries(FUMETTO.ossa);
   radice.traverse(o=>{
     for(const [k,n] of nomi) if(o.name===n){ K.ossa[k]=o; K.riposo[k]=o.quaternion.clone(); }

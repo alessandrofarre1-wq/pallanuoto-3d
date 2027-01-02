@@ -2,6 +2,7 @@
 import { CHIAVE, STAT_NOMI } from './dati/rose.js';
 import { coloriStamina, fasciaStamina } from './colori-stamina.js';
 import { camera, dpr, renderer } from './grafica/scena.js';
+import { qualitaVisiva } from './grafica/qualita.js';
 import { CON, FINESTRA_MISURA, MISURA, SEGNI_MISURA, SENZA, TEMPI } from './misura.js';
 import { ATK, DEFN } from './costanti.js';
 import { EMERGENZE, emergenzaOfferta } from './emergenza-boa.js';
@@ -307,7 +308,7 @@ export function tickFps(now){
   const fps=fpsN*1000/(now-fpsT0), inf=renderer.info.render, durata=now-fpsT0, parti={};
   for(const k in tempiVisti){ parti[k]=(TEMPI[k]-tempiVisti[k])/fpsN; tempiVisti[k]=TEMPI[k]; }
   const resto=Math.max(0,durata/fpsN-parti.partita-parti.pose-parti.disegno);
-  $('fps').innerHTML=`<b>${Math.round(fps)}</b> fps (min ${Math.round(fpsMin)})<br>qualità ${dpr.toFixed(2)}<br>${inf.calls} oggetti · ${Math.round(inf.triangles/1000)}k triangoli`+
+  $('fps').innerHTML=`<b>${Math.round(fps)}</b> fps (min ${Math.round(fpsMin)})<br>qualità ${dpr.toFixed(2)} · grafica ${qualitaVisiva.livello}${qualitaVisiva.pesanti.length?' (pesante: '+qualitaVisiva.pesanti.join(', ')+')':''}<br>${inf.calls} oggetti · ${Math.round(inf.triangles/1000)}k triangoli`+
     `<br>partita ${virgola(parti.partita)} · pose ${virgola(parti.pose)} · disegno ${virgola(parti.disegno)} · resto ${virgola(resto)} ms`+righeMisura(now,fpsN,durata,parti);
   fpsT0=now; fpsN=0; fpsMin=1e9;
 }

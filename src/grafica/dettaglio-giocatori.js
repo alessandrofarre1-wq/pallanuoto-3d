@@ -20,17 +20,26 @@
 // A media distanza (teste fra 17 e 21 puntini: Dietro la porta, Regia dinamica) la differenza sulle spalle si vede, e restano pelle ed
 // espressioni come nella v2.96. Da vicino, nei replay, negli highlights e nell'esultanza resta tutto. ?senza=larga (misura.js) toglie il terzo
 // livello, per misurare.
-// v2.98: la prova dei tempi (prova-tempi.js) disegna la stessa immagine in più modi e li misura; qui dice quale, uno alla volta. vicini: chi è
-// lontano tiene pelle ed espressioni (v2.96); completi: tutti con il modello completo; lista: un'altra lista di triangoli per chi è lontano;
-// materiale: un altro materiale per chi è lontano. Fuori dalla prova resta tutto spento e il disegno non cambia.
+// v2.98: la prova dei tempi (prova-tempi.js) disegna la stessa immagine in più modi e li misura; qui dice quale, uno alla volta. intero: chi è
+// lontano con il programma di tutti; lista: un'altra lista di triangoli per chi è lontano;
+// materiale: un altro materiale per chi è lontano (uno per tutti, o una funzione che dà quello di ogni corpo). Fuori dalla prova resta tutto
+// spento e il disegno non cambia.
+// v2.99. Ale, 2/1, con la tabella della prova sul suo iPhone: l'interruttore della pelle (pelleSemplice) sul telefono toglie poco, perché la
+// scheda grafica fa lo stesso tutto il conto; con un materiale semplice i giocatori lontani non costano quasi niente. Chi è lontano si disegna
+// con un programma suo (corpo.js, materialeLontano), dove quel conto non c'è. Nella prova «intero» rimette il programma di tutti, come nella v2.98.
 import { SENZA } from '../misura.js';
 
 // altezza della testa sullo schermo, in puntini CSS: da «pieno» in su il modello completo, sotto «leggero» quello leggero. Fra i due resta
 // quello di prima, così un giocatore sulla soglia non cambia modello a ogni immagine. Allo stesso modo sotto «lontano» si saltano pelle ed
 // espressioni, che tornano da «vicino» in su. testa: altezza della testa con la cuffia, in metri
 export const DETTAGLIO_CAMPO=Object.freeze({ pieno:24, leggero:21, vicino:17, lontano:15, testa:.24 });
-const stato={ leggeri:0, lontani:0, pieni:0 }, vestiti=[];
-export const varianteProva={ vicini:false, completi:false, lista:null, materiale:null };
+// conProgramma: quanti dei lontani sono disegnati con il loro programma leggero (v2.99)
+const stato={ leggeri:0, lontani:0, conProgramma:0, pieni:0 }, vestiti=[];
+// v2.99. Ale, 2/1: «telefoni o tablet più performanti devono avere la possibilità di giocare con una grafica migliore». Con la grafica Alta
+// (scelta nelle Opzioni, o raggiunta dall'Automatica se il dispositivo tiene le 60 immagini) nessuno è «lontano»: pelle attaccata alle ossa,
+// luce del gomito ed espressioni restano a tutti. Su uno schermo grande le teste sono più alte in puntini, e il modello completo arriva da solo.
+let pelleATutti=false;
+export const varianteProva={ intero:false, lista:null, materiale:null };
 export const statoDettaglio=()=>stato;
 
 function scegli(p,camera,scala){
@@ -41,17 +50,19 @@ function scegli(p,camera,scala){
   const px=z>0?DETTAGLIO_CAMPO.testa*scala/z:Infinity;
   K.campoLeggero=K.campoLeggero?px<DETTAGLIO_CAMPO.pieno:px<DETTAGLIO_CAMPO.leggero;
   if(!K.campoLeggero){ stato.pieni++; return; }
-  K.campoLontano=!SENZA.larga&&!varianteProva.vicini&&(K.campoLontano?px<DETTAGLIO_CAMPO.vicino:px<DETTAGLIO_CAMPO.lontano);
+  K.campoLontano=!SENZA.larga&&!pelleATutti&&(K.campoLontano?px<DETTAGLIO_CAMPO.vicino:px<DETTAGLIO_CAMPO.lontano);
   if(K.campoLontano){ maglia.geometry=varianteProva.lista||K.geometriaLontana; K.u.pelleSemplice.value=1; stato.lontani++;
-    if(varianteProva.materiale){ K.materialeVero=maglia.material; maglia.material=varianteProva.materiale; } }
+    const scelto=varianteProva.materiale, materiale=typeof scelto==='function'?scelto(K):scelto||(varianteProva.intero?null:K.materialeLontano);
+    if(materiale){ K.materialeVero=maglia.material; maglia.material=materiale; if(materiale===K.materialeLontano) stato.conProgramma++; } }
   else maglia.geometry=K.geometriaCampo;
   vestiti.push(K); stato.leggeri++;
 }
 
-// Subito prima del disegno. tuttoPieno: replay, highlights ed esultanza, dove la definizione resta alta qualunque sia la distanza
-export function vestiLeggeri(giocatori,comparse,camera,altezza,tuttoPieno){
-  stato.leggeri=stato.lontani=stato.pieni=0;
-  if(tuttoPieno||SENZA.leggeri||varianteProva.completi) return stato;
+// Subito prima del disegno. tuttoPieno: replay, highlights ed esultanza, dove la definizione resta alta qualunque sia la distanza;
+// graficaAlta: il livello di grafica in uso è Alta
+export function vestiLeggeri(giocatori,comparse,camera,altezza,tuttoPieno,graficaAlta=false){
+  stato.leggeri=stato.lontani=stato.conProgramma=stato.pieni=0; pelleATutti=graficaAlta;
+  if(tuttoPieno||SENZA.leggeri) return stato;
   const scala=altezza/(2*Math.tan(camera.fov*Math.PI/360))*(camera.zoom||1);
   for(const p of giocatori) scegli(p,camera,scala);
   if(comparse) for(const p of comparse) scegli(p,camera,scala);
