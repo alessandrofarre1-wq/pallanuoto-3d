@@ -16,6 +16,7 @@ import { manoSullaPalla } from './palla-nel-palmo.js';
 import { giunturePossibili } from './giunture-possibili.js';
 import { maniFuori } from './mani-fuori.js';
 import { SENZA } from '../misura.js';
+import { SCORCIATOIE } from './ossa-mondo.js';
 import { setSeg } from './modello.js';
 import { ACQUA_MOSSA, contatto } from './scena.js';
 import { evento } from './acqua-eventi.js';
@@ -1907,8 +1908,9 @@ export function updateRig(p,dt,t){
     lisciaCorpo(R,dt,t,{gesto,vuota:ball.holder!==p&&!p.rigoreV&&!(atto&&!atto.done)&&!p.isGK&&!(ball.state==='flight'&&ball.target===p),daCapo:nuovaVista});if(p.isGK)polsiPortiere(R.corpo);      // v2.36: l'ultimissimo passo, nessun pezzo del corpo cambia velocità di colpo (corpo-liscio.js)
     // v2.86: avambraccio e anca girano solo fin dove girano a una persona (giunture-possibili.js) e mano e avambraccio non entrano nel proprio corpo
     // (mani-fuori.js); prima della palla, che segue il palmo. La mano che tiene la palla non si tocca: ha le sue regole (più sotto, palla-nel-palmo.js);
-    // le esultanze registrate restano come nel filmato (esultanza-mano.mjs)
-    { const conPalla=T.ballHand||ball.holder===p?(T.manoS?'S':'D'):null, girate=SENZA.giunture?0:giunturePossibili(R,null,conPalla,dt,nuovaVista,1-registrata), uscite=SENZA.mani?0:maniFuori(R,null,conPalla,dt,nuovaVista,1-registrata); if(girate||uscite) aggiornaGiunture(R,R.corpo,Jv); }
+    // le esultanze registrate restano come nel filmato (esultanza-mano.mjs). v3.00: lisciaCorpo lascia tutto il corpo aggiornato e giunturePossibili
+    // pure (ogni giro aggiorna dall'osso in giù): i due passi non lo rifanno da capo. Al portiere i polsi si muovono in mezzo, e lì si rifà (ossa-mondo.js)
+    { const conPalla=T.ballHand||ball.holder===p?(T.manoS?'S':'D'):null, girate=SENZA.giunture?0:giunturePossibili(R,null,conPalla,dt,nuovaVista,1-registrata,SCORCIATOIE&&!p.isGK), uscite=SENZA.mani?0:maniFuori(R,null,conPalla,dt,nuovaVista,1-registrata,SCORCIATOIE&&(!SENZA.giunture||!p.isGK)); if(girate||uscite) aggiornaGiunture(R,R.corpo,Jv); }
     ossaDaOrdinare=true; } }      // v2.85: per ultimo ordinaOssa (più sotto, dopo la palla: v2.86)
   else { const J=parataCondivisa?Jv:Jd;
     setSeg(R.torso,J.hip,J.chest); R.chest.position.set(J.chest[0],J.chest[1],J.chest[2]); R.pelvis.position.set(J.hip[0],J.hip[1],J.hip[2]);

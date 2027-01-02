@@ -9,6 +9,7 @@
 // gomiti, mani, ginocchia e piedi) e il giro su se stesso (che non sposta niente) hanno due limiti diversi.
 // La palla in mano è disegnata dopo, sul palmo del modello: segue la mano. Solo disegno: p.J, p.ballW e la partita non cambiano.
 import * as THREE from 'three';
+import { aggiornaDa } from './ossa-mondo.js';
 // scatto: di quanto può cambiare in un sessantesimo di secondo la velocità con cui ogni pezzo cambia direzione (rad/s); giro: lo stesso per il giro su se stesso;
 // bacinoMetri: per la posizione del bacino (m/s). Si moltiplicano per `libero`, `gesto` o `esatto` secondo il regime, e per `frena` (il bacino `bacinoFrena`)
 // quando il pezzo rallenta: fermarsi è più facile che partire. carico: da quale parte del caricamento del tiro si diventa esatti; dopo: s per scendere di un
@@ -93,7 +94,8 @@ export function lisciaCorpo(R,dt,ora,{gesto=0,vuota=false,daCapo=false}={}){
   posto.add(S.scarto);bacino.position.copy(bacino.parent.worldToLocal(posto));bacino.updateWorldMatrix(false,false);
   for(const z of S.pezzi){
     // l'osso prima è già a posto: qui si torna alla rotazione rispetto a lui
-    z.osso.parent.updateWorldMatrix(true,false);z.osso.parent.matrixWorld.decompose(via,qb,scala);
+    // v3.00: sopra il bacino non si è mosso niente dall'aggiornamento di tutto il corpo qui sopra: si rifà solo dal bacino in giù
+    aggiornaDa(z.osso.parent,bacino.parent);z.osso.parent.matrixWorld.decompose(via,qb,scala);
     z.osso.quaternion.copy(qb.invert().multiply(rotazione(z.scarto,qa)).multiply(z.chiesta)).normalize();
   }
   R.g.updateWorldMatrix(false,true);

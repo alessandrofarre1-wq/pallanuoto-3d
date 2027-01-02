@@ -180,6 +180,15 @@ Ale, 1/1: «la testa la riduci però attento ai replay in cui la definizione dev
   risultato. Per chi è lontano il materiale è una copia con un programma dove il conto della pelle, la luce della piega del gomito e le
   forme del viso non ci sono; fisico del giocatore, colori e acqua restano. Si mette solo per il disegno, come la lista. L’immagine cambia
   in meno di due puntini su mille (la luce del gomito).
+- **Ricalcoli delle ossa senza ripetizioni** (v3.00, `grafica/ossa-mondo.js`; Ale, 1/1: «riduci gli updateWorldMatrix ripetuti»; 2/1: «non è che
+  siccome adesso cambiano i triangoli o i puntini finisce che le braccia si piegano in modo innaturale o i corpi si compenetrano»). three rifà la
+  posizione di un nodo ogni volta che glielo si chiede, anche se non è cambiato niente: ogni passo delle pose rifaceva tutto il corpo o risaliva fino
+  alla scena. Ora ogni passo rifà solo il tratto che ha appena mosso (`aggiornaDa`), legge la rotazione dalla matrice già pronta (`quatMondo`), non
+  rifà il corpo se il passo prima lo ha lasciato a posto (giunture e mani dei giocatori di movimento; per il portiere resta, perché i suoi polsi si
+  muovono fra i due passi) e la scena si aggiorna una volta sola prima dei limiti, delle ombre e del conto del pubblico. Nessuna correzione è stata
+  tolta o saltata: le matrici di tutti i nodi sono le stesse cifra per cifra in ogni immagine, replay compresi. `?senza=scorciatoie` rimette i
+  ricalcoli di prima. Chi aggiunge un passo alle pose deve lasciare il corpo aggiornato all'uscita o dichiarare che non lo fa; la prova
+  `npm run ossa-ricalcoli` se ne accorge alla prima immagine diversa e tiene il conto sotto `RICALCOLI_OSSA.tetto`.
 - **Con la grafica Alta nessuno è lontano** (v2.99; Ale, 2/1: «telefoni o tablet più performanti devono avere la possibilità di giocare
   con una grafica migliore, soprattutto se lo schermo è più grande»). Scelta nelle Opzioni o raggiunta dall’Automatica quando il
   dispositivo tiene le 60 immagini, Alta lascia a tutti pelle attaccata alle ossa, luce del gomito ed espressioni. La misura della testa è
