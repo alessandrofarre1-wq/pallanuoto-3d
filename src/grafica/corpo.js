@@ -9,6 +9,7 @@ import FUMETTO from './modelli/pallanuotista.js';
 import riservaIndici from './modelli/riserva-indici.json';
 import campoIndici from './modelli/campo-indici.json';
 import lontanoIndici from './modelli/lontano-indici.json';
+import { aggiornaDa, quatMondo, SCORCIATOIE } from './ossa-mondo.js';
 import { sottAcqua } from './sottacqua.js';
 import { preparaViso } from './espressioni.js';
 import { caricaTrameVolto, uAtlanteBarba, uAtlanteSopracciglia } from './trame-volto.js';
@@ -354,9 +355,10 @@ const SU=new THREE.Vector3(0,1,0), _qy=new THREE.Quaternion(), _qg2=new THREE.Qu
 const ROT_MODELLO=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);
 // gira l'osso in modo che punti (verso il figlio) nella direzione data, in coordinate del mondo
 function punta(osso,figlio,dir,peso){
-  osso.getWorldPosition(_a); figlio.getWorldPosition(_b); _b.sub(_a).normalize();
+  // v3.00: si risale fino alla radice una volta sola (erano quattro): dopo, l'osso e quelli sopra si leggono come sono (ossa-mondo.js)
+  osso.getWorldPosition(_a); aggiornaDa(figlio,osso); _b.setFromMatrixPosition(figlio.matrixWorld).sub(_a).normalize();
   _qd.setFromUnitVectors(_b,dir);
-  osso.getWorldQuaternion(_q); osso.parent.getWorldQuaternion(_qp);
+  quatMondo(osso,_q); quatMondo(osso.parent,_qp);
   _q.premultiply(_qd).premultiply(_qp.invert());
   if(peso===undefined||peso>=0.999) osso.quaternion.copy(_q); else osso.quaternion.slerp(_q,peso);
 }
@@ -364,7 +366,7 @@ function punta(osso,figlio,dir,peso){
 // verso il basso quanto basta a tenerla sotto di "margine" metri. Succede solo al portiere che si allunga per parare (busto
 // inclinato e bicicletta con le ginocchia avanti); per gli altri le gambe sono già ben sotto e la direzione non cambia.
 function sottoIlPelo(osso,figlio,dir,margine){
-  osso.getWorldPosition(_a); figlio.getWorldPosition(_b);
+  osso.getWorldPosition(_a); aggiornaDa(figlio,osso); _b.setFromMatrixPosition(figlio.matrixWorld);
   const L=_a.distanceTo(_b), yMax=-margine-_a.y;
   if(dir.y*L<=yMax) return;
   const dy=Math.max(-1,Math.min(1,yMax/L)), h=Math.hypot(dir.x,dir.z);
@@ -390,7 +392,8 @@ const _asseLocale=new THREE.Vector3(),_rifLocale=new THREE.Vector3(),_asseMondo=
 const _cg=new THREE.Vector3(), _pn=new THREE.Vector3(), _pt=new THREE.Vector3(), _fd=new THREE.Vector3(), _hw=new THREE.Vector3();
 const POLSO_FLEX=0.22, ROT_MAX=2.1, ROT_VEL=30;      // v0.99: rad/s massimi della rotazione dell'avambraccio disegnato
 // orienta l'osso perché il suo asse (aLoc, nel suo sistema) vada su asseW e il riferimento rLoc vada verso rifW (nel mondo)
-export function allinea(osso,aLoc,rLoc,asseW,rifW){
+// fermo (v3.00): un osso sopra questo che chi chiama sa già aggiornato, con tutti quelli sopra di lui; senza, si risale fino alla radice
+export function allinea(osso,aLoc,rLoc,asseW,rifW,fermo){
   _asseMondo.copy(asseW).normalize();
   _R.copy(rifW).addScaledVector(_asseMondo,-rifW.dot(_asseMondo)); if(_R.lengthSq()<1e-8) return; _R.normalize();
   _X.crossVectors(_asseMondo,_R).normalize(); _mw.makeBasis(_asseMondo,_R,_X);
@@ -399,7 +402,8 @@ export function allinea(osso,aLoc,rLoc,asseW,rifW){
   _rifLocale.copy(rLoc).addScaledVector(_asseLocale,-rLoc.dot(_asseLocale));if(_rifLocale.lengthSq()<1e-8)return;_rifLocale.normalize();
   _ml.makeBasis(_asseLocale,_rifLocale,_X.crossVectors(_asseLocale,_rifLocale).normalize()); _ml.transpose();
   _qa.setFromRotationMatrix(_mw.multiply(_ml)).normalize();
-  osso.parent.getWorldQuaternion(_qp); osso.quaternion.copy(_qa).premultiply(_qp.invert()).normalize();
+  if(fermo===undefined||!SCORCIATOIE) osso.parent.getWorldQuaternion(_qp); else { aggiornaDa(osso.parent,fermo); quatMondo(osso.parent,_qp); }
+  osso.quaternion.copy(_qa).premultiply(_qp.invert()).normalize();
 }
 // Il primo figlio della mano è la presa: non indica le dita. L'asse anatomico continua l'avambraccio.
 function preparaBraccio(C,brac,avam,mano){
@@ -451,7 +455,9 @@ function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_F
   const su=_braccioSu.copy(_gomitoVero).sub(_spallaVera).normalize(),giu=_braccioGiu.copy(_manoVera).sub(_gomitoVero).normalize();
   // cardine del gomito: perpendicolare a braccio e avambraccio; a braccio quasi teso si tiene l'ultimo valido
   _cg.crossVectors(su,giu); if(_cg.lengthSq()>4e-3) B.cardine.copy(_cg.normalize()); else _cg.copy(B.cardine);
-  allinea(brac,B.brac.a,B.brac.r,su,_cg);
+  // v3.00: la spalla l'ha appena aggiornata la prima riga, e da lì nessun osso è stato mosso: ogni pezzo del braccio rifà solo l'osso sopra di lui
+  const sopra=brac.parent;
+  allinea(brac,B.brac.a,B.brac.r,su,_cg,sopra);
   // palmo «neutro» (senza rotazione dell'avambraccio) e palmo voluto: l'angolo tra i due, attorno all'avambraccio
   _fd.crossVectors(giu,_cg).normalize();
   _pn.copy(giu).multiplyScalar(B.neutro.x).addScaledVector(_cg,B.neutro.y).addScaledVector(_fd,B.neutro.z).normalize();
@@ -474,12 +480,12 @@ function braccio(C,brac,avam,mano,S,E,H,palmoLoc,lato,dirMondo,flessione=POLSO_F
     if(prec!==undefined&&dt>0){ const m=velocita*dt; ang=Math.max(prec-m,Math.min(prec+m,ang)); } }
   if(angoloFisso!==undefined)ang=angoloFisso;
   B.angolo=ang;
-  _hw.copy(_cg).applyAxisAngle(giu,ang*0.5); allinea(avam,B.avam.a,B.avam.r,giu,_hw);
+  _hw.copy(_cg).applyAxisAngle(giu,ang*0.5); allinea(avam,B.avam.a,B.avam.r,giu,_hw,sopra);
   // mano: palmo ruotato dell'angolo intero (l'altra metà la fa il polso); dita appena piegate verso il palmo (mano a coppa)
   _pn.applyAxisAngle(giu,ang);
   const flex=Number.isFinite(flessione)?Math.max(-1.2,Math.min(1.2,flessione)):POLSO_FLEX;
   _fd.copy(giu).multiplyScalar(Math.cos(flex)).addScaledVector(_pn,Math.sin(flex)).normalize();
-  allinea(mano,B.mano.a,B.mano.r,_fd,_pn);
+  allinea(mano,B.mano.a,B.mano.r,_fd,_pn,sopra);
 }
 // Il bersaglio è la superficie del palmo, non la punta del polso. Il conto
 // usa le lunghezze e il punto di presa della maglia che indossa questo atleta.
@@ -601,7 +607,7 @@ export function muoviCorpo(R,J,T,dt,dtBraccia=dt,dopo=false){      // dtBraccia:
   if((Math.abs(recuperoTorace)>0.002||crunch>0||giroBacino!==0) && C.schiena.length){
     const passo=recuperoTorace/C.schiena.length; _qy.setFromAxisAngle(SU,passo);
     _qd.setFromAxisAngle(_de,-crunch/C.schiena.length);
-    for(const o of C.schiena){ o.getWorldQuaternion(_q); o.parent.getWorldQuaternion(_qp); o.quaternion.copy(_q.premultiply(_qy).premultiply(_qd).premultiply(_qp.invert())); }
+    for(const o of C.schiena){ o.getWorldQuaternion(_q); quatMondo(o.parent,_qp); o.quaternion.copy(_q.premultiply(_qy).premultiply(_qd).premultiply(_qp.invert())); }
   }
   // le gambe seguono con un ritardo ancora maggiore
   const giroGambe=tiro?.gambe||0,ritardoGambe=pg.gambe-torsione+giroGambe;
