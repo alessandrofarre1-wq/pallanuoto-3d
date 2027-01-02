@@ -1,0 +1,179 @@
+.sta {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: clamp(12px, 2vh, 20px);
+}
+.sta-testata, .sta-viste, .sta-barra, .sta-pagine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sta-testata {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sta-viste {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+#menu .sta :is(button, select) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: #e5efee;
+  border: 1px solid #44616c;
+  border-radius: 6px;
+  background: #102a36;
+  min-height: 44px;
+}
+#menu .sta .sta-controllo {
+  padding: 6px clamp(8px, 1.4vw, 14px);
+  font-size: .875rem;
+  font-weight: 650;
+}
+#menu .sta .sta-controllo[aria-pressed="true"] {
+  color: #a4f3e6;
+  background: #1c424b;
+  border-color: #81bdba;
+}
+#menu .sta .sta-passo {
+  width: 44px;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+#menu .sta .sta-settimana {
+  padding: 6px 9px;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.sta-partite {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 258px), 1fr));
+  gap: 10px;
+}
+.sta-gara {
+  display: grid;
+  align-content: center;
+  min-height: 146px;
+  padding: 16px;
+  border: 1px solid #365965;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #173945, #102b38);
+}
+.sta-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sta-fase, .sta-vuoto, .sta-risultato {
+  margin: 0;
+  line-height: 1.25;
+}
+.sta-fase, .sta-vuoto {
+  color: #b7d1d1;
+  font-size: .85rem;
+}
+.sta-risultato {
+  flex-shrink: 0;
+  color: #a1e7d8;
+  font-weight: 750;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+.sta-sfida {
+  display: grid;
+  margin: 9px 0 0;
+  gap: 6px;
+  font-size: clamp(1.05rem, 3.2vw, 1.5rem);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.sta-squadra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sta-squadra > span {
+  overflow-wrap: anywhere;
+}
+.sta .simbolo-squadra, .sta-archivio .simbolo-squadra {
+  display: block;
+  overflow: hidden;
+  border-radius: 3px;
+  flex: none;
+  aspect-ratio: 3 / 2;
+}
+.sta-sfida .simbolo-squadra {
+  width: 42px;
+  height: 28px;
+}
+.sta-tabella {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: collapse;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.sta-tabella caption {
+  text-align: left;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+.sta-tabella th, .sta-tabella td {
+  padding: 6px clamp(3px, 1vw, 9px);
+  font-size: .9rem;
+  text-align: right;
+  border-bottom: 1px solid #304a53;
+}
+.sta-tabella :is(th,td):nth-child(2) { text-align: left; }
+.sta-tabella tbody th { font-weight: 580; }
+.sta-tabella thead th { color: #b6cccf; font-weight: 550; }
+.sta-tabella .sta-propria { color: #c9fbef; background: #1c424b; }
+.sta-tabella .sta-propria th { font-weight: 750; }
+.sta-tabella .simbolo-squadra { width: 30px; height: 20px; }
+.sta-pagine {
+  justify-content: flex-end;
+  margin-top: 8px;
+  color: #bdd4d6;
+  font-size: .875rem;
+}
+.sta-obiettivi { margin: 0; padding: 0; list-style: none; }
+.sta-obiettivi li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid #34515b;
+}
+.sta-obiettivi strong { color: #a8dfd3; font-size: .875rem; text-align: right; }
+@media (max-width: 580px) {
+  .sta-testata { display: grid; justify-content: stretch; }
+  .sta-viste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sta-barra { justify-content: space-between; }
+  .sta .sta-settimana { flex: 1; text-align: center; }
+}
+@media (max-height: 465px) and (orientation: landscape) {
+  .sta { gap: 9px; }
+  .sta-gara { min-height: 126px; padding: 10px 14px; }
+  .sta-tabella th, .sta-tabella td { padding-block: 4px; }
+  .sta-pagine { margin-top: 4px; }
+}
+
+.sta .simbolo-squadra .band,.sta-archivio .band {display:block;width:100%;height:100%}
+.sta-sr {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sta-voto {margin:6px 0 0;color:#bed3d9;font-size:.85rem}
+.sta-archivio-apri {justify-self:start}
+.sta-archivio h3 {margin:16px 0 8px;font-size:1.04rem}
+.sta-archivio h3:first-child {margin-top:0}
+.sta-archivio ul {list-style:none;padding:0;margin:0}
+.sta-archivio li {display:grid;grid-template-columns:32px minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #365965}
+.sta-archivio strong {text-align:right;font-size:.9rem}
+@media (max-width:480px) {
+  .sta-tabella :is(th,td) {padding-inline:3px;font-size:.8rem}
+  .sta-tabella .sta-squadra {gap:4px}
+  .sta-tabella .simbolo-squadra {width:24px;height:16px}
+}

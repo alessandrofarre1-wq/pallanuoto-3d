@@ -1,0 +1,84 @@
+.mc-mercato { color:inherit; display:grid; gap:clamp(18px,3vw,30px); align-content:start; }
+.mc-contratto { min-width:0; }
+.mc-club { display:flex; align-items:center; gap:clamp(14px,3vw,24px); }
+.mc-club h2 { margin:0; font-size:clamp(1.7rem,5vw,2.7rem); line-height:1.04; letter-spacing:-.045em; }
+.mc-etichetta { margin:0 0 5px; font-size:.86rem; font-weight:600; color:#b5cbd0; }
+.mc-simbolo { display:inline-grid; place-items:center; flex:none; width:36px; aspect-ratio:3/2; }
+.mc-mercato .simbolo-squadra,.mc-confronto .simbolo-squadra { display:block; flex:none; width:36px; aspect-ratio:3/2; }
+.mc-mercato .simbolo-squadra .band,.mc-confronto .mc-simbolo .simbolo-squadra,.mc-confronto .simbolo-squadra .band { display:block; width:100%; height:100%; }
+.mc-club > .simbolo-squadra { width:clamp(60px,10vw,90px); }
+.mc-cifre { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; padding:clamp(13px,2.25vh,22px) 0; margin:clamp(16px,3.8vh,26px) 0; border-block:1px solid #395763; }
+.mc-cifre div { display:grid; grid-template-rows:1fr auto; min-width:0; }
+.mc-cifre div + div { border-inline-start:1px solid #385764; padding-inline-start:clamp(7px,2vw,20px); }
+.mc-cifre dt { margin:0 0 5px; font-size:clamp(.75rem,2vw,.875rem); color:#b5cbd0; }
+.mc-cifre dd { margin:0; font-size:clamp(1rem,3.5vw,1.58rem); font-weight:750; line-height:1.2; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+.mc-secondario,.mc-apri { width:fit-content; }
+.mc-testa-offerte { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.mc-testa-offerte h3 { margin:0; display:flex; gap:8px; align-items:center; font-size:clamp(1rem,2.6vw,1.23rem); }
+.mc-conto { font-size:.8rem; color:#8de4d5; background:#203e49; padding:2px 6px; border-radius:4px; font-variant-numeric:tabular-nums; }
+.mc-apri { font-size:.86rem; padding-inline:12px; }
+.mc-lista { list-style:none; margin:8px 0 0; padding:0; }
+.mc-lista li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #34525d; }
+.mc-lista li:last-child { border-bottom:0; }
+.mc-lista b { font-size:.81rem; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.mc-offerta-club b,.mc-offerta-club small { display:block; }
+.mc-offerta-club b { font-size:.94rem; line-height:1.25; }
+.mc-offerta-club small { font-size:.77rem; color:#b5cbd0; }
+.mc-scelte { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.mc-scelte label { display:grid; gap:4px; min-width:0; }
+.mc-scelte label > span { font-size:.82rem; color:#b5cbd0; }
+.mc-scelte select { min-width:0; width:100%; min-height:44px; border:1px solid #597985; border-radius:7px; background:#193541; color:inherit; font:inherit; padding:4px 6px; }
+.mc-confronto table,.mc-valori { width:100%; border-collapse:collapse; font-size:clamp(.84rem,2.7vw,1rem); }
+.mc-confronto table { table-layout:fixed; margin-top:10px; }
+.mc-confronto :is(th,td),.mc-valori :is(th,td) { text-align:left; overflow-wrap:anywhere; padding:9px 5px; line-height:1.25; border-bottom:1px solid #385661; font-variant-numeric:tabular-nums; }
+.mc-confronto td,.mc-confronto thead th { font-weight:650; }
+.mc-confronto :is(thead th:first-child,tbody th),.mc-valori thead th { color:#b5cbd0; font-weight:550; }
+.mc-confronto thead th { vertical-align:top; }
+.mc-confronto thead th:first-child { width:35%; }
+.mc-confronto thead th:first-child::before,
+.mc-confronto thead .mc-simbolo { display:block; width:30px; height:20px; margin-bottom:5px; }
+.mc-confronto thead th:first-child::before { content:""; }
+.mc-varianti { display:grid; grid-template-columns:minmax(0,1fr); }
+.mc-varianti > span { grid-area:1 / 1; align-self:start; }
+.mc-varianti > [aria-hidden=true] { visibility:hidden; }
+.mc-valori th:first-child,.mc-valori td:first-child { width:16%; }
+.mc-valori td:last-child,.mc-valori thead th:last-child { text-align:right; }
+.mc-valori tbody th > * { display:block; }
+.mc-valori tbody th > span { font-size:.8rem; color:#b5cbd0; font-weight:500; margin-top:2px; }
+.mc-valori .mc-proprio { color:#8de4d5; background:#1b3d49; }
+@media (orientation:portrait) and (max-height:700px) {
+  .mc-confronto table { margin-top:6px; }
+  .mc-confronto :is(th,td) { padding-block:4px; }
+}
+@media (min-width:720px) {
+  .mc-mercato:has(.mc-offerte) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+  .mc-mercato:has(.mc-offerte) .mc-cifre { grid-template-columns:1fr; gap:7px; }
+  .mc-mercato:has(.mc-offerte) .mc-cifre div { grid-template-columns:1fr auto; align-items:baseline; }
+  .mc-mercato:has(.mc-offerte) .mc-cifre dt { margin:0; }
+  .mc-mercato:has(.mc-offerte) .mc-cifre dd { font-size:1.07rem; }
+  .mc-mercato:has(.mc-offerte) .mc-cifre div + div { border:0; padding:0; }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .mc-club > .simbolo-squadra { width:53px; }
+  .mc-club h2 { font-size:1.45rem; }
+  .mc-etichetta { font-size:.78rem; margin-bottom:3px; }
+  .mc-cifre { padding:9px 0; margin:10px 0; }
+  .mc-testa-offerte,.mc-scelte { gap:5px; }
+  .mc-lista li { padding:4px 0; }
+  .mc-confronto :is(th,td),.mc-valori :is(th,td) { padding:5px; }
+}
+
+#menu .mc-secondario,#menu .mc-firma,.mc-secondario,.mc-firma {min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #587482;border-radius:7px;background:#193746;color:#eef8f7;font-size:.92rem;font-weight:650}
+#menu .mc-firma,.mc-firma {margin:8px 0 0;background:#8de4d5;border-color:#8de4d5;color:#092c31}
+.mc-secondario + .mc-secondario {margin:4px 0 0 6px}
+.mc-selezioni li {display:block;padding:0;border-bottom:1px solid #34525d}
+#menu .mc-opzione,.mc-opzione {display:grid;grid-template-columns:32px minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:44px;padding:7px;text-align:left;color:inherit;border:1px solid transparent;border-radius:5px}
+#menu .mc-opzione[aria-pressed=true],.mc-opzione[aria-pressed=true] {border-color:#79cbba;background:#1a4149}
+.mc-opzione .simbolo-squadra {width:32px}
+.mc-opzione b {white-space:normal}
+.mc-opzione .mc-condizioni {font-size:.83rem;color:#c9dcdf}
+.mc-condizioni small,.mc-lista li > span > small,.mc-lista li > span > strong {display:block}
+.mc-dettagli {margin:14px 0}
+.mc-dettagli summary {min-height:44px;align-content:center;cursor:pointer}
+.mc-fattori {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:6px 0}
+.mc-fattori dd {margin:0;text-align:right;font-weight:650}

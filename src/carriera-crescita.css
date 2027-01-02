@@ -1,0 +1,60 @@
+.cr-card {
+  display:grid; flex:1 0 auto; width:100%; min-width:0;
+  grid-template-columns:minmax(155px,.75fr) minmax(0,1.3fr);
+  grid-template-areas:"saldo abilita" "azioni abilita";
+  grid-template-rows:minmax(0,1fr) auto;
+  align-content:center; align-items:center;
+  gap:20px clamp(22px,5vw,65px);
+}
+.cr-riepilogo{grid-area:saldo;align-self:end;min-width:0}
+.cr-saldo{margin:0;display:grid;align-content:center;gap:3px}
+.cr-saldo-numero{color:var(--m-ciano, #8de4d5);font-size:clamp(58px,7vw,80px);font-weight:780;line-height:.96;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.cr-saldo-etichetta{font-size:clamp(17px,2.1vw,22px);font-weight:650;letter-spacing:-.02em}
+.cr-livello{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px;max-width:210px;margin-top:clamp(14px,3vh,28px)}
+.cr-livello strong{font-size:.87rem;font-weight:650}
+.cr-livello span{color:var(--m-tenue, #b5cbd0);font-size:.75rem;font-variant-numeric:tabular-nums}
+.cr-esperienza{grid-column:1/-1;width:100%;height:4px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:#36535e;color:var(--m-ciano, #8de4d5)}
+.cr-esperienza::-webkit-progress-bar{background:#36535e}
+.cr-esperienza::-webkit-progress-value{background:var(--m-ciano, #8de4d5)}
+.cr-esperienza::-moz-progress-bar{background:var(--m-ciano, #8de4d5)}
+.cr-abilita{grid-area:abilita;min-width:0;width:100%}
+.cr-gruppi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #40606c}
+#menu .cr-gruppo{background:none;border:0;border-bottom:3px solid transparent;color:var(--m-tenue, #b5cbd0);min-width:0;min-height:44px;font-size:.9rem;font-weight:650}
+#menu .cr-gruppo[aria-pressed=true]{color:var(--m-ciano, #8de4d5);border-bottom-color:var(--m-ciano, #8de4d5)}
+.cr-lista{list-style:none;padding:0;margin:6px 0 0}
+.cr-riga{display:flex;align-items:center;gap:4px;min-height:60px;border-bottom:1px solid #35515e}
+.cr-riga:last-child{border:0}
+.cr-caratteristica{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 8px;min-width:0;margin-right:9px}
+.cr-nome{font-size:.98rem;font-weight:620}.cr-prima{color:var(--m-tenue, #b5cbd0);font-size:.76rem}
+.cr-valore{font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}.cr-dopo{font-size:1.13rem}.cr-migliorata .cr-dopo{color:var(--m-ciano, #8de4d5)}
+.cr-barra{grid-column:1/-1;display:block;height:3px;background:linear-gradient(to right,#73a9ad var(--valore),#324f59 var(--valore));border-radius:3px}
+.cr-migliorata .cr-barra{background:linear-gradient(to right,var(--m-ciano, #8de4d5) var(--valore),#324f59 var(--valore))}
+#menu .cr-step{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid #52727e;border-radius:6px;background:#1a3b48;color:var(--m-ciano, #8de4d5);font-size:1.35rem;line-height:1;font-weight:650}
+#menu .cr-step:disabled{background:transparent;border-color:#41606a;color:#9eb4bb;opacity:.5}
+.cr-azioni{grid-area:azioni;display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.cr-variazioni{flex:0 0 100%;margin:0;color:var(--m-ciano, #8de4d5);font-size:.84rem;font-weight:650;line-height:1.35}
+#menu .cr-conferma{min-height:44px;color:#0b2833;background:var(--m-ciano,#8de4d5);border-radius:7px;padding:8px 18px;font-weight:750}
+#menu .cr-conferma:disabled{opacity:.55;cursor:default}
+#menu .cr-link{min-height:44px;color:#c0d8dd;background:none;border:0;padding:4px 8px;font-size:.88rem}
+@media(min-height:501px) and (min-width:641px){
+  .cr-riepilogo{align-self:center}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .cr-card{row-gap:8px;align-content:center}
+ .cr-saldo-numero{font-size:48px}.cr-saldo-etichetta{font-size:16px}
+ .cr-livello{margin-top:8px}.cr-azioni{margin:0 0 4px}
+ .cr-lista{margin-top:2px}.cr-riga{min-height:49px}#menu .cr-gruppo{min-height:44px}
+}
+@media(max-width:640px) and (orientation:portrait){
+ .cr-card{grid-template-columns:minmax(0,1fr);grid-template-areas:"saldo" "abilita" "azioni";grid-template-rows:auto minmax(min-content,1fr) auto;align-items:start;gap:18px}
+ .cr-riepilogo{display:grid;grid-template-columns:1fr minmax(108px,.82fr);align-items:end;gap:16px}
+ .cr-saldo-numero{font-size:55px}.cr-saldo-etichetta{font-size:15px}
+ .cr-livello{width:100%;margin:0 0 4px}
+ .cr-riga{min-height:62px}.cr-azioni{align-self:end}
+}
+@media(max-width:355px) and (orientation:portrait){
+ .cr-card{gap:10px}.cr-riepilogo{gap:10px}.cr-riga{gap:2px}
+ .cr-caratteristica{margin-right:3px;column-gap:4px}
+}
+.cr-notifica{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cr-card [hidden]{display:none!important}

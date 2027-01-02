@@ -27,7 +27,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
 - Mondiali (24 disponibili, 16 estratte per fasce, la scelta di Ale sempre dentro) ed Europei (16), campagna salvata tra le gare,
   bacheca e premiazione.
 - Dalla v2.37, in Carriera si sceglie l’età iniziale (16–45 anni), insieme a club, nazionale, ruolo, mano forte e calottina.
-  Nel centro Carriera si può riaprire l’editor, provare le modifiche sul modello e salvarle. Lo stesso profilo veste club e nazionale.
+  L’editor si apre alla creazione. Il profilo così configurato veste club e nazionale. Dal pulsante con il nome dell’atleta si consulta il profilo e si può iniziare una nuova carriera dopo conferma.
   Altezza, peso e definizione sono parametri distinti. La tinta delle sopracciglia è indipendente dai capelli.
   Il numero scelto dall’utente ha precedenza fra i convocati. La stagione determina l’età corrente e il mercato determina il club.
 - Carriera del giocatore (v1.44, Ale 20/12: «Cominciamo a mettere su una versione base e poi ci costruiamo sopra»; scelte: da
@@ -41,7 +41,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   senza azioni. Esperienza: 25 per punto di voto sopra il 5, 8 a gol (2 a parata), 10 alla vittoria, 40 per obiettivo; ogni 100
   un livello e +2 a una statistica chiave a turno (massimo 99). Obiettivi: 5 gol (4 alla boa, 30 parate in porta), voto medio 6,5,
   primi tre posti. Una carriera alla volta, salvata nel dispositivo (`pallanuoto-carriera`); nuova stagione con un anno in più.
-  Dalla v1.48 la stagione della v1.44 è sostituita dalla carriera nel club (voce seguente); voto e crescita restano. Dalla v1.67 il voto è quello delle pagelle (`voto.js`, sotto).
+  Dalla v1.48 la stagione della v1.44 è sostituita dalla carriera nel club (voce seguente); il voto segue le pagelle dalla v1.67 e dalla v3.01 i punti di crescita si assegnano in Carriera. Per la scala dei voti vedi `voto.js` più avanti.
 - Carriera nel club (v1.48, Ale: «chi fa la carriera sceglie un club e fa il campionato, la champions league e il mondiale o gli
   europei o le olimpiadi (queste ultime 3 dipende dall'anno)»; stato `versione: 2`). Alla creazione si sceglie anche il club, uno dei
   14 di Serie A1 (`CLUB_CARRIERA`). La stagione `anno` va da settembre 2026 (2026-27) all’estate dopo e apre i suoi tornei di `tornei.js` con
@@ -56,6 +56,7 @@ regola cambia: aggiornare qui e la sintesi in `CLAUDE.md`, e scrivere la vecchia
   calendario fra le competizioni aperte. Si gioca da titolare nel club (A1, Champions) o nella nazionale, nella piscina della
   competizione e con i rigori sul pareggio (`game.torneoMatch`). In alternativa si simula: niente voto né esperienza. Esperienza: 25 per punto di voto
   sopra il 5, 8 a gol (2 a parata), 10 alla vittoria (anche ai rigori), 150 per obiettivo e 200 per trofeo; ogni 500 un livello.
+  Dalla v3.01 ogni nuovo livello dà 2 punti da assegnare nella scheda Crescita. Si possono dividere tra le caratteristiche disponibili per il ruolo, fino a 99. La conferma salva insieme punti spesi e nuovi valori. I punti residui passano alla stagione seguente. I salvataggi precedenti conservano i miglioramenti già applicati.
   Obiettivi: 12 gol (10 alla boa, 90 parate in porta), voto medio 6,5, prime 4 della A1 a stagione conclusa. Fine stagione: esito di
   ogni competizione, trofei e medaglie in bacheca (scudetto, Champions League, oro/argento/bronzo con la nazionale), stagione nello
   storico, scelta del club per l’anno dopo. Le carriere della v1.44 continuano nel club scelto (`convertiCarriera`: livello,

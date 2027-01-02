@@ -7,7 +7,7 @@ import { OPZIONI_ATLETA } from '../src/atleta-carriera.js';
 import assert from 'node:assert/strict';
 import { avviaMotoreNode } from './motore-node.mjs';
 avviaMotoreNode();
-const { CARRIERA, CLUB_CARRIERA, bozzaAtleta, schedaAnteprimaAtleta, aggiornaAtleta, creaCarriera, convertiCarriera, prossimaPartita, registraGara, simulaGara, gareStagione, classificaA1, valutazione,
+const { CARRIERA, puntiDisponibili, assegnaPunti, completaCarriera, CLUB_CARRIERA, bozzaAtleta, schedaAnteprimaAtleta, aggiornaAtleta, creaCarriera, convertiCarriera, prossimaPartita, registraGara, simulaGara, gareStagione, classificaA1, valutazione,
   schedaAtleta, progressoObiettivo, nuovaStagione, totaliStagione, impegniStagione, settimana, esitiCompetizioni, stagioneTesto }=await import('../src/carriera.js');
 const { votoPartita }=await import('../src/voto.js');
 const { COMPETIZIONI, classificaGirone, creaTorneo, prossimaPartita:prossimaTorneo, simulaProssima }=await import('../src/tornei.js');
@@ -170,7 +170,36 @@ assert.equal(fine.bonus,3*CARRIERA.esperienza.obiettivo+3*CARRIERA.esperienza.tr
 const T=totaliStagione(c); assert.equal(T.partite,53); assert.equal(T.gol,106); assert.equal(T.voto,7); assert.equal(T.simulate,0);
 assert.equal(c.bacheca.length,3); assert.equal(c.storico.length,1); assert.equal(c.storico[0].club,'BRE');
 assert.equal(c.qualificateChampions[0],'BRE','i campioni d’Italia in Champions');
-assert.ok(valutazione(c)>v0,`la valutazione sale (${v0} → ${valutazione(c)})`);
+assert.equal(valutazione(c),v0,'i livelli conquistati lasciano le caratteristiche in attesa della scelta');
+const guadagnati = (c.atleta.livello - 1) * CARRIERA.crescita;
+assert.ok(guadagnati >= 4);
+assert.equal(puntiDisponibili(c),guadagnati);
+assert.equal(resoconti.reduce((n,r)=>n+r.puntiGuadagnati,0),guadagnati,'punti delle partite e dei bonus di fine stagione');
+assert.ok(resoconti.at(-1).puntiGuadagnati >= 4,'più livelli nello stesso resoconto estivo');
+const iniziali = {...c.atleta.s};
+for(const tentativo of [{}, {pas:0}, {pas:0.5}, {pas:1,vis:-1}, {vel:1,rif:1}, {pot:guadagnati+1}, {pas:Infinity}]) {
+  assert.equal(assegnaPunti(c,tentativo),false);
+  assert.deepEqual(c.atleta.s,iniziali);
+  assert.equal(puntiDisponibili(c),guadagnati);
+}
+assert.ok(assegnaPunti(c,{pot:2}),'due punti sulla stessa caratteristica');
+assert.equal(c.atleta.s.pot,iniziali.pot+2);
+assert.ok(assegnaPunti(c,{pre:1,vis:1}),'due scelte diverse');
+assert.equal(schedaAtleta(c).s.pre,iniziali.pre+1,'la scheda gara usa lo sviluppo confermato');
+assert.equal(schedaAtleta(c).s.vis,iniziali.vis+1);
+assert.ok(valutazione(c)>v0,`la valutazione sale dopo la conferma (${v0} → ${valutazione(c)})`);
+assert.equal(puntiDisponibili(completaCarriera(JSON.parse(JSON.stringify(c)))),guadagnati-4);
+const alTetto = structuredClone(c);
+alTetto.atleta.s.pot = 98;
+assert.equal(assegnaPunti(alTetto,{pre:1,pot:2}),false);
+assert.equal(alTetto.atleta.s.pre,c.atleta.s.pre,'nessuna spesa parziale sopra il tetto');
+assert.ok(assegnaPunti(alTetto,{pot:1}));
+assert.equal(alTetto.atleta.s.pot,99);
+assert.equal(assegnaPunti(alTetto,{pot:1}),false);
+const primaDeiPunti = structuredClone(c);
+delete primaDeiPunti.atleta.puntiCrescita;
+assert.equal(puntiDisponibili(completaCarriera(primaDeiPunti)),0,'vecchi livelli già investiti');
+assert.deepEqual(primaDeiPunti.atleta.s,c.atleta.s);
 assert.throws(()=>registraGara(c,{ tipo:'a1', id:prima.partita.id },{ golCasa:1, golOspite:0 }),/non disponibile/);
 
 // ---------- 2027-28: cambio di club, Champions ridisegnata, Europei e Olimpiadi ----------
@@ -180,6 +209,7 @@ const incontriConclusi = gareStagione(c).map(({tipo,partita:p}) => ({
   ...(p.rigoriCasa != null ? { rigoriCasa:p.rigoriCasa, rigoriOspite:p.rigoriOspite } : {})
 }));
 nuovaStagione(c,{ club:seconda });
+assert.equal(puntiDisponibili(c),guadagnati-4,'il saldo non speso resta anche cambiando club e stagione');
 assert.deepEqual(c.storico[0].incontri, incontriConclusi);
 const ritornoBrescia = c.competizioni.a1.partite.find(p => [p.casa,p.ospite].includes('BRE') && [p.casa,p.ospite].includes(seconda));
 const { creaScalettaPregara } = await import('../src/telecronaca/pregara.js');
@@ -226,10 +256,19 @@ const vecchia={ versione:1, seed:9, nazionale:'HUN', stagione:2, statoStagione:'
   atleta:{ id:'carriera-9', nome:'Gigi', cognome:'Porta', ruolo:0, mano:'D', num:1, eta:19, s:{ ...schedaAtleta(c).s }, xp:30, livello:4 },
   storico:[{ stagione:1, eta:18, nazionale:'HUN', posto:2, partite:5, gol:0, parate:40, voto:6.5, raggiunti:2, obiettivi:3, valutazione:58 }] };
 const conv=convertiCarriera(vecchia,'PRO');
+assert.equal(puntiDisponibili(conv),0,'nessun nuovo punto alla conversione v1');
+conv.atleta.xp = CARRIERA.livello - 1;
+const garaPortiere = prossimaPartita(conv);
+const esitoPortiere = registraGara(conv, {tipo:garaPortiere.tipo, id:garaPortiere.partita.id}, {golCasa:9, golOspite:6, prestazione:{minuti:22, parate:7, subiti:3}});
+assert.equal(esitoPortiere.puntiGuadagnati,2);
+assert.equal(assegnaPunti(conv,{pre:1}),false,'il portiere ha le proprie caratteristiche');
+assert.ok(assegnaPunti(conv,{rif:1,usc:1}));
+assert.equal(puntiDisponibili(conv),0);
+assert.equal(assegnaPunti(conv,{rif:1}),false);
 assert.equal(conv.atleta.eta,20,'dopo una stagione v1 conclusa la conversione apre un anno nuovo');
 assert.equal(convertiCarriera({...vecchia,statoStagione:'in_corso'},'PRO').atleta.eta,19);
 assert.equal(conv.versione,2); assert.equal(conv.club,'PRO'); assert.equal(conv.stagione,3,'la numerazione delle stagioni continua');
-assert.equal(conv.atleta.livello,4); assert.equal(conv.storico[0].soloNazionale,true); assert.equal(conv.obiettivi[0].id,'parate','portiere: obiettivo di parate');
+assert.equal(conv.atleta.livello,vecchia.atleta.livello+1); assert.equal(conv.storico[0].soloNazionale,true); assert.equal(conv.obiettivi[0].id,'parate','portiere: obiettivo di parate');
 assert.ok(prossimaPartita(conv),'si riparte con la A1');
 
 console.log(`PASS carriera: ${RUOLI[4]} ${v0} → ${valutazione(c)}, 2026-27 con ${per.a1} gare di A1, ${per.champions} di Champions e ${per.mondiali} ai Mondiali (tre titoli), 2027-28 con ${seconda}, Europei e Olimpiadi simulati, conversione v1.44`);

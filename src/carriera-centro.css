@@ -1,0 +1,126 @@
+/* Le quattro schede condividono la stessa cella. Nei pannelli lunghi scorre solo il contenuto. */
+#menu #vCarriera:has(.car-schede) {
+  --acqua: #8de4d5;
+  --tenue: #b5cbd0;
+  --testo: #f0f7f5;
+  --bordo: #416570;
+  overflow: hidden;
+  color: var(--testo);
+}
+#menu #vCarriera:has(.car-schede) > .m-testa {
+  width: 100%;
+  max-width: 864px;
+  min-height: 48px;
+  margin: 0 auto clamp(6px, 1.5vh, 14px);
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 8px;
+  border-bottom: 1px solid #44616b88;
+}
+#menu #vCarriera:has(.car-schede) > .m-testa h2 {text-align: left}
+#menu #carrieraProfilo {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 44px; min-width: 0; max-width: min(45vw, 260px);
+  padding: 4px; color: #e5efee; background: transparent;
+  border: 0; font-size: .94rem; font-weight: 680;
+}
+#carrieraProfilo > span {overflow: hidden; white-space: nowrap; text-overflow: ellipsis}
+.car-numero {
+  display: grid; place-items: center; flex: none; min-width: 25px; height: 22px;
+  padding-inline: 5px; border-radius: 60% 65% 30% 25%; background: #a6e2de; color: #0c2935; font-size: .8rem;
+}
+#menu #carrieraContenuto:has(.car-schede) {
+  flex: 1 1 0; min-height: 0; max-height: 610px; width: 100%; max-width: 864px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(8px, 1.5vh, 14px);
+}
+.car-schede {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 3px; gap: 3px; border: 1px solid var(--bordo); border-radius: 9px; background: #0a1c27;
+}
+#menu .car-schede button {
+  min-height: 44px; padding: 3px; border: 0; border-radius: 5px;
+  background: transparent; color: #c7d7db; font-size: clamp(14px, 1.8vw, 17px); font-weight: 680;
+}
+#menu .car-schede [aria-selected=true] {background: #244752; color: #fff; box-shadow: inset 0 -3px var(--acqua)}
+.car-pannello {
+  grid-area: 2 / 1; height: 100%; width: 100%; min-width: 0; min-height: 0;
+  box-sizing: border-box; padding: clamp(16px, 2.4vw, 26px); overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--bordo); border-radius: 12px; background: #102a37;
+}
+#car-pannello-oggi {padding: 0}
+#car-pannello-crescita {display: flex; flex-direction: column}
+#menu #vCarriera [hidden] {display: none !important}
+#vCarriera :is(button,select,summary):focus-visible, #vCarriera.car-usa-pad :focus {outline: 3px solid #ffdb75; outline-offset: -3px}
+#vCarriera.car-usa-pad select[data-pad-edit] {box-shadow: inset 0 0 0 5px #1c6b72}
+.car-sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+.car-partita {
+  position: relative; isolation: isolate; display: grid; align-items: center;
+  min-height: 100%; overflow: hidden; background: #092330;
+}
+.car-panchina {
+  position: absolute; z-index: -2; top: 0; right: 0; height: 100%; width: auto; max-width: 100%;
+  object-fit: contain; object-position: right center; mask-image: linear-gradient(90deg, transparent, #000 26%);
+}
+.car-partita::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg,#082330 0%,#082330f5 20%,#082330dc 33%,#082330a8 42%,#08233025 64%,transparent 77%);
+}
+.car-partita-testi {
+  width: min(56%, 470px); padding: clamp(18px, 3.8vw, 44px);
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+}
+.car-fase {margin: 0 0 12px; color: #abeee2; font-size: .85rem; font-weight: 740; line-height: 1.3}
+.car-partita-testi h3 {margin: 0; color: #fff; font-size: clamp(26px, 4vw, 48px); line-height: 1.07; letter-spacing: -.045em; overflow-wrap: anywhere}
+.car-duello {display: grid; gap: 5px}
+.car-duello > span {display: flex; align-items: center; gap: 10px}
+.car-duello i {flex: none; width: 13px; aspect-ratio: 1; border: 1px solid #ffffff85; border-radius: 50%}
+.car-casa {background: #fff}
+.car-ospite {background: #2265b6}
+.car-azioni, .car-dettagli {display: flex; align-items: center; flex-wrap: wrap; gap: 6px}
+.car-azioni {margin-top: clamp(12px, 2.4vh, 23px)}
+#menu :is(.car-primaria,.car-secondaria,.car-profilo .azione-secondaria) {
+  min-width: 44px; min-height: 44px; padding: 7px 14px; border: 1px solid #587482; border-radius: 7px;
+  color: #eff8f7; background: #193746; font-weight: 700; font-size: .94rem; line-height: 1.2;
+}
+#menu .car-azioni .car-primaria {min-width: 94px; background: var(--acqua); border-color: var(--acqua); color: #0b2b33}
+.car-dettagli {margin-top: 4px; gap: 14px}
+#menu .car-dettagli button {
+  min-height: 44px; padding: 2px 0; border: 0; background: transparent; color: #c4e7e5;
+  text-decoration: underline; text-underline-offset: 3px; font-size: .9rem;
+}
+.car-esito,.car-bilancio {margin: 7px 0 0; color: var(--tenue); line-height: 1.35; font-size: .9rem}
+#menu #vCarriera > #carrieraDialogo {
+  position: fixed; inset: auto; margin: 0; padding: 0; max-width: none; max-height: none; min-width: 0; min-height: 0;
+  overflow: hidden; box-sizing: border-box; border: 1px solid var(--bordo); border-radius: 12px;
+  background: #102a37; color: var(--testo); box-shadow: 0 20px 70px #0007;
+}
+#carrieraDialogo:not([open]) {display: none}
+#carrieraDialogo[open] {display: grid; grid-template-rows: auto minmax(0, 1fr)}
+#carrieraDialogo::backdrop {background: #051017bf}
+.car-dialogo-testa {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 8px 6px 18px; border-bottom: 1px solid #385762; background: #132d3a;
+}
+.car-dialogo-testa h3 {margin: 0; font-size: clamp(18px, 2vw, 23px); line-height: 1.2}
+#menu #chiudiCarDialogo {width: 44px; height: 44px; font-size: 26px; border: 0; background: transparent; color: var(--testo)}
+#carDialogoCorpo {min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(14px, 2vw, 24px)}
+.car-convocazione, .car-profilo {display: grid; justify-items: stretch; gap: 14px}
+.car-convocazione > h3, .car-profilo :is(p,h3) {margin: 0}
+.car-profilo button {justify-self: start}
+#carDialogoCorpo .calendario-riga .band {display: inline-block; width: 20px; height: 14px; vertical-align: -2px}
+@media (max-width: 640px) and (orientation: portrait) {
+  #menu #carrieraContenuto:has(.car-schede) {max-height: 680px}
+  .car-partita {display: flex; flex-direction: column; align-items: stretch}
+  .car-panchina {position: static; width: 100%; height: auto; mask-image: none; z-index: auto}
+  .car-partita::after {display: none}
+  .car-partita-testi {flex: 1; width: 100%; padding: 18px 20px}
+  .car-partita-testi h3 {font-size: clamp(26px, 7.7vw, 40px)}
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #menu #vCarriera:has(.car-schede) > .m-testa {min-height: 44px; margin-bottom: 4px}
+  .car-pannello {padding: 11px 16px}
+  .car-partita-testi {padding: 10px clamp(16px, 3vw, 31px)}
+  .car-partita-testi h3 {font-size: clamp(23px, 7.6vh, 33px)}
+  .car-fase {margin-bottom: 5px}
+  .car-azioni {margin-top: 8px}
+}
