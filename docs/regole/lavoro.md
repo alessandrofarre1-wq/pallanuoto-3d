@@ -73,11 +73,14 @@ Testo completo spostato da `CLAUDE.md` nella v1.12 (in `CLAUDE.md` resta la sint
   è piccolo sullo schermo la pelle attaccata alle ossa e le espressioni del viso. `npm run tempi -- --punti` (v2.97) disegna con il processore su
   una tela piccolissima: resta il lavoro per ogni punto dei modelli, quello che sul telefono pesava nel disegno dei giocatori. Gli interruttori servono solo a misurare, mai come soluzione: toccano il disegno e non la partita
   (`src/misura.js`, `npm run misura`). **Prova dei tempi** (v2.98, `src/prova-tempi.js`, `npm run prova-tempi`): `?prova` fa partire la partita
-  della misura, all'immagine di gioco 500 la ferma e ridisegna quella scena in sette varianti (come adesso, da lontano come nella v2.96,
-  modello completo, lista corta, colore semplice, giocatori di tre triangoli, senza giocatori), a qualità 1 e alla qualità piena dello
+  della misura, all'immagine di gioco 500 la ferma e ridisegna quella scena in otto varianti (dalla v2.99: come adesso, come nella v2.98,
+  lista della v2.98, tinta unita, colore semplice, senza giocatori, grafica fluida, grafica alta), a qualità 1 e alla qualità piena dello
   schermo, a tutta velocità e aspettando ogni volta la scheda grafica: i millesimi veri di un'immagine, senza gli scatti dello schermo
-  (60, 30, 20). Resta una tabella da fotografare. Ad Ale si dà un solo indirizzo intero; una nuova ipotesi da misurare si aggiunge come
-  variante (`VARIANTI_PROVA`), non come un altro indirizzo. Finché gli fps non sono a posto accanto al gioco c'è `misura-v284.html`, la v2.84 con lo
+  (60, 30, 20). **Poi la partita riparte per cinque minuti di gioco** (v2.99; Ale, 2/1: «basterebbe aumentare la durata del tuo test
+  automatico e te ne renderesti conto da solo»; `?prova=2` due minuti, `?prova=0` solo la tabella) e per ogni minuto restano immagini al
+  secondo, secondo peggiore, qualità, livello di grafica e i millesimi del contatore (partita, pose, disegno, resto): una prova che guarda
+  solo l'inizio non vede un gioco che rallenta dopo. Resta una tabella da fotografare. Ad Ale si dà un solo indirizzo intero; una nuova
+  ipotesi da misurare si aggiunge come variante (`VARIANTI_PROVA`), non come un altro indirizzo. Finché gli fps non sono a posto accanto al gioco c'è `misura-v284.html`, la v2.84 con lo
   stesso contatore (`strumenti/misura-v284.mjs`, passo nel job `build`).
 - **Caso**: nel gioco solo `rnd` (`costanti.js`); nella grafica `rndGrafica`; mai `Math.random`.
 - **Solo disegno**: i ritocchi visivi vanno nello strato visuale (`posturaVista`, `articolaVista`, `p.Jv` in `grafica/pose.js`);

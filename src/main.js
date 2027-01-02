@@ -36,7 +36,7 @@ import { braccioMuro, paloCoperto } from './muro.js';
 import { PANCHINA, chiediCambio, comparseVisibili, momentoUtile, suggerimento, zonaCambi } from './panchina.js';
 import './menu.js';
 import { SPEED, PERIOD_LEN, HL, HW } from './costanti.js';
-import { render, ridisegna } from './grafica/render.js';
+import { preparaTribune, render, ridisegna } from './grafica/render.js';
 import { reazioneAllaParata } from './grafica/espressioni.js';
 import { ball3d, camera, contatti, dpr, PZ, renderer, scene, schiuma, setDpr } from './grafica/scena.js';
 import { impiantoAttuale, impostaImpianto } from './grafica/impianti.js';
@@ -78,6 +78,7 @@ let firmaDietroMenu='';
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sospendiScenaSonora();});
 window.addEventListener('pagehide',sospendiScenaSonora);
 const provaCose={ renderer, ridisegna, giocatori:allPlayers, stato:game, massimo:qualitaVisiva.massimo, qualita:()=>dpr,
+  livelloOra:()=>qualitaVisiva.livello, livello:l=>qualitaVisiva.prova(l), tribune:preparaTribune,
   nota:()=>`visuale ${document.querySelector('[data-visuale].on')?.dataset.visuale||'tv'} · piscina ${impiantoAttuale()} · grafica ${qualitaVisiva.livello}` };
 function loop(now){
   const frameMs=now-last;
@@ -94,7 +95,8 @@ function loop(now){
     requestAnimationFrame(loop); return;
   }
   if(verticale()&&inPartita){ sospendiScenaSonora(); replay.interrompiReplay(); chiudiHighlights(); chiudiPresentazioneReplay(); qualitaVisiva.reset(); requestAnimationFrame(loop); return; }
-  // v2.98, ?prova: a un'immagine fissa della partita di misura il gioco si ferma e la prova dei tempi ridisegna quella scena (prova-tempi.js)
+  // v2.98, ?prova: a un'immagine fissa della partita di misura il gioco si ferma e la prova dei tempi ridisegna quella scena (prova-tempi.js);
+  // v2.99: poi la partita riparte e la prova la segue un minuto alla volta
   if(passoProva(frameMs,provaCose)){ requestAnimationFrame(loop); return; }
   // v1.56: la partita corre a SPEED; dal gol alla fine del replay (esultanza, moviola, panchina) il tempo resta quello vero.
   // window.__ritmo serve solo alle prove che contano i fotogrammi a passi di 1/60 di secondo di gioco.

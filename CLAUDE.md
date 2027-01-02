@@ -316,7 +316,7 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
 - **Limiti iPhone vincolanti**: meno di 100 oggetti disegnati e meno di 150.000 triangoli per fotogramma, anche con cambi e replay;
   se una modifica li supera, chiedere ad Ale. Gli FPS li misura Ale (`?fps` o Opzioni; partita fissa `?misura` e interruttori `?senza=`, v2.93).
 - **Tempo per immagine** (v2.93): ogni versione che tocca la grafica riporta `npm run tempi` prima e dopo (`--salva=`/`--confronta=`). Sul telefono
-  misura Ale con un solo indirizzo intero: `?prova` (v2.98) prova da sola le varianti del disegno e mostra una tabella da fotografare.
+  misura Ale con un solo indirizzo intero: `?prova` (v2.98) prova da sola le varianti del disegno e, dalla v2.99, segue la partita per 5 minuti; resta una tabella da fotografare.
 - **Caso**: nel gioco solo `rnd` (`costanti.js`), nella grafica `rndGrafica`, mai `Math.random`.
 - **Solo disegno**: i ritocchi visivi vanno nello strato visuale (`posturaVista`, `articolaVista`, `p.Jv` in `grafica/pose.js`);
   le giunture `p.J` decidono `p.ballW` (sola eccezione, voluta da Ale nella v2.23: nell’alza e tira dei campioni la palla vera parte dalla mano disegnata, `puntoStacco`). Partita identica: `node tests/aspetto.mjs <cartella> --dist=<build di prima>
@@ -452,6 +452,10 @@ Sintesi delle regole in vigore nella [v1.37](docs/versioni/v137-gesti-e-ritmo.md
   Ale; dintorni anonimi, dieci esultanze del marcatore, due del portiere e 14 corpi completi. Le tre aggiunte nella v1.36 sono due tocchi sul petto, l’ascolto della tribuna e il richiamo dei compagni. Nello schiaffo rivisto i palmi colpiscono l’acqua uno dopo l’altro. La mimica segue i tempi di ogni esultanza. v1.31: spalti illuminati, reazioni per settore, ombre
   degli atleti sulle piastrelle e caustiche dalle increspature. v1.33: Opzioni → Qualità grafica, Automatica iniziale oppure Fluida,
   Bilanciata, Alta. In Automatica acqua e tribune cambiano a gioco fermo. Su touch i riflessi si calcolano nel materiale dell’acqua.
+- Fps (v2.99): chi è lontano (testa sotto 15 puntini: tutta la TV su telefono) ha un programma suo senza il conto della pelle e la lista
+  corta di 2.465 triangoli (`materialeLontano`, `geometriaLontana`); con la grafica Alta nessuno è lontano; l’Automatica non riprova per
+  10, 20, 40 minuti un livello che si è rivelato pesante e lo lascia subito (`RIPROVA`); `?prova` misura la tabella e poi 5 minuti di
+  partita, un minuto alla volta. Le correzioni dei movimenti non si tolgono per guadagnare tempo.
 - Impianti v1.47 (`IMPIANTI`, `GRAFICA_IMPIANTI`): sul mare, di sera, palazzetto, grande arena, stadio del nuoto, piscina storica; tipi
   senza nomi di città. Vasca, arena, pubblico e acqua restano; cambiano dintorni (un oggetto, stesso materiale), luci, luce riflessa,
   foschia, cielo nell’acqua, seggiolini e cartelloni. Si monta alla partenza; «Sul mare» è identico a prima. Da fuori le sale si aprono.
